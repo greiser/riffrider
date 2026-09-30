@@ -1,0 +1,28 @@
+# Build trees (any build*/ or out/ directory)
+/build*/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+
+# IDE / tooling
+/.vs/
+/.vscode/
+/.idea/
+*.user
+*.suo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Artifacts from headless runs
+*.png.tmp
+/screenshots/
+/renders/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store

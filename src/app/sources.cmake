@@ -1,0 +1,17 @@
+# Module: shared app shell (entry, main frame, practice tab layout, CLI, logging).
+# Owner: app shell / foundation.
+list(APPEND RM_SOURCES
+  src/app/App.cpp
+  src/app/AppContext.h
+  src/app/AppContext.cpp
+  src/app/Cli.h
+  src/app/Cli.cpp
+  src/app/Log.h
+  src/app/Log.cpp
+  src/app/MainFrame.h
+  src/app/MainFrame.cpp
+  src/app/PracticePanel.h
+  src/app/PracticePanel.cpp
+  src/app/Screenshot.h
+  src/app/Screenshot.cpp
+)

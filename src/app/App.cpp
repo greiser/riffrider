@@ -1,0 +1,186 @@
+// Application entry: command-line parsing, headless automation sequence.
+// Owned by: app shell. See Cli.h for the flag reference.
+#include "app/AppContext.h"
+#include "app/Cli.h"
+#include "app/Log.h"
+#include "app/MainFrame.h"
+#include "app/Screenshot.h"
+#include "audio/AudioDecoder.h"
+
+#include <wx/app.h>
+#include <wx/cmdline.h>
+#include <wx/image.h>
+#include <wx/log.h>
+#include <wx/msgout.h>
+#include <wx/timer.h>
+
+#include <algorithm>
+#include <memory>
+
+namespace rm {
+
+static const CliModule* const kModules[] = {&kStretchCli, &kLoopCli, &kWaveformCli, &kStemsCli};
+
+class RiffMasterApp : public wxApp {
+public:
+    bool OnInit() override;
+    int OnRun() override
+    {
+        const int rc = wxApp::OnRun();
+        return m_exitCode ? m_exitCode : rc;
+    }
+    int OnExit() override
+    {
+        AppContext::Get().engine().closeDevice();
+        return wxApp::OnExit();
+    }
+
+private:
+    void registerOptions(wxCmdLineParser& p);
+    void runAutomation();
+    void finish(int code);
+
+    std::unique_ptr<wxCmdLineParser> m_cli;
+    MainFrame* m_frame = nullptr;
+    wxTimer m_shotTimer, m_exitTimer;
+    int m_exitCode = 0;
+};
+
+void RiffMasterApp::registerOptions(wxCmdLineParser& p)
+{
+    p.SetSwitchChars("-");
+    p.AddSwitch("h", "help", "show this help", wxCMD_LINE_OPTION_HELP);
+    p.AddLongOption("load", "audio file to open", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("window", "client size WxH in pixels (e.g. 1280x720)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("tab", "select tab: practice | stems", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("seek", "playhead position in seconds", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("play", "start playback after loading");
+    p.AddLongOption("render-wav", "render through the playback path to a WAV file", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("render-seconds", "length of --render-wav output in seconds (default: to end)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("screenshot", "save the main window client area to PNG, then exit", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("screenshot-delay", "ms to wait for layout/paint before the screenshot (default 400)", wxCMD_LINE_VAL_NUMBER);
+    p.AddLongOption("exit-after", "quit after N seconds", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("no-audio", "do not open an audio output device");
+    p.AddLongOption("log", "also write log lines to this file", wxCMD_LINE_VAL_STRING);
+    for (auto* m : kModules) m->registerOptions(p);
+    p.AddParam("file", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL);
+}
+
+bool RiffMasterApp::OnInit()
+{
+    InitLogConsole();
+    wxInitAllImageHandlers();
+    SetAppName("RiffMaster");
+    SetVendorName("RiffMaster");
+
+    // Usage text / parse errors go to stderr, never to a message box.
+    delete wxMessageOutput::Set(new wxMessageOutputStderr);
+    m_cli = std::make_unique<wxCmdLineParser>(argc, argv);
+    registerOptions(*m_cli);
+    const int prc = m_cli->Parse(true);
+    if (prc != 0) { SetErrorExitCode(prc < 0 ? 0 : 1); return false; }
+
+    wxString v;
+    if (m_cli->Found("log", &v)) SetLogFile(v.utf8_string());
+
+    const bool automated = m_cli->Found("screenshot") || m_cli->Found("render-wav");
+    if (automated) {
+        // Never block a headless run on a modal dialog: wx log messages and
+        // failed asserts go to stderr instead of message boxes.
+        delete wxLog::SetActiveTarget(new wxLogStderr);
+        wxSetAssertHandler([](const wxString& file, int line, const wxString& func, const wxString& cond, const wxString& msg) {
+            Log("wx assert %s:%d %s: %s %s", file.utf8_str().data(), line, func.utf8_str().data(),
+                cond.utf8_str().data(), msg.utf8_str().data());
+        });
+    }
+    m_frame = new MainFrame();
+    m_frame->setQuiet(automated);
+    if (m_cli->Found("window", &v)) {
+        auto sz = ParseSize(v.utf8_string());
+        if (!sz) { Log("error: --window expects WxH, got %s", v.utf8_str().data()); SetErrorExitCode(3); return false; }
+        m_frame->SetClientSize(wxSize(sz->first, sz->second));
+    }
+    const bool wantDevice = !m_cli->Found("no-audio") && (!automated || m_cli->Found("play"));
+    if (wantDevice) AppContext::Get().engine().openDevice();
+
+    if (automated) m_frame->Move(0, 0);
+    else m_frame->Centre();
+    m_frame->Show();
+    SetTopWindow(m_frame);
+
+    m_shotTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
+        wxString png;
+        m_cli->Found("screenshot", &png);
+        finish(SaveWindowScreenshot(m_frame, png) ? m_exitCode : 4);
+    });
+    m_exitTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) { finish(m_exitCode); });
+    CallAfter([this] { runAutomation(); });
+    return true;
+}
+
+void RiffMasterApp::finish(int code)
+{
+    m_exitCode = code;
+    const auto& e = AppContext::Get().engine();
+    Log("exit %d (playhead %.3f s, %s)", code, e.positionSeconds(), e.isPlaying() ? "playing" : "stopped");
+    if (m_frame) m_frame->Close(true);
+}
+
+void RiffMasterApp::runAutomation()
+{
+    auto& app = AppContext::Get();
+    auto& engine = app.engine();
+    wxCmdLineParser& p = *m_cli;
+    wxString v;
+
+    wxString file;
+    if (p.Found("load", &file) || (p.GetParamCount() > 0 && !(file = p.GetParam(0)).empty())) {
+        if (!m_frame->loadFile(file)) { finish(2); return; }
+    }
+
+    CliContext ctx{p, *m_frame, app};
+    for (auto* m : kModules) {
+        m->apply(ctx);
+        if (ctx.exitCode) { finish(ctx.exitCode); return; }
+    }
+
+    if (p.Found("tab", &v) && !m_frame->selectTab(v)) { Log("error: unknown tab '%s'", v.utf8_str().data()); finish(3); return; }
+    if (auto s = ctx.number("seek")) engine.seekSeconds(*s);
+    if (ctx.exitCode) { finish(ctx.exitCode); return; }
+
+    wxString wavPath;
+    if (p.Found("render-wav", &wavPath)) {
+        if (!app.track()) { Log("error: --render-wav needs --load"); finish(3); return; }
+        const int sr = engine.sampleRate();
+        const int64_t startPos = engine.position();
+        int64_t frames;
+        if (auto secs = ctx.number("render-seconds")) frames = SecondsToFrames(*secs, sr);
+        else frames = int64_t(double(engine.length() - startPos) / std::max(0.05, engine.speed())) + sr / 2;
+        if (ctx.exitCode) { finish(ctx.exitCode); return; }
+        std::vector<float> out = engine.renderOffline(frames);
+        const int64_t got = int64_t(out.size() / kChannels);
+        const bool ok = WriteWavFile(wavPath.utf8_string(), out.data(), got, sr, kChannels);
+        Log("render-wav: %s %lld frames (%.2f s) from %.2f s, speed %.3f, stretcher %s -> %s",
+            ok ? "wrote" : "FAILED", static_cast<long long>(got), double(got) / sr, FramesToSeconds(startPos, sr),
+            engine.speed(), engine.timeStretch().name(), wavPath.utf8_str().data());
+        engine.seek(startPos);
+        if (!ok) { finish(5); return; }
+    }
+
+    if (p.Found("play")) engine.play();
+
+    if (p.Found("screenshot")) {
+        long delay = 400;
+        p.Found("screenshot-delay", &delay);
+        m_frame->Layout();
+        m_frame->Raise();
+        m_shotTimer.StartOnce(int(std::max(50L, delay)));
+        return;
+    }
+    if (p.Found("render-wav")) { finish(0); return; }
+    if (auto s = ctx.number("exit-after")) m_exitTimer.StartOnce(int(*s * 1000));
+}
+
+} // namespace rm
+
+wxIMPLEMENT_APP(rm::RiffMasterApp);
