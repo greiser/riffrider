@@ -22,6 +22,8 @@
 
 namespace rm {
 
+class IAudioSource;
+
 class ISourceReader {
 public:
     virtual ~ISourceReader() = default;
@@ -74,6 +76,12 @@ public:
     virtual LoopDecision decide(int64_t pos, int64_t maxFrames) noexcept = 0;
     // Audio thread notification after a jump was taken (e.g. to count passes).
     virtual void onJump(int64_t from, int64_t to) noexcept {}
+    // Audio thread. Called by the reader right after it copied `frames`
+    // contiguous source frames starting at source position `pos` into `dst`
+    // (never spanning a jump). The controller may rewrite them in place, e.g.
+    // to crossfade across a loop seam (reading extra frames from `src`) or to
+    // insert count-in clicks. Must be real-time safe.
+    virtual void processRead(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept {}
 };
 using LoopControllerPtr = std::shared_ptr<ILoopController>;
 

@@ -1,5 +1,16 @@
-// CLI flags owned by the loop piece.
-//   --loop <A:B>   enable an A-B loop in seconds and seek to A
+// CLI flags owned by the loop piece (see ARCHITECTURE.md, "CLI").
+//   --loop <A:B>              enable an A-B loop in seconds and seek to A
+//   --loop-bars <N:M>         loop bars N..M (1-based, inclusive) of the detected grid, seek to A
+//   --loop-section <n|name>   loop saved section n (1-based) or by name, seek to A
+//   --loop-off                keep the region but switch looping off
+//   --loop-xfade <ms>         seam crossfade length (default 8, 0 = hard splice)
+//   --sections <list>         replace the song's sections: "Intro@0:12.5,Verse 1@12.5:40"
+//   --detect-sections         replace the song's sections with auto-detected ones
+//   --count-in <beats>        count-in clicks before the loop (0 = off)
+//   --count-in-every-pass     count in before every pass, not just the first
+//   --trainer <S:STEP:N:T>    auto speed-up: start S%, +STEP% every N passes, up to T% ("off" disables)
+//   --loop-report <file>      write loop/grid/sections facts as JSON (frames + seconds)
+//   --loop-selftest           drive the loop UI with synthesized mouse/key events, log PASS/FAIL
 #include "app/AppContext.h"
 #include "app/Cli.h"
 #include "app/Log.h"
@@ -8,24 +19,180 @@
 #include "loop/LoopControls.h"
 
 #include <wx/cmdline.h>
+#include <wx/tokenzr.h>
+
+#include <cstdio>
+#include <sstream>
 
 namespace rm {
+
+int RunLoopSelfTest(LoopControls& L);   // LoopSelfTest.cpp
+
 namespace {
 
 void Register(wxCmdLineParser& p)
 {
     p.AddLongOption("loop", "enable A-B loop in seconds, A:B (seeks to A)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("loop-bars", "loop bars N:M of the detected bar grid (1-based, inclusive)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("loop-section", "loop saved section by 1-based index or name", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("loop-off", "keep the loop region but switch looping off");
+    p.AddLongOption("loop-xfade", "loop seam crossfade in ms (default 8, 0 = hard splice)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("sections", "replace sections: \"Name@A:B,Name@A:B\" (seconds)", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("detect-sections", "replace sections with auto-detected ones");
+    p.AddLongOption("count-in", "count-in beats before the loop (0 = off)", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("count-in-every-pass", "count in before every loop pass");
+    p.AddLongOption("trainer", "auto speed-up START:STEP:EVERY:TARGET (percent, passes), or off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("loop-report", "write loop/grid/sections facts to a JSON file", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("loop-selftest", "drive the loop UI with synthesized events and check the results");
+}
+
+std::string JsonEscape(const std::string& s)
+{
+    std::string o;
+    for (char c : s) {
+        if (c == '"' || c == '\\') { o += '\\'; o += c; }
+        else if (static_cast<unsigned char>(c) < 0x20) { char b[8]; std::snprintf(b, sizeof b, "\\u%04x", c); o += b; }
+        else o += c;
+    }
+    return o;
+}
+
+bool WriteReport(const std::string& path, LoopControls& L)
+{
+    std::ostringstream j;
+    j.precision(6);
+    j << std::fixed;
+    const auto& an = L.analysis();
+    j << "{\n  \"sampleRate\": " << kEngineSampleRate << ",\n";
+    j << "  \"trackFrames\": " << L.length() << ",\n";
+    j << "  \"loop\": {\"enabled\": " << (L.enabled() ? "true" : "false") << ", \"a\": " << L.loopA() << ", \"b\": " << L.loopB()
+      << ", \"lengthFrames\": " << (L.loopB() - L.loopA()) << ", \"aSec\": " << FramesToSeconds(L.loopA())
+      << ", \"bSec\": " << FramesToSeconds(L.loopB()) << ", \"crossfadeFrames\": " << L.controller()->crossfadeFrames() << "},\n";
+    const TrainerSettings t = L.trainer();
+    j << "  \"trainer\": {\"countInBeats\": " << t.countInBeats << ", \"countInEveryPass\": " << (t.countInEveryPass ? "true" : "false")
+      << ", \"speedUp\": " << (t.speedUp ? "true" : "false") << ", \"start\": " << t.speedStart << ", \"step\": " << t.speedStep
+      << ", \"every\": " << t.speedEvery << ", \"target\": " << t.speedTarget << ", \"beatFrames\": " << L.beatFrames() << "},\n";
+    j << "  \"tempo\": {\"bpm\": " << an.bpm << ", \"beatsPerBar\": " << an.beatsPerBar << ", \"beats\": " << L.beats().size()
+      << ", \"bars\": " << L.bars().size() << ", \"analysisSeconds\": " << an.seconds << "},\n";
+    j << "  \"barStarts\": [";
+    for (size_t i = 0; i < L.bars().size(); ++i) j << (i ? ", " : "") << L.bars()[i];
+    j << "],\n  \"sections\": [\n";
+    const auto& secs = L.sections();
+    for (size_t i = 0; i < secs.size(); ++i) {
+        j << "    {\"name\": \"" << JsonEscape(secs[i].name) << "\", \"a\": " << secs[i].a << ", \"b\": " << secs[i].b
+          << ", \"aSec\": " << FramesToSeconds(secs[i].a) << ", \"bSec\": " << FramesToSeconds(secs[i].b) << "}"
+          << (i + 1 < secs.size() ? ",\n" : "\n");
+    }
+    j << "  ]\n}\n";
+    FILE* f = nullptr;
+#ifdef _WIN32
+    f = _wfopen(wxString::FromUTF8(path).wc_str(), L"wb");
+#else
+    f = std::fopen(path.c_str(), "wb");
+#endif
+    if (!f) return false;
+    const std::string s = j.str();
+    const bool ok = std::fwrite(s.data(), 1, s.size(), f) == s.size();
+    std::fclose(f);
+    return ok;
 }
 
 void Apply(CliContext& c)
 {
+    LoopControls* L = c.frame.practice()->loopControls();
+    auto& engine = c.app.engine();
+    if (!c.app.track()) {
+        for (const char* f : {"loop", "loop-bars", "loop-section", "sections", "detect-sections"})
+            if (c.has(f)) { c.fail(std::string("--") + f + " needs --load"); return; }
+        return;
+    }
+    L->waitForAnalysis();
+
+    if (auto x = c.number("loop-xfade")) {
+        if (*x < 0 || *x > 90) { c.fail("--loop-xfade expects 0..90 ms"); return; }
+        L->setCrossfadeMs(*x);
+    }
+    if (c.exitCode) return;
+
+    if (auto s = c.str("sections")) {
+        while (!L->sections().empty()) L->removeSection(0);
+        wxStringTokenizer tk(wxString::FromUTF8(*s), ",");
+        while (tk.HasMoreTokens()) {
+            const std::string item = tk.GetNextToken().Trim().Trim(false).utf8_string();
+            const auto at = item.rfind('@');
+            auto r = at == std::string::npos ? std::nullopt : ParseSecondsRange(item.substr(at + 1));
+            if (!r) { c.fail("--sections item must be Name@A:B (seconds), got '" + item + "'"); return; }
+            L->addSection(item.substr(0, at), SecondsToFrames(r->first), SecondsToFrames(r->second));
+        }
+    }
+    if (c.has("detect-sections")) L->detectSections(true);
+
     if (auto l = c.str("loop")) {
         auto r = ParseSecondsRange(*l);
         if (!r) { c.fail("--loop expects A:B seconds with B > A, got " + *l); return; }
         const int64_t a = SecondsToFrames(r->first), b = SecondsToFrames(r->second);
-        c.frame.practice()->loopControls()->setRegion(a, b, true);
-        c.app.engine().seek(a);
-        Log("loop: %.3f..%.3f s", r->first, r->second);
+        L->setRegion(a, b, true);
+        engine.seek(a);
+    }
+    if (auto l = c.str("loop-bars")) {
+        int n = 0, m = 0;
+        if (std::sscanf(l->c_str(), "%d:%d", &n, &m) != 2 || n < 1 || m < n) { c.fail("--loop-bars expects N:M with 1 <= N <= M"); return; }
+        const auto& bars = L->bars();
+        if (bars.empty()) { c.fail("--loop-bars: no bar grid detected"); return; }
+        if (size_t(m) >= bars.size()) { c.fail("--loop-bars: song has only " + std::to_string(bars.size() - 1) + " full bars"); return; }
+        L->setRegion(bars[size_t(n - 1)], bars[size_t(m)], true);
+        engine.seek(bars[size_t(n - 1)]);
+    }
+    if (auto s = c.str("loop-section")) {
+        int idx = -1;
+        char* end = nullptr;
+        const long v = std::strtol(s->c_str(), &end, 10);
+        if (end && !*end && v >= 1) idx = int(v - 1);
+        else
+            for (size_t i = 0; i < L->sections().size(); ++i)
+                if (wxString::FromUTF8(L->sections()[i].name).IsSameAs(wxString::FromUTF8(*s), false)) { idx = int(i); break; }
+        if (idx < 0 || idx >= int(L->sections().size())) { c.fail("--loop-section: no section '" + *s + "'"); return; }
+        L->loopSection(idx, true);
+    }
+    if (c.has("loop-off")) L->setRegion(L->loopA(), L->loopB(), false);
+
+    TrainerSettings t = L->trainer();
+    bool trainerChanged = false;
+    if (auto ci = c.number("count-in")) {
+        if (*ci < 0 || *ci > 16) { c.fail("--count-in expects 0..16 beats"); return; }
+        t.countInBeats = int(*ci);
+        trainerChanged = true;
+    }
+    if (c.exitCode) return;
+    if (c.has("count-in-every-pass")) { t.countInEveryPass = true; trainerChanged = true; }
+    if (auto tr = c.str("trainer"); tr && *tr == "off") {
+        t.speedUp = false;
+        trainerChanged = true;
+    } else if (tr) {
+        int s0, st, ev, tg;
+        if (std::sscanf(tr->c_str(), "%d:%d:%d:%d", &s0, &st, &ev, &tg) != 4 || s0 < 25 || tg > 150 || ev < 1 || st == 0) {
+            c.fail("--trainer expects START:STEP:EVERY:TARGET, e.g. 70:5:2:100");
+            return;
+        }
+        t.speedUp = true;
+        t.speedStart = s0; t.speedStep = st; t.speedEvery = ev; t.speedTarget = tg;
+        trainerChanged = true;
+    }
+    if (trainerChanged) L->setTrainer(t);
+
+    if (L->hasRegion())
+        Log("loop: %s A=%lld B=%lld frames (%.6f..%.6f s, %lld frames), xfade %d frames, count-in %d beats, speed-up %s",
+            L->enabled() ? "on" : "off", static_cast<long long>(L->loopA()), static_cast<long long>(L->loopB()),
+            FramesToSeconds(L->loopA()), FramesToSeconds(L->loopB()), static_cast<long long>(L->loopB() - L->loopA()),
+            L->controller()->crossfadeFrames(), t.countInBeats, t.speedUp ? "on" : "off");
+
+    if (c.has("loop-selftest")) {
+        const int fails = RunLoopSelfTest(*L);
+        if (fails) { c.fail("loop self-test: " + std::to_string(fails) + " check(s) failed"); return; }
+    }
+    if (auto rp = c.str("loop-report")) {
+        if (!WriteReport(*rp, *L)) { c.fail("--loop-report: cannot write " + *rp); return; }
+        Log("loop-report: wrote %s", rp->c_str());
     }
 }
 

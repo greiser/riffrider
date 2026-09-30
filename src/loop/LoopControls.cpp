@@ -1,48 +1,792 @@
 #include "loop/LoopControls.h"
 #include "app/AppContext.h"
+#include "app/Log.h"
+#include "app/PracticePanel.h"
+#include "loop/LoopLane.h"
+#include "loop/LoopSidePanel.h"
+#include "stretch/SpeedControl.h"
 #include "waveform/WaveformPanel.h"
 
+#include <wx/button.h>
 #include <wx/checkbox.h>
+#include <wx/menu.h>
 #include <wx/sizer.h>
+#include <wx/spinctrl.h>
 #include <wx/stattext.h>
+#include <wx/textctrl.h>
+#include <wx/tglbtn.h>
+#include <wx/utils.h>
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <thread>
 
 namespace rm {
 
+struct LoopControls::Job {
+    std::atomic<bool> done{false};
+    SongAnalysis result;
+};
+
+namespace {
+enum {
+    ID_Toggle = wxID_HIGHEST + 400, ID_SetA, ID_SetB, ID_Bar, ID_Bars2, ID_Bars4, ID_Section, ID_NudgeAL, ID_NudgeAR,
+    ID_NudgeBL, ID_NudgeBR, ID_Double, ID_Halve, ID_Prev, ID_Next, ID_AddSection, ID_Detect, ID_BarOne, ID_ClearLoop,
+};
+constexpr int64_t kMinLoop = kEngineSampleRate / 20;   // 50 ms
+} // namespace
+
 LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
-    : wxPanel(parent), m_ctrl(std::make_shared<ABLoopController>()), m_wave(waveform)
+    : wxPanel(parent), m_ctrl(std::make_shared<ABLoopController>(&AppContext::Get().engine())), m_wave(waveform),
+      m_timer(this), m_saveTimer(this)
 {
     auto* s = new wxBoxSizer(wxHORIZONTAL);
-    m_check = new wxCheckBox(this, wxID_ANY, "Loop");
-    m_check->SetToolTip("Drag on the waveform to select a loop region");
-    s->Add(m_check, 0, wxALIGN_CENTER_VERTICAL);
-    m_label = new wxStaticText(this, wxID_ANY, "no region", wxDefaultPosition, FromDIP(wxSize(130, -1)));
+    m_toggle = new wxToggleButton(this, wxID_ANY, wxString::FromUTF8("\xE2\x9F\xB3 Loop"), wxDefaultPosition,
+                                  wxDefaultSize, wxBU_EXACTFIT);
+    m_toggle->SetToolTip("Loop on/off (L). Drag on the waveform or the bar ruler to select a loop.");
+    s->Add(m_toggle, 0, wxALIGN_CENTER_VERTICAL);
+    m_label = new wxStaticText(this, wxID_ANY, "no loop", wxDefaultPosition, wxDefaultSize, wxST_NO_AUTORESIZE);
+    m_label->SetMinSize(wxSize(m_label->GetTextExtent("0:00.00 - 0:00.00  (00.00 s, 00 bars)  pass 000").x, -1));
     s->Add(m_label, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
+    m_snap = new wxCheckBox(this, wxID_ANY, "Snap");
+    m_snap->SetValue(true);
+    m_snap->SetToolTip("Snap loop edges to bars, beats, sections and the playhead (hold Alt to bypass)");
+    s->Add(m_snap, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
+    m_menuBtn = new wxButton(this, wxID_ANY, wxString::FromUTF8("Loop \xE2\x96\xBE"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+    m_menuBtn->SetToolTip("Loop actions and shortcuts");
+    s->Add(m_menuBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
     SetSizer(s);
 
-    AppContext::Get().engine().setLoopController(m_ctrl);
-    m_check->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { m_ctrl->setEnabled(m_check->GetValue()); sync(); });
-    m_wave->onRangeSelected = [this](int64_t a, int64_t b) { setRegion(a, b, true); };
-    AppContext::Get().addTrackListener([this](const AudioDataPtr&, const std::string&) { clear(); });
-}
+    m_lane = new LoopLane(parent, this);
+    m_side = new LoopSidePanel(parent, this);
 
-void LoopControls::setRegion(int64_t a, int64_t b, bool enable)
-{
-    m_ctrl->setRegion(a, b);
-    m_ctrl->setEnabled(enable);
-    m_check->SetValue(enable);
+    auto& engine = AppContext::Get().engine();
+    engine.setLoopController(m_ctrl);
+
+    m_toggle->Bind(wxEVT_TOGGLEBUTTON, [this](wxCommandEvent&) { setEnabled(m_toggle->GetValue()); });
+    m_snap->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { notify(); });
+    m_menuBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showMenu(); });
+
+    // Drag-select on the waveform defines a new loop (snapped).
+    m_wave->onRangeSelected = [this](int64_t a, int64_t b) {
+        a = snap(a);
+        b = snap(b);
+        if (b - a < kMinLoop) return;
+        setRegion(a, b, true);
+        const int64_t ph = playhead();
+        if (ph < a || ph > b) AppContext::Get().engine().seek(a);
+        scheduleSave();
+    };
+
+    // Grab the loop edges directly on the waveform. These handlers are bound
+    // after the waveform's own, so wx calls them first; we only consume the
+    // events when the mouse is on a loop edge.
+    auto nearEdge = [this](int x, bool& isB) {
+        if (!hasRegion() || !enabled()) return false;
+        const int tol = FromDIP(5);
+        const int xa = m_wave->frameToX(m_a), xb = m_wave->frameToX(m_b);
+        if (std::abs(x - xb) <= tol) { isB = true; return true; }
+        if (std::abs(x - xa) <= tol) { isB = false; return true; }
+        return false;
+    };
+    m_wave->Bind(wxEVT_LEFT_DOWN, [this, nearEdge](wxMouseEvent& e) {
+        bool isB = false;
+        if (!nearEdge(e.GetX(), isB)) { e.Skip(); return; }
+        m_edgeDrag = true;
+        m_edgeDragB = isB;
+        m_wave->SetFocus();
+        if (!m_wave->HasCapture()) m_wave->CaptureMouse();
+    });
+    m_wave->Bind(wxEVT_MOTION, [this, nearEdge](wxMouseEvent& e) {
+        if (m_edgeDrag) {
+            int64_t f = std::clamp<int64_t>(m_wave->xToFrame(e.GetX()), 0, length());
+            f = snap(f);
+            if (m_edgeDragB) setRegion(m_a, std::max(f, m_a + kMinLoop), enabled());
+            else setRegion(std::min(f, m_b - kMinLoop), m_b, enabled());
+            return;
+        }
+        bool isB = false;
+        m_wave->SetCursor(nearEdge(e.GetX(), isB) ? wxCursor(wxCURSOR_SIZEWE) : wxNullCursor);
+        e.Skip();
+    });
+    m_wave->Bind(wxEVT_LEFT_UP, [this](wxMouseEvent& e) {
+        if (!m_edgeDrag) { e.Skip(); return; }
+        m_edgeDrag = false;
+        if (m_wave->HasCapture()) m_wave->ReleaseMouse();
+        scheduleSave();
+    });
+    m_wave->Bind(wxEVT_MOUSE_CAPTURE_LOST, [this](wxMouseCaptureLostEvent& e) {
+        if (m_edgeDrag) m_edgeDrag = false; else e.Skip();
+    });
+
+    AppContext::Get().addTrackListener([this](const AudioDataPtr& a, const std::string& p) { onTrack(a, p); });
+
+    if (wxWindow* top = wxGetTopLevelParent(this)) top->Bind(wxEVT_CHAR_HOOK, &LoopControls::onCharHook, this);
+    Bind(wxEVT_TIMER, &LoopControls::onTimer, this, m_timer.GetId());
+    Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
+        if (m_path.empty()) return;
+        m_state.loopA = m_a;
+        m_state.loopB = m_b;
+        m_state.loopOn = enabled();
+        SaveSongLoopState(m_path, m_state);
+    }, m_saveTimer.GetId());
+    m_timer.Start(50);
     sync();
 }
 
-void LoopControls::clear() { setRegion(0, 0, false); }
+LoopControls::~LoopControls()
+{
+    m_timer.Stop();
+    if (m_saveTimer.IsRunning()) {
+        m_saveTimer.Stop();
+        if (!m_path.empty()) {
+            m_state.loopA = m_a; m_state.loopB = m_b; m_state.loopOn = enabled();
+            SaveSongLoopState(m_path, m_state);
+        }
+    }
+    if (wxWindow* top = wxGetTopLevelParent(this)) top->Unbind(wxEVT_CHAR_HOOK, &LoopControls::onCharHook, this);
+}
+
+wxWindow* LoopControls::lane() const { return m_lane; }
+wxWindow* LoopControls::sidePanel() const { return m_side; }
+
+int64_t LoopControls::length() const { return m_audio ? m_audio->frames() : 0; }
+int64_t LoopControls::playhead() const { return AppContext::Get().engine().position(); }
+
+void LoopControls::notify()
+{
+    for (auto& l : m_listeners) l();
+}
+
+// ---------------------------------------------------------------------------
+// Track / analysis
+// ---------------------------------------------------------------------------
+void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
+{
+    if (m_saveTimer.IsRunning()) { m_saveTimer.Stop(); if (!m_path.empty()) SaveSongLoopState(m_path, m_state); }
+    m_audio = audio;
+    m_path = audio ? path : std::string();
+    m_a = m_b = 0;
+    m_ctrl->setRegion(0, 0);
+    m_ctrl->setEnabled(false);
+    m_ctrl->resetPasses();
+    m_analysis = SongAnalysis{};
+    m_bars.clear();
+    m_beats.clear();
+    m_analysisReady = false;
+    m_state = SongLoopState{};
+    if (!m_path.empty()) {
+        if (LoadSongLoopState(m_path, m_state)) Log("loop: restored %zu sections for this song", m_state.sections.size());
+        const int64_t len = audio->frames();
+        if (m_state.loopB > m_state.loopA && m_state.loopB <= len) {
+            m_a = m_state.loopA;
+            m_b = m_state.loopB;
+            m_ctrl->setRegion(m_a, m_b);
+            m_ctrl->setEnabled(m_state.loopOn);
+        }
+    }
+    if (audio) {
+        auto job = std::make_shared<Job>();
+        m_job = job;
+        std::thread([job, audio] {
+            job->result = AnalyzeSong(*audio);
+            job->done = true;
+        }).detach();
+    } else {
+        m_job.reset();
+    }
+    applyTrainer();
+    sync();
+    CallAfter([this] { sync(); });   // the waveform resets its overlay in its own track listener
+}
+
+void LoopControls::waitForAnalysis()
+{
+    if (m_analysisReady || !m_job) return;
+    while (!m_job->done.load()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    onAnalysisDone();
+}
+
+void LoopControls::onAnalysisDone()
+{
+    if (!m_job || m_analysisReady) return;
+    m_analysis = std::move(m_job->result);
+    m_job.reset();
+    m_analysisReady = true;
+    if (m_state.downbeat >= 0) m_analysis.downbeat = m_state.downbeat;
+    rebuildGrid();
+    Log("loop: analysis %.2f s: %.1f BPM (onset cal %+.1f ms), %zu beats, %zu bars, %zu auto sections", m_analysis.seconds, m_analysis.bpm, m_analysis.onsetOffsetMs,
+        m_analysis.beats.size(), m_bars.size(), m_analysis.sections.size());
+    if (!m_state.analyzed) {
+        m_state.analyzed = true;
+        if (m_state.sections.empty()) detectSections(true);
+        scheduleSave();
+    }
+    applyTrainer();
+    sync();
+}
+
+void LoopControls::rebuildGrid()
+{
+    const int64_t len = length();
+    m_bars = m_analysis.bars(len);
+    m_beats = m_analysis.gridBeats(len);
+}
+
+double LoopControls::beatFrames() const
+{
+    return m_analysisReady && m_analysis.bpm > 0 ? m_analysis.beatFrames() : kEngineSampleRate / 2.0;
+}
+
+int LoopControls::barIndexAt(int64_t f) const
+{
+    if (m_bars.empty()) return -1;
+    auto it = std::upper_bound(m_bars.begin(), m_bars.end(), f);
+    return std::max(0, int(it - m_bars.begin()) - 1);
+}
+
+int LoopControls::barNear(int64_t f, int64_t tol) const
+{
+    if (m_bars.empty()) return -1;
+    auto it = std::lower_bound(m_bars.begin(), m_bars.end(), f);
+    int best = -1;
+    int64_t bestD = tol + 1;
+    for (auto j : {it - 1, it}) {
+        if (j < m_bars.begin() || j >= m_bars.end()) continue;
+        const int64_t d = std::abs(*j - f);
+        if (d < bestD) { bestD = d; best = int(j - m_bars.begin()); }
+    }
+    return best;
+}
+
+int LoopControls::beatIndexNear(int64_t f, int64_t tol) const
+{
+    if (m_beats.empty()) return -1;
+    auto it = std::lower_bound(m_beats.begin(), m_beats.end(), f);
+    int best = -1;
+    int64_t bestD = tol + 1;
+    for (auto j : {it - 1, it}) {
+        if (j < m_beats.begin() || j >= m_beats.end()) continue;
+        const int64_t d = std::abs(*j - f);
+        if (d < bestD) { bestD = d; best = int(j - m_beats.begin()); }
+    }
+    return best;
+}
+
+void LoopControls::setBarOneAt(int64_t f)
+{
+    if (!m_analysisReady || m_analysis.beats.empty()) return;
+    auto& bt = m_analysis.beats;
+    auto it = std::lower_bound(bt.begin(), bt.end(), f);
+    size_t i = size_t(it - bt.begin());
+    if (i > 0 && (i == bt.size() || f - bt[i - 1] < bt[i] - f)) --i;
+    const int bpb = m_analysis.beatsPerBar;
+    m_analysis.downbeat = int(i % size_t(bpb));
+    m_state.downbeat = m_analysis.downbeat;
+    rebuildGrid();
+    scheduleSave();
+    sync();
+}
+
+// ---------------------------------------------------------------------------
+// Region
+// ---------------------------------------------------------------------------
+void LoopControls::setRegion(int64_t a, int64_t b, bool enable)
+{
+    const int64_t len = length();
+    if (len > 0) { a = std::clamp<int64_t>(a, 0, len); b = std::clamp<int64_t>(b, 0, len); }
+    if (b < a) std::swap(a, b);
+    m_a = a;
+    m_b = b;
+    m_ctrl->setRegion(a, b);
+    m_ctrl->setEnabled(enable && b > a);
+    sync();
+}
+
+void LoopControls::clear()
+{
+    setRegion(0, 0, false);
+    scheduleSave();
+}
+
+void LoopControls::setEnabled(bool on)
+{
+    if (on && !hasRegion()) {
+        // Nothing selected yet: loop the bar under the playhead.
+        loopCurrentBar(1);
+        return;
+    }
+    m_ctrl->setEnabled(on && hasRegion());
+    if (on) m_ctrl->resetPasses();
+    const int64_t ph = playhead();
+    if (on && (ph < m_a || ph > m_b)) AppContext::Get().engine().seek(m_a);
+    sync();
+    scheduleSave();
+}
 
 void LoopControls::sync()
 {
-    const int64_t a = m_ctrl->start(), b = m_ctrl->end();
-    if (b > a)
-        m_label->SetLabel(wxString::Format("%.2fs - %.2fs", FramesToSeconds(a), FramesToSeconds(b)));
-    else
-        m_label->SetLabel("no region");
-    m_wave->setLoopOverlay(a, b, m_ctrl->enabled());
+    const bool on = m_ctrl->enabled();
+    if (m_toggle->GetValue() != on) m_toggle->SetValue(on);
+    wxString lbl;
+    if (hasRegion()) {
+        const double secs = FramesToSeconds(m_b - m_a);
+        lbl = FormatClock(m_a, true) + wxString::FromUTF8(" \xE2\x80\x93 ") + FormatClock(m_b, true);
+        const int ia = barNear(m_a), ib = barNear(m_b);
+        const bool onBars = ia >= 0 && ib > ia;
+        if (onBars) lbl += wxString::Format("  (%.2f s, %d bar%s)", secs, ib - ia, ib - ia == 1 ? "" : "s");
+        else lbl += wxString::Format("  (%.2f s)", secs);
+        if (on && m_ctrl->passes() > 0) lbl += wxString::Format("  pass %d", m_ctrl->passes() + 1);
+    } else {
+        lbl = "no loop - drag on the waveform";
+    }
+    if (m_label->GetLabel() != lbl) m_label->SetLabel(lbl);
+    m_wave->setLoopOverlay(m_a, m_b, hasRegion());
+    notify();
+}
+
+void LoopControls::scheduleSave()
+{
+    if (!m_path.empty()) m_saveTimer.StartOnce(400);
+}
+
+// ---------------------------------------------------------------------------
+// Sections
+// ---------------------------------------------------------------------------
+std::string LoopControls::nextSectionName() const
+{
+    for (char c = 'A'; c <= 'Z'; ++c) {
+        const std::string n(1, c);
+        bool used = false;
+        for (auto& s : m_state.sections) if (s.name == n) used = true;
+        if (!used) return n;
+    }
+    return "Section " + std::to_string(m_state.sections.size() + 1);
+}
+
+int LoopControls::addSection(const std::string& name, int64_t a, int64_t b)
+{
+    if (b <= a) return -1;
+    Section s{name.empty() ? nextSectionName() : name, a, b};
+    auto it = std::upper_bound(m_state.sections.begin(), m_state.sections.end(), s,
+                               [](const Section& x, const Section& y) { return x.a < y.a; });
+    const int idx = int(it - m_state.sections.begin());
+    m_state.sections.insert(it, s);
+    scheduleSave();
+    sync();
+    return idx;
+}
+
+int LoopControls::addLoopAsSection()
+{
+    if (!hasRegion()) return -1;
+    const int existing = activeSection();
+    if (existing >= 0) return existing;
+    return addSection("", m_a, m_b);
+}
+
+void LoopControls::renameSection(int i, const std::string& name)
+{
+    if (i < 0 || i >= int(m_state.sections.size()) || name.empty()) return;
+    m_state.sections[size_t(i)].name = name;
+    scheduleSave();
+    sync();
+}
+
+void LoopControls::removeSection(int i)
+{
+    if (i < 0 || i >= int(m_state.sections.size())) return;
+    m_state.sections.erase(m_state.sections.begin() + i);
+    scheduleSave();
+    sync();
+}
+
+void LoopControls::loopSection(int i, bool seekToStart)
+{
+    if (i < 0 || i >= int(m_state.sections.size())) return;
+    const auto& s = m_state.sections[size_t(i)];
+    setRegion(s.a, s.b, true);
+    m_ctrl->resetPasses();
+    if (seekToStart) AppContext::Get().engine().seek(s.a);
+    scheduleSave();
+}
+
+int LoopControls::sectionAt(int64_t f) const
+{
+    int best = -1;     // innermost section containing f
+    for (size_t i = 0; i < m_state.sections.size(); ++i) {
+        const auto& s = m_state.sections[i];
+        if (f >= s.a && f < s.b && (best < 0 || s.b - s.a < m_state.sections[size_t(best)].b - m_state.sections[size_t(best)].a))
+            best = int(i);
+    }
+    return best;
+}
+
+int LoopControls::activeSection() const
+{
+    if (!hasRegion()) return -1;
+    for (size_t i = 0; i < m_state.sections.size(); ++i)
+        if (std::abs(m_state.sections[i].a - m_a) < 45 && std::abs(m_state.sections[i].b - m_b) < 45) return int(i);
+    return -1;
+}
+
+void LoopControls::splitSectionAt(int64_t f)
+{
+    const int i = sectionAt(f);
+    if (i < 0) return;
+    int64_t cut = f;
+    const int bi = barIndexAt(f);
+    if (bi >= 0) {
+        // nearest bar line
+        int64_t best = m_bars[size_t(bi)];
+        if (size_t(bi + 1) < m_bars.size() && m_bars[size_t(bi + 1)] - f < f - best) best = m_bars[size_t(bi + 1)];
+        cut = best;
+    }
+    Section& s = m_state.sections[size_t(i)];
+    if (cut - s.a < kMinLoop || s.b - cut < kMinLoop) return;
+    Section second{s.name + "'", cut, s.b};
+    s.b = cut;
+    m_state.sections.insert(m_state.sections.begin() + i + 1, second);
+    scheduleSave();
+    sync();
+}
+
+void LoopControls::detectSections(bool replace)
+{
+    if (!m_analysisReady) return;
+    if (replace) m_state.sections.clear();
+    for (const auto& s : m_analysis.sections) m_state.sections.push_back({s.label, s.a, s.b});
+    std::sort(m_state.sections.begin(), m_state.sections.end(), [](const Section& x, const Section& y) { return x.a < y.a; });
+    m_state.analyzed = true;
+    scheduleSave();
+    sync();
+}
+
+// ---------------------------------------------------------------------------
+// Operations
+// ---------------------------------------------------------------------------
+double LoopControls::framesPerPixel() const
+{
+    const int w = std::max(1, m_wave->GetClientSize().x);
+    return double(std::max<int64_t>(1, m_wave->viewEnd() - m_wave->viewStart())) / w;
+}
+
+bool LoopControls::snapEnabled() const { return m_snap->GetValue() && !wxGetKeyState(WXK_ALT); }
+
+int64_t LoopControls::snap(int64_t f, int tolPx) const
+{
+    if (!snapEnabled()) return f;
+    const double fpp = framesPerPixel();
+    const double tol = FromDIP(tolPx) * fpp;
+    int64_t best = f;
+    double bestScore = tol;
+    auto consider = [&](int64_t c, double weight) {
+        const double d = std::abs(double(c - f)) * weight;
+        if (d < bestScore) { bestScore = d; best = c; }
+    };
+    auto nearIn = [&](const std::vector<int64_t>& v, double weight) {
+        auto it = std::lower_bound(v.begin(), v.end(), f);
+        if (it != v.end()) consider(*it, weight);
+        if (it != v.begin()) consider(*(it - 1), weight);
+    };
+    const double bf = beatFrames();
+    if (bf / fpp >= FromDIP(4) * 4) nearIn(m_bars, 0.5);
+    if (bf / fpp >= FromDIP(6)) nearIn(m_beats, 1.0);
+    for (auto& s : m_state.sections) { consider(s.a, 0.6); consider(s.b, 0.6); }
+    consider(playhead(), 0.8);
+    consider(0, 0.8);
+    consider(length(), 0.8);
+    return best;
+}
+
+void LoopControls::loopCurrentBar(int nBars)
+{
+    const int64_t ph = playhead();
+    const int bi = barIndexAt(ph);
+    int64_t a, b;
+    if (bi < 0) {
+        a = ph;
+        b = ph + int64_t(beatFrames() * 4 * nBars);
+    } else {
+        a = m_bars[size_t(bi)];
+        const size_t j = size_t(bi + nBars);
+        b = j < m_bars.size() ? m_bars[j] : length();
+    }
+    if (b - a < kMinLoop) return;
+    setRegion(a, b, true);
+    m_ctrl->resetPasses();
+    scheduleSave();
+}
+
+void LoopControls::loopCurrentSection()
+{
+    const int i = sectionAt(playhead());
+    if (i >= 0) loopSection(i, false);
+    else loopCurrentBar(4);
+}
+
+void LoopControls::setEdgeAtPlayhead(bool endEdge)
+{
+    const int64_t ph = snap(playhead());
+    if (endEdge) {
+        if (ph - m_a < kMinLoop) return;
+        setRegion(m_a, ph, true);
+    } else {
+        const int64_t b = (m_b - ph >= kMinLoop) ? m_b : ph + int64_t(beatFrames() * 4);
+        setRegion(ph, b, true);
+    }
+    scheduleSave();
+}
+
+void LoopControls::nudgeEdge(bool endEdge, int dir, bool fine)
+{
+    if (!hasRegion()) return;
+    int64_t e = endEdge ? m_b : m_a;
+    if (fine || m_beats.empty()) {
+        e += dir * (fine ? kEngineSampleRate / 100 : int64_t(beatFrames()));
+    } else {
+        const int i = beatIndexNear(e, kEngineSampleRate / 500);   // on a beat (2 ms)?
+        if (i >= 0) {
+            const int j = std::clamp(i + dir, 0, int(m_beats.size()) - 1);
+            e = m_beats[size_t(j)];
+        } else {
+            auto it = std::lower_bound(m_beats.begin(), m_beats.end(), e);
+            if (dir > 0) e = it != m_beats.end() ? *it : e + int64_t(beatFrames());
+            else e = it != m_beats.begin() ? *(it - 1) : 0;
+        }
+    }
+    if (endEdge) { if (e - m_a >= kMinLoop) setRegion(m_a, e, enabled()); }
+    else if (m_b - e >= kMinLoop) setRegion(e, m_b, enabled());
+    scheduleSave();
+}
+
+void LoopControls::scaleLength(bool doubleIt)
+{
+    if (!hasRegion()) return;
+    const int64_t tol = kEngineSampleRate / 500;
+    const int ia = beatIndexNear(m_a, tol), ib = beatIndexNear(m_b, tol);
+    int64_t b;
+    if (ia >= 0 && ib > ia) {
+        const int n = ib - ia;
+        const int nb = doubleIt ? n * 2 : std::max(1, n / 2);
+        if (!doubleIt && n == 1) b = m_a + (m_b - m_a) / 2;
+        else if (size_t(ia + nb) < m_beats.size()) b = m_beats[size_t(ia + nb)];
+        else b = m_a + (m_b - m_a) * nb / n;
+    } else {
+        b = doubleIt ? m_a + (m_b - m_a) * 2 : m_a + (m_b - m_a) / 2;
+    }
+    b = std::min(b, length());
+    if (b - m_a < kMinLoop) return;
+    setRegion(m_a, b, enabled());
+    scheduleSave();
+}
+
+void LoopControls::shiftLoop(int dir)
+{
+    if (!hasRegion()) return;
+    const int64_t tol = kEngineSampleRate / 500;
+    const int ia = beatIndexNear(m_a, tol), ib = beatIndexNear(m_b, tol);
+    int64_t a, b;
+    if (ia >= 0 && ib > ia) {
+        const int n = ib - ia;
+        const int na = ia + dir * n, nb = ib + dir * n;
+        if (na < 0 || size_t(nb) >= m_beats.size()) return;
+        a = m_beats[size_t(na)];
+        b = m_beats[size_t(nb)];
+    } else {
+        const int64_t len = m_b - m_a;
+        a = m_a + dir * len;
+        b = m_b + dir * len;
+    }
+    if (a < 0 || b > length()) return;
+    const bool wasInside = playhead() >= m_a && playhead() <= m_b;
+    setRegion(a, b, enabled());
+    m_ctrl->resetPasses();
+    if (wasInside) AppContext::Get().engine().seek(a);
+    scheduleSave();
+}
+
+// ---------------------------------------------------------------------------
+// Trainer
+// ---------------------------------------------------------------------------
+TrainerSettings LoopControls::trainer() const
+{
+    TrainerSettings t;
+    t.countInBeats = m_state.countInBeats;
+    t.countInEveryPass = m_state.countInEveryPass;
+    t.speedUp = m_state.speedUp;
+    t.speedStart = m_state.speedStart;
+    t.speedStep = m_state.speedStep;
+    t.speedEvery = m_state.speedEvery;
+    t.speedTarget = m_state.speedTarget;
+    return t;
+}
+
+void LoopControls::setTrainer(const TrainerSettings& t)
+{
+    const bool speedTurnedOn = t.speedUp && !m_state.speedUp;
+    const bool speedParamsChanged = t.speedStart != m_state.speedStart;
+    m_state.countInBeats = std::clamp(t.countInBeats, 0, 16);
+    m_state.countInEveryPass = t.countInEveryPass;
+    m_state.speedUp = t.speedUp;
+    m_state.speedStart = std::clamp(t.speedStart, 25, 150);
+    m_state.speedStep = std::clamp(t.speedStep, -50, 50);
+    m_state.speedEvery = std::clamp(t.speedEvery, 1, 99);
+    m_state.speedTarget = std::clamp(t.speedTarget, 25, 150);
+    applyTrainer();
+    if (t.speedUp && (speedTurnedOn || speedParamsChanged)) {
+        m_ctrl->resetPasses();
+        if (auto* pp = dynamic_cast<PracticePanel*>(GetParent()); pp && pp->speedControl())
+            pp->speedControl()->setSpeed(m_state.speedStart / 100.0);
+        else
+            AppContext::Get().engine().setSpeed(m_state.speedStart / 100.0);
+    }
+    scheduleSave();
+    sync();
+}
+
+void LoopControls::applyTrainer()
+{
+    m_ctrl->setCountIn(m_state.countInBeats, int64_t(std::llround(beatFrames())),
+                       m_analysisReady ? m_analysis.beatsPerBar : 4, m_state.countInEveryPass);
+    const bool keepSpeed = m_ctrl->speedTrainerOn() && m_state.speedUp;
+    const double cur = keepSpeed ? m_ctrl->trainerSpeed() : m_state.speedStart / 100.0;
+    m_ctrl->setSpeedTrainer(m_state.speedUp, cur, m_state.speedStep / 100.0, m_state.speedEvery, m_state.speedTarget / 100.0);
+}
+
+void LoopControls::setCrossfadeMs(double ms)
+{
+    m_ctrl->setCrossfadeFrames(int(std::lround(ms * kEngineSampleRate / 1000.0)));
+}
+
+// ---------------------------------------------------------------------------
+// Timer, keyboard, menu
+// ---------------------------------------------------------------------------
+void LoopControls::onTimer(wxTimerEvent&)
+{
+    if (m_job && !m_analysisReady && m_job->done.load()) onAnalysisDone();
+    const int passes = m_ctrl->passes();
+    if (passes != m_lastPasses) { m_lastPasses = passes; sync(); }
+    if (m_ctrl->speedTrainerOn()) {
+        const double sp = m_ctrl->trainerSpeed();
+        if (std::abs(sp - m_lastTrainerSpeed) > 1e-6) {
+            m_lastTrainerSpeed = sp;
+            if (auto* pp = dynamic_cast<PracticePanel*>(GetParent()); pp && pp->speedControl() &&
+                std::abs(pp->speedControl()->speed() - sp) > 0.004)
+                pp->speedControl()->setSpeed(sp);
+        }
+    }
+    m_lane->tick();
+    m_side->tick();
+}
+
+void LoopControls::onCharHook(wxKeyEvent& e)
+{
+    wxWindow* focus = wxWindow::FindFocus();
+    if (!IsShownOnScreen() || !m_audio || dynamic_cast<wxTextCtrl*>(focus) || dynamic_cast<wxSpinCtrl*>(focus) ||
+        (focus && dynamic_cast<wxSpinCtrl*>(focus->GetParent()))) {
+        e.Skip();
+        return;
+    }
+    const int k = e.GetKeyCode();
+    const bool ctrl = e.ControlDown(), shift = e.ShiftDown(), alt = e.AltDown();
+    const bool plain = !ctrl && !alt;
+    if (plain && !shift && (k == 'L')) setEnabled(!enabled());
+    else if (plain && k == '[') setEdgeAtPlayhead(false);
+    else if (plain && k == ']') setEdgeAtPlayhead(true);
+    else if (plain && k == 'B') { if (shift) loopCurrentSection(); else loopCurrentBar(1); }
+    else if (ctrl && (k == WXK_LEFT || k == WXK_RIGHT)) nudgeEdge(shift, k == WXK_LEFT ? -1 : 1, alt);
+    else if (ctrl && !shift && (k == WXK_UP || k == WXK_DOWN)) scaleLength(k == WXK_UP);
+    else if (plain && !shift && (k == WXK_PAGEUP || k == WXK_PAGEDOWN)) shiftLoop(k == WXK_PAGEUP ? -1 : 1);
+    else if (plain && !shift && k == 'M') addLoopAsSection();
+    else if (plain && !shift && k >= '1' && k <= '9') loopSection(k - '1');
+    else if (plain && !shift && k == 'T') { auto t = trainer(); t.speedUp = !t.speedUp; setTrainer(t); }
+    else if (plain && !shift && k == 'C') {
+        auto t = trainer();
+        t.countInBeats = t.countInBeats ? 0 : (m_analysisReady ? m_analysis.beatsPerBar : 4);
+        setTrainer(t);
+    }
+    else e.Skip();
+}
+
+void LoopControls::showMenu()
+{
+    wxMenu m;
+    m.AppendCheckItem(ID_Toggle, "Loop on/off\tL")->Check(enabled());
+    m.Append(ID_ClearLoop, "Clear loop");
+    m.AppendSeparator();
+    m.Append(ID_SetA, "Set start (A) at playhead\t[");
+    m.Append(ID_SetB, "Set end (B) at playhead\t]");
+    m.Append(ID_Bar, "Loop current bar\tB");
+    m.Append(ID_Bars2, "Loop 2 bars from here");
+    m.Append(ID_Bars4, "Loop 4 bars from here");
+    m.Append(ID_Section, "Loop current section\tShift+B");
+    m.AppendSeparator();
+    m.Append(ID_NudgeAL, "Nudge start earlier\tCtrl+Left");
+    m.Append(ID_NudgeAR, "Nudge start later\tCtrl+Right");
+    m.Append(ID_NudgeBL, "Nudge end earlier\tCtrl+Shift+Left");
+    m.Append(ID_NudgeBR, "Nudge end later\tCtrl+Shift+Right");
+    m.Append(ID_Double, "Double loop length\tCtrl+Up");
+    m.Append(ID_Halve, "Halve loop length\tCtrl+Down");
+    m.Append(ID_Prev, "Move loop back\tPgUp");
+    m.Append(ID_Next, "Move loop forward\tPgDn");
+    m.AppendSeparator();
+    m.Append(ID_AddSection, "Save loop as section\tM");
+    m.Append(ID_Detect, "Re-detect sections");
+    m.Append(ID_BarOne, "Bar 1 starts at playhead");
+    m.Bind(wxEVT_MENU, [this](wxCommandEvent& ev) {
+        switch (ev.GetId()) {
+        case ID_Toggle: setEnabled(!enabled()); break;
+        case ID_ClearLoop: clear(); break;
+        case ID_SetA: setEdgeAtPlayhead(false); break;
+        case ID_SetB: setEdgeAtPlayhead(true); break;
+        case ID_Bar: loopCurrentBar(1); break;
+        case ID_Bars2: loopCurrentBar(2); break;
+        case ID_Bars4: loopCurrentBar(4); break;
+        case ID_Section: loopCurrentSection(); break;
+        case ID_NudgeAL: nudgeEdge(false, -1, false); break;
+        case ID_NudgeAR: nudgeEdge(false, 1, false); break;
+        case ID_NudgeBL: nudgeEdge(true, -1, false); break;
+        case ID_NudgeBR: nudgeEdge(true, 1, false); break;
+        case ID_Double: scaleLength(true); break;
+        case ID_Halve: scaleLength(false); break;
+        case ID_Prev: shiftLoop(-1); break;
+        case ID_Next: shiftLoop(1); break;
+        case ID_AddSection: addLoopAsSection(); break;
+        case ID_Detect: detectSections(true); break;
+        case ID_BarOne: setBarOneAt(playhead()); break;
+        }
+    });
+    PopupMenu(&m, m_menuBtn->GetPosition() + wxPoint(0, m_menuBtn->GetSize().y));
+}
+
+void LoopControls::showSectionMenu(wxWindow* where, int i)
+{
+    if (i < 0 || i >= int(m_state.sections.size())) return;
+    enum { M_Loop = wxID_HIGHEST + 500, M_Rename, M_Delete, M_Split, M_Seek, M_Preset0 };
+    static const char* kPresets[] = {"Intro", "Verse", "Pre-Chorus", "Chorus", "Bridge", "Solo", "Instrumental", "Outro"};
+    wxMenu m;
+    m.Append(M_Loop, wxString::FromUTF8("⟳ Loop this section"));
+    m.Append(M_Seek, "Play from here");
+    auto* names = new wxMenu;
+    for (int k = 0; k < int(std::size(kPresets)); ++k) names->Append(M_Preset0 + k, kPresets[k]);
+    names->AppendSeparator();
+    names->Append(M_Rename, "Custom name...\tF2");
+    m.AppendSubMenu(names, "Rename");
+    m.Append(M_Split, "Split at playhead");
+    m.Append(M_Delete, "Delete\tDel");
+    m.Bind(wxEVT_MENU, [this, i](wxCommandEvent& ev) {
+        const int id = ev.GetId();
+        if (id == M_Loop) loopSection(i);
+        else if (id == M_Seek) AppContext::Get().engine().seek(m_state.sections[size_t(i)].a);
+        else if (id == M_Rename) { if (onRenameRequest) onRenameRequest(i); }
+        else if (id == M_Delete) removeSection(i);
+        else if (id == M_Split) splitSectionAt(playhead());
+        else if (id >= M_Preset0 && id < M_Preset0 + int(std::size(kPresets))) renameSection(i, kPresets[id - M_Preset0]);
+    });
+    where->PopupMenu(&m);
 }
 
 } // namespace rm

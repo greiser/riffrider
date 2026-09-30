@@ -1,0 +1,324 @@
+#include "loop/LoopLane.h"
+#include "app/AppContext.h"
+#include "loop/LoopControls.h"
+#include "waveform/WaveformPanel.h"
+
+#include <wx/dcbuffer.h>
+#include <wx/dcgraph.h>
+#include <wx/graphics.h>
+
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+namespace rm {
+namespace {
+const wxColour kBg(30, 33, 40);
+const wxColour kRuler(38, 42, 50);
+const wxColour kTick(92, 99, 114);
+const wxColour kText(170, 176, 190);
+const wxColour kLoop(255, 184, 48);
+const wxColour kLoopOff(150, 150, 150);
+const wxColour kPlayhead(255, 82, 82);
+constexpr int64_t kMinLoop = kEngineSampleRate / 20;
+} // namespace
+
+wxString FormatClock(int64_t frames, bool fine)
+{
+    double s = std::max(0.0, FramesToSeconds(frames));
+    const int m = int(s / 60);
+    s -= m * 60;
+    return fine ? wxString::Format("%d:%05.2f", m, s) : wxString::Format("%d:%02d", m, int(s));
+}
+
+wxColour SectionColour(const std::string& name)
+{
+    static const wxColour pal[] = {
+        {66, 133, 244}, {0, 172, 193}, {156, 102, 230}, {245, 124, 0}, {67, 160, 71},
+        {236, 64, 122}, {124, 179, 66}, {255, 179, 0}, {92, 107, 192}, {141, 110, 99},
+    };
+    size_t idx;
+    if (name.size() == 1 && name[0] >= 'A' && name[0] <= 'Z') idx = size_t(name[0] - 'A');
+    else {
+        std::string base = name;
+        while (!base.empty() && (base.back() == '\'' || base.back() == ' ' || std::isdigit(static_cast<unsigned char>(base.back()))))
+            base.pop_back();
+        uint32_t h = 2166136261u;
+        for (unsigned char c : base) { h ^= uint32_t(std::tolower(c)); h *= 16777619u; }
+        idx = h;
+    }
+    return pal[idx % std::size(pal)];
+}
+
+LoopLane::LoopLane(wxWindow* parent, LoopControls* loop)
+    : wxWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE), m_loop(loop)
+{
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
+    SetMinSize(wxSize(-1, FromDIP(42)));
+    SetToolTip("Drag: select a loop. Drag the orange handles to adjust (snaps to bars/beats; hold Alt for free). "
+               "Click a section to loop it, double-click to rename, right-click for more.");
+    Bind(wxEVT_PAINT, &LoopLane::onPaint, this);
+    Bind(wxEVT_LEFT_DOWN, &LoopLane::onDown, this);
+    Bind(wxEVT_MOTION, &LoopLane::onMove, this);
+    Bind(wxEVT_LEFT_UP, &LoopLane::onUp, this);
+    Bind(wxEVT_LEFT_DCLICK, &LoopLane::onDClick, this);
+    Bind(wxEVT_RIGHT_DOWN, &LoopLane::onRight, this);
+    Bind(wxEVT_LEAVE_WINDOW, [this](wxMouseEvent&) { if (m_hoverSection != -1) { m_hoverSection = -1; Refresh(false); } });
+    Bind(wxEVT_MOUSE_CAPTURE_LOST, [this](wxMouseCaptureLostEvent&) { m_drag = Drag::None; m_guide = -1; Refresh(false); });
+    loop->addListener([this] { Refresh(false); });
+}
+
+void LoopLane::tick()
+{
+    const auto* w = m_loop->waveform();
+    const int64_t vs = w->viewStart(), ve = w->viewEnd(), ph = m_loop->playhead();
+    if (vs != m_lastVs || ve != m_lastVe || std::abs(frameToX(ph) - frameToX(m_lastPh)) >= 1) {
+        m_lastVs = vs; m_lastVe = ve; m_lastPh = ph;
+        Refresh(false);
+    }
+}
+
+int64_t LoopLane::xToFrame(int x) const { return m_loop->waveform()->xToFrame(x); }
+int LoopLane::frameToX(int64_t f) const { return m_loop->waveform()->frameToX(f); }
+int LoopLane::chipHeight() const { return FromDIP(18); }
+
+int LoopLane::sectionAtX(int x, int y) const
+{
+    if (y > chipHeight()) return -1;
+    // Innermost (shortest) section wins where sections overlap.
+    const auto& secs = m_loop->sections();
+    int best = -1;
+    for (size_t i = 0; i < secs.size(); ++i)
+        if (x >= frameToX(secs[i].a) && x < frameToX(secs[i].b) &&
+            (best < 0 || secs[i].b - secs[i].a < secs[size_t(best)].b - secs[size_t(best)].a)) best = int(i);
+    return best;
+}
+
+LoopLane::Drag LoopLane::hitTest(int x, int y) const
+{
+    if (!m_loop->hasRegion()) return Drag::NewLoop;
+    const int xa = frameToX(m_loop->loopA()), xb = frameToX(m_loop->loopB());
+    const int tol = FromDIP(6);
+    if (std::abs(x - xb) <= tol && x >= xb - tol) return Drag::EdgeB;
+    if (std::abs(x - xa) <= tol) return Drag::EdgeA;
+    if (y > chipHeight() && x > xa && x < xb) return Drag::Move;
+    return Drag::NewLoop;
+}
+
+void LoopLane::onPaint(wxPaintEvent&)
+{
+    wxAutoBufferedPaintDC pdc(this);
+    const wxSize sz = GetClientSize();
+    pdc.SetBackground(wxBrush(kBg));
+    pdc.Clear();
+    if (m_loop->length() <= 0) return;
+    wxGCDC dc(pdc);
+    const int chipH = chipHeight();
+    const int rulerY = chipH + FromDIP(2);
+    const int rulerH = sz.y - rulerY;
+    dc.SetPen(*wxTRANSPARENT_PEN);
+    dc.SetBrush(wxBrush(kRuler));
+    dc.DrawRectangle(0, rulerY, sz.x, rulerH);
+
+    // --- section chips ---
+    const auto& secs = m_loop->sections();
+    const int active = m_loop->activeSection();
+    wxFont small = GetFont().Scaled(0.85f);
+    wxFont smallBold = small.Bold();
+    // Longest first, so sections nested inside others are drawn on top.
+    std::vector<size_t> order(secs.size());
+    for (size_t k = 0; k < order.size(); ++k) order[k] = k;
+    std::stable_sort(order.begin(), order.end(), [&](size_t p, size_t q) { return secs[p].b - secs[p].a > secs[q].b - secs[q].a; });
+    for (size_t i : order) {
+        int x0 = frameToX(secs[i].a), x1 = frameToX(secs[i].b);
+        if (x1 < 0 || x0 > sz.x) continue;
+        x0 = std::max(x0, -4);
+        x1 = std::min(x1, sz.x + 4);
+        wxColour c = SectionColour(secs[i].name);
+        const bool hi = int(i) == active || int(i) == m_hoverSection;
+        if (!hi) c = wxColour(c.Red() * 6 / 10 + 12, c.Green() * 6 / 10 + 12, c.Blue() * 6 / 10 + 14);
+        dc.SetBrush(wxBrush(c));
+        dc.SetPen(int(i) == active ? wxPen(wxColour(255, 255, 255), FromDIP(1)) : *wxTRANSPARENT_PEN);
+        dc.DrawRoundedRectangle(x0 + 1, FromDIP(1), std::max(2, x1 - x0 - 2), chipH - FromDIP(1), FromDIP(4));
+        dc.SetFont(int(i) == active ? smallBold : small);
+        dc.SetTextForeground(wxColour(255, 255, 255));
+        wxString name = wxString::FromUTF8(secs[i].name);
+        const int avail = x1 - x0 - FromDIP(8);
+        if (avail > FromDIP(8)) {
+            wxString shown = name;
+            while (!shown.empty() && dc.GetTextExtent(shown).x > avail) shown.RemoveLast();
+            if (shown.length() < name.length() && shown.length() > 1) { shown.RemoveLast(); shown += wxString::FromUTF8("\xE2\x80\xA6"); }
+            const int ty = (chipH - dc.GetTextExtent("Ag").y) / 2 + FromDIP(1);
+            dc.DrawText(shown, std::max(x0, 0) + FromDIP(5), ty);
+        }
+    }
+
+    // --- bar ruler ---
+    const auto& bars = m_loop->bars();
+    const auto& beats = m_loop->beats();
+    const double fpp = m_loop->framesPerPixel();
+    const double beatPx = m_loop->beatFrames() / fpp;
+    dc.SetFont(small);
+    dc.SetTextForeground(kText);
+    if (beatPx >= FromDIP(6)) {
+        dc.SetPen(wxPen(wxColour(125, 132, 148)));
+        for (int64_t b : beats) {
+            const int x = frameToX(b);
+            if (x < 0 || x > sz.x) continue;
+            dc.DrawLine(x, sz.y - FromDIP(7), x, sz.y - FromDIP(3));
+        }
+    }
+    if (!bars.empty()) {
+        const double barPx = beatPx * 4;
+        int every = 1;
+        while (barPx * every < FromDIP(30)) every *= 2;
+        dc.SetPen(wxPen(kTick));
+        for (size_t i = 0; i < bars.size(); ++i) {
+            const int x = frameToX(bars[i]);
+            if (x < -40 || x > sz.x) continue;
+            if (i % size_t(every) != 0) {
+                if (barPx >= FromDIP(3)) dc.DrawLine(x, sz.y - FromDIP(7), x, sz.y);
+                continue;
+            }
+            dc.DrawLine(x, rulerY, x, sz.y);
+            dc.DrawText(wxString::Format("%zu", i + 1), x + FromDIP(3), rulerY + FromDIP(2));
+        }
+    } else {
+        dc.DrawText(m_loop->analysisReady() ? "no beat grid" : "detecting tempo...", FromDIP(6), rulerY + FromDIP(3));
+    }
+
+    // --- loop bracket + handles ---
+    if (m_loop->hasRegion()) {
+        const bool on = m_loop->enabled();
+        const wxColour lc = on ? kLoop : kLoopOff;
+        const int xa = frameToX(m_loop->loopA()), xb = frameToX(m_loop->loopB());
+        dc.SetPen(*wxTRANSPARENT_PEN);
+        dc.SetBrush(wxBrush(wxColour(lc.Red(), lc.Green(), lc.Blue(), on ? 70 : 45)));
+        dc.DrawRectangle(xa, rulerY, std::max(1, xb - xa), rulerH);
+        dc.SetBrush(wxBrush(lc));
+        dc.DrawRectangle(xa, sz.y - FromDIP(4), std::max(1, xb - xa), FromDIP(4));
+        const int hw = FromDIP(7);
+        auto handle = [&](int x, bool left) {
+            wxPoint tri[3];
+            if (left) { tri[0] = {x, rulerY}; tri[1] = {x + hw, rulerY}; tri[2] = {x, rulerY + hw + FromDIP(3)}; }
+            else { tri[0] = {x, rulerY}; tri[1] = {x - hw, rulerY}; tri[2] = {x, rulerY + hw + FromDIP(3)}; }
+            dc.SetPen(*wxTRANSPARENT_PEN);
+            dc.SetBrush(wxBrush(lc));
+            dc.DrawPolygon(3, tri);
+            dc.SetPen(wxPen(lc, FromDIP(2)));
+            dc.DrawLine(x, rulerY, x, sz.y);
+        };
+        handle(xa, true);
+        handle(xb, false);
+        // A / B letters
+        dc.SetFont(smallBold);
+        dc.SetTextForeground(wxColour(20, 20, 20));
+    }
+
+    if (m_guide >= 0) {
+        const int gx = frameToX(m_guide);
+        dc.SetPen(wxPen(wxColour(255, 255, 255, 200), 1, wxPENSTYLE_SHORT_DASH));
+        dc.DrawLine(gx, 0, gx, sz.y);
+    }
+    const int px = frameToX(m_loop->playhead());
+    if (px >= 0 && px <= sz.x) {
+        dc.SetPen(wxPen(kPlayhead, FromDIP(2)));
+        dc.DrawLine(px, rulerY, px, sz.y);
+    }
+}
+
+void LoopLane::onDown(wxMouseEvent& e)
+{
+    if (m_loop->length() <= 0) return;
+    m_downX = e.GetX();
+    m_downY = e.GetY();
+    m_downFrame = xToFrame(e.GetX());
+    m_origA = m_loop->loopA();
+    m_origB = m_loop->loopB();
+    m_pendingKind = hitTest(e.GetX(), e.GetY());
+    m_drag = Drag::Pending;
+    if (!HasCapture()) CaptureMouse();
+}
+
+void LoopLane::onMove(wxMouseEvent& e)
+{
+    if (m_drag == Drag::None) {
+        const Drag h = hitTest(e.GetX(), e.GetY());
+        SetCursor(h == Drag::EdgeA || h == Drag::EdgeB ? wxCursor(wxCURSOR_SIZEWE)
+                  : h == Drag::Move ? wxCursor(wxCURSOR_HAND) : wxNullCursor);
+        const int s = sectionAtX(e.GetX(), e.GetY());
+        if (s != m_hoverSection) { m_hoverSection = s; Refresh(false); }
+        return;
+    }
+    if (m_drag == Drag::Pending) {
+        if (std::abs(e.GetX() - m_downX) < FromDIP(3)) return;
+        m_drag = m_pendingKind;
+    }
+    const int64_t len = m_loop->length();
+    const int64_t f = std::clamp<int64_t>(xToFrame(e.GetX()), 0, len);
+    const bool on = m_loop->enabled() || m_drag == Drag::NewLoop;
+    switch (m_drag) {
+    case Drag::EdgeA: {
+        const int64_t a = std::min(m_loop->snap(f), m_origB - kMinLoop);
+        m_guide = a;
+        m_loop->setRegion(a, m_origB, on);
+        break;
+    }
+    case Drag::EdgeB: {
+        const int64_t b = std::max(m_loop->snap(f), m_origA + kMinLoop);
+        m_guide = b;
+        m_loop->setRegion(m_origA, b, on);
+        break;
+    }
+    case Drag::Move: {
+        const int64_t w = m_origB - m_origA;
+        int64_t a = std::clamp<int64_t>(m_origA + (f - m_downFrame), 0, len - w);
+        const int64_t sa = m_loop->snap(a);
+        a = std::clamp<int64_t>(sa, 0, len - w);
+        m_guide = a;
+        m_loop->setRegion(a, a + w, on);
+        break;
+    }
+    case Drag::NewLoop: {
+        const int64_t a0 = m_loop->snap(std::clamp<int64_t>(m_downFrame, 0, len)), b0 = m_loop->snap(f);
+        m_guide = b0;
+        if (std::abs(b0 - a0) >= kMinLoop) m_loop->setRegion(std::min(a0, b0), std::max(a0, b0), true);
+        break;
+    }
+    default: break;
+    }
+}
+
+void LoopLane::onUp(wxMouseEvent& e)
+{
+    if (HasCapture()) ReleaseMouse();
+    const Drag d = m_drag;
+    m_drag = Drag::None;
+    m_guide = -1;
+    if (d == Drag::Pending) {
+        // A click: loop the section chip, or seek on the ruler.
+        const int s = sectionAtX(e.GetX(), e.GetY());
+        if (s >= 0) m_loop->loopSection(s);
+        else AppContext::Get().engine().seek(std::clamp<int64_t>(xToFrame(e.GetX()), 0, m_loop->length()));
+    } else if (d == Drag::NewLoop && m_loop->hasRegion()) {
+        const int64_t ph = m_loop->playhead();
+        if (ph < m_loop->loopA() || ph > m_loop->loopB()) AppContext::Get().engine().seek(m_loop->loopA());
+        m_loop->controller()->resetPasses();
+    }
+    m_loop->commit();
+    Refresh(false);
+}
+
+void LoopLane::onDClick(wxMouseEvent& e)
+{
+    const int s = sectionAtX(e.GetX(), e.GetY());
+    if (s >= 0 && m_loop->onRenameRequest) m_loop->onRenameRequest(s);
+}
+
+void LoopLane::onRight(wxMouseEvent& e)
+{
+    const int s = sectionAtX(e.GetX(), e.GetY());
+    if (s >= 0) m_loop->showSectionMenu(this, s);
+}
+
+} // namespace rm

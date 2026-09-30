@@ -4,5 +4,14 @@ list(APPEND RM_SOURCES
   src/loop/LoopController.cpp
   src/loop/LoopControls.h
   src/loop/LoopControls.cpp
+  src/loop/LoopLane.h
+  src/loop/LoopLane.cpp
+  src/loop/LoopSidePanel.h
+  src/loop/LoopSidePanel.cpp
+  src/loop/LoopStore.h
+  src/loop/LoopStore.cpp
+  src/loop/SongAnalysis.h
+  src/loop/SongAnalysis.cpp
+  src/loop/LoopSelfTest.cpp
   src/loop/LoopCli.cpp
 )

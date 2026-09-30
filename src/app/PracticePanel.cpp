@@ -48,7 +48,14 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     auto* s = new wxBoxSizer(wxVERTICAL);
     s->Add(bar, 0, wxEXPAND | wxALL, gap);
     s->Add(m_title, 0, wxLEFT | wxRIGHT | wxBOTTOM, gap);
-    s->Add(m_wave, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, gap);
+    // Loop piece: bar/section lane above the waveform, sections panel at the right.
+    auto* waveCol = new wxBoxSizer(wxVERTICAL);
+    waveCol->Add(m_loop->lane(), 0, wxEXPAND);
+    waveCol->Add(m_wave, 1, wxEXPAND);
+    auto* body = new wxBoxSizer(wxHORIZONTAL);
+    body->Add(waveCol, 1, wxEXPAND);
+    body->Add(m_loop->sidePanel(), 0, wxEXPAND | wxLEFT, gap);
+    s->Add(body, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, gap);
     SetSizer(s);
 
     // The Open button is handled by the frame's File>Open handler.

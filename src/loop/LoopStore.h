@@ -1,0 +1,35 @@
+#pragma once
+// Per-song loop state persisted in the user cache:
+//   <cacheDir>/loops/<songkey>.ini
+// The song key is a content hash (size + first/last 256 KiB), so sections
+// survive renaming or moving the file. Owned by: loop/region piece.
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace rm {
+
+struct Section {
+    std::string name;
+    int64_t a = 0, b = 0;   // frames
+};
+
+struct SongLoopState {
+    std::vector<Section> sections;
+    bool analyzed = false;      // auto-detection ran once (don't re-add deleted sections)
+    int downbeat = -1;          // user "bar 1 here" override (beat index mod beatsPerBar), -1 = auto
+    int64_t loopA = 0, loopB = 0;
+    bool loopOn = false;
+    // trainer
+    int countInBeats = 0;
+    bool countInEveryPass = false;
+    bool speedUp = false;
+    int speedStart = 70, speedStep = 5, speedEvery = 2, speedTarget = 100;   // percent / passes
+};
+
+std::string SongKey(const std::string& pathUtf8);                 // "" if unreadable
+std::string SongStatePath(const std::string& pathUtf8);           // "" if no key
+bool LoadSongLoopState(const std::string& pathUtf8, SongLoopState& out);
+bool SaveSongLoopState(const std::string& pathUtf8, const SongLoopState& st);
+
+} // namespace rm
