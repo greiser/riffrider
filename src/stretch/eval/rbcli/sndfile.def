@@ -1,0 +1,9 @@
+LIBRARY libsndfile_x64
+EXPORTS
+    sf_open
+    sf_close
+    sf_strerror
+    sf_command
+    sf_readf_float
+    sf_writef_float
+    sf_seek

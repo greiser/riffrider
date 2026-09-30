@@ -1,16 +1,41 @@
 #pragma once
 // Time-stretch processors. Owned by: time-stretch/speed piece.
 //
-// CreateDefaultTimeStretch() is what the engine installs at startup; the
-// time-stretch piece changes it to return its Rubber Band R3 ("finer")
-// implementation. rm::rubberband is already linked (see cmake/Dependencies.cmake).
+// CreateDefaultTimeStretch() is what the engine installs at startup. It returns
+// RubberBandStretch, pulled by the audio thread through ISourceReader (see
+// audio/Processors.h):
+//
+//   source -> Rubber Band R3 "finer", real-time mode, mid/side, formant-preserving
+//          -> TransientRestorer (original attacks put back when slowing down;
+//             bit-exact dry bypass at exactly 100 % / 0 st)
+//          -> output guard (soft clip of phase-vocoder overshoot, no gain riding)
+//
+// Speed changes are applied on the audio thread each block (Rubber Band ramps
+// them without discontinuities); seeks are primed so output frame 0 is exactly
+// the new position. Beyond ITimeStretch this adds an independent pitch shift
+// (semitones, fractional part = cents) and a speed-automation test hook.
+// UI/CLI code reaches it via AsRubberBand(engine.timeStretch()).
 #include "audio/Processors.h"
+#include "stretch/TransientRestorer.h"
 
+#include <array>
 #include <atomic>
+#include <chrono>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace RubberBand { class RubberBandStretcher; }
 
 namespace rm {
 
-// Placeholder: plays the source unchanged and IGNORES speed (logs once).
+inline constexpr double kMinSpeed = 0.25;
+inline constexpr double kMaxSpeed = 2.0;
+inline constexpr double kMaxPitchSemitones = 12.0;   // +-12 semitones
+
+// Plays the source unchanged and IGNORES speed. Kept for A/B tests
+// (--stretch-config engine=passthrough).
 class PassthroughStretch final : public ITimeStretch {
 public:
     const char* name() const noexcept override { return "passthrough"; }
@@ -23,6 +48,145 @@ private:
     std::atomic<double> m_speed{1.0};
 };
 
+// Construction-time options of the Rubber Band stretcher (R3 options that
+// cannot change while running). Defaults are the tuned, shipped settings.
+struct StretchConfig {
+    bool passthrough = false;        // engine=passthrough: bypass (A/B testing only)
+    bool channelsTogether = true;    // R3 mid/side stereo handling (channels=together|apart):
+                                     // focused centre, mono-compatible, no phasy widening
+    bool limiter = true;             // output guard (limiter=clip|on|off): stretched loud masters
+                                     // overshoot 0 dBFS by 1-3 dB; never hard-clip them
+    bool softClip = true;            // limiter=clip (default): smooth knee 0.9 -> -0.1 dBFS on the
+                                     // overs only; limiter=on: lookahead gain-riding limiter
+                                     // (measurably adds spectral flux / level modulation)
+    double limiterReleaseMs = 20.0;  // release of limiter=on (release=<ms>)
+    bool restoreTransients = true;   // put the original attacks back when slowing down
+                                     // (transients=restore|off, see TransientRestorer.h)
+    bool unityBypass = true;         // bit-exact dry output at exactly 100 % / 0 st (bypass=on|off)
+    bool formantPreserved = true;    // keep vocal/instrument timbre when pitch-shifting
+    bool windowShort = false;        // R3 single-window mode: lower latency, lower quality
+    int pitchMode = 2;               // 0 speed, 1 quality, 2 consistency (pitchmode=speed|quality|consistency)
+    // Parses "key=value,..." (engine=rb3|passthrough, channels=together|apart,
+    // formant=on|off, window=standard|short, limiter=clip|on|off, release=<ms>,
+    // transients=restore|off, bypass=on|off, pitchmode=consistency|quality|speed).
+    // Returns false with *err on error.
+    bool parse(const std::string& s, std::string* err);
+    std::string describe() const;
+};
+
+// Output guard (stereo, RT-safe, no allocation after init), delayed by a
+// fixed lookahead. softClip (default): smooth tanh knee from 0.9 to the
+// ceiling, applied only to samples above 0.9 -- no gain riding, so no pumping
+// or added spectral flux. Otherwise: lookahead peak limiter (min-hold + box
+// smoothing, gain already down when a peak arrives). Needed because the
+// phase-vocoder output of a 0 dBFS master routinely overshoots by 1-3 dB.
+class PeakLimiter {
+public:
+    static constexpr int kLookahead = 64;           // frames (1.45 ms @ 44.1 kHz)
+    void init(int sampleRate, float ceiling = 0.9886f /* -0.1 dBFS */, double releaseMs = 20.0,
+              bool softClip = false);
+    void reset() noexcept;
+    // In place, interleaved stereo. Output is delayed by kLookahead frames.
+    // active=false: pure delay (gain 1), used during the bit-exact unity bypass.
+    void process(float* lr, size_t frames, bool active = true) noexcept;
+    float gainReductionDb() const noexcept { return m_maxGrDb; }
+private:
+    float m_ceiling = 0.966f, m_release = 0.0f;
+    bool m_softClip = false;
+    std::array<float, kLookahead * 2> m_delay{};    // audio delay line (interleaved)
+    std::array<float, kLookahead + 1> m_hold{};     // gain requests for the min-hold
+    std::array<float, kLookahead> m_box{};          // box-filter history
+    int m_pos = 0, m_holdPos = 0, m_boxPos = 0;
+    double m_boxSum = kLookahead;
+    float m_env = 1.0f;
+    float m_maxGrDb = 0.0f;
+};
+
+class RubberBandStretch final : public ITimeStretch {
+public:
+    explicit RubberBandStretch(StretchConfig cfg = {});
+    ~RubberBandStretch() override;
+
+    const char* name() const noexcept override { return "rubberband-r3"; }
+    void prepare(int sampleRate, int channels, size_t maxBlockFrames) override;
+    void setSpeed(double speed) noexcept override;
+    double speed() const noexcept override { return m_speed.load(); }
+    void reset() noexcept override;
+    size_t process(ISourceReader& src, float* out, size_t frames) noexcept override;
+    int64_t latencySourceFrames() const noexcept override { return m_latency.load(); }
+
+    // Any thread. Independent pitch shift; fractional semitones = cents
+    // (e.g. -1.25 = down 1 semitone 25 cents). Clamped to +-12.
+    void setPitchSemitones(double semitones) noexcept;
+    double pitchSemitones() const noexcept { return m_pitchSemis.load(); }
+
+    const StretchConfig& config() const { return m_cfg; }
+    // Latency in ms from the stretcher's input to the output at the current
+    // settings (Rubber Band start delay + transient-restorer and limiter
+    // lookahead): how long a speed change takes to be heard. Seeks are primed,
+    // so they start instantly. Informational.
+    double latencyMs() const noexcept;
+    int restoredTransients() const noexcept { return m_restorer.restoredCount(); }
+
+    // Test hook (UI thread, before rendering): speed automation keyed on output
+    // time in seconds since the last reset, e.g. {{0,1.0},{5,0.5},{10,0.75}}.
+    // Lets --render-wav prove glitch-free speed changes during playback.
+    void setSpeedSchedule(const std::vector<std::pair<double, double>>& points);
+
+private:
+    void applyParams() noexcept;
+    void prime() noexcept;
+    void feed(ISourceReader& src) noexcept;
+    void padStep() noexcept;
+    void produce(size_t maxFrames) noexcept;
+    size_t emit(size_t n, float* out, bool fadeOut) noexcept;
+    bool useLimiter() const noexcept { return m_cfg.limiter && m_channels == 2; }
+
+    StretchConfig m_cfg;
+    std::unique_ptr<RubberBand::RubberBandStretcher> m_rb;
+    int m_sampleRate = 44100;
+    int m_channels = 2;
+    size_t m_inChunk = 512;
+
+    std::atomic<double> m_speed{1.0};
+    std::atomic<double> m_pitchSemis{0.0};
+    std::atomic<int64_t> m_latency{0};
+    std::atomic<size_t> m_startDelay{0};
+
+    // Audio-thread state.
+    double m_appliedSpeed = -1.0, m_appliedPitch = -1e9;
+    bool m_needsPrime = true;
+    bool m_resetPending = false;
+    bool m_inputEnded = false;
+    size_t m_toDrop = 0;
+    size_t m_fadeIn = 0;                 // frames of fade-in remaining after a reset
+    int64_t m_inputFed = 0;              // real source frames fed since reset
+    double m_heard = 0.0;                // source frames heard (emitted) since reset
+    double m_prodSrc = 0.0;              // source position of the next stretcher output frame
+    int64_t m_outCount = 0;              // output frames since reset (for the schedule)
+    std::vector<float> m_inter;          // interleaved scratch (m_inChunk frames)
+    std::vector<std::vector<float>> m_in, m_out;
+    std::vector<float*> m_inPtr, m_outPtr;
+    TransientRestorer m_restorer;
+    PeakLimiter m_limiter;
+    std::vector<float> m_tmp;            // interleaved output scratch (outCap frames)
+    bool m_tailFlushed = false;
+    size_t m_padLeft = 0;                // start pad still to feed after a reset
+    bool m_warming = false;              // re-priming after a live seek (budgeted)
+    int m_rbCalls = 0;                   // Rubber Band process() calls in this callback
+    std::chrono::steady_clock::time_point m_lastProcess{};
+    size_t m_limiterSkip = 0;            // limiter delay frames still to swallow after a reset
+
+    static constexpr int kMaxSchedule = 64;
+    std::array<std::pair<int64_t, double>, kMaxSchedule> m_sched{};
+    int m_schedCount = 0, m_schedNext = 0;
+};
+
+// Returns the Rubber Band stretcher if that is what `ts` is, else nullptr.
+RubberBandStretch* AsRubberBand(ITimeStretch& ts) noexcept;
+
+// Stretcher with an explicit config (CLI --stretch-config). Default = shipped.
+TimeStretchPtr CreateTimeStretch(const StretchConfig& cfg);
 TimeStretchPtr CreateDefaultTimeStretch();
 
 } // namespace rm
