@@ -1,4 +1,5 @@
 #include "waveform/WaveformRaster.h"
+#include "waveform/WaveformSpectrum.h"
 
 #include <wx/rawbmp.h>
 
@@ -233,7 +234,13 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
                     const RGBf bright = Mix(base, RGBf{255, 255, 255}, p.overview ? 0.18f : 0.30f);
                     c.oc = Mix(Mix(base, RGBf{255, 255, 255}, 0.12f), Scale(base, dimO), rmsW);
                     c.ic = bright;
-                    if (rmsW <= 0.f) { c.iT = c.iB = mid; }
+                    if (rmsW <= 0.f) {
+                        // cycle-level zoom: a slightly thicker, brighter trace (no RMS core)
+                        c.iT = c.iB = mid;
+                        const float grow = p.overview ? 0.f : 0.45f;
+                        c.oT -= grow; c.oB += grow;
+                        c.oc = Mix(base, RGBf{255, 255, 255}, 0.30f);
+                    }
                     else if (rmsW < 1.f) {   // shrink the core toward the centre as it fades
                         c.iT = mid + (c.iT - mid) * rmsW; c.iB = mid + (c.iB - mid) * rmsW;
                     }
@@ -322,6 +329,138 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
     const auto t2 = clk::now();
     st.summarizeMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
     st.fillMs = std::chrono::duration<double, std::milli>(t2 - t1).count();
+    return st;
+}
+
+} // namespace rm
+
+// ---------------------------------------------------------------- shared pool / spectrum
+
+
+namespace rm {
+
+void ParallelFor(int n, const std::function<void(int)>& fn) { Pool::Get().run(n, fn); }
+
+namespace {
+
+// Heat map close to Audition's spectral display / matplotlib "inferno":
+// black -> indigo -> purple -> red -> orange -> yellow -> pale yellow.
+const Stop kHeat[] = {
+    {0.00f, {6, 6, 12}},
+    {0.14f, {30, 12, 70}},
+    {0.30f, {88, 20, 110}},
+    {0.46f, {150, 38, 100}},
+    {0.62f, {210, 70, 62}},
+    {0.77f, {244, 128, 30}},
+    {0.90f, {250, 196, 50}},
+    {1.00f, {252, 252, 180}},
+};
+
+RGBf HeatColour(float t)
+{
+    t = std::clamp(t, 0.f, 1.f);
+    for (size_t i = 1; i < std::size(kHeat); ++i)
+        if (t <= kHeat[i].t) {
+            const float u = (t - kHeat[i - 1].t) / (kHeat[i].t - kHeat[i - 1].t);
+            return Mix(kHeat[i - 1].c, kHeat[i].c, u);
+        }
+    return kHeat[std::size(kHeat) - 1].c;
+}
+
+} // namespace
+
+WaveRasterStats RasterizeSpectrum(const SpecRasterParams& p, wxBitmap& out)
+{
+    using clk = std::chrono::steady_clock;
+    WaveRasterStats st;
+    const int W = std::max(1, p.width), H = std::max(1, p.height);
+    if (!out.IsOk() || out.GetWidth() != W || out.GetHeight() != H) out.Create(W, H, 24);
+    const auto t0 = clk::now();
+    const int nb = p.spec ? p.spec->bins() : 0;
+    const bool have = p.columns && nb > 0 && p.columns->size() == size_t(W) * size_t(nb);
+
+    // byte -> colour
+    RGBf lut[256];
+    for (int v = 0; v < 256; ++v) {
+        const double db = Spectrogram::ByteToDb(v);
+        const float t = float((db - p.loDb) / std::max(1.0, p.hiDb - p.loDb));
+        lut[v] = HeatColour(std::pow(std::clamp(t, 0.f, 1.f), 1.35f));   // gamma: darker bed, partials pop
+    }
+    // row -> bin range
+    struct Row { float a, b; float guide; float off; };
+    static const std::vector<float> kNoOffsets;
+    const std::vector<float>& offs = p.spec ? p.spec->binOffsets() : kNoOffsets;
+    std::vector<Row> rows(static_cast<size_t>(H));
+    const double lf = std::log(p.fLo), hf = std::log(p.fHi);
+    auto rowFreq = [&](double y) { return std::exp(hf + (lf - hf) * (y / H)); };
+    for (int y = 0; y < H; ++y) {
+        Row& r = rows[size_t(y)];
+        const double fTop = rowFreq(y), fBot = rowFreq(y + 1.0);
+        r.a = float(std::clamp(Spectrogram::FreqBin(fBot), 0.0, double(nb - 1)));
+        r.b = float(std::clamp(Spectrogram::FreqBin(fTop), 0.0, double(nb - 1)));
+        {
+            const float c = 0.5f * (r.a + r.b);
+            const int j = std::clamp(int(c), 0, std::max(0, nb - 2));
+            r.off = int(offs.size()) == nb && nb > 1 ? offs[size_t(j)] + (offs[size_t(j + 1)] - offs[size_t(j)]) * (c - j) : 0.f;
+        }
+        r.guide = 0;
+        for (double g : p.guideFreqs) {
+            if (g <= p.fLo || g >= p.fHi) continue;
+            const double gy = (hf - std::log(g)) / (hf - lf) * H;
+            r.guide = std::max(r.guide, Cov(float(y), float(gy - 0.5), float(gy + 0.5)));
+        }
+    }
+    const auto t1 = clk::now();
+    wxNativePixelData data(out);
+    if (!data) return st;
+    const bool hasGrid = int(p.gridColumns.size()) == W;
+    const bool hasTint = int(p.tint.size()) == W;
+    const RGBf selC{190, 215, 255}, guideC{200, 210, 235}, gridC{150, 160, 190};
+    const RGBf empty{10, 10, 16};
+    constexpr int kRowChunk = 16;
+    const uint8_t* cols = have ? p.columns->data() : nullptr;
+    const std::function<void(int)> rowJob = [&](int chunk) {
+        const int y0 = chunk * kRowChunk, y1 = std::min(H, y0 + kRowChunk);
+        wxNativePixelData::Iterator rowIt(data);
+        rowIt.OffsetY(data, y0);
+        for (int y = y0; y < y1; ++y) {
+            wxNativePixelData::Iterator px = rowIt;
+            const Row& r = rows[size_t(y)];
+            const float centre = 0.5f * (r.a + r.b);
+            const bool span = r.b - r.a >= 1.f;
+            const int ja = int(std::lround(r.a)), jb = std::max(ja, int(std::lround(r.b)) - 1);
+            const int j0 = std::min(nb - 2, int(centre));
+            const float fr = centre - float(j0);
+            for (int x = 0; x < W; ++x, ++px) {
+                RGBf c = empty;
+                if (cols) {
+                    const uint8_t* cp = cols + size_t(x) * nb;
+                    float v;
+                    if (span) { uint8_t m = cp[ja]; for (int j = ja + 1; j <= jb; ++j) m = std::max(m, cp[j]); v = m; }
+                    else v = cp[j0] + (float(cp[j0 + 1]) - float(cp[j0])) * fr;
+                    v = std::clamp(v + r.off, 0.f, 255.f);
+                    const int vi = int(v);
+                    const float vf = v - float(vi);
+                    c = vi >= 255 ? lut[255] : Mix(lut[vi], lut[vi + 1], vf);
+                }
+                if (r.guide > 0.f) c = Mix(c, guideC, 0.16f * r.guide);
+                if (hasGrid && p.gridColumns[size_t(x)]) c = Mix(c, gridC, p.gridColumns[size_t(x)] == 1 ? 0.16f : 0.06f);
+                if (hasTint && p.tint[size_t(x)]) {
+                    const uint8_t t = p.tint[size_t(x)];
+                    if (t & 1) c = Mix(c, RGBf{8, 8, 12}, 0.55f);
+                    if (t & 2) c = Mix(c, RGBf{8, 8, 12}, 0.22f);
+                    if (t & 4) c = Mix(c, selC, 0.14f);
+                }
+                px.Red() = (unsigned char)(c.r + 0.5f);
+                px.Green() = (unsigned char)(c.g + 0.5f);
+                px.Blue() = (unsigned char)(c.b + 0.5f);
+            }
+            rowIt.OffsetY(data, 1);
+        }
+    };
+    Pool::Get().run((H + kRowChunk - 1) / kRowChunk, rowJob);
+    st.summarizeMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    st.fillMs = std::chrono::duration<double, std::milli>(clk::now() - t1).count();
     return st;
 }
 

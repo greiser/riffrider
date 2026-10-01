@@ -13,6 +13,7 @@
 #include <wx/bitmap.h>
 
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 namespace rm {
@@ -44,6 +45,26 @@ struct WaveRasterStats {
 
 // Renders into `out` (recreated when its size differs). Returns timing.
 WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out);
+
+// Runs fn(i) for i in [0, n) on the shared waveform worker pool + the caller
+// and blocks until all are done. UI thread only (one job at a time).
+void ParallelFor(int n, const std::function<void(int)>& fn);
+
+class Spectrogram;
+
+// Spectral display raster: log-frequency rows (fHi at the top), heat-map colours.
+struct SpecRasterParams {
+    const Spectrogram* spec = nullptr;
+    const std::vector<uint8_t>* columns = nullptr;   // width * spec->bins() bytes (empty: not ready)
+    int width = 0, height = 0;
+    double fLo = 40, fHi = 12000;
+    double loDb = -96, hiDb = -12;   // colour map range
+    std::vector<uint8_t> gridColumns; // as WaveRasterParams
+    std::vector<uint8_t> tint;        // as WaveRasterParams
+    std::vector<double> guideFreqs;   // faint horizontal lines (e.g. the E strings)
+};
+
+WaveRasterStats RasterizeSpectrum(const SpecRasterParams& p, wxBitmap& out);
 
 // Palette shared with the panel (overlays, text).
 namespace wavecolors {
