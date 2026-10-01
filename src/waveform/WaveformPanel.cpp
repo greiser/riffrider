@@ -867,7 +867,7 @@ std::vector<WaveformPanel::Button> WaveformPanel::buttons(const Layout& L) const
         {BTN_VIEW_WAVE, "Waveform", m_viewMode == WaveView::Wave, G_NONE, "Waveform only (S cycles the views)", 0},
         {BTN_VIEW_SPLIT, "Split", m_viewMode == WaveView::Split, G_NONE, "Waveform above, spectrum below (drag the divider)", 0},
         {BTN_VIEW_SPEC, "Spectrum", m_viewMode == WaveView::Spectrum, G_NONE, "Spectral display: see the notes (Alt+wheel zooms frequency)", 0},
-        {BTN_STYLE, "Band colours", m_style == WaveStyle::Spectral, G_NONE, "Colour the waveform by its bass / mid / treble balance", 10},
+        {BTN_STYLE, "Band tint", m_style == WaveStyle::Spectral, G_NONE, "Lightly tint the waveform by its bass / mid / treble balance (off: solid single colour)", 10},
         {BTN_FOLLOW, "Follow", m_follow, G_NONE, "Page the view to follow the playhead (P)", 4},
     };
     const Def row2[] = {

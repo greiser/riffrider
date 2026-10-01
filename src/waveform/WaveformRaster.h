@@ -6,8 +6,11 @@
 //   inner: RMS -r..+r          (or, at sample level, the signal line itself)
 // Rows are then filled left-to-right with fractional coverage at span ends,
 // which gives anti-aliased edges at a cost of a few ms for a full-HD view and
-// keeps memory access row-major. Colour per column comes from the band
-// energies (spectral style) or a fixed palette (classic style).
+// keeps memory access row-major. Colours are flat: one saturated peak colour
+// on a near-black lane and a lighter RMS core (classic, the default); the
+// spectral style ("Band tint") only blends ~30 % of a band-balance hue into it.
+// At cycle-level zooms (~8..240 samples/px) a smoothed local peak envelope is
+// underlaid in a darker shade so notes read as filled shapes under the trace.
 #include "waveform/WaveformPeaks.h"
 
 #include <wx/bitmap.h>
@@ -31,7 +34,7 @@ struct WaveRasterParams {
     double viewStart = 0;         // frame at x = 0 (fractional)
     double framesPerPixel = 1;
     double vzoom = 1;             // vertical (amplitude) zoom
-    WaveStyle style = WaveStyle::Spectral;
+    WaveStyle style = WaveStyle::Classic;
     std::vector<WaveLane> lanes;
     std::vector<uint8_t> gridColumns;   // width entries: 1 = major grid line, 2 = minor
     std::vector<uint8_t> tint;          // width entries (lanes only): bit0 outside active loop (dim), bit1 outside inactive loop (light dim), bit2 selection

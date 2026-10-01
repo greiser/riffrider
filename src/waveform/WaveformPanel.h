@@ -213,7 +213,7 @@ private:
     AudioDataPtr m_audio;
     WaveformPeaks m_peaks;
     Spectrogram m_spec;
-    WaveStyle m_style = WaveStyle::Spectral;
+    WaveStyle m_style = WaveStyle::Classic;
     WaveView m_viewMode = WaveView::Wave;
     double m_splitFrac = 0.42;                // waveform share of the main area in Split
     double m_fLo = 50, m_fHi = 10000;         // spectral display range (Hz)
