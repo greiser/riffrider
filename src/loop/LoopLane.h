@@ -1,0 +1,54 @@
+#pragma once
+// LoopLane: a strip directly above the waveform (same width and zoom) showing
+// section chips, a bar ruler, and the loop bracket with draggable A/B handles.
+// Owned by: loop/region piece.
+//
+// Mouse: drag a handle to move an edge, drag inside the bracket to move the
+// whole loop, drag anywhere else to select a new loop, click a section chip to
+// loop it, double-click a chip to rename, right-click for a menu. Snapping as
+// in LoopControls::snap (hold Alt to bypass).
+#include "audio/AudioTypes.h"
+
+#include <wx/colour.h>
+#include <wx/string.h>
+#include <wx/window.h>
+
+#include <string>
+
+namespace rm {
+
+class LoopControls;
+
+wxString FormatClock(int64_t frames, bool fine);          // "1:23.45" / "1:23"
+wxColour SectionColour(const std::string& name);          // stable colour per name
+
+class LoopLane : public wxWindow {
+public:
+    LoopLane(wxWindow* parent, LoopControls* loop);
+    void tick();                                          // UI timer: repaint on view/playhead change
+
+private:
+    enum class Drag { None, Pending, NewLoop, EdgeA, EdgeB, Move };
+    void onPaint(wxPaintEvent&);
+    void onDown(wxMouseEvent&);
+    void onMove(wxMouseEvent&);
+    void onUp(wxMouseEvent&);
+    void onDClick(wxMouseEvent&);
+    void onRight(wxMouseEvent&);
+    int64_t xToFrame(int x) const;
+    int frameToX(int64_t f) const;
+    int sectionAtX(int x, int y) const;
+    int chipHeight() const;
+    Drag hitTest(int x, int y) const;
+
+    LoopControls* m_loop;
+    int64_t m_lastVs = -1, m_lastVe = -1, m_lastPh = -1;
+    Drag m_drag = Drag::None;
+    Drag m_pendingKind = Drag::None;
+    int m_downX = 0, m_downY = 0;
+    int64_t m_downFrame = 0, m_origA = 0, m_origB = 0;
+    int64_t m_guide = -1;                                 // snapped position being dragged
+    int m_hoverSection = -1;
+};
+
+} // namespace rm

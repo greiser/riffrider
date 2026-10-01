@@ -41,6 +41,7 @@ public:
             const int64_t n = std::clamp<int64_t>(d.readable, 0, want);
             if (n > 0) {
                 const size_t got = source->read(pos, dst + done * kChannels, size_t(n));
+                if (loop && got) loop->processRead(*source, pos, dst + done * kChannels, got);
                 pos += int64_t(got);
                 done += got;
                 if (int64_t(got) < n) {           // hit end of source
