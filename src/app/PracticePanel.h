@@ -1,17 +1,19 @@
 #pragma once
-// "Practice" tab: transport row (open, play/pause, stop, time, speed, loop)
-// above the waveform. Owned by: app shell. Hosts widgets owned by the
-// waveform, stretch and loop pieces; exposes them for CLI hooks.
+// "Practice" view: loop toolbar, then the bar/section lane + waveform with the
+// Sections panel at the right; an empty state ("drop a song") until a song is
+// loaded. Transport, clock and speed/pitch live in the frame's shared transport
+// bar. Owned by: app shell (layout restyled by the polish piece). Hosts widgets
+// owned by the waveform, stretch and loop pieces; exposes them for CLI hooks.
 #include <wx/panel.h>
 
-class wxButton;
-class wxStaticText;
+#include <functional>
 
 namespace rm {
 
 class WaveformPanel;
 class SpeedControl;
 class LoopControls;
+namespace ui { class EmptyState; }
 
 class PracticePanel : public wxPanel {
 public:
@@ -20,20 +22,22 @@ public:
     WaveformPanel* waveform() const { return m_wave; }
     SpeedControl* speedControl() const { return m_speed; }
     LoopControls* loopControls() const { return m_loop; }
+    void setSpeedControl(SpeedControl* s) { m_speed = s; }   // lives in the frame's transport bar
 
     void togglePlay();
     void stop();
-    void tick();     // ~30 Hz UI refresh (playhead, time, button state)
+    void tick();     // ~30 Hz UI refresh (playhead)
+
+    std::function<void()> onOpenRequest;   // empty state's "Open audio file"
 
 private:
+    void showEmpty(bool empty);
+
     WaveformPanel* m_wave = nullptr;
     SpeedControl* m_speed = nullptr;
     LoopControls* m_loop = nullptr;
-    wxButton* m_play = nullptr;
-    wxButton* m_stop = nullptr;
-    wxStaticText* m_time = nullptr;
-    wxStaticText* m_title = nullptr;
-    bool m_wasPlaying = false;
+    ui::EmptyState* m_empty = nullptr;
+    wxSizer* m_content = nullptr;
 };
 
 } // namespace rm

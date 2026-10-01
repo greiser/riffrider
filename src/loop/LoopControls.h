@@ -33,13 +33,10 @@
 #include <string>
 #include <vector>
 
-class wxCheckBox;
-class wxStaticText;
-class wxToggleButton;
-class wxButton;
 
 namespace rm {
 
+namespace ui { class Button; class Caption; class Switch; }
 class WaveformPanel;
 class LoopLane;
 class LoopSidePanel;
@@ -138,10 +135,12 @@ private:
     WaveformPanel* m_wave;
     LoopLane* m_lane = nullptr;
     LoopSidePanel* m_side = nullptr;
-    wxToggleButton* m_toggle = nullptr;
-    wxStaticText* m_label = nullptr;
-    wxCheckBox* m_snap = nullptr;
-    wxButton* m_menuBtn = nullptr;
+    ui::Button* m_toggle = nullptr;
+    ui::Caption* m_label = nullptr;
+    ui::Switch* m_snap = nullptr;
+    ui::Button* m_menuBtn = nullptr;
+    ui::Button* m_barBtn = nullptr;
+    ui::Button* m_saveBtn = nullptr;
     wxTimer m_timer, m_saveTimer;
 
     AudioDataPtr m_audio;

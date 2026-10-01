@@ -21,10 +21,10 @@
 #include <string>
 
 class wxStaticText;
-class wxButton;
-class wxChoice;
 
 namespace rm {
+
+namespace ui { class Button; class Caption; }
 
 class StemsPanel : public wxPanel {
 public:
@@ -84,15 +84,17 @@ private:
     std::shared_ptr<StemMixer> m_mixer;
     std::vector<LanePeaks> m_peaks;                  // lane overviews for m_mixer
 
-    wxButton* m_play = nullptr;
-    wxStaticText* m_time = nullptr;
-    wxStaticText* m_title = nullptr;
-    wxStaticText* m_subtitle = nullptr;
-    wxChoice* m_modelChoice = nullptr;
-    wxChoice* m_qualityChoice = nullptr;
-    wxButton* m_separate = nullptr;
-    wxButton* m_cancel = nullptr;
-    wxButton* m_delete = nullptr;
+    void showModelMenu();
+    void showQualityMenu();
+    void updateOptionLabels();
+
+    ui::Caption* m_title = nullptr;
+    ui::Caption* m_subtitle = nullptr;
+    ui::Button* m_modelBtn = nullptr;
+    ui::Button* m_qualityBtn = nullptr;
+    ui::Button* m_separate = nullptr;
+    ui::Button* m_cancel = nullptr;
+    ui::Button* m_delete = nullptr;
     StemMixerView* m_view = nullptr;
     wxStaticText* m_info = nullptr;
     wxTimer m_timer;

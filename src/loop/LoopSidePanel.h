@@ -4,13 +4,14 @@
 // Owned by: loop/region piece.
 #include <wx/panel.h>
 
-class wxCheckBox;
 class wxChoice;
 class wxSpinCtrl;
 class wxStaticText;
 class wxButton;
 
 namespace rm {
+
+namespace ui { class Switch; }
 
 class LoopControls;
 class SectionList;
@@ -27,10 +28,10 @@ private:
     LoopControls* m_loop;
     SectionList* m_list = nullptr;
     wxStaticText* m_count = nullptr;
-    wxCheckBox* m_countIn = nullptr;
+    ui::Switch* m_countIn = nullptr;
     wxChoice* m_countLen = nullptr;
-    wxCheckBox* m_countEvery = nullptr;
-    wxCheckBox* m_speedUp = nullptr;
+    ui::Switch* m_countEvery = nullptr;
+    ui::Switch* m_speedUp = nullptr;
     wxSpinCtrl* m_from = nullptr;
     wxSpinCtrl* m_to = nullptr;
     wxSpinCtrl* m_step = nullptr;

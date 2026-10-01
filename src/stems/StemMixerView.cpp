@@ -1,7 +1,10 @@
 #include "stems/StemMixerView.h"
+#include "ui/Icons.h"
+#include "ui/Theme.h"
 
 #include <wx/dcbuffer.h>
 #include <wx/dcgraph.h>
+#include <wx/graphics.h>
 #include <wx/settings.h>
 
 #include <algorithm>
@@ -10,20 +13,48 @@
 namespace rm {
 namespace {
 
-const wxColour kBg(24, 26, 31);
-const wxColour kStrip(33, 36, 44);
-const wxColour kStripDim(28, 30, 36);
-const wxColour kLaneBg(29, 31, 37);
-const wxColour kText(226, 230, 238);
-const wxColour kDim(128, 134, 148);
-const wxColour kFaint(66, 71, 82);
-const wxColour kCard(38, 42, 51);
-const wxColour kCardEdge(62, 68, 80);
-const wxColour kAccent(79, 195, 247);
-const wxColour kPlayhead(255, 82, 82);
-const wxColour kMuteOn(239, 83, 80);
-const wxColour kSoloOn(255, 202, 40);
+// Shared RiffMaster palette (ui/Theme.h).
+const wxColour kBg = ui::C(ui::pal::bg0);
+const wxColour kStrip = ui::C(ui::pal::bg1);
+const wxColour kStripDim = ui::C(ui::pal::bg1);
+const wxColour kLaneBg = ui::C(ui::pal::bg1);
+const wxColour kText = ui::C(ui::pal::text);
+const wxColour kDim = ui::C(ui::pal::text3);
+const wxColour kFaint = ui::C(ui::pal::lineStrong);
+const wxColour kCard = ui::C(ui::pal::bg1);
+const wxColour kCardEdge = ui::C(ui::pal::line);
+const wxColour kAccent = ui::C(ui::pal::accent);
+const wxColour kPlayhead = ui::C(ui::pal::playhead);
+const wxColour kMuteOn = ui::C(ui::pal::danger);
+const wxColour kSoloOn = ui::C(ui::pal::solo);
 const wxColour kInaudible(78, 83, 95);
+const wxColour kControl = ui::C(ui::pal::bg3);
+const wxColour kTrack = ui::C(ui::pal::bg4);
+
+ui::Icon StemIcon(const std::string& stem)
+{
+    if (stem == "vocals") return ui::Icon::Mic;
+    if (stem == "drums") return ui::Icon::Drum;
+    if (stem == "bass" || stem == "guitar") return ui::Icon::Guitar;
+    if (stem == "piano") return ui::Icon::Piano;
+    return ui::Icon::Sparkle;
+}
+
+wxGraphicsContext* GcOf(wxDC& dc)
+{
+    auto* g = dynamic_cast<wxGCDC*>(&dc);
+    return g ? g->GetGraphicsContext() : nullptr;
+}
+
+// Stem tile: rounded square tinted with the stem colour, icon on top.
+void DrawStemTile(wxDC& dc, const wxRect& r, const std::string& stem, const wxColour& c, bool on)
+{
+    wxGraphicsContext* gc = GcOf(dc);
+    if (!gc) return;
+    ui::FillRoundRect(gc, r, r.height * 0.28, ui::Mix(ui::C(ui::pal::bg1), c, on ? 0.22 : 0.08));
+    const double is = r.height * 0.58;
+    ui::DrawIcon(gc, StemIcon(stem), r.x + (r.width - is) / 2, r.y + (r.height - is) / 2, is, on ? c : kDim);
+}
 
 wxColour Mix(const wxColour& a, const wxColour& b, double t)
 {
@@ -114,10 +145,10 @@ wxString StemMixerView::DisplayName(const std::string& stem, size_t stemCount)
 
 wxColour StemMixerView::StemColour(const std::string& stem)
 {
-    if (stem == "drums") return wxColour(255, 167, 38);
-    if (stem == "bass") return wxColour(186, 104, 200);
-    if (stem == "vocals") return wxColour(79, 195, 247);
-    if (stem == "other") return wxColour(102, 187, 106);
+    if (stem == "drums") return wxColour(255, 168, 64);
+    if (stem == "bass") return wxColour(178, 120, 255);
+    if (stem == "vocals") return wxColour(64, 200, 255);
+    if (stem == "other") return wxColour(92, 214, 140);
     if (stem == "guitar") return wxColour(239, 108, 96);
     if (stem == "piano") return wxColour(255, 213, 79);
     return wxColour(144, 164, 174);
@@ -214,16 +245,16 @@ void StemMixerView::layoutMixer()
     const wxSize sz = GetClientSize();
     const int pad = FromDIP(12);
     const int n = m_mixer ? m_mixer->stemCount() : int(m_placeholder.size());
-    m_header = wxRect(0, 0, sz.x, FromDIP(46));
-    const int stripW = FromDIP(318);
+    m_header = wxRect(0, 0, sz.x, FromDIP(50));
+    const int stripW = FromDIP(304);
     const int laneX = pad + stripW + FromDIP(8);
     const int laneW = std::max(FromDIP(40), sz.x - pad - laneX);
     m_ruler = wxRect(laneX, m_header.GetBottom() + 1, laneW, FromDIP(20));
 
     // Header controls (mixer mode only).
     wxClientDC dc(this);
-    dc.SetFont(GetFont());
-    const int bh = FromDIP(26);
+    dc.SetFont(ui::Font(ui::Type::BodyStrong));
+    const int bh = FromDIP(30);
     const int by = (m_header.height - bh) / 2;
     const int rw = dc.GetTextExtent("Reset").x + FromDIP(22);
     const int cw = dc.GetTextExtent("Compare original").x + FromDIP(22);
@@ -244,9 +275,9 @@ void StemMixerView::layoutMixer()
         if (!has("guitar") && has("other")) defs.push_back({"no-other", "No guitars/keys"});
         if (has("vocals")) defs.push_back({"vocals-only", "Vocals only"});
         if (has("drums") && has("bass")) defs.push_back({"rhythm", "Drums + bass"});
-        int x = pad + FromDIP(212);
+        int x = pad + stripW + FromDIP(8);
         for (auto& [id, label] : defs) {
-            const int w = dc.GetTextExtent(label).x + FromDIP(20);
+            const int w = dc.GetTextExtent(label).x + FromDIP(26);
             if (x + w > m_compare.x - FromDIP(12)) break;
             m_chips.push_back({id, label, wxRect(x, by, w, bh)});
             x += w + FromDIP(6);
@@ -258,23 +289,23 @@ void StemMixerView::layoutMixer()
     const int top = m_ruler.GetBottom() + FromDIP(4);
     const int avail = std::max(FromDIP(40) * n, sz.y - top - pad);
     const int gap = FromDIP(6);
-    const int rowH = std::min(FromDIP(132), avail / n);
+    const int rowH = std::min(FromDIP(150), avail / n);
     for (int i = 0; i < n; ++i) {
         const int y = top + i * rowH;
         const int h = rowH - gap;
         wxRect strip(pad, y, stripW, h);
         m_rows.push_back(strip);
         m_lanes.push_back(wxRect(laneX, y, laneW, h));
-        const int bw = FromDIP(28), bhh = FromDIP(22);
+        const int bw = FromDIP(28), bhh = FromDIP(24);
         const int by2 = y + h - bhh - std::min(FromDIP(10), h / 6);
-        wxRect mute(strip.x + FromDIP(16), by2, bw, bhh);
+        wxRect mute(strip.x + FromDIP(14), by2, bw, bhh);
         wxRect solo(mute.GetRight() + FromDIP(6), by2, bw, bhh);
         m_mute.push_back(mute);
         m_solo.push_back(solo);
         const int vx = solo.GetRight() + FromDIP(16);
         m_vol.push_back(wxRect(vx, by2, strip.GetRight() - FromDIP(58) - vx, bhh));
         const int pw = FromDIP(90);
-        m_pan.push_back(wxRect(strip.GetRight() - FromDIP(12) - pw, y + std::min(FromDIP(10), h / 6), pw, FromDIP(18)));
+        m_pan.push_back(wxRect(strip.GetRight() - FromDIP(14) - pw, y + std::min(FromDIP(14), h / 6), pw, FromDIP(18)));
     }
     m_colsWidth = -1;
 }
@@ -310,10 +341,10 @@ void StemMixerView::buildColumns()
 void StemMixerView::onPaint(wxPaintEvent&)
 {
     wxAutoBufferedPaintDC pdc(this);
-    wxGCDC dc(pdc);
+    wxGCDC dc(ui::CreateGc(pdc));
     dc.SetBackground(wxBrush(kBg));
     dc.Clear();
-    dc.SetFont(GetFont());
+    dc.SetFont(ui::Font(ui::Type::Body));
     if (m_rows.size() != size_t(m_mixer ? m_mixer->stemCount() : int(m_placeholder.size()))) layoutMixer();
 
     const wxSize sz = GetClientSize();
@@ -348,7 +379,7 @@ void StemMixerView::onPaint(wxPaintEvent&)
         drawRuler(dc);
         drawLanes(dc, m_placeholder, true);
         // dim the lanes under the card
-        dc.SetBrush(wxBrush(wxColour(24, 26, 31, m_mode == Mode::Progress ? 110 : 150)));
+        dc.SetBrush(wxBrush(wxColour(kBg.Red(), kBg.Green(), kBg.Blue(), m_mode == Mode::Progress ? 110 : 150)));
         dc.SetPen(*wxTRANSPARENT_PEN);
         dc.DrawRectangle(0, m_header.GetBottom(), sz.x, sz.y);
     }
@@ -358,30 +389,23 @@ void StemMixerView::onPaint(wxPaintEvent&)
 void StemMixerView::drawHeader(wxDC& dc)
 {
     const int pad = FromDIP(12);
-    dc.SetPen(*wxTRANSPARENT_PEN);
-    dc.SetBrush(wxBrush(wxColour(30, 33, 40)));
-    dc.DrawRectangle(m_header);
-
     const bool orig = m_mixer->playingOriginal();
     const wxString state = m_mixer->compareOriginal() ? "Original (A/B compare)"
                            : orig                     ? "Original mix (all stems flat)"
-                                                      : "Stems mix";
-    wxFont small = GetFont();
-    wxFont bold = GetFont().Bold();
-    dc.SetFont(small.Scaled(0.85f));
+                                                      : "Your stem mix";
+    dc.SetFont(ui::Font(ui::Type::Caption));
     dc.SetTextForeground(kDim);
-    dc.DrawText("NOW PLAYING", pad, FromDIP(5));
-    dc.SetFont(bold);
+    dc.DrawText("NOW PLAYING", pad + FromDIP(2), FromDIP(7));
+    dc.SetFont(ui::Font(ui::Type::BodyStrong));
     dc.SetTextForeground(orig ? kText : kAccent);
-    dc.DrawText(state, pad, FromDIP(21));
+    dc.DrawText(state, pad + FromDIP(2), FromDIP(24));
 
     const std::string active = activePreset();
-    dc.SetFont(GetFont());
+    wxGraphicsContext* gc = GcOf(dc);
     auto pill = [&](const wxRect& r, const wxString& label, bool on, const wxColour& onColour) {
-        dc.SetBrush(wxBrush(on ? onColour : wxColour(44, 48, 58)));
-        dc.SetPen(wxPen(on ? onColour : kCardEdge));
-        dc.DrawRoundedRectangle(r, r.height / 2.0);
-        dc.SetTextForeground(on ? wxColour(16, 18, 22) : kText);
+        if (gc) ui::FillRoundRect(gc, r, r.height / 2.0, on ? onColour : kControl);
+        dc.SetFont(ui::Font(ui::Type::BodyStrong));
+        dc.SetTextForeground(on ? ui::C(ui::pal::onAccent) : kText);
         const wxSize te = dc.GetTextExtent(label);
         dc.DrawText(label, r.x + (r.width - te.x) / 2, r.y + (r.height - te.y) / 2);
     };
@@ -393,15 +417,12 @@ void StemMixerView::drawHeader(wxDC& dc)
 void StemMixerView::drawRuler(wxDC& dc)
 {
     const wxRect& r = m_ruler;
-    dc.SetPen(*wxTRANSPARENT_PEN);
-    dc.SetBrush(wxBrush(wxColour(34, 37, 44)));
-    dc.DrawRectangle(r);
     const double secs = m_mixer ? FramesToSeconds(m_mixer->length(), m_mixer->sampleRate()) : 0.0;
     if (secs <= 0 || r.width <= 0) return;
     static const double steps[] = {1, 2, 5, 10, 15, 30, 60, 120, 300};
     double step = steps[8];
     for (double s : steps) if (r.width * s / secs >= FromDIP(56)) { step = s; break; }
-    dc.SetFont(GetFont().Scaled(0.85f));
+    dc.SetFont(ui::Font(ui::Type::Small));
     dc.SetTextForeground(kDim);
     dc.SetPen(wxPen(kFaint));
     for (double t = 0; t <= secs; t += step) {
@@ -415,7 +436,7 @@ void StemMixerView::drawPlaceholderLane(wxDC& dc, const wxRect& r, const wxColou
 {
     dc.SetPen(*wxTRANSPARENT_PEN);
     dc.SetBrush(wxBrush(kLaneBg));
-    dc.DrawRoundedRectangle(r, FromDIP(4));
+    dc.DrawRoundedRectangle(r, FromDIP(8));
     // a soft "sketch" of a waveform so the lanes read as audio tracks-to-be
     dc.SetPen(wxPen(Mix(kLaneBg, c, 0.16)));
     const int mid = r.y + r.height / 2;
@@ -433,12 +454,13 @@ void StemMixerView::drawLanes(wxDC& dc, const std::vector<std::string>& names, b
         const wxRect& s = m_rows[i];
         dc.SetPen(*wxTRANSPARENT_PEN);
         dc.SetBrush(wxBrush(kStripDim));
-        dc.DrawRoundedRectangle(s, FromDIP(5));
-        dc.SetBrush(wxBrush(c));
-        dc.DrawRoundedRectangle(wxRect(s.x, s.y, FromDIP(5), s.height), FromDIP(2));
-        dc.SetFont(GetFont().Bold());
+        dc.DrawRoundedRectangle(s, FromDIP(10));
+        const int tile = FromDIP(30);
+        DrawStemTile(dc, wxRect(s.x + FromDIP(12), s.y + FromDIP(10), tile, tile), names[i], c, true);
+        dc.SetFont(ui::Font(ui::Type::BodyStrong));
         dc.SetTextForeground(kText);
-        dc.DrawText(DisplayName(names[i], names.size()), s.x + FromDIP(16), s.y + FromDIP(9));
+        const int th = dc.GetTextExtent("Ag").y;
+        dc.DrawText(DisplayName(names[i], names.size()), s.x + FromDIP(12) + tile + FromDIP(10), s.y + FromDIP(10) + (tile - th) / 2);
         if (placeholder) drawPlaceholderLane(dc, m_lanes[i], c);
     }
 }
@@ -455,21 +477,31 @@ void StemMixerView::drawRow(wxDC& dc, int i)
 
     // strip
     dc.SetPen(*wxTRANSPARENT_PEN);
-    dc.SetBrush(wxBrush(audible ? kStrip : kStripDim));
-    dc.DrawRoundedRectangle(s, FromDIP(5));
-    dc.SetBrush(wxBrush(c));
-    dc.DrawRoundedRectangle(wxRect(s.x, s.y, FromDIP(5), s.height), FromDIP(2));
-    dc.SetFont(GetFont().Bold());
+    dc.SetBrush(wxBrush(audible ? kStrip : ui::Mix(kStrip, kBg, 0.5)));
+    dc.DrawRoundedRectangle(s, FromDIP(10));
+    const int tile = FromDIP(30);
+    const int ty0 = s.y + std::min(FromDIP(10), s.height / 8);
+    DrawStemTile(dc, wxRect(s.x + FromDIP(12), ty0, tile, tile), name, base, audible);
+    dc.SetFont(ui::Font(ui::Type::BodyStrong));
     dc.SetTextForeground(audible ? kText : kDim);
-    dc.DrawText(DisplayName(name, size_t(m_mixer->stemCount())), s.x + FromDIP(16), s.y + std::min(FromDIP(10), s.height / 6));
+    const int nameH = dc.GetTextExtent("Ag").y;
+    const int nameX = s.x + FromDIP(12) + tile + FromDIP(10);
+    const int nameMax = m_pan[si].x - FromDIP(22) - nameX;
+    wxString shown = DisplayName(name, size_t(m_mixer->stemCount()));
+    if (dc.GetTextExtent(shown).x > nameMax) {
+        const wxString ell = wxString::FromUTF8("\xE2\x80\xA6");
+        while (shown.length() > 1 && dc.GetTextExtent(shown + ell).x > nameMax) shown.RemoveLast();
+        shown = shown.Trim() + ell;
+    }
+    dc.DrawText(shown, nameX, ty0 + (tile - nameH) / 2);
 
     // M / S
     auto button = [&](const wxRect& r, const wxString& label, bool on, const wxColour& onColour) {
-        dc.SetBrush(wxBrush(on ? onColour : wxColour(46, 50, 60)));
-        dc.SetPen(wxPen(on ? onColour : kCardEdge));
-        dc.DrawRoundedRectangle(r, FromDIP(4));
-        dc.SetFont(GetFont().Bold());
-        dc.SetTextForeground(on ? wxColour(16, 18, 22) : kText);
+        dc.SetBrush(wxBrush(on ? onColour : kControl));
+        dc.SetPen(*wxTRANSPARENT_PEN);
+        dc.DrawRoundedRectangle(r, FromDIP(6));
+        dc.SetFont(ui::Font(ui::Type::BodyStrong));
+        dc.SetTextForeground(on ? ui::C(ui::pal::bg0) : kText);
         const wxSize te = dc.GetTextExtent(label);
         dc.DrawText(label, r.x + (r.width - te.x) / 2, r.y + (r.height - te.y) / 2);
     };
@@ -483,17 +515,17 @@ void StemMixerView::drawRow(wxDC& dc, int i)
     const int kx = v.x + int(vol / StemMixer::kMaxVolume * v.width);
     const int unityX = v.x + int(1.f / StemMixer::kMaxVolume * v.width);
     dc.SetPen(*wxTRANSPARENT_PEN);
-    dc.SetBrush(wxBrush(wxColour(52, 57, 68)));
+    dc.SetBrush(wxBrush(kTrack));
     dc.DrawRoundedRectangle(wxRect(v.x, ty - FromDIP(2), v.width, FromDIP(4)), FromDIP(2));
     dc.SetBrush(wxBrush(c));
     dc.DrawRoundedRectangle(wxRect(v.x, ty - FromDIP(2), std::max(0, kx - v.x), FromDIP(4)), FromDIP(2));
     dc.SetPen(wxPen(kDim));
     dc.DrawLine(unityX, ty - FromDIP(6), unityX, ty - FromDIP(3));
     dc.DrawLine(unityX, ty + FromDIP(3), unityX, ty + FromDIP(6));
-    dc.SetBrush(wxBrush(audible ? wxColour(240, 242, 246) : kDim));
-    dc.SetPen(wxPen(c, FromDIP(2)));
+    dc.SetBrush(wxBrush(audible ? kText : kDim));
+    dc.SetPen(*wxTRANSPARENT_PEN);
     dc.DrawCircle(kx, ty, FromDIP(7));
-    dc.SetFont(GetFont());
+    dc.SetFont(ui::Font(ui::Type::Body));
     dc.SetTextForeground(audible ? kText : kDim);
     const wxString pct = wxString::Format("%d%%", int(std::lround(vol * 100)));
     dc.DrawText(pct, v.GetRight() + FromDIP(10), ty - dc.GetTextExtent(pct).y / 2);
@@ -504,32 +536,40 @@ void StemMixerView::drawRow(wxDC& dc, int i)
     const int py = p.y + p.height / 2;
     const int cx = p.x + p.width / 2;
     const int px = cx + int(pan * (p.width / 2));
-    dc.SetFont(GetFont().Scaled(0.85f));
+    dc.SetFont(ui::Font(ui::Type::Caption));
     dc.SetTextForeground(kDim);
-    const wxString pl = std::fabs(pan) < 0.005f ? wxString("C")
-                        : wxString::Format("%s%d", pan < 0 ? "L" : "R", int(std::lround(std::fabs(pan) * 100)));
-    const wxSize pte = dc.GetTextExtent(pl);
-    dc.DrawText("PAN", p.x - FromDIP(66), py - pte.y / 2);
-    dc.DrawText(pl, p.x - FromDIP(8) - pte.x, py - pte.y / 2);
+    // L / R at the ends (Moises-style); the exact value shows while off-centre.
+    const wxSize lte = dc.GetTextExtent("L");
+    dc.SetTextForeground(pan < -0.005f ? kText : kDim);
+    dc.DrawText("L", p.x - FromDIP(8) - lte.x, py - lte.y / 2);
+    dc.SetTextForeground(pan > 0.005f ? kText : kDim);
+    dc.DrawText("R", p.GetRight() + FromDIP(6), py - lte.y / 2);
+    if (std::fabs(pan) >= 0.005f) {
+        const wxString pl = wxString::Format("%s%d", pan < 0 ? "L" : "R", int(std::lround(std::fabs(pan) * 100)));
+        const wxSize pte = dc.GetTextExtent(pl);
+        dc.SetTextForeground(kDim);
+        dc.DrawText(pl, p.x + (p.width - pte.x) / 2, py + FromDIP(7));
+    }
     dc.SetPen(*wxTRANSPARENT_PEN);
-    dc.SetBrush(wxBrush(wxColour(52, 57, 68)));
+    dc.SetBrush(wxBrush(kTrack));
     dc.DrawRoundedRectangle(wxRect(p.x, py - FromDIP(2), p.width, FromDIP(4)), FromDIP(2));
     dc.SetBrush(wxBrush(c));
     const int a = std::min(cx, px), b = std::max(cx, px);
     dc.DrawRectangle(wxRect(a, py - FromDIP(2), std::max(1, b - a), FromDIP(4)));
     dc.SetPen(wxPen(kDim));
     dc.DrawLine(cx, py - FromDIP(6), cx, py + FromDIP(6));
-    dc.SetBrush(wxBrush(audible ? wxColour(240, 242, 246) : kDim));
-    dc.SetPen(wxPen(c, FromDIP(2)));
+    dc.SetBrush(wxBrush(audible ? kText : kDim));
+    dc.SetPen(*wxTRANSPARENT_PEN);
     dc.DrawCircle(px, py, FromDIP(5));
 
     // lane
     const wxRect& l = m_lanes[si];
+    const wxColour laneBg = audible ? ui::Mix(kLaneBg, base, 0.12) : kLaneBg;
     dc.SetPen(*wxTRANSPARENT_PEN);
-    dc.SetBrush(wxBrush(kLaneBg));
-    dc.DrawRoundedRectangle(l, FromDIP(4));
+    dc.SetBrush(wxBrush(laneBg));
+    dc.DrawRoundedRectangle(l, FromDIP(8));
     const int mid = l.y + l.height / 2;
-    dc.SetPen(wxPen(wxColour(44, 48, 57)));
+    dc.SetPen(wxPen(ui::Mix(laneBg, base, audible ? 0.3 : 0.1)));
     dc.DrawLine(l.x, mid, l.GetRight(), mid);
     if (si < m_cols.size()) {
         const auto& cols = m_cols[si];
@@ -546,9 +586,9 @@ void StemMixerView::drawRow(wxDC& dc, int i)
         }
     }
     if (!audible) {
-        dc.SetFont(GetFont().Bold().Scaled(0.9f));
+        dc.SetFont(ui::Font(ui::Type::Caption));
         dc.SetTextForeground(kDim);
-        dc.DrawText(m_mixer->mute(i) ? "MUTED" : "OFF (another stem is soloed)", l.x + FromDIP(8), l.y + FromDIP(5));
+        dc.DrawText(m_mixer->mute(i) ? "MUTED" : "OFF  (ANOTHER STEM IS SOLOED)", l.x + FromDIP(10), l.y + FromDIP(7));
     }
 }
 
@@ -573,14 +613,14 @@ void StemMixerView::drawCard(wxDC& dc, const wxRect& area)
     const int w = std::min(area.width - FromDIP(48), FromDIP(560));
     const int inPad = FromDIP(24);
     const int iw = w - 2 * inPad;
-    dc.SetFont(GetFont());
-    const int lineH = dc.GetTextExtent("Ag").y + FromDIP(4);
+    dc.SetFont(ui::Font(ui::Type::Body));
+    const int lineH = dc.GetTextExtent("Ag").y + FromDIP(5);
     std::vector<wxString> lines;
     int h;
     if (progress) h = FromDIP(172);
     else {
         lines = wrap(dc, m_body, iw);
-        dc.SetFont(GetFont().Bold().Scaled(1.25f));
+        dc.SetFont(ui::Font(ui::Type::Display));
         h = inPad + dc.GetTextExtent("Ag").y + FromDIP(12) + int(lines.size()) * lineH + inPad;
         if (!m_action.empty()) h += FromDIP(50);
     }
@@ -588,12 +628,12 @@ void StemMixerView::drawCard(wxDC& dc, const wxRect& area)
     wxRect card(area.x + (area.width - w) / 2, std::max(top, area.y + (area.height - h) / 2), w, h);
     dc.SetBrush(wxBrush(kCard));
     dc.SetPen(wxPen(m_error ? kMuteOn : kCardEdge));
-    dc.DrawRoundedRectangle(card, FromDIP(10));
+    dc.DrawRoundedRectangle(card, FromDIP(16));
     const int ix = card.x + inPad;
     int y = card.y + FromDIP(20);
 
     if (progress) {
-        dc.SetFont(GetFont().Bold().Scaled(1.25f));
+        dc.SetFont(ui::Font(ui::Type::Display));
         dc.SetTextForeground(kText);
         dc.DrawText("Separating stems", ix, y);
         const wxString pct = wxString::Format("%d%%", int(m_progress * 100));
@@ -603,12 +643,12 @@ void StemMixerView::drawCard(wxDC& dc, const wxRect& area)
         y += pe.y + FromDIP(14);
         const int bh = FromDIP(10);
         dc.SetPen(*wxTRANSPARENT_PEN);
-        dc.SetBrush(wxBrush(wxColour(52, 57, 68)));
+        dc.SetBrush(wxBrush(kTrack));
         dc.DrawRoundedRectangle(wxRect(ix, y, iw, bh), bh / 2.0);
         dc.SetBrush(wxBrush(kAccent));
         dc.DrawRoundedRectangle(wxRect(ix, y, std::max(bh, int(iw * m_progress)), bh), bh / 2.0);
         y += bh + FromDIP(16);
-        dc.SetFont(GetFont());
+        dc.SetFont(ui::Font(ui::Type::Body));
         dc.SetTextForeground(kText);
         dc.DrawText(m_stage, ix, y);
         y += lineH + FromDIP(4);
@@ -616,21 +656,21 @@ void StemMixerView::drawCard(wxDC& dc, const wxRect& area)
         dc.DrawText(m_detail, ix, y);
         return;
     }
-    dc.SetFont(GetFont().Bold().Scaled(1.25f));
+    dc.SetFont(ui::Font(ui::Type::Display));
     dc.SetTextForeground(m_error ? kMuteOn : kText);
     dc.DrawText(m_title, ix, y);
     y += dc.GetTextExtent("Ag").y + FromDIP(12);
-    dc.SetFont(GetFont());
-    dc.SetTextForeground(kDim);
+    dc.SetFont(ui::Font(ui::Type::Body));
+    dc.SetTextForeground(ui::C(ui::pal::text2));
     for (const auto& l : lines) { dc.DrawText(l, ix, y); y += lineH; }
     if (!m_action.empty()) {
-        dc.SetFont(GetFont().Bold());
+        dc.SetFont(ui::Font(ui::Type::BodyStrong));
         const wxSize te = dc.GetTextExtent(m_action);
-        m_actionRect = wxRect(ix, y + FromDIP(12), te.x + FromDIP(40), FromDIP(34));
+        m_actionRect = wxRect(ix, y + FromDIP(12), te.x + FromDIP(44), FromDIP(38));
         dc.SetBrush(wxBrush(kAccent));
         dc.SetPen(*wxTRANSPARENT_PEN);
-        dc.DrawRoundedRectangle(m_actionRect, FromDIP(6));
-        dc.SetTextForeground(wxColour(12, 16, 22));
+        dc.DrawRoundedRectangle(m_actionRect, FromDIP(8));
+        dc.SetTextForeground(ui::C(ui::pal::onAccent));
         dc.DrawText(m_action, m_actionRect.x + (m_actionRect.width - te.x) / 2,
                     m_actionRect.y + (m_actionRect.height - te.y) / 2);
     } else m_actionRect = wxRect();

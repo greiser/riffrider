@@ -3,10 +3,11 @@
 #include "app/Log.h"
 #include "audio/AudioDecoder.h"
 #include "stems/StemMixerView.h"
+#include "ui/Widgets.h"
 
 #include <wx/app.h>
 #include <wx/button.h>
-#include <wx/choice.h>
+#include <wx/menu.h>
 #include <wx/filename.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
@@ -18,9 +19,8 @@
 namespace rm {
 namespace {
 
-const wxColour kPanelBg(30, 33, 40);
-const wxColour kText(226, 230, 238);
-const wxColour kDim(140, 146, 160);
+const wxColour kPanelBg = ui::C(ui::pal::bg0);
+const wxColour kDim = ui::C(ui::pal::text3);
 
 wxString W(const std::string& s) { return wxString::FromUTF8(s); }
 
@@ -106,72 +106,48 @@ StemsPanel::StemsPanel(wxWindow* parent) : wxPanel(parent), m_timer(this)
     auto* root = new wxBoxSizer(wxVERTICAL);
     const int pad = FromDIP(10);
 
-    // --- toolbar: transport | title | options | actions -----------------------
+    // --- header: title + status | separation options | actions --------------------
     auto* bar = new wxBoxSizer(wxHORIZONTAL);
-    m_play = new wxButton(this, wxID_ANY, "Play", wxDefaultPosition, FromDIP(wxSize(72, -1)));
-    m_time = new wxStaticText(this, wxID_ANY, "0:00 / 0:00", wxDefaultPosition, FromDIP(wxSize(96, -1)));
-    m_time->SetForegroundColour(kText);
-    m_time->SetFont(m_time->GetFont().Scaled(1.05f));
-    bar->Add(m_play, 0, wxALIGN_CENTER_VERTICAL);
-    bar->Add(m_time, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, pad);
-
     auto* titles = new wxBoxSizer(wxVERTICAL);
-    m_title = new wxStaticText(this, wxID_ANY, "Stems", wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);
-    m_title->SetFont(m_title->GetFont().Scaled(1.2f).Bold());
-    m_title->SetForegroundColour(kText);
-    m_subtitle = new wxStaticText(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);
-    m_subtitle->SetForegroundColour(kDim);
-    titles->Add(m_title, 0, wxEXPAND);
-    titles->Add(m_subtitle, 0, wxEXPAND | wxTOP, FromDIP(2));
-    bar->Add(titles, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, pad * 2);
+    m_title = new ui::Caption(this, "Stem mixer", ui::pal::text, ui::Type::Title);
+    m_subtitle = new ui::Caption(this, "", ui::pal::text2, ui::Type::Small);
+    titles->Add(m_title, 0);
+    titles->Add(m_subtitle, 0, wxTOP, FromDIP(2));
+    bar->Add(titles, 1, wxALIGN_CENTER_VERTICAL);
 
-    m_modelChoice = new wxChoice(this, wxID_ANY);
-    m_modelChoice->Append("4 stems - best quality (htdemucs_ft)");
-    m_modelChoice->Append("6 stems - adds guitar + piano (htdemucs_6s)");
-    m_modelChoice->SetSelection(0);
-    m_qualityChoice = new wxChoice(this, wxID_ANY);
-    m_qualityChoice->Append("Standard (1 pass, = Demucs default)");
-    m_qualityChoice->Append("High (2 passes, 2x time)");
-    m_qualityChoice->SetSelection(0);
-    m_separate = new wxButton(this, wxID_ANY, "Separate stems");
-    m_cancel = new wxButton(this, wxID_ANY, "Cancel");
-    m_delete = new wxButton(this, wxID_ANY, "Delete stems");
-    bar->Add(m_modelChoice, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, pad);
-    bar->Add(m_qualityChoice, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
+    m_modelBtn = new ui::Button(this, wxID_ANY, "4 stems", ui::Icon::Sliders, ui::Button::Kind::Secondary);
+    m_modelBtn->setDropdown(true);
+    m_modelBtn->SetToolTip("Which stems to make (Demucs model)");
+    m_qualityBtn = new ui::Button(this, wxID_ANY, "Standard quality", ui::Icon::Sparkle, ui::Button::Kind::Secondary);
+    m_qualityBtn->setDropdown(true);
+    m_qualityBtn->SetToolTip("Separation passes: more passes = slightly cleaner stems, proportionally slower");
+    m_separate = new ui::Button(this, wxID_ANY, "Separate stems", ui::Icon::Wand, ui::Button::Kind::Primary);
+    m_cancel = new ui::Button(this, wxID_ANY, "Cancel", ui::Icon::Close, ui::Button::Kind::Secondary);
+    m_delete = new ui::Button(this, wxID_ANY, "", ui::Icon::Trash, ui::Button::Kind::Ghost);
+    m_delete->SetToolTip("Delete this song's cached stems");
+    bar->Add(m_modelBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, pad);
+    bar->Add(m_qualityBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
     bar->Add(m_separate, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, pad);
     bar->Add(m_cancel, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
     bar->Add(m_delete, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
-    root->Add(bar, 0, wxEXPAND | wxALL, pad);
+    root->Add(bar, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(16));
+    root->AddSpacer(FromDIP(8));
 
     m_view = new StemMixerView(this);
     root->Add(m_view, 1, wxEXPAND);
 
     m_info = new wxStaticText(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);
     m_info->SetForegroundColour(kDim);
-    root->Add(m_info, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, FromDIP(6));
+    m_info->SetFont(ui::Font(ui::Type::Small));
+    root->Add(m_info, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(16));
     SetSizer(root);
 
     // --- behaviour --------------------------------------------------------------
-    m_play->Bind(wxEVT_BUTTON, [](wxCommandEvent&) {
-        auto& e = AppContext::Get().engine();
-        if (e.isPlaying()) e.pause();
-        else {
-            if (e.position() >= e.length()) e.seek(0);
-            e.play();
-        }
-    });
     m_separate->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { startSeparation(m_phase == Phase::Failed); });
     m_cancel->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { cancelSeparation(); });
     m_delete->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { deleteCachedStems(); });
-    m_modelChoice->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
-        const int s = m_modelChoice->GetSelection();
-        m_model = s == 1 ? "htdemucs_6s" : s == 0 ? "htdemucs_ft" : m_modelChoice->GetStringSelection().utf8_string();
-        updateUi();
-    });
-    m_qualityChoice->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
-        m_shifts = m_qualityChoice->GetSelection() == 1 ? 2 : 1;
-        updateUi();
-    });
+    m_modelBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showModelMenu(); });
+    m_qualityBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showQualityMenu(); });
     m_view->onAction = [this] { startSeparation(m_phase == Phase::Failed); };
     m_view->onSeek = [](int64_t f) { AppContext::Get().engine().seek(f); };
     m_view->onMixChanged = [this] { updateUi(); };
@@ -198,28 +174,48 @@ bool StemsPanel::busy() const
 void StemsPanel::setModel(const std::string& model)
 {
     m_model = model;
-    if (model == "htdemucs_ft") m_modelChoice->SetSelection(0);
-    else if (model == "htdemucs_6s") m_modelChoice->SetSelection(1);
-    else {
-        int i = m_modelChoice->FindString(W(model));
-        if (i == wxNOT_FOUND) i = m_modelChoice->Append(W(model));
-        m_modelChoice->SetSelection(i);
-    }
     updateUi();
 }
 
 void StemsPanel::setShifts(int shifts)
 {
     m_shifts = std::max(0, shifts);
-    if (m_shifts <= 1) m_qualityChoice->SetSelection(0);
-    else if (m_shifts == 2) m_qualityChoice->SetSelection(1);
-    else {
-        const wxString label = wxString::Format("%d passes (%dx time)", m_shifts, m_shifts);
-        int i = m_qualityChoice->FindString(label);
-        if (i == wxNOT_FOUND) i = m_qualityChoice->Append(label);
-        m_qualityChoice->SetSelection(i);
-    }
     updateUi();
+}
+
+void StemsPanel::updateOptionLabels()
+{
+    const wxString dot = wxString::FromUTF8("  \xC2\xB7  ");
+    m_modelBtn->SetLabel(m_model == "htdemucs_ft"   ? "4 stems" + dot + "best quality"
+                         : m_model == "htdemucs_6s" ? "6 stems" + dot + "+ guitar, piano"
+                                                    : W(m_model));
+    m_qualityBtn->SetLabel(m_shifts <= 1 ? wxString("Standard")
+                           : m_shifts == 2 ? wxString("High (2 passes)")
+                                           : wxString::Format("%d passes", m_shifts));
+}
+
+void StemsPanel::showModelMenu()
+{
+    wxMenu m;
+    auto* a = m.AppendRadioItem(wxID_ANY, "4 stems - vocals, drums, bass, other (htdemucs_ft, best quality)");
+    auto* b = m.AppendRadioItem(wxID_ANY, "6 stems - adds guitar and piano (htdemucs_6s)");
+    a->Check(m_model == "htdemucs_ft");
+    b->Check(m_model == "htdemucs_6s");
+    m.Bind(wxEVT_MENU, [this](wxCommandEvent&) { setModel("htdemucs_ft"); }, a->GetId());
+    m.Bind(wxEVT_MENU, [this](wxCommandEvent&) { setModel("htdemucs_6s"); }, b->GetId());
+    PopupMenu(&m, m_modelBtn->GetPosition() + wxPoint(0, m_modelBtn->GetSize().y + FromDIP(4)));
+}
+
+void StemsPanel::showQualityMenu()
+{
+    wxMenu m;
+    auto* a = m.AppendRadioItem(wxID_ANY, "Standard - 1 pass (the Demucs default)");
+    auto* b = m.AppendRadioItem(wxID_ANY, "High - 2 passes, twice the time");
+    a->Check(m_shifts <= 1);
+    b->Check(m_shifts == 2);
+    m.Bind(wxEVT_MENU, [this](wxCommandEvent&) { setShifts(1); }, a->GetId());
+    m.Bind(wxEVT_MENU, [this](wxCommandEvent&) { setShifts(2); }, b->GetId());
+    PopupMenu(&m, m_qualityBtn->GetPosition() + wxPoint(0, m_qualityBtn->GetSize().y + FromDIP(4)));
 }
 
 std::vector<std::string> StemsPanel::expectedStems() const
@@ -476,13 +472,8 @@ void StemsPanel::tick()
 {
     auto& e = AppContext::Get().engine();
     const int sr = e.sampleRate();
-    if (IsShownOnScreen()) {
-        m_time->SetLabel(Duration(FramesToSeconds(e.position(), sr)) + " / " + Duration(FramesToSeconds(e.length(), sr)));
-        const wxString pl = e.isPlaying() ? "Pause" : "Play";
-        if (m_play->GetLabel() != pl) m_play->SetLabel(pl);
-        m_play->Enable(bool(m_track));
-        if (m_phase == Phase::Ready) m_view->setPlayhead(e.position());
-    }
+    (void)sr;
+    if (IsShownOnScreen() && m_phase == Phase::Ready) m_view->setPlayhead(e.position());
     if (m_phase == Phase::Separating && m_job.running()) {
         const double eta = m_job.etaSeconds();
         wxString detail = Duration(m_job.elapsedSeconds()) + " elapsed";
@@ -499,8 +490,6 @@ void StemsPanel::tick()
 void StemsPanel::updateUi()
 {
     const bool hasTrack = bool(m_track);
-    const wxString name = hasTrack ? wxFileName(W(m_path)).GetFullName() : wxString("No song loaded");
-    m_title->SetLabel(name);
     const auto names = expectedStems();
     wxString stemsList;
     for (size_t i = 0; i < names.size(); ++i)
@@ -566,8 +555,9 @@ void StemsPanel::updateUi()
     const bool separating = m_phase == Phase::Separating;
     m_cancel->Show(separating);
     m_separate->Show(!separating);
-    m_modelChoice->Enable(!separating);
-    m_qualityChoice->Enable(!separating);
+    m_modelBtn->Enable(!separating);
+    m_qualityBtn->Enable(!separating);
+    updateOptionLabels();
     wxString sepLabel = "Separate stems";
     bool sepEnabled = false;
     switch (m_phase) {
@@ -581,6 +571,7 @@ void StemsPanel::updateUi()
     default: break;
     }
     m_separate->SetLabel(sepLabel);
+    m_separate->setIcon(m_phase == Phase::Ready && chosenLoaded ? ui::Icon::Check : ui::Icon::Wand);
     m_separate->Enable(sepEnabled);
     m_delete->Enable(!m_hash.empty() && !separating && (m_phase == Phase::Ready || chosenCached));
 

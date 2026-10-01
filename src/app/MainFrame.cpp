@@ -3,7 +3,12 @@
 #include "app/Log.h"
 #include "app/PracticePanel.h"
 #include "audio/AudioDecoder.h"
+#include "loop/LoopControls.h"
 #include "stems/StemsPanel.h"
+#include "stretch/SpeedControl.h"
+#include "stretch/TimeStretch.h"
+#include "ui/Shell.h"
+#include "ui/Theme.h"
 
 #include <wx/aboutdlg.h>
 #include <wx/dnd.h>
@@ -11,16 +16,24 @@
 #include <wx/filename.h>
 #include <wx/menu.h>
 #include <wx/msgdlg.h>
-#include <wx/notebook.h>
 #include <wx/panel.h>
+#include <wx/simplebook.h>
 #include <wx/sizer.h>
+#include <wx/spinctrl.h>
 #include <wx/stopwatch.h>
+#include <wx/textctrl.h>
 #include <wx/utils.h>
+
+#include <algorithm>
+#include <cmath>
 
 namespace rm {
 namespace {
 
-enum { ID_PlayPause = wxID_HIGHEST + 1, ID_Stop };
+enum {
+    ID_PlayPause = wxID_HIGHEST + 1, ID_Stop, ID_Slower, ID_Faster, ID_NormalSpeed, ID_PitchDown, ID_PitchUp,
+    ID_TabPractice, ID_TabStems, ID_Shortcuts,
+};
 
 class DropTarget : public wxFileDropTarget {
 public:
@@ -36,34 +49,84 @@ private:
     MainFrame* m_frame;
 };
 
+bool TypingInto(wxWindow* focus)
+{
+    return dynamic_cast<wxTextCtrl*>(focus) || dynamic_cast<wxSpinCtrl*>(focus) ||
+           (focus && dynamic_cast<wxSpinCtrl*>(focus->GetParent()));
+}
+
+wxString Duration(double s)
+{
+    const int t = int(s + 0.5);
+    return wxString::Format("%d:%02d", t / 60, t % 60);
+}
+
 } // namespace
 
 MainFrame::MainFrame()
     : wxFrame(nullptr, wxID_ANY, "RiffMaster", wxDefaultPosition, wxDefaultSize), m_timer(this)
 {
-    SetMinSize(FromDIP(wxSize(720, 420)));
+    SetMinSize(FromDIP(wxSize(1040, 600)));
+    ui::StyleTopLevel(this);
     buildMenu();
-    CreateStatusBar();
-    SetStatusText("Ready");
 
     auto* root = new wxPanel(this);
-    m_book = new wxNotebook(root, wxID_ANY);
+    root->SetBackgroundColour(ui::C(ui::pal::bg0));
+    m_top = new ui::TopBar(root);
+    m_book = new wxSimplebook(root, wxID_ANY);
+    m_book->SetBackgroundColour(ui::C(ui::pal::bg0));
+    m_transport = new ui::TransportBar(root);
+    m_speed = new SpeedControl(m_transport);
+    m_transport->setRightControl(m_speed);
+
     m_practice = new PracticePanel(m_book);
+    m_practice->setSpeedControl(m_speed);
     m_stems = new StemsPanel(m_book);
     m_book->AddPage(m_practice, "Practice", true);
     m_book->AddPage(m_stems, "Stems");
+
     auto* s = new wxBoxSizer(wxVERTICAL);
+    s->Add(m_top, 0, wxEXPAND);
     s->Add(m_book, 1, wxEXPAND);
+    s->Add(m_transport, 0, wxEXPAND);
     root->SetSizer(s);
 
-    SetDropTarget(new DropTarget(this));
-    SetClientSize(FromDIP(wxSize(1280, 720)));
+    // --- chrome wiring --------------------------------------------------------
+    m_top->onTab = [this](int i) { selectTab(i); };
+    m_top->onOpen = [this] { wxCommandEvent ev; onOpen(ev); };
+    m_top->onShortcuts = [this] { showShortcuts(); };
+    m_practice->onOpenRequest = [this] { wxCommandEvent ev; onOpen(ev); };
 
+    auto& engine = AppContext::Get().engine();
+    m_transport->onPlayPause = [this] { togglePlay(); };
+    m_transport->onStop = [this] { stop(); };
+    m_transport->onSkip = [&engine](double d) {
+        const double len = FramesToSeconds(engine.length(), engine.sampleRate());
+        engine.seekSeconds(std::clamp(engine.positionSeconds() + d, 0.0, std::max(0.0, len - 0.05)));
+    };
+    m_transport->onSeekFraction = [&engine](double f) { engine.seek(int64_t(f * double(engine.length()))); };
+    m_transport->onLoop = [this] {
+        LoopControls* lc = m_practice->loopControls();
+        lc->setEnabled(!lc->enabled());
+    };
+
+    AppContext::Get().addTrackListener([this](const AudioDataPtr&, const std::string&) {
+        m_metaHasTempo = false;
+        updateSongInfo();
+    });
+    updateSongInfo();
+
+    SetDropTarget(new DropTarget(this));
+    SetClientSize(FromDIP(wxSize(1440, 860)));
+
+    Bind(wxEVT_CHAR_HOOK, &MainFrame::onCharHook, this);
     Bind(wxEVT_TIMER, &MainFrame::onTimer, this);
     m_timer.Start(33);
 }
 
 MainFrame::~MainFrame() { m_timer.Stop(); }
+
+wxBookCtrlBase* MainFrame::notebook() const { return m_book; }
 
 void MainFrame::buildMenu()
 {
@@ -72,20 +135,44 @@ void MainFrame::buildMenu()
     file->AppendSeparator();
     file->Append(wxID_EXIT, "E&xit");
     auto* play = new wxMenu;
-    play->Append(ID_PlayPause, "&Play / Pause\tSpace");
+    play->Append(ID_PlayPause, "&Play / Pause  (Space)");
     play->Append(ID_Stop, "&Stop");
+    play->AppendSeparator();
+    play->Append(ID_Slower, "S&lower 5 %  (,)");
+    play->Append(ID_Faster, "&Faster 5 %  (.)");
+    play->Append(ID_NormalSpeed, "&Normal speed  (/)");
+    play->AppendSeparator();
+    play->Append(ID_PitchDown, "Pitch &down a semitone  (Shift+,)");
+    play->Append(ID_PitchUp, "Pitch &up a semitone  (Shift+.)");
+    auto* view = new wxMenu;
+    view->Append(ID_TabPractice, "&Practice\tCtrl+1");
+    view->Append(ID_TabStems, "&Stems\tCtrl+2");
     auto* help = new wxMenu;
+    help->Append(ID_Shortcuts, "&Keyboard shortcuts\tF1");
     help->Append(wxID_ABOUT, "&About RiffMaster");
     auto* bar = new wxMenuBar;
     bar->Append(file, "&File");
     bar->Append(play, "&Playback");
+    bar->Append(view, "&View");
     bar->Append(help, "&Help");
     SetMenuBar(bar);
 
+    auto speedBy = [this](int dpct) {
+        const int pct = int(std::lround(m_speed->speed() * 100)) + dpct;
+        m_speed->setSpeed(std::clamp(pct, int(kMinSpeed * 100 + 0.5), int(kMaxSpeed * 100 + 0.5)) / 100.0);
+    };
     Bind(wxEVT_MENU, &MainFrame::onOpen, this, wxID_OPEN);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { Close(); }, wxID_EXIT);
-    Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_practice->togglePlay(); }, ID_PlayPause);
-    Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_practice->stop(); }, ID_Stop);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { togglePlay(); }, ID_PlayPause);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { stop(); }, ID_Stop);
+    Bind(wxEVT_MENU, [speedBy](wxCommandEvent&) { speedBy(-5); }, ID_Slower);
+    Bind(wxEVT_MENU, [speedBy](wxCommandEvent&) { speedBy(5); }, ID_Faster);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_speed->setSpeed(1.0); }, ID_NormalSpeed);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_speed->setPitch(std::round(m_speed->pitch()) - 1); }, ID_PitchDown);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_speed->setPitch(std::round(m_speed->pitch()) + 1); }, ID_PitchUp);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { selectTab(0); }, ID_TabPractice);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { selectTab(1); }, ID_TabStems);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { showShortcuts(); }, ID_Shortcuts);
     Bind(wxEVT_MENU, [](wxCommandEvent&) {
         wxAboutDialogInfo info;
         info.SetName("RiffMaster");
@@ -93,6 +180,24 @@ void MainFrame::buildMenu()
         info.SetDescription("Learn songs by ear: waveform, loops, slow-down, stems.");
         wxAboutBox(info);
     }, wxID_ABOUT);
+}
+
+void MainFrame::onCharHook(wxKeyEvent& e)
+{
+    if (TypingInto(wxWindow::FindFocus())) { e.Skip(); return; }
+    const int k = e.GetKeyCode();
+    const bool ctrl = e.ControlDown() || e.CmdDown(), alt = e.AltDown(), shift = e.ShiftDown();
+    if (ctrl || alt) { e.Skip(); return; }
+    wxCommandEvent none;
+    switch (k) {
+    case WXK_SPACE: if (!shift) { togglePlay(); return; } break;
+    case ',': case '<': ProcessCommand(shift || k == '<' ? ID_PitchDown : ID_Slower); return;
+    case '.': case '>': ProcessCommand(shift || k == '>' ? ID_PitchUp : ID_Faster); return;
+    case '/': case '?': if (shift || k == '?') showShortcuts(); else m_speed->setSpeed(1.0); return;
+    case WXK_F1: showShortcuts(); return;
+    default: break;
+    }
+    e.Skip();
 }
 
 void MainFrame::onOpen(wxCommandEvent&)
@@ -106,12 +211,13 @@ void MainFrame::onOpen(wxCommandEvent&)
 bool MainFrame::loadFile(const wxString& path)
 {
     wxBusyCursor busy;
-    SetStatusText("Loading " + path + " ...");
+    m_top->setSong(wxFileName(path).GetName(), "Loading...");
+    m_top->Update();
     wxStopWatch sw;
     DecodeResult r = DecodeAudioFile(path.utf8_string());
     if (!r.audio) {
         Log("load failed: %s: %s", path.utf8_str().data(), r.error.c_str());
-        SetStatusText("Failed to load file");
+        updateSongInfo();
         if (!m_quiet) wxMessageBox("Could not load\n" + path + "\n\n" + wxString::FromUTF8(r.error), "RiffMaster", wxOK | wxICON_ERROR, this);
         return false;
     }
@@ -120,18 +226,65 @@ bool MainFrame::loadFile(const wxString& path)
     Log("loaded %s: %.2f s, %lld frames%s, decode %ld ms", path.utf8_str().data(), secs,
         static_cast<long long>(r.audio->frames()), r.usedFfmpeg ? " (ffmpeg)" : "", sw.Time());
     SetTitle(wxFileName(path).GetFullName() + " - RiffMaster");
-    SetStatusText(wxString::Format("Loaded %s (%d:%02d)", wxFileName(path).GetFullName(), int(secs) / 60, int(secs) % 60));
     return true;
+}
+
+void MainFrame::updateSongInfo()
+{
+    auto& app = AppContext::Get();
+    if (!app.track()) { m_top->setSong("", ""); return; }
+    const wxFileName fn(wxString::FromUTF8(app.trackPath()));
+    wxString meta = Duration(app.track()->durationSeconds());
+    LoopControls* lc = m_practice ? m_practice->loopControls() : nullptr;
+    if (lc && lc->analysisReady() && lc->analysis().bpm > 0) {
+        meta += wxString::Format(wxString::FromUTF8("  \xC2\xB7  %.0f BPM  \xC2\xB7  %d/4  \xC2\xB7  %zu bars"), lc->analysis().bpm,
+                                 lc->analysis().beatsPerBar, lc->bars().size());
+        m_metaHasTempo = true;
+    } else if (lc && !lc->analysisReady()) {
+        meta += wxString::FromUTF8("  \xC2\xB7  detecting tempo...");
+    }
+    if (lc && lc->analysisReady()) m_metaHasTempo = true;
+    if (!fn.GetExt().empty()) meta += wxString::FromUTF8("  \xC2\xB7  ") + fn.GetExt().Upper();
+    m_top->setSong(fn.GetName(), meta);
 }
 
 bool MainFrame::selectTab(const wxString& name)
 {
     for (size_t i = 0; i < m_book->GetPageCount(); ++i) {
-        if (m_book->GetPageText(i).IsSameAs(name, false)) { m_book->SetSelection(i); return true; }
+        if (m_book->GetPageText(i).IsSameAs(name, false)) { selectTab(int(i)); return true; }
     }
     return false;
 }
 
-void MainFrame::onTimer(wxTimerEvent&) { m_practice->tick(); }
+void MainFrame::selectTab(int index)
+{
+    if (index < 0 || index >= int(m_book->GetPageCount())) return;
+    m_book->SetSelection(size_t(index));
+    m_top->setTab(index);
+}
+
+void MainFrame::togglePlay() { m_practice->togglePlay(); }
+
+void MainFrame::stop()
+{
+    // Stop returns to the loop start when a loop is on (the natural "again from the top").
+    LoopControls* lc = m_practice->loopControls();
+    m_practice->stop();
+    if (lc->enabled() && lc->hasRegion()) AppContext::Get().engine().seek(lc->loopA());
+}
+
+void MainFrame::showShortcuts() { ui::ShowShortcuts(this); }
+
+void MainFrame::onTimer(wxTimerEvent&)
+{
+    m_practice->tick();
+    auto& app = AppContext::Get();
+    auto& e = app.engine();
+    LoopControls* lc = m_practice->loopControls();
+    const bool has = bool(app.track());
+    m_transport->update(has, e.isPlaying(), e.positionSeconds(), FramesToSeconds(e.length(), e.sampleRate()),
+                        lc->enabled(), lc->hasRegion() || lc->analysisReady());
+    if (has && !m_metaHasTempo && lc->analysisReady()) updateSongInfo();
+}
 
 } // namespace rm

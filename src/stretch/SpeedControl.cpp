@@ -1,14 +1,9 @@
 #include "stretch/SpeedControl.h"
 #include "app/AppContext.h"
 #include "stretch/TimeStretch.h"
+#include "ui/Widgets.h"
 
-#include <wx/button.h>
-#include <wx/menu.h>
 #include <wx/sizer.h>
-#include <wx/slider.h>
-#include <wx/spinctrl.h>
-#include <wx/stattext.h>
-#include <wx/textctrl.h>
 
 #include <algorithm>
 #include <cmath>
@@ -18,76 +13,97 @@ namespace rm {
 namespace {
 constexpr int kMinPct = int(kMinSpeed * 100 + 0.5);    // 25
 constexpr int kMaxPct = int(kMaxSpeed * 100 + 0.5);    // 200
-constexpr int kPresets[] = {25, 40, 50, 60, 70, 75, 80, 85, 90, 100, 110, 125, 150, 200};
+constexpr int kPresets[] = {50, 60, 70, 75, 80, 85, 90, 100, 110, 125, 150, 200};
+constexpr int kMaxCents = 50;
+
+ui::Button* SmallIcon(wxWindow* parent, ui::Icon icon, const wxString& tip)
+{
+    auto* b = new ui::Button(parent, wxID_ANY, "", icon, ui::Button::Kind::Ghost);
+    b->setHeight(parent->FromDIP(30));
+    b->setIconSize(parent->FromDIP(14));
+    b->SetToolTip(tip);
+    return b;
+}
+
+wxString PitchLabel(int semis, int cents)
+{
+    wxString s = wxString::Format("%+d st", semis);
+    if (semis == 0) s = "0 st";
+    if (cents) s += wxString::Format(" %+d", cents);
+    return s;
+}
 } // namespace
 
 SpeedControl::SpeedControl(wxWindow* parent) : wxPanel(parent)
 {
-    const int gap = FromDIP(4);
+    SetBackgroundColour(parent->GetBackgroundColour());
+    using ui::Button;
+
+    // --- speed ---------------------------------------------------------------
+    m_slower = SmallIcon(this, ui::Icon::Minus, "Slower by 5 % (,)");
+    m_slider = new ui::Slider(this, wxID_ANY, 100, kMinPct, kMaxPct, FromDIP(150));
+    m_slider->setDefault(100);
+    m_faster = SmallIcon(this, ui::Icon::Plus, "Faster by 5 % (.)");
+    m_value = new Button(this, wxID_ANY, "100 %", ui::Icon::None, Button::Kind::Toggle);
+    m_value->setDropdown(true);
+    m_value->setMinWidth(FromDIP(84));
+    m_value->setFont(ui::Font(ui::Type::BodyStrong));
+
+    // --- pitch -----------------------------------------------------------------
+    m_pitchDown = SmallIcon(this, ui::Icon::Minus, "Pitch down a semitone (Shift+,)");
+    m_pitchValue = new Button(this, wxID_ANY, "0 st", ui::Icon::None, Button::Kind::Toggle);
+    m_pitchValue->setDropdown(true);
+    m_pitchValue->setMinWidth(FromDIP(84));
+    m_pitchValue->setFont(ui::Font(ui::Type::BodyStrong));
+    m_pitchUp = SmallIcon(this, ui::Icon::Plus, "Pitch up a semitone (Shift+.)");
+    m_reset = SmallIcon(this, ui::Icon::Reset, "Back to 100 % speed and the original pitch (/ resets speed)");
+    m_reset->setIconSize(FromDIP(16));
+
+    auto group = [this](const wxString& caption, ui::Icon icon, std::initializer_list<wxWindow*> row) {
+        auto* v = new wxBoxSizer(wxVERTICAL);
+        auto* cap = new wxBoxSizer(wxHORIZONTAL);
+        cap->Add(new ui::Caption(this, caption), 0, wxALIGN_CENTER_VERTICAL);
+        (void)icon;
+        v->Add(cap, 0, wxLEFT, FromDIP(8));
+        v->AddSpacer(FromDIP(3));
+        auto* h = new wxBoxSizer(wxHORIZONTAL);
+        for (wxWindow* w : row) h->Add(w, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(2));
+        v->Add(h, 0);
+        return v;
+    };
     auto* s = new wxBoxSizer(wxHORIZONTAL);
-
-    s->Add(new wxStaticText(this, wxID_ANY, "Speed"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, gap);
-    m_slider = new wxSlider(this, wxID_ANY, 100, kMinPct, kMaxPct, wxDefaultPosition, FromDIP(wxSize(150, -1)));
-    m_slider->SetLineSize(1);
-    m_slider->SetPageSize(5);
-    s->Add(m_slider, 0, wxALIGN_CENTER_VERTICAL);
-    m_percent = new wxSpinCtrl(this, wxID_ANY, "100", wxDefaultPosition, FromDIP(wxSize(62, -1)),
-                               wxSP_ARROW_KEYS | wxALIGN_RIGHT | wxTE_PROCESS_ENTER, kMinPct, kMaxPct, 100);
-    s->Add(m_percent, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, gap);
-    s->Add(new wxStaticText(this, wxID_ANY, "%"), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(2));
-    m_presets = new wxButton(this, wxID_ANY, wxString::FromUTF8("\xE2\x96\xBE"), wxDefaultPosition,
-                             FromDIP(wxSize(24, -1)), wxBU_EXACTFIT);
-    m_presets->SetToolTip("Speed presets");
-    s->Add(m_presets, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, gap);
-
-    s->Add(new wxStaticText(this, wxID_ANY, "Pitch"), 0, wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, gap * 3);
-    s->GetItem(s->GetItemCount() - 1)->SetBorder(gap);
-    m_semis = new wxSpinCtrl(this, wxID_ANY, "0", wxDefaultPosition, FromDIP(wxSize(52, -1)),
-                             wxSP_ARROW_KEYS | wxALIGN_RIGHT | wxTE_PROCESS_ENTER,
-                             -int(kMaxPitchSemitones), int(kMaxPitchSemitones), 0);
-    m_semis->SetToolTip("Pitch shift in semitones (independent of speed)");
-    s->Add(m_semis, 0, wxALIGN_CENTER_VERTICAL);
-    s->Add(new wxStaticText(this, wxID_ANY, "st"), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(2));
-    m_cents = new wxSpinCtrl(this, wxID_ANY, "0", wxDefaultPosition, FromDIP(wxSize(52, -1)),
-                             wxSP_ARROW_KEYS | wxALIGN_RIGHT | wxTE_PROCESS_ENTER, -50, 50, 0);
-    m_cents->SetToolTip("Fine tuning in cents (e.g. to match a detuned recording)");
-    s->Add(m_cents, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, gap);
-    s->Add(new wxStaticText(this, wxID_ANY, "ct"), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(2));
-    m_reset = new wxButton(this, wxID_ANY, "Reset", wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
-    m_reset->SetToolTip("Back to 100 % speed, original pitch");
-    s->Add(m_reset, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, gap * 2);
+    s->Add(group(wxString::FromUTF8("SPEED  \xC2\xB7  PITCH KEPT"),ui::Icon::Gauge, {m_slower, m_slider, m_faster, m_value}), 0, wxALIGN_CENTER_VERTICAL);
+    s->AddSpacer(FromDIP(18));
+    s->Add(group("PITCH", ui::Icon::TuningFork, {m_pitchDown, m_pitchValue, m_pitchUp}), 0, wxALIGN_CENTER_VERTICAL);
+    s->AddSpacer(FromDIP(6));
+    s->Add(m_reset, 0, wxALIGN_BOTTOM | wxBOTTOM, FromDIP(0));
     SetSizer(s);
 
-    m_slider->Bind(wxEVT_SLIDER, [this](wxCommandEvent&) { applySpeedPercent(m_slider->GetValue()); });
-    m_percent->Bind(wxEVT_SPINCTRL, [this](wxSpinEvent&) { applySpeedPercent(m_percent->GetValue()); });
-    m_percent->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { applySpeedPercent(m_percent->GetValue()); });
-    m_presets->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showPresets(); });
-    m_semis->Bind(wxEVT_SPINCTRL, [this](wxSpinEvent&) { applyPitchFromUi(); });
-    m_semis->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { applyPitchFromUi(); });
-    m_cents->Bind(wxEVT_SPINCTRL, [this](wxSpinEvent&) { applyPitchFromUi(); });
-    m_cents->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { applyPitchFromUi(); });
+    m_slider->Bind(wxEVT_SLIDER, [this](wxCommandEvent& e) { applySpeedPercent(e.GetInt()); });
+    m_slower->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { applySpeedPercent(((m_pct - 1) / 5) * 5); });
+    m_faster->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { applySpeedPercent((m_pct / 5 + 1) * 5); });
+    m_value->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showSpeedPresets(); });
+    m_pitchDown->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { applyPitch(m_semis - 1, m_cents); });
+    m_pitchUp->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { applyPitch(m_semis + 1, m_cents); });
+    m_pitchValue->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showPitchPopover(); });
     m_reset->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setSpeed(1.0); setPitch(0.0); });
-    updateTooltips();
+    updateUi();
 }
 
 void SpeedControl::applySpeedPercent(int pct)
 {
-    pct = std::clamp(pct, kMinPct, kMaxPct);
-    if (m_slider->GetValue() != pct) m_slider->SetValue(pct);
-    if (m_percent->GetValue() != pct) m_percent->SetValue(pct);
-    AppContext::Get().engine().setSpeed(pct / 100.0);
-    updateTooltips();
+    m_pct = std::clamp(pct, kMinPct, kMaxPct);
+    AppContext::Get().engine().setSpeed(m_pct / 100.0);
+    updateUi();
 }
 
 void SpeedControl::setSpeed(double speed)
 {
     speed = std::clamp(speed, kMinSpeed, kMaxSpeed);
-    const int pct = int(std::lround(speed * 100));
-    m_slider->SetValue(pct);
-    m_percent->SetValue(pct);
+    m_pct = int(std::lround(speed * 100));
     // Keep the exact value (e.g. 0.333) for the engine; the UI shows whole percent.
     AppContext::Get().engine().setSpeed(speed);
-    updateTooltips();
+    updateUi();
 }
 
 double SpeedControl::speed() const { return AppContext::Get().engine().speed(); }
@@ -96,12 +112,10 @@ void SpeedControl::setPitch(double semitones)
 {
     semitones = std::clamp(semitones, -kMaxPitchSemitones, kMaxPitchSemitones);
     const long totalCents = std::lround(semitones * 100.0);
-    const int st = int(std::lround(totalCents / 100.0));
-    const int ct = int(totalCents - st * 100L);
-    m_semis->SetValue(st);
-    m_cents->SetValue(ct);
+    m_semis = int(std::lround(totalCents / 100.0));
+    m_cents = int(totalCents - m_semis * 100L);
     if (auto* rb = AsRubberBand(AppContext::Get().engine().timeStretch())) rb->setPitchSemitones(semitones);
-    updateTooltips();
+    updateUi();
 }
 
 double SpeedControl::pitch() const
@@ -110,38 +124,107 @@ double SpeedControl::pitch() const
     return 0.0;
 }
 
-void SpeedControl::applyPitchFromUi()
+void SpeedControl::applyPitch(int semis, int cents)
 {
-    const double semis = m_semis->GetValue() + m_cents->GetValue() / 100.0;
-    if (auto* rb = AsRubberBand(AppContext::Get().engine().timeStretch())) rb->setPitchSemitones(semis);
-    updateTooltips();
+    m_semis = std::clamp(semis, -int(kMaxPitchSemitones), int(kMaxPitchSemitones));
+    m_cents = std::clamp(cents, -kMaxCents, kMaxCents);
+    const double st = std::clamp(m_semis + m_cents / 100.0, -kMaxPitchSemitones, kMaxPitchSemitones);
+    if (auto* rb = AsRubberBand(AppContext::Get().engine().timeStretch())) rb->setPitchSemitones(st);
+    updateUi();
 }
 
-void SpeedControl::showPresets()
+void SpeedControl::showSpeedPresets()
 {
-    wxMenu menu;
-    const int cur = m_slider->GetValue();
-    for (int p : kPresets) {
-        auto* item = menu.AppendCheckItem(wxID_ANY, wxString::Format("%d %%", p));
-        item->Check(p == cur);
-        menu.Bind(wxEVT_MENU, [this, p](wxCommandEvent&) { applySpeedPercent(p); }, item->GetId());
+    auto* pop = new ui::Popover(this);
+    wxWindow* p = pop->panel();
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    auto* title = new ui::Caption(p, "PRACTICE SPEED", ui::pal::text2);
+    v->Add(title, 0, wxLEFT | wxRIGHT | wxTOP, FromDIP(14));
+    v->AddSpacer(FromDIP(10));
+    auto* grid = new wxGridSizer(4, FromDIP(6), FromDIP(6));
+    for (int pct : kPresets) {
+        auto* chip = new ui::Button(p, wxID_ANY, wxString::Format("%d %%", pct), ui::Icon::None, ui::Button::Kind::Chip);
+        chip->setChecked(pct == m_pct);
+        chip->setMinWidth(FromDIP(64));
+        chip->Bind(wxEVT_BUTTON, [this, pop, pct](wxCommandEvent&) {
+            applySpeedPercent(pct);
+            pop->Dismiss();
+        });
+        grid->Add(chip, 0, wxEXPAND);
     }
-    PopupMenu(&menu, m_presets->GetPosition() + wxPoint(0, m_presets->GetSize().y));
+    v->Add(grid, 0, wxLEFT | wxRIGHT, FromDIP(14));
+    auto* note = new ui::Caption(p, "Pitch is preserved at every speed (Rubber Band R3).", ui::pal::text3, ui::Type::Small);
+    v->Add(note, 0, wxALL, FromDIP(14));
+    p->SetSizer(v);
+    pop->popupBelow(m_value);
 }
 
-void SpeedControl::updateTooltips()
+void SpeedControl::showPitchPopover()
 {
+    auto* pop = new ui::Popover(this);
+    wxWindow* p = pop->panel();
+    auto* v = new wxBoxSizer(wxVERTICAL);
+    auto row = [&](const wxString& caption, ui::Slider* slider, ui::Caption* value) {
+        auto* h = new wxBoxSizer(wxHORIZONTAL);
+        h->Add(new ui::Caption(p, caption, ui::pal::text2), 0, wxALIGN_CENTER_VERTICAL);
+        h->AddStretchSpacer();
+        h->Add(value, 0, wxALIGN_CENTER_VERTICAL);
+        v->Add(h, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(14));
+        v->Add(slider, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
+    };
+    v->AddSpacer(FromDIP(12));
+    auto* semis = new ui::Slider(p, wxID_ANY, m_semis, -int(kMaxPitchSemitones), int(kMaxPitchSemitones), FromDIP(240));
+    semis->setDefault(0);
+    semis->setBipolar(true);
+    auto* semisVal = new ui::Caption(p, wxString::Format("%+d", m_semis), ui::pal::text, ui::Type::BodyStrong);
+    row("KEY (SEMITONES)", semis, semisVal);
+    auto* cents = new ui::Slider(p, wxID_ANY, m_cents, -kMaxCents, kMaxCents, FromDIP(240));
+    cents->setDefault(0);
+    cents->setBipolar(true);
+    auto* centsVal = new ui::Caption(p, wxString::Format("%+d", m_cents), ui::pal::text, ui::Type::BodyStrong);
+    row("FINE TUNE (CENTS)", cents, centsVal);
+    auto* reset = new ui::Button(p, wxID_ANY, "Original pitch", ui::Icon::Reset, ui::Button::Kind::Secondary);
+    v->Add(reset, 0, wxALIGN_RIGHT | wxRIGHT | wxBOTTOM, FromDIP(14));
+    p->SetSizer(v);
+
+    auto sync = [semis, cents, semisVal, centsVal, this] {
+        semis->SetValue(m_semis);
+        cents->SetValue(m_cents);
+        semisVal->SetLabel(wxString::Format("%+d", m_semis));
+        centsVal->SetLabel(wxString::Format("%+d", m_cents));
+    };
+    semis->Bind(wxEVT_SLIDER, [this, sync](wxCommandEvent& e) { applyPitch(e.GetInt(), m_cents); sync(); });
+    cents->Bind(wxEVT_SLIDER, [this, sync](wxCommandEvent& e) { applyPitch(m_semis, e.GetInt()); sync(); });
+    reset->Bind(wxEVT_BUTTON, [this, sync](wxCommandEvent&) { applyPitch(0, 0); sync(); });
+    pop->popupBelow(m_pitchValue);
+}
+
+void SpeedControl::updateUi()
+{
+    m_slider->SetValue(m_pct);
+    m_value->SetLabel(wxString::Format("%d %%", m_pct));
+    m_value->setChecked(m_pct != 100);
+    m_slower->Enable(m_pct > kMinPct);
+    m_faster->Enable(m_pct < kMaxPct);
+
     auto& ts = AppContext::Get().engine().timeStretch();
-    wxString tip = wxString::Format("Playback speed %d %%, pitch preserved", m_slider->GetValue());
+    wxString tip = wxString::Format("Playback speed %d %%, pitch preserved. Click for presets.", m_pct);
     if (auto* rb = AsRubberBand(ts))
         tip += wxString::Format("\nRubber Band R3 (finer), real-time, transient restore; latency %.0f ms", rb->latencyMs());
     else
         tip += wxString::Format("\nStretcher: %s", ts.name());
     m_slider->SetToolTip(tip);
-    m_percent->SetToolTip(tip);
+    m_value->SetToolTip(tip);
+
     const bool pitchOk = AsRubberBand(ts) != nullptr;
-    m_semis->Enable(pitchOk);
-    m_cents->Enable(pitchOk);
+    m_pitchValue->SetLabel(PitchLabel(m_semis, m_cents));
+    m_pitchValue->setChecked(m_semis != 0 || m_cents != 0);
+    m_pitchValue->SetToolTip(pitchOk ? "Pitch shift in semitones, independent of speed. Click for fine tuning in cents."
+                                     : "Pitch shift needs the Rubber Band stretcher");
+    m_pitchDown->Enable(pitchOk && m_semis > -int(kMaxPitchSemitones));
+    m_pitchUp->Enable(pitchOk && m_semis < int(kMaxPitchSemitones));
+    m_pitchValue->Enable(pitchOk);
+    m_reset->Enable(m_pct != 100 || m_semis != 0 || m_cents != 0);
 }
 
 } // namespace rm

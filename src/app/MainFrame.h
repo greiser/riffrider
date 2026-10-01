@@ -1,15 +1,22 @@
 #pragma once
-// Main window: menu, notebook with "Practice" and "Stems" tabs, status bar,
-// drag & drop, UI refresh timer. Owned by: app shell.
+// Main window: top bar (brand, Practice/Stems switcher, song, open), the two
+// views in a wxSimplebook, and the shared bottom transport bar (clock,
+// transport, scrubber, speed/pitch). Also the menu, drag & drop, global
+// keyboard shortcuts and the UI refresh timer. Owned by: app shell (layout and
+// chrome restyled by the polish piece).
 #include <wx/frame.h>
 #include <wx/timer.h>
 
-class wxNotebook;
+class wxSimplebook;
+class wxBookCtrlBase;
+class wxKeyEvent;
 
 namespace rm {
 
 class PracticePanel;
 class StemsPanel;
+class SpeedControl;
+namespace ui { class TopBar; class TransportBar; }
 
 class MainFrame : public wxFrame {
 public:
@@ -23,19 +30,30 @@ public:
 
     PracticePanel* practice() const { return m_practice; }
     StemsPanel* stems() const { return m_stems; }
-    wxNotebook* notebook() const { return m_book; }
+    wxBookCtrlBase* notebook() const;
     bool selectTab(const wxString& name);   // "practice" | "stems"
+    void selectTab(int index);
+
+    void togglePlay();
+    void stop();
+    void showShortcuts();
 
 private:
     void buildMenu();
     void onOpen(wxCommandEvent&);
     void onTimer(wxTimerEvent&);
+    void onCharHook(wxKeyEvent& e);
+    void updateSongInfo();
 
-    wxNotebook* m_book = nullptr;
+    ui::TopBar* m_top = nullptr;
+    ui::TransportBar* m_transport = nullptr;
+    wxSimplebook* m_book = nullptr;
     PracticePanel* m_practice = nullptr;
     StemsPanel* m_stems = nullptr;
+    SpeedControl* m_speed = nullptr;
     wxTimer m_timer;
     bool m_quiet = false;
+    bool m_metaHasTempo = false;
 };
 
 } // namespace rm

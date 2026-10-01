@@ -6,6 +6,7 @@
 #include "app/MainFrame.h"
 #include "app/Screenshot.h"
 #include "audio/AudioDecoder.h"
+#include "ui/Theme.h"
 
 #include <wx/app.h>
 #include <wx/cmdline.h>
@@ -93,6 +94,7 @@ bool RiffMasterApp::OnInit()
                 cond.utf8_str().data(), msg.utf8_str().data());
         });
     }
+    ui::InitAppearance(*this);   // dark, palette-matched native controls on every OS
     m_frame = new MainFrame();
     m_frame->setQuiet(automated);
     if (m_cli->Found("window", &v)) {

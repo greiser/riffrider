@@ -5,6 +5,7 @@
 #include "loop/LoopLane.h"
 #include "loop/LoopSidePanel.h"
 #include "stretch/SpeedControl.h"
+#include "ui/Widgets.h"
 #include "waveform/WaveformPanel.h"
 
 #include <wx/button.h>
@@ -14,7 +15,6 @@
 #include <wx/spinctrl.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
-#include <wx/tglbtn.h>
 #include <wx/utils.h>
 
 #include <algorithm>
@@ -42,21 +42,32 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     : wxPanel(parent), m_ctrl(std::make_shared<ABLoopController>(&AppContext::Get().engine())), m_wave(waveform),
       m_timer(this), m_saveTimer(this)
 {
+    // Loop toolbar (above the lane): [Loop] A-B readout | Loop bar | Save | Snap | Loop tools
+    SetBackgroundColour(parent->GetBackgroundColour());
     auto* s = new wxBoxSizer(wxHORIZONTAL);
-    m_toggle = new wxToggleButton(this, wxID_ANY, wxString::FromUTF8("\xE2\x9F\xB3 Loop"), wxDefaultPosition,
-                                  wxDefaultSize, wxBU_EXACTFIT);
+    m_toggle = new ui::Button(this, wxID_ANY, "Loop", ui::Icon::Loop, ui::Button::Kind::Toggle);
+    m_toggle->setAccent(ui::C(ui::pal::loop));
+    m_toggle->setMinWidth(FromDIP(92));
     m_toggle->SetToolTip("Loop on/off (L). Drag on the waveform or the bar ruler to select a loop.");
     s->Add(m_toggle, 0, wxALIGN_CENTER_VERTICAL);
-    m_label = new wxStaticText(this, wxID_ANY, "no loop", wxDefaultPosition, wxDefaultSize, wxST_NO_AUTORESIZE);
-    m_label->SetMinSize(wxSize(m_label->GetTextExtent("0:00.00 - 0:00.00  (00.00 s, 00 bars)  pass 000").x, -1));
-    s->Add(m_label, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
-    m_snap = new wxCheckBox(this, wxID_ANY, "Snap");
+    m_label = new ui::Caption(this, "no loop", ui::pal::text2, ui::Type::Body);
+    m_label->SetMinSize(wxSize(m_label->GetTextExtent("0:00.00 - 0:00.00  .  00.00 s  .  00 bars  .  pass 000").x, -1));
+    s->Add(m_label, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
+    s->AddStretchSpacer();
+    m_barBtn = new ui::Button(this, wxID_ANY, "Loop bar", ui::Icon::Flag, ui::Button::Kind::Ghost);
+    m_barBtn->SetToolTip("Loop the bar under the playhead (B); Shift+B loops the section");
+    s->Add(m_barBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    m_saveBtn = new ui::Button(this, wxID_ANY, "Save as section", ui::Icon::Bookmark, ui::Button::Kind::Ghost);
+    m_saveBtn->SetToolTip("Save the current loop as a named section (M)");
+    s->Add(m_saveBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    m_snap = new ui::Switch(this, wxID_ANY, "Snap");
     m_snap->SetValue(true);
     m_snap->SetToolTip("Snap loop edges to bars, beats, sections and the playhead (hold Alt to bypass)");
-    s->Add(m_snap, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
-    m_menuBtn = new wxButton(this, wxID_ANY, wxString::FromUTF8("Loop \xE2\x96\xBE"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+    s->Add(m_snap, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
+    m_menuBtn = new ui::Button(this, wxID_ANY, "Loop tools", ui::Icon::None, ui::Button::Kind::Secondary);
+    m_menuBtn->setDropdown(true);
     m_menuBtn->SetToolTip("Loop actions and shortcuts");
-    s->Add(m_menuBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    s->Add(m_menuBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     SetSizer(s);
 
     m_lane = new LoopLane(parent, this);
@@ -65,9 +76,14 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     auto& engine = AppContext::Get().engine();
     engine.setLoopController(m_ctrl);
 
-    m_toggle->Bind(wxEVT_TOGGLEBUTTON, [this](wxCommandEvent&) { setEnabled(m_toggle->GetValue()); });
+    m_toggle->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setEnabled(!enabled()); });
     m_snap->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { notify(); });
     m_menuBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showMenu(); });
+    m_barBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { loopCurrentBar(1); });
+    m_saveBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        const int i = addLoopAsSection();
+        if (i >= 0 && onRenameRequest) onRenameRequest(i);
+    });
 
     // Drag-select on the waveform defines a new loop (snapped).
     m_wave->onRangeSelected = [this](int64_t a, int64_t b) {
@@ -332,18 +348,18 @@ void LoopControls::setEnabled(bool on)
 void LoopControls::sync()
 {
     const bool on = m_ctrl->enabled();
-    if (m_toggle->GetValue() != on) m_toggle->SetValue(on);
+    m_toggle->setChecked(on);
     wxString lbl;
     if (hasRegion()) {
         const double secs = FramesToSeconds(m_b - m_a);
         lbl = FormatClock(m_a, true) + wxString::FromUTF8(" \xE2\x80\x93 ") + FormatClock(m_b, true);
         const int ia = barNear(m_a), ib = barNear(m_b);
         const bool onBars = ia >= 0 && ib > ia;
-        if (onBars) lbl += wxString::Format("  (%.2f s, %d bar%s)", secs, ib - ia, ib - ia == 1 ? "" : "s");
-        else lbl += wxString::Format("  (%.2f s)", secs);
-        if (on && m_ctrl->passes() > 0) lbl += wxString::Format("  pass %d", m_ctrl->passes() + 1);
+        if (onBars) lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.2f s   \xC2\xB7   %d bar%s"), secs, ib - ia, ib - ia == 1 ? "" : "s");
+        else lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.2f s"), secs);
+        if (on && m_ctrl->passes() > 0) lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   pass %d"), m_ctrl->passes() + 1);
     } else {
-        lbl = "no loop - drag on the waveform";
+        lbl = "No loop yet - drag across the waveform or click a section";
     }
     if (m_label->GetLabel() != lbl) m_label->SetLabel(lbl);
     m_wave->setLoopOverlay(m_a, m_b, hasRegion());

@@ -1,21 +1,21 @@
 #pragma once
-// Speed + pitch control placed in the Practice tab's transport row.
-// Owned by: time-stretch/speed piece. Talks to PlaybackEngine::setSpeed() and,
-// for pitch, to the Rubber Band stretcher (AsRubberBand(engine.timeStretch())).
+// Speed + pitch control, hosted at the right of the shared transport bar.
+// Owned by: time-stretch/speed piece (look by the polish piece). Talks to
+// PlaybackEngine::setSpeed() and, for pitch, to the Rubber Band stretcher
+// (AsRubberBand(engine.timeStretch())).
 //
-//   Speed [----slider----] [ 75 %] [v]   Pitch [ 0 st] [ 0 ct]  [Reset]
+//   SPEED                                  PITCH
+//   [-] [=====o=======] [ 75 % v] [+]      [-] [ +0 st v] [+]   [reset]
 //
-// Speed: 25..200 % in 1 % steps (slider, spin box, arrow keys / wheel), plus a
-// preset menu. Pitch: -12..+12 semitones and -50..+50 cents, independent of
-// speed. Changes apply live during playback (no restart, no glitch).
+// Speed: 25..200 % in 1 % steps (slider, -/+ in 5 % steps, wheel, presets
+// popover; ", ." keys in the frame). Pitch: -12..+12 semitones plus -50..+50
+// cents (fine tune in the popover), independent of speed. Changes apply live
+// during playback (no restart, no glitch).
 #include <wx/panel.h>
 
-class wxButton;
-class wxSlider;
-class wxSpinCtrl;
-class wxSpinEvent;
-
 namespace rm {
+
+namespace ui { class Button; class Slider; }
 
 class SpeedControl : public wxPanel {
 public:
@@ -27,16 +27,21 @@ public:
 
 private:
     void applySpeedPercent(int pct);
-    void applyPitchFromUi();
-    void showPresets();
-    void updateTooltips();
+    void applyPitch(int semis, int cents);
+    void showSpeedPresets();
+    void showPitchPopover();
+    void updateUi();
 
-    wxSlider* m_slider = nullptr;
-    wxSpinCtrl* m_percent = nullptr;
-    wxButton* m_presets = nullptr;
-    wxSpinCtrl* m_semis = nullptr;
-    wxSpinCtrl* m_cents = nullptr;
-    wxButton* m_reset = nullptr;
+    ui::Slider* m_slider = nullptr;
+    ui::Button* m_value = nullptr;
+    ui::Button* m_slower = nullptr;
+    ui::Button* m_faster = nullptr;
+    ui::Button* m_pitchDown = nullptr;
+    ui::Button* m_pitchValue = nullptr;
+    ui::Button* m_pitchUp = nullptr;
+    ui::Button* m_reset = nullptr;
+    int m_pct = 100;
+    int m_semis = 0, m_cents = 0;
 };
 
 } // namespace rm

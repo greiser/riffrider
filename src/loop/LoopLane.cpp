@@ -13,8 +13,8 @@
 
 namespace rm {
 namespace {
-const wxColour kBg(30, 33, 40);
-const wxColour kRuler(38, 42, 50);
+const wxColour kBg(15, 17, 22);       // = waveform ground, so lane + waveform read as one surface
+const wxColour kRuler(24, 27, 34);
 const wxColour kTick(92, 99, 114);
 const wxColour kText(170, 176, 190);
 const wxColour kLoop(255, 184, 48);
