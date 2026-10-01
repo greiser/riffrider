@@ -1,23 +1,101 @@
 #pragma once
-// "Stems" tab. Owned by: stems piece (separation, per-song cache, stem mixer).
-// Placeholder UI for now. The stem mixer should be an IAudioSource handed to
-// AppContext::Get().engine().setSource(...) so speed/loop apply to stems too.
+// "Stems" tab. Owned by: stems piece.
+//
+// Flow per song: hash the file bytes (SHA-256, worker thread) -> look up the
+// per-song cache -> if cached, load the stems (worker thread) and install a
+// StemMixer as the engine source; otherwise offer "Separate stems", which runs
+// Demucs in a child process (SeparationJob) with progress + cancel, caches the
+// result and then loads it. The mixer feeds the shared PlaybackEngine, so the
+// Practice tab's speed and A/B loop apply to the stem mix unchanged.
 #include "audio/AudioTypes.h"
+#include "stems/SeparationJob.h"
+#include "stems/StemCache.h"
+#include "stems/StemMixer.h"
+#include "stems/StemMixerView.h"
 
 #include <wx/panel.h>
+#include <wx/timer.h>
+
+#include <memory>
+#include <optional>
+#include <string>
 
 class wxStaticText;
 class wxButton;
+class wxChoice;
 
 namespace rm {
 
 class StemsPanel : public wxPanel {
 public:
+    enum class Phase { NoTrack, Hashing, NotSeparated, Separating, Loading, Ready, Failed };
+
     explicit StemsPanel(wxWindow* parent);
+    ~StemsPanel() override;
+
+    Phase phase() const { return m_phase; }
+    bool busy() const;                               // hashing / separating / loading
+    const std::string& lastError() const { return m_error; }
+    const std::string& songHash() const { return m_hash; }
+
+    // Separation options (also settable from the CLI).
+    void setModel(const std::string& model);         // "htdemucs_ft" | "htdemucs_6s" | any demucs name
+    void setShifts(int shifts);                      // 1 = demucs default
+    void setJobs(int jobs) { m_jobs = jobs; }
+    std::string model() const { return m_model; }
+    int shifts() const { return m_shifts; }
+
+    // Uses the cache when possible (unless force). If the hash is still being
+    // computed the request is queued. Returns false with lastError() on failure.
+    bool startSeparation(bool force = false);
+    void cancelSeparation();
+    bool deleteCachedStems();
+
+    std::shared_ptr<StemMixer> mixer() const { return m_mixer; }
+    const std::optional<StemSet>& stemSet() const { return m_set; }
+    void mixChangedExternally();                     // redraw after CLI changes to the mixer
+
+    static double EstimateSeconds(const std::string& model, int shifts, double songSeconds);
+
 private:
     void onTrack(const AudioDataPtr& audio, const std::string& path);
-    wxStaticText* m_track = nullptr;
+    void onHashed(unsigned gen, const std::string& hash);
+    void lookupCache();
+    void loadStemSet(const StemSet& set);
+    void installMixer(std::shared_ptr<StemMixer> mixer);
+    void restoreOriginalSource();
+    void onJobFinished(SeparationJob::State s);
+    void updateUi();
+    void tick();
+    std::vector<std::string> expectedStems() const;
+
+    std::shared_ptr<int> m_alive = std::make_shared<int>(0);
+    unsigned m_gen = 0;
+    Phase m_phase = Phase::NoTrack;
+    AudioDataPtr m_track;
+    std::string m_path, m_hash, m_error;
+    std::string m_model = "htdemucs_ft";
+    int m_shifts = 1;
+    int m_jobs = 0;
+    bool m_pendingSeparate = false, m_pendingForce = false;
+
+    SeparationJob m_job;
+    std::optional<StemSet> m_set;                    // loaded (or loading) stem set
+    std::shared_ptr<StemMixer> m_mixer;
+    std::vector<LanePeaks> m_peaks;                  // lane overviews for m_mixer
+
+    wxButton* m_play = nullptr;
+    wxStaticText* m_time = nullptr;
+    wxStaticText* m_title = nullptr;
+    wxStaticText* m_subtitle = nullptr;
+    wxChoice* m_modelChoice = nullptr;
+    wxChoice* m_qualityChoice = nullptr;
     wxButton* m_separate = nullptr;
+    wxButton* m_cancel = nullptr;
+    wxButton* m_delete = nullptr;
+    StemMixerView* m_view = nullptr;
+    wxStaticText* m_info = nullptr;
+    wxTimer m_timer;
 };
 
 } // namespace rm
