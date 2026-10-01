@@ -14,4 +14,9 @@ list(APPEND RM_SOURCES
   src/loop/SongAnalysis.cpp
   src/loop/LoopSelfTest.cpp
   src/loop/LoopCli.cpp
+  src/loop/LoopRange.h
+  src/loop/LoopRange.cpp
+  src/loop/LoopRangePanel.h
+  src/loop/LoopRangePanel.cpp
+  src/loop/LoopRangeCheck.cpp
 )

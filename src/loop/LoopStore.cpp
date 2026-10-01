@@ -58,6 +58,7 @@ bool LoadSongLoopState(const std::string& pathUtf8, SongLoopState& st)
     cfg.Read("/loop/a", &s); st.loopA = std::strtoll(s.utf8_str(), nullptr, 10);
     cfg.Read("/loop/b", &s); st.loopB = std::strtoll(s.utf8_str(), nullptr, 10);
     st.loopOn = cfg.ReadBool("/loop/on", false);
+    st.zeroCross = cfg.ReadBool("/loop/zeroCross", false);
     st.countInBeats = int(cfg.ReadLong("/trainer/countInBeats", 0));
     st.countInEveryPass = cfg.ReadBool("/trainer/countInEveryPass", false);
     st.speedUp = cfg.ReadBool("/trainer/speedUp", false);
@@ -88,6 +89,7 @@ bool SaveSongLoopState(const std::string& pathUtf8, const SongLoopState& st)
     cfg.Write("/loop/a", wxString::Format("%lld", static_cast<long long>(st.loopA)));
     cfg.Write("/loop/b", wxString::Format("%lld", static_cast<long long>(st.loopB)));
     cfg.Write("/loop/on", st.loopOn);
+    cfg.Write("/loop/zeroCross", st.zeroCross);
     cfg.Write("/trainer/countInBeats", long(st.countInBeats));
     cfg.Write("/trainer/countInEveryPass", st.countInEveryPass);
     cfg.Write("/trainer/speedUp", st.speedUp);

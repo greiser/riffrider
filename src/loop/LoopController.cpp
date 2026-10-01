@@ -34,6 +34,15 @@ void ABLoopController::setRegion(int64_t a, int64_t b)
     m_seq.store(s + 2, std::memory_order_release);
 }
 
+std::vector<ABLoopController::Wrap> ABLoopController::wraps() const
+{
+    const uint32_t n = m_wrapCount.load(std::memory_order_acquire);
+    std::vector<Wrap> out;
+    const uint32_t first = n > uint32_t(kJumpLog) ? n - kJumpLog : 0;
+    for (uint32_t i = first; i < n; ++i) out.push_back({m_wrapFrom[i % kJumpLog].load(), m_wrapTo[i % kJumpLog].load()});
+    return out;
+}
+
 int64_t ABLoopController::start() const { return m_a.load(); }
 int64_t ABLoopController::end() const { return m_b.load(); }
 
@@ -142,6 +151,12 @@ void ABLoopController::onJump(int64_t from, int64_t to) noexcept
     int64_t a, b;
     readRegion(a, b);
     ++m_passes;
+    {
+        const uint32_t w = m_wrapCount.load(std::memory_order_relaxed);
+        m_wrapFrom[w % kJumpLog].store(from, std::memory_order_relaxed);
+        m_wrapTo[w % kJumpLog].store(to, std::memory_order_relaxed);
+        m_wrapCount.store(w + 1, std::memory_order_release);
+    }
     // A regular wrap at B needs nothing: the pre-B crossfade already made the
     // waveform continuous into A. A forced wrap (loop moved behind the head)
     // gets a short fade-in instead.

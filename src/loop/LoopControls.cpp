@@ -51,7 +51,7 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     m_toggle->SetToolTip("Loop on/off (L). Drag on the waveform or the bar ruler to select a loop.");
     s->Add(m_toggle, 0, wxALIGN_CENTER_VERTICAL);
     m_label = new ui::Caption(this, "no loop", ui::pal::text2, ui::Type::Body);
-    m_label->SetMinSize(wxSize(m_label->GetTextExtent("0:00.00 - 0:00.00  .  00.00 s  .  00 bars  .  pass 000").x, -1));
+    m_label->SetMinSize(wxSize(m_label->GetTextExtent("0:00.000 - 0:00.000  .  00.000 s  .  00 bars  .  pass 000").x, -1));
     s->Add(m_label, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     s->AddStretchSpacer();
     m_barBtn = new ui::Button(this, wxID_ANY, "Loop bar", ui::Icon::Flag, ui::Button::Kind::Ghost);
@@ -352,11 +352,11 @@ void LoopControls::sync()
     wxString lbl;
     if (hasRegion()) {
         const double secs = FramesToSeconds(m_b - m_a);
-        lbl = FormatClock(m_a, true) + wxString::FromUTF8(" \xE2\x80\x93 ") + FormatClock(m_b, true);
+        lbl = wxString(FormatTime(m_a)) + wxString::FromUTF8(" \xE2\x80\x93 ") + wxString(FormatTime(m_b));
         const int ia = barNear(m_a), ib = barNear(m_b);
         const bool onBars = ia >= 0 && ib > ia;
-        if (onBars) lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.2f s   \xC2\xB7   %d bar%s"), secs, ib - ia, ib - ia == 1 ? "" : "s");
-        else lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.2f s"), secs);
+        if (onBars) lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.3f s   \xC2\xB7   %d bar%s"), secs, ib - ia, ib - ia == 1 ? "" : "s");
+        else lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.3f s"), secs);
         if (on && m_ctrl->passes() > 0) lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   pass %d"), m_ctrl->passes() + 1);
     } else {
         lbl = "No loop yet - drag across the waveform or click a section";
@@ -393,6 +393,7 @@ int LoopControls::addSection(const std::string& name, int64_t a, int64_t b)
                                [](const Section& x, const Section& y) { return x.a < y.a; });
     const int idx = int(it - m_state.sections.begin());
     m_state.sections.insert(it, s);
+    m_lastEdited = idx;
     scheduleSave();
     sync();
     return idx;
@@ -447,7 +448,7 @@ int LoopControls::activeSection() const
 {
     if (!hasRegion()) return -1;
     for (size_t i = 0; i < m_state.sections.size(); ++i)
-        if (std::abs(m_state.sections[i].a - m_a) < 45 && std::abs(m_state.sections[i].b - m_b) < 45) return int(i);
+        if (m_state.sections[i].a == m_a && m_state.sections[i].b == m_b) return int(i);   // exact: sections keep exact times
     return -1;
 }
 
@@ -496,7 +497,7 @@ bool LoopControls::snapEnabled() const { return m_snap->GetValue() && !wxGetKeyS
 
 int64_t LoopControls::snap(int64_t f, int tolPx) const
 {
-    if (!snapEnabled()) return f;
+    if (!snapEnabled()) return refineEdge(f);
     const double fpp = framesPerPixel();
     const double tol = FromDIP(tolPx) * fpp;
     int64_t best = f;
@@ -517,7 +518,7 @@ int64_t LoopControls::snap(int64_t f, int tolPx) const
     consider(playhead(), 0.8);
     consider(0, 0.8);
     consider(length(), 0.8);
-    return best;
+    return refineEdge(best);
 }
 
 void LoopControls::loopCurrentBar(int nBars)
@@ -625,6 +626,166 @@ void LoopControls::shiftLoop(int dir)
     m_ctrl->resetPasses();
     if (wasInside) AppContext::Get().engine().seek(a);
     scheduleSave();
+}
+
+// ---------------------------------------------------------------------------
+// Exact ranges
+// ---------------------------------------------------------------------------
+BeatGrid LoopControls::grid() const
+{
+    BeatGrid g;
+    g.beats = m_beats;
+    g.bars = m_bars;
+    g.beatsPerBar = m_analysisReady ? std::max(1, m_analysis.beatsPerBar) : 4;
+    g.beatFrames = beatFrames();
+    g.length = length();
+    return g;
+}
+
+LoopRangePanel* LoopControls::rangePanel() const { return m_side ? m_side->range() : nullptr; }
+
+int64_t LoopControls::rangeStart(int target) const
+{
+    if (target < 0) return m_a;
+    return target < int(m_state.sections.size()) ? m_state.sections[size_t(target)].a : 0;
+}
+
+int64_t LoopControls::rangeEnd(int target) const
+{
+    if (target < 0) return m_b;
+    return target < int(m_state.sections.size()) ? m_state.sections[size_t(target)].b : 0;
+}
+
+void LoopControls::setZeroCross(bool on)
+{
+    if (m_state.zeroCross == on) return;
+    m_state.zeroCross = on;
+    scheduleSave();
+    notify();
+}
+
+int64_t LoopControls::zeroCrossNear(int64_t f) const
+{
+    if (!m_audio) return f;
+    const int64_t len = m_audio->frames();
+    const float* x = m_audio->samples.data();
+    auto mid = [&](int64_t n) { return x[n * kChannels] + x[n * kChannels + 1]; };
+    const int64_t W = kEngineSampleRate / 100;   // search +-10 ms
+    for (int64_t d = 0; d <= W; ++d) {
+        for (int64_t n : {f + d, f - d}) {
+            if (n < 1 || n >= len) continue;
+            const float m0 = mid(n - 1), m1 = mid(n);
+            if (m1 == 0.0f) return n;
+            if ((m0 < 0.0f && m1 > 0.0f) || (m0 > 0.0f && m1 < 0.0f)) return std::abs(m0) < std::abs(m1) ? n - 1 : n;
+            if (d == 0) break;
+        }
+    }
+    return f;
+}
+
+int LoopControls::setSectionRange(int i, int64_t a, int64_t b)
+{
+    m_lastEdited = i;
+    if (i < 0 || i >= int(m_state.sections.size()) || b <= a) return i;
+    Section s = m_state.sections[size_t(i)];
+    s.a = a;
+    s.b = b;
+    m_state.sections.erase(m_state.sections.begin() + i);
+    auto it = std::upper_bound(m_state.sections.begin(), m_state.sections.end(), s,
+                               [](const Section& x, const Section& y) { return x.a < y.a; });
+    const int idx = int(it - m_state.sections.begin());
+    m_state.sections.insert(it, s);
+    m_lastEdited = idx;
+    scheduleSave();
+    sync();
+    return idx;
+}
+
+bool LoopControls::setRangeEdge(int target, RangeEdge edge, int64_t f, std::string* error)
+{
+    auto fail = [&](const std::string& m) { if (error) *error = m; return false; };
+    const int64_t len = length();
+    if (len <= 0) return fail("no song loaded");
+    if (target >= int(m_state.sections.size())) return fail("no such section");
+    f = refineEdge(std::clamp<int64_t>(f, 0, len));
+    const bool had = target >= 0 || hasRegion();
+    int64_t a = had ? rangeStart(target) : playhead();
+    int64_t b = had ? rangeEnd(target) : a;
+    const int64_t defLen = int64_t(std::llround(beatFrames() * 4));
+    if (edge == RangeEdge::Start) {
+        if (!had) b = std::min(len, f + defLen);
+        else if (f > b - kMinLoop) b = std::min(len, f + (b - a));   // typed past the end: move the range
+        a = f;
+        if (b - a < kMinLoop) return fail("start is too close to the end of the song");
+    } else {
+        if (!had && f - a < kMinLoop) a = std::max<int64_t>(0, f - defLen);
+        if (f - a < kMinLoop) return fail("end must be at least 50 ms after the start");
+        b = f;
+    }
+    if (target < 0) {
+        const bool on = hasRegion() ? enabled() : true;
+        setRegion(a, b, on);
+        const int64_t ph = playhead();
+        if (ph < a || ph > b) AppContext::Get().engine().seek(a);
+    } else {
+        const bool linked = activeSection() == target;
+        setSectionRange(target, a, b);
+        if (linked) setRegion(a, b, enabled());
+    }
+    scheduleSave();
+    return true;
+}
+
+bool LoopControls::typeRange(int target, RangeEdge edge, RangeUnit unit, const std::string& text, std::string* error)
+{
+    if (target >= int(m_state.sections.size())) { if (error) *error = "no such section"; return false; }
+    int64_t a = rangeStart(target), b = rangeEnd(target);
+    if (target < 0 && !hasRegion()) a = b = playhead();
+    auto f = ParseRangeField(text, edge, unit, a, b, grid(), error);
+    if (!f) return false;
+    return setRangeEdge(target, edge, *f, error);
+}
+
+int64_t LoopControls::nudgedFrame(int64_t f, int dir, NudgeStep step) const
+{
+    switch (step) {
+    case NudgeStep::Sample: return f + dir;
+    case NudgeStep::Ms1:
+    case NudgeStep::Ms10: {
+        const int64_t ms = std::llround(double(f) * 1000.0 / kEngineSampleRate) + dir * (step == NudgeStep::Ms1 ? 1 : 10);
+        return (ms * kEngineSampleRate * 2 + (ms >= 0 ? 1000 : -1000)) / 2000;
+    }
+    case NudgeStep::Beat:
+    case NudgeStep::Bar: {
+        const BeatGrid g = grid();
+        if (!g.valid()) return f + dir * int64_t(std::llround(beatFrames() * (step == NudgeStep::Bar ? 4 : 1)));
+        if (step == NudgeStep::Bar) {
+            const auto it = std::lower_bound(m_bars.begin(), m_bars.end(), f);
+            if (it != m_bars.end() && *it == f) {
+                const int64_t j = int64_t(it - m_bars.begin()) + dir;
+                if (j >= 0 && j < int64_t(m_bars.size())) return m_bars[size_t(j)];
+            }
+            return g.frameAtBeat(g.beatPos(f) + dir * g.beatsPerBar);
+        }
+        return g.frameAtBeat(g.beatPos(f) + dir);
+    }
+    }
+    return f;
+}
+
+void LoopControls::nudge(int target, RangeEdge edge, int dir, NudgeStep step)
+{
+    if (target < 0 && !hasRegion()) return;
+    if (target >= int(m_state.sections.size())) return;
+    const int64_t e = edge == RangeEdge::Start ? rangeStart(target) : rangeEnd(target);
+    int64_t f = nudgedFrame(e, dir, step);
+    // Fine steps move freely; musical steps land on the nearest zero crossing when that is on.
+    const bool fine = step == NudgeStep::Sample || step == NudgeStep::Ms1 || step == NudgeStep::Ms10;
+    const bool zc = m_state.zeroCross;
+    if (fine) m_state.zeroCross = false;
+    if (edge == RangeEdge::Start && f > rangeEnd(target) - kMinLoop) f = rangeEnd(target) - kMinLoop;   // nudging never moves the range
+    setRangeEdge(target, edge, f);
+    m_state.zeroCross = zc;
 }
 
 // ---------------------------------------------------------------------------
