@@ -2,6 +2,7 @@
 #include "app/AppContext.h"
 #include "loop/LoopControls.h"
 #include "loop/LoopLane.h"
+#include "stretch/TimeStretch.h"
 
 #include <wx/button.h>
 #include <wx/checkbox.h>
@@ -212,10 +213,10 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     m_speedUp = new wxCheckBox(bp, wxID_ANY, "Speed up from");
     m_speedUp->SetToolTip("Start slow and speed up automatically as you nail the loop (T)");
     r2->Add(m_speedUp, 0, wxALIGN_CENTER_VERTICAL);
-    m_from = spin(25, 150, 70);
+    m_from = spin(int(kMinSpeed * 100), int(kMaxSpeed * 100), 70);
     r2->Add(m_from, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(3));
     r2->Add(new wxStaticText(bp, wxID_ANY, "% to"), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(3));
-    m_to = spin(25, 150, 100);
+    m_to = spin(int(kMinSpeed * 100), int(kMaxSpeed * 100), 100);
     r2->Add(m_to, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(3));
     r2->Add(new wxStaticText(bp, wxID_ANY, "%"), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(3));
     box->Add(r2, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(4));

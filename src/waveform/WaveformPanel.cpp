@@ -294,6 +294,8 @@ WaveformPanel::Hit WaveformPanel::hitTest(const wxPoint& p) const
     return Hit::None;
 }
 
+wxRect WaveformPanel::waveArea() const { return layout().lanes; }
+
 double WaveformPanel::fpp() const { return (m_ve - m_vs) / std::max(1, layout().waveW); }
 double WaveformPanel::xToFrameD(double x) const { return m_vs + x * fpp(); }
 double WaveformPanel::frameToXD(double f) const { const double k = fpp(); return k > 0 ? (f - m_vs) / k : 0; }

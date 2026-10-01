@@ -17,6 +17,7 @@
 #include "app/MainFrame.h"
 #include "app/PracticePanel.h"
 #include "loop/LoopControls.h"
+#include "stretch/TimeStretch.h"
 
 #include <wx/cmdline.h>
 #include <wx/tokenzr.h>
@@ -170,7 +171,7 @@ void Apply(CliContext& c)
         trainerChanged = true;
     } else if (tr) {
         int s0, st, ev, tg;
-        if (std::sscanf(tr->c_str(), "%d:%d:%d:%d", &s0, &st, &ev, &tg) != 4 || s0 < 25 || tg > 150 || ev < 1 || st == 0) {
+        if (std::sscanf(tr->c_str(), "%d:%d:%d:%d", &s0, &st, &ev, &tg) != 4 || s0 < int(kMinSpeed * 100) || tg > int(kMaxSpeed * 100) || ev < 1 || st == 0) {
             c.fail("--trainer expects START:STEP:EVERY:TARGET, e.g. 70:5:2:100");
             return;
         }

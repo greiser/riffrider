@@ -83,8 +83,11 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     // Grab the loop edges directly on the waveform. These handlers are bound
     // after the waveform's own, so wx calls them first; we only consume the
     // events when the mouse is on a loop edge.
-    auto nearEdge = [this](int x, bool& isB) {
+    auto nearEdge = [this](const wxPoint& p, bool& isB) {
         if (!hasRegion() || !enabled()) return false;
+        // Only on the channel lanes: the overview, ruler and status buttons keep their own gestures.
+        if (!m_wave->waveArea().Contains(p)) return false;
+        const int x = p.x;
         const int tol = FromDIP(5);
         const int xa = m_wave->frameToX(m_a), xb = m_wave->frameToX(m_b);
         if (std::abs(x - xb) <= tol) { isB = true; return true; }
@@ -93,7 +96,7 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     };
     m_wave->Bind(wxEVT_LEFT_DOWN, [this, nearEdge](wxMouseEvent& e) {
         bool isB = false;
-        if (!nearEdge(e.GetX(), isB)) { e.Skip(); return; }
+        if (!nearEdge(e.GetPosition(), isB)) { e.Skip(); return; }
         m_edgeDrag = true;
         m_edgeDragB = isB;
         m_wave->SetFocus();
@@ -108,7 +111,7 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
             return;
         }
         bool isB = false;
-        m_wave->SetCursor(nearEdge(e.GetX(), isB) ? wxCursor(wxCURSOR_SIZEWE) : wxNullCursor);
+        m_wave->SetCursor(nearEdge(e.GetPosition(), isB) ? wxCursor(wxCURSOR_SIZEWE) : wxNullCursor);
         e.Skip();
     });
     m_wave->Bind(wxEVT_LEFT_UP, [this](wxMouseEvent& e) {
@@ -469,7 +472,7 @@ void LoopControls::detectSections(bool replace)
 // ---------------------------------------------------------------------------
 double LoopControls::framesPerPixel() const
 {
-    const int w = std::max(1, m_wave->GetClientSize().x);
+    const int w = std::max(1, m_wave->waveArea().width);
     return double(std::max<int64_t>(1, m_wave->viewEnd() - m_wave->viewStart())) / w;
 }
 

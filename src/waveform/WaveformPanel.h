@@ -21,7 +21,8 @@
 //   overview: click to jump, drag the window to pan, drag its edges to zoom,
 //             double-click to fit
 //   keys: + / - (or Up/Down) zoom, Left/Right pan, Home/End, 0 or F fit,
-//         Z zoom to selection/loop, C centre on playhead, P toggle follow
+//         Z zoom to selection/loop, Shift+C centre on playhead (plain C is
+//         the loop piece's count-in toggle), P toggle follow
 // During playback the view pages to keep the playhead visible (follow mode).
 #include "audio/AudioTypes.h"
 #include "waveform/WaveformPeaks.h"
@@ -67,6 +68,9 @@ public:
     // Coordinate helpers (client pixels <-> source frames).
     int64_t xToFrame(int x) const;
     int frameToX(int64_t f) const;
+    // Client rect of the channel lanes (the area whose x maps to frames via
+    // xToFrame/frameToX). The overview, ruler, dB gutter and status strip lie outside.
+    wxRect waveArea() const;
 
     // ---- waveform-piece API (CLI, keys, buttons)
     void setViewExact(double start, double end, bool animate);   // fractional frames
