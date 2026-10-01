@@ -66,6 +66,9 @@ def main():
     ap.add_argument("--shifts", type=int, default=1, help="A side --stems-shifts (1 = same as demucs CLI)")
     ap.add_argument("--skip-a", action="store_true")
     ap.add_argument("--skip-b", action="store_true")
+    ap.add_argument("--b-from", default="", help="reuse B stems from an earlier --out directory")
+    ap.add_argument("--identity", type=int, default=0,
+                    help="N tracks: app --stems-shifts 0 vs demucs --shifts 0 --float32 (deterministic, must match)")
     a = ap.parse_args()
 
     import numpy as np, soundfile as sf, musdb, museval
@@ -77,6 +80,33 @@ def main():
     log(f"{len(tracks)} MUSDB18-7s test tracks -> {out}")
     a_dir, b_dir = os.path.join(out, "A_app"), os.path.join(out, "B_demucs_cli")
     timings = {"A": {}, "B": None}
+    if a.b_from:
+        b_dir = os.path.join(os.path.abspath(a.b_from), "B_demucs_cli")
+        a.skip_b = True
+
+    identity = None
+    if a.identity:
+        # Deterministic pipeline-identity check: no random shift on either side, float32 on both.
+        idir = os.path.join(out, "identity")
+        cache = os.path.join(idir, "cache")
+        sel = tracks[: a.identity]
+        for t in sel:
+            if not os.path.exists(os.path.join(idir, "A", t.name, "vocals.wav")):
+                run_app(exe, t.path, os.path.join(idir, "A", t.name), cache, 0)
+                shutil.rmtree(cache, ignore_errors=True)
+        subprocess.run([sys.executable, "-m", "demucs", "-n", "htdemucs_ft", "--shifts", "0", "--float32", "-o",
+                        os.path.join(idir, "B")] + [t.path for t in sel], capture_output=True)
+        identity = []
+        for t in sel:
+            A, _ = load_est(os.path.join(idir, "A", t.name), np, sf)
+            B, _ = load_est(os.path.join(idir, "B", "htdemucs_ft", t.name + ".stem"), np, sf)
+            if A is None or B is None:
+                identity.append({"track": t.name, "error": "missing output"}); continue
+            identity.append({"track": t.name, **{s: {
+                "max_abs_diff": float(np.abs(A[s] - B[s]).max()) if A[s].shape == B[s].shape else None,
+                "sdr_A_vs_B": sdr_simple(B[s], A[s], np) if A[s].shape == B[s].shape else None,
+                "same_length": A[s].shape == B[s].shape} for s in STEMS}})
+            log("identity", t.name, {s: identity[-1][s]["max_abs_diff"] for s in STEMS})
 
     # ---------------- A: our app, one headless process per song (fresh cache) ----------------
     if not a.skip_a:
@@ -177,7 +207,7 @@ def main():
         "AvsB_median": {s: float(np.median([r[f"AvsB_{s}"] for r in per_track if f"AvsB_{s}" in r] or [np.nan]))
                         for s in STEMS},
         "published_musdb18hq_full": PUBLISHED,
-        "fidelity": fidelity, "timings": timings, "a_shifts": a.shifts,
+        "fidelity": fidelity, "timings": timings, "a_shifts": a.shifts, "identity": identity,
     }
     with open(os.path.join(out, "results.json"), "w") as f:
         json.dump({"summary": summary, "per_track": per_track}, f, indent=2)
@@ -206,7 +236,18 @@ def main():
           f"- max |sample| over all A stems: {fidelity['A_peak_max']:.3f}; samples beyond +-1.0 kept un-clipped: "
           f"{fidelity['A_samples_over_1']} (B would rescale those stems)",
           f"- cache: {json.dumps(timings.get('cache_reopen'))}",
-          "", "## Timing", f"- A per-song wall time (app start + decode + separation + load + export): "
+          "", "## Pipeline identity (deterministic: no random shift on either side, float32 on both)",
+          "App `--stems-shifts 0` vs `demucs -n htdemucs_ft --shifts 0 --float32`, same tracks. "
+          "With the random shift removed, any loss in our decode / normalise / write path would show up here.", ""]
+    if identity:
+        L += ["| Track | " + " | ".join(f"{s} max abs diff" for s in STEMS) + " |", "|---|" + "---|" * 4]
+        for r in identity:
+            if "error" in r: L.append(f"| {r['track']} | {r['error']} |||| "); continue
+            L.append(f"| {r['track']} | " + " | ".join(f"{r[s]['max_abs_diff']:.2e}" if r[s]['max_abs_diff'] is not None
+                                                       else "length differs" for s in STEMS) + " |")
+    else:
+        L += ["(not run; pass --identity N)"]
+    L += ["", "## Timing", f"- A per-song wall time (app start + decode + separation + load + export): "
           + (f"median {np.median(list(timings['A'].values())):.1f} s" if timings['A'] else "n/a (reused)"),
           f"- B: {json.dumps(timings['B'])}", "", "## Per track (median SDR over 1 s windows)", "",
           "| Track | " + " | ".join(f"A {s}" for s in STEMS) + " | " + " | ".join(f"B {s}" for s in STEMS) + " |",
