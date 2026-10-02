@@ -4,8 +4,9 @@
 // Flow per song: hash the file bytes (SHA-256, worker thread) -> look up the
 // per-song cache -> if cached, load the stems (worker thread) and install a
 // StemMixer as the engine source; otherwise offer "Separate stems", which runs
-// Demucs in a child process (SeparationJob) with progress + cancel, caches the
-// result and then loads it. The mixer feeds the shared PlaybackEngine, so the
+// the native separator (SeparationJob: ONNX Runtime on GPU + CPU, no Python)
+// with progress + cancel, caches the result and then loads it. Guitar is the
+// first, most prominent stem, with a Full mix / Guitar only / Play along toggle. The mixer feeds the shared PlaybackEngine, so the
 // Practice tab's speed and A/B loop apply to the stem mix unchanged.
 #include "audio/AudioTypes.h"
 #include "stems/SeparationJob.h"
@@ -16,6 +17,7 @@
 #include <wx/panel.h>
 #include <wx/timer.h>
 
+#include <chrono>
 #include <memory>
 #include <optional>
 #include <string>
@@ -24,7 +26,7 @@ class wxStaticText;
 
 namespace rm {
 
-namespace ui { class Button; class Caption; }
+namespace ui { class Button; class Caption; class Segmented; }
 
 class StemsPanel : public wxPanel {
 public:
@@ -39,8 +41,12 @@ public:
     const std::string& songHash() const { return m_hash; }
 
     // Separation options (also settable from the CLI).
-    void setModel(const std::string& model);         // "htdemucs_ft" | "htdemucs_6s" | any demucs name
-    void setShifts(int shifts);                      // 1 = demucs default
+    void setModel(const std::string& model);         // a sep::Models() id ("bs_roformer_sw")
+    void setShifts(int shifts);                      // passes: 1 = standard, 2 = max quality (TTA)
+    void setDevice(sep::Device d) { m_device = d; }
+    // Quick guitar focus: "full" | "guitar-only" | "no-guitar" (play along) or any StemMixerView preset.
+    void setFocus(const std::string& preset);
+    void cycleFocus();                               // guitar only -> play along -> full mix
     void setJobs(int jobs) { m_jobs = jobs; }
     std::string model() const { return m_model; }
     int shifts() const { return m_shifts; }
@@ -74,7 +80,8 @@ private:
     Phase m_phase = Phase::NoTrack;
     AudioDataPtr m_track;
     std::string m_path, m_hash, m_error;
-    std::string m_model = "htdemucs_ft";
+    std::string m_model = "bs_roformer_sw";
+    sep::Device m_device = sep::Device::Auto;
     int m_shifts = 1;
     int m_jobs = 0;
     bool m_pendingSeparate = false, m_pendingForce = false;
@@ -84,13 +91,12 @@ private:
     std::shared_ptr<StemMixer> m_mixer;
     std::vector<LanePeaks> m_peaks;                  // lane overviews for m_mixer
 
-    void showModelMenu();
     void showQualityMenu();
     void updateOptionLabels();
 
     ui::Caption* m_title = nullptr;
     ui::Caption* m_subtitle = nullptr;
-    ui::Button* m_modelBtn = nullptr;
+    ui::Segmented* m_focus = nullptr;
     ui::Button* m_qualityBtn = nullptr;
     ui::Button* m_separate = nullptr;
     ui::Button* m_cancel = nullptr;
@@ -98,6 +104,7 @@ private:
     StemMixerView* m_view = nullptr;
     wxStaticText* m_info = nullptr;
     wxTimer m_timer;
+    std::chrono::steady_clock::time_point m_lastProgressPaint{};
 };
 
 } // namespace rm

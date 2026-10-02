@@ -18,6 +18,19 @@ namespace rm {
 
 // Hex SHA-256 of a file's bytes; empty on error or when *cancel becomes true.
 std::string HashFileSha256(const std::string& pathUtf8, const std::atomic<bool>* cancel = nullptr);
+// Streaming SHA-256 (FIPS 180-4).
+class Sha256Stream {
+public:
+    Sha256Stream();
+    ~Sha256Stream();
+    Sha256Stream(const Sha256Stream&) = delete;
+    Sha256Stream& operator=(const Sha256Stream&) = delete;
+    void update(const void* data, size_t size);
+    std::string hex();          // finalises; call once
+private:
+    class Impl;
+    Impl* m;
+};
 // Hex SHA-256 of a buffer (used by the self-test).
 std::string Sha256Hex(const void* data, size_t size);
 

@@ -50,9 +50,11 @@ public:
     static wxString DisplayName(const std::string& stem, size_t stemCount);
     static wxColour StemColour(const std::string& stem);
 
-    // Quick-mix presets (also used by the CLI): "full", "no-vocals", "no-drums", "no-bass",
-    // "no-other", "no-guitar", "no-piano", "vocals-only", "rhythm" (drums + bass).
+    // Quick-mix presets (also used by the CLI): "full", "guitar-only", "no-guitar" (play along),
+    // "no-vocals", "no-drums", "no-bass", "no-other", "no-piano", "vocals-only", "rhythm" (drums + bass).
     static bool ApplyPreset(StemMixer& m, const std::string& id);
+    // The preset the mixer currently matches exactly, or "" (custom mix).
+    static std::string ActivePreset(const StemMixer& m);
 
 private:
     enum class Mode { Message, Progress, Mixer };
@@ -96,6 +98,7 @@ private:
     wxRect m_header, m_ruler, m_compare, m_reset;
     std::vector<Chip> m_chips;
     std::vector<wxRect> m_rows, m_lanes, m_mute, m_solo, m_vol, m_pan;
+    std::vector<bool> m_compact;                                // row uses the one-line layout
     HitInfo m_drag;
 };
 

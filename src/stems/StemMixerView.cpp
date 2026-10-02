@@ -1,4 +1,5 @@
 #include "stems/StemMixerView.h"
+#include "app/Log.h"
 #include "ui/Icons.h"
 #include "ui/Theme.h"
 
@@ -8,6 +9,7 @@
 #include <wx/settings.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 namespace rm {
@@ -87,8 +89,8 @@ bool PresetFor(const std::string& id, const StemMixer& m, PresetState& st)
         st.mute[size_t(i)] = true;
         return true;
     }
-    if (id == "vocals-only") {
-        const int i = idx("vocals");
+    if (id == "vocals-only" || id == "guitar-only") {
+        const int i = idx(id == "vocals-only" ? "vocals" : "guitar");
         if (i < 0) return false;
         st.solo[size_t(i)] = true;
         return true;
@@ -267,11 +269,13 @@ void StemMixerView::layoutMixer()
             for (int i = 0; i < n; ++i) if (m_mixer->name(i) == s) return true;
             return false;
         };
+        // Guitar first: hear the part, then play along without it.
+        if (has("guitar")) defs.push_back({"guitar-only", "Guitar only"});
+        if (has("guitar")) defs.push_back({"no-guitar", "Play along (no guitar)"});
         if (has("vocals")) defs.push_back({"no-vocals", "No vocals"});
         if (has("drums")) defs.push_back({"no-drums", "No drums"});
         if (has("bass")) defs.push_back({"no-bass", "No bass"});
-        if (has("guitar")) defs.push_back({"no-guitar", "No guitar"});
-        if (has("piano")) defs.push_back({"no-piano", "No piano"});
+        if (has("piano")) defs.push_back({"no-piano", "No keys"});
         if (!has("guitar") && has("other")) defs.push_back({"no-other", "No guitars/keys"});
         if (has("vocals")) defs.push_back({"vocals-only", "Vocals only"});
         if (has("drums") && has("bass")) defs.push_back({"rhythm", "Drums + bass"});
@@ -284,19 +288,44 @@ void StemMixerView::layoutMixer()
         }
     }
 
-    m_rows.clear(); m_lanes.clear(); m_mute.clear(); m_solo.clear(); m_vol.clear(); m_pan.clear();
+    m_rows.clear(); m_lanes.clear(); m_mute.clear(); m_solo.clear(); m_vol.clear(); m_pan.clear(); m_compact.clear();
     if (n <= 0) return;
     const int top = m_ruler.GetBottom() + FromDIP(4);
     const int avail = std::max(FromDIP(40) * n, sz.y - top - pad);
     const int gap = FromDIP(6);
-    const int rowH = std::min(FromDIP(150), avail / n);
+    // The guitar lane (the part being learned) gets ~1.7x the height of the others.
+    auto isGuitar = [&](int i) {
+        return m_mixer ? m_mixer->name(i) == "guitar" : (size_t(i) < m_placeholder.size() && m_placeholder[size_t(i)] == "guitar");
+    };
+    double weights = 0;
+    for (int i = 0; i < n; ++i) weights += isGuitar(i) ? 1.7 : 1.0;
+    const double unit = std::min(double(FromDIP(150)), double(avail) / weights);
+    int y = top;
     for (int i = 0; i < n; ++i) {
-        const int y = top + i * rowH;
+        const int rowH = int(unit * (isGuitar(i) ? 1.7 : 1.0));
         const int h = rowH - gap;
         wxRect strip(pad, y, stripW, h);
         m_rows.push_back(strip);
         m_lanes.push_back(wxRect(laneX, y, laneW, h));
         const int bw = FromDIP(28), bhh = FromDIP(24);
+        // Short rows (many stems in a small window): the same two lines, tightened -
+        // [tile name ......... L -o- R] / [M][S] [volume ---- 100%]
+        const bool compact = h < FromDIP(76);
+        m_compact.push_back(compact);
+        if (compact) {
+            const int cb = FromDIP(20);
+            const int cy = y + h - cb - FromDIP(4);
+            wxRect mute(strip.x + FromDIP(12), cy, FromDIP(26), cb);
+            wxRect solo(mute.GetRight() + FromDIP(5), cy, FromDIP(26), cb);
+            m_mute.push_back(mute);
+            m_solo.push_back(solo);
+            const int vx = solo.GetRight() + FromDIP(14);
+            m_vol.push_back(wxRect(vx, cy, strip.GetRight() - FromDIP(56) - vx, cb));
+            const int pw = FromDIP(80);
+            m_pan.push_back(wxRect(strip.GetRight() - FromDIP(14) - pw, y + FromDIP(6), pw, FromDIP(14)));
+            y += rowH;
+            continue;
+        }
         const int by2 = y + h - bhh - std::min(FromDIP(10), h / 6);
         wxRect mute(strip.x + FromDIP(14), by2, bw, bhh);
         wxRect solo(mute.GetRight() + FromDIP(6), by2, bw, bhh);
@@ -306,6 +335,7 @@ void StemMixerView::layoutMixer()
         m_vol.push_back(wxRect(vx, by2, strip.GetRight() - FromDIP(58) - vx, bhh));
         const int pw = FromDIP(90);
         m_pan.push_back(wxRect(strip.GetRight() - FromDIP(14) - pw, y + std::min(FromDIP(14), h / 6), pw, FromDIP(18)));
+        y += rowH;
     }
     m_colsWidth = -1;
 }
@@ -437,14 +467,21 @@ void StemMixerView::drawPlaceholderLane(wxDC& dc, const wxRect& r, const wxColou
     dc.SetPen(*wxTRANSPARENT_PEN);
     dc.SetBrush(wxBrush(kLaneBg));
     dc.DrawRoundedRectangle(r, FromDIP(8));
-    // a soft "sketch" of a waveform so the lanes read as audio tracks-to-be
-    dc.SetPen(wxPen(Mix(kLaneBg, c, 0.16)));
+    // a soft "sketch" of a waveform so the lanes read as audio tracks-to-be: one filled outline
+    // (a single draw call; ~470 separate lines per lane took ~0.4 s per repaint on a CPU saturated by
+    // the separation, which starved the event loop)
     const int mid = r.y + r.height / 2;
-    for (int x = r.x + 2; x < r.GetRight() - 1; x += 2) {
+    std::vector<wxPoint> pts;
+    pts.reserve(size_t(r.width) + 4);
+    auto env = [&](int x) {
         const double v = 0.18 + 0.12 * std::sin(x * 0.021) * std::sin(x * 0.0037 + 1.3) + 0.06 * std::sin(x * 0.31);
-        const int h = int(v * r.height);
-        dc.DrawLine(x, mid - h / 2, x, mid + h / 2);
-    }
+        return int(v * r.height) / 2;
+    };
+    for (int x = r.x + 2; x < r.GetRight() - 1; x += 3) pts.emplace_back(x, mid - env(x));
+    for (int x = ((r.GetRight() - 2 - (r.x + 2)) / 3) * 3 + r.x + 2; x >= r.x + 2; x -= 3) pts.emplace_back(x, mid + env(x));
+    dc.SetPen(*wxTRANSPARENT_PEN);
+    dc.SetBrush(wxBrush(Mix(kLaneBg, c, 0.16)));
+    if (pts.size() >= 3) dc.DrawPolygon(int(pts.size()), pts.data());
 }
 
 void StemMixerView::drawLanes(wxDC& dc, const std::vector<std::string>& names, bool placeholder)
@@ -479,13 +516,14 @@ void StemMixerView::drawRow(wxDC& dc, int i)
     dc.SetPen(*wxTRANSPARENT_PEN);
     dc.SetBrush(wxBrush(audible ? kStrip : ui::Mix(kStrip, kBg, 0.5)));
     dc.DrawRoundedRectangle(s, FromDIP(10));
-    const int tile = FromDIP(30);
-    const int ty0 = s.y + std::min(FromDIP(10), s.height / 8);
+    const bool compact = si < m_compact.size() && m_compact[si];
+    const int tile = compact ? FromDIP(20) : FromDIP(30);
+    const int ty0 = compact ? s.y + FromDIP(4) : s.y + std::min(FromDIP(10), s.height / 8);
     DrawStemTile(dc, wxRect(s.x + FromDIP(12), ty0, tile, tile), name, base, audible);
     dc.SetFont(ui::Font(ui::Type::BodyStrong));
     dc.SetTextForeground(audible ? kText : kDim);
     const int nameH = dc.GetTextExtent("Ag").y;
-    const int nameX = s.x + FromDIP(12) + tile + FromDIP(10);
+    const int nameX = s.x + FromDIP(12) + tile + FromDIP(compact ? 8 : 10);
     const int nameMax = m_pan[si].x - FromDIP(22) - nameX;
     wxString shown = DisplayName(name, size_t(m_mixer->stemCount()));
     if (dc.GetTextExtent(shown).x > nameMax) {
@@ -578,12 +616,18 @@ void StemMixerView::drawRow(wxDC& dc, int i)
         for (const auto& cp : cols) peak = std::max({peak, -cp.first, cp.second});
         const double amp = (l.height / 2.0 - 3) / peak * (stemsLive ? std::min(1.f, vol) * 0.85 + 0.15 : 1.0);
         const wxColour wc = audible ? c : Mix(kLaneBg, kInaudible, 0.8);
+        // One filled min/max outline per lane (a single draw call instead of one line per pixel column:
+        // repaints stay cheap at the 30 Hz playhead rate, also while another song is being separated).
+        std::vector<wxPoint> pts;
+        pts.reserve(cols.size() * 2 + 2);
+        for (size_t x = 0; x < cols.size(); ++x)
+            pts.emplace_back(l.x + int(x), std::max(l.y + 1, mid - int(cols[x].second * amp)));
+        for (size_t x = cols.size(); x-- > 0;)
+            pts.emplace_back(l.x + int(x), std::min(l.GetBottom() - 1, std::max(mid - int(cols[x].second * amp) + 1,
+                                                                             mid - int(cols[x].first * amp) + 1)));
         dc.SetPen(wxPen(wc));
-        for (size_t x = 0; x < cols.size(); ++x) {
-            const int y0 = std::max(l.y + 1, mid - int(cols[x].second * amp));
-            const int y1 = std::min(l.GetBottom() - 1, mid - int(cols[x].first * amp));
-            dc.DrawLine(l.x + int(x), y0, l.x + int(x), std::max(y0 + 1, y1 + 1));
-        }
+        dc.SetBrush(wxBrush(wc));
+        if (pts.size() >= 3) dc.DrawPolygon(int(pts.size()), pts.data());
     }
     if (!audible) {
         dc.SetFont(ui::Font(ui::Type::Caption));
@@ -729,14 +773,22 @@ void StemMixerView::changed()
 std::string StemMixerView::activePreset() const
 {
     if (!m_mixer) return {};
-    for (const auto& c : m_chips) {
+    const std::string p = ActivePreset(*m_mixer);
+    for (const auto& c : m_chips) if (c.id == p) return p;
+    return {};
+}
+
+std::string StemMixerView::ActivePreset(const StemMixer& m)
+{
+    static const char* ids[] = {"full", "guitar-only", "no-guitar", "no-vocals", "no-drums", "no-bass", "no-piano",
+                                "no-other", "vocals-only", "rhythm"};
+    for (const char* id : ids) {
         PresetState st;
-        if (!PresetFor(c.id, *m_mixer, st)) continue;
+        if (!PresetFor(id, m, st)) continue;
         bool match = true;
-        for (int i = 0; i < m_mixer->stemCount() && match; ++i)
-            match = m_mixer->volume(i) == 1.f && m_mixer->pan(i) == 0.f && m_mixer->mute(i) == st.mute[size_t(i)] &&
-                    m_mixer->solo(i) == st.solo[size_t(i)];
-        if (match) return c.id;
+        for (int i = 0; i < m.stemCount() && match; ++i)
+            match = m.volume(i) == 1.f && m.pan(i) == 0.f && m.mute(i) == st.mute[size_t(i)] && m.solo(i) == st.solo[size_t(i)];
+        if (match) return id;
     }
     return {};
 }
