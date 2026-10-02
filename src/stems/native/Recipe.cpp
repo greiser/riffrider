@@ -32,6 +32,15 @@ std::vector<RecipeStep> RecipeFor(const std::string& model, int shifts)
     return steps;
 }
 
+double WorkUnits(const std::string& model, int shifts, double songSeconds)
+{
+    const ModelSpec* spec = FindModel(model);
+    const double chunk = spec ? double(spec->chunk) / 44100.0 : 13.35;
+    const double step = chunk / 2;
+    const double chunks = std::ceil((std::max(0.0, songSeconds) + 2 * (chunk - step)) / step);
+    return chunks * (shifts >= 2 ? 4.0 : 1.0);
+}
+
 std::vector<const ModelSpec*> RecipeModels(const std::string& model, int shifts)
 {
     std::vector<const ModelSpec*> v;

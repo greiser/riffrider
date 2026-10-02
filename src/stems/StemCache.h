@@ -61,6 +61,10 @@ bool DeleteSong(const std::string& hash);
 uint64_t DirBytes(const std::string& dir);
 // Remove leftover ".tmp-*" dirs from killed runs (older than a few minutes).
 void CleanupStale(const std::string& hash);
+// Separation speed measured on this computer, in seconds per "work unit" (one SW chunk of one pass;
+// see StemsPanel::EstimateRange). Kept as a running average in <cache>/stems/speed.txt per quality.
+void RecordSpeed(int shifts, double secondsPerUnit);
+std::optional<double> MeasuredSpeed(int shifts);
 } // namespace StemCache
 
 } // namespace rm

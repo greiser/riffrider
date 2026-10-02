@@ -15,12 +15,16 @@
 //   --stems-cancel-after <sec>  start, then cancel after N seconds (tests cancel)
 //   --stems-delete              delete this song's cached stems first
 //   --stems-export <dir>        copy the cached stems (bit-exact float WAVs + mix.wav + stems.json)
-//   --stems-preset <id>         full | guitar-only | no-guitar (play along) | no-vocals | no-drums |
+//   --stems-preset <id>         full | guitar-only | guitar-up (band at 25 %) | no-guitar (play along) | no-vocals | no-drums |
 //                               no-bass | no-other | no-piano | vocals-only | rhythm
 //   --stem-gains a=x,b=y        stem volume factors 0..1.5 (1 = unity)
 //   --stem-pans a=x,b=y         stem pan -1 (L) .. 1 (R)
 //   --stem-mute a,b  --stem-solo a,b
 //   --stems-compare             A/B: play the original mix through the mixer
+//   --stems-loop-text A,B       type an exact loop into the Stems tab's loop row (e.g. 0:58.250,1:04.125)
+//   --stems-zoom-loop           zoom the stem lanes to the loop (what the Z key / "Zoom to loop" does)
+//   --stems-selftest            drive the Stems tab's loop gestures + time fields with synthetic mouse
+//                               events; logs PASS/FAIL per check, exit 3 on any failure
 // Mixer flags (and --stems-export) wait for the stems implicitly.
 // Exit code 6: separation / stem loading failed or timed out.
 #include "app/AppContext.h"
@@ -30,6 +34,7 @@
 #include "audio/AudioDecoder.h"
 #include "stems/SeparationJob.h"
 #include "stems/StemsPanel.h"
+#include "loop/LoopControls.h"
 #include "stems/native/ModelStore.h"
 #include "stems/native/Recipe.h"
 #include "stems/native/Separator.h"
@@ -72,13 +77,97 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("stems-cancel-after", "cancel the separation after N seconds", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("stems-delete", "delete this song's cached stems first");
     p.AddLongOption("stems-export", "copy the stems (float WAV) + mix.wav + stems.json to this directory", wxCMD_LINE_VAL_STRING);
-    p.AddLongOption("stems-preset", "quick mix: full|guitar-only|no-guitar|no-vocals|no-drums|no-bass|no-other|no-piano|vocals-only|rhythm",
+    p.AddLongOption("stems-preset", "quick mix: full|guitar-only|guitar-up|no-guitar|no-vocals|no-drums|no-bass|no-other|no-piano|vocals-only|rhythm",
                     wxCMD_LINE_VAL_STRING);
     p.AddLongOption("stem-gains", "stem volumes, e.g. vocals=0,drums=0.5 (0..1.5)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("stem-pans", "stem pans, e.g. guitar=-1 (-1..1)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("stem-mute", "mute stems, e.g. vocals,drums", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("stem-solo", "solo stems, e.g. bass", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("stems-compare", "play the original mix (A/B compare) through the stem mixer");
+    p.AddLongOption("stems-loop-text", "type an exact loop into the Stems tab loop row: start,end (e.g. 0:58.25,1:04.125)",
+                    wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("stems-zoom-loop", "zoom the stem lanes to the loop");
+    p.AddLongSwitch("stems-selftest", "drive the Stems tab loop gestures and time fields, log PASS/FAIL (exit 3 on failure)");
+}
+
+// --stems-selftest: the real StemMixerView mouse handlers and StemsPanel loop row, driven synthetically.
+bool LoopSelfTest(StemsPanel& panel)
+{
+    StemMixerView* v = panel.view();
+    LoopControls* lc = panel.loops();
+    if (!v || !lc || !panel.mixer()) { Log("stems-selftest: FAIL no mixer / loop controls"); return false; }
+    v->Update();
+    int failures = 0, checks = 0;
+    auto check = [&](bool ok, const char* what, const wxString& detail = {}) {
+        ++checks;
+        if (!ok) ++failures;
+        Log("stems-selftest: %s %s%s%s", ok ? "PASS" : "FAIL", what, detail.empty() ? "" : " - ", detail.utf8_string().c_str());
+    };
+    auto mouse = [&](wxEventType t, int x, int y, bool shift = false, bool alt = true) {
+        wxMouseEvent e(t);
+        e.SetEventObject(v);
+        e.SetPosition(wxPoint(x, y));
+        e.m_leftDown = t != wxEVT_LEFT_UP;
+        e.SetShiftDown(shift);
+        e.SetAltDown(alt);    // Alt = no beat snapping, so positions are exact
+        v->GetEventHandler()->ProcessEvent(e);
+    };
+    auto drag = [&](int x0, int x1, int y, bool shift = false) {
+        mouse(wxEVT_LEFT_DOWN, x0, y, shift);
+        for (int k = 1; k <= 8; ++k) mouse(wxEVT_MOTION, x0 + (x1 - x0) * k / 8, y, shift);
+        mouse(wxEVT_LEFT_UP, x1, y, shift);
+    };
+    const double fpp = double(panel.mixer()->length()) / std::max(1, v->laneRect(0).width);   // frames per pixel
+    auto nearSec = [&](int64_t got, double sec) { return std::llabs(got - SecondsToFrames(sec)) <= int64_t(fpp * 1.5) + 1; };
+    auto secs = [](int64_t f) { return wxString::Format("%.3f s", FramesToSeconds(f)); };
+    const int ry = v->rulerRect().y + v->rulerRect().height / 2;
+    const int ly = v->laneRect(0).y + v->laneRect(0).height / 2;
+    auto X = [&](double sec) { return v->xForFrame(SecondsToFrames(sec)); };
+
+    panel.setZoomToLoop(false);
+    lc->clear();
+    drag(X(30), X(36), ry);
+    check(lc->enabled() && nearSec(lc->loopA(), 30) && nearSec(lc->loopB(), 36), "drag on the ruler creates a loop",
+          secs(lc->loopA()) + " .. " + secs(lc->loopB()));
+    drag(X(36), X(40), ly);
+    check(nearSec(lc->loopA(), 30) && nearSec(lc->loopB(), 40), "drag the B edge on a stem lane", secs(lc->loopB()));
+    drag(X(30), X(45), ry);
+    check(nearSec(lc->loopA(), 40) && nearSec(lc->loopB(), 45), "drag A across B swaps the edges",
+          secs(lc->loopA()) + " .. " + secs(lc->loopB()));
+    const int64_t a0 = lc->loopA(), b0 = lc->loopB();
+    mouse(wxEVT_LEFT_DOWN, X(100), ry);
+    mouse(wxEVT_LEFT_UP, X(100), ry);
+    check(nearSec(AppContext::Get().engine().position(), 100) && lc->loopA() == a0 && lc->loopB() == b0,
+          "a click on the ruler seeks and keeps the loop", secs(AppContext::Get().engine().position()));
+    mouse(wxEVT_LEFT_DOWN, X(150), ly);
+    mouse(wxEVT_LEFT_UP, X(150), ly);
+    check(nearSec(AppContext::Get().engine().position(), 150) && lc->loopA() == a0, "a click on a lane seeks");
+    drag(X(120), X(125), ly, true);
+    check(nearSec(lc->loopA(), 120) && nearSec(lc->loopB(), 125), "Shift+drag on a lane creates a loop",
+          secs(lc->loopA()) + " .. " + secs(lc->loopB()));
+    const bool typed = panel.setLoopFromText("1:02.5", "1:10.250");
+    check(typed && lc->loopA() == SecondsToFrames(62.5) && lc->loopB() == SecondsToFrames(70.25) && lc->enabled(),
+          "typed start / end set the exact loop", secs(lc->loopA()) + " .. " + secs(lc->loopB()));
+    check(panel.setLoopFromText("75", "1:20") && lc->loopA() == SecondsToFrames(75) && lc->loopB() == SecondsToFrames(80),
+          "plain seconds and m:ss parse");
+    const int64_t a1 = lc->loopA(), b1 = lc->loopB();
+    check(!panel.setLoopFromText("abc", "1:20") && !panel.setLoopFromText("1:30", "1:20") &&
+              !panel.setLoopFromText("1:75", "2:00") && lc->loopA() == a1 && lc->loopB() == b1,
+          "invalid times are rejected and keep the loop");
+    panel.setZoomToLoop(true);
+    v->Update();
+    const wxRect l = v->laneRect(0);
+    const int xa = v->xForFrame(lc->loopA()), xb = v->xForFrame(lc->loopB());
+    check(xa > l.x && xb < l.GetRight() && (xb - xa) > l.width * 2 / 3, "zoom to loop fills the lanes with the loop",
+          wxString::Format("A at x=%d, B at x=%d, lane %d..%d", xa, xb, l.x, l.GetRight()));
+    // Edge drag while zoomed: 1 px is now ~5 ms, so a loop edge can be placed on a pick attack.
+    const double zfpp = double(lc->loopB() - lc->loopA()) / std::max(1, xb - xa);
+    drag(xb, xb - 40, ly);
+    check(std::llabs((b1 - lc->loopB()) - int64_t(40 * zfpp)) <= int64_t(2 * zfpp) + 1,
+          "zoomed edge drag moves B by the dragged distance", wxString::Format("%.1f ms per pixel", zfpp / 44.1));
+    panel.setZoomToLoop(false);
+    Log("stems-selftest: %d/%d checks passed", checks - failures, checks);
+    return failures == 0;
 }
 
 // Pump the event loop (process output, worker-thread results, repaint) while cond holds.
@@ -252,7 +341,8 @@ void Apply(CliContext& ctx)
         RunBatch(ctx, *b, *out);
         return;
     }
-    static const char* mixerFlags[] = {"stems-preset", "stem-gains", "stem-pans", "stem-mute", "stem-solo", "stems-compare"};
+    static const char* mixerFlags[] = {"stems-preset", "stem-gains", "stem-pans", "stem-mute", "stem-solo", "stems-compare",
+                                       "stems-loop-text", "stems-zoom-loop", "stems-selftest"};
     bool wantMixer = false;
     for (const char* f : mixerFlags) wantMixer |= ctx.has(f);
     const bool wantExport = ctx.has("stems-export");
@@ -364,6 +454,20 @@ void Apply(CliContext& ctx)
     if (!forEachName("stem-mute", [&](int i, const std::string&) { mixer.setMute(i, true); return true; })) return;
     if (!forEachName("stem-solo", [&](int i, const std::string&) { mixer.setSolo(i, true); return true; })) return;
     if (ctx.has("stems-compare")) mixer.setCompareOriginal(true);
+    if (auto lt = ctx.str("stems-loop-text")) {
+        const wxString v = wxString::FromUTF8(*lt);
+        if (!panel->setLoopFromText(v.BeforeFirst(','), v.AfterFirst(','))) {
+            ctx.fail("--stems-loop-text: expected start,end like 0:58.25,1:04.125 (end after start, inside the song)");
+            return;
+        }
+    }
+    if (ctx.has("stems-zoom-loop")) panel->setZoomToLoop(true);
+    if (ctx.has("stems-selftest")) {
+        ctx.frame.selectTab(1);   // lay the Stems tab out (the self-test needs real lane geometry)
+        panel->Layout();
+        wxTheApp->Yield(true);
+        if (!LoopSelfTest(*panel)) { ctx.fail("stems-selftest failed"); return; }
+    }
     panel->mixChangedExternally();
     if (wantMixer) {
         std::string desc;

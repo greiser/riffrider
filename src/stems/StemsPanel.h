@@ -23,9 +23,11 @@
 #include <string>
 
 class wxStaticText;
+class wxTextCtrl;
 
 namespace rm {
 
+class LoopControls;
 namespace ui { class Button; class Caption; class Segmented; }
 
 class StemsPanel : public wxPanel {
@@ -58,10 +60,21 @@ public:
     bool deleteCachedStems();
 
     std::shared_ptr<StemMixer> mixer() const { return m_mixer; }
+    StemMixerView* view() const { return m_view; }
+    LoopControls* loops() const { return loopControls(); }
     const std::optional<StemSet>& stemSet() const { return m_set; }
     void mixChangedExternally();                     // redraw after CLI changes to the mixer
 
-    static double EstimateSeconds(const std::string& model, int shifts, double songSeconds);
+    // Expected separation wall time on this computer: [lo, hi] seconds. Measured speed from earlier
+    // separations when there is one (calibrated = true), else the reference laptop's spread.
+    static void EstimateRange(const std::string& model, int shifts, double songSeconds, double& lo, double& hi,
+                              bool& calibrated);
+    static wxString EstimateText(const std::string& model, int shifts, double songSeconds);   // "about 13-20 minutes"
+
+    // Loop row (exact A/B times; also shown as a band on every stem lane). Parses "1:02.35", "62.35", "1:02".
+    static bool ParseTime(const wxString& text, double& seconds);
+    bool setLoopFromText(const wxString& start, const wxString& end);   // false = invalid
+    void setZoomToLoop(bool on);                     // stem lanes show the loop (+ context) instead of the song
 
 private:
     void onTrack(const AudioDataPtr& audio, const std::string& path);
@@ -93,6 +106,11 @@ private:
 
     void showQualityMenu();
     void updateOptionLabels();
+    LoopControls* loopControls() const;
+    void syncLoopRow(bool force = false);
+    void applyLoopFields();
+    void setLoopEdgeAtPlayhead(bool end);
+    int64_t snapToBeat(int64_t frame, int64_t tolerance) const;
 
     ui::Caption* m_title = nullptr;
     ui::Caption* m_subtitle = nullptr;
@@ -103,6 +121,18 @@ private:
     ui::Button* m_delete = nullptr;
     StemMixerView* m_view = nullptr;
     wxStaticText* m_info = nullptr;
+    wxWindow* m_loopRow = nullptr;
+    wxTextCtrl* m_loopStart = nullptr;
+    wxTextCtrl* m_loopEnd = nullptr;
+    ui::Caption* m_loopInfo = nullptr;
+    ui::Button* m_loopToggle = nullptr;
+    ui::Button* m_loopSetA = nullptr;
+    ui::Button* m_loopSetB = nullptr;
+    ui::Button* m_loopClear = nullptr;
+    ui::Button* m_loopZoom = nullptr;
+    int64_t m_shownA = -1, m_shownB = -1;
+    int m_shownOn = -1;
+    bool m_fieldClicked = false;
     wxTimer m_timer;
     std::chrono::steady_clock::time_point m_lastProgressPaint{};
 };

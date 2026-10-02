@@ -3,6 +3,118 @@
 Everything here is evaluation tooling (Python is used only to *score*, never by the app).
 The app separates with ONNX Runtime in-process: `src/stems/native/` (see `../MODELS.md`).
 
+## Iteration 2: guitar bleed, loops on the Stems tab, honest time estimates
+
+### The critic's gap: guitar bleed
+
+The critic measured -14.50 dB "bleed in" on our guitar stem (Standard = the bar's own SW numbers) and
+-14.47 dB at Max, with bass the largest part (-17.73 dB). They asked for -20 dB, suggesting a low-frequency
+cleanup or a bass-aware second pass. **We tried both, and ten other approaches. None of them reduces the
+bleed without costing more guitar than it removes.** The measurements also show why -20 dB is out of reach
+for any post-processing of the separator output. So the separator is unchanged this iteration. It is still
+the best public guitar model; MVSep's guitar leaderboard, checked 2026-10-02, has BS-RoFormer SW at the top.
+
+Where the bass bleed is: `bleed_lab.py` decomposes the guitar stem the way `score.py` does, per frequency band.
+On every AlbumDB excerpt the bass in the guitar stem is spread over **100 Hz to 2 kHz** (about -19 to -30 dB per
+band). Below 60 Hz it is -48 to -70 dB. The bass in the guitar stem is the bass guitar's harmonics, which sit
+in the same bins as the guitar. It is not low end that a filter can cut.
+
+Guitar set, 13 x 25 s, our Standard guitar stem. Medians over tracks except uSDR (mean). Command:
+`python bleed_lab.py C:\dev\deps\riffmaster\_eval\native_std\guitar <variant>...`
+
+| Variant (applied to our guitar stem) | uSDR | bleed in | recall | from bass | from drums | from vocals |
+|---|---|---|---|---|---|---|
+| **as shipped** (= the bar's SW) | **12.49** | **-14.50** | -0.68 | -17.73 | -21.95 | -22.20 |
+| high-pass 60 Hz / 80 Hz (critic's low-frequency cleanup) | 12.43 / 12.40 | -14.50 / -14.50 | -0.68 | -17.74 / -17.75 | -21.95 | -22.20 |
+| bass-aware mask below 300 Hz: \|G\|^2 / (\|G\|^2 + \|B\|^2) | 11.10 | -14.43 | -1.22 | -18.02 | -20.20 | -22.03 |
+| bass-aware cancellation: subtract the part of G explained by our bass stem (LS per bin, per 1 s) | 6.14 | -10.25 | -1.54 | **-10.97** | -17.83 | -19.90 |
+| same, all other stems, half strength | 9.73 | -13.11 | -1.28 | -15.52 | -19.93 | -20.54 |
+| competition mask against all other stems, p = 1 | 8.64 | -14.99 | -2.79 | -18.11 | -20.82 | -21.50 |
+| expander on \|G\|/\|mix\| (threshold 0.2 / 0.5) | 12.40 / 11.86 | -14.69 / -14.87 | -0.72 / -0.90 | -17.77 / -17.95 | -22.03 / -21.98 | -22.40 / -22.56 |
+| spatial: suppress G bins panned like the band | 12.26 | -14.75 | -0.86 | -17.85 | -21.98 | -22.45 |
+| bass complement from HT Demucs FT (mix minus its bass), min-magnitude, 50 % | 12.38 | -14.56 | -0.95 | -18.37 | -21.76 | -22.12 |
+| becruily guitar model run on our guitar stem (chain), 100 % / 30 % blend | 11.43 / 12.29 | -14.27 / -14.46 | -0.82 / -0.69 | -17.47 / -17.59 | -21.97 / -21.96 | -22.21 / -22.20 |
+| SW run again on its own guitar stem (iteration 1) | 12.48 | -14.50 | | | | |
+
+(The becruily row needs `C:\dev\deps\riffmaster\_lab\becchain\out`: the becruily Mel-RoFormer guitar checkpoint run
+iffmaster_labbecchainout`: the becruily Mel-RoFormer guitar checkpoint run
+with MSST's `inference.py` on our 13 guitar stems, dev only. The spatial split in "Lead / rhythm" is
+`guitar_split_lab.py`.)
+
+BSSEval SDR (`--sdr`) for the cheapest bleed reduction, the 0.2 expander: guitar SDR falls by 0.06 dB and
+bleed improves by 0.19 dB. A guitarist would not hear that, so it does not ship.
+
+Why the "bass-aware second pass" makes things worse: our bass stem holds some of the guitar (guitar leak-out is
+-15.5 dB). Removing whatever in the guitar stem correlates with the bass stem therefore removes guitar, and the
+bass share rises to -11 dB. Re-separating the guitar stem, or the mix minus our bass stem, cannot help either.
+After residual redistribution the stems sum to the mix, so the bass in the guitar stem is exactly the bass that the
+bass stem missed, and the model classifies it as guitar again (iteration 1: SW chained on its own guitar, bleed
+unchanged).
+
+How far any mask-based cleanup could go. Command: `python bleed_bounds.py C:\dev\deps\riffmaster\_eval\native_std\guitar`
+
+| Estimate | guitar bleed in (median) |
+|---|---|
+| Our guitar stem (= SW) | -14.50 |
+| **Oracle** Wiener mask built from the TRUE stems, STFT 4096, \|S\|^2 | **-11.12** |
+| Oracle ideal ratio mask, STFT 4096 / 2048 | -9.13 / -7.99 |
+| Oracle static EQ on our guitar stem: best per-track, per-frequency gain, knowing the true bleed | -14.61 |
+| True guitar stem, no bleed, with 1 dB / 3 dB random per-bin gain jitter (metric calibration) | -31.7 / -22.0 |
+
+A time-frequency mask that knows the true stems still scores 3.4 dB **worse** than SW on this metric. An EQ that
+knows the true bleed in every bin gains 0.1 dB. The bleed in SW's guitar stem is the model's limit, and no
+filter on its output removes it. -20 dB needs a better separation model. We would ship one if it existed: MVSep's
+leaderboard puts the closest public alternatives (`bs_6stem_guitar0920`, `bs_gtr_xlancer`) at or below SW.
+
+What *does* help a guitarist hear the part is now in the mixer (see below): **Guitar up (band quiet)**, which
+keeps the guitar at 100 % and drops the band to 25 %. Bleed then sits under a quiet band instead of in silence.
+**Zoom to loop** shows the guitar stem's pick attacks in the phrase being learned.
+
+### Lead / rhythm
+
+There is still no public lead/rhythm (or acoustic/electric) guitar model; Moises' is proprietary. We measured a
+spatial split instead: centre versus sides of the guitar stem, by inter-channel coherence. Double-tracked rhythm
+guitars are often panned hard. On this set the side part had **worse** bleed than the whole stem (median -7.7 dB vs -14.5),
+because most excerpts' guitars are not hard-panned (median L/R correlation of the true guitar 0.69). We kept one guitar stem.
+Per-stem pan still lets you favour one side.
+
+### Loops on the Stems tab (exact range)
+
+The practice A-B loop is now shown and edited on the Stems tab:
+
+* a **loop row** under the header with exact **start / end fields** (`1:02.350`, `62.35` or `1:02`; Enter applies;
+  invalid input turns red and keeps the loop), the length in seconds and the bars it covers, **A at playhead**,
+  **B at playhead**, **Zoom to loop**, **Loop** on/off and clear;
+* an **amber band** across the ruler and every stem lane, with A / B tabs and the exact range (ms) on the ruler;
+* gestures: drag on the ruler (or Shift+drag on a lane) for a new loop, drag either edge to move it (snaps to beats
+  when the loop piece's Snap is on; Alt = no snap), click to seek;
+* **Zoom to loop** (`Z`): the lanes show just the loop plus 1/8 of its length either side. At about 5 ms per
+  pixel, single pick attacks are visible and an edge can be placed on one.
+
+Self-test of the real handlers: `riffmaster --load song.mp3 --stems-selftest --no-audio --exit-after 0.5`
+(11 checks: ruler drag, B-edge drag on a lane, A-over-B swap, click-to-seek on ruler and lane, Shift+drag,
+typed times, plain seconds, invalid input rejected, zoom fills the lanes, zoomed edge drag precision).
+
+### Honest time estimates
+
+Iteration 1 showed one number, "about 13 minutes", computed from 21 s per chunk. The critic's run took 19:18,
+because the machine was busy. Now:
+
+* Before the first separation the estimate is the measured spread of the reference laptop, shown as a range:
+  "about 12-20 minutes (until it has timed one run on this computer)" for Bad Sign (3:52). That is 20 s per unit alone and 31 s with
+  other work on the machine.
+* Every separation of 30 s or more records its speed in `<cache>/stems/speed.txt` (running average per quality),
+  and later estimates say "(measured on this computer)".
+* While separating, the card shows the live remaining time from the measured progress rate, as before.
+* Max quality is now quoted at 4x Standard (measured 1171 vs 291 s per audio minute; it was 3.5x).
+
+### Iteration 2 re-run of the A/B evaluation (this build, Standard)
+
+`run_eval.ps1 -Out C:\dev\deps\riffmaster\_eval\native_std_i2 -Shifts 1` with this iteration's build: all 78
+guitar-set stem files are **bit-identical** to iteration 1's (max abs difference 0), the guitar set took 1573 s
+(290 s per audio minute, 4.84x real time) and MUSDB20 801 s (353 s per minute). The tables under "Results" below
+therefore stand unchanged for both qualities; `_eval\native_std_i2\AB.md` is the fresh copy.
+
 ## Reproduce (from the worktree root, Release build)
 
 ```powershell
@@ -164,15 +276,17 @@ alone on 16 threads. Same machine, same excerpts.
 
 | Ours | Moises reference (`C:\dev\deps\riffmaster\bar\moises\`) |
 |---|---|
-| `1-not-separated.png`: guitar-first placeholder lanes, what will happen, time estimate, one button | `help-web-change-track-separation-dialog.png`, `blog-web-separate-tracks-upload-custom-stems.jpg` |
-| `2-separating.png`: progress card over the lanes-to-be, stage, elapsed / remaining, Cancel | `help-web-separation-processing-state.png` |
-| `3-ready-full-mix.png`: 6 stems, guitar first and tallest, M/S/volume/pan per stem, presets | `msstore-desktop-stems-mixer-multitrack-waveforms.png` |
+| `1-not-separated.png`: guitar-first placeholder lanes, what will happen, the time estimate as a range before the first run ("about 12-20 minutes"), one button | `help-web-change-track-separation-dialog.png`, `blog-web-separate-tracks-upload-custom-stems.jpg` |
+| `1b-estimate-measured.png`: the same card once this computer has timed a separation ("about 11-16 minutes (measured on this computer)"; the full song took 12:35) | (Moises shows no estimate) |
+| `2-separating.png`: progress card over the lanes-to-be, stage, elapsed / live remaining, Cancel | `help-web-separation-processing-state.png` |
+| `3-ready-full-mix.png`: 6 stems, guitar first and tallest, M/S/volume/pan per stem, presets, the loop row (exact A / B) and the loop band on every lane | `msstore-desktop-stems-mixer-multitrack-waveforms.png`, `help-web-loop-02-loop-button-on.png` (Moises: a shaded range, no times) |
 | `4-guitar-only.png` / `5-play-along.png`: the header toggle (also `G`): guitar soloed / everything but guitar | `newsroom-guitar-lead-rhythm-stems-mixer.png` (Moises mutes the band to hear the guitars) |
-| `6-guitar-only-loop-1600.png`: guitar only at 75 % speed inside an A-B loop (1600x900) | `msstore-desktop-loop-sections-panel.png` |
+| `7-guitar-up.png`: "Guitar up (band quiet)": guitar 100 %, every other stem 25 % | `appletv-mixer-stem-volumes.jpg` (per-stem volumes, set by hand) |
+| `6-guitar-only-loop-zoom-1600.png`: guitar only at 75 % speed, loop 0:58.250-1:04.125 typed exactly, lanes zoomed to the loop (`Z`): individual pick attacks visible (1600x900) | `help-web-loop-01-drag-select-region.png`, `msstore-desktop-loop-sections-panel.png` |
 
-Not matched: Moises can split guitar into lead / rhythm or acoustic / electric. No public model does that (the
-bar's research found none), so RiffMaster ships one guitar stem; per-stem pan helps with hard-panned double-tracked
-guitars.
+Not matched: Moises can split guitar into lead / rhythm or acoustic / electric. No public model does that, and a
+spatial stand-in measured worse (see "Lead / rhythm" above), so RiffMaster ships one guitar stem; per-stem pan
+helps with hard-panned double-tracked guitars.
 
 ### Reproduce one row by hand
 

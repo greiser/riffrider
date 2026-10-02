@@ -4,6 +4,7 @@
 #include "audio/AudioDecoder.h"
 #include "stems/native/ModelStore.h"
 #include "stems/native/Recipe.h"
+#include "stems/StemCache.h"
 
 #include <wx/datetime.h>
 #include <wx/dir.h>
@@ -261,6 +262,10 @@ void SeparationJob::launchWorker()
             const double sepSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
             Log("stems: separated %.1f s of audio in %.1f s (%.2f x real time) on %s, chunks GPU %d / CPU %d", a.durationSeconds(),
                 res.seconds, res.seconds / std::max(1e-9, a.durationSeconds()), res.devices.c_str(), res.chunksGpu, res.chunksCpu);
+            {   // calibrate the time estimate shown before the next separation on this computer
+                const double units = sep::WorkUnits(req.model, req.shifts, a.durationSeconds());
+                if (units > 0 && a.durationSeconds() > 30) StemCache::RecordSpeed(req.shifts, res.seconds / units);
+            }
 
             // ---- write the cache variant (temp dir, then rename) ----
             shared->phase = 3;

@@ -30,6 +30,10 @@ std::vector<RecipeStep> RecipeFor(const std::string& model, int shifts);
 // to the mix exactly. Streaming, in place, O(song) time and O(stems x 4096) extra memory.
 void RedistributeResidual(const float* mixInterleaved, int64_t frames, std::vector<std::vector<float>>& stems);
 std::vector<const ModelSpec*> RecipeModels(const std::string& model, int shifts);
+// Relative cost of separating `songSeconds` of audio, in units of one first-model chunk pass
+// (MSST chunking, overlap 2). Max quality = 4 units per chunk (measured: 1171 vs 291 s per audio
+// minute). Seconds = units x the per-unit speed of this computer (StemCache::MeasuredSpeed).
+double WorkUnits(const std::string& model, int shifts, double songSeconds);
 
 class RecipeRunner {
 public:

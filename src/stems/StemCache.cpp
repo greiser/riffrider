@@ -288,4 +288,43 @@ void CleanupStale(const std::string& hash)
 }
 
 } // namespace StemCache
+namespace {
+std::string SpeedFile() { return StemCache::Root() + "/speed.txt"; }
+std::vector<std::pair<int, double>> ReadSpeeds()
+{
+    std::vector<std::pair<int, double>> v;
+    wxFFile ff;
+    if (wxFileName::FileExists(wxString::FromUTF8(SpeedFile())) && ff.Open(wxString::FromUTF8(SpeedFile()), "rb")) {
+        int s = 0;
+        double x = 0;
+        while (std::fscanf(ff.fp(), "%d %lf", &s, &x) == 2)
+            if (x > 0 && x < 1e4) v.emplace_back(s, x);
+    }
+    return v;
+}
+} // namespace
+
+void StemCache::RecordSpeed(int shifts, double secondsPerUnit)
+{
+    if (!(secondsPerUnit > 0) || secondsPerUnit > 1e4) return;
+    shifts = shifts >= 2 ? 2 : 1;
+    auto v = ReadSpeeds();
+    bool found = false;
+    for (auto& [s, x] : v)
+        if (s == shifts) { x = 0.5 * x + 0.5 * secondsPerUnit; found = true; }   // running average, recent-weighted
+    if (!found) v.emplace_back(shifts, secondsPerUnit);
+    wxFileName::Mkdir(wxString::FromUTF8(Root()), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+    wxFFile ff;
+    if (ff.Open(wxString::FromUTF8(SpeedFile()), "wb"))
+        for (auto& [s, x] : v) std::fprintf(ff.fp(), "%d %.3f\n", s, x);
+}
+
+std::optional<double> StemCache::MeasuredSpeed(int shifts)
+{
+    shifts = shifts >= 2 ? 2 : 1;
+    for (auto& [s, x] : ReadSpeeds())
+        if (s == shifts) return x;
+    return std::nullopt;
+}
+
 } // namespace rm
