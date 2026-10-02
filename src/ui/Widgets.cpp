@@ -382,7 +382,7 @@ Segmented::Segmented(wxWindow* parent, wxWindowID id, std::vector<Item> items)
 
 void Segmented::SetSelection(int i)
 {
-    if (i < 0 || i >= int(m_items.size()) || i == m_sel) return;
+    if (i < -1 || i >= int(m_items.size()) || i == m_sel) return;   // -1: no segment selected
     m_sel = i;
     Refresh();
 }

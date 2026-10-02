@@ -43,7 +43,7 @@ endif()
 
 add_executable(riffmaster WIN32 MACOSX_BUNDLE ${RM_SOURCES})
 target_include_directories(riffmaster PRIVATE src)
-target_link_libraries(riffmaster PRIVATE wx::core wx::base rm::miniaudio rm::rubberband)
+target_link_libraries(riffmaster PRIVATE wx::core wx::net wx::base rm::miniaudio rm::rubberband rm::onnxruntime)
 target_compile_definitions(riffmaster PRIVATE
   RIFFMASTER_VERSION="${PROJECT_VERSION}"
   RIFFMASTER_DEPS_DIR="${RIFFMASTER_DEPS}"
@@ -61,7 +61,12 @@ else()
   target_compile_options(riffmaster PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
 
-# Copy the stems python helper next to the executable so it can be found at runtime.
+# Native stem separation runtime: ONNX Runtime (+ DirectML on Windows) next to the executable, and the
+# separation model graphs (no weights; those are downloaded on first use, see src/stems/MODELS.md).
+if(ONNXRUNTIME_RUNTIME_FILES)
+  add_custom_command(TARGET riffmaster POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${ONNXRUNTIME_RUNTIME_FILES} "$<TARGET_FILE_DIR:riffmaster>")
+endif()
 add_custom_command(TARGET riffmaster POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_directory
-          "${CMAKE_CURRENT_SOURCE_DIR}/src/stems/python" "$<TARGET_FILE_DIR:riffmaster>/python")
+          "${CMAKE_CURRENT_SOURCE_DIR}/src/stems/models" "$<TARGET_FILE_DIR:riffmaster>/models")

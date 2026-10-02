@@ -20,9 +20,60 @@ namespace rm {
 // ---------------------------------------------------------------------------
 namespace {
 
-class Sha256 {
+// --- minimal extraction from the flat stems.json written by separate.py ---------
+std::string JsonRaw(const std::string& js, const std::string& key)
+{
+    const std::string pat = "\"" + key + "\"";
+    size_t p = js.find(pat);
+    if (p == std::string::npos) return {};
+    p = js.find(':', p + pat.size());
+    if (p == std::string::npos) return {};
+    ++p;
+    while (p < js.size() && std::isspace(static_cast<unsigned char>(js[p]))) ++p;
+    if (p >= js.size()) return {};
+    size_t e = p;
+    if (js[p] == '"') {
+        e = p + 1;
+        while (e < js.size() && js[e] != '"') e += (js[e] == '\\') ? 2 : 1;
+        return js.substr(p, e - p + 1);
+    }
+    if (js[p] == '[') { e = js.find(']', p); return e == std::string::npos ? std::string{} : js.substr(p, e - p + 1); }
+    while (e < js.size() && js[e] != ',' && js[e] != '}' && js[e] != '\n') ++e;
+    return js.substr(p, e - p);
+}
+
+std::string Unquote(std::string s)
+{
+    while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) s.pop_back();
+    if (s.size() >= 2 && s.front() == '"' && s.back() == '"') s = s.substr(1, s.size() - 2);
+    std::string out;
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '\\' && i + 1 < s.size()) { ++i; out += s[i] == 'n' ? '\n' : s[i]; }
+        else out += s[i];
+    }
+    return out;
+}
+
+std::vector<std::string> JsonStringArray(const std::string& raw)
+{
+    std::vector<std::string> v;
+    size_t p = 0;
+    while ((p = raw.find('"', p)) != std::string::npos) {
+        const size_t e = raw.find('"', p + 1);
+        if (e == std::string::npos) break;
+        v.push_back(raw.substr(p + 1, e - p - 1));
+        p = e + 1;
+    }
+    return v;
+}
+
+wxString W(const std::string& s) { return wxString::FromUTF8(s); }
+
+} // namespace
+
+class Sha256Stream::Impl {
 public:
-    Sha256() { reset(); }
+    Impl() { reset(); }
     void reset()
     {
         static const uint32_t init[8] = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
@@ -96,61 +147,15 @@ private:
     size_t m_fill = 0;
 };
 
-// --- minimal extraction from the flat stems.json written by separate.py ---------
-std::string JsonRaw(const std::string& js, const std::string& key)
-{
-    const std::string pat = "\"" + key + "\"";
-    size_t p = js.find(pat);
-    if (p == std::string::npos) return {};
-    p = js.find(':', p + pat.size());
-    if (p == std::string::npos) return {};
-    ++p;
-    while (p < js.size() && std::isspace(static_cast<unsigned char>(js[p]))) ++p;
-    if (p >= js.size()) return {};
-    size_t e = p;
-    if (js[p] == '"') {
-        e = p + 1;
-        while (e < js.size() && js[e] != '"') e += (js[e] == '\\') ? 2 : 1;
-        return js.substr(p, e - p + 1);
-    }
-    if (js[p] == '[') { e = js.find(']', p); return e == std::string::npos ? std::string{} : js.substr(p, e - p + 1); }
-    while (e < js.size() && js[e] != ',' && js[e] != '}' && js[e] != '\n') ++e;
-    return js.substr(p, e - p);
-}
-
-std::string Unquote(std::string s)
-{
-    while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) s.pop_back();
-    if (s.size() >= 2 && s.front() == '"' && s.back() == '"') s = s.substr(1, s.size() - 2);
-    std::string out;
-    for (size_t i = 0; i < s.size(); ++i) {
-        if (s[i] == '\\' && i + 1 < s.size()) { ++i; out += s[i] == 'n' ? '\n' : s[i]; }
-        else out += s[i];
-    }
-    return out;
-}
-
-std::vector<std::string> JsonStringArray(const std::string& raw)
-{
-    std::vector<std::string> v;
-    size_t p = 0;
-    while ((p = raw.find('"', p)) != std::string::npos) {
-        const size_t e = raw.find('"', p + 1);
-        if (e == std::string::npos) break;
-        v.push_back(raw.substr(p + 1, e - p - 1));
-        p = e + 1;
-    }
-    return v;
-}
-
-wxString W(const std::string& s) { return wxString::FromUTF8(s); }
-
-} // namespace
+Sha256Stream::Sha256Stream() : m(new Impl) {}
+Sha256Stream::~Sha256Stream() { delete m; }
+void Sha256Stream::update(const void* p, size_t n) { m->update(static_cast<const uint8_t*>(p), n); }
+std::string Sha256Stream::hex() { return m->hex(); }
 
 std::string Sha256Hex(const void* data, size_t size)
 {
-    Sha256 h;
-    h.update(static_cast<const uint8_t*>(data), size);
+    Sha256Stream h;
+    h.update(data, size);
     return h.hex();
 }
 
@@ -159,7 +164,7 @@ std::string HashFileSha256(const std::string& pathUtf8, const std::atomic<bool>*
     wxLogNull quiet;
     wxFFile f(W(pathUtf8), "rb");
     if (!f.IsOpened()) return {};
-    Sha256 h;
+    Sha256Stream h;
     std::unique_ptr<uint8_t[]> buf(new uint8_t[1 << 20]);
     for (;;) {
         if (cancel && cancel->load()) return {};
@@ -283,4 +288,43 @@ void CleanupStale(const std::string& hash)
 }
 
 } // namespace StemCache
+namespace {
+std::string SpeedFile() { return StemCache::Root() + "/speed.txt"; }
+std::vector<std::pair<int, double>> ReadSpeeds()
+{
+    std::vector<std::pair<int, double>> v;
+    wxFFile ff;
+    if (wxFileName::FileExists(wxString::FromUTF8(SpeedFile())) && ff.Open(wxString::FromUTF8(SpeedFile()), "rb")) {
+        int s = 0;
+        double x = 0;
+        while (std::fscanf(ff.fp(), "%d %lf", &s, &x) == 2)
+            if (x > 0 && x < 1e4) v.emplace_back(s, x);
+    }
+    return v;
+}
+} // namespace
+
+void StemCache::RecordSpeed(int shifts, double secondsPerUnit)
+{
+    if (!(secondsPerUnit > 0) || secondsPerUnit > 1e4) return;
+    shifts = shifts >= 2 ? 2 : 1;
+    auto v = ReadSpeeds();
+    bool found = false;
+    for (auto& [s, x] : v)
+        if (s == shifts) { x = 0.5 * x + 0.5 * secondsPerUnit; found = true; }   // running average, recent-weighted
+    if (!found) v.emplace_back(shifts, secondsPerUnit);
+    wxFileName::Mkdir(wxString::FromUTF8(Root()), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+    wxFFile ff;
+    if (ff.Open(wxString::FromUTF8(SpeedFile()), "wb"))
+        for (auto& [s, x] : v) std::fprintf(ff.fp(), "%d %.3f\n", s, x);
+}
+
+std::optional<double> StemCache::MeasuredSpeed(int shifts)
+{
+    shifts = shifts >= 2 ? 2 : 1;
+    for (auto& [s, x] : ReadSpeeds())
+        if (s == shifts) return x;
+    return std::nullopt;
+}
+
 } // namespace rm

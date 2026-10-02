@@ -6,7 +6,7 @@
 # --- wxWidgets --------------------------------------------------------------
 list(PREPEND CMAKE_PREFIX_PATH "${RIFFMASTER_DEPS}/wx")
 set(wxWidgets_USE_STATIC ON)
-find_package(wxWidgets 3.3 CONFIG REQUIRED COMPONENTS core base)
+find_package(wxWidgets 3.3 CONFIG REQUIRED COMPONENTS core net base)
 message(STATUS "wxWidgets ${wxWidgets_VERSION}")
 
 # --- miniaudio (header-only) -------------------------------------------------
@@ -34,3 +34,33 @@ set_target_properties(rm::rubberband PROPERTIES
   IMPORTED_LOCATION_RELEASE "${RUBBERBAND_LIB_RELEASE}"
   IMPORTED_LOCATION_RELWITHDEBINFO "${RUBBERBAND_LIB_RELEASE}"
   IMPORTED_LOCATION_DEBUG "${RUBBERBAND_LIB_DEBUG}")
+
+# --- ONNX Runtime (native stem separation; stems piece) ---------------------
+#   onnxruntime/  include/ (C/C++ API + dml_provider_factory.h), lib/onnxruntime.lib,
+#                 bin/onnxruntime.dll, onnxruntime_providers_shared.dll, DirectML.dll (Windows)
+#   Windows: Microsoft.ML.OnnxRuntime.DirectML + Microsoft.AI.DirectML NuGet packages.
+#   macOS / Linux: the official onnxruntime-osx-* / onnxruntime-linux-* release archives
+#   (lib/libonnxruntime.dylib|so). Without it the app builds, but cannot separate stems.
+set(ORT_ROOT "${RIFFMASTER_DEPS}/onnxruntime")
+find_path(ONNXRUNTIME_INCLUDE_DIR onnxruntime_cxx_api.h
+  PATHS "${ORT_ROOT}/include" "${ORT_ROOT}/include/onnxruntime" NO_DEFAULT_PATH)
+find_library(ONNXRUNTIME_LIB NAMES onnxruntime PATHS "${ORT_ROOT}/lib" NO_DEFAULT_PATH)
+if(ONNXRUNTIME_INCLUDE_DIR AND ONNXRUNTIME_LIB)
+  add_library(rm_onnxruntime INTERFACE)
+  target_include_directories(rm_onnxruntime INTERFACE "${ONNXRUNTIME_INCLUDE_DIR}")
+  target_link_libraries(rm_onnxruntime INTERFACE "${ONNXRUNTIME_LIB}")
+  target_compile_definitions(rm_onnxruntime INTERFACE RM_HAVE_ONNXRUNTIME=1)
+  add_library(rm::onnxruntime ALIAS rm_onnxruntime)
+  if(WIN32)
+    file(GLOB ONNXRUNTIME_RUNTIME_FILES "${ORT_ROOT}/bin/*.dll")
+  else()
+    file(GLOB ONNXRUNTIME_RUNTIME_FILES "${ORT_ROOT}/lib/libonnxruntime*")
+  endif()
+  message(STATUS "ONNX Runtime: ${ONNXRUNTIME_LIB}")
+else()
+  add_library(rm_onnxruntime INTERFACE)
+  target_compile_definitions(rm_onnxruntime INTERFACE RM_HAVE_ONNXRUNTIME=0)
+  add_library(rm::onnxruntime ALIAS rm_onnxruntime)
+  set(ONNXRUNTIME_RUNTIME_FILES "")
+  message(WARNING "ONNX Runtime not found under ${ORT_ROOT}: stem separation will be unavailable")
+endif()

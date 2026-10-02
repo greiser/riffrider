@@ -18,6 +18,19 @@ namespace rm {
 
 // Hex SHA-256 of a file's bytes; empty on error or when *cancel becomes true.
 std::string HashFileSha256(const std::string& pathUtf8, const std::atomic<bool>* cancel = nullptr);
+// Streaming SHA-256 (FIPS 180-4).
+class Sha256Stream {
+public:
+    Sha256Stream();
+    ~Sha256Stream();
+    Sha256Stream(const Sha256Stream&) = delete;
+    Sha256Stream& operator=(const Sha256Stream&) = delete;
+    void update(const void* data, size_t size);
+    std::string hex();          // finalises; call once
+private:
+    class Impl;
+    Impl* m;
+};
 // Hex SHA-256 of a buffer (used by the self-test).
 std::string Sha256Hex(const void* data, size_t size);
 
@@ -48,6 +61,10 @@ bool DeleteSong(const std::string& hash);
 uint64_t DirBytes(const std::string& dir);
 // Remove leftover ".tmp-*" dirs from killed runs (older than a few minutes).
 void CleanupStale(const std::string& hash);
+// Separation speed measured on this computer, in seconds per "work unit" (one SW chunk of one pass;
+// see StemsPanel::EstimateRange). Kept as a running average in <cache>/stems/speed.txt per quality.
+void RecordSpeed(int shifts, double secondsPerUnit);
+std::optional<double> MeasuredSpeed(int shifts);
 } // namespace StemCache
 
 } // namespace rm
