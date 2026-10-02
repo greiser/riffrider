@@ -70,3 +70,47 @@ endif()
 add_custom_command(TARGET riffmaster POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_directory
           "${CMAKE_CURRENT_SOURCE_DIR}/src/stems/models" "$<TARGET_FILE_DIR:riffmaster>/models")
+
+# ---------------------------------------------------------------------------
+# Install / package: `cmake --install build --prefix <dir>` or `cpack` (ZIP) in
+# the build dir gives a self-contained app folder: the exe, the ONNX Runtime
+# (+ DirectML) DLLs, the separation graphs in models/, the MSVC runtime and the
+# third-party licences. No Python anywhere: stem separation is in-process.
+# ---------------------------------------------------------------------------
+if(APPLE)
+  set(RM_INSTALL_BIN ".")
+  set(RM_INSTALL_RUNTIME "riffmaster.app/Contents/MacOS")   # next to the executable inside the bundle
+else()
+  set(RM_INSTALL_BIN ".")
+  set(RM_INSTALL_RUNTIME ".")
+endif()
+install(TARGETS riffmaster RUNTIME DESTINATION "${RM_INSTALL_BIN}" BUNDLE DESTINATION "${RM_INSTALL_BIN}")
+if(ONNXRUNTIME_RUNTIME_FILES)
+  install(FILES ${ONNXRUNTIME_RUNTIME_FILES} DESTINATION "${RM_INSTALL_RUNTIME}")
+  foreach(lic LICENSE ThirdPartyNotices.txt DirectML-LICENSE.txt)
+    if(EXISTS "${RIFFMASTER_DEPS}/onnxruntime/${lic}")
+      install(FILES "${RIFFMASTER_DEPS}/onnxruntime/${lic}" DESTINATION "licenses/onnxruntime")
+    endif()
+  endforeach()
+endif()
+if(NOT WIN32 AND NOT APPLE)
+  set_target_properties(riffmaster PROPERTIES INSTALL_RPATH "$ORIGIN")
+endif()
+if(RM_INSTALL_RUNTIME STREQUAL ".")
+  set(RM_INSTALL_MODELS "models")
+else()
+  set(RM_INSTALL_MODELS "${RM_INSTALL_RUNTIME}/models")
+endif()
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/src/stems/models/" DESTINATION "${RM_INSTALL_MODELS}"
+        PATTERN ".gitattributes" EXCLUDE)
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/stems/MODELS.md" DESTINATION "licenses")
+if(MSVC)
+  set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${RM_INSTALL_RUNTIME}")
+  set(CMAKE_INSTALL_UCRT_LIBRARIES OFF)
+  include(InstallRequiredSystemLibraries)
+endif()
+set(CPACK_PACKAGE_NAME "RiffMaster")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_FILE_NAME "RiffMaster-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}")
+include(CPack)

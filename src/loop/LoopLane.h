@@ -26,6 +26,9 @@ class LoopLane : public wxWindow {
 public:
     LoopLane(wxWindow* parent, LoopControls* loop);
     void tick();                                          // UI timer: repaint on view/playhead change
+    // Section whose chip is drawn on top at client x (-1 = none). Paint, clicks and
+    // the self-test all use this one rule, so what you see is what you hit.
+    int chipAtX(int x) const;
 
 private:
     enum class Drag { None, Pending, NewLoop, EdgeA, EdgeB, Move };

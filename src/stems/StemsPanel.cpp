@@ -280,6 +280,10 @@ StemsPanel::StemsPanel(wxWindow* parent) : wxPanel(parent), m_timer(this)
     Bind(wxEVT_TIMER, [this](wxTimerEvent&) { tick(); });
     // G on the Stems tab: guitar only -> play along (no guitar) -> full mix.
     if (wxWindow* top = wxGetTopLevelParent(parent)) {
+        // Stop the 30 Hz playhead repaint as soon as the window closes: while playing, the
+        // timer + full lane repaints kept the message queue from ever going idle, so the
+        // frame (deleted at idle time) never went away and the process hung on exit.
+        top->Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent& e) { m_timer.Stop(); e.Skip(); });
         top->Bind(wxEVT_CHAR_HOOK, [this](wxKeyEvent& e) {
             const int k = e.GetKeyCode();
             if ((k == 'G' || k == 'g' || k == 'Z' || k == 'z') && !e.HasAnyModifiers() && IsShownOnScreen() && m_mixer &&

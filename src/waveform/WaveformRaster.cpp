@@ -8,6 +8,8 @@
 #include <chrono>
 #include <cmath>
 #include <condition_variable>
+#include <cstdio>
+#include <memory>
 #include <functional>
 #include <mutex>
 #include <thread>
@@ -139,8 +141,7 @@ inline float Cov(float y, float t, float b)
 
 struct Column {
     float oT, oB, iT, iB;    // outer / inner span (pixel y, float)
-    float eT, eB;            // local peak envelope (cycle-level zooms), eT > eB = none
-    RGBf oc, ic, ec;         // colours
+    RGBf oc, ic;             // colours
     bool on;
 };
 
@@ -184,11 +185,18 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
         // beat/column; centred on the column, so it is stable while panning.
         const double sr = ad->sampleRate > 0 ? ad->sampleRate : 44100.0;
         const double colourWin = std::max(4.0 * fpp, (p.overview ? 0.6 : 0.15) * sr);
-        // RMS core fades out at high zoom where it stops meaning anything.
-        const float rmsW = lineMode ? 0.f : std::clamp(float((fpp - 40.0) / 88.0), 0.f, 1.f);
+        // RMS core: full from kCoreFull samples/px up (so at ~1 s on screen,
+        // ~35-40 spp, where loop edges are placed on pick attacks, the band is
+        // the same solid min/max fill + RMS core as at song zooms), fading out
+        // only below that, where a column holds a fraction of one cycle.
+        constexpr double kCoreFade = 3.0, kCoreFull = 8.0;
+        const float rmsW = lineMode ? 0.f : std::clamp(float((fpp - kCoreFade) / (kCoreFull - kCoreFade)), 0.f, 1.f);
+        // At deep zooms one column's RMS is too noisy to read as a core: measure
+        // it over at least kRmsWin frames centred on the column (min/max stay per pixel).
+        constexpr double kRmsWin = 96.0;
         constexpr int kColChunk = 48;
         const std::function<void(int)> colJob = [&](int chunk) {
-        WaveformPeaks::Summary s, sc;
+        WaveformPeaks::Summary s, sc, sr2;
         for (int x = chunk * kColChunk; x < std::min(W, (chunk + 1) * kColChunk); ++x) {
             double a, b;
             if (lineMode) { a = p.viewStart + x * fpp; b = a + fpp; }
@@ -199,6 +207,12 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
             // +1: include the next column's first sample so adjacent columns
             // always connect (a continuous trace instead of dashes when zoomed in).
             pk->summarize(std::max<int64_t>(0, fa), std::min(total, fb + 1), s);
+            const WaveformPeaks::Summary* rs = &s;
+            if (!lineMode && rmsW > 0.f && fpp < kRmsWin) {
+                const double c = 0.5 * (a + b);
+                pk->summarize(std::max<int64_t>(0, int64_t(c - kRmsWin / 2)), std::min(total, int64_t(c + kRmsWin / 2) + 1), sr2);
+                rs = &sr2;
+            }
             RGBf base = kPeak;
             if (p.style == WaveStyle::Spectral) {
                 const double c = 0.5 * (a + b);
@@ -209,7 +223,6 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
                 const WaveLane& L = p.lanes[size_t(l)];
                 Column& c = cols[size_t(l) * W + x];
                 c.on = true;
-                c.eT = 1.f; c.eB = 0.f;
                 const float mid = L.top + L.height * 0.5f;
                 const float half = L.height * 0.46f;
                 const float vz = float(p.vzoom);
@@ -232,9 +245,9 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
                     c.ic = Mix(base, kWhite, 0.22f);
                 } else {
                     float mn, mx, r;
-                    if (L.channel >= 0) { mn = s.mn[L.channel]; mx = s.mx[L.channel]; r = s.rms[L.channel]; }
+                    if (L.channel >= 0) { mn = s.mn[L.channel]; mx = s.mx[L.channel]; r = rs->rms[L.channel]; }
                     else { mn = std::min(s.mn[0], s.mn[1]); mx = std::max(s.mx[0], s.mx[1]);
-                           r = std::sqrt(0.5f * (s.rms[0] * s.rms[0] + s.rms[1] * s.rms[1])); }
+                           r = std::sqrt(0.5f * (rs->rms[0] * rs->rms[0] + rs->rms[1] * rs->rms[1])); }
                     c.oT = Y(mx); c.oB = Y(mn);
                     if (c.oB - c.oT < 1.f) { const float m = 0.5f * (c.oT + c.oB); c.oT = m - 0.5f; c.oB = m + 0.5f; }
                     c.iT = std::max(c.oT, Y(std::min(r, mx)));
@@ -258,43 +271,6 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
         };
         Pool::Get().run((W + kColChunk - 1) / kColChunk, colJob);
 
-        // Cycle-level zooms (~8..200 samples/px): one column holds only part of
-        // a guitar cycle, so the min/max trace alone reads as a hash of thin
-        // vertical strokes. Underlay a solid local peak envelope (running
-        // min/max over ~10-15 ms of neighbouring columns) in a darker shade of
-        // the same colour: notes and pick attacks read as filled shapes and the
-        // exact trace stays bright on top.
-        const float envA = (lineMode || p.overview) ? 0.f
-            : std::clamp(float((fpp - 6.0) / 14.0), 0.f, 1.f) * std::clamp(float((240.0 - fpp) / 120.0), 0.f, 1.f);
-        if (envA > 0.f) {
-            const int h = std::clamp(int(std::lround(480.0 / fpp)), 2, 10);
-            const RGBf lane = FromWx(wavecolors::kLaneBg);
-            const std::function<void(int)> envJob = [&](int l) {
-                Column* cl = &cols[size_t(l) * W];
-                const float mid = p.lanes[size_t(l)].top + p.lanes[size_t(l)].height * 0.5f;
-                // distances above / below the centre line, then a running max
-                // (peak hold) followed by a running mean of half the width: a
-                // smooth envelope that still hugs every attack.
-                std::vector<float> rawUp(size_t(W), 0.f), rawDn(size_t(W), 0.f), holdUp(size_t(W), 0.f), holdDn(size_t(W), 0.f);
-                for (int x = 0; x < W; ++x)
-                    if (cl[x].on) { rawUp[size_t(x)] = std::max(0.f, mid - cl[x].oT); rawDn[size_t(x)] = std::max(0.f, cl[x].oB - mid); }
-                for (int x = 0; x < W; ++x) {
-                    float u = 0.f, d = 0.f;
-                    for (int j = std::max(0, x - h); j <= std::min(W - 1, x + h); ++j) { u = std::max(u, rawUp[size_t(j)]); d = std::max(d, rawDn[size_t(j)]); }
-                    holdUp[size_t(x)] = u; holdDn[size_t(x)] = d;
-                }
-                const int hs = std::max(1, h / 2);
-                for (int x = 0; x < W; ++x) {
-                    if (!cl[x].on) continue;
-                    float u = 0.f, d = 0.f; int n = 0;
-                    for (int j = std::max(0, x - hs); j <= std::min(W - 1, x + hs); ++j, ++n) { u += holdUp[size_t(j)]; d += holdDn[size_t(j)]; }
-                    u /= float(n); d /= float(n);
-                    cl[x].eT = std::min(cl[x].oT, mid - u); cl[x].eB = std::max(cl[x].oB, mid + d);
-                    cl[x].ec = Mix(lane, cl[x].oc, 0.42f * envA);
-                }
-            };
-            Pool::Get().run(nl, envJob);
-        }
     }
     const auto t1 = clk::now();
 
@@ -347,10 +323,6 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
                     if (hasGrid && p.gridColumns[size_t(x)]) c = Mix(c, RGBf{64, 72, 90}, p.gridColumns[size_t(x)] == 1 ? 0.55f : 0.22f);
                     if (cl && cl[x].on) {
                         const Column& k = cl[x];
-                        if (k.eB > k.eT) {
-                            const float ce = Cov(fy, k.eT, k.eB);
-                            if (ce > 0.f) c = Mix(c, k.ec, ce);
-                        }
                         const float co = Cov(fy, k.oT, k.oB);
                         if (co > 0.f) c = Mix(c, k.oc, co);
                         const float ci = Cov(fy, k.iT, k.iB);
@@ -507,6 +479,124 @@ WaveRasterStats RasterizeSpectrum(const SpecRasterParams& p, wxBitmap& out)
     st.summarizeMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
     st.fillMs = std::chrono::duration<double, std::milli>(clk::now() - t1).count();
     return st;
+}
+
+} // namespace rm
+
+// ---------------------------------------------------------------- raster self-test
+
+namespace rm {
+
+std::vector<std::string> RunWaveRasterSelfTest(bool& allPassed)
+{
+    std::vector<std::string> out;
+    auto check = [&](bool ok, const char* name, const std::string& detail) {
+        char b[512];
+        std::snprintf(b, sizeof b, "wave-selftest: %s %-30s %s", ok ? "PASS" : "FAIL", name, detail.c_str());
+        out.emplace_back(b);
+        if (!ok) allPassed = false;
+    };
+    // Synthetic guitar line: a re-picked G3 (196 Hz + octave), each pick a hard
+    // attack decaying until the next one, so every column has signal.
+    constexpr int sr = 44100;
+    constexpr int64_t N = 2 * sr;
+    constexpr double kPi = 3.14159265358979323846;
+    auto ad = std::make_shared<AudioData>();
+    ad->sampleRate = sr;
+    ad->channels = 2;
+    ad->samples.assign(size_t(N) * 2, 0.f);
+    const double attacks[] = {0.05, 0.31, 0.55, 0.78, 1.02, 1.30};
+    for (int64_t i = 0; i < N; ++i) {
+        const double t = double(i) / sr;
+        double a0 = -1;
+        for (double a : attacks) if (t >= a) a0 = a;
+        if (a0 < 0) continue;
+        const double u = t - a0;
+        const double v = 0.62 * std::exp(-u * 6.0) * (std::sin(2 * kPi * 196.0 * u) + 0.35 * std::sin(2 * kPi * 392.0 * u + 0.4));
+        ad->samples[size_t(i) * 2] = ad->samples[size_t(i) * 2 + 1] = float(v);
+    }
+    WaveformPeaks peaks;
+    peaks.build(ad);
+
+    WaveRasterParams p;
+    p.peaks = &peaks;
+    p.width = 1200;
+    p.height = 240;
+    p.framesPerPixel = 37.0;            // ~1.0 s visible: where loop edges go on pick attacks
+    p.viewStart = 0.2 * sr;
+    p.style = WaveStyle::Classic;
+    p.lanes.push_back(WaveLane{0, p.height, 0});
+    wxBitmap bmp, ref;
+    RasterizeWave(p, bmp);
+    WaveRasterParams pr = p;
+    pr.peaks = nullptr;                 // background only (lane, centre line, dB guides)
+    RasterizeWave(pr, ref);
+
+    const int W = p.width, H = p.height;
+    std::vector<RGBf> px(size_t(W) * H), rf(size_t(W) * H);
+    auto grab = [&](wxBitmap& b, std::vector<RGBf>& dst) {
+        wxNativePixelData data(b);
+        if (!data) return false;
+        wxNativePixelData::Iterator row(data);
+        for (int y = 0; y < H; ++y) {
+            wxNativePixelData::Iterator it = row;
+            for (int x = 0; x < W; ++x, ++it) dst[size_t(y) * W + x] = {float(it.Red()), float(it.Green()), float(it.Blue())};
+            row.OffsetY(data, 1);
+        }
+        return true;
+    };
+    if (!grab(bmp, px) || !grab(ref, rf)) { check(false, "raster readback", "no pixel data"); return out; }
+    auto same = [](RGBf a, RGBf b, float tol) { return std::abs(a.r - b.r) <= tol && std::abs(a.g - b.g) <= tol && std::abs(a.b - b.b) <= tol; };
+    const RGBf peakC = kPeak, coreC = Mix(kPeak, kWhite, 0.36f);
+
+    const float mid = H * 0.5f, half = H * 0.46f;
+    auto Y = [&](float v) { return mid - std::clamp(v, -1.06f, 1.06f) * half; };
+    const double fpp = p.framesPerPixel, k0 = std::floor(p.viewStart / fpp);
+    long solidBad = 0, solidRows = 0, outsideBad = 0, edgeBad = 0, gaps = 0, joins = 0, coreCols = 0, loudCols = 0;
+    std::vector<int> top(size_t(W), -1), bot(size_t(W), -1);
+    for (int x = 0; x < W; ++x) {
+        const double a = (k0 + x) * fpp, b = a + fpp;
+        const int64_t fa = int64_t(std::floor(a)), fb = std::max<int64_t>(fa + 1, int64_t(std::floor(b)));
+        float mn = 1e9f, mx = -1e9f;
+        for (int64_t i = std::max<int64_t>(0, fa); i < std::min(N, fb + 1); ++i) { mn = std::min(mn, ad->samples[size_t(i) * 2]); mx = std::max(mx, ad->samples[size_t(i) * 2]); }
+        float yT = Y(mx), yB = Y(mn);
+        if (yB - yT < 1.f) { const float m = 0.5f * (yT + yB); yT = m - 0.5f; yB = m + 0.5f; }
+        int nCore = 0;
+        for (int y = 0; y < H; ++y) {
+            const RGBf c = px[size_t(y) * W + x];
+            const bool painted = !same(c, rf[size_t(y) * W + x], 6.f);
+            if (painted) { if (top[size_t(x)] < 0) top[size_t(x)] = y; bot[size_t(x)] = y; }
+            if (float(y) >= std::ceil(yT) && float(y + 1) <= std::floor(yB)) {   // fully inside the min/max band
+                ++solidRows;
+                // opaque: peak colour, core colour or the anti-aliased core edge between them, never the lane
+                const float tc = std::clamp((c.r - peakC.r) / (coreC.r - peakC.r), 0.f, 1.f);
+                if (!same(c, Mix(peakC, coreC, tc), 1.5f)) ++solidBad;
+                if (same(c, coreC, 1.5f)) ++nCore;
+            } else if ((float(y) < std::floor(yT) - 1.f || float(y) > std::ceil(yB) + 1.f) && painted) {
+                ++outsideBad;   // nothing (no envelope, no halo) outside the per-pixel band
+            }
+        }
+        if (top[size_t(x)] < 0 || std::abs(top[size_t(x)] - yT) > 1.5f || std::abs(bot[size_t(x)] + 1 - yB) > 1.5f) ++edgeBad;
+        for (int y = std::max(0, top[size_t(x)]); top[size_t(x)] >= 0 && y <= bot[size_t(x)]; ++y)
+            if (same(px[size_t(y) * W + x], rf[size_t(y) * W + x], 6.f)) { ++gaps; break; }
+        if (mx - mn > 0.3f) { ++loudCols; if (nCore >= 3) ++coreCols; }
+        if (x > 0 && top[size_t(x)] >= 0 && top[size_t(x - 1)] >= 0 &&
+            (top[size_t(x)] > bot[size_t(x - 1)] + 1 || top[size_t(x - 1)] > bot[size_t(x)] + 1)) ++joins;
+    }
+    char d[200];
+    std::snprintf(d, sizeof d, "%ld of %ld in-band pixels not opaque peak/core colour", solidBad, solidRows);
+    check(solidRows > 0 && solidBad == 0, "37 spp: solid min/max band", d);
+    std::snprintf(d, sizeof d, "%ld of %ld loud columns have an opaque RMS core", coreCols, loudCols);
+    check(loudCols > 0 && coreCols * 100 >= loudCols * 95, "37 spp: RMS core", d);
+    std::snprintf(d, sizeof d, "%ld pixels painted outside the per-pixel band (envelope/halo)", outsideBad);
+    check(outsideBad == 0, "37 spp: nothing outside band", d);
+    std::snprintf(d, sizeof d, "%ld of %d columns whose band misses the true min/max by > 1.5 px", edgeBad, W);
+    check(edgeBad == 0, "37 spp: band reaches the peaks", d);
+    std::snprintf(d, sizeof d, "%ld columns with holes, %ld breaks between neighbours", gaps, joins);
+    check(gaps == 0 && joins == 0, "37 spp: continuous band", d);
+    std::snprintf(d, sizeof d, "first col rows %d..%d, last col rows %d..%d", top[0], bot[0], top[size_t(W - 1)], bot[size_t(W - 1)]);
+    check(top[0] >= 0 && top[size_t(W - 1)] >= 0, "37 spp: drawn edge to edge", d);
+    return out;
 }
 
 } // namespace rm

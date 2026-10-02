@@ -95,6 +95,17 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
         if (ph < a || ph > b) AppContext::Get().engine().seek(a);
         scheduleSave();
     };
+    // A selection typed into the waveform's Selection fields is exact: no grid snap
+    // (zero-crossing refinement only when the user switched it on, as for typed loop fields).
+    m_wave->onRangeTyped = [this](int64_t a, int64_t b) {
+        a = std::clamp<int64_t>(refineEdge(a), 0, length());
+        b = std::clamp<int64_t>(refineEdge(b), 0, length());
+        if (b - a < 1) return;
+        setRegion(a, b, true);
+        const int64_t ph = playhead();
+        if (ph < a || ph > b) AppContext::Get().engine().seek(a);
+        scheduleSave();
+    };
 
     // Grab the loop edges directly on the waveform. These handlers are bound
     // after the waveform's own, so wx calls them first; we only consume the
@@ -729,10 +740,103 @@ bool LoopControls::setRangeEdge(int target, RangeEdge edge, int64_t f, std::stri
         if (ph < a || ph > b) AppContext::Get().engine().seek(a);
     } else {
         const bool linked = activeSection() == target;
+        std::string why;
+        if (!fitSectionEdit(target, edge, a, b, why)) return fail(why);
         setSectionRange(target, a, b);
         if (linked) setRegion(a, b, enabled());
     }
     scheduleSave();
+    return true;
+}
+
+// A typed section edit never swallows, hides or cuts across another section, so
+// the coloured strip (nested sections drawn on top) and the Sections list always
+// show the same boundaries. Sections may be disjoint or nested (a riff inside a
+// verse), never partially overlapping. Relative to the section's old range:
+//  Resize (the new range overlaps the old one):
+//  - neighbours (disjoint before): an edge that crosses into one trims it (the
+//    shared boundary moves); one that shared the edited boundary exactly follows
+//    it (contiguous song structure stays contiguous); the edge is clamped so
+//    every neighbour keeps at least kMinLoop - nothing is ever removed;
+//  - a section that contained it (its parent) keeps containing it: the edge is
+//    held at the parent's edge;
+//  - a section it contained (a child) stays inside it: the edge is held there.
+//  Move (the new range does not touch the old one, e.g. a start typed past the
+//  end): allowed inside another section; a section it would cut across is
+//  trimmed if it keeps kMinLoop; covering a section completely is refused.
+// m_lastEditNote says what happened (Sections list status, CLI log).
+bool LoopControls::fitSectionEdit(int i, RangeEdge edge, int64_t& a, int64_t& b, std::string& why)
+{
+    m_lastEditNote.clear();
+    auto& secs = m_state.sections;
+    const int64_t oldA = secs[size_t(i)].a, oldB = secs[size_t(i)].b;
+    const std::string me = secs[size_t(i)].name;
+    auto q = [](const std::string& n) { return "'" + n + "'"; };
+    auto join = [](std::string& acc, const std::string& s) { acc += (acc.empty() ? "" : "; ") + s; };
+    std::string clampNote, changed;
+    const bool moved = b <= oldA || a >= oldB;
+
+    if (!moved) {
+        int64_t loA = 0, hiB = length();
+        std::string loWhy, hiWhy;
+        auto lower = [&](int64_t v, const std::string& w) { if (v > loA) { loA = v; loWhy = w; } };
+        auto upper = [&](int64_t v, const std::string& w) { if (v < hiB) { hiB = v; hiWhy = w; } };
+        for (size_t k = 0; k < secs.size(); ++k) {
+            if (int(k) == i) continue;
+            const Section& s = secs[k];
+            if (s.b <= oldA) lower(s.a + kMinLoop, q(s.name) + " keeps 50 ms");
+            else if (s.a >= oldB) upper(s.b - kMinLoop, q(s.name) + " keeps 50 ms");
+            else if (s.a <= oldA && oldB <= s.b) { lower(s.a, "stays inside " + q(s.name)); upper(s.b, "stays inside " + q(s.name)); }
+            else if (oldA <= s.a && s.b <= oldB) {                       // a child stays inside
+                if (a > s.a) { a = s.a; join(clampNote, "start held at " + FormatTime(s.a) + " (" + q(s.name) + " stays inside)"); }
+                if (b < s.b) { b = s.b; join(clampNote, "end held at " + FormatTime(s.b) + " (" + q(s.name) + " stays inside)"); }
+            }
+            // sections that already overlapped it partially (legacy data) are left alone
+        }
+        if (a < loA) {
+            join(clampNote, "start held at " + FormatTime(loA) + " (" + loWhy + ")");
+            a = loA;
+        }
+        if (b > hiB) {
+            join(clampNote, "end held at " + FormatTime(hiB) + " (" + hiWhy + ")");
+            b = hiB;
+        }
+        if (b - a < kMinLoop) {
+            why = "no room for " + q(me) + " there without removing another section";
+            return false;
+        }
+        for (size_t k = 0; k < secs.size(); ++k) {
+            if (int(k) == i) continue;
+            Section& s = secs[k];
+            if (s.b <= oldA && (s.b > a || s.b == oldA) && s.b != a) {
+                s.b = a;
+                join(changed, q(s.name) + " now ends at " + FormatTime(a));
+            } else if (s.a >= oldB && (s.a < b || s.a == oldB) && s.a != b) {
+                s.a = b;
+                join(changed, q(s.name) + " now starts at " + FormatTime(b));
+            }
+        }
+    } else {
+        // Validate everything first, then trim: a refused move changes nothing.
+        std::vector<std::pair<size_t, bool>> trims;   // (section, true = trim its end)
+        for (size_t k = 0; k < secs.size(); ++k) {
+            if (int(k) == i) continue;
+            const Section& s = secs[k];
+            if (s.b <= a || s.a >= b) continue;                       // disjoint
+            if (s.a <= a && b <= s.b) continue;                        // nested inside s
+            if (a <= s.a && s.b <= b) { why = "that range would cover " + q(s.name) + " completely"; return false; }
+            const bool trimEnd = s.a < a;                              // s sticks out on the left
+            if ((trimEnd ? a - s.a : s.b - b) < kMinLoop) { why = "that range would leave " + q(s.name) + " shorter than 50 ms"; return false; }
+            trims.push_back({k, trimEnd});
+        }
+        for (auto [k, trimEnd] : trims) {
+            Section& s = secs[k];
+            if (trimEnd) { s.b = a; join(changed, q(s.name) + " now ends at " + FormatTime(a)); }
+            else { s.a = b; join(changed, q(s.name) + " now starts at " + FormatTime(b)); }
+        }
+    }
+    if (!clampNote.empty()) m_lastEditNote = q(me) + ": " + clampNote;
+    if (!changed.empty()) join(m_lastEditNote, changed);
     return true;
 }
 

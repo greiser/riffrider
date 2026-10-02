@@ -241,7 +241,9 @@ private:
         if (ok) {
             m_tIndex = m_loop->lastEditedSection();
             m_teditDirty = false;
-            m_range->showStatus("", false);
+            // Neighbours trimmed / edge clamped: say so, the strip and this list changed together.
+            m_range->showStatus(wxString::FromUTF8(m_loop->lastEditNote()), false);
+            RefreshAll();
             placeTimeEditor(true);
         } else {
             m_tedit->SetForegroundColour(ui::C(ui::pal::danger));

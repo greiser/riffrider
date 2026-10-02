@@ -221,6 +221,7 @@ void Apply(CliContext& c)
             if (!TypeSectionField(*L, idx - 1, k.substr(dot + 1), v, err)) { c.fail("--section-type " + k + "=" + v + ": " + err); return; }
             const auto& s = L->sections()[size_t(L->lastEditedSection())];
             Log("section-type: %s=%s -> '%s' %lld..%lld", k.c_str(), v.c_str(), s.name.c_str(), (long long)s.a, (long long)s.b);
+            if (!L->lastEditNote().empty()) Log("section-type: %s", L->lastEditNote().c_str());
         }
         L->waveform()->SetFocus();
     }

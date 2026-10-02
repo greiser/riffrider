@@ -72,6 +72,7 @@ void Apply(CliContext& c)
         c.frame.Update();
         bool ok = true;
         for (const auto& line : wf->runSelfTest(ok)) Log("%s", line.c_str());
+        for (const auto& line : RunWaveRasterSelfTest(ok)) Log("%s", line.c_str());
         Log("wave-selftest: %s", ok ? "ALL PASS" : "FAILED");
         if (!ok) { c.fail("wave-selftest failed"); return; }
     }

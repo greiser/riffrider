@@ -85,13 +85,27 @@ int LoopLane::chipHeight() const { return FromDIP(18); }
 int LoopLane::sectionAtX(int x, int y) const
 {
     if (y > chipHeight()) return -1;
-    // Innermost (shortest) section wins where sections overlap.
+    return chipAtX(x);
+}
+
+namespace {
+// Paint order of the section chips: longest first, so nested sections are drawn on top.
+std::vector<size_t> ChipOrder(const std::vector<Section>& secs)
+{
+    std::vector<size_t> order(secs.size());
+    for (size_t k = 0; k < order.size(); ++k) order[k] = k;
+    std::stable_sort(order.begin(), order.end(), [&](size_t p, size_t q) { return secs[p].b - secs[p].a > secs[q].b - secs[q].a; });
+    return order;
+}
+} // namespace
+
+int LoopLane::chipAtX(int x) const
+{
     const auto& secs = m_loop->sections();
-    int best = -1;
-    for (size_t i = 0; i < secs.size(); ++i)
-        if (x >= frameToX(secs[i].a) && x < frameToX(secs[i].b) &&
-            (best < 0 || secs[i].b - secs[i].a < secs[size_t(best)].b - secs[size_t(best)].a)) best = int(i);
-    return best;
+    int top = -1;   // the last chip painted over x
+    for (size_t i : ChipOrder(secs))
+        if (x >= frameToX(secs[i].a) && x < frameToX(secs[i].b)) top = int(i);
+    return top;
 }
 
 LoopLane::Drag LoopLane::hitTest(int x, int y) const
@@ -126,10 +140,7 @@ void LoopLane::onPaint(wxPaintEvent&)
     wxFont small = GetFont().Scaled(0.85f);
     wxFont smallBold = small.Bold();
     // Longest first, so sections nested inside others are drawn on top.
-    std::vector<size_t> order(secs.size());
-    for (size_t k = 0; k < order.size(); ++k) order[k] = k;
-    std::stable_sort(order.begin(), order.end(), [&](size_t p, size_t q) { return secs[p].b - secs[p].a > secs[q].b - secs[q].a; });
-    for (size_t i : order) {
+    for (size_t i : ChipOrder(secs)) {
         int x0 = frameToX(secs[i].a), x1 = frameToX(secs[i].b);
         if (x1 < 0 || x0 > sz.x) continue;
         x0 = std::max(x0, -4);

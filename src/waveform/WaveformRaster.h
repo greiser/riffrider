@@ -9,14 +9,20 @@
 // keeps memory access row-major. Colours are flat: one saturated peak colour
 // on a near-black lane and a lighter RMS core (classic, the default); the
 // spectral style ("Band tint") only blends ~30 % of a band-balance hue into it.
-// At cycle-level zooms (~8..240 samples/px) a smoothed local peak envelope is
-// underlaid in a darker shade so notes read as filled shapes under the trace.
+// From ~8 samples/px up every column is the same crisp, opaque per-pixel
+// min/max band (each column also covers the next column's first sample, so
+// the band is continuous) with an opaque RMS core (measured over >= 96 frames
+// at deep zooms so it stays smooth). No translucent envelope: at ~1 s on screen
+// (35-40 spp) pick attacks read as hard, solid edges. Below ~3 spp the core
+// fades out and a brighter trace takes over; below 1.5 spp it is line mode.
+// RunWaveRasterSelfTest() (part of --wave-selftest) checks exactly that.
 #include "waveform/WaveformPeaks.h"
 
 #include <wx/bitmap.h>
 
 #include <cstdint>
 #include <functional>
+#include <string>
 #include <vector>
 
 namespace rm {
@@ -48,6 +54,12 @@ struct WaveRasterStats {
 
 // Renders into `out` (recreated when its size differs). Returns timing.
 WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out);
+
+// Raster self-test on synthetic plucked notes at ~1 s visible (37 samples/px):
+// solid per-pixel min/max band, opaque RMS core, nothing painted outside the
+// band, continuous from column to column, drawn up to the right edge.
+// Appends PASS/FAIL lines; clears allPassed on failure.
+std::vector<std::string> RunWaveRasterSelfTest(bool& allPassed);
 
 // Runs fn(i) for i in [0, n) on the shared waveform worker pool + the caller
 // and blocks until all are done. UI thread only (one job at a time).
