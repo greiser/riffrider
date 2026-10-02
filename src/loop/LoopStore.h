@@ -20,6 +20,7 @@ struct SongLoopState {
     int downbeat = -1;          // user "bar 1 here" override (beat index mod beatsPerBar), -1 = auto
     int64_t loopA = 0, loopB = 0;
     bool loopOn = false;
+    bool zeroCross = false;     // snap typed/dragged loop and section edges to zero crossings
     // trainer
     int countInBeats = 0;
     bool countInEveryPass = false;

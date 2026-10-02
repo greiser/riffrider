@@ -47,6 +47,14 @@ public:
     int passes() const { return m_passes; }              // completed loop passes
     void resetPasses() { m_passes = 0; m_trainerPasses = 0; }
 
+    // Wrap log (audio thread writes, UI reads): the exact source frames of the
+    // last kJumpLog loop wraps (from = where the pass ended, to = where the next
+    // began). Proves sample-exact passes at any speed (used by --loop-range-check).
+    static constexpr int kJumpLog = 64;
+    struct Wrap { int64_t from, to; };
+    std::vector<Wrap> wraps() const;
+    void clearWraps() { m_wrapCount = 0; }
+
     void setCrossfadeFrames(int frames);                 // 0 = hard splice
     int crossfadeFrames() const { return m_xfade; }
 
@@ -102,6 +110,8 @@ private:
     int64_t m_ciRemaining = 0, m_ciPos = 0, m_ciBeatLen = 0;
     int m_ciBpb = 4;
     std::vector<float> m_scratch;   // pre-A read buffer (sized once in the ctor)
+    std::atomic<int64_t> m_wrapFrom[kJumpLog] = {}, m_wrapTo[kJumpLog] = {};
+    std::atomic<uint32_t> m_wrapCount{0};
 };
 
 } // namespace rm

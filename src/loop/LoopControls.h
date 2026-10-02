@@ -22,6 +22,7 @@
 //   M            save loop as a section    1..9       loop section N
 //   T            trainer speed-up on/off   C          count-in on/off
 #include "loop/LoopController.h"
+#include "loop/LoopRange.h"
 #include "loop/LoopStore.h"
 #include "loop/SongAnalysis.h"
 
@@ -40,6 +41,7 @@ namespace ui { class Button; class Caption; class Switch; }
 class WaveformPanel;
 class LoopLane;
 class LoopSidePanel;
+class LoopRangePanel;
 
 struct TrainerSettings {
     int countInBeats = 0;          // 0 = off
@@ -105,6 +107,36 @@ public:
     bool snapEnabled() const;
     double framesPerPixel() const;
 
+    // ---- exact ranges (typed values, nudging, zero crossings) ------------------
+    // Snapshot of the bar/beat grid for bars.beats.ticks.
+    BeatGrid grid() const;
+    // THE code path for every typed range value: the Loop range fields, the
+    // Sections list start/end editors and the CLI (--loop-type, --section-type,
+    // --loop-range-check) all end here. target -1 = the loop, >= 0 = section
+    // index. Parses `text` (see LoopRange.h), applies the zero-crossing snap when
+    // it is on, validates and sets. Returns false and an error message when the
+    // text does not parse or gives an empty range.
+    bool typeRange(int target, RangeEdge edge, RangeUnit unit, const std::string& text, std::string* error = nullptr);
+    // Set one edge (Length = new end) of the loop or a section to a resolved frame.
+    bool setRangeEdge(int target, RangeEdge edge, int64_t frame, std::string* error = nullptr);
+    enum class NudgeStep { Sample = 0, Ms1, Ms10, Beat, Bar };
+    NudgeStep nudgeStep() const { return m_nudgeStep; }
+    void setNudgeStep(NudgeStep s) { m_nudgeStep = s; notify(); }
+    // Move an edge of the loop / a section by `dir` steps (Length moves the end).
+    void nudge(int target, RangeEdge edge, int dir, NudgeStep step);
+    int64_t nudgedFrame(int64_t f, int dir, NudgeStep step) const;
+    bool zeroCross() const { return m_state.zeroCross; }
+    void setZeroCross(bool on);
+    int64_t zeroCrossNear(int64_t f) const;   // nearest zero crossing within 10 ms (f if none)
+    int64_t refineEdge(int64_t f) const { return zeroCross() ? zeroCrossNear(f) : f; }
+    int64_t rangeStart(int target) const;
+    int64_t rangeEnd(int target) const;
+    // Change a section's range; returns its (possibly new, list is sorted) index.
+    int setSectionRange(int i, int64_t a, int64_t b);
+    int lastEditedSection() const { return m_lastEdited; }   // index after the last setSectionRange
+    LoopRangePanel* rangePanel() const;
+    LoopSidePanel* sidePanelImpl() const { return m_side; }
+
     // ---- trainer -------------------------------------------------------------------
     TrainerSettings trainer() const;
     void setTrainer(const TrainerSettings& t);
@@ -157,6 +189,8 @@ private:
     double m_lastTrainerSpeed = -1;
     bool m_edgeDrag = false;
     bool m_edgeDragB = false;
+    NudgeStep m_nudgeStep = NudgeStep::Ms10;
+    int m_lastEdited = -1;
 };
 
 } // namespace rm
