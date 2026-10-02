@@ -112,10 +112,12 @@ private:
 
 class Segmented : public Control {
 public:
-    struct Item { wxString label; Icon icon; };
+    struct Item { wxString label; Icon icon; wxString badge = {}; Rgb badgeColour = pal::accent; };
     Segmented(wxWindow* parent, wxWindowID id, std::vector<Item> items);
     int GetSelection() const { return m_sel; }
     void SetSelection(int i);
+    // Small status pill after an item's label ("34%", "6"), empty = none. Re-lays out the parent.
+    void setBadge(int i, const wxString& badge, Rgb colour = pal::accent);
 
 protected:
     wxSize DoGetBestClientSize() const override;

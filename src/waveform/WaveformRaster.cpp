@@ -213,11 +213,12 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
                 pk->summarize(std::max<int64_t>(0, int64_t(c - kRmsWin / 2)), std::min(total, int64_t(c + kRmsWin / 2) + 1), sr2);
                 rs = &sr2;
             }
-            RGBf base = kPeak;
+            const RGBf peak0 = p.peak.IsOk() ? FromWx(p.peak) : kPeak;
+            RGBf base = peak0;
             if (p.style == WaveStyle::Spectral) {
                 const double c = 0.5 * (a + b);
                 pk->summarize(std::max<int64_t>(0, int64_t(c - colourWin / 2)), std::min(total, int64_t(c + colourWin / 2) + 1), sc);
-                base = Mix(kPeak, SpectralColour(pk->spectralPosition(sc.band)), kBandTint);
+                base = Mix(peak0, SpectralColour(pk->spectralPosition(sc.band)), kBandTint);
             }
             for (int l = 0; l < nl; ++l) {
                 const WaveLane& L = p.lanes[size_t(l)];

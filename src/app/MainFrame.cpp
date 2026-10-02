@@ -96,6 +96,9 @@ MainFrame::MainFrame()
     m_top->onOpen = [this] { wxCommandEvent ev; onOpen(ev); };
     m_top->onShortcuts = [this] { showShortcuts(); };
     m_practice->onOpenRequest = [this] { wxCommandEvent ev; onOpen(ev); };
+    m_practice->setStems(m_stems);
+    m_practice->onShowStems = [this] { selectTab(1); };
+    m_stems->onOpenRequest = [this] { wxCommandEvent ev; onOpen(ev); };
 
     auto& engine = AppContext::Get().engine();
     m_transport->onPlayPause = [this] { togglePlay(); };
@@ -195,6 +198,10 @@ void MainFrame::onCharHook(wxKeyEvent& e)
     case '.': case '>': ProcessCommand(shift || k == '>' ? ID_PitchUp : ID_Faster); return;
     case '/': case '?': if (shift || k == '?') showShortcuts(); else m_speed->setSpeed(1.0); return;
     case WXK_F1: showShortcuts(); return;
+    case 'G': case 'g':
+        // Guitar focus from the Practice tab too (the Stems tab handles G itself).
+        if (!shift && m_book->GetSelection() == 0 && m_stems->guitarReady()) { m_stems->cycleFocus(); m_practice->tick(); return; }
+        break;
     default: break;
     }
     e.Skip();
@@ -232,7 +239,7 @@ bool MainFrame::loadFile(const wxString& path)
 void MainFrame::updateSongInfo()
 {
     auto& app = AppContext::Get();
-    if (!app.track()) { m_top->setSong("", ""); return; }
+    if (!app.track()) { m_top->setSong("", ""); m_speed->setSongTempo(0); return; }
     const wxFileName fn(wxString::FromUTF8(app.trackPath()));
     wxString meta = Duration(app.track()->durationSeconds());
     LoopControls* lc = m_practice ? m_practice->loopControls() : nullptr;
@@ -240,6 +247,7 @@ void MainFrame::updateSongInfo()
         meta += wxString::Format(wxString::FromUTF8("  \xC2\xB7  %.0f BPM  \xC2\xB7  %d/4  \xC2\xB7  %zu bars"), lc->analysis().bpm,
                                  lc->analysis().beatsPerBar, lc->bars().size());
         m_metaHasTempo = true;
+        m_speed->setSongTempo(lc->analysis().bpm);
     } else if (lc && !lc->analysisReady()) {
         meta += wxString::FromUTF8("  \xC2\xB7  detecting tempo...");
     }
@@ -285,6 +293,17 @@ void MainFrame::onTimer(wxTimerEvent&)
     m_transport->update(has, e.isPlaying(), e.positionSeconds(), FramesToSeconds(e.length(), e.sampleRate()),
                         lc->enabled(), lc->hasRegion() || lc->analysisReady());
     if (has && !m_metaHasTempo && lc->analysisReady()) updateSongInfo();
+
+    // Stems tab badge: live separation progress, or the stem count once they are ready.
+    wxString badge;
+    ui::Rgb badgeColour = ui::pal::accent;
+    if (m_stems->phase() == StemsPanel::Phase::Separating) {
+        badge = wxString::Format("%d%%", int(m_stems->separationProgress() * 100));
+        badgeColour = ui::pal::loop;
+    } else if (m_stems->phase() == StemsPanel::Phase::Ready && m_stems->mixer()) {
+        badge = wxString::Format("%d", m_stems->mixer()->stemCount());
+    }
+    m_top->setTabBadge(1, badge, badgeColour);
 }
 
 } // namespace rm

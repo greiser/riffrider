@@ -387,13 +387,32 @@ void Segmented::SetSelection(int i)
     Refresh();
 }
 
+void Segmented::setBadge(int i, const wxString& badge, Rgb colour)
+{
+    if (i < 0 || i >= int(m_items.size())) return;
+    Item& it = m_items[size_t(i)];
+    if (it.badge == badge && it.badgeColour.r == colour.r && it.badgeColour.g == colour.g && it.badgeColour.b == colour.b)
+        return;
+    const bool resize = it.badge.empty() != badge.empty() || it.badge.length() != badge.length();
+    it.badge = badge;
+    it.badgeColour = colour;
+    if (resize) {
+        m_widths.clear();
+        InvalidateBestSize();
+        SetMinSize(GetBestSize());
+        if (GetParent()) GetParent()->Layout();
+    }
+    Refresh();
+}
+
 wxSize Segmented::DoGetBestClientSize() const
 {
     auto& widths = const_cast<std::vector<int>&>(m_widths);
     widths.clear();
     int w = FromDIP(4);
     for (const auto& it : m_items) {
-        const int iw = TextExtent(GetFont(), it.label).x + FromDIP(28) + (it.icon != Icon::None ? FromDIP(22) : 0);
+        int iw = TextExtent(GetFont(), it.label).x + FromDIP(28) + (it.icon != Icon::None ? FromDIP(22) : 0);
+        if (!it.badge.empty()) iw += TextExtent(Font(Type::Caption), it.badge).x + FromDIP(18);
         widths.push_back(iw);
         w += iw;
     }
@@ -426,13 +445,29 @@ void Segmented::paint(wxGraphicsContext* gc, const wxRect& r)
         gc->GetTextExtent(m_items[i].label, &tw, &th);
         const int is = FromDIP(16);
         const bool hasIcon = m_items[i].icon != Icon::None;
-        const double content = tw + (hasIcon ? is + FromDIP(6) : 0);
+        double bw = 0, bh = 0;
+        const wxString& badge = m_items[i].badge;
+        if (!badge.empty()) {
+            gc->SetFont(Font(Type::Caption), C(pal::onAccent));
+            gc->GetTextExtent(badge, &bw, &bh);
+            bw += FromDIP(12);
+            gc->SetFont(GetFont(), fg);
+        }
+        const double content = tw + (hasIcon ? is + FromDIP(6) : 0) + (bw > 0 ? bw + FromDIP(6) : 0);
         double cx = seg.x + (seg.width - content) / 2;
         if (hasIcon) {
             DrawIcon(gc, m_items[i].icon, cx, seg.y + (seg.height - is) / 2.0, is, sel ? C(pal::accent) : fg);
             cx += is + FromDIP(6);
         }
         gc->DrawText(m_items[i].label, cx, seg.y + (seg.height - th) / 2);
+        if (bw > 0) {
+            const double ph = bh + FromDIP(4);
+            const wxRect pill(int(cx + tw + FromDIP(6)), int(seg.y + (seg.height - ph) / 2), int(bw), int(ph));
+            FillRoundRect(gc, pill, ph / 2, C(m_items[i].badgeColour));
+            gc->SetFont(Font(Type::Caption), C(pal::onAccent));
+            DrawTextCentred(gc, badge, pill);
+            gc->SetFont(GetFont(), fg);
+        }
         x += m_widths[i];
     }
 }

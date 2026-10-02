@@ -15,7 +15,7 @@
 
 namespace rm {
 
-namespace ui { class Button; class Slider; }
+namespace ui { class Button; class Caption; class Slider; }
 
 class SpeedControl : public wxPanel {
 public:
@@ -24,6 +24,8 @@ public:
     double speed() const;
     void setPitch(double semitones);      // updates UI + engine (-12..12, fraction = cents)
     double pitch() const;                 // semitones incl. cents
+    // Song tempo from the beat grid (0 = unknown): the speed caption then shows the practice tempo.
+    void setSongTempo(double bpm);
 
 private:
     void applySpeedPercent(int pct);
@@ -40,6 +42,9 @@ private:
     ui::Button* m_pitchValue = nullptr;
     ui::Button* m_pitchUp = nullptr;
     ui::Button* m_reset = nullptr;
+    ui::Caption* m_speedCaption = nullptr;
+    ui::Caption* m_pitchCaption = nullptr;
+    double m_bpm = 0;
     int m_pct = 100;
     int m_semis = 0, m_cents = 0;
 };

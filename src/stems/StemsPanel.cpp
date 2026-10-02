@@ -259,7 +259,10 @@ StemsPanel::StemsPanel(wxWindow* parent) : wxPanel(parent), m_timer(this)
         setFocus(ids[std::clamp(m_focus->GetSelection(), 0, 2)]);
     });
     m_qualityBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showQualityMenu(); });
-    m_view->onAction = [this] { startSeparation(m_phase == Phase::Failed); };
+    m_view->onAction = [this] {
+        if (m_phase == Phase::NoTrack) { if (onOpenRequest) onOpenRequest(); return; }
+        startSeparation(m_phase == Phase::Failed);
+    };
     m_view->onSeek = [](int64_t f) { AppContext::Get().engine().seek(f); };
     m_view->onMixChanged = [this] { updateUi(); };
     m_view->onLoopDrag = [this](int64_t a, int64_t b, bool final) {
@@ -346,6 +349,21 @@ void StemsPanel::setFocus(const std::string& preset)
     StemMixerView::ApplyPreset(*m_mixer, preset);
     m_view->refreshMixer();
     updateUi();
+}
+
+bool StemsPanel::guitarReady() const
+{
+    if (!m_mixer || m_phase != Phase::Ready) return false;
+    for (int i = 0; i < m_mixer->stemCount(); ++i)
+        if (m_mixer->name(i) == "guitar") return true;
+    return false;
+}
+
+std::string StemsPanel::focus() const
+{
+    if (!guitarReady()) return {};
+    const std::string p = StemMixerView::ActivePreset(*m_mixer);
+    return p == "full" || p == "guitar-only" || p == "no-guitar" ? p : std::string();
 }
 
 void StemsPanel::cycleFocus()
@@ -651,13 +669,20 @@ void StemsPanel::tick()
         if (!IsShownOnScreen() || now - m_lastProgressPaint < std::chrono::milliseconds(500)) return;
         m_lastProgressPaint = now;
         const double eta = m_job.etaSeconds();
-        wxString detail = Duration(m_job.elapsedSeconds()) + " elapsed";
-        if (eta >= 0) detail += " - about " + Duration(eta) + " left";
-        else if (m_track)
-            detail += " - " + EstimateText(m_job.request().model, m_job.request().shifts, m_track->durationSeconds()) +
-                      " for this song";
-        detail += "   (keep practising meanwhile)";
-        m_view->showProgress(expectedStems(), m_job.progress(), W(m_job.stage()) + "...", detail);
+        // detail = "<elapsed>\t<remaining>\t<note>": the card lays these out as two stat columns + a footnote.
+        wxString remaining;
+        if (eta >= 0) remaining = "about " + Duration(eta);
+        else if (m_track) {
+            remaining = EstimateText(m_job.request().model, m_job.request().shifts, m_track->durationSeconds());
+            remaining = remaining.BeforeFirst('(').Trim();
+        }
+        const wxString note = wxString::Format(
+            "%s, %s quality, on this computer. Keep practising on the Practice tab meanwhile: the guitar "
+            "lane lights up here when it is done, and the stems are cached so this song never splits again.",
+            W(sep::FindModel(m_job.request().model) ? sep::FindModel(m_job.request().model)->title : m_job.request().model),
+            m_job.request().shifts <= 1 ? "standard" : "max");
+        m_view->showProgress(expectedStems(), m_job.progress(), W(m_job.stage()),
+                             Duration(m_job.elapsedSeconds()) + "\t" + remaining + "\t" + note);
     }
 }
 
@@ -676,9 +701,13 @@ void StemsPanel::updateUi()
 
     switch (m_phase) {
     case Phase::NoTrack:
-        m_subtitle->SetLabel("Open a song on the Practice tab (or drop a file on the window).");
-        m_view->showMessage("No song loaded", "Open a song (File > Open, or drag a file onto the window). "
-                            "Then split it into stems here once; the stems are cached for next time.");
+        m_subtitle->SetLabel("No song loaded");
+        m_view->showMessage("Learn the guitar part on its own",
+                            "Open a song and RiffMaster splits it - once, on this computer - into guitar, vocals, drums, "
+                            "bass, keys and other. Then solo the guitar to hear every note, or mute it and play along "
+                            "with the band. Your loop and speed carry over from the Practice tab.\nDrop a file anywhere on "
+                            "the window, or open one (Ctrl+O).",
+                            {"guitar", "vocals", "drums", "bass", "piano", "other"}, false, "Open audio file");
         break;
     case Phase::Hashing:
         m_subtitle->SetLabel(wxString::Format("%s - checking the stem cache...", Duration(m_track->durationSeconds())));
@@ -742,8 +771,9 @@ void StemsPanel::updateUi()
     // buttons
     const bool separating = m_phase == Phase::Separating;
     m_cancel->Show(separating);
-    m_separate->Show(!separating);
+    m_qualityBtn->Show(hasTrack);
     m_qualityBtn->Enable(!separating);
+    m_delete->Show(hasTrack);
     updateOptionLabels();
     wxString sepLabel = "Separate stems";
     bool sepEnabled = false;
@@ -758,22 +788,26 @@ void StemsPanel::updateUi()
     default: break;
     }
     m_separate->SetLabel(sepLabel);
-    m_separate->setIcon(m_phase == Phase::Ready && chosenLoaded ? ui::Icon::Check : ui::Icon::Wand);
+    m_separate->setIcon(ui::Icon::Wand);
     m_separate->Enable(sepEnabled);
+    // A disabled primary button reads as "broken": show it only when it does something.
+    m_separate->Show(!separating && sepEnabled);
     m_delete->Enable(!m_hash.empty() && !separating && (m_phase == Phase::Ready || chosenCached));
 
     // info line
     wxString info;
     if (m_phase == Phase::Ready && m_set) {
-        info = wxString::Format("%s, %s - separated in %s - cached %.0f MB (float32 WAV, full length, no resampling) - "
-                                "stems re-add to the mix at %.1f dB; a flat mix plays the exact original",
-                                W(sep::FindModel(m_set->model) ? sep::FindModel(m_set->model)->title : m_set->model),
-                                m_set->shifts <= 1 ? wxString("standard") : wxString("max quality"),
-                                Duration(m_set->seconds), double(m_set->bytes) / 1e6, m_set->reconstructionDb);
-    } else if (!m_hash.empty()) {
-        info = "Stem cache: " + W(StemCache::SongDir(m_hash));
+        const wxString dot = wxString::FromUTF8("  \xC2\xB7  ");
+        info = W(sep::FindModel(m_set->model) ? sep::FindModel(m_set->model)->title : m_set->model) + dot +
+               (m_set->shifts <= 1 ? wxString("Standard quality") : wxString("Max quality")) + dot +
+               wxString::Format("split in %s, cached on this computer (%.0f MB)", Duration(m_set->seconds),
+                                double(m_set->bytes) / 1e6) +
+               dot + wxString::Format("stems add back up to the original (%.0f dB); a flat mix plays it bit-exact",
+                                      m_set->reconstructionDb);
+    } else if (m_phase == Phase::NoTrack) {
+        info = "Stems are made on this computer and cached by the song's content: split once, reopen instantly.";
     } else {
-        info = "Stem cache: " + W(StemCache::Root());
+        info = "Stems for this song will be cached on this computer (hover for the folder).";
     }
     if (otherJob) info = wxString::Format("Separating another song in the background (%d%%). ", int(m_job.progress() * 100)) + info;
     m_info->SetLabel(info);

@@ -1,19 +1,32 @@
 #pragma once
-// "Practice" view: loop toolbar, then the bar/section lane + waveform with the
-// Sections panel at the right; an empty state ("drop a song") until a song is
-// loaded. Transport, clock and speed/pitch live in the frame's shared transport
-// bar. Owned by: app shell (layout restyled by the polish piece). Hosts widgets
-// owned by the waveform, stretch and loop pieces; exposes them for CLI hooks.
+// "Practice" view: loop toolbar + the guitar focus strip, then the bar/section
+// lane + waveform with the Sections panel at the right; an empty state ("drop a
+// song") until a song is loaded. Transport, clock and speed/pitch live in the
+// frame's shared transport bar. Owned by: app shell (layout restyled by the
+// polish piece). Hosts widgets owned by the waveform, stretch and loop pieces;
+// exposes them for CLI hooks.
+//
+// Guitar focus strip (polish): once the song's stems exist, the Practice tab
+// gets the same Full mix / Guitar only / Play along toggle as the Stems tab
+// (G on either tab), and with Guitar only the waveform shows the guitar stem
+// itself, so the picking you hear is the picking you see. Before that it is a
+// one-click way to the Stems tab ("Isolate the guitar", or the live separation
+// progress).
+#include "audio/AudioTypes.h"
+
 #include <wx/panel.h>
+#include <wx/sizer.h>
 
 #include <functional>
+#include <string>
 
 namespace rm {
 
 class WaveformPanel;
 class SpeedControl;
 class LoopControls;
-namespace ui { class EmptyState; }
+class StemsPanel;
+namespace ui { class EmptyState; class Segmented; class Button; class Caption; }
 
 class PracticePanel : public wxPanel {
 public:
@@ -23,21 +36,41 @@ public:
     SpeedControl* speedControl() const { return m_speed; }
     LoopControls* loopControls() const { return m_loop; }
     void setSpeedControl(SpeedControl* s) { m_speed = s; }   // lives in the frame's transport bar
+    void setStems(StemsPanel* s) { m_stems = s; }            // the Stems tab (guitar focus strip)
 
     void togglePlay();
     void stop();
-    void tick();     // ~30 Hz UI refresh (playhead)
+    void tick();     // ~30 Hz UI refresh (playhead, guitar focus strip)
+    bool waveShowsGuitar() const { return m_waveGuitar; }
 
     std::function<void()> onOpenRequest;   // empty state's "Open audio file"
+    std::function<void()> onShowStems;     // "Isolate the guitar": go to the Stems tab
 
 private:
     void showEmpty(bool empty);
+    void updateFocusStrip();
+    void placeFocusStrip();
+    void showWaveOf(const AudioDataPtr& audio, bool guitar);
 
     WaveformPanel* m_wave = nullptr;
     SpeedControl* m_speed = nullptr;
     LoopControls* m_loop = nullptr;
+    StemsPanel* m_stems = nullptr;
     ui::EmptyState* m_empty = nullptr;
     wxSizer* m_content = nullptr;
+
+    wxPanel* m_focusStrip = nullptr;
+    wxBoxSizer* m_topRow = nullptr;
+    wxBoxSizer* m_sideCol = nullptr;
+    bool m_stripInSide = false;
+    ui::Caption* m_focusCaption = nullptr;
+    ui::Segmented* m_focus = nullptr;
+    ui::Button* m_isolate = nullptr;
+    AudioDataPtr m_track;
+    bool m_waveGuitar = false;
+    std::string m_shownFocus = "?";
+    int m_shownState = -1;
+    wxString m_shownIsolate;
 };
 
 } // namespace rm

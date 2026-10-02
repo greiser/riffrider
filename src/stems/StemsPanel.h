@@ -18,6 +18,7 @@
 #include <wx/timer.h>
 
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -58,6 +59,11 @@ public:
     bool startSeparation(bool force = false);
     void cancelSeparation();
     bool deleteCachedStems();
+
+    double separationProgress() const { return m_job.running() ? m_job.progress() : 0.0; }   // 0..1
+    bool guitarReady() const;                        // stems loaded and one of them is the guitar
+    std::string focus() const;                       // "full" | "guitar-only" | "no-guitar" | "" (custom mix)
+    std::function<void()> onOpenRequest;             // empty state's "Open audio file"
 
     std::shared_ptr<StemMixer> mixer() const { return m_mixer; }
     StemMixerView* view() const { return m_view; }

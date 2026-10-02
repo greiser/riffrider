@@ -98,6 +98,9 @@ public:
     void panBy(double fractionOfView, bool animate);
     void centerOnPlayhead();
     void setStyle(WaveStyle s);
+    // Peak colour of the lanes and overview (invalid = default cyan). Presentation only: the Practice tab
+    // draws the guitar stem in the guitar colour when "Guitar only" is on.
+    void setPeakColour(const wxColour& c);
     WaveStyle style() const { return m_style; }
     void setViewMode(WaveView v);
     WaveView viewMode() const { return m_viewMode; }
@@ -214,6 +217,7 @@ private:
     WaveformPeaks m_peaks;
     Spectrogram m_spec;
     WaveStyle m_style = WaveStyle::Classic;
+    wxColour m_peakColour;
     WaveView m_viewMode = WaveView::Wave;
     double m_splitFrac = 0.42;                // waveform share of the main area in Split
     double m_fLo = 50, m_fHi = 10000;         // spectral display range (Hz)

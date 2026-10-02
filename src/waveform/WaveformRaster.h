@@ -45,6 +45,7 @@ struct WaveRasterParams {
     std::vector<uint8_t> gridColumns;   // width entries: 1 = major grid line, 2 = minor
     std::vector<uint8_t> tint;          // width entries (lanes only): bit0 outside active loop (dim), bit1 outside inactive loop (light dim), bit2 selection
     bool overview = false;        // dimmer palette, no dB lines
+    wxColour peak;                // peak colour; invalid = the default cyan (the Practice tab uses the guitar stem colour)
 };
 
 struct WaveRasterStats {

@@ -4,6 +4,10 @@
 #include "app/Cli.h"
 #include "app/Log.h"
 #include "app/MainFrame.h"
+#include "app/PracticePanel.h"
+#include "loop/LoopControls.h"
+#include "stems/StemsPanel.h"
+#include "waveform/WaveformPanel.h"
 #include "app/Screenshot.h"
 #include "audio/AudioDecoder.h"
 #include "ui/Theme.h"
@@ -63,6 +67,7 @@ void RiffMasterApp::registerOptions(wxCmdLineParser& p)
     p.AddLongOption("exit-after", "quit after N seconds", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("no-audio", "do not open an audio output device");
     p.AddLongOption("log", "also write log lines to this file", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("zoom-loop", "zoom the Practice waveform and the stem lanes to the loop (what Z does)");
     for (auto* m : kModules) m->registerOptions(p);
     p.AddParam("file", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL);
 }
@@ -146,6 +151,15 @@ void RiffMasterApp::runAutomation()
         if (ctx.exitCode) { finish(ctx.exitCode); return; }
     }
 
+    if (p.Found("zoom-loop")) {
+        LoopControls* lc = m_frame->practice()->loopControls();
+        if (!lc->hasRegion()) { Log("error: --zoom-loop needs a loop (--loop, --loop-type, --loop-bars ...)"); finish(3); return; }
+        const int64_t a = lc->loopA(), b = lc->loopB(), pad = std::max<int64_t>(1, (b - a) / 25);   // 4 %, as Z
+        m_frame->practice()->waveform()->setView(std::max<int64_t>(0, a - pad), b + pad);
+        m_frame->stems()->setZoomToLoop(true);
+        Log("zoom-loop: %.3f..%.3f s (+%.0f ms either side)", FramesToSeconds(a, engine.sampleRate()),
+            FramesToSeconds(b, engine.sampleRate()), FramesToSeconds(pad, engine.sampleRate()) * 1000.0);
+    }
     if (p.Found("tab", &v) && !m_frame->selectTab(v)) { Log("error: unknown tab '%s'", v.utf8_str().data()); finish(3); return; }
     if (auto s = ctx.number("seek")) engine.seekSeconds(*s);
     if (ctx.exitCode) { finish(ctx.exitCode); return; }

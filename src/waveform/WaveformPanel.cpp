@@ -250,6 +250,15 @@ void WaveformPanel::setSelection(int64_t a, int64_t b)
 
 void WaveformPanel::setStyle(WaveStyle s) { m_style = s; m_baseDirty = true; Refresh(false); }
 
+void WaveformPanel::setPeakColour(const wxColour& c)
+{
+    m_peakColour = c;
+    m_waveKey = {};
+    m_ovKey = {};
+    m_baseDirty = true;
+    Refresh(false);
+}
+
 void WaveformPanel::setViewMode(WaveView v)
 {
     if (v == m_viewMode) return;
@@ -560,6 +569,7 @@ bool WaveformPanel::ensureOverview(const Layout& L)
     p.viewStart = 0;
     p.framesPerPixel = double(m_audio->frames()) / std::max(1, k.w);
     p.style = m_style;
+    p.peak = m_peakColour;
     p.lanes.push_back(WaveLane{0, p.height, -1});
     p.overview = true;
     const auto st = RasterizeWave(p, m_ovBmp);
@@ -632,6 +642,7 @@ bool WaveformPanel::ensureWave(const Layout& L)
     p.framesPerPixel = fpp();
     p.vzoom = m_vzoom;
     p.style = m_style;
+    p.peak = m_peakColour;
     const int gap = FromDIP(3);
     const int nch = std::max(1, m_peaks.channels());
     if (nch >= 2) {

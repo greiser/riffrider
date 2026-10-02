@@ -253,6 +253,7 @@ TopBar::TopBar(wxWindow* parent) : wxPanel(parent)
 void TopBar::setSong(const wxString& title, const wxString& meta) { m_song->set(title, meta); }
 void TopBar::setTab(int index) { m_tabs->SetSelection(index); }
 int TopBar::tab() const { return m_tabs->GetSelection(); }
+void TopBar::setTabBadge(int index, const wxString& badge, Rgb colour) { m_tabs->setBadge(index, badge, colour); }
 
 void TopBar::onPaint(wxPaintEvent&)
 {
@@ -332,6 +333,7 @@ TransportBar::TransportBar(wxWindow* parent) : wxPanel(parent)
     SetSizer(s);
 
     Bind(wxEVT_PAINT, &TransportBar::onPaint, this);
+    Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { fitColumns(); e.Skip(); });
     m_play->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onPlayPause) onPlayPause(); });
     m_stop->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onStop) onStop(); });
     m_back->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onSkip) onSkip(-5); });
@@ -344,9 +346,26 @@ void TransportBar::setRightControl(wxWindow* w)
 {
     m_rightSlot->Clear();
     m_rightSlot->Add(w, 0, wxALIGN_CENTER_VERTICAL);
-    // Equal side columns keep the transport buttons centred in the window.
-    const int side = std::max(m_clock->GetBestSize().x, w->GetBestSize().x);
-    m_clock->SetMinSize(wxSize(side, -1));
+    m_right = w;
+    fitColumns();
+}
+
+// Equal side columns keep the transport buttons centred in the window when there is room; in a narrow
+// window the clock keeps its natural width and the scrubber shrinks, so the speed / pitch controls at the
+// right are never pushed off screen.
+void TransportBar::fitColumns()
+{
+    if (!m_right) return;
+    const int width = GetClientSize().x;
+    const int clockW = m_clock->GetBestSize().x, rightW = m_right->GetBestSize().x;
+    const int margins = FromDIP(24) + FromDIP(20) + FromDIP(32);
+    const int scrubFull = FromDIP(440), scrubMin = FromDIP(220);
+    const int side = std::max(clockW, rightW);
+    const bool centred = width <= 0 || width >= margins + 2 * side + scrubMin;
+    m_clock->SetMinSize(wxSize(centred ? side : clockW, -1));
+    const int scrub = width <= 0 ? scrubFull
+                      : std::clamp(width - margins - (centred ? 2 * side : clockW + rightW), scrubMin, scrubFull);
+    m_scrub->SetMinSize(wxSize(scrub, FromDIP(16)));
     Layout();
 }
 
@@ -381,12 +400,13 @@ void TransportBar::onPaint(wxPaintEvent&)
 namespace {
 struct Feature { Icon icon; const char* title; const char* body; };
 const Feature kFeatures[] = {
-    {Icon::Loop, "Loop any passage", "Drag across the waveform or pick a detected section. Edges snap to bars."},
-    {Icon::Gauge, "Slow it down, keep the pitch", "25-200 % speed with studio-grade stretching. Shift the key too."},
-    {Icon::Sliders, "Isolate instruments", "Split a song once into vocals, drums, bass and more, then mix."},
+    {Icon::Loop, "Loop the riff exactly", "Drag across the waveform, pick a section, or type exact start / end times."},
+    {Icon::Gauge, "Slow it down, keep the pitch", "25-200 % speed, studio-grade. Retune by semitones and cents for alternate tunings."},
+    {Icon::Guitar, "Hear just the guitar", "Split a song once on this computer, then solo the guitar or mute it and play along."},
 };
 struct Hint { const char* keys; const char* what; };
-const Hint kHints[] = {{"Space", "Play / pause"}, {"L", "Loop"}, {", .", "Slower / faster"}, {"[ ]", "Set loop A / B"}, {"?", "All shortcuts"}};
+const Hint kHints[] = {{"Space", "Play / pause"}, {"[ ]", "Loop A / B"}, {"L", "Loop on / off"}, {", .", "Slower / faster"},
+                       {"G", "Guitar only / play along"}, {"?", "All shortcuts"}};
 } // namespace
 
 EmptyState::EmptyState(wxWindow* parent) : wxWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE)
@@ -549,6 +569,13 @@ const std::vector<Group>& Groups()
                   {"M", "Save the loop as a section"},
                   {"1 - 9", "Loop section 1 - 9"},
                   {"C / T", "Count-in / auto speed-up"}}},
+        {"Guitar & stems", {{"G", "Guitar only \xE2\x86\x92 Play along \xE2\x86\x92 Full mix"},
+                            {"Z", "Zoom the view to the loop"},
+                            {"Shift+, / Shift+.", "Retune a semitone (alternate tunings)"},
+                            {"Ctrl+click S", "Solo one stem exclusively"},
+                            {"Double-click a fader", "Back to 100 %"},
+                            {"Shift+drag a lane", "New loop on the Stems tab"},
+                            {"Alt+drag", "Loop edges without beat snap"}}},
     };
     return g;
 }
@@ -559,7 +586,7 @@ public:
     {
         SetBackgroundStyle(wxBG_STYLE_PAINT);
         Bind(wxEVT_PAINT, [this](wxPaintEvent&) { paint(); });
-        SetMinSize(FromDIP(wxSize(980, 470)));
+        SetMinSize(FromDIP(wxSize(1240, 470)));
     }
 
 private:

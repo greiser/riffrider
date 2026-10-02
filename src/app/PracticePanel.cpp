@@ -1,12 +1,16 @@
 #include "app/PracticePanel.h"
 #include "app/AppContext.h"
 #include "loop/LoopControls.h"
+#include "stems/StemsPanel.h"
 #include "stretch/SpeedControl.h"
 #include "ui/Shell.h"
 #include "ui/Theme.h"
+#include "ui/Widgets.h"
 #include "waveform/WaveformPanel.h"
 
 #include <wx/sizer.h>
+
+#include <algorithm>
 
 namespace rm {
 
@@ -20,10 +24,39 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     m_empty = new ui::EmptyState(this);
     m_empty->onOpen = [this] { if (onOpenRequest) onOpenRequest(); };
 
+    // Guitar focus strip, right of the loop toolbar.
+    m_focusStrip = new wxPanel(this);
+    m_focusStrip->SetBackgroundColour(ui::C(ui::pal::bg0));
+    m_focusCaption = new ui::Caption(m_focusStrip, "HEAR", ui::pal::text3);
+    m_focus = new ui::Segmented(m_focusStrip, wxID_ANY,
+                                {{"Full mix", ui::Icon::Sliders}, {"Guitar only", ui::Icon::Guitar}, {"Play along", ui::Icon::Guitar}});
+    m_focus->SetToolTip("Guitar only: hear (and see) just the guitar part.  Play along: the band without the guitar, "
+                        "so you play it.  G cycles these.");
+    m_isolate = new ui::Button(m_focusStrip, wxID_ANY, "Isolate the guitar", ui::Icon::Guitar, ui::Button::Kind::Secondary);
+    m_isolate->SetToolTip("Split this song into stems on the Stems tab (once; cached afterwards)");
+    {
+        auto* fs = new wxBoxSizer(wxHORIZONTAL);
+        fs->Add(m_focusCaption, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(10));
+        fs->Add(m_focus, 0, wxALIGN_CENTER_VERTICAL);
+        fs->Add(m_isolate, 0, wxALIGN_CENTER_VERTICAL);
+        m_focusStrip->SetSizer(fs);
+    }
+    m_focus->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent&) {
+        static const char* ids[] = {"full", "guitar-only", "no-guitar"};
+        if (m_stems) m_stems->setFocus(ids[std::clamp(m_focus->GetSelection(), 0, 2)]);
+        updateFocusStrip();
+    });
+    m_isolate->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onShowStems) onShowStems(); });
+
     const int pad = FromDIP(ui::sp::l);
     auto* content = new wxBoxSizer(wxVERTICAL);
-    // Loop toolbar (loop toggle, A-B readout, snap, loop menu).
-    content->Add(m_loop, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
+    // Loop toolbar (loop toggle, A-B readout, snap, loop menu) + guitar focus.
+    auto* top = new wxBoxSizer(wxHORIZONTAL);
+    top->Add(m_loop, 1, wxALIGN_CENTER_VERTICAL);
+    top->AddSpacer(FromDIP(14));
+    top->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL);
+    m_topRow = top;
+    content->Add(top, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
     content->AddSpacer(FromDIP(10));
     // Loop piece: bar/section lane directly above the waveform (shared x axis), sections panel at the right.
     auto* waveCol = new wxBoxSizer(wxVERTICAL);
@@ -32,7 +65,9 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     auto* body = new wxBoxSizer(wxHORIZONTAL);
     body->Add(waveCol, 1, wxEXPAND);
     body->AddSpacer(pad);
-    body->Add(m_loop->sidePanel(), 0, wxEXPAND);
+    m_sideCol = new wxBoxSizer(wxVERTICAL);
+    m_sideCol->Add(m_loop->sidePanel(), 1, wxEXPAND);
+    body->Add(m_sideCol, 0, wxEXPAND);
     content->Add(body, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, pad);
     m_content = content;
 
@@ -42,8 +77,12 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     SetSizer(s);
 
     m_wave->onSeek = [](int64_t f) { AppContext::Get().engine().seek(f); };
+    Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); CallAfter([this] { placeFocusStrip(); }); });
 
     app.addTrackListener([this](const AudioDataPtr& audio, const std::string&) {
+        m_track = audio;
+        m_waveGuitar = false;
+        m_wave->setPeakColour(wxColour());
         m_wave->setAudio(audio);
         showEmpty(!audio);
         tick();
@@ -55,6 +94,38 @@ void PracticePanel::showEmpty(bool empty)
 {
     GetSizer()->Show(m_content, !empty, true);
     GetSizer()->Show(m_empty, empty);
+    m_shownState = -1;            // Show(..., recursive) just showed every strip child: re-apply
+    updateFocusStrip();
+    Layout();
+}
+
+// The strip sits right of the loop toolbar when both fit on one row; in a narrow window it moves to the top
+// of the side column (caption above the toggle), so the loop toolbar never gets clipped.
+void PracticePanel::placeFocusStrip()
+{
+    if (!m_topRow || !m_sideCol) return;
+    const int pad = FromDIP(ui::sp::l);
+    auto* fs = static_cast<wxBoxSizer*>(m_focusStrip->GetSizer());
+    const int stripW = m_focusCaption->GetBestSize().x + FromDIP(10) +
+                       (m_focus->IsShown() ? m_focus->GetBestSize().x : m_isolate->GetBestSize().x);
+    const int need = m_loop->GetBestSize().x + FromDIP(14) + stripW + 2 * pad;
+    const bool side = GetClientSize().x < need;
+    if (side == m_stripInSide) return;
+    m_stripInSide = side;
+    if (side) {
+        m_topRow->Detach(m_focusStrip);
+        m_sideCol->Insert(0, m_focusStrip, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
+        fs->SetOrientation(wxVERTICAL);
+        fs->GetItem(m_focusCaption)->SetFlag(wxALIGN_LEFT | wxBOTTOM);
+        fs->GetItem(m_focusCaption)->SetBorder(FromDIP(6));
+    } else {
+        m_sideCol->Detach(m_focusStrip);
+        m_topRow->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL);
+        fs->SetOrientation(wxHORIZONTAL);
+        fs->GetItem(m_focusCaption)->SetFlag(wxALIGN_CENTER_VERTICAL | wxRIGHT);
+        fs->GetItem(m_focusCaption)->SetBorder(FromDIP(10));
+    }
+    m_focusStrip->Layout();
     Layout();
 }
 
@@ -79,6 +150,76 @@ void PracticePanel::stop()
 void PracticePanel::tick()
 {
     m_wave->setPlayhead(AppContext::Get().engine().position());
+    updateFocusStrip();
+}
+
+// Swap what the waveform draws (same timeline, so view, playhead and loop stay put).
+void PracticePanel::showWaveOf(const AudioDataPtr& audio, bool guitar)
+{
+    if (!audio || guitar == m_waveGuitar) return;
+    const int64_t vs = m_wave->viewStart(), ve = m_wave->viewEnd();
+    m_wave->setPeakColour(guitar ? StemMixerView::StemColour("guitar") : wxColour());
+    m_wave->setAudio(audio);
+    m_wave->setView(vs, ve);
+    m_wave->setPlayhead(AppContext::Get().engine().position());
+    if (m_loop->hasRegion()) m_wave->setLoopOverlay(m_loop->loopA(), m_loop->loopB(), true);
+    m_waveGuitar = guitar;
+}
+
+void PracticePanel::updateFocusStrip()
+{
+    if (!m_stems) return;
+    // 0 = no song, 1 = stems ready (toggle), 2 = not separated / busy (button)
+    const bool ready = m_stems->guitarReady();
+    const int state = !m_track ? 0 : ready ? 1 : 2;
+    wxString isolate = "Isolate the guitar";
+    using P = StemsPanel::Phase;
+    switch (m_stems->phase()) {
+    case P::Separating:
+        isolate = wxString::Format("Separating stems  %d%%", int(m_stems->separationProgress() * 100));
+        break;
+    case P::Hashing: case P::Loading: isolate = "Loading stems..."; break;
+    case P::Failed: isolate = "Stems: see the Stems tab"; break;
+    default: break;
+    }
+    const std::string focus = ready ? m_stems->focus() : std::string();
+    if (state == m_shownState && focus == m_shownFocus && isolate == m_shownIsolate) return;
+    const bool relayout = state != m_shownState || isolate.length() != m_shownIsolate.length();
+    m_shownState = state;
+    m_shownFocus = focus;
+    m_shownIsolate = isolate;
+
+    m_focusStrip->Show(state != 0);
+    m_focus->Show(state == 1);
+    m_isolate->Show(state == 2);
+    m_isolate->SetLabel(isolate);
+    if (state == 1) {
+        m_focus->SetSelection(focus == "guitar-only" ? 1 : focus == "no-guitar" ? 2 : focus == "full" ? 0 : -1);
+        // Guitar only: the waveform below turns guitar-coral (the Stems tab's guitar colour) and shows the stem.
+        m_focusCaption->SetLabel(focus == "guitar-only" ? wxString("SHOWING THE GUITAR STEM") : wxString("HEAR"));
+        m_focusCaption->setColour(focus == "guitar-only" ? ui::Rgb{239, 108, 96} : ui::pal::text3);
+    } else {
+        m_focusCaption->SetLabel(state == 2 ? "STEMS" : "");
+        m_focusCaption->setColour(ui::pal::text3);
+    }
+
+    // Guitar only: draw the guitar stem in the Practice waveform (same length and timeline as the song).
+    AudioDataPtr guitar;
+    if (focus == "guitar-only") {
+        if (auto mx = m_stems->mixer()) {
+            for (int i = 0; i < mx->stemCount(); ++i)
+                if (mx->name(i) == "guitar" && mx->stemOffset() == 0 && m_track && mx->stem(i) &&
+                    mx->stem(i)->frames() == m_track->frames())
+                    guitar = mx->stem(i);
+        }
+    }
+    if (guitar) showWaveOf(guitar, true);
+    else if (m_waveGuitar) showWaveOf(m_track, false);
+
+    (void)relayout;
+    m_focusStrip->Layout();
+    Layout();
+    placeFocusStrip();
 }
 
 } // namespace rm

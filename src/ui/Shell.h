@@ -24,6 +24,8 @@ public:
     void setSong(const wxString& title, const wxString& meta);   // empty title = no song
     void setTab(int index);
     int tab() const;
+    // Status pill on a tab ("34%" while separating, "6" stems ready); empty = none.
+    void setTabBadge(int index, const wxString& badge, Rgb colour = pal::accent);
 
     std::function<void(int)> onTab;
     std::function<void()> onOpen;
@@ -54,7 +56,9 @@ public:
 
 private:
     void onPaint(wxPaintEvent&);
+    void fitColumns();
     wxBoxSizer* m_rightSlot;
+    wxWindow* m_right = nullptr;
     Clock* m_clock;
     Button *m_stop, *m_back, *m_play, *m_fwd, *m_loop;
     Scrubber* m_scrub;
