@@ -532,6 +532,8 @@ const std::vector<Group>& Groups()
                       {"Ctrl+1 / Ctrl+2", "Practice / Stems view"},
                       {"F1 or ?", "This sheet"}}},
         {"Waveform", {{"+ / -  or  \xE2\x86\x91 / \xE2\x86\x93", "Zoom in / out"},
+                      {"Shift+\xE2\x86\x91 / \xE2\x86\x93,  Alt+wheel", "Amplitude zoom (spectrum: frequency)"},
+                      {"S", "Waveform / Split / Spectrum view"},
                       {"\xE2\x86\x90 / \xE2\x86\x92", "Scroll (Shift: a page)"},
                       {"Home / End", "Start / end of the song"},
                       {"0 or F", "Fit the whole song"},
