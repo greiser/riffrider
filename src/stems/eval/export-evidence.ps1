@@ -1,0 +1,76 @@
+# Stem export evidence (dev-only): runs every headless export the verifier asks for, then checks them
+# with export_check.py (headers, bit depth, lengths, sums, loop length, speed) and takes the screenshots.
+#   .\src\stems\eval\export-evidence.ps1 [-Out <dir>] [-Song <file>] [-Window 1600x900]
+# Needs the song's stems in the cache (separate once with --stems-separate --stems-wait).
+param(
+    [string]$Out = (Join-Path $PSScriptRoot '..\..\..\build\export-evidence'),
+    [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3',
+    [string]$Window = '1600x900',
+    [string]$LoopA = '58.25',
+    [string]$LoopB = '64.125'
+)
+$ErrorActionPreference = 'Stop'
+$root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
+$run = Join-Path $root 'tools\run-headless.ps1'
+if (Test-Path $Out) { Remove-Item -Recurse -Force $Out }
+New-Item -ItemType Directory -Force $Out | Out-Null
+$Out = (Resolve-Path $Out).Path
+$env:RM_TIMEOUT = '600'
+# Private cache (no loop saved by another run shows up) with junctions to the shared stems / models.
+$shared = Join-Path $env:LOCALAPPDATA 'RiffMaster'
+$cache = Join-Path $env:TEMP 'riffmaster-export-cache'
+function Remove-Cache {
+    foreach ($d in 'stems', 'models') { $j = Join-Path $cache $d; if (Test-Path $j) { cmd /c rmdir "$j" | Out-Null } }
+    if (Test-Path $cache) { cmd /c rmdir /s /q "$cache" | Out-Null }
+}
+Remove-Cache
+New-Item -ItemType Directory -Force $cache | Out-Null
+foreach ($d in 'stems', 'models') { cmd /c mklink /J (Join-Path $cache $d) (Join-Path $shared $d) | Out-Null }
+$env:RIFFMASTER_CACHE = $cache
+
+function Export([string]$name, [string[]]$extra) {
+    $dir = Join-Path $Out $name
+    $a = @('--load', $Song, '--no-audio', '--stems-export', $dir, '--stems-export-report', "$dir.json") + $extra + @('--exit-after', '0.1')
+    $log = & $run @a
+    $code = $LASTEXITCODE
+    ($log | Select-String 'stems-export|error') | ForEach-Object { "  $_" }
+    if ($code -ne 0) { throw "$name failed (exit $code)" }
+}
+
+Write-Output 'exports:'
+Export 'separate-wav32f'      @('--stems-export-format', 'wav32f')
+Export 'separate-wav24'       @('--stems-export-format', 'wav24')
+Export 'separate-wav16'       @('--stems-export-format', 'wav16')
+Export 'guitar-only-wav24'    @('--stems-export-stems', 'guitar-only', '--stems-export-format', 'wav24')
+Export 'no-guitar-combined'   @('--stems-export-stems', 'no-guitar', '--stems-export-mode', 'combined', '--stems-export-format', 'wav24')
+Export 'all-combined-wav32f'  @('--stems-export-mode', 'combined', '--stems-export-format', 'wav32f')
+Export 'all-combined-wav24'   @('--stems-export-mode', 'combined', '--stems-export-format', 'wav24')
+Export 'all-combined-wav16'   @('--stems-export-mode', 'combined', '--stems-export-format', 'wav16')
+Export 'avoid-clip-wav16'     @('--stems-export-mode', 'combined', '--stems-export-format', 'wav16', '--stems-export-avoid-clip')
+Export 'loop-separate-wav24'  @('--loop', "${LoopA}:${LoopB}", '--stems-export-range', 'loop', '--stems-export-format', 'wav24')
+Export 'loop-combined-wav32f' @('--loop', "${LoopA}:${LoopB}", '--stems-export-range', 'loop', '--stems-export-mode', 'combined', '--stems-export-format', 'wav32f')
+Export 'speed75-combined'     @('--speed', '0.75', '--stems-export-speed', '--stems-export-mode', 'combined', '--stems-export-format', 'wav24')
+Export 'speed75-guitar'       @('--speed', '0.75', '--stems-export-speed', '--stems-export-stems', 'guitar-only', '--stems-export-format', 'wav32f')
+Export 'speed75-loop-guitar'  @('--speed', '0.75', '--loop', "${LoopA}:${LoopB}", '--stems-export-range', 'loop', '--stems-export-speed', '--stems-export-stems', 'guitar-only', '--stems-export-format', 'wav24')
+Export 'flac24-separate'      @('--stems-export-format', 'flac24')
+Export 'flac16-combined'      @('--stems-export-mode', 'combined', '--stems-export-format', 'flac16')
+Export 'mixer-combined'       @('--stems-preset', 'guitar-up', '--stem-pans', 'guitar=-0.5', '--stems-export-mode', 'combined', '--stems-export-mix', 'mixer', '--stems-export-format', 'wav32f')
+if (Get-Command ffmpeg -ErrorAction SilentlyContinue) {
+    Export 'mp3-combined'     @('--stems-export-stems', 'no-guitar', '--stems-export-mode', 'combined', '--stems-export-format', 'mp3')
+}
+Export 'via-dialog'           @('--stems-export-ui', '--stems-export-stems', 'guitar,bass', '--stems-export-format', 'flac24', '--window', $Window, '--stems-export-shot', (Join-Path $Out 'export-dialog-done.png'))
+
+Write-Output 'reference: the song through the playback path at 75 %'
+& $run --load $Song --no-audio --speed 0.75 --render-wav (Join-Path $Out 'render-wav-75.wav') --render-float | Select-String 'render|error'
+
+Write-Output 'screenshots:'
+& $run --load $Song --no-audio --window $Window --loop "${LoopA}:${LoopB}" --tab stems --stems-wait --screenshot (Join-Path $Out 'stems-tab.png') | Select-String 'screenshot|error'
+& $run --load $Song --no-audio --window $Window --loop "${LoopA}:${LoopB}" --speed 0.75 --stems-wait --stems-export-shot (Join-Path $Out 'export-dialog.png') --stems-export-stems no-guitar --stems-export-mode combined --stems-export-range loop --stems-export-speed --exit-after 0.1 | Select-String 'shot|error'
+& $run --load $Song --no-audio --window $Window --stems-wait --stems-export-shot (Join-Path $Out 'export-dialog-clip.png') --stems-export-stems no-guitar --stems-export-mode combined --stems-export-format wav24 --exit-after 0.1 | Select-String 'shot|error'
+
+$py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
+$ErrorActionPreference = 'Continue'
+& $py (Join-Path $PSScriptRoot 'export_check.py') $Out $Song 2>&1 | ForEach-Object { "$_" }
+$code = $LASTEXITCODE
+Remove-Cache
+exit $code

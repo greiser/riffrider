@@ -14,7 +14,21 @@
 //   --stems-timeout <sec>       give up waiting after this long (exit 6)
 //   --stems-cancel-after <sec>  start, then cancel after N seconds (tests cancel)
 //   --stems-delete              delete this song's cached stems first
-//   --stems-export <dir>        copy the cached stems (bit-exact float WAVs + mix.wav + stems.json)
+//   --stems-export <dir>        alone: copy the cached stems (bit-exact float WAVs + mix.wav + stems.json).
+//                               With any --stems-export-* option: export through StemExport (what the Export
+//                               dialog does) into <dir>:
+//   --stems-export-stems <s>    all (default) | guitar-only | no-guitar | comma list (guitar,bass)
+//   --stems-export-mode <m>     separate (one file per stem, default) | combined (one mixdown file)
+//   --stems-export-mix <m>      flat (every stem at 100 %, default) | mixer (volume / pan, + mute / solo when combined)
+//   --stems-export-range <r>    song (default) | loop (the current A-B loop, sample-exact)
+//   --stems-export-speed        apply the current --speed / --pitch (offline render, same stretcher as playback)
+//   --stems-export-format <f>   wav16 | wav24 (default) | wav32f | flac16 | flac24 | mp3 (needs ffmpeg)
+//   --stems-export-name <base>  file name start (default: the song's file name)
+//   --stems-export-avoid-clip   lower a file that would clip (integer formats / MP3) just enough (breaks "sum of stems")
+//   --stems-export-ui           run the export through the Export dialog (progress bar, status) instead
+//   --stems-export-shot <png>   screenshot: the Stems tab with the Export dialog open on top, at the
+//                               window size (after the export when --stems-export-ui is given)
+//   --stems-export-report <f>   JSON: files written, frames, range, format, clipped samples
 //   --stems-preset <id>         full | guitar-only | guitar-up (band at 25 %) | no-guitar (play along) | no-vocals | no-drums |
 //                               no-bass | no-other | no-piano | vocals-only | rhythm
 //   --stem-gains a=x,b=y        stem volume factors 0..1.5 (1 = unity)
@@ -34,6 +48,11 @@
 #include "audio/AudioDecoder.h"
 #include "stems/SeparationJob.h"
 #include "stems/StemsPanel.h"
+#include "stems/StemExport.h"
+#include "stems/StemExportDialog.h"
+#include "app/Screenshot.h"
+#include "ui/Theme.h"
+#include <wx/image.h>
 #include "loop/LoopControls.h"
 #include "stems/native/ModelStore.h"
 #include "stems/native/Recipe.h"
@@ -77,6 +96,17 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("stems-cancel-after", "cancel the separation after N seconds", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("stems-delete", "delete this song's cached stems first");
     p.AddLongOption("stems-export", "copy the stems (float WAV) + mix.wav + stems.json to this directory", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-stems", "stems to export: all | guitar-only | no-guitar | list (guitar,bass)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-mode", "separate (one file per stem) | combined (one file)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-mix", "flat (default) | mixer (use volume, pan, mute)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-range", "song (default) | loop", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("stems-export-speed", "apply the current speed and pitch to the export");
+    p.AddLongOption("stems-export-format", "wav16 | wav24 | wav32f | flac16 | flac24 | mp3", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-name", "start of the exported file names", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("stems-export-avoid-clip", "lower a file that would clip (integer formats / MP3) just enough");
+    p.AddLongSwitch("stems-export-ui", "run the export through the Export dialog");
+    p.AddLongOption("stems-export-shot", "save a screenshot of the Stems tab with the Export dialog open", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-report", "write a JSON report of the export", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("stems-preset", "quick mix: full|guitar-only|guitar-up|no-guitar|no-vocals|no-drums|no-bass|no-other|no-piano|vocals-only|rhythm",
                     wxCMD_LINE_VAL_STRING);
     p.AddLongOption("stem-gains", "stem volumes, e.g. vocals=0,drums=0.5 (0..1.5)", wxCMD_LINE_VAL_STRING);
@@ -168,6 +198,12 @@ bool LoopSelfTest(StemsPanel& panel)
     panel.setZoomToLoop(false);
     Log("stems-selftest: %d/%d checks passed", checks - failures, checks);
     return failures == 0;
+}
+
+void failStemsExport(CliContext& ctx, const std::string& msg)
+{
+    Log("error: stems-export: %s", msg.c_str());
+    ctx.exitCode = kExitStemsFailed;
 }
 
 // Pump the event loop (process output, worker-thread results, repaint) while cond holds.
@@ -333,6 +369,160 @@ void RunBatch(CliContext& ctx, const std::string& setDir, const std::string& out
         audio, wall, wall / audio, 60.0 * wall / audio, loadSeconds);
 }
 
+// Composite for the evidence: the main window dimmed, the dialog's client area on top (centered,
+// with a hairline border and a soft shadow), at the main window's client size.
+bool SaveDialogShot(wxWindow* frame, wxDialog* dlg, const wxString& png)
+{
+    const wxString t1 = wxFileName::CreateTempFileName("rm_shot_frame") + ".png";
+    const wxString t2 = wxFileName::CreateTempFileName("rm_shot_dlg") + ".png";
+    bool ok = SaveWindowScreenshot(frame, t1) && SaveWindowScreenshot(dlg, t2);
+    wxImage base, top;
+    if (ok) ok = base.LoadFile(t1, wxBITMAP_TYPE_PNG) && top.LoadFile(t2, wxBITMAP_TYPE_PNG);
+    wxRemoveFile(t1);
+    wxRemoveFile(t2);
+    if (!ok) return false;
+    unsigned char* d = base.GetData();
+    const size_t n = size_t(base.GetWidth()) * base.GetHeight() * 3;
+    for (size_t i = 0; i < n; ++i) d[i] = static_cast<unsigned char>(d[i] * 0.45);
+    const int x0 = std::max(0, (base.GetWidth() - top.GetWidth()) / 2), y0 = std::max(0, (base.GetHeight() - top.GetHeight()) / 2);
+    for (int r = 14; r >= 1; --r)
+        for (int y = y0 - r + 6; y < y0 + top.GetHeight() + r + 6; ++y)
+            for (int x = x0 - r; x < x0 + top.GetWidth() + r; ++x) {
+                if (x < 0 || y < 0 || x >= base.GetWidth() || y >= base.GetHeight()) continue;
+                unsigned char* p = d + (size_t(y) * base.GetWidth() + x) * 3;
+                for (int c = 0; c < 3; ++c) p[c] = static_cast<unsigned char>(p[c] * 0.93);
+            }
+    base.Paste(top, x0, y0);
+    const wxColour line = ui::C(ui::pal::lineStrong);
+    auto px = [&](int x, int y) {
+        if (x >= 0 && y >= 0 && x < base.GetWidth() && y < base.GetHeight()) base.SetRGB(x, y, line.Red(), line.Green(), line.Blue());
+    };
+    for (int x = x0 - 1; x <= x0 + top.GetWidth(); ++x) { px(x, y0 - 1); px(x, y0 + top.GetHeight()); }
+    for (int y = y0 - 1; y <= y0 + top.GetHeight(); ++y) { px(x0 - 1, y); px(x0 + top.GetWidth(), y); }
+    return base.SaveFile(png, wxBITMAP_TYPE_PNG);
+}
+
+std::string JsonEscape(const std::string& s)
+{
+    std::string o;
+    for (char c : s) {
+        if (c == '"' || c == '\\') { o += '\\'; o += c; }
+        else if (static_cast<unsigned char>(c) < 32) o += ' ';
+        else o += c;
+    }
+    return o;
+}
+
+// --stems-export with --stems-export-* options: the same code path as the Export dialog.
+void RunExportCli(CliContext& ctx, StemsPanel& panel, StemMixer& mixer)
+{
+    const StemMixSnapshot snap = StemMixSnapshot::From(mixer);
+    StemExportDialog::Initial init;
+    std::vector<std::string> names;
+    const std::string sel = ctx.str("stems-export-stems").value_or("all");
+    if (sel == "all") names = snap.names;
+    else if (sel == "guitar-only") names = {"guitar"};
+    else if (sel == "no-guitar") { for (auto& n : snap.names) if (n != "guitar") names.push_back(n); }
+    else {
+        for (auto& t : wxSplit(wxString::FromUTF8(sel), ',')) {
+            const std::string n = wxString(t).Trim().Trim(false).utf8_string();
+            if (std::find(snap.names.begin(), snap.names.end(), n) == snap.names.end()) {
+                ctx.fail("--stems-export-stems: unknown stem '" + n + "'");
+                return;
+            }
+            names.push_back(n);
+        }
+    }
+    if (names.empty()) { ctx.fail("--stems-export-stems: no stems"); return; }
+    init.stems = names;
+    const std::string mode = ctx.str("stems-export-mode").value_or("separate");
+    if (mode != "separate" && mode != "combined") { ctx.fail("--stems-export-mode must be separate|combined"); return; }
+    init.combined = mode == "combined";
+    const std::string mix = ctx.str("stems-export-mix").value_or("flat");
+    if (mix != "flat" && mix != "mixer") { ctx.fail("--stems-export-mix must be flat|mixer"); return; }
+    init.applyMix = mix == "mixer";
+    const std::string range = ctx.str("stems-export-range").value_or("song");
+    if (range != "song" && range != "loop") { ctx.fail("--stems-export-range must be song|loop"); return; }
+    LoopControls* lc = panel.loops();
+    if (range == "loop" && !(lc && lc->hasRegion())) { ctx.fail("--stems-export-range loop needs a loop (--loop A:B)"); return; }
+    init.loop = range == "loop";
+    init.applySpeed = ctx.has("stems-export-speed");
+    init.avoidClip = ctx.has("stems-export-avoid-clip");
+    ExportFormat fmt = ExportFormat::Wav24;
+    if (auto f = ctx.str("stems-export-format"); f && !ParseExportFormat(*f, fmt)) {
+        ctx.fail("--stems-export-format must be wav16|wav24|wav32f|flac16|flac24|mp3");
+        return;
+    }
+    init.format = fmt;
+    if (auto d = ctx.str("stems-export")) init.outDir = *d;
+    if (auto nm = ctx.str("stems-export-name")) init.baseName = *nm;
+    const bool run = ctx.has("stems-export");
+    if (run && fmt == ExportFormat::Mp3 && FindFfmpeg().empty()) {
+        failStemsExport(ctx, "MP3 export needs ffmpeg, which was not found");
+        return;
+    }
+
+    // The dialog is the single place that turns choices into StemExportOptions (CLI = UI).
+    ctx.frame.selectTab(1);
+    panel.Layout();
+    wxTheApp->Yield(true);
+    auto* dlg = new StemExportDialog(&ctx.frame, panel, init);
+    const StemExportOptions o = dlg->options();
+    StemExportResult res;
+    bool haveResult = false;
+    if (run && ctx.has("stems-export-ui")) {
+        dlg->Show();
+        wxTheApp->Yield(true);
+        dlg->startExport();
+        WaitWhile([&] { return dlg->exporting(); }, 0);
+        for (int i = 0; i < 10; ++i) { wxTheApp->Yield(true); wxMilliSleep(15); }
+        res = dlg->lastResult();
+        haveResult = true;
+    } else if (run) {
+        std::atomic<double> prog{0};
+        std::atomic<bool> cancel{false};
+        RunPumping([&] { res = StemExportJob::Run(o, snap, &prog, &cancel); });
+        haveResult = true;
+    }
+    if (auto shot = ctx.str("stems-export-shot")) {
+        if (!dlg->IsShown()) dlg->Show();
+        const auto t0 = std::chrono::steady_clock::now();
+        WaitWhile([&] { return std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(500); }, 0);
+        dlg->Raise();
+        dlg->Update();
+        if (!SaveDialogShot(&ctx.frame, dlg, wxString::FromUTF8(*shot))) {
+            Log("error: stems-export-shot: capture failed");
+            ctx.exitCode = 4;
+        } else Log("stems-export-shot: saved %s", shot->c_str());
+    }
+    dlg->Destroy();
+    wxTheApp->Yield(true);
+    if (!haveResult) return;
+    if (!res.ok) { failStemsExport(ctx, res.error); return; }
+    const int64_t a = o.end > o.start ? o.start : 0, b = o.end > o.start ? o.end : snap.length;
+    const std::string spd = o.applySpeed ? wxString::Format(", speed %.3f pitch %+.2f", o.speed, o.pitch).utf8_string() : std::string();
+    Log("stems-export: %d file(s), %lld frames each (range %lld..%lld, %s, %s, %s%s), %lld clipped, gain %.2f dB, %.2f s",
+        int(res.files.size()), static_cast<long long>(res.framesPerFile), static_cast<long long>(a), static_cast<long long>(b),
+        o.combined ? "combined" : "separate", o.applyMix ? "mixer" : "flat", FormatInfo(o.format).id, spd.c_str(),
+        static_cast<long long>(res.clippedSamples), res.gainDb, res.seconds);
+    for (const auto& f : res.files) Log("stems-export: wrote %s", f.c_str());
+    if (auto rp = ctx.str("stems-export-report")) {
+        std::string j = "{\n  \"files\": [";
+        for (size_t i = 0; i < res.files.size(); ++i) j += (i ? ", " : "") + std::string("\"") + JsonEscape(res.files[i]) + "\"";
+        j += wxString::Format("],\n  \"frames\": %lld,\n  \"range_start\": %lld,\n  \"range_end\": %lld,\n  \"sample_rate\": %d,\n"
+                              "  \"mode\": \"%s\",\n  \"mix\": \"%s\",\n  \"format\": \"%s\",\n  \"speed\": %.6f,\n  \"pitch\": %.4f,\n"
+                              "  \"speed_applied\": %s,\n  \"clipped\": %lld,\n  \"gain_db\": %.3f,\n  \"stem_offset\": %lld,\n  \"seconds\": %.3f,\n  \"stems\": [",
+                              static_cast<long long>(res.framesPerFile), static_cast<long long>(a), static_cast<long long>(b),
+                              snap.sampleRate, o.combined ? "combined" : "separate", o.applyMix ? "mixer" : "flat",
+                              FormatInfo(o.format).id, o.speed, o.pitch, o.applySpeed ? "true" : "false",
+                              static_cast<long long>(res.clippedSamples), res.gainDb, static_cast<long long>(snap.offset), res.seconds).utf8_string();
+        for (size_t i = 0; i < o.stems.size(); ++i) j += (i ? ", " : "") + std::string("\"") + snap.names[size_t(o.stems[i])] + "\"";
+        j += "]\n}\n";
+        wxFFile jf(wxString::FromUTF8(*rp), "wb");
+        if (!jf.IsOpened() || !jf.Write(j.data(), j.size())) { ctx.fail("cannot write --stems-export-report"); return; }
+    }
+}
+
 void Apply(CliContext& ctx)
 {
     if (auto b = ctx.str("stems-batch")) {
@@ -345,7 +535,13 @@ void Apply(CliContext& ctx)
                                        "stems-loop-text", "stems-zoom-loop", "stems-selftest"};
     bool wantMixer = false;
     for (const char* f : mixerFlags) wantMixer |= ctx.has(f);
-    const bool wantExport = ctx.has("stems-export");
+    static const char* exportFlags[] = {"stems-export-stems", "stems-export-mode", "stems-export-mix", "stems-export-range",
+                                        "stems-export-speed", "stems-export-format", "stems-export-name", "stems-export-ui", "stems-export-avoid-clip",
+                                        "stems-export-report"};
+    bool exportOpts = false;
+    for (const char* f : exportFlags) exportOpts |= ctx.has(f);
+    const bool wantShot = ctx.has("stems-export-shot");
+    const bool wantExport = ctx.has("stems-export") || wantShot || exportOpts;
     const bool separate = ctx.has("stems-separate") || ctx.has("stems-force");
     const bool any = wantMixer || wantExport || separate || ctx.has("stems-wait") || ctx.has("stems-delete") ||
                      ctx.has("stems-model") || ctx.has("stems-shifts") || ctx.has("stems-cancel-after") ||
@@ -478,6 +674,10 @@ void Apply(CliContext& ctx)
         Log("stems: mix %s -> %s", desc.c_str(), mixer.playingOriginal() ? "original (bit-exact)" : "stems mix");
     }
 
+    if (wantExport && (exportOpts || wantShot)) {
+        RunExportCli(ctx, *panel, mixer);
+        return;
+    }
     if (wantExport) {
         const wxString dir = wxString::FromUTF8(*ctx.str("stems-export"));
         if (!wxFileName::Mkdir(dir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL) && !wxDirExists(dir)) {

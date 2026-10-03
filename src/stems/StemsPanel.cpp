@@ -5,6 +5,7 @@
 #include "app/PracticePanel.h"
 #include "loop/LoopControls.h"
 #include "audio/AudioDecoder.h"
+#include "stems/StemExportDialog.h"
 #include "stems/StemMixerView.h"
 #include "stems/native/ModelStore.h"
 #include "stems/native/Recipe.h"
@@ -154,12 +155,16 @@ StemsPanel::StemsPanel(wxWindow* parent) : wxPanel(parent), m_timer(this)
     m_qualityBtn = new ui::Button(this, wxID_ANY, "Standard", ui::Icon::Sparkle, ui::Button::Kind::Secondary);
     m_qualityBtn->setDropdown(true);
     m_qualityBtn->SetToolTip("Separation quality and the hardware it runs on");
+    m_export = new ui::Button(this, wxID_ANY, "Export", ui::Icon::Upload, ui::Button::Kind::Secondary);
+    m_export->SetToolTip("Export stems: pick stems, one file each or combined into one file, whole song or loop, "
+                         "at the practice speed if you like (WAV, FLAC, MP3)");
     m_separate = new ui::Button(this, wxID_ANY, "Separate stems", ui::Icon::Wand, ui::Button::Kind::Primary);
     m_cancel = new ui::Button(this, wxID_ANY, "Cancel", ui::Icon::Close, ui::Button::Kind::Secondary);
     m_delete = new ui::Button(this, wxID_ANY, "", ui::Icon::Trash, ui::Button::Kind::Ghost);
     m_delete->SetToolTip("Delete this song's cached stems");
     bar->Add(m_focus, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, pad);
     bar->Add(m_qualityBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, pad);
+    bar->Add(m_export, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, pad);
     bar->Add(m_separate, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, pad);
     bar->Add(m_cancel, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
     bar->Add(m_delete, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
@@ -253,6 +258,7 @@ StemsPanel::StemsPanel(wxWindow* parent) : wxPanel(parent), m_timer(this)
     // --- behaviour --------------------------------------------------------------
     m_separate->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { startSeparation(m_phase == Phase::Failed); });
     m_cancel->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { cancelSeparation(); });
+    m_export->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showExportDialog(); });
     m_delete->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { deleteCachedStems(); });
     m_focus->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent&) {
         static const char* ids[] = {"full", "guitar-only", "no-guitar"};
@@ -304,6 +310,13 @@ StemsPanel::StemsPanel(wxWindow* parent) : wxPanel(parent), m_timer(this)
     m_timer.Start(33);
     AppContext::Get().addTrackListener([this](const AudioDataPtr& a, const std::string& p) { onTrack(a, p); });
     updateUi();
+}
+
+void StemsPanel::showExportDialog()
+{
+    if (m_phase != Phase::Ready || !m_mixer) return;
+    StemExportDialog dlg(wxGetTopLevelParent(this), *this);
+    dlg.ShowModal();
 }
 
 StemsPanel::~StemsPanel()
@@ -774,6 +787,7 @@ void StemsPanel::updateUi()
     m_qualityBtn->Show(hasTrack);
     m_qualityBtn->Enable(!separating);
     m_delete->Show(hasTrack);
+    m_export->Show(m_phase == Phase::Ready && m_mixer);
     updateOptionLabels();
     wxString sepLabel = "Separate stems";
     bool sepEnabled = false;

@@ -81,6 +81,7 @@ public:
     static bool ParseTime(const wxString& text, double& seconds);
     bool setLoopFromText(const wxString& start, const wxString& end);   // false = invalid
     void setZoomToLoop(bool on);                     // stem lanes show the loop (+ context) instead of the song
+    void showExportDialog();                         // "Export" button: StemExportDialog (modal)
 
 private:
     void onTrack(const AudioDataPtr& audio, const std::string& path);
@@ -122,6 +123,7 @@ private:
     ui::Caption* m_subtitle = nullptr;
     ui::Segmented* m_focus = nullptr;
     ui::Button* m_qualityBtn = nullptr;
+    ui::Button* m_export = nullptr;
     ui::Button* m_separate = nullptr;
     ui::Button* m_cancel = nullptr;
     ui::Button* m_delete = nullptr;

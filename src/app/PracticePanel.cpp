@@ -195,9 +195,10 @@ void PracticePanel::updateFocusStrip()
     m_isolate->SetLabel(isolate);
     if (state == 1) {
         m_focus->SetSelection(focus == "guitar-only" ? 1 : focus == "no-guitar" ? 2 : focus == "full" ? 0 : -1);
-        // Guitar only: the waveform below turns guitar-coral (the Stems tab's guitar colour) and shows the stem.
+        // Guitar only: the waveform below turns the Stems tab's guitar color and shows the stem.
         m_focusCaption->SetLabel(focus == "guitar-only" ? wxString("SHOWING THE GUITAR STEM") : wxString("HEAR"));
-        m_focusCaption->setColour(focus == "guitar-only" ? ui::Rgb{239, 108, 96} : ui::pal::text3);
+        const wxColour gc = StemMixerView::StemColour("guitar");
+        m_focusCaption->setColour(focus == "guitar-only" ? ui::Rgb{gc.Red(), gc.Green(), gc.Blue()} : ui::pal::text3);
     } else {
         m_focusCaption->SetLabel(state == 2 ? "STEMS" : "");
         m_focusCaption->setColour(ui::pal::text3);
