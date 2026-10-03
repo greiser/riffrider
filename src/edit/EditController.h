@@ -1,0 +1,165 @@
+#pragma once
+// Edit UI on the Practice tab. Owned by: edit piece.
+//
+//   EditBar        toolbar above the loop lane + waveform: Cut Copy Paste Delete Crop |
+//                  Undo Redo History | Amplify Normalize Fade in / out | the selection
+//                  (and "Loop it" / "Select loop" / link switch) | modified marker, Save
+//   HistoryPanel   Audition's History panel: one row per state, click to go back/forward,
+//                  undo count and Clear; floats over the top right of the waveform
+//   LevelHud       the on-waveform level knob (Audition's HUD): drag for live gain of the
+//                  selection (or the whole song), release to apply, double-click to type dB
+//   EditController menus (Edit menu, File > Save / Save As / Export), shortcuts, dialogs
+//                  (Amplify with live preview, Normalize, Save As / Export, overwrite
+//                  confirmation), save prompts on close / open, error toasts.
+#include "edit/AudioExport.h"
+#include "edit/EditCore.h"
+
+#include <wx/timer.h>
+#include <wx/window.h>
+
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+class wxMenu;
+class wxMenuBar;
+class wxDialog;
+class wxTextCtrl;
+class wxGraphicsContext;
+
+namespace rm {
+
+class Editor;
+class MainFrame;
+class EditController;
+
+// Custom-drawn toolbar (one window, hit-tested items; never takes focus).
+class EditBar : public wxWindow {
+public:
+    EditBar(wxWindow* parent, EditController* ctl, Editor* ed);
+    bool AcceptsFocus() const override { return false; }
+    bool AcceptsFocusFromKeyboard() const override { return false; }
+    void refresh();
+    void toast(const wxString& msg, bool error);   // transient message in the selection slot
+    wxRect itemRect(int id) const;                 // client rect of an item (popover anchors)
+
+    enum Id {
+        Cut = 1, Copy, Paste, Delete, Crop, Undo, Redo, History, Amplify, Normalize, FadeIn, FadeOut,
+        LoopSel, SelLoop, Link, Save, Status,
+    };
+
+private:
+    struct Item { int id; wxString icon; wxString label; wxString tip; wxRect r; bool enabled = true; bool checked = false; int group = 0; };
+    void layoutItems();
+    void onPaint(wxPaintEvent&);
+    void onMouse(wxMouseEvent&);
+    int hit(const wxPoint& p) const;
+    int textW(const wxFont& f, const wxString& s) const;
+    mutable std::map<wxString, int> m_textW;
+
+    EditController* m_ctl;
+    Editor* m_ed;
+    std::vector<Item> m_items;
+    int m_hover = -1, m_press = -1;
+    wxRect m_selRect;
+    wxString m_toast;
+    bool m_toastError = false;
+    wxTimer m_toastTimer;
+};
+
+class HistoryPanel : public wxWindow {
+public:
+    HistoryPanel(wxWindow* parent, Editor* ed);
+    void refresh();
+    std::function<void()> onClose;
+
+private:
+    void onPaint(wxPaintEvent&);
+    void onMouse(wxMouseEvent&);
+    wxRect rowRect(int i) const;
+    wxRect clearRect() const;
+    wxRect closeRect() const;
+    Editor* m_ed;
+    int m_hover = -1;
+    int m_scroll = 0;
+};
+
+class LevelHud : public wxWindow {
+public:
+    LevelHud(wxWindow* waveform, Editor* ed);
+    void place();                 // top centre of the waveform lanes
+    void setValue(double db, bool preview);
+    double value() const { return m_db; }
+    bool AcceptsFocus() const override { return false; }
+
+private:
+    void onPaint(wxPaintEvent&);
+    void onMouse(wxMouseEvent&);
+    void beginType();
+    wxRect knobRect() const;
+    wxRect valueRect() const;
+    Editor* m_ed;
+    double m_db = 0;
+    bool m_drag = false, m_hover = false;
+    int m_y0 = 0, m_x0 = 0;
+    double m_db0 = 0;
+    wxTextCtrl* m_edit = nullptr;
+};
+
+class EditController {
+public:
+    EditController(MainFrame* frame, Editor* ed);
+
+    void populateMenus(wxMenuBar* bar);
+    // Before closing the window / opening another file / Paste to New: offers to save unsaved edits.
+    // true = go ahead (saved or discarded), false = the user cancelled.
+    bool confirmDiscard(const wxString& action);
+    void setQuiet(bool q) { m_quiet = q; }
+
+    // ---- commands (menus, toolbar, keys)
+    void run(int barId);
+    void cut(); void copy(); void paste(); void pasteToNew(); void del(); void crop(); void silence();
+    void selectAll(); void deselect();
+    void undo(); void redo();
+    void amplifyDialog(double initialDb = 0, bool modeless = false);
+    void normalizeDialog(bool modeless = false);
+    void fade(bool in, edit::FadeCurve c);
+    void save();
+    void saveAsDialog(bool exportCopy, bool modeless = false, const edit::ExportFormat* initial = nullptr);
+    void toggleHistory(bool forceShow = false);
+    void loopSelection();
+    void selectLoop();
+    void toggleLink();
+    bool historyShown() const;
+
+    // --edit-show
+    bool showForScreenshot(const std::string& what);
+
+    Editor* editor() const { return m_ed; }
+    EditBar* bar() const { return m_bar; }
+    LevelHud* hud() const { return m_hud; }
+    void report(bool ok, const wxString& what = wxString());   // toast the editor's error on failure
+
+private:
+    void onChanged();
+    void updateMenus();
+    void placeHistory();
+    bool saveTo(const std::string& path, const edit::ExportFormat& f, bool changeDoc, bool selOnly);
+
+    MainFrame* m_frame;
+    Editor* m_ed;
+    EditBar* m_bar = nullptr;
+    HistoryPanel* m_history = nullptr;
+    LevelHud* m_hud = nullptr;
+    wxMenu* m_editMenu = nullptr;
+    wxMenu* m_fileMenu = nullptr;
+    bool m_quiet = false;
+    wxDialog* m_modeless = nullptr;
+    wxString m_lastDir;
+};
+
+// Icon glyphs of the edit piece (24-unit grid), drawn with a graphics context.
+void DrawEditIcon(wxGraphicsContext* gc, const wxString& name, double x, double y, double size, const wxColour& c);
+
+} // namespace rm

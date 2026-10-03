@@ -171,7 +171,7 @@ WaveformPanel::WaveformPanel(wxWindow* parent)
         Bind(wxEVT_GESTURE_ZOOM, &WaveformPanel::OnZoomGesture, this);
         Bind(wxEVT_GESTURE_PAN, &WaveformPanel::OnPanGesture, this);
     }
-    SetToolTip("Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  drag: select a loop  |  "
+    SetToolTip("Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  drag: select (Shift+click extends)  |  "
                "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum");
 }
 
@@ -203,9 +203,68 @@ void WaveformPanel::setAudio(AudioDataPtr audio)
     zoomToFit();
 }
 
+void WaveformPanel::replaceAudio(AudioDataPtr audio, const std::vector<AudioPiece>* pieces, const std::vector<AudioKeep>* keep)
+{
+    if (!audio || !m_audio) { setAudio(std::move(audio)); return; }
+    using clk = std::chrono::steady_clock;
+    const auto t0 = clk::now();
+    cancelEdit();
+    const double vs = m_animating ? m_ts : m_vs, ve = m_animating ? m_te : m_ve;
+    m_animating = false;
+    m_anim.Stop();
+    m_audio = std::move(audio);
+    // Peaks: only buffers never seen before get a pyramid (a level effect's output); cut / paste /
+    // undo just re-arrange the cached ones.
+    if (pieces) m_peaks.buildPieces(m_audio, *pieces);
+    else m_peaks.build(m_audio);
+    const auto t1 = clk::now();
+    // Spectrum: unchanged runs keep their analysis, changed cells are analyzed now.
+    if (keep) m_spec.applyEdit(m_audio, *keep);
+    else m_spec.start(m_audio);
+    m_specCols.clear();
+    m_colKey = {};
+    m_specKey = {};
+    if (!m_spec.ready() || m_spec.refining()) m_specTimer.Start(60);
+    const int64_t len = m_audio->frames();
+    m_selA = std::min(m_selA, len);
+    m_selB = std::min(m_selB, len);
+    m_hasSel = m_hasSel && m_selB > m_selA;
+    m_playhead = std::min(m_playhead, len);
+    m_waveKey = {};
+    m_ovKey = {};
+    m_baseDirty = true;
+    const double span = ve - vs;
+    if (span >= double(len)) setViewExact(0, double(len), false);
+    else setViewExact(std::min(vs, double(len) - span), std::min(vs, double(len) - span) + span, false);
+    Refresh(false);
+    m_lastReplaceMs[0] = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    m_lastReplaceMs[1] = std::chrono::duration<double, std::milli>(clk::now() - t1).count();
+}
+
+void WaveformPanel::setDisplayGain(int64_t a, int64_t b, double gainL, double gainR)
+{
+    m_peaks.setDisplayGain(a, b, float(gainL), float(gainR));
+    m_waveKey = {};
+    m_ovKey = {};
+    m_baseDirty = true;
+    Refresh(false);
+}
+
+void WaveformPanel::clearSelection()
+{
+    if (!m_hasSel) return;
+    m_hasSel = false;
+    m_selA = m_selB = 0;
+    m_baseDirty = true;
+    Refresh(false);
+    if (onSelectionChanged) onSelectionChanged(0, 0);
+}
+
 void WaveformPanel::OnSpecTimer(wxTimerEvent&)
 {
-    if (!m_audio || m_spec.ready()) m_specTimer.Stop();
+    // An exact spectrum pass after an edit (applyEdit) is swapped in here, on the UI thread.
+    if (m_spec.adoptPending()) { m_specCols.clear(); m_colKey = {}; m_specKey = {}; }
+    if (!m_audio || (m_spec.ready() && !m_spec.refining())) m_specTimer.Stop();
     if (m_viewMode != WaveView::Wave) { m_baseDirty = true; Refresh(false); }
 }
 
@@ -246,6 +305,7 @@ void WaveformPanel::setSelection(int64_t a, int64_t b)
     m_hasSel = m_selB > m_selA;
     m_baseDirty = true;
     Refresh(false);
+    if (onSelectionChanged) onSelectionChanged(m_hasSel ? m_selA : 0, m_hasSel ? m_selB : 0);
 }
 
 void WaveformPanel::setStyle(WaveStyle s) { m_style = s; m_baseDirty = true; Refresh(false); }
@@ -1188,8 +1248,10 @@ bool WaveformPanel::applyField(Field f, double frames)
     }
     if (b <= a) return false;
     setSelection(a, b);
-    if (onRangeTyped) onRangeTyped(a, b);
-    else if (onRangeSelected) onRangeSelected(a, b);
+    if (m_linkLoop) {
+        if (onRangeTyped) onRangeTyped(a, b);
+        else if (onRangeSelected) onRangeSelected(a, b);
+    }
     if (double(a) < m_vs || double(b) > m_ve) zoomToSelection();
     return true;
 }
@@ -1400,7 +1462,7 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
                     gc->SetPen(wxPen(wxColour(120, 200, 235, 110), 1));
                     for (int64_t i = i0; i <= i1; ++i) {
                         const double x = frameToXD(double(i));
-                        const double v = std::clamp(double(smp[i * ch + std::min(c, ch - 1)]) * m_vzoom, -1.06, 1.06);
+                        const double v = std::clamp(double(smp[i * ch + std::min(c, ch - 1)]) * m_peaks.displayGain(c, i) * m_vzoom, -1.06, 1.06);
                         gc->StrokeLine(x, mid, x, mid - v * half);
                     }
                 }
@@ -1408,7 +1470,7 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
                 gc->SetBrush(wxBrush(wxColour(235, 250, 255)));
                 for (int64_t i = i0; i <= i1; ++i) {
                     const double x = frameToXD(double(i));
-                    const double v = std::clamp(double(smp[i * ch + std::min(c, ch - 1)]) * m_vzoom, -1.06, 1.06);
+                    const double v = std::clamp(double(smp[i * ch + std::min(c, ch - 1)]) * m_peaks.displayGain(c, i) * m_vzoom, -1.06, 1.06);
                     gc->DrawRectangle(x - rad, mid - v * half - rad, 2 * rad, 2 * rad);
                 }
             }
@@ -1637,7 +1699,19 @@ void WaveformPanel::OnMouseDown(wxMouseEvent& e)
     case Hit::Lanes:
     case Hit::Spec:
         m_drag = Drag::Select;
-        m_selA = m_selB = xToFrame(p.x);
+        if (e.ShiftDown()) {
+            // Shift+click / Shift+drag extends the selection (from the playhead when there is none),
+            // keeping the edge farther from the pointer as the anchor, as in Audition.
+            const int64_t f = std::clamp<int64_t>(xToFrame(p.x), 0, m_audio->frames());
+            const int64_t a0 = m_hasSel ? m_selA : m_playhead, b0 = m_hasSel ? m_selB : m_playhead;
+            const int64_t anchor = std::llabs(f - a0) > std::llabs(f - b0) ? a0 : b0;
+            m_dragFrame0 = double(anchor);
+            m_selA = std::min(anchor, f);
+            m_selB = std::max(anchor, f);
+            m_dragMoved = true;
+        } else {
+            m_selA = m_selB = xToFrame(p.x);
+        }
         break;
     default: return;
     }
@@ -1698,7 +1772,7 @@ void WaveformPanel::OnMouseMove(wxMouseEvent& e)
         if (hb != m_hoverButton) {
             m_hoverButton = hb;
             if (hb >= 0) SetToolTip(tip);
-            else SetToolTip("Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  drag: select a loop  |  "
+            else SetToolTip("Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  drag: select (Shift+click extends)  |  "
                             "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum");
         }
         SetCursor(wxCursor(cur));
@@ -1760,11 +1834,18 @@ void WaveformPanel::OnMouseUp(wxMouseEvent& e)
     endDrag();
     if (d == Drag::Select) {
         if (!moved || m_selB <= m_selA) {
+            const bool had = m_hasSel;
             m_hasSel = false;
             if (onSeek) onSeek(xToFrame(e.GetX()));
+            if (had && onSelectionChanged) onSelectionChanged(0, 0);
         } else {
             m_hasSel = true;
-            if (onRangeSelected) onRangeSelected(m_selA, m_selB);
+            if (onSelectionChanged) onSelectionChanged(m_selA, m_selB);
+            if (m_linkLoop) {
+                if (onRangeSelected) onRangeSelected(m_selA, m_selB);
+            } else if (!AppContext::Get().engine().isPlaying() && onSeek) {
+                onSeek(m_selA);   // the cursor goes to the selection start (Audition), so Space plays it
+            }
         }
     } else if (d == Drag::RulerPan && !moved) {
         if (onSeek) onSeek(xToFrame(e.GetX()));
@@ -1905,6 +1986,8 @@ std::vector<std::string> WaveformPanel::runSelfTest(bool& allPassed)
     const double len = double(m_audio->frames());
     const int sr = m_audio->sampleRate;
     const bool saveFollow = m_follow;
+    const bool saveLink = m_linkLoop;
+    m_linkLoop = true;   // these checks cover the drag / typed selection -> loop callbacks (linked mode)
     m_follow = false;
     auto settle = [&] { m_anim.Stop(); for (int i = 0; m_animating && i < 400; ++i) { stepAnimation(0.008); Update(); } };
     auto check = [&](const char* name, bool ok, const wxString& detail) {
@@ -2138,6 +2221,7 @@ std::vector<std::string> WaveformPanel::runSelfTest(bool& allPassed)
     }
     setViewMode(saveMode);
     m_follow = saveFollow;
+    m_linkLoop = saveLink;
     m_baseDirty = true;
     Update();
     return out;

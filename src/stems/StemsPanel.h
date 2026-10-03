@@ -19,6 +19,7 @@
 
 #include <chrono>
 #include <functional>
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <string>
@@ -70,6 +71,11 @@ public:
     LoopControls* loops() const { return loopControls(); }
     const std::optional<StemSet>& stemSet() const { return m_set; }
     void mixChangedExternally();                     // redraw after CLI changes to the mixer
+    // Waveform edits (edit piece): stems made from the audio before the edit no longer line up
+    // with the edited song. They are dropped from playback and flagged stale; the edited audio is
+    // identified by its samples, so "Re-split" separates (and caches) the edited version. Undoing
+    // back to the file's own audio finds the original stems again.
+    bool stemsStale() const { return m_stale; }
 
     // Expected separation wall time on this computer: [lo, hi] seconds. Measured speed from earlier
     // separations when there is one (calibrated = true), else the reference laptop's spread.
@@ -84,6 +90,10 @@ public:
 
 private:
     void onTrack(const AudioDataPtr& audio, const std::string& path);
+    void onAudioEdited(const AudioDataPtr& audio, bool matchesFile);
+    bool m_stale = false;
+    std::string m_fileHash;   // content hash of the file on disk (edits: were there stems for it?)
+    std::shared_ptr<std::atomic<bool>> m_editHashCancel;   // the running hash of an edited version
     void onHashed(unsigned gen, const std::string& hash);
     void lookupCache();
     void loadStemSet(const StemSet& set);

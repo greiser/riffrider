@@ -17,6 +17,8 @@ namespace rm {
 
 class PracticePanel;
 class StemsPanel;
+class Editor;
+class EditController;
 class SpeedControl;
 class CountInControls;
 namespace ui { class TopBar; class TransportBar; }
@@ -29,11 +31,14 @@ public:
     // Decode and load synchronously. On failure shows a message box (unless
     // quiet) and returns false.
     bool loadFile(const wxString& path);
-    void setQuiet(bool quiet) { m_quiet = quiet; }
+    void setQuiet(bool quiet);
 
     PracticePanel* practice() const { return m_practice; }
     StemsPanel* stems() const { return m_stems; }
     CountInControls* countIn() const { return m_countIn.get(); }
+    Editor* editor() const { return m_editor; }            // waveform editing (edit piece)
+    EditController* editUi() const { return m_editUi; }
+    void refreshSongInfo() { updateSongInfo(); }
     wxBookCtrlBase* notebook() const;
     bool selectTab(const wxString& name);   // "practice" | "stems"
     void selectTab(int index);
@@ -56,6 +61,8 @@ private:
     StemsPanel* m_stems = nullptr;
     SpeedControl* m_speed = nullptr;
     std::unique_ptr<CountInControls> m_countIn;
+    Editor* m_editor = nullptr;
+    EditController* m_editUi = nullptr;
     wxTimer m_timer;
     bool m_quiet = false;
     bool m_metaHasTempo = false;

@@ -64,6 +64,17 @@ public:
     ~WaveformPanel() override;
 
     void setAudio(AudioDataPtr audio);
+    // Same song, edited audio (edit piece): keeps the view (clamped), selection, loop overlay,
+    // amplitude zoom and playhead. `pieces` (how the audio is made of buffers) lets the peaks reuse
+    // every buffer's cached pyramid; `keep` (unchanged runs vs. the previous audio) lets the
+    // spectrum move its analysis instead of redoing it. Null = rebuild from scratch.
+    void replaceAudio(AudioDataPtr audio, const std::vector<AudioPiece>* pieces = nullptr,
+                      const std::vector<AudioKeep>* keep = nullptr);
+    // Live level preview (edit piece): [a, b) drawn with these gains, no audio copied; b <= a clears.
+    void setDisplayGain(int64_t a, int64_t b, double gainL, double gainR);
+    // Cost of the last replaceAudio: [0] peaks, [1] spectrum (ms).
+    double lastReplaceMs(int i) const { return m_lastReplaceMs[i & 1]; }
+    const WaveformPeaks& peaks() const { return m_peaks; }
     void setPlayhead(int64_t frame);
     int64_t playhead() const { return m_playhead; }
 
@@ -82,6 +93,18 @@ public:
     std::function<void(int64_t a, int64_t b)> onRangeTyped;
     // Drawn last, on top of everything (e.g. the count-in countdown); `area` = waveArea().
     std::function<void(wxDC& dc, const wxRect& area)> onPaintOverlay;
+    // The edit selection changed (drag, Shift+click extend, typed fields, click = cleared:
+    // a == b). Fired for every change, linked to the loop or not.
+    std::function<void(int64_t a, int64_t b)> onSelectionChanged;
+    // Linked: a drag / typed selection also sets the practice loop (onRangeSelected /
+    // onRangeTyped, the pre-edit behavior). Unlinked (default): the selection is only the
+    // edit selection; the loop changes through the loop lane, sections, keys or "Loop selection".
+    void setSelectionLinkedToLoop(bool on) { m_linkLoop = on; }
+    bool selectionLinkedToLoop() const { return m_linkLoop; }
+    bool hasSelection() const { return m_hasSel; }
+    int64_t selectionStart() const { return m_selA; }
+    int64_t selectionEnd() const { return m_selB; }
+    void clearSelection();
 
     // Coordinate helpers (client pixels <-> source frames).
     int64_t xToFrame(int x) const;
@@ -217,6 +240,7 @@ private:
 
     AudioDataPtr m_audio;
     WaveformPeaks m_peaks;
+    double m_lastReplaceMs[2] = {0, 0};
     Spectrogram m_spec;
     WaveStyle m_style = WaveStyle::Classic;
     wxColour m_peakColour;
@@ -237,6 +261,7 @@ private:
     bool m_loopOn = false;
     int64_t m_selA = 0, m_selB = 0;
     bool m_hasSel = false;
+    bool m_linkLoop = false;
 
     Drag m_drag = Drag::None;
     int m_dragX0 = 0, m_dragY0 = 0;

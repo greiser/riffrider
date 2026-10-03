@@ -9,9 +9,20 @@
 // in frames [a, b)" exactly, combining the coarsest fitting level with finer
 // levels / raw samples at the edges, so a column costs O(levels) cells no
 // matter how zoomed out the view is.
+//
+// Edited audio (edit piece): buildPieces() describes the document as frame
+// ranges of buffers (AudioPiece). Each buffer's pyramid is built once and
+// cached, so an edit only costs the pyramids of NEW buffers (the output of a
+// level effect: just the changed range); cut / copy / paste / undo cost nothing.
+// summarize() then combines the pieces' pyramids, still exact (min / max / sum
+// of squares are taken over exactly the same samples).
+//
+// Live level preview: setDisplayGain() scales [a, b) for drawing (min / max by
+// the gain, energies by its square) without copying any audio.
 #include "audio/AudioTypes.h"
 
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 namespace rm {
@@ -33,12 +44,24 @@ public:
     };
 
     void build(const AudioDataPtr& audio);    // UI thread; multithreaded
+    // `audio` is the contiguous document (raw sample access), `pieces` how it is made
+    // of buffers (lengths must add up to audio->frames()). UI thread.
+    void buildPieces(const AudioDataPtr& audio, const std::vector<AudioPiece>& pieces);
     void clear();
     bool empty() const { return !m_audio; }
     int channels() const { return m_channels; }
     int64_t frames() const { return m_frames; }
     double buildMs() const { return m_buildMs; }
+    size_t pieceCount() const { return m_parts.size(); }
     const AudioData* audio() const { return m_audio.get(); }
+
+    // Display gain on frames [a, b) (live preview); b <= a clears it.
+    void setDisplayGain(int64_t a, int64_t b, float gainL, float gainR);
+    bool hasDisplayGain() const { return m_gainB > m_gainA; }
+    float displayGain(int ch, int64_t frame) const
+    {
+        return (frame >= m_gainA && frame < m_gainB) ? m_gain[ch > 0 ? 1 : 0] : 1.f;
+    }
 
     void summarize(int64_t begin, int64_t end, Summary& out) const;
 
@@ -53,25 +76,27 @@ public:
     void range(int64_t begin, int64_t end, float& mn, float& mx) const;
 
     struct Acc;
+    struct Pyramid;
 
 private:
-    struct Cell {
-        float mn[kMaxChannels], mx[kMaxChannels], sq[kMaxChannels];
-        float band[3];
+    struct Part {
+        std::shared_ptr<const Pyramid> pyr;
+        AudioDataPtr buf;          // keeps the pyramid's buffer alive
+        int64_t start = 0;         // first document frame
+        int64_t off = 0;           // first frame in buf
+        int64_t len = 0;
     };
-    struct Level {
-        int64_t bucket = 0;           // frames per cell
-        std::vector<Cell> cells;
-    };
-    void accumulate(int level, int64_t begin, int64_t end, Acc& acc) const;
-    void accumulateRaw(int64_t begin, int64_t end, Acc& acc) const;
+    // Exact accumulation of document frames [begin, end) (no display gain).
+    void accumulateDoc(int64_t begin, int64_t end, Acc& acc) const;
 
     AudioDataPtr m_audio;
     int m_channels = 0;
     int64_t m_frames = 0;
-    std::vector<Level> m_levels;
+    std::vector<Part> m_parts;
     double m_buildMs = 0;
     float m_specLo = 0.f, m_specHi = 1.f;
+    int64_t m_gainA = 0, m_gainB = 0;
+    float m_gain[2] = {1.f, 1.f};
 };
 
 } // namespace rm

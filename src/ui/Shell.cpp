@@ -626,6 +626,13 @@ const std::vector<Group>& Groups()
                             {"Double-click a fader", "Back to 100 %"},
                             {"Shift+drag a lane", "New loop on the Stems tab"},
                             {"Alt+drag", "Loop edges without beat snap"}}},
+        {"Editing", {{"Drag / Shift+click", "Select / extend the selection"},
+                     {"Ctrl+X / C / V", "Cut / copy / paste at the playhead"},
+                     {"Del / Ctrl+T", "Delete / crop to the selection"},
+                     {"Ctrl+Z / Ctrl+Y", "Undo / redo (Edit > History panel)"},
+                     {"Ctrl+A", "Select the whole song"},
+                     {"Ctrl+L", "Loop the selection (Ctrl+Shift+L: select the loop)"},
+                     {"Ctrl+S", "Save (Ctrl+Shift+S Save As, Ctrl+Shift+E Export)"}}},
     };
     return g;
 }
@@ -636,7 +643,7 @@ public:
     {
         SetBackgroundStyle(wxBG_STYLE_PAINT);
         Bind(wxEVT_PAINT, [this](wxPaintEvent&) { paint(); });
-        SetMinSize(FromDIP(wxSize(1240, 470)));
+        SetMinSize(FromDIP(wxSize(1500, 470)));
     }
 
 private:

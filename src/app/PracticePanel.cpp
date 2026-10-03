@@ -60,6 +60,7 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     content->AddSpacer(FromDIP(10));
     // Loop piece: bar/section lane directly above the waveform (shared x axis), sections panel at the right.
     auto* waveCol = new wxBoxSizer(wxVERTICAL);
+    m_waveCol = waveCol;
     waveCol->Add(m_loop->lane(), 0, wxEXPAND);
     waveCol->Add(m_wave, 1, wxEXPAND);
     auto* body = new wxBoxSizer(wxHORIZONTAL);
@@ -87,7 +88,22 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
         showEmpty(!audio);
         tick();
     });
+    // Edited audio (edit piece): same song, so keep view, selection and loop; the peaks update in place.
+    app.addEditListener([this](const AudioDataPtr& audio, const AppContext::TrackEdit& e) {
+        m_track = audio;
+        if (m_waveGuitar) { m_waveGuitar = false; m_wave->setPeakColour(wxColour()); }
+        m_wave->replaceAudio(audio, e.pieces.empty() ? nullptr : &e.pieces, e.hasKeep ? &e.keep : nullptr);
+        m_wave->setPlayhead(AppContext::Get().engine().position());
+        updateFocusStrip();
+    }, "waveform");
     showEmpty(true);
+}
+
+void PracticePanel::setEditBar(wxWindow* bar)
+{
+    if (!bar || !m_waveCol) return;
+    m_waveCol->Insert(0, bar, 0, wxEXPAND | wxBOTTOM, FromDIP(6));
+    Layout();
 }
 
 void PracticePanel::showEmpty(bool empty)
@@ -172,13 +188,16 @@ void PracticePanel::updateFocusStrip()
     // 0 = no song, 1 = stems ready (toggle), 2 = not separated / busy (button)
     const bool ready = m_stems->guitarReady();
     const int state = !m_track ? 0 : ready ? 1 : 2;
-    wxString isolate = "Isolate the guitar";
+    wxString isolate = m_stems->stemsStale() ? "Stems out of date - re-split" : "Isolate the guitar";
     using P = StemsPanel::Phase;
     switch (m_stems->phase()) {
     case P::Separating:
         isolate = wxString::Format("Separating stems  %d%%", int(m_stems->separationProgress() * 100));
         break;
-    case P::Hashing: case P::Loading: isolate = "Loading stems..."; break;
+    // Right after an edit the edited audio is being identified, but the stems are already known
+    // to be out of date: keep saying so (as the Stems tab does) instead of flashing "Loading".
+    case P::Hashing: if (!m_stems->stemsStale()) isolate = "Loading stems..."; break;
+    case P::Loading: isolate = "Loading stems..."; break;
     case P::Failed: isolate = "Stems: see the Stems tab"; break;
     default: break;
     }

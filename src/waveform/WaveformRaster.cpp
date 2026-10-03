@@ -171,14 +171,19 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
         // Absolute pixel grid: column boundaries fall on multiples of fpp so a
         // pan by whole pixels reproduces identical columns (no shimmer).
         const double k0 = std::floor(p.viewStart / fpp);
+        const bool gained = pk->hasDisplayGain();   // live level preview (edit piece)
+        auto raw = [&](int64_t i, int c) -> float {
+            const float v = smp[i * srcCh + c];
+            return gained ? v * pk->displayGain(c, i) : v;
+        };
         auto sampleAt = [&](int ch, double u) -> float {
             // linear interpolation between frames, clamped to the track
-            if (u <= 0) return smp[std::min(ch, srcCh - 1)];
-            const int64_t i = int64_t(u);
-            if (i >= total - 1) return smp[(total - 1) * srcCh + std::min(ch, srcCh - 1)];
-            const float fr = float(u - double(i));
             const int c = std::min(ch, srcCh - 1);
-            return smp[i * srcCh + c] * (1.f - fr) + smp[(i + 1) * srcCh + c] * fr;
+            if (u <= 0) return raw(0, c);
+            const int64_t i = int64_t(u);
+            if (i >= total - 1) return raw(total - 1, c);
+            const float fr = float(u - double(i));
+            return raw(i, c) * (1.f - fr) + raw(i + 1, c) * fr;
         };
         // Colour is taken from a window wider than one column (>= 4 px and
         // >= 150 ms) so it describes the passage rather than flickering per

@@ -9,6 +9,7 @@
 #include <wx/settings.h>
 
 #include <algorithm>
+#include <thread>
 #include <chrono>
 #include <cmath>
 
@@ -212,6 +213,8 @@ void StemMixerView::showMessage(const wxString& title, const wxString& body,
     m_body = body;
     m_error = error;
     m_placeholder = placeholderStems;
+    // A song's stems are hundreds of MB: free them off the UI thread (an edit drops them).
+    if (m_mixer || !m_peaks.empty()) std::thread([m = std::move(m_mixer), p = std::move(m_peaks)]() mutable { m.reset(); p.clear(); }).detach();
     m_mixer.reset();
     m_peaks.clear();
     m_cols.clear();

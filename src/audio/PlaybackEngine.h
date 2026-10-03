@@ -81,6 +81,10 @@ public:
     // Graph. Setting a source stops playback and seeks to 0.
     void setSource(AudioSourcePtr src);
     AudioSourcePtr source() const;
+    // Replace the source WITHOUT stopping playback (edit piece: edited audio, live level
+    // preview). seekTo >= 0 moves the read head there (re-primes the stretcher); -1 keeps
+    // the read head, so a same-length swap is seamless.
+    void swapSource(AudioSourcePtr src, int64_t seekTo);
     void setTimeStretch(TimeStretchPtr ts);            // null -> passthrough
     ITimeStretch& timeStretch() { return *m_stretch; }
     void setLoopController(LoopControllerPtr lc);      // null -> no looping

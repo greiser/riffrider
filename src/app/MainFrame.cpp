@@ -4,6 +4,8 @@
 #include "app/PracticePanel.h"
 #include "audio/AudioDecoder.h"
 #include "countin/CountInControls.h"
+#include "edit/EditController.h"
+#include "edit/Editor.h"
 #include "loop/LoopControls.h"
 #include "stems/StemsPanel.h"
 #include "stretch/SpeedControl.h"
@@ -119,6 +121,12 @@ MainFrame::MainFrame()
         m_metaHasTempo = false;
         updateSongInfo();
     });
+    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { updateSongInfo(); }, "title");
+
+    // Waveform editing (edit piece): document + history, then its toolbar, menus and dialogs.
+    m_editor = new Editor(this, m_practice, m_stems);
+    m_editUi = new EditController(this, m_editor);
+    m_editUi->populateMenus(GetMenuBar());
     updateSongInfo();
 
     SetDropTarget(new DropTarget(this));
@@ -133,6 +141,14 @@ MainFrame::~MainFrame()
 {
     m_timer.Stop();
     m_countIn.reset();
+    delete m_editUi;
+    delete m_editor;
+}
+
+void MainFrame::setQuiet(bool quiet)
+{
+    m_quiet = quiet;
+    if (m_editUi) m_editUi->setQuiet(quiet);
 }
 
 wxBookCtrlBase* MainFrame::notebook() const { return m_book; }
@@ -228,6 +244,7 @@ void MainFrame::onOpen(wxCommandEvent&)
 
 bool MainFrame::loadFile(const wxString& path)
 {
+    if (m_editUi && !m_editUi->confirmDiscard("opening another song")) return false;
     wxBusyCursor busy;
     m_top->setSong(wxFileName(path).GetName(), "Loading...");
     m_top->Update();
@@ -264,7 +281,13 @@ void MainFrame::updateSongInfo()
     }
     if (lc && lc->analysisReady()) m_metaHasTempo = true;
     if (!fn.GetExt().empty()) meta += wxString::FromUTF8("  \xC2\xB7  ") + fn.GetExt().Upper();
-    m_top->setSong(fn.GetName(), meta);
+    // Unsaved waveform edits (edit piece): "*" on the name (as Audition's file tab) and in the title bar.
+    const bool edited = m_editor && m_editor->modified();
+    const wxString name = app.trackPath().empty() ? wxString("Untitled") : fn.GetName();
+    if (edited) meta += wxString::FromUTF8("  \xC2\xB7  EDITED, NOT SAVED");
+    m_top->setSong(edited ? name + " *" : name, meta);
+    const wxString title = (edited ? "*" : "") + (app.trackPath().empty() ? wxString("Untitled") : fn.GetFullName()) + " - RiffMaster";
+    if (GetTitle() != title) SetTitle(title);
 }
 
 bool MainFrame::selectTab(const wxString& name)

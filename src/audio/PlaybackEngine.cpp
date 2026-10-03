@@ -435,6 +435,52 @@ void PlaybackEngine::setSource(AudioSourcePtr src)
     flushAhead();
 }
 
+void PlaybackEngine::swapSource(AudioSourcePtr src, int64_t seekTo)
+{
+    AudioSourcePtr old;
+    {
+        std::lock_guard lock(m_graphMutex);
+        old = std::move(m_source);
+        m_source = std::move(src);
+        m_reader->source = m_source.get();
+        const int64_t len = m_source ? m_source->length() : 0;
+        m_length = len;
+        const bool playing = m_playing.load();
+        auto moveHead = [&](int64_t to) {           // paused: apply now, drop what render-ahead queued
+            stopStage();
+            m_segExact = false;
+            m_reader->pos = to;
+            m_reader->ended = false;
+            m_reader->barrier = false;
+            m_stretch->reset();
+            flushAhead();
+        };
+        if (seekTo >= 0) {
+            seekTo = std::clamp<int64_t>(seekTo, 0, len);
+            m_playhead = seekTo;
+            // An edit moving the playhead is a plain seek (never a count-in).
+            const uint32_t gen = nextSeekGen();
+            if (playing) {
+                m_pendingSeek.store(PackSeek(gen, seekTo), std::memory_order_seq_cst);
+            } else {
+                m_pendingSeek = kNoSeek;
+                m_renderGen = gen;
+                moveHead(seekTo);
+            }
+        } else {
+            if (m_reader->pos > len) {
+                m_reader->pos = len;
+                m_playhead = std::min<int64_t>(m_playhead.load(), len);
+            }
+            // Render-ahead while paused: the FIFO holds the old audio and the read head is ahead
+            // of what was heard; resume from the playhead on the new audio instead.
+            if (!playing && m_worker.joinable()) moveHead(std::clamp<int64_t>(m_playhead.load(), 0, len));
+        }
+    }
+    wakeWorker();
+    // `old` (possibly the last owner of a whole song) is freed here, outside the graph lock.
+}
+
 AudioSourcePtr PlaybackEngine::source() const { std::lock_guard lock(m_graphMutex); return m_source; }
 
 void PlaybackEngine::setTimeStretch(TimeStretchPtr ts)
