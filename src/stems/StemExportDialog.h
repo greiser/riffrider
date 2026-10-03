@@ -46,6 +46,7 @@ public:
 private:
     class StemPicker;
     class ProgressBar;
+    class FileList;
 
     void build(const Initial& init);
     void refresh();                        // enable states, labels, preview
@@ -83,7 +84,11 @@ private:
     wxTextCtrl* m_folder = nullptr;
     wxTextCtrl* m_name = nullptr;
     ui::Caption* m_summary = nullptr;
-    std::vector<ui::Caption*> m_preview;
+    FileList* m_files = nullptr;
+    std::string m_doneKey;                 // options key of the last finished export (list shows what was saved)
+    std::vector<std::string> m_saved;      // file names written by it
+    double m_savedBytes = 0;
+    std::string optionsKey(const StemExportOptions& o) const;
     ProgressBar* m_progress = nullptr;
     ui::Caption* m_status = nullptr;
     ui::Button* m_showFolder = nullptr;

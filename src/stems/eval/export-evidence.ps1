@@ -58,7 +58,14 @@ Export 'mixer-combined'       @('--stems-preset', 'guitar-up', '--stem-pans', 'g
 if (Get-Command ffmpeg -ErrorAction SilentlyContinue) {
     Export 'mp3-combined'     @('--stems-export-stems', 'no-guitar', '--stems-export-mode', 'combined', '--stems-export-format', 'mp3')
 }
-Export 'via-dialog'           @('--stems-export-ui', '--stems-export-stems', 'guitar,bass', '--stems-export-format', 'flac24', '--window', $Window, '--stems-export-shot', (Join-Path $Out 'export-dialog-done.png'))
+# Through the dialog into a neutral folder (no product name in the path shown on the screenshot), then moved
+# next to the other exports for the checks.
+$neutral = Join-Path $env:USERPROFILE 'Music\Song exports'
+if (Test-Path $neutral) { Remove-Item -Recurse -Force $neutral }
+$log = & $run --load $Song --no-audio --stems-export $neutral --stems-export-report (Join-Path $Out 'via-dialog.json') --stems-export-ui --stems-export-stems 'guitar,bass' --stems-export-format flac24 --window $Window --stems-export-shot (Join-Path $Out 'export-dialog-done.png') --exit-after 0.1
+if ($LASTEXITCODE -ne 0) { throw "via-dialog failed (exit $LASTEXITCODE)" }
+($log | Select-String 'stems-export|error') | ForEach-Object { "  $_" }
+Move-Item $neutral (Join-Path $Out 'via-dialog')
 
 Write-Output 'reference: the song through the playback path at 75 %'
 & $run --load $Song --no-audio --speed 0.75 --render-wav (Join-Path $Out 'render-wav-75.wav') --render-float | Select-String 'render|error'

@@ -202,6 +202,95 @@ private:
     bool m_error = false;
 };
 
+// What will be written (or was just written): one row per file, with a colored dot for every stem in
+// it, the file name, and on the right which stems a combined file holds.
+class StemExportDialog::FileList : public wxWindow {
+public:
+    struct Row {
+        wxString name;
+        std::vector<std::string> stems;   // stem names in the file
+        wxString detail;                  // right-aligned
+    };
+    static constexpr int kMaxRows = 4;
+
+    explicit FileList(wxWindow* parent) : wxWindow(parent, wxID_ANY)
+    {
+        SetBackgroundStyle(wxBG_STYLE_PAINT);
+        Bind(wxEVT_PAINT, [this](wxPaintEvent&) { paint(); });
+        Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { Refresh(); e.Skip(); });
+    }
+    void set(std::vector<Row> rows, bool saved, size_t total)
+    {
+        m_rows = std::move(rows);
+        m_saved = saved;
+        m_total = total;
+        Refresh(false);
+    }
+    wxSize DoGetBestClientSize() const override { return wxSize(FromDIP(560), kMaxRows * rowH()); }
+
+private:
+    int rowH() const { return FromDIP(24); }
+    void paint()
+    {
+        wxAutoBufferedPaintDC dc(this);
+        dc.SetBackground(wxBrush(kBg));
+        dc.Clear();
+        std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
+        if (!gc) return;
+        const int w = GetClientSize().x, h = rowH();
+        const size_t shown = std::min<size_t>(m_rows.size(), m_total > size_t(kMaxRows) ? kMaxRows - 1 : kMaxRows);
+        double tw, th;
+        for (size_t i = 0; i < shown; ++i) {
+            const Row& row = m_rows[i];
+            const int y = int(i) * h;
+            const wxRect r(0, y + FromDIP(1), w, h - FromDIP(2));
+            ui::FillRoundRect(gc.get(), r, FromDIP(5), m_saved ? ui::Mix(kCard, ui::C(ui::pal::accent), 0.08) : kCard);
+            int x = FromDIP(10);
+            if (m_saved) {
+                const int is = FromDIP(14);
+                ui::DrawIcon(gc.get(), ui::Icon::Check, x, y + (h - is) / 2, is, ui::C(ui::pal::accent));
+                x += is + FromDIP(8);
+            }
+            // overlapping stem dots
+            const int d = FromDIP(10);
+            for (const std::string& st : row.stems) {
+                gc->SetPen(wxPen(kCard, FromDIP(2)));
+                gc->SetBrush(wxBrush(StemMixerView::StemColour(st)));
+                gc->DrawEllipse(x, y + (h - d) / 2.0, d, d);
+                x += d - FromDIP(2);
+            }
+            x += FromDIP(10);
+            // right-aligned detail first, so the name can be clipped before it
+            double dw = 0;
+            if (!row.detail.empty()) {
+                gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text3));
+                gc->GetTextExtent(row.detail, &dw, &th);
+                gc->DrawText(row.detail, w - FromDIP(10) - dw, y + (h - th) / 2);
+                dw += FromDIP(16);
+            }
+            gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text));
+            wxString name = row.name;
+            const double room = w - FromDIP(10) - dw - x;
+            gc->GetTextExtent(name, &tw, &th);
+            while (tw > room && name.length() > 8) {
+                name = name.Left(name.length() - 2);
+                gc->GetTextExtent(name + "...", &tw, &th);
+                if (tw <= room) { name += "..."; break; }
+            }
+            gc->DrawText(name, x, y + (h - th) / 2);
+        }
+        if (m_total > shown && shown > 0) {
+            gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text3));
+            const wxString more = wxString::Format("...and %d more", int(m_total - shown));
+            gc->GetTextExtent(more, &tw, &th);
+            gc->DrawText(more, FromDIP(10), int(shown) * h + (h - th) / 2);
+        }
+    }
+    std::vector<Row> m_rows;
+    bool m_saved = false;
+    size_t m_total = 0;
+};
+
 // ---------------------------------------------------------------------------------------------
 
 StemExportDialog::StemExportDialog(wxWindow* parent, StemsPanel& panel, const Initial& init)
@@ -372,13 +461,9 @@ void StemExportDialog::build(const Initial& init)
     v->AddSpacer(FromDIP(14));
     m_summary = new ui::Caption(root, "", ui::pal::text2, ui::Type::Small);
     v->Add(m_summary, 0, wxEXPAND | wxLEFT | wxRIGHT, pad);
-    v->AddSpacer(FromDIP(4));
-    for (int i = 0; i < 4; ++i) {
-        auto* c = new ui::Caption(root, "", ui::pal::text, ui::Type::Small);
-        m_preview.push_back(c);
-        v->Add(c, 0, wxEXPAND | wxLEFT | wxRIGHT, pad);
-        v->AddSpacer(FromDIP(2));
-    }
+    v->AddSpacer(FromDIP(6));
+    m_files = new FileList(root);
+    v->Add(m_files, 0, wxEXPAND | wxLEFT | wxRIGHT, pad);
 
     // Progress + buttons
     v->AddSpacer(FromDIP(18));
@@ -516,7 +601,7 @@ void StemExportDialog::refresh()
     const ExportFormat f = format();
     wxString note;
     if (c == 0) note = f == ExportFormat::Wav32f ? "Bit-exact stems, no clipping" : f == ExportFormat::Wav24 ? "Studio quality, works everywhere" : "CD quality, smallest WAV";
-    if (c == 1) note = "Lossless, about half the size of WAV";
+    if (c == 1) note = "Lossless, smaller than WAV";
     if (c == 2) note = "320 kbps, encoded by ffmpeg";
     if (!m_hasFfmpeg) {
         if (!note.empty()) note += wxString::FromUTF8("  \xC2\xB7  ");
@@ -543,25 +628,41 @@ void StemExportDialog::refresh()
     }
 
     // summary + file names
-    const auto names = o.stems.empty() ? std::vector<std::string>{} : UniqueFileNames(o, m_snap);
+    const bool showSaved = !busy && !m_doneKey.empty() && optionsKey(o) == m_doneKey;
+    const auto names = o.stems.empty() ? std::vector<std::string>{} : showSaved ? m_saved : UniqueFileNames(o, m_snap);
     const int64_t len = (o.end > o.start ? o.end - o.start : m_snap.length);
     const int64_t outLen = o.applySpeed && speedChanged ? int64_t(std::llround(double(len) / m_speed)) : len;
     double bytes = double(outLen) * 2 * (f == ExportFormat::Wav16 || f == ExportFormat::Flac16 ? 2 : f == ExportFormat::Wav32f ? 4 : 3);
     if (c == 1) bytes *= 0.6;
     if (c == 2) bytes = double(outLen) / m_snap.sampleRate * 320000 / 8;
     bytes *= double(names.size());
+    const wxString dot = wxString::FromUTF8("  \xC2\xB7  ");
     if (o.stems.empty()) m_summary->SetLabel("Check at least one stem.");
     else
-        m_summary->SetLabel(wxString::Format(wxString::FromUTF8("%d file%s  \xC2\xB7  %s each  \xC2\xB7  %s  \xC2\xB7  about %s"),
-                                             int(names.size()), names.size() == 1 ? "" : "s", Clock(outLen, m_snap.sampleRate, o.rangeIsLoop),
-                                             wxString::FromUTF8(FormatInfo(f).label), Bytes(bytes)));
-    for (size_t i = 0; i < m_preview.size(); ++i) {
-        wxString t;
-        if (i + 1 == m_preview.size() && names.size() > m_preview.size())
-            t = wxString::Format("...and %d more", int(names.size() - i));
-        else if (i < names.size())
-            t = wxString::FromUTF8("\xE2\x86\x92  ") + wxString::FromUTF8(names[i]);
-        m_preview[i]->SetLabel(t);
+        m_summary->SetLabel(wxString::Format("%s %d file%s", showSaved ? "Saved" : "Will write", int(names.size()), names.size() == 1 ? "" : "s") + dot +
+                            Clock(outLen, m_snap.sampleRate, o.rangeIsLoop) + (names.size() > 1 ? " each" : "") + dot +
+                            wxString::FromUTF8(FormatInfo(f).label) + dot + (showSaved ? Bytes(m_savedBytes) : "about " + Bytes(bytes)) +
+                            (showSaved ? dot + "in " + m_folder->GetValue() : wxString()));
+    m_summary->setColour(showSaved ? ui::pal::accent : ui::pal::text2);
+    {
+        std::vector<FileList::Row> rows;
+        auto label = [&](int i) { return StemMixerView::DisplayName(m_snap.names[size_t(i)], m_snap.names.size()); };
+        for (size_t k = 0; k < names.size() && k < size_t(FileList::kMaxRows); ++k) {
+            FileList::Row row;
+            row.name = wxString::FromUTF8(names[k]);
+            if (o.combined) {
+                for (int i : o.stems) {
+                    row.stems.push_back(m_snap.names[size_t(i)]);
+                    row.detail += (row.detail.empty() ? "" : " + ") + label(i);
+                }
+                if (o.applyMix) row.detail += ", as mixed";
+            } else if (k < o.stems.size()) {
+                row.stems.push_back(m_snap.names[size_t(o.stems[k])]);
+                row.detail = label(o.stems[k]);
+            }
+            rows.push_back(std::move(row));
+        }
+        m_files->set(std::move(rows), showSaved, names.size());
     }
 
     m_export->SetLabel(o.combined ? wxString("Export 1 file") : wxString::Format("Export %d file%s", int(names.size()), names.size() == 1 ? "" : "s"));
@@ -572,6 +673,14 @@ void StemExportDialog::refresh()
                                                         m_depthFlac, m_folder, m_name})
         w->Enable(!busy);
     if (wxWindow* r = m_export->GetParent()) r->Layout();
+}
+
+std::string StemExportDialog::optionsKey(const StemExportOptions& o) const
+{
+    std::string k = std::to_string(o.combined) + std::to_string(o.applyMix) + std::to_string(o.applySpeed) + std::to_string(o.avoidClip) + "|" +
+                    std::to_string(o.start) + ":" + std::to_string(o.end) + "|" + FormatInfo(o.format).id + "|" + o.outDir + "|" + o.baseName + "|";
+    for (int i : o.stems) k += std::to_string(i) + ",";
+    return k;
 }
 
 void StemExportDialog::startExport()
@@ -589,7 +698,9 @@ void StemExportDialog::startExport()
     g_last.format = o.format;
     g_last.outDir = o.outDir;
     m_showFolder->Hide();
+    m_doneKey.clear();
     m_progress->set(0);
+    m_status->setColour(ui::pal::text2);
     m_status->SetLabel("Starting...");
     Log("stems-export: dialog export of %d stem(s), %s, %s", int(o.stems.size()), o.combined ? "combined" : "one file per stem",
         FormatInfo(o.format).id);
@@ -619,10 +730,18 @@ void StemExportDialog::finishJob()
         m_progress->set(1.0);
         wxString msg = wxString::Format("Saved %d file%s in %.1f s", int(r.files.size()), r.files.size() == 1 ? "" : "s", r.seconds);
         if (r.gainDb < -0.01) msg += wxString::Format(" (lowered %.1f dB to avoid clipping)", -r.gainDb);
-        if (r.clippedSamples > 0) msg += wxString::Format(" (%lld samples clipped; use 32-bit float to keep them)", static_cast<long long>(r.clippedSamples));
+        if (r.clippedSamples > 0) msg += wxString::Format(" (%lld samples clipped)", static_cast<long long>(r.clippedSamples));
         m_status->SetLabel(msg);
         m_status->setColour(ui::pal::accent);
         m_lastFile = r.files.empty() ? std::string() : r.files.front();
+        m_saved.clear();
+        m_savedBytes = 0;
+        for (const std::string& f : r.files) {
+            const wxFileName fn(wxString::FromUTF8(f));
+            m_saved.push_back(fn.GetFullName().utf8_string());
+            m_savedBytes += fn.GetSize().ToDouble();
+        }
+        m_doneKey = optionsKey(options());
         m_showFolder->Show(!m_lastFile.empty());
     } else if (r.cancelled) {
         m_progress->set(0);

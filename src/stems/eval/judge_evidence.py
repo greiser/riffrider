@@ -2,7 +2,7 @@
 
 python judge_evidence.py <export-evidence dir> <out dir> <round>
 
-Ours on A when the round is even, on B when it is odd. Branding is cropped: the top bar (logo) of our
+Ours on A when the round is even, on B when it is odd. Branding is cropped: the logo and app name in the top bar of our
 screenshots, the logo sidebar of the Moises desktop image. Each image gets an "A" / "B" tag burned in.
 """
 import os
@@ -33,7 +33,8 @@ def tag(img, label):
 
 def ours(name, dst):
     im = Image.open(os.path.join(ev, name))
-    im = im.crop((0, 64, im.width, im.height))            # top bar with the logo
+    im = im.convert("RGB")
+    ImageDraw.Draw(im).rectangle([0, 0, 160, 63], fill=(17, 19, 24))   # logo + app name in the top bar
     tag(im, ours_label).save(os.path.join(out, f"{ours_label}-{dst}.png"))
 
 

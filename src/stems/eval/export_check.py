@@ -31,7 +31,10 @@ def check(ok, what, detail=""):
 
 def report(name):
     with open(os.path.join(out_dir, name + ".json"), encoding="utf-8") as f:
-        return json.load(f)
+        r = json.load(f)
+    if name == "via-dialog":   # exported into a neutral folder for the screenshot, then moved here
+        r["files"] = [os.path.join(out_dir, name, os.path.basename(p)) for p in r["files"]]
+    return r
 
 
 def wav_header(path):
@@ -91,7 +94,7 @@ song_frames = report("separate-wav32f")["frames"]
 expect_bits = {"wav16": (1, 16), "wav24": (1, 24), "wav32f": (3, 32), "flac16": (None, 16), "flac24": (None, 24)}
 nfiles = 0
 for rep_path in sorted(glob.glob(os.path.join(out_dir, "*.json"))):
-    rep = json.load(open(rep_path, encoding="utf-8"))
+    rep = report(os.path.basename(rep_path)[:-5])
     fmt = rep["format"]
     for f in rep["files"]:
         nfiles += 1
