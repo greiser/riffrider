@@ -29,6 +29,12 @@
 //  * The playhead is published by the device callback for the block it is
 //    actually playing (blocks rendered before the latest seek never publish).
 //
+// Count-in (ICountIn, count-in piece) is part of the graph: renderChunk() plays
+// its clicks and starts the music after them on whichever thread runs the graph
+// (render thread or direct path). seek() arms a seek's count-in plan before it
+// publishes the seek (same generation), so the graph never sees one without the
+// other. countInHeard() follows the block the device is playing.
+//
 // Direct path (no device, renderOffline(), --rt-bench-direct): the graph runs
 // inside renderBlock(), exactly as before; graph changes take a short mutex
 // that this path only try_locks (silence for one block if it loses the race).

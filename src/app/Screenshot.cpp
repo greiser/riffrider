@@ -129,8 +129,16 @@ bool SaveWindowScreenshot(wxWindow* win, const wxString& path, bool withMenuBar)
             }
         }
         // Dialogs over the window (modeless ones shown for screenshots, or modal ones).
+        wxWindow* const top = wxGetTopLevelParent(win);
+        auto ownedByTop = [top](wxWindow* w) {
+            for (wxWindow* p = w->GetParent(); p; p = p->GetParent())
+                if (wxGetTopLevelParent(p) == top) return true;
+            return false;
+        };
         for (wxWindow* tlw : wxTopLevelWindows) {
-            if (tlw == wxGetTopLevelParent(win) || !tlw->IsShown()) continue;
+            // (integration) Only windows owned by the one captured: a capture of a dialog itself (stems'
+            // --stems-export-shot) must not get its owner frame pasted over it.
+            if (tlw == top || !tlw->IsShown() || !ownedByTop(tlw)) continue;
             const HWND h = static_cast<HWND>(tlw->GetHWND());
             RECT r, vis;
             if (!::GetWindowRect(h, &r)) continue;
