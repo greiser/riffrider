@@ -62,6 +62,7 @@ void RiffMasterApp::registerOptions(wxCmdLineParser& p)
     p.AddLongSwitch("play", "start playback after loading");
     p.AddLongOption("render-wav", "render through the playback path to a WAV file", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("render-seconds", "length of --render-wav output in seconds (default: to end)", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("render-float", "write --render-wav as 32-bit float WAV (no 16-bit quantisation or clamping)");
     p.AddLongOption("screenshot", "save the main window client area to PNG, then exit", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("screenshot-delay", "ms to wait for layout/paint before the screenshot (default 400)", wxCMD_LINE_VAL_NUMBER);
     p.AddLongOption("exit-after", "quit after N seconds", wxCMD_LINE_VAL_STRING);
@@ -175,7 +176,7 @@ void RiffMasterApp::runAutomation()
         if (ctx.exitCode) { finish(ctx.exitCode); return; }
         std::vector<float> out = engine.renderOffline(frames);
         const int64_t got = int64_t(out.size() / kChannels);
-        const bool ok = WriteWavFile(wavPath.utf8_string(), out.data(), got, sr, kChannels);
+        const bool ok = WriteWavFile(wavPath.utf8_string(), out.data(), got, sr, kChannels, p.Found("render-float"));
         Log("render-wav: %s %lld frames (%.2f s) from %.2f s, speed %.3f, stretcher %s -> %s",
             ok ? "wrote" : "FAILED", static_cast<long long>(got), double(got) / sr, FramesToSeconds(startPos, sr),
             engine.speed(), engine.timeStretch().name(), wavPath.utf8_str().data());

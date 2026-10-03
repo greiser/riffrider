@@ -4,8 +4,8 @@
 //   --cents <c>               extra fine pitch shift in cents, -100..100 (added to --pitch)
 //   --stretch-config <opts>   stretcher options for A/B tests, "key=value,...":
 //                             engine=rb3|passthrough, channels=together|apart,
-//                             formant=on|off, window=standard|short, limiter=clip|on|off,
-//                             release=<ms>, transients=restore|off, bypass=on|off,
+//                             formant=on|off, window=standard|short, limiter=on|clip|off, ceiling=<dBFS>,
+//                             release=<ms>, transients=restore|legacy|off, tdom=<dB>, bypass=on|off,
 //                             pitchmode=consistency|quality|speed
 //   --speed-schedule <list>   speed automation during --render-wav, keyed on output
 //                             seconds: "0=1.0,4=0.5,8=0.75" (tests live speed changes)
@@ -109,7 +109,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("speed", "playback speed factor (0.25..2.0), pitch preserved", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("pitch", "pitch shift in semitones (-12..12, fractional ok)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("cents", "fine pitch shift in cents (-100..100), added to --pitch", wxCMD_LINE_VAL_STRING);
-    p.AddLongOption("stretch-config", "stretcher options (A/B tests): engine=rb3|passthrough,channels=together|apart,formant=on|off,window=standard|short,limiter=clip|on|off,release=<ms>,transients=restore|off,bypass=on|off,pitchmode=consistency|quality|speed", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stretch-config", "stretcher options (A/B tests): engine=rb3|passthrough,channels=together|apart,formant=on|off,window=standard|short,limiter=on|clip|off,release=<ms>,ceiling=<dBFS>,transients=restore|legacy|off,tdom=<dB>,bypass=on|off,pitchmode=consistency|quality|speed", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("speed-schedule", "speed automation for renders: \"t=speed,...\" (output seconds)", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("stretch-bench", "log per-callback CPU time of the stretcher (real-time safety check)");
 }

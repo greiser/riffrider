@@ -44,3 +44,18 @@ tool whose process working directory differs from the PowerShell location.
 `results/` holds the last published run: `report.md` (tables), `report.json`
 (all numbers), and the 50 % spectrograms (`spectrogram_50_full.png`,
 `spectrogram_50_zoom.png`, and OURS / B alone).
+
+## Round 3: full-mix kit (`kit_eval.py`)
+
+```powershell
+C:\dev\deps\riffmaster\venv-eval\Scripts\python.exe src\stretch\eval\kit_eval.py --exe build\riffmaster.exe --out C:\tmp\kit --jobs 12 [--blind] [--clean] [--variants "legacy=limiter=clip,transients=legacy"]
+```
+
+Excerpts E1 (Bad Sign 66-84 s, hot master), E2 (Harkee 6-24 s, fast picking), E3 (It Ain't Easy 2-20 s, sustained
+chords + strings), E4 (Bad Sign 150-168 s, fresh hot section), E5 (Liz Nelson - Rainfall 4-22 s, clean guitar +
+voice), G1 (E1's guitar stem; OURS through the stem mixer, `--stem-solo guitar`), each at 50 % and 75 %.
+OURS = `riffmaster --render-wav --render-float` (real playback path); bar = `rubberband -3 -F --tempo`. Renders are
+aligned by onset-envelope cross-correlation, loudness-matched (BS.1770), and every metric runs the same code on both
+sides; one table per metric with A/B labels (`key.json` says which is which; `--blind` shuffles it per excerpt),
+plus `spectrogram_E3_50_{A,B}.png`. Last run: `results-r3/`. Known weakness: pYIN on full mixes quantises to its
+2-cent grid and finds few voiced frames on E5, so the pitch tables barely discriminate.

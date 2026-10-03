@@ -6,9 +6,18 @@
 // audio/Processors.h):
 //
 //   source -> Rubber Band R3 "finer", real-time mode, mid/side, formant-preserving
-//          -> TransientRestorer (original attacks put back when slowing down;
-//             bit-exact dry bypass at exactly 100 % / 0 st)
-//          -> output guard (soft clip of phase-vocoder overshoot, no gain riding)
+//          -> TransientRestorer (original attacks put back when slowing down, only
+//             in the band where the attack dominates; bit-exact dry bypass at
+//             exactly 100 % / 0 st)
+//          -> output guard (transparent lookahead limiter, -1 dBFS ceiling, slow
+//             release: headroom for phase-vocoder overshoot, no waveshaping)
+//
+// Real-time vs offline: measured, Rubber Band R3's real-time mode primed as
+// below produces the same samples as its offline mode (76 dB SNR vs the CLI
+// `rubberband -3 -F` with --ignore-clipping, 85 dB with pitchmode=quality;
+// R3 uses the same readahead/guidance in both modes), so a background
+// offline render would not change what is heard; only the start/end
+// handling differs, and that is reproduced here.
 //
 // Speed changes are applied on the audio thread each block (Rubber Band ramps
 // them without discontinuities); seeks are primed so output frame 0 is exactly
@@ -54,20 +63,25 @@ struct StretchConfig {
     bool passthrough = false;        // engine=passthrough: bypass (A/B testing only)
     bool channelsTogether = true;    // R3 mid/side stereo handling (channels=together|apart):
                                      // focused centre, mono-compatible, no phasy widening
-    bool limiter = true;             // output guard (limiter=clip|on|off): stretched loud masters
-                                     // overshoot 0 dBFS by 1-3 dB; never hard-clip them
-    bool softClip = true;            // limiter=clip (default): smooth knee 0.9 -> -0.1 dBFS on the
-                                     // overs only; limiter=on: lookahead gain-riding limiter
-                                     // (measurably adds spectral flux / level modulation)
-    double limiterReleaseMs = 20.0;  // release of limiter=on (release=<ms>)
+    bool limiter = true;             // output guard (limiter=on|clip|off). Stretched loud masters
+                                     // overshoot the source peak by 1-3 dB (phase-vocoder peaks).
+    bool softClip = false;           // limiter=on (default): transparent lookahead limiter, gain
+                                     // only moves when a stretched peak would pass the ceiling and
+                                     // then recovers slowly (no waveshaping, no pumping);
+                                     // limiter=clip: old tanh knee from 0.9 FS (distorts hot masters)
+    double limiterReleaseMs = 3000.0; // release of limiter=on (release=<ms>): slow, so on a loud
+                                      // master it acts as a near-static headroom gain
+    double limiterCeilingDb = -1.0;  // ceiling of limiter=on in dBFS (ceiling=<dB>)
     bool restoreTransients = true;   // put the original attacks back when slowing down
+    bool transientsAdaptive = true;  // transients=restore: adaptive band per onset; transients=legacy: round-1 splice
+    double transientDominanceDb = -3.0; // adaptive: attack vs preceding background needed to splice a band (tdom=<dB>)
                                      // (transients=restore|off, see TransientRestorer.h)
     bool unityBypass = true;         // bit-exact dry output at exactly 100 % / 0 st (bypass=on|off)
     bool formantPreserved = true;    // keep vocal/instrument timbre when pitch-shifting
     bool windowShort = false;        // R3 single-window mode: lower latency, lower quality
     int pitchMode = 2;               // 0 speed, 1 quality, 2 consistency (pitchmode=speed|quality|consistency)
     // Parses "key=value,..." (engine=rb3|passthrough, channels=together|apart,
-    // formant=on|off, window=standard|short, limiter=clip|on|off, release=<ms>,
+    // formant=on|off, window=standard|short, limiter=on|clip|off, release=<ms>, ceiling=<dBFS>,
     // transients=restore|off, bypass=on|off, pitchmode=consistency|quality|speed).
     // Returns false with *err on error.
     bool parse(const std::string& s, std::string* err);
@@ -75,23 +89,27 @@ struct StretchConfig {
 };
 
 // Output guard (stereo, RT-safe, no allocation after init), delayed by a
-// fixed lookahead. softClip (default): smooth tanh knee from 0.9 to the
-// ceiling, applied only to samples above 0.9 -- no gain riding, so no pumping
-// or added spectral flux. Otherwise: lookahead peak limiter (min-hold + box
-// smoothing, gain already down when a peak arrives). Needed because the
-// phase-vocoder output of a 0 dBFS master routinely overshoots by 1-3 dB.
+// fixed lookahead. Default: transparent lookahead peak limiter. The gain
+// request (ceiling / peak) is min-held over the lookahead and box-smoothed
+// over the same length, so the gain is already down (by a smooth ramp, never
+// a step) when a peak arrives, then released slowly (hundreds of ms): on a
+// loud master it settles a little below unity and stays there instead of
+// riding every peak, i.e. no waveshaping distortion, no pumping, crest factor
+// kept. softClip (limiter=clip, the old guard): delay plus a tanh knee from
+// 0.9 FS to the ceiling on every sample above 0.9 -- distorts hot masters.
 class PeakLimiter {
 public:
-    static constexpr int kLookahead = 64;           // frames (1.45 ms @ 44.1 kHz)
-    void init(int sampleRate, float ceiling = 0.9886f /* -0.1 dBFS */, double releaseMs = 20.0,
+    static constexpr int kLookahead = 256;          // frames (5.8 ms @ 44.1 kHz)
+    void init(int sampleRate, float ceiling = 0.8913f /* -1 dBFS */, double releaseMs = 3000.0,
               bool softClip = false);
     void reset() noexcept;
     // In place, interleaved stereo. Output is delayed by kLookahead frames.
     // active=false: pure delay (gain 1), used during the bit-exact unity bypass.
     void process(float* lr, size_t frames, bool active = true) noexcept;
     float gainReductionDb() const noexcept { return m_maxGrDb; }
+    int64_t limitedFrames() const noexcept { return m_limited; }   // frames with gain < -0.01 dB
 private:
-    float m_ceiling = 0.966f, m_release = 0.0f;
+    float m_ceiling = 0.8913f, m_release = 0.0f;
     bool m_softClip = false;
     std::array<float, kLookahead * 2> m_delay{};    // audio delay line (interleaved)
     std::array<float, kLookahead + 1> m_hold{};     // gain requests for the min-hold
@@ -100,6 +118,7 @@ private:
     double m_boxSum = kLookahead;
     float m_env = 1.0f;
     float m_maxGrDb = 0.0f;
+    int64_t m_limited = 0;
 };
 
 class RubberBandStretch final : public ITimeStretch {

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <sstream>
@@ -46,8 +47,12 @@ bool StretchConfig::parse(const std::string& s, std::string* err)
         else if (k == "limiter" && v == "on") { limiter = true; softClip = false; }
         else if (k == "limiter" && v == "clip") { limiter = true; softClip = true; }
         else if (k == "release" && std::atof(v.c_str()) > 0) limiterReleaseMs = std::atof(v.c_str());
+        else if (k == "ceiling" && !v.empty() && std::atof(v.c_str()) <= 0.0 && std::atof(v.c_str()) >= -12.0)
+            limiterCeilingDb = std::atof(v.c_str());
         else if (k == "limiter" && v == "off") limiter = false;
-        else if (k == "transients" && v == "restore") restoreTransients = true;
+        else if (k == "transients" && v == "restore") { restoreTransients = true; transientsAdaptive = true; }
+        else if (k == "tdom" && !v.empty()) transientDominanceDb = std::atof(v.c_str());
+        else if (k == "transients" && v == "legacy") { restoreTransients = true; transientsAdaptive = false; }
         else if (k == "transients" && v == "off") restoreTransients = false;
         else if (k == "pitchmode" && v == "speed") pitchMode = 0;
         else if (k == "pitchmode" && v == "quality") pitchMode = 1;
@@ -67,8 +72,18 @@ std::string StretchConfig::describe() const
     d += formantPreserved ? ",formant=on" : ",formant=off";
     d += windowShort ? ",window=short" : ",window=standard";
     d += !limiter ? ",limiter=off" : softClip ? ",limiter=clip" : ",limiter=on";
-    if (limiter && !softClip) d += ",release=" + std::to_string(int(limiterReleaseMs));
-    d += restoreTransients ? ",transients=restore" : ",transients=off";
+    if (limiter && !softClip) {
+        d += ",release=" + std::to_string(int(limiterReleaseMs));
+        char buf[32];
+        std::snprintf(buf, sizeof buf, ",ceiling=%.1f", limiterCeilingDb);
+        d += buf;
+    }
+    d += !restoreTransients ? ",transients=off" : transientsAdaptive ? ",transients=restore" : ",transients=legacy";
+    if (restoreTransients && transientsAdaptive) {
+        char buf[32];
+        std::snprintf(buf, sizeof buf, ",tdom=%.1f", transientDominanceDb);
+        d += buf;
+    }
     d += unityBypass ? ",bypass=on" : ",bypass=off";
     return d;
 }
@@ -126,7 +141,7 @@ void PeakLimiter::process(float* lr, size_t frames, bool active) noexcept
             m_boxSum = sum;
         }
         const float g = active ? std::min(1.0f, float(m_boxSum / kLookahead)) : 1.0f;
-        if (g < 0.999f) m_maxGrDb = std::min(m_maxGrDb, 20.0f * std::log10(g));
+        if (g < 0.99885f) { m_maxGrDb = std::min(m_maxGrDb, 20.0f * std::log10(g)); ++m_limited; }
         float* d = &m_delay[size_t(m_pos) * 2];
         const float o0 = d[0] * g, o1 = d[1] * g;
         d[0] = x[0];
@@ -185,8 +200,11 @@ void RubberBandStretch::prepare(int sampleRate, int channels, size_t maxBlockFra
     m_inPtr.resize(size_t(m_channels));
     m_outPtr.resize(size_t(m_channels));
     for (int c = 0; c < m_channels; ++c) { m_inPtr[c] = m_in[c].data(); m_outPtr[c] = m_out[c].data(); }
-    m_restorer.init(m_sampleRate, m_cfg.restoreTransients, m_cfg.unityBypass);
-    m_limiter.init(m_sampleRate, 0.9886f, m_cfg.limiterReleaseMs, m_cfg.softClip);
+    m_restorer.init(m_sampleRate, m_cfg.restoreTransients, m_cfg.unityBypass, m_cfg.transientsAdaptive,
+                    float(m_cfg.transientDominanceDb));
+    m_limiter.init(m_sampleRate,
+                   m_cfg.softClip ? 0.9886f /* -0.1 dBFS */ : float(std::pow(10.0, m_cfg.limiterCeilingDb / 20.0)),
+                   m_cfg.limiterReleaseMs, m_cfg.softClip);
 
     // Warm-up off the audio thread: run ~0.2 s of silence through the whole
     // chain so first-touch costs (page faults, FFT tables, ring buffers) are

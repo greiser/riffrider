@@ -21,6 +21,15 @@
 //                                     smeared (HF pre/post energy ratio worse
 //                                     than the source's) are replaced.
 //
+// Adaptive mode (default): the band is chosen per onset -- above 1.2, 2.5 or
+// 5 kHz, the lowest in which the source attack is at least 3 dB above the
+// sustained background just before it; with none, the onset is left alone
+// (dense strummed chords + strings: swapping re-phased sustained partials for
+// the unstretched source only adds flutter and doubled strokes). Windows are
+// 10 + 10 ms with 4 ms crossfades whose gain is compensated for the measured
+// correlation of the two signals (no level dip or bump at the seams).
+// Legacy mode (transients=legacy): always the band above 1.2 kHz, 15 + 12 ms.
+//
 // Only the band above ~1.2 kHz is replaced, so sustained bass/low-mid notes
 // (whose phase the stretcher has legitimately rotated) are never crossfaded
 // against themselves; the split is complementary (LF = LP(x), HF = x - LF),
@@ -45,7 +54,13 @@ namespace rm {
 class TransientRestorer {
 public:
     static constexpr int kUnityXfade = 256;             // dry -> stretched crossfade (5.8 ms)
-    void init(int sampleRate, bool enabled, bool unityBypass);
+    // adaptive (default): per onset, splice only the band in which the attack
+    // clearly dominates the sustained background (split 1.2 / 2.5 / 5 kHz,
+    // the lowest that qualifies; none = leave the onset alone), with shorter
+    // windows and correlation-compensated crossfades. adaptive=false: the
+    // round-1 behaviour (always the band above 1.2 kHz, 15 + 12 ms windows).
+    void init(int sampleRate, bool enabled, bool unityBypass, bool adaptive = true, float dominanceDb = -3.0f);
+    int skippedCount() const noexcept { return m_skipped; }
     void reset() noexcept;
     bool enabled() const noexcept { return m_enabled; }
     // Extra output delay this stage adds (frames).
@@ -108,6 +123,12 @@ private:
 
     // input side
     Biquad m_inLpL, m_inLpR, m_detHp;
+    static constexpr int kBands = 3;                     // splice bands: above 1.2 / 2.5 / 5 kHz
+    bool m_adaptive = true;
+    float m_dominanceDb = -3.0f;                         // attack must beat the background by this
+    std::array<Biquad, kBands * 2> m_inLpK, m_outLpK;    // per-band splits (L/R), band 0 = 1.2 kHz
+    std::array<std::vector<float>, kBands> m_inHfK;      // interleaved stereo source HF per band (b >= 1)
+    std::array<std::vector<float>, kBands> m_outHfK;     // stretcher HF per band, unmodified by splices
     std::vector<float> m_inHf;                           // interleaved stereo HF of the source
     std::vector<float> m_inDry;                          // interleaved stereo source (unity bypass)
     int64_t m_fed = 0;
@@ -128,6 +149,7 @@ private:
     std::vector<float> m_dryMix;                         // 1 = dry source, 0 = stretcher
     int64_t m_w = 0, m_r = 0, m_scan = 0;
     int m_restored = 0;
+    int m_skipped = 0;                                   // onsets left alone (no dominant band)
 };
 
 } // namespace rm
