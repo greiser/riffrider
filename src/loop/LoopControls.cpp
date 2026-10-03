@@ -986,9 +986,10 @@ void LoopControls::applyTrainer()
 {
     const TrainerSettings ti = trainer();
     m_ctrl->setCountIn(ti.countInBeats, ti.countInEveryPass);
-    const bool keepSpeed = m_ctrl->speedTrainerOn() && m_state.speedUp;
+    const bool speedUp = m_state.speedUp && !m_speedUpSuspended;
+    const bool keepSpeed = m_ctrl->speedTrainerOn() && speedUp;
     const double cur = keepSpeed ? m_ctrl->trainerSpeed() : m_state.speedStart / 100.0;
-    m_ctrl->setSpeedTrainer(m_state.speedUp, cur, m_state.speedStep / 100.0, m_state.speedEvery, m_state.speedTarget / 100.0);
+    m_ctrl->setSpeedTrainer(speedUp, cur, m_state.speedStep / 100.0, m_state.speedEvery, m_state.speedTarget / 100.0);
 }
 
 void LoopControls::setCrossfadeMs(double ms)

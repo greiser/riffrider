@@ -143,9 +143,11 @@ int RunLoopSelfTest(LoopControls& L)
     T.check(L.loopB() == bars[22], "] sets B at the playhead", L.loopB(), bars[22]);
 
     // 8. sections: save, loop by digit, click a chip
+    // (When the song's saved sections already hold this exact loop, M selects that section instead.)
     const size_t n0 = L.sections().size();
+    const size_t want = n0 + (L.activeSection() >= 0 ? 0 : 1);
     T.key('M');
-    T.check(L.sections().size() == n0 + 1 && L.activeSection() >= 0, "M saves the loop as a section", long(L.sections().size()), long(n0 + 1));
+    T.check(L.sections().size() == want && L.activeSection() >= 0, "M saves the loop as a section", long(L.sections().size()), long(want));
     T.key('1');
     T.check(!L.sections().empty() && L.loopA() == L.sections()[0].a && L.loopB() == L.sections()[0].b, "1 loops section 1",
             L.loopA(), L.sections().empty() ? 0 : L.sections()[0].a);

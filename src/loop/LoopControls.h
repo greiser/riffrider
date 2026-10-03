@@ -151,6 +151,9 @@ public:
     // ---- trainer -------------------------------------------------------------------
     TrainerSettings trainer() const;
     void setTrainer(const TrainerSettings& t);
+    // Test harnesses (--count-in-check): hold the song's saved speed-up off for this session
+    // without changing or saving it; false applies the saved trainer again.
+    void suspendSpeedTrainer(bool on) { m_speedUpSuspended = on; applyTrainer(); }
     void setCrossfadeMs(double ms);
 
     // Views register here to repaint when anything changes.
@@ -199,6 +202,7 @@ private:
     std::vector<std::function<void()>> m_listeners;
     int m_lastPasses = -1;
     double m_lastTrainerSpeed = -1;
+    bool m_speedUpSuspended = false;
     bool m_edgeDrag = false;
     bool m_edgeDragB = false;
     NudgeStep m_nudgeStep = NudgeStep::Ms10;

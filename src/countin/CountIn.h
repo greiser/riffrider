@@ -37,6 +37,7 @@ struct CountInSettings {
     int volume = 80;           // percent, separate from the music
     bool everyPass = false;    // also before every loop pass (trainer)
     bool alignToBar = false;   // starting mid-bar: start on the nearest bar line instead
+                               // (otherwise a start between beats moves to the nearest beat)
 
     int totalBeats(int beatsPerBar) const { return bars > 0 ? bars * std::max(1, beatsPerBar) : std::max(1, beats); }
     std::string lengthLabel() const;               // "1 bar", "2 bars", "3 beats"
@@ -63,8 +64,10 @@ public:
     // ---- UI thread
     void setSettings(const CountInSettings& s);
     // Tempo: source frames per beat at 100 % (0 = unknown: 120 BPM), beats per
-    // bar, and the bar starts (source frames) for "start on the nearest bar line".
-    void setTempo(double beatFramesSource, int beatsPerBar, std::vector<int64_t> bars);
+    // bar, the bar starts (source frames) for "start on the nearest bar line" and
+    // the beat grid (source frames): a start that is not on a beat moves to the
+    // nearest beat, so the music enters on the song's beat grid, in phase with the clicks.
+    void setTempo(double beatFramesSource, int beatsPerBar, std::vector<int64_t> bars, std::vector<int64_t> beats = {});
     // Never moved by alignment (the enabled loop's start), -1 = none.
     void setLoopStart(int64_t a) { m_loopStart = a; }
     // Display-only countdown (screenshots): beat 0..n-1 shown as counting, -1 = live.
@@ -95,7 +98,7 @@ private:
     std::atomic<int> m_bpb{4};
     std::atomic<int64_t> m_loopStart{-1};
     std::mutex m_barsMutex;                               // UI-thread only (alignment)
-    std::vector<int64_t> m_barStarts;
+    std::vector<int64_t> m_barStarts, m_beatGrid;
 
     // current plan (written by plan(): UI thread before the engine picks it up,
     // or the audio thread for LoopPass)

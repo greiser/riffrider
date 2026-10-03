@@ -180,9 +180,17 @@ public:
                       static_cast<long long>(ciFrames), static_cast<long long>(firstNonZero));
         expect(firstNonZero >= 0 && firstNonZero < 4, buf);
         if (expectStart >= 0) {
-            std::snprintf(buf, sizeof(buf), "music starts at source frame %lld, want %lld", static_cast<long long>(plan.startPos),
-                          static_cast<long long>(expectStart));
+            std::snprintf(buf, sizeof(buf), "music starts at source frame %lld, want %lld (asked %lld)", static_cast<long long>(plan.startPos),
+                          static_cast<long long>(expectStart), static_cast<long long>(pos));
             expect(plan.startPos == expectStart, buf);
+        }
+        {
+            // In phase with the clicks: the music enters on a beat of the song's beat grid.
+            const auto& grid = m_L->beats();
+            const bool onBeat = std::binary_search(grid.begin(), grid.end(), plan.startPos);
+            std::snprintf(buf, sizeof(buf), "music starts on a beat of the song (source frame %lld is %s the beat grid)",
+                          static_cast<long long>(plan.startPos), onBeat ? "on" : "NOT on");
+            expect(onBeat, buf);
         }
         // At 100 % the stretcher bypasses (bit-exact unity path): the music IS the song from startPos.
         double srcDiff = -1;
@@ -310,6 +318,101 @@ public:
         failures += int(fails.size());
     }
 
+    // Trainer speed-up on (start 70 %, +10 % every pass): the every-pass count-in follows the new speed.
+    // Count-in at 70 %, pass 1, count-in at 80 %, pass 2 on its downbeat, the same music as a plain 80 % start at A.
+    void runEveryPassSpeedUp(const std::string& name, CountInSettings s, int64_t a, int64_t b)
+    {
+        auto& ci = CountIn::Get();
+        auto& e = AppContext::Get().engine();
+        const int sr = e.sampleRate();
+        s.everyPass = true;
+        ci.setSettings(s);
+        setSpeed(0.7);
+        m_L->setRegion(a, b, true);
+        m_L->controller()->setSpeedTrainer(true, 0.7, 0.1, 1, 1.0);
+        m_L->controller()->resetPasses();
+        const int bpb = m_L->analysisReady() ? m_L->analysis().beatsPerBar : 4;
+        const int beats = s.totalBeats(bpb);
+        e.seek(a);
+        const int64_t ciFrames = e.countInFramesForStart();
+        const int64_t bf1 = ci.generator()->beatFramesAt(0.7), bf2 = ci.generator()->beatFramesAt(0.8);
+        const int64_t pass1 = int64_t(double(b - a) / 0.7), pass2 = int64_t(double(b - a) / 0.8);
+        const int64_t music = std::max<int64_t>(sr / 4, std::min<int64_t>(SecondsToFrames(1.5, sr), pass2 - sr / 2 - sr / 8));
+        const int64_t total = ciFrames + pass1 + sr / 2 + int64_t(beats) * bf2 + music;
+        std::vector<float> v = render(a, total);
+        WriteWavFile(m_dir + "/" + name + ".wav", v.data(), total, sr, kChannels, true);
+        m_L->controller()->setSpeedTrainer(false, 1.0, 0.0, 1, 1.0);
+
+        std::vector<std::string> fails;
+        auto expect = [&](bool ok, const std::string& what) {
+            Log("count-in-check %s: %s: %s", ok ? "PASS" : "FAIL", name.c_str(), what.c_str());
+            if (!ok) fails.push_back(what);
+        };
+        char buf[400];
+        const auto clicks = FindCountInClicks(v, bf1, float(s.volume) / 100.0f);
+        std::snprintf(buf, sizeof(buf), "%zu clicks in two count-ins, want %d", clicks.size(), 2 * beats);
+        expect(int(clicks.size()) == 2 * beats, buf);
+        int64_t second = -1, m2 = -1;
+        if (int(clicks.size()) == 2 * beats) {
+            bool ok = true;
+            second = clicks[size_t(beats)].frame;
+            for (int k = 0; k < beats; ++k) {
+                ok = ok && clicks[size_t(k)].frame == int64_t(k) * bf1 && clicks[size_t(beats + k)].frame == second + int64_t(k) * bf2;
+                ok = ok && clicks[size_t(k)].accent == (k % bpb == 0) && clicks[size_t(beats + k)].accent == (k % bpb == 0);
+            }
+            std::snprintf(buf, sizeof(buf), "count-in 1 spaced %lld frames (70 %%), count-in 2 spaced %lld frames (80 %% = 60/(BPM x 0.8)), accents on beat 1",
+                          static_cast<long long>(bf1), static_cast<long long>(bf2));
+            expect(ok, buf);
+            m2 = second + int64_t(beats) * bf2;
+            int64_t firstNonZero = -1;
+            for (int64_t k = 0; k < 16 && m2 + k < total && firstNonZero < 0; ++k)
+                if (v[size_t(m2 + k) * kChannels] != 0.0f || v[size_t(m2 + k) * kChannels + 1] != 0.0f) firstNonZero = k;
+            double pre = 0;
+            for (int64_t i = clicks.back().frame + std::min<int64_t>(sr * 40 / 1000, bf2 * 6 / 10); i < m2; ++i)
+                pre = std::max(pre, double(std::abs(v[size_t(i) * kChannels])));
+            std::snprintf(buf, sizeof(buf), "pass 2 music starts one 80 %% beat after the last click (output frame %lld, first non-zero +%lld, silence before: %.3g)",
+                          static_cast<long long>(m2), static_cast<long long>(firstNonZero), pre);
+            expect(firstNonZero >= 0 && firstNonZero < 4 && pre == 0.0, buf);
+        }
+        std::snprintf(buf, sizeof(buf), "trainer advanced to pass %d", m_L->controller()->passes());
+        expect(m_L->controller()->passes() == 1, buf);
+        // Pass 2 is A at 80 %: compare with a plain 80 % start at A (loop, trainer and count-in off).
+        if (m2 >= 0) {
+            CountInSettings off = s;
+            off.enabled = false;
+            ci.setSettings(off);
+            m_L->setEnabled(false);
+            setSpeed(0.8);
+            const int64_t n = std::min<int64_t>(music, total - m2);
+            std::vector<float> plain = render(a, n);
+            m_L->setEnabled(true);
+            ci.setSettings(s);
+            auto corr = [&](int lag) {
+                double xy = 0, xx = 0, yy = 0;
+                for (int64_t k = 512; k < n - 512; ++k) {
+                    const double x = plain[size_t(k) * kChannels], y = v[size_t(m2 + k + lag) * kChannels];
+                    xy += x * y; xx += x * x; yy += y * y;
+                }
+                return xy / std::sqrt(std::max(1e-30, xx * yy));
+            };
+            int bestLag = 0;
+            double best = -2;
+            for (int lag = -256; lag <= 256; ++lag) { const double r = corr(lag); if (r > best) { best = r; bestLag = lag; } }
+            std::snprintf(buf, sizeof(buf), "pass 2 is the song from A at 80 %%, aligned to the sample (best lag %d frames, correlation %.4f)", bestLag, best);
+            expect(bestLag == 0 && best > 0.98, buf);
+        }
+
+        std::ostringstream j;
+        j << "    {\"name\": \"" << name << "\", \"pass\": " << (fails.empty() ? "true" : "false") << ", \"speedPass1\": 0.7, \"speedPass2\": 0.8"
+          << ", \"loopA\": " << a << ", \"loopB\": " << b << ", \"beats\": " << beats << ", \"beatFramesPass1\": " << bf1
+          << ", \"beatFramesPass2\": " << bf2 << ", \"countInFrames\": " << ciFrames << ", \"secondCountInOutputFrame\": " << second
+          << ", \"pass2MusicOutputFrame\": " << m2 << ", \"clicks\": [";
+        for (size_t k = 0; k < clicks.size(); ++k) j << (k ? ", " : "") << clicks[k].frame;
+        j << "], \"wav\": \"" << name << ".wav\", \"fails\": " << fails.size() << "}";
+        caseJson.push_back(j.str());
+        failures += int(fails.size());
+    }
+
 private:
     CliContext& m_c;
     LoopControls* m_L;
@@ -334,6 +437,9 @@ int RunCountInCheck(CliContext& c, const std::string& dir)
     const bool loopWas = L->enabled();
     const int64_t la = L->loopA(), lb = L->loopB();
     L->setRegion(la, lb, false);
+    // The song's saved trainer (speed-up) must not change the speed between passes of the fixed-speed
+    // cases; it is restored at the end, and one case turns speed-up on explicitly.
+    L->suspendSpeedTrainer(true);
 
     Checker k(c, L, sc, dir);
     CountInSettings oneBar;
@@ -349,7 +455,16 @@ int RunCountInCheck(CliContext& c, const std::string& dir)
     L->setRegion(bars[12], bars[14], false);
     k.runEveryPass("everypass", oneBar, 0.7, bars[12], bars[13]);
     k.runEveryPass("everypass100", oneBar, 1.0, bars[12], bars[13]);
+    k.runEveryPassSpeedUp("everypass-speedup", oneBar, bars[12], bars[14]);
     L->setRegion(bars[12], bars[13], false);
+    // Starting between beats (alignment off, the default): the music moves to the nearest beat.
+    const auto& grid = L->beats();
+    const auto bi = size_t(std::lower_bound(grid.begin(), grid.end(), bars[16]) - grid.begin());
+    if (bi + 3 < grid.size()) {
+        const int64_t g0 = grid[bi + 1], g1 = grid[bi + 2];
+        k.runCase("midbeat", oneBar, 1.0, g0 + (g1 - g0) * 2 / 5, 3.0, g0);      // 40 % into a beat: back to it
+        k.runCase("midbeat70", oneBar, 0.7, g0 + (g1 - g0) * 3 / 5, 3.0, g1);    // 60 % into a beat: on to the next
+    }
     CountInSettings align = oneBar;
     align.bars = 0;
     align.beats = 3;
@@ -365,6 +480,8 @@ int RunCountInCheck(CliContext& c, const std::string& dir)
     f << "  ]\n}\n";
 
     ci.setSettings(saved);
+    L->suspendSpeedTrainer(false);
+    L->controller()->resetPasses();
     k.setSpeed(savedSpeed);
     L->setRegion(la, lb, loopWas);
     Log("count-in-check: %d failure(s); WAVs and countin-check.json in %s", k.failures, dir.c_str());

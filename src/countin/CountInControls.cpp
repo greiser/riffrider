@@ -56,7 +56,7 @@ void CountInControls::syncTempo()
     m_fedBeat = bf;
     m_fedBars = nb;
     m_fedBpb = bpb;
-    gen->setTempo(bf, bpb, m_loop->bars());
+    gen->setTempo(bf, bpb, m_loop->bars(), m_loop->beats());
     refreshTransport();
 }
 
@@ -188,7 +188,8 @@ void CountInControls::showSettings(wxWindow* anchor)
     v->Add(every, 0, wxLEFT | wxRIGHT, pad);
     v->AddSpacer(p->FromDIP(8));
     auto* align = new ui::Switch(p, wxID_ANY, "Start on the nearest bar line");
-    align->SetToolTip("Starting in the middle of a bar: begin on the closest downbeat instead, so the count lands on beat 1");
+    align->SetToolTip("Starting in the middle of a bar: begin on the closest downbeat instead, so the count lands on beat 1. "
+                     "When this is off, playback still starts on the closest beat, so the song stays in time with the clicks.");
     v->Add(align, 0, wxLEFT | wxRIGHT, pad);
     v->AddSpacer(p->FromDIP(10));
     auto* note = new ui::Caption(p, "", ui::pal::text3, ui::Type::Small);

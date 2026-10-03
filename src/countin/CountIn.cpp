@@ -62,13 +62,24 @@ void CountInGenerator::setSettings(const CountInSettings& s)
     m_enabled = s.enabled;
 }
 
-void CountInGenerator::setTempo(double beatFramesSource, int beatsPerBar, std::vector<int64_t> bars)
+void CountInGenerator::setTempo(double beatFramesSource, int beatsPerBar, std::vector<int64_t> bars, std::vector<int64_t> beats)
 {
     m_beatSrc = beatFramesSource > 1000 ? beatFramesSource : 60.0 * kEngineSampleRate / 120.0;
     m_bpb = std::max(1, beatsPerBar);
     std::lock_guard lock(m_barsMutex);
     m_barStarts = std::move(bars);
+    m_beatGrid = std::move(beats);
 }
+
+namespace {
+int64_t Nearest(const std::vector<int64_t>& grid, int64_t pos)
+{
+    auto it = std::upper_bound(grid.begin(), grid.end(), pos);
+    int64_t best = it == grid.begin() ? *it : *(it - 1);
+    if (it != grid.end() && std::llabs(*it - pos) < std::llabs(best - pos)) best = *it;
+    return std::max<int64_t>(0, best);
+}
+} // namespace
 
 double CountInGenerator::bpm() const { return 60.0 * kEngineSampleRate / m_beatSrc.load(); }
 
@@ -87,14 +98,15 @@ ICountIn::Plan CountInGenerator::plan(Trigger t, int64_t pos, double speed) noex
     const int64_t beatOut = beatFramesAt(speed);
 
     int64_t start = pos;
-    if (t != Trigger::LoopPass && m_align.load() && pos != m_loopStart.load()) {
-        // Starting mid-bar: move to the nearest bar line so the music enters on a downbeat.
+    if (t != Trigger::LoopPass && pos != m_loopStart.load()) {
+        // The clicks are a beat grid ending one beat before the music, so the music must start ON a
+        // beat of the song or the song's beats fall between the clicks. Starting between beats moves
+        // the start to the nearest beat (or, with "start on the nearest bar line", the nearest bar
+        // line, so the music enters on a downbeat). The loop's own start (A) is never moved.
         std::unique_lock lock(m_barsMutex, std::try_to_lock);
-        if (lock.owns_lock() && !m_barStarts.empty()) {
-            auto it = std::upper_bound(m_barStarts.begin(), m_barStarts.end(), pos);
-            int64_t best = it == m_barStarts.begin() ? *it : *(it - 1);
-            if (it != m_barStarts.end() && std::llabs(*it - pos) < std::llabs(best - pos)) best = *it;
-            start = std::max<int64_t>(0, best);
+        if (lock.owns_lock()) {
+            if (m_align.load() && !m_barStarts.empty()) start = Nearest(m_barStarts, pos);
+            else if (!m_beatGrid.empty()) start = Nearest(m_beatGrid, pos);
         }
     }
 
