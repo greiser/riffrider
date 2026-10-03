@@ -64,6 +64,10 @@ public:
     ~WaveformPanel() override;
 
     void setAudio(AudioDataPtr audio);
+    // Same song, edited audio (edit piece): rebuilds the peaks but keeps the view (clamped),
+    // selection, loop overlay, amplitude zoom and playhead. restartSpectrum = false for live
+    // level previews (the spectral display catches up on the next commit).
+    void replaceAudio(AudioDataPtr audio, bool restartSpectrum = true);
     void setPlayhead(int64_t frame);
     int64_t playhead() const { return m_playhead; }
 
@@ -80,6 +84,18 @@ public:
     std::function<void(int64_t frame)> onSeek;
     std::function<void(int64_t a, int64_t b)> onRangeSelected;
     std::function<void(int64_t a, int64_t b)> onRangeTyped;
+    // The edit selection changed (drag, Shift+click extend, typed fields, click = cleared:
+    // a == b). Fired for every change, linked to the loop or not.
+    std::function<void(int64_t a, int64_t b)> onSelectionChanged;
+    // Linked: a drag / typed selection also sets the practice loop (onRangeSelected /
+    // onRangeTyped, the pre-edit behavior). Unlinked (default): the selection is only the
+    // edit selection; the loop changes through the loop lane, sections, keys or "Loop selection".
+    void setSelectionLinkedToLoop(bool on) { m_linkLoop = on; }
+    bool selectionLinkedToLoop() const { return m_linkLoop; }
+    bool hasSelection() const { return m_hasSel; }
+    int64_t selectionStart() const { return m_selA; }
+    int64_t selectionEnd() const { return m_selB; }
+    void clearSelection();
 
     // Coordinate helpers (client pixels <-> source frames).
     int64_t xToFrame(int x) const;
@@ -235,6 +251,7 @@ private:
     bool m_loopOn = false;
     int64_t m_selA = 0, m_selB = 0;
     bool m_hasSel = false;
+    bool m_linkLoop = false;
 
     Drag m_drag = Drag::None;
     int m_dragX0 = 0, m_dragY0 = 0;

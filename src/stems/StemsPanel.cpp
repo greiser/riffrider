@@ -303,6 +303,7 @@ StemsPanel::StemsPanel(wxWindow* parent) : wxPanel(parent), m_timer(this)
     }
     m_timer.Start(33);
     AppContext::Get().addTrackListener([this](const AudioDataPtr& a, const std::string& p) { onTrack(a, p); });
+    AppContext::Get().addEditListener([this](const AudioDataPtr& a, const AppContext::TrackEdit& e) { onAudioEdited(a, e.matchesFile); });
     updateUi();
 }
 
@@ -409,9 +410,56 @@ std::vector<std::string> StemsPanel::expectedStems() const
 // ---------------------------------------------------------------------------
 // Track -> hash -> cache
 
+void StemsPanel::onAudioEdited(const AudioDataPtr& audio, bool matchesFile)
+{
+    if (!audio) return;
+    if (matchesFile && !m_path.empty()) {
+        if (m_stale) Log("stems: the audio matches the file again (edits undone); looking up its stems");
+        onTrack(audio, m_path);
+        return;
+    }
+    bool hadStems = m_stale || m_mixer || m_set || m_phase == Phase::Ready || m_phase == Phase::Loading ||
+                          (m_phase == Phase::Separating && m_job.running());
+    if (!hadStems && m_phase == Phase::Hashing && !m_path.empty()) {
+        // Edited before the file was identified: look the original up now (a quick hash, ~50 ms).
+        if (m_fileHash.empty()) m_fileHash = HashFileSha256(m_path);
+        hadStems = !m_fileHash.empty() && !StemCache::Find(m_fileHash, m_model).empty();
+    }
+    ++m_gen;
+    m_pendingSeparate = false;
+    m_mixer.reset();          // AppContext already pointed the engine at the edited audio
+    m_peaks.clear();
+    m_set.reset();
+    m_track = audio;
+    m_hash.clear();
+    m_error.clear();
+    if (hadStems && !m_stale) Log("stems: STALE - the stems were split from the audio before the edit; offering to re-split");
+    m_stale = hadStems;
+    if (m_path.empty()) { m_phase = Phase::Failed; m_error = "This track has no file on disk to separate."; updateUi(); return; }
+    m_phase = Phase::Hashing;
+    updateUi();
+    // The edited audio has no file of its own yet: identify it by its samples.
+    const unsigned gen = m_gen;
+    std::weak_ptr<int> alive = m_alive;
+    std::thread([this, alive, gen, audio] {
+        Sha256Stream sha;
+        static const char kTag[] = "riffmaster-edited-audio-v1";
+        sha.update(kTag, sizeof kTag);
+        sha.update(audio->samples.data(), audio->samples.size() * sizeof(float));
+        std::string hash = sha.hex();
+        wxTheApp->CallAfter([this, alive, gen, hash] {
+            if (alive.expired()) return;
+            Log("stems: edited audio sha256 %s", hash.c_str());
+            onHashed(gen, hash);
+        });
+    }).detach();
+}
+
 void StemsPanel::onTrack(const AudioDataPtr& audio, const std::string& path)
 {
     ++m_gen;
+    m_stale = false;
+    m_fileHash.clear();
     m_pendingSeparate = false;
     m_mixer.reset();          // AppContext already pointed the engine at the new track
     m_peaks.clear();
@@ -438,6 +486,7 @@ void StemsPanel::onTrack(const AudioDataPtr& audio, const std::string& path)
         wxTheApp->CallAfter([this, alive, gen, hash, ms] {
             if (alive.expired()) return;
             Log("stems: sha256 %s (%.0f ms)", hash.c_str(), ms);
+            if (gen == m_gen) m_fileHash = hash;
             onHashed(gen, hash);
         });
     }).detach();
@@ -531,6 +580,7 @@ void StemsPanel::loadStemSet(const StemSet& set)
             const int64_t timeline = m_track ? m_track->frames() : mix->frames();
             auto mixer = std::make_shared<StemMixer>(mix, std::move(stems), names, timeline, offset, m_track);
             if (m_phase != Phase::Separating) m_phase = Phase::Ready;   // a forced re-split keeps going
+            m_stale = false;                                              // these stems match the audio
             m_peaks = std::move(peaks);
             installMixer(mixer);
             updateUi();
@@ -730,9 +780,17 @@ void StemsPanel::updateUi()
                 return mb > 0 ? wxString::Format(" The first time, the model files (%.0f MB) are downloaded once.", mb)
                               : wxString();
             }());
+        if (m_stale) {
+            m_subtitle->SetLabel(wxString::Format("%s - edited: stems out of date", Duration(m_track->durationSeconds())));
+            body = wxString::Format(
+                "You edited this song's audio on the Practice tab, so the stems split from it before no longer line "
+                "up with it. They are switched off until you re-split.\nRe-splitting the edited audio takes %s; "
+                "it is cached separately, and undoing your edits brings the original stems straight back.",
+                EstimateText(m_model, m_shifts, m_track->durationSeconds()));
+        }
         if (otherJob) body += "\n\nBusy: another song is being separated. Cancel it to start this one.";
-        m_view->showMessage("Split this song into stems", body, names, false,
-                            otherJob ? wxString() : wxString("Separate stems"));
+        m_view->showMessage(m_stale ? "Stems are out of date" : "Split this song into stems", body, names, false,
+                            otherJob ? wxString() : wxString(m_stale ? "Re-split stems" : "Separate stems"));
         break;
     }
     case Phase::Separating:
@@ -775,7 +833,7 @@ void StemsPanel::updateUi()
     m_qualityBtn->Enable(!separating);
     m_delete->Show(hasTrack);
     updateOptionLabels();
-    wxString sepLabel = "Separate stems";
+    wxString sepLabel = m_stale ? "Re-split stems" : "Separate stems";
     bool sepEnabled = false;
     switch (m_phase) {
     case Phase::NotSeparated: sepEnabled = !otherJob; break;

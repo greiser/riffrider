@@ -24,7 +24,7 @@
 
 namespace rm {
 
-static const CliModule* const kModules[] = {&kStretchCli, &kLoopCli, &kWaveformCli, &kStemsCli};
+static const CliModule* const kModules[] = {&kStretchCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kEditCli};
 
 class RiffMasterApp : public wxApp {
 public:
@@ -65,6 +65,7 @@ void RiffMasterApp::registerOptions(wxCmdLineParser& p)
     p.AddLongSwitch("render-float", "write --render-wav as 32-bit float WAV (no 16-bit quantisation or clamping)");
     p.AddLongOption("screenshot", "save the main window client area to PNG, then exit", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("screenshot-delay", "ms to wait for layout/paint before the screenshot (default 400)", wxCMD_LINE_VAL_NUMBER);
+    p.AddLongSwitch("screenshot-menubar", "the screenshot also covers the menu bar strip above the client area");
     p.AddLongOption("exit-after", "quit after N seconds", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("no-audio", "do not open an audio output device");
     p.AddLongOption("log", "also write log lines to this file", wxCMD_LINE_VAL_STRING);
@@ -119,7 +120,7 @@ bool RiffMasterApp::OnInit()
     m_shotTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
         wxString png;
         m_cli->Found("screenshot", &png);
-        finish(SaveWindowScreenshot(m_frame, png) ? m_exitCode : 4);
+        finish(SaveWindowScreenshot(m_frame, png, m_cli->Found("screenshot-menubar")) ? m_exitCode : 4);
     });
     m_exitTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) { finish(m_exitCode); });
     CallAfter([this] { runAutomation(); });

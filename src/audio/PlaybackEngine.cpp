@@ -134,6 +134,29 @@ void PlaybackEngine::setSource(AudioSourcePtr src)
     m_playhead = 0;
 }
 
+void PlaybackEngine::swapSource(AudioSourcePtr src, int64_t seekTo)
+{
+    AudioSourcePtr old;
+    {
+        std::lock_guard lock(m_graphMutex);
+        old = std::move(m_source);
+        m_source = std::move(src);
+        m_reader->source = m_source.get();
+        const int64_t len = m_source ? m_source->length() : 0;
+        m_length = len;
+        if (seekTo >= 0) {
+            seekTo = std::clamp<int64_t>(seekTo, 0, len);
+            m_playhead = seekTo;
+            if (m_playing.load()) m_pendingSeek = seekTo;
+            else { m_pendingSeek = -1; m_reader->pos = seekTo; m_reader->ended = false; m_stretch->reset(); }
+        } else if (m_reader->pos > len) {
+            m_reader->pos = len;
+            m_playhead = std::min<int64_t>(m_playhead.load(), len);
+        }
+    }
+    // `old` (possibly the last owner of a whole song) is freed here, outside the graph lock.
+}
+
 AudioSourcePtr PlaybackEngine::source() const { std::lock_guard lock(m_graphMutex); return m_source; }
 
 void PlaybackEngine::setTimeStretch(TimeStretchPtr ts)

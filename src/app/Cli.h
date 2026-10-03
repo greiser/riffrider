@@ -54,6 +54,7 @@ extern const CliModule kStretchCli;       // src/stretch/StretchCli.cpp
 extern const CliModule kLoopCli;          // src/loop/LoopCli.cpp
 extern const CliModule kWaveformCli;      // src/waveform/WaveformCli.cpp
 extern const CliModule kStemsCli;         // src/stems/StemsCli.cpp
+extern const CliModule kEditCli;          // src/edit/EditCli.cpp (applied last: edits follow --sections, --stems-wait ...)
 
 // Helpers for module parsers.
 // "A:B" (seconds, decimals allowed) -> {A, B}; nullopt if malformed or B <= A.

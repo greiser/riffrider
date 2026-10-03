@@ -21,6 +21,16 @@ void AppContext::setTrack(AudioDataPtr audio, const std::string& pathUtf8)
     for (auto& l : m_listeners) l(m_track, m_trackPath);
 }
 
+void AppContext::replaceTrackAudio(AudioDataPtr audio, int64_t playhead, const TrackEdit& edit)
+{
+    m_track = std::move(audio);
+    // Swap the engine source in place (keeps playing). A structural edit re-seeks to the mapped
+    // playhead; a level edit keeps the read head where it is, so a live level change is seamless.
+    m_engine.swapSource(m_track ? std::make_shared<BufferSource>(m_track) : nullptr,
+                        edit.structural ? playhead : -1);
+    for (auto& l : m_editListeners) l(m_track, edit);
+}
+
 std::string AppContext::cacheDir() const
 {
     wxString env;

@@ -48,7 +48,7 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     m_toggle = new ui::Button(this, wxID_ANY, "Loop", ui::Icon::Loop, ui::Button::Kind::Toggle);
     m_toggle->setAccent(ui::C(ui::pal::loop));
     m_toggle->setMinWidth(FromDIP(92));
-    m_toggle->SetToolTip("Loop on/off (L). Drag on the waveform or the bar ruler to select a loop.");
+    m_toggle->SetToolTip("Loop on/off (L). Drag on the bar ruler to set a loop; Ctrl+L loops the waveform selection.");
     s->Add(m_toggle, 0, wxALIGN_CENTER_VERTICAL);
     m_label = new ui::Caption(this, "no loop", ui::pal::text2, ui::Type::Body);
     m_label->SetMinSize(wxSize(m_label->GetTextExtent("0:00.000 - 0:00.000  .  00.000 s  .  00 bars  .  pass 000").x, -1));
@@ -232,6 +232,86 @@ void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
     CallAfter([this] { sync(); });   // the waveform resets its overlay in its own track listener
 }
 
+// ---------------------------------------------------------------------------
+// Audio edits (called by the edit piece)
+// ---------------------------------------------------------------------------
+LoopControls::EditSnapshot LoopControls::editSnapshot()
+{
+    waitForAnalysis();
+    EditSnapshot s;
+    s.state = m_state;
+    s.a = m_a;
+    s.b = m_b;
+    s.on = enabled();
+    s.analysis = m_analysis;
+    s.ready = m_analysisReady;
+    return s;
+}
+
+void LoopControls::restoreEditSnapshot(const EditSnapshot& s, const AudioDataPtr& audio)
+{
+    m_audio = audio;
+    m_state = s.state;
+    m_analysis = s.analysis;
+    m_analysisReady = s.ready;
+    if (s.ready) m_job.reset();
+    rebuildGrid();
+    m_a = s.a;
+    m_b = s.b;
+    m_ctrl->setRegion(m_a, m_b);
+    m_ctrl->setEnabled(s.on && m_b > m_a);
+    applyTrainer();
+    sync();
+    scheduleSave();
+}
+
+void LoopControls::applyAudioEdit(const AudioDataPtr& audio, const std::function<int64_t(int64_t)>& map)
+{
+    waitForAnalysis();
+    m_audio = audio;
+    std::vector<Section> kept;
+    for (Section s : m_state.sections) {
+        s.a = map(s.a);
+        s.b = map(s.b);
+        if (s.b > s.a) kept.push_back(s);
+    }
+    m_state.sections = std::move(kept);
+    auto mapList = [&](std::vector<int64_t>& v) {
+        for (auto& f : v) f = map(f);
+        v.erase(std::unique(v.begin(), v.end()), v.end());
+    };
+    mapList(m_analysis.beats);
+    std::vector<AutoSection> autos;
+    for (AutoSection s : m_analysis.sections) {
+        s.a = map(s.a);
+        s.b = map(s.b);
+        if (s.b > s.a) autos.push_back(s);
+    }
+    m_analysis.sections = std::move(autos);
+    rebuildGrid();
+    if (hasRegion()) {
+        const int64_t a = map(m_a), b = map(m_b);
+        const bool on = enabled();
+        if (b > a) setRegion(a, b, on);
+        else setRegion(0, 0, false);
+    }
+    m_lastEdited = -1;
+    sync();
+    scheduleSave();
+}
+
+void LoopControls::setPersistPath(const std::string& path)
+{
+    m_saveTimer.Stop();
+    m_path = path;
+    if (!m_path.empty()) {
+        m_state.loopA = m_a;
+        m_state.loopB = m_b;
+        m_state.loopOn = enabled();
+        SaveSongLoopState(m_path, m_state);
+    }
+}
+
 void LoopControls::waitForAnalysis()
 {
     if (m_analysisReady || !m_job) return;
@@ -370,7 +450,7 @@ void LoopControls::sync()
         else lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.3f s"), secs);
         if (on && m_ctrl->passes() > 0) lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   pass %d"), m_ctrl->passes() + 1);
     } else {
-        lbl = "No loop yet - drag across the waveform or click a section";
+        lbl = "No loop yet - drag on the bar ruler or click a section";
     }
     if (m_label->GetLabel() != lbl) m_label->SetLabel(lbl);
     m_wave->setLoopOverlay(m_a, m_b, hasRegion());

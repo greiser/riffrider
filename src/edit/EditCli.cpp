@@ -1,0 +1,636 @@
+// Edit piece CLI: script waveform edits headless, save / export, report, self-test, and
+// put the edit UI in a state for screenshots. Owned by: edit piece.
+//
+//   --edit "<cmd>; <cmd>; ..."   run edit commands in order (the same code paths as the UI):
+//        select A B | select-all | deselect | seek T
+//        cut [A B] | copy [A B] | paste [AT] | paste-new | delete [A B] | crop [A B] | silence [A B]
+//        amplify DB [DBR] [in A B] | normalize DB [per-channel] [in A B]
+//        fade-in [A B] [linear|log|cosine] | fade-out [A B] [curve]
+//        undo [N] | redo [N] | history N (0 = Open) | clear-history
+//        loop-selection | select-loop | link on|off | save [backup]
+//      Times: seconds (12.5), m:ss.fff, 120ms, or exact samples (#551250 / 551250smp).
+//      Without a range, cut/copy/delete/crop use the selection; level commands use the
+//      selection or the whole file; paste goes to the playhead and replaces the selection.
+//   --save-as <path>      write the edited audio and make it the document (Save As)
+//   --export <path>       write a copy (the document keeps its file); --export-selection: only the selection
+//   --format <f>          wav16 | wav24 | wav32f | flac16 | flac24 | mp3[@kbps] (default: from the extension)
+//   --sample-rate <hz>    output sample rate (8000..192000, default 44100 or the file's own rate for Save)
+//   --dither              TPDF dither when writing 16/24-bit
+//   --edit-report <json>  document state: length, history, selection, loop, sections, stems stale flag, peaks
+//   --edit-selftest       numeric checks of every operation + undo on the loaded song (PASS/FAIL, exit 3)
+//   --edit-show <what>    UI state for screenshots: menu | amplify[:dB] | normalize | fade | history | save-as | export | hud[:dB]
+#include "app/AppContext.h"
+#include "app/Cli.h"
+#include "app/Log.h"
+#include "app/MainFrame.h"
+#include "app/PracticePanel.h"
+#include "edit/EditController.h"
+#include "edit/Editor.h"
+#include "stems/StemsPanel.h"
+#include "waveform/WaveformPanel.h"
+
+#include <wx/cmdline.h>
+#include <wx/filename.h>
+#include <wx/menu.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <sstream>
+
+namespace rm {
+namespace {
+
+using namespace edit;
+
+void Register(wxCmdLineParser& p)
+{
+    p.AddLongOption("edit", "edit script: \"cut 10 12.5; amplify 3; normalize -1; fade-in 0 2\" (see EditCli.cpp)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("save-as", "write the edited audio to this file and make it the document", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("export", "write a copy of the edited audio to this file", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("export-selection", "--export writes only the selection");
+    p.AddLongOption("format", "wav16 | wav24 | wav32f | flac16 | flac24 | mp3[@kbps]", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("sample-rate", "output sample rate in Hz", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("dither", "TPDF dither when writing 16/24-bit");
+    p.AddLongOption("edit-report", "write the edit document state as JSON", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("edit-selftest", "numeric self-test of every edit operation and undo");
+    p.AddLongOption("edit-show", "edit UI for screenshots: menu | amplify[:dB] | normalize | fade | history | save-as | export | hud[:dB]", wxCMD_LINE_VAL_STRING);
+}
+
+std::vector<std::string> Split(const std::string& s, char sep)
+{
+    std::vector<std::string> out;
+    std::string cur;
+    for (char c : s) {
+        if (c == sep) { out.push_back(cur); cur.clear(); }
+        else cur += c;
+    }
+    out.push_back(cur);
+    return out;
+}
+
+std::vector<std::string> Words(const std::string& s)
+{
+    std::istringstream is(s);
+    std::vector<std::string> w;
+    std::string x;
+    while (is >> x) w.push_back(x);
+    return w;
+}
+
+bool ParseTime(const std::string& s, int64_t& frames)
+{
+    double f = 0;
+    if (!WaveformPanel::ParseClock(wxString::FromUTF8(s), kEngineSampleRate, f)) return false;
+    frames = int64_t(std::llround(f));
+    return frames >= 0;
+}
+
+bool ParseNum(const std::string& s, double& v)
+{
+    char* e = nullptr;
+    v = std::strtod(s.c_str(), &e);
+    return e != s.c_str() && *e == 0;
+}
+
+std::string JsonStr(const std::string& s)
+{
+    std::string o = "\"";
+    for (char c : s) {
+        if (c == '"' || c == '\\') { o += '\\'; o += c; }
+        else if (static_cast<unsigned char>(c) < 0x20) { char b[8]; std::snprintf(b, sizeof b, "\\u%04x", c); o += b; }
+        else o += c;
+    }
+    return o + "\"";
+}
+
+std::string SectionsJson(LoopControls* lc)
+{
+    std::string o = "[";
+    for (size_t i = 0; i < lc->sections().size(); ++i) {
+        const auto& s = lc->sections()[i];
+        char b[160];
+        std::snprintf(b, sizeof b, "%s{\"name\":%s,\"a\":%lld,\"b\":%lld}", i ? "," : "", JsonStr(s.name).c_str(),
+                      static_cast<long long>(s.a), static_cast<long long>(s.b));
+        o += b;
+    }
+    return o + "]";
+}
+
+// One script command. Returns false with an error message.
+bool RunCommand(Editor& ed, const std::vector<std::string>& w, std::string& err)
+{
+    const std::string& c = w[0];
+    auto range = [&](size_t i, int64_t& a, int64_t& b) -> int {   // 1 = parsed, 0 = absent, -1 = bad
+        if (w.size() <= i) return 0;
+        if (w.size() < i + 2 || !ParseTime(w[i], a) || !ParseTime(w[i + 1], b)) { err = c + ": expected two times, A B"; return -1; }
+        if (b <= a) { err = c + ": the range end must be after its start"; return -1; }
+        return 1;
+    };
+    auto withRange = [&](size_t i, const std::function<bool(int64_t, int64_t)>& fn, bool needSel) -> bool {
+        int64_t a = 0, b = 0;
+        const int r = range(i, a, b);
+        if (r < 0) return false;
+        if (r == 0) {
+            if (needSel && !ed.hasSelection()) { err = c + ": no selection (give A B or select first)"; return false; }
+            ed.targetRange(a, b);
+        }
+        if (!fn(a, b)) { err = c + ": " + ed.lastError(); return false; }
+        return true;
+    };
+    // "in A B" suffix for level commands
+    auto inRange = [&](size_t from, int64_t& a, int64_t& b) -> int {
+        for (size_t i = from; i < w.size(); ++i)
+            if (w[i] == "in") {
+                if (w.size() < i + 3 || !ParseTime(w[i + 1], a) || !ParseTime(w[i + 2], b) || b <= a) { err = c + ": 'in' expects A B"; return -1; }
+                return 1;
+            }
+        ed.targetRange(a, b);
+        return 0;
+    };
+
+    if (c == "select") {
+        int64_t a, b;
+        if (range(1, a, b) != 1) { if (err.empty()) err = "select: expected A B"; return false; }
+        ed.setSelection(a, b);
+        return true;
+    }
+    if (c == "select-all") { ed.selectAll(); return true; }
+    if (c == "deselect") { ed.setSelection(0, 0); return true; }
+    if (c == "seek") {
+        int64_t t;
+        if (w.size() < 2 || !ParseTime(w[1], t)) { err = "seek: expected a time"; return false; }
+        AppContext::Get().engine().seek(t);
+        return true;
+    }
+    if (c == "cut") return withRange(1, [&](int64_t a, int64_t b) { return ed.cutRange(a, b); }, true);
+    if (c == "copy") return withRange(1, [&](int64_t a, int64_t b) { return ed.copyRange(a, b); }, true);
+    if (c == "delete") return withRange(1, [&](int64_t a, int64_t b) { return ed.deleteRange(a, b); }, true);
+    if (c == "crop" || c == "trim") return withRange(1, [&](int64_t a, int64_t b) { return ed.cropRange(a, b); }, true);
+    if (c == "silence") return withRange(1, [&](int64_t a, int64_t b) { return ed.silenceRange(a, b); }, false);
+    if (c == "paste") {
+        bool ok;
+        if (w.size() >= 2) {
+            int64_t at;
+            if (!ParseTime(w[1], at)) { err = "paste: expected a time"; return false; }
+            ok = ed.pasteAt(at, 0, 0);
+        } else {
+            ok = ed.paste();
+        }
+        if (!ok) err = "paste: " + ed.lastError();
+        return ok;
+    }
+    if (c == "paste-new") { if (!ed.pasteToNew()) { err = "paste-new: " + ed.lastError(); return false; } return true; }
+    if (c == "amplify") {
+        double l, r;
+        if (w.size() < 2 || !ParseNum(w[1], l)) { err = "amplify: expected a gain in dB"; return false; }
+        r = l;
+        if (w.size() >= 3 && w[2] != "in" && !ParseNum(w[2], r)) { err = "amplify: bad right-channel gain"; return false; }
+        int64_t a, b;
+        if (inRange(2, a, b) < 0) return false;
+        if (!ed.amplifyRange(a, b, l, r)) { err = "amplify: " + ed.lastError(); return false; }
+        return true;
+    }
+    if (c == "normalize") {
+        double db;
+        if (w.size() < 2 || !ParseNum(w[1], db)) { err = "normalize: expected a peak level in dBFS"; return false; }
+        const bool per = std::find(w.begin(), w.end(), "per-channel") != w.end();
+        int64_t a, b;
+        if (inRange(2, a, b) < 0) return false;
+        if (!ed.normalizeRange(a, b, db, per)) { err = "normalize: " + ed.lastError(); return false; }
+        return true;
+    }
+    if (c == "fade-in" || c == "fade-out") {
+        FadeCurve curve = FadeCurve::Linear;
+        std::vector<std::string> rest(w.begin(), w.end());
+        if (rest.size() == 2 || rest.size() == 4) {
+            if (!ParseFadeCurve(rest.back(), curve)) { err = c + ": unknown curve " + rest.back() + " (linear, log, cosine)"; return false; }
+            rest.pop_back();
+        }
+        int64_t a = 0, b = 0;
+        if (rest.size() == 3) {
+            if (!ParseTime(rest[1], a) || !ParseTime(rest[2], b) || b <= a) { err = c + ": expected A B"; return false; }
+        } else {
+            ed.targetRange(a, b);
+        }
+        if (!ed.fadeRange(a, b, c == "fade-in", curve)) { err = c + ": " + ed.lastError(); return false; }
+        return true;
+    }
+    if (c == "undo" || c == "redo") {
+        int n = 1;
+        if (w.size() >= 2) n = std::max(1, std::atoi(w[1].c_str()));
+        for (int i = 0; i < n; ++i)
+            if (!(c == "undo" ? ed.undo() : ed.redo())) { err = c + ": " + ed.lastError(); return false; }
+        return true;
+    }
+    if (c == "history") {
+        if (w.size() < 2 || !ed.goTo(std::atoi(w[1].c_str()))) { err = "history: " + ed.lastError(); return false; }
+        return true;
+    }
+    if (c == "clear-history") { ed.clearHistory(); return true; }
+    if (c == "loop-selection") { if (!ed.loopSelection()) { err = "loop-selection: " + ed.lastError(); return false; } return true; }
+    if (c == "select-loop") { if (!ed.selectLoop()) { err = "select-loop: " + ed.lastError(); return false; } return true; }
+    if (c == "link") {
+        if (w.size() < 2 || (w[1] != "on" && w[1] != "off")) { err = "link: on|off"; return false; }
+        ed.setLinkedToLoop(w[1] == "on");
+        return true;
+    }
+    if (c == "save") {
+        bool needs = false;
+        if (!ed.save(w.size() > 1 && w[1] == "backup", &needs)) { err = "save: " + ed.lastError(); return false; }
+        return true;
+    }
+    err = "unknown edit command '" + c + "'";
+    return false;
+}
+
+// ---------------------------------------------------------------- self-test
+
+struct SelfTest {
+    std::vector<std::string> lines;
+    bool ok = true;
+    void check(const char* name, bool pass, const std::string& detail)
+    {
+        if (!pass) ok = false;
+        lines.push_back(std::string("edit-selftest: ") + (pass ? "PASS " : "FAIL ") + name + "  " + detail);
+    }
+};
+
+bool SameSamples(const float* a, const float* b, int64_t frames) { return std::memcmp(a, b, size_t(frames) * kChannels * sizeof(float)) == 0; }
+
+void RunSelfTest(Editor& ed, LoopControls* lc, SelfTest& T)
+{
+    char d[256];
+    const AudioDataPtr orig = ed.audio();
+    const int64_t L = orig->frames();
+    const float* o = orig->samples.data();
+    const int sr = orig->sampleRate;
+    const int baseIndex = ed.historyIndex();
+    ed.setSelection(0, 0);
+
+    // 1. cut exactly [a, b)
+    const int64_t a = 10 * sr + 17, b = int64_t(12.5 * sr) + 3;
+    ed.cutRange(a, b);
+    {
+        const AudioDataPtr x = ed.audio();
+        const bool len = x->frames() == L - (b - a);
+        const bool before = SameSamples(x->samples.data(), o, a);
+        const bool after = SameSamples(x->samples.data() + a * kChannels, o + b * kChannels, L - b);
+        std::snprintf(d, sizeof d, "length %lld = %lld - %lld; before cut identical: %s; after cut identical at offset -%lld: %s",
+                      static_cast<long long>(x->frames()), static_cast<long long>(L), static_cast<long long>(b - a),
+                      before ? "yes" : "no", static_cast<long long>(b - a), after ? "yes" : "no");
+        T.check("cut_exact", len && before && after, d);
+        T.check("cut_clipboard", ed.clipboardFrames() == b - a, std::to_string(ed.clipboardFrames()) + " frames on the clipboard");
+    }
+    ed.undo();
+    T.check("undo_cut_bit_identical", ed.audio()->frames() == L && SameSamples(ed.audio()->samples.data(), o, L), "memcmp of the whole song");
+
+    // 2. copy + paste inserts identical samples at p
+    const int64_t ca = 30 * sr, cb = 31 * sr + 500, p = 5 * sr + 11;
+    ed.copyRange(ca, cb);
+    ed.pasteAt(p, 0, 0);
+    {
+        const AudioDataPtr x = ed.audio();
+        const int64_t n = cb - ca;
+        const bool len = x->frames() == L + n;
+        const bool head = SameSamples(x->samples.data(), o, p);
+        const bool mid = SameSamples(x->samples.data() + p * kChannels, o + ca * kChannels, n);
+        const bool tail = SameSamples(x->samples.data() + (p + n) * kChannels, o + p * kChannels, L - p);
+        std::snprintf(d, sizeof d, "length %lld = %lld + %lld; head %s, pasted == copied %s, tail shifted +%lld %s",
+                      static_cast<long long>(x->frames()), static_cast<long long>(L), static_cast<long long>(n), head ? "ok" : "BAD",
+                      mid ? "ok" : "BAD", static_cast<long long>(n), tail ? "ok" : "BAD");
+        T.check("copy_paste_identical", len && head && mid && tail, d);
+        T.check("paste_selects_pasted", ed.hasSelection() && ed.selA() == p && ed.selB() == p + n, "selection = pasted span");
+    }
+    // paste replacing a selection
+    ed.setSelection(40 * sr, 42 * sr);
+    ed.paste();
+    T.check("paste_replaces_selection", ed.audio()->frames() == L + 2 * (cb - ca) - 2 * sr,
+            std::to_string(ed.audio()->frames()) + " frames after replacing 2 s with " + std::to_string(cb - ca));
+    ed.undo();
+    ed.undo();
+    T.check("undo_paste_bit_identical", ed.audio()->frames() == L && SameSamples(ed.audio()->samples.data(), o, L), "memcmp");
+
+    // 3. delete and crop lengths/content
+    ed.deleteRange(a, b);
+    T.check("delete_length", ed.audio()->frames() == L - (b - a) &&
+            SameSamples(ed.audio()->samples.data() + a * kChannels, o + b * kChannels, L - b), "same as cut, no clipboard change");
+    ed.undo();
+    ed.cropRange(a, b);
+    T.check("crop_length_content", ed.audio()->frames() == b - a && SameSamples(ed.audio()->samples.data(), o + a * kChannels, b - a),
+            std::to_string(ed.audio()->frames()) + " frames kept");
+    ed.undo();
+
+    // 4. amplify: +6.0206 dB doubles; clipping only in integer files (float keeps overs)
+    {
+        const int64_t s = 60 * sr, e = 61 * sr;
+        ed.amplifyRange(s, e, 20.0 * std::log10(2.0), 20.0 * std::log10(2.0));
+        const float* x = ed.audio()->samples.data();
+        double maxErr = 0;
+        for (int64_t i = s * kChannels; i < e * kChannels; ++i) maxErr = std::max(maxErr, std::fabs(double(x[i]) - 2.0 * o[i]));
+        const bool outside = SameSamples(x, o, s) && SameSamples(x + e * kChannels, o + e * kChannels, L - e);
+        std::snprintf(d, sizeof d, "max |y - 2x| = %.3g, outside the range untouched: %s", maxErr, outside ? "yes" : "no");
+        T.check("amplify_doubles", maxErr < 1e-6 && outside, d);
+        ed.undo();
+        ed.amplifyRange(s, e, 6.0, 6.0);
+        x = ed.audio()->samples.data();
+        double worst = 0;
+        for (int64_t i = s * kChannels; i < e * kChannels; ++i)
+            if (std::fabs(o[i]) > 1e-3) worst = std::max(worst, std::fabs(double(x[i]) / o[i] - std::pow(10.0, 0.3)));
+        std::snprintf(d, sizeof d, "+6.00 dB = x%.5f, worst ratio error %.2g", std::pow(10.0, 0.3), worst);
+        T.check("amplify_6db_ratio", worst < 1e-5, d);
+        ed.undo();
+    }
+
+    // 5. normalize hits the requested peak (linked and per channel)
+    {
+        const int64_t s = 90 * sr, e = 95 * sr;
+        ed.normalizeRange(s, e, -1.0, false);
+        float pl, pr;
+        MeasurePeak(ed.audio()->samples.data() + s * kChannels, e - s, pl, pr);
+        const double want = std::pow(10.0, -1.0 / 20.0);
+        std::snprintf(d, sizeof d, "peak %.7f (want %.7f = -1.0 dBFS), L %.4f R %.4f", std::max(pl, pr), want, pl, pr);
+        T.check("normalize_peak", std::fabs(std::max(pl, pr) - want) < 2e-7, d);
+        ed.undo();
+        ed.normalizeRange(s, e, -3.0, true);
+        MeasurePeak(ed.audio()->samples.data() + s * kChannels, e - s, pl, pr);
+        const double w3 = std::pow(10.0, -3.0 / 20.0);
+        std::snprintf(d, sizeof d, "L %.7f R %.7f (want %.7f each)", pl, pr, w3);
+        T.check("normalize_per_channel", std::fabs(pl - w3) < 2e-7 && std::fabs(pr - w3) < 2e-7, d);
+        ed.undo();
+    }
+
+    // 6. fades: sample-exact gain law, monotonic, 0 at the start (in) / end (out)
+    for (int in = 1; in >= 0; --in) {
+        for (FadeCurve curve : {FadeCurve::Linear, FadeCurve::Logarithmic, FadeCurve::Cosine}) {
+            const int64_t s = 120 * sr, e = 122 * sr, n = e - s;
+            ed.fadeRange(s, e, in == 1, curve);
+            const float* x = ed.audio()->samples.data();
+            bool exact = true, mono = true;
+            double prevG = in ? -1 : 2;
+            for (int64_t i = 0; i < n; ++i) {
+                const double g = in ? FadeInGain(i, n, curve) : FadeInGain(n - 1 - i, n, curve);
+                for (int ch = 0; ch < kChannels; ++ch) {
+                    const size_t k = size_t((s + i) * kChannels + ch);
+                    if (x[k] != float(double(o[k]) * g)) exact = false;
+                }
+                if (in ? g < prevG : g > prevG) mono = false;
+                prevG = g;
+            }
+            const size_t first = size_t(s * kChannels), last = size_t((e - 1) * kChannels);
+            const bool ends = in ? (x[first] == 0.f && x[first + 1] == 0.f && x[last] == o[last])
+                                 : (x[last] == 0.f && x[last + 1] == 0.f && x[first] == o[first]);
+            const bool outside = SameSamples(x, o, s) && SameSamples(x + e * kChannels, o + e * kChannels, L - e);
+            std::snprintf(d, sizeof d, "%s %s: exact %s, monotonic %s, endpoints %s, outside untouched %s", in ? "in" : "out",
+                          FadeCurveName(curve), exact ? "yes" : "no", mono ? "yes" : "no", ends ? "yes" : "no", outside ? "yes" : "no");
+            T.check(in ? "fade_in" : "fade_out", exact && mono && ends && outside, d);
+            ed.undo();
+        }
+    }
+
+    // 7. markers follow the audio: sections after a cut move left by the cut length; undo restores them
+    {
+        const auto before = lc->sections();
+        const int64_t ka = 20 * sr, kb = 23 * sr;
+        ed.cutRange(ka, kb);
+        const auto after = lc->sections();
+        bool shifted = true;
+        size_t j = 0;
+        for (const auto& s : before) {
+            if (s.b <= ka) { if (j >= after.size() || after[j].a != s.a || after[j].b != s.b) shifted = false; ++j; }
+            else if (s.a >= kb) { if (j >= after.size() || after[j].a != s.a - (kb - ka) || after[j].b != s.b - (kb - ka)) shifted = false; ++j; }
+            else ++j;   // spans the cut: shrinks (checked below)
+        }
+        std::snprintf(d, sizeof d, "%zu sections before, %zu after; later ones moved by -%lld frames", before.size(), after.size(),
+                      static_cast<long long>(kb - ka));
+        T.check("sections_follow_cut", shifted && after.size() <= before.size(), d);
+        ed.undo();
+        bool same = lc->sections().size() == before.size();
+        for (size_t i = 0; same && i < before.size(); ++i) same = lc->sections()[i].a == before[i].a && lc->sections()[i].b == before[i].b;
+        T.check("undo_restores_sections", same, "sections identical after undo");
+        ed.pasteAt(10 * sr, 0, 0);   // clipboard = the 3 s just cut
+        bool right = true;
+        for (size_t i = 0; i < before.size() && i < lc->sections().size(); ++i)
+            if (before[i].a >= 10 * sr && lc->sections()[i].a != before[i].a + (kb - ka)) right = false;
+        T.check("sections_follow_paste", right, "sections after the paste point moved right by the pasted length");
+        ed.undo();
+    }
+
+    // 8. redo returns the same audio; back at the start everything is bit-identical
+    ed.amplifyRange(0, L, -3, -3);
+    std::vector<float> amp(ed.audio()->samples.begin(), ed.audio()->samples.end());
+    ed.undo();
+    ed.redo();
+    T.check("redo_identical", ed.audio()->samples == amp, "redo reproduces the edited samples");
+    ed.goTo(baseIndex);
+    T.check("history_back_to_open", ed.historyIndex() == baseIndex && ed.audio()->frames() == L &&
+            SameSamples(ed.audio()->samples.data(), o, L), "History row 'Open': bit-identical original");
+    T.check("not_modified_at_open", !ed.modified(), "modified flag clears when back at the saved state");
+}
+
+// The real gestures and menus: synthetic mouse events on the waveform, menu commands on the frame.
+void RunUiSelfTest(MainFrame& frame, Editor& ed, LoopControls* lc, SelfTest& T)
+{
+    char d[256];
+    WaveformPanel* wave = frame.practice()->waveform();
+    const int sr = kEngineSampleRate;
+    const bool savedLink = ed.linkedToLoop();
+    const int64_t loopA0 = lc->loopA(), loopB0 = lc->loopB();
+    const bool loopOn0 = lc->enabled();
+    const int baseIndex = ed.historyIndex();
+    wave->zoomToFit();
+    wave->Update();
+    const wxRect area = wave->waveArea();
+    const int y = area.y + area.height / 4;
+    auto mouse = [&](wxEventType t, int x, bool shift = false) {
+        wxMouseEvent e(t);
+        e.SetPosition(wxPoint(x, y));
+        e.SetEventObject(wave);
+        e.m_leftDown = t != wxEVT_LEFT_UP;
+        e.m_shiftDown = shift;
+        wave->GetEventHandler()->ProcessEvent(e);
+    };
+    auto drag = [&](int x0, int x1, bool shift = false) {
+        mouse(wxEVT_LEFT_DOWN, x0, shift);
+        for (int k = 1; k <= 6; ++k) mouse(wxEVT_MOTION, x0 + (x1 - x0) * k / 6, shift);
+        mouse(wxEVT_LEFT_UP, x1, shift);
+    };
+    auto xAt = [&](double sec) { return wave->frameToX(SecondsToFrames(sec, sr)); };
+
+    // 1. unlinked (default): a drag selects for editing and leaves the loop alone
+    ed.setLinkedToLoop(false);
+    lc->setRegion(100 * sr, 110 * sr, true);
+    const int64_t la = lc->loopA(), lb = lc->loopB();
+    drag(xAt(30), xAt(60));
+    const int64_t fa = wave->xToFrame(xAt(30)), fb = wave->xToFrame(xAt(60));
+    std::snprintf(d, sizeof d, "selection %.3f..%.3f s, loop still %.3f..%.3f s", FramesToSeconds(ed.selA()), FramesToSeconds(ed.selB()),
+                  FramesToSeconds(lc->loopA()), FramesToSeconds(lc->loopB()));
+    T.check("drag_selects_independently_of_loop", ed.hasSelection() && std::llabs(ed.selA() - fa) <= 2 && std::llabs(ed.selB() - fb) <= 2 &&
+            lc->loopA() == la && lc->loopB() == lb && lc->enabled(), d);
+    // 2. Shift+click extends the selection to the pointer
+    mouse(wxEVT_LEFT_DOWN, xAt(80), true);
+    mouse(wxEVT_LEFT_UP, xAt(80), true);
+    std::snprintf(d, sizeof d, "selection %.3f..%.3f s after Shift+click at 80 s", FramesToSeconds(ed.selA()), FramesToSeconds(ed.selB()));
+    T.check("shift_click_extends", std::llabs(ed.selA() - fa) <= 2 && std::llabs(ed.selB() - wave->xToFrame(xAt(80))) <= 2, d);
+    // 3. selection -> loop and loop -> selection
+    ed.loopSelection();
+    T.check("loop_the_selection", lc->loopA() == ed.selA() && lc->loopB() == ed.selB() && lc->enabled(), "loop = selection, on");
+    lc->setRegion(120 * sr, 130 * sr, true);
+    ed.selectLoop();
+    T.check("select_the_loop", ed.selA() == 120 * sr && ed.selB() == 130 * sr, "selection = loop");
+    // 4. linked: the drag also sets the loop (pre-edit behavior)
+    ed.setLinkedToLoop(true);
+    drag(xAt(140), xAt(150));
+    std::snprintf(d, sizeof d, "loop %.3f..%.3f s after a linked drag over 140..150 s", FramesToSeconds(lc->loopA()), FramesToSeconds(lc->loopB()));
+    T.check("linked_drag_sets_loop", lc->loopA() > 135 * sr && lc->loopB() < 155 * sr && lc->loopB() > lc->loopA(), d);
+    ed.setLinkedToLoop(false);
+
+    // 5. menus: Edit > Cut / Undo / Paste through the frame's menu commands
+    wxMenuBar* mb = frame.GetMenuBar();
+    auto menu = [&](const char* m, const char* item) {
+        const int id = mb->FindMenuItem(m, item);
+        if (id == wxNOT_FOUND) return false;
+        wxCommandEvent e(wxEVT_MENU, id);
+        e.SetEventObject(&frame);
+        frame.GetEventHandler()->ProcessEvent(e);
+        return true;
+    };
+    const int64_t L = ed.length();
+    ed.setSelection(10 * sr, 12 * sr);
+    const bool cutOk = menu("Edit", "Cut") && ed.length() == L - 2 * sr;
+    const std::string undoName = ed.undoLabel();
+    const bool undoOk = menu("Edit", "Undo Cut") && ed.length() == L;
+    ed.setSelection(0, 0);
+    AppContext::Get().engine().seek(5 * sr);
+    const bool pasteOk = menu("Edit", "Paste") && ed.length() == L + 2 * sr;
+    std::snprintf(d, sizeof d, "Edit>Cut %s, menu reads \"%s\", Edit>Undo %s, Edit>Paste at the playhead %s", cutOk ? "ok" : "FAIL",
+                  undoName.c_str(), undoOk ? "ok" : "FAIL", pasteOk ? "ok" : "FAIL");
+    T.check("edit_menu_commands", cutOk && undoOk && pasteOk && undoName == "Undo Cut", d);
+    const bool selAll = menu("Edit", "Select All") && ed.hasSelection() && ed.selA() == 0 && ed.selB() == ed.length();
+    T.check("select_all_menu", selAll, "Edit>Select All selects the whole song");
+    ed.goTo(baseIndex);
+    ed.setSelection(0, 0);
+    lc->setRegion(loopA0, loopB0, loopOn0);
+    lc->commit();
+    ed.setLinkedToLoop(savedLink);
+}
+
+} // namespace
+
+const CliModule kEditCli = {
+    "edit",
+    Register,
+    [](CliContext& c) {
+        Editor* ed = c.frame.editor();
+        EditController* ui = c.frame.editUi();
+        if (!ed || !ui) return;
+        const bool any = c.has("edit") || c.has("save-as") || c.has("export") || c.has("edit-report") || c.has("edit-selftest") ||
+                         c.has("edit-show");
+        if (!any) return;
+        if (!c.app.track()) { c.fail("edit flags need --load"); return; }
+        LoopControls* lc = c.frame.practice()->loopControls();
+        lc->waitForAnalysis();
+        const std::string sectionsBefore = SectionsJson(lc);
+        const int64_t lengthBefore = ed->length();
+
+        if (c.has("edit-selftest")) {
+            SelfTest T;
+            RunSelfTest(*ed, lc, T);
+            RunUiSelfTest(c.frame, *ed, lc, T);
+            for (const auto& l : T.lines) Log("%s", l.c_str());
+            Log("edit-selftest: %s", T.ok ? "ALL PASS" : "FAILURES");
+            if (!T.ok) { c.exitCode = 3; return; }
+        }
+
+        if (auto script = c.str("edit")) {
+            for (std::string cmd : Split(*script, ';')) {
+                const auto w = Words(cmd);
+                if (w.empty()) continue;
+                std::string err;
+                if (!RunCommand(*ed, w, err)) { c.fail("--edit: " + err); return; }
+            }
+        }
+
+        // formats
+        auto formatFor = [&](const std::string& path, ExportFormat& f) -> bool {
+            f = ExportFormat{};
+            if (auto fs = c.str("format")) {
+                if (!ParseFormatName(*fs, f)) { c.fail("--format: unknown format " + *fs + " (wav16, wav24, wav32f, flac16, flac24, mp3)"); return false; }
+            } else if (!FormatFromExtension(path, f)) {
+                c.fail("cannot tell the format from " + path + ": add --format");
+                return false;
+            }
+            if (auto sr = c.number("sample-rate")) f.sampleRate = int(*sr);
+            if (c.exitCode) return false;
+            const auto& rates = SupportedSampleRates();
+            if (std::find(rates.begin(), rates.end(), f.sampleRate) == rates.end()) { c.fail("--sample-rate: unsupported rate"); return false; }
+            f.dither = c.has("dither");
+            return true;
+        };
+        for (const char* flag : {"export", "save-as"}) {
+            auto path = c.str(flag);
+            if (!path) continue;
+            ExportFormat f;
+            if (!formatFor(*path, f)) return;
+            const bool doc = std::strcmp(flag, "save-as") == 0;
+            if (!ed->saveAs(*path, f, doc, !doc && c.has("export-selection"))) {
+                Log("error: --%s: %s", flag, ed->lastError().c_str());
+                c.exitCode = 5;
+                return;
+            }
+        }
+
+        if (auto rep = c.str("edit-report")) {
+            const AudioDataPtr x = ed->audio();
+            float pl = 0, pr = 0;
+            MeasurePeak(x->samples.data(), x->frames(), pl, pr);
+            std::string j = "{\n";
+            char b[512];
+            std::snprintf(b, sizeof b, "  \"path\": %s,\n  \"modified\": %s,\n  \"sampleRate\": %d,\n  \"frames\": %lld,\n  \"framesBefore\": %lld,\n"
+                                       "  \"seconds\": %.6f,\n  \"peakL\": %.9g,\n  \"peakR\": %.9g,\n",
+                          JsonStr(ed->path()).c_str(), ed->modified() ? "true" : "false", ed->sampleRate(),
+                          static_cast<long long>(x->frames()), static_cast<long long>(lengthBefore), x->durationSeconds(), pl, pr);
+            j += b;
+            std::snprintf(b, sizeof b, "  \"selection\": {\"active\": %s, \"a\": %lld, \"b\": %lld},\n  \"clipboardFrames\": %lld,\n"
+                                       "  \"loop\": {\"a\": %lld, \"b\": %lld, \"on\": %s},\n  \"linkedToLoop\": %s,\n",
+                          ed->hasSelection() ? "true" : "false", static_cast<long long>(ed->selA()), static_cast<long long>(ed->selB()),
+                          static_cast<long long>(ed->clipboardFrames()), static_cast<long long>(lc->loopA()),
+                          static_cast<long long>(lc->loopB()), lc->enabled() ? "true" : "false", ed->linkedToLoop() ? "true" : "false");
+            j += b;
+            j += "  \"sectionsBefore\": " + sectionsBefore + ",\n  \"sections\": " + SectionsJson(lc) + ",\n";
+            StemsPanel* st = c.frame.stems();
+            static const char* phases[] = {"no-track", "hashing", "not-separated", "separating", "loading", "ready", "failed"};
+            std::snprintf(b, sizeof b, "  \"stems\": {\"stale\": %s, \"phase\": \"%s\"},\n", st->stemsStale() ? "true" : "false",
+                          phases[int(st->phase())]);
+            j += b;
+            j += "  \"historyIndex\": " + std::to_string(ed->historyIndex()) + ",\n  \"history\": [";
+            for (int i = 0; i < ed->historyCount(); ++i) {
+                const auto& s = ed->state(i);
+                j += (i ? ", " : "") + std::string("{\"name\": ") + JsonStr(s.name) + ", \"frames\": " + std::to_string(s.timeline.length()) +
+                     ", \"segments\": " + std::to_string(s.timeline.segments().size()) + "}";
+            }
+            j += "]";
+            if (ed->lastWrite().ok)
+                j += ",\n  \"lastWrite\": {\"frames\": " + std::to_string(ed->lastWrite().framesWritten) + ", \"clippedSamples\": " +
+                     std::to_string(ed->lastWrite().clippedSamples) + "}";
+            j += "\n}\n";
+            FILE* f = nullptr;
+#ifdef _WIN32
+            f = _wfopen(wxString::FromUTF8(*rep).wc_str(), L"wb");
+#else
+            f = std::fopen(rep->c_str(), "wb");
+#endif
+            if (!f) { c.fail("--edit-report: cannot write " + *rep); return; }
+            std::fwrite(j.data(), 1, j.size(), f);
+            std::fclose(f);
+            Log("edit-report: %s", rep->c_str());
+        }
+
+        if (auto show = c.str("edit-show")) {
+            if (!ui->showForScreenshot(*show)) c.fail("--edit-show: unknown state " + *show);
+        }
+    },
+};
+
+} // namespace rm

@@ -37,6 +37,8 @@ public:
     LoopControls* loopControls() const { return m_loop; }
     void setSpeedControl(SpeedControl* s) { m_speed = s; }   // lives in the frame's transport bar
     void setStems(StemsPanel* s) { m_stems = s; }            // the Stems tab (guitar focus strip)
+    // Edit piece: its toolbar goes directly above the loop lane + waveform (same width).
+    void setEditBar(wxWindow* bar);
 
     void togglePlay();
     void stop();
@@ -58,6 +60,7 @@ private:
     StemsPanel* m_stems = nullptr;
     ui::EmptyState* m_empty = nullptr;
     wxSizer* m_content = nullptr;
+    wxBoxSizer* m_waveCol = nullptr;
 
     wxPanel* m_focusStrip = nullptr;
     wxBoxSizer* m_topRow = nullptr;

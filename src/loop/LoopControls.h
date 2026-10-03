@@ -157,6 +157,27 @@ public:
     // Context menu for a section (shared by the lane and the sections list).
     void showSectionMenu(wxWindow* where, int section);
 
+    // ---- audio edits (edit piece) --------------------------------------------------
+    // Practice markers that belong to one version of the audio: the edit piece keeps one
+    // per undo state, so undo/redo bring back exactly the sections, loop and grid of that state.
+    struct EditSnapshot {
+        SongLoopState state;
+        int64_t a = 0, b = 0;
+        bool on = false;
+        SongAnalysis analysis;
+        bool ready = false;
+    };
+    EditSnapshot editSnapshot();                     // waits for the analysis first
+    void restoreEditSnapshot(const EditSnapshot& s, const AudioDataPtr& audio);
+    // The audio changed structurally: move sections, the loop and the beat grid with it
+    // (map: old frame -> new frame). Sections and a loop that collapse to nothing are dropped.
+    void applyAudioEdit(const AudioDataPtr& audio, const std::function<int64_t(int64_t)>& map);
+    // Level-only edit (same length): point at the new audio, keep every marker.
+    void setAudioSameTimeline(const AudioDataPtr& audio) { m_audio = audio; }
+    // Where the per-song state is saved: "" while the audio has unsaved edits (the markers
+    // no longer fit the file on disk), the saved file's path after Save / Save As.
+    void setPersistPath(const std::string& path);
+
 private:
     void onTrack(const AudioDataPtr& audio, const std::string& path);
     void onTimer(wxTimerEvent&);
