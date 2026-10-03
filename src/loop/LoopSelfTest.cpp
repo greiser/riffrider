@@ -8,6 +8,7 @@
 #include "loop/LoopControls.h"
 #include "loop/LoopLane.h"
 #include "loop/LoopRange.h"
+#include "loop/LoopSidePanel.h"
 #include "waveform/WaveformPanel.h"
 
 #include <wx/event.h>
@@ -272,6 +273,52 @@ int RunLoopSelfTest(LoopControls& L)
         T.check(L.trainer().countInBeats == 2 * bpb, "transport count-in length shows in the trainer", L.trainer().countInBeats, 2 * bpb);
         two.bars = 1;
         CountIn::Get().setSettings(two);
+
+        // The trainer panel shows the exact count-in length and never rewrites it when another
+        // trainer control is touched (3 beats chosen on the transport stays 3 beats).
+        if (LoopSidePanel* side = L.sidePanelImpl()) {
+            CountInSettings three = CountIn::Get().settings();
+            three.bars = 0;
+            three.beats = 3;
+            three.everyPass = false;
+            CountIn::Get().setSettings(three);
+            T.check(side->countInLengthShown() == "3 beats", "trainer dropdown shows the transport's 3 beats",
+                    long(side->countInLengthShown().length()), 7);
+            side->clickTrainerSwitch(1);                                   // every pass on
+            const CountInSettings& s1 = CountIn::Get().settings();
+            T.check(s1.bars == 0 && s1.beats == 3 && s1.everyPass && s1.enabled, "every-pass switch keeps 3 beats", s1.bars * 100 + s1.beats, 3);
+            side->clickTrainerSwitch(2);                                   // speed-up on, then off
+            side->clickTrainerSwitch(2);
+            const CountInSettings& s2 = CountIn::Get().settings();
+            T.check(s2.bars == 0 && s2.beats == 3, "speed-up switch keeps 3 beats", s2.bars * 100 + s2.beats, 3);
+            side->clickTrainerSwitch(0);                                   // count-in off, then on
+            side->clickTrainerSwitch(0);
+            const CountInSettings& s3 = CountIn::Get().settings();
+            T.check(s3.enabled && s3.bars == 0 && s3.beats == 3, "count-in switch off/on keeps 3 beats", s3.bars * 100 + s3.beats, 3);
+            side->chooseCountInLength(1);                                  // 2 bars
+            T.check(CountIn::Get().settings().bars == 2 && side->countInLengthShown() == "2 bars", "trainer dropdown picks 2 bars",
+                    CountIn::Get().settings().bars, 2);
+            side->chooseCountInLength(2 + 4);                              // 5 beats
+            T.check(CountIn::Get().settings().bars == 0 && CountIn::Get().settings().beats == 5, "trainer dropdown picks 5 beats",
+                    CountIn::Get().settings().beats, 5);
+            CountIn::Get().setSettings(two);
+        }
+
+        // Time signature: 3/4 makes 1 bar = 3 clicks (accent every 3) and 3-beat bars; back to detected.
+        {
+            const int det = L.analysis().detectedBeatsPerBar;
+            const int other = det == 3 ? 4 : 3;
+            L.setBeatsPerBar(other, false);
+            const auto& g = L.bars();
+            const double bfr = L.beatFrames();
+            const double barBeats = g.size() > 30 ? double(g[30] - g[20]) / (10.0 * bfr) : 0.0;   // mean bar length in beats
+            T.check(L.analysis().beatsPerBar == other && L.trainer().countInBeats == other && std::abs(barBeats - other) < 0.05,
+                    "time signature change: 1-bar count-in and bar grid follow it (count, bar length x100 in beats)",
+                    L.trainer().countInBeats * 1000 + std::lround(barBeats * 100), other * 1000 + other * 100);
+            L.setBeatsPerBar(0, false);
+            T.check(L.analysis().beatsPerBar == det && L.trainer().countInBeats == det, "back to the detected time signature",
+                    L.analysis().beatsPerBar, det);
+        }
 
         engine.setSpeed(1.0);
         L.setRegion(bars[12], bars[13], true);

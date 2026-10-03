@@ -199,6 +199,7 @@ void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
 {
     if (m_saveTimer.IsRunning()) { m_saveTimer.Stop(); if (!m_path.empty()) SaveSongLoopState(m_path, m_state); }
     m_audio = audio;
+    if ((audio ? path : std::string()) != m_path) m_sessionBpb = -1;   // a CLI time signature belongs to its song
     m_path = audio ? path : std::string();
     m_a = m_b = 0;
     m_ctrl->setRegion(0, 0);
@@ -247,10 +248,17 @@ void LoopControls::onAnalysisDone()
     m_analysis = std::move(m_job->result);
     m_job.reset();
     m_analysisReady = true;
-    if (m_state.downbeat >= 0) m_analysis.downbeat = m_state.downbeat;
+    if (const int ov = beatsPerBarOverride(); ov >= 2 && ov <= 7 && ov != m_analysis.beatsPerBar) {
+        m_analysis.beatsPerBar = ov;
+        m_analysis.downbeat %= m_analysis.beatsPerBar;
+    }
+    if (m_state.downbeat >= 0) m_analysis.downbeat = m_state.downbeat % std::max(1, m_analysis.beatsPerBar);
     rebuildGrid();
     Log("loop: analysis %.2f s: %.1f BPM (onset cal %+.1f ms), %zu beats, %zu bars, %zu auto sections", m_analysis.seconds, m_analysis.bpm, m_analysis.onsetOffsetMs,
         m_analysis.beats.size(), m_bars.size(), m_analysis.sections.size());
+    Log("loop: meter %d/4%s (detected %d/4, accent score 3/4 %.3f, 4/4 %.3f)", m_analysis.beatsPerBar,
+        m_analysis.beatsPerBar != m_analysis.detectedBeatsPerBar ? " (set by you)" : "", m_analysis.detectedBeatsPerBar,
+        m_analysis.meterScore3, m_analysis.meterScore4);
     if (!m_state.analyzed) {
         m_state.analyzed = true;
         if (m_state.sections.empty()) detectSections(true);
@@ -319,6 +327,27 @@ void LoopControls::setBarOneAt(int64_t f)
     m_state.downbeat = m_analysis.downbeat;
     rebuildGrid();
     scheduleSave();
+    sync();
+}
+
+void LoopControls::setBeatsPerBar(int n, bool persist)
+{
+    n = (n >= 2 && n <= 7) ? n : 0;
+    if (persist) { m_state.beatsPerBar = n; m_sessionBpb = -1; }
+    else m_sessionBpb = n;
+    if (m_analysisReady && !m_analysis.beats.empty()) {
+        const int bpb = n ? n : m_analysis.detectedBeatsPerBar;
+        if (bpb != m_analysis.beatsPerBar) {
+            // Keep the first downbeat where it is; bars now span `bpb` beats from there.
+            m_analysis.downbeat %= bpb;
+            m_analysis.beatsPerBar = bpb;
+            if (m_state.downbeat >= 0) m_state.downbeat = m_analysis.downbeat;
+            rebuildGrid();
+            Log("loop: meter %d/4%s", bpb, n ? " (set by you)" : " (detected)");
+        }
+    }
+    applyTrainer();
+    if (persist) scheduleSave();
     sync();
 }
 

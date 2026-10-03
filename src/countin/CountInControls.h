@@ -38,6 +38,7 @@ private:
     int m_lastBeat = -2;
     double m_fedBeat = -1;
     size_t m_fedBars = 0;
+    int m_fedBpb = 0;
     const void* m_fedTrack = nullptr;
 };
 

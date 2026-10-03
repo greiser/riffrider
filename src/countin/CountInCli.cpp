@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -40,6 +41,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("count-in-volume", "count-in click volume 0..100 (default 80)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("count-in-align", "start on the nearest bar line when starting mid-bar: on|off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("count-in-preview", "show the visual countdown at count-in beat N (1-based), for screenshots", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("time-sig", "time signature for this run (bar grid, count-in): auto | 3/4 | 4/4 | N (beats per bar 2..7); not saved", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("count-in-check", "verify count-in timing through the render path, outputs into <dir>", wxCMD_LINE_VAL_STRING);
 }
 
@@ -233,7 +235,9 @@ public:
         const int64_t ciFrames = e.countInFramesForStart();
         const int64_t bf = ci.generator()->beatFramesAt(speed);
         const int64_t passOut = int64_t(double(b - a) / speed);
-        const int64_t music = SecondsToFrames(1.5, sr);
+        // Up to 1.5 s of pass 2, but end well before a short loop (one 3/4 bar) reaches B again
+        // and starts a third count-in.
+        const int64_t music = std::max<int64_t>(sr / 4, std::min<int64_t>(SecondsToFrames(1.5, sr), passOut - sr / 2 - sr / 8));
         const int64_t total = ciFrames + passOut + sr / 2 + ciFrames + music;
         std::vector<float> v = render(a, total);
         WriteWavFile(m_dir + "/" + name + ".wav", v.data(), total, sr, kChannels, true);
@@ -355,6 +359,7 @@ int RunCountInCheck(CliContext& c, const std::string& dir)
 
     std::ofstream f(wxString::FromUTF8(dir + "/countin-check.json").fn_str());
     f << "{\n  \"sampleRate\": " << e.sampleRate() << ",\n  \"songBpm\": " << ci.generator()->bpm()
+      << ",\n  \"beatsPerBar\": " << L->analysis().beatsPerBar << ",\n  \"detectedBeatsPerBar\": " << L->analysis().detectedBeatsPerBar
       << ",\n  \"failures\": " << k.failures << ",\n  \"cases\": [\n";
     for (size_t i = 0; i < k.caseJson.size(); ++i) f << k.caseJson[i] << (i + 1 < k.caseJson.size() ? ",\n" : "\n");
     f << "  ]\n}\n";
@@ -387,8 +392,26 @@ void Apply(CliContext& c)
         s.alignToBar = *v == "on";
         changed = true;
     }
+    int timeSig = -1;
+    if (auto v = c.str("time-sig")) {
+        const std::string t = *v;
+        if (t == "auto") timeSig = 0;
+        else {
+            const int n = std::atoi(t.c_str());
+            const auto slash = t.find('/');
+            if (n < 2 || n > 7 || (slash != std::string::npos && t.substr(slash) != "/4")) { c.fail("--time-sig expects auto | 3/4 | 4/4 | N (2..7)"); return; }
+            timeSig = n;
+        }
+        if (!AppContext::Get().track()) { c.fail("--time-sig needs --load"); return; }
+    }
     if (c.exitCode) return;
     if (changed) ci.setSettings(s);
+    if (timeSig >= 0) {
+        LoopControls* L = c.frame.practice()->loopControls();
+        L->waitForAnalysis();
+        L->setBeatsPerBar(timeSig, false);
+        if (c.frame.countIn()) c.frame.countIn()->syncTempo();
+    }
 
     const bool needTempo = changed || c.has("count-in-preview") || c.has("count-in-check");
     if (needTempo && AppContext::Get().track()) {

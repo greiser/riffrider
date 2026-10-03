@@ -31,10 +31,16 @@ public:
     // Automation: open section i's start/end editor, type `text`, press Enter.
     bool typeSection(int i, RangeEdge e, const wxString& text, std::string* error = nullptr);
     void showSectionTyping(int i, RangeEdge e, const wxString& text);   // editor left open (screenshots)
+    // Automation (self-test): what the trainer's count-in length dropdown shows, and a user
+    // click on one of its switches (0 = Count-in, 1 = every pass, 2 = Speed up) or a length pick.
+    wxString countInLengthShown();
+    void clickTrainerSwitch(int which);
+    void chooseCountInLength(int index);
 
 private:
     void refresh();
     void pushTrainer();
+    void pushCountIn(bool lengthChanged);   // count-in switch / length / every pass -> app-wide setting
 
     LoopControls* m_loop;
     SectionList* m_list = nullptr;
@@ -50,6 +56,7 @@ private:
     wxSpinCtrl* m_every = nullptr;
     wxStaticText* m_status = nullptr;
     wxStaticText* m_tempo = nullptr;
+    wxChoice* m_meter = nullptr;          // time signature 2/4..7/4 (index = beats per bar - 2)
     bool m_updating = false;
     void applyTrainerOpen();
     ui::Caption* m_trainerSummary = nullptr;

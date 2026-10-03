@@ -245,6 +245,52 @@ void AddScaled(std::vector<double>& dst, const std::array<float, D>& src)
     for (size_t i = 0; i < D; ++i) dst[i] += src[i];
 }
 
+// Meter from beat-synchronous accent features. For a candidate bar length M the
+// beats are grouped by phase (i mod M) inside windows of 24 beats (6 bars of 4,
+// 8 bars of 3: robust to the odd skipped beat); the score is the share of each
+// feature's variance explained by the phase (between-phase / total variance),
+// summed over features. A waltz accents every 3rd beat, which no 4-phase grouping
+// can explain (and vice versa: 4/4's period-2 and period-4 patterns are invisible
+// to 3 phases). 3/4 needs a clearly better score, so songs stay 4/4 when in doubt.
+struct MeterScores { double s3 = 0, s4 = 0; int beatsPerBar = 4; };
+
+MeterScores DetectMeter(const std::vector<const std::vector<double>*>& feats)
+{
+    MeterScores r;
+    constexpr size_t kWin = 24;
+    auto phaseShare = [&](const std::vector<double>& v, int M) {
+        double num = 0, den = 0;
+        for (size_t w0 = 1; w0 + kWin <= v.size(); w0 += kWin / 2) {      // skip beat 0 (often a partial onset)
+            const std::vector<double> seg(v.begin() + std::ptrdiff_t(w0), v.begin() + std::ptrdiff_t(w0 + kWin));
+            const double mu = Mean(seg);
+            double tot = 0;
+            for (double x : seg) tot += (x - mu) * (x - mu);
+            if (tot <= 1e-12) continue;
+            double between = 0;
+            for (int ph = 0; ph < M; ++ph) {
+                double s = 0;
+                int n = 0;
+                for (size_t i = size_t(ph); i < kWin; i += size_t(M)) { s += seg[i]; ++n; }
+                const double pm = s / std::max(1, n);
+                between += n * (pm - mu) * (pm - mu);
+            }
+            num += between;
+            den += tot;
+        }
+        return den > 0 ? num / den : 0.0;
+    };
+    size_t n = 0;
+    for (const auto* f : feats) n = std::max(n, f->size());
+    if (n < kWin + kWin / 2 + 1) return r;        // too short to tell (< 2 windows): 4/4
+    for (const auto* f : feats) {
+        // Chance level of the share is (M-1)/(kWin-1); subtract it so 3 and 4 compare fairly.
+        r.s3 += std::max(0.0, phaseShare(*f, 3) - 2.0 / (kWin - 1));
+        r.s4 += std::max(0.0, phaseShare(*f, 4) - 3.0 / (kWin - 1));
+    }
+    if (r.s3 > 0.25 && r.s3 > 2.0 * r.s4) r.beatsPerBar = 3;
+    return r;
+}
+
 } // namespace
 
 // ---------------------------------------------------------------------------
@@ -353,11 +399,29 @@ SongAnalysis AnalyzeSong(const AudioData& audio)
         for (double& v : bband[i]) v = std::log10(v / double(f1 - f0) + 1e-9);
     }
 
-    // --- downbeat phase ----------------------------------------------------
-    const int bpb = R.beatsPerBar;
     std::vector<double> change(nb, 0.0);
     for (size_t i = 1; i < nb; ++i)
         change[i] = 1.0 - std::inner_product(bchroma[i].begin(), bchroma[i].end(), bchroma[i - 1].begin(), 0.0);
+
+    // --- meter (beats per bar: 3 or 4) ---------------------------------------
+    {
+        std::vector<double> bloud(nb, 0.0), bonset(nb, 0.0);
+        for (size_t i = 0; i < nb; ++i) {
+            double e = 0;
+            for (double v : bband[i]) e += std::pow(10.0, v);
+            bloud[i] = std::log10(e + 1e-9);
+            const int64_t f0 = frameOf(R.beats[i]);
+            for (int64_t t = std::max<int64_t>(0, f0 - 2); t <= f0 + 2 && t < int64_t(o.size()); ++t)
+                bonset[i] = std::max(bonset[i], o[size_t(t)]);
+        }
+        const MeterScores m = DetectMeter({&blow, &change, &bloud, &bonset});
+        R.meterScore3 = m.s3;
+        R.meterScore4 = m.s4;
+        R.beatsPerBar = R.detectedBeatsPerBar = m.beatsPerBar;
+    }
+
+    // --- downbeat phase ----------------------------------------------------
+    const int bpb = R.beatsPerBar;
     const double mLow = Mean(blow) + 1e-9, mCh = Mean(change) + 1e-9;
     double bestPh = -1;
     for (int j = 0; j < bpb; ++j) {

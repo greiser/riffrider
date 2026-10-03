@@ -50,11 +50,13 @@ void CountInControls::syncTempo()
     const bool ready = m_loop->analysisReady();
     const double bf = m_loop->beatFrames();
     const size_t nb = m_loop->bars().size();
-    if (track.get() == m_fedTrack && bf == m_fedBeat && nb == m_fedBars) return;
+    const int bpb = ready ? m_loop->analysis().beatsPerBar : 4;
+    if (track.get() == m_fedTrack && bf == m_fedBeat && nb == m_fedBars && bpb == m_fedBpb) return;
     m_fedTrack = track.get();
     m_fedBeat = bf;
     m_fedBars = nb;
-    gen->setTempo(bf, ready ? m_loop->analysis().beatsPerBar : 4, m_loop->bars());
+    m_fedBpb = bpb;
+    gen->setTempo(bf, bpb, m_loop->bars());
     refreshTransport();
 }
 

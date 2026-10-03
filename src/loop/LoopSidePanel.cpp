@@ -427,9 +427,10 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     m_countIn->SetToolTip("Count-in at the song tempo and your practice speed (C). The same setting as the metronome button on the transport.");
     r1->Add(m_countIn, 0, wxALIGN_CENTER_VERTICAL);
     m_countLen = new wxChoice(bp, wxID_ANY);
+    // Every length the transport offers: 1 bar, 2 bars, 1..8 beats (index = CountInLenIndex).
     m_countLen->Append("1 bar");
     m_countLen->Append("2 bars");
-    m_countLen->Append("2 beats");
+    for (int n = 1; n <= 8; ++n) m_countLen->Append(wxString::Format("%d beat%s", n, n == 1 ? "" : "s"));
     m_countLen->SetSelection(0);
     r1->Add(m_countLen, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, gap);
     r1->AddStretchSpacer();
@@ -482,6 +483,11 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     m_tempo = new wxStaticText(this, wxID_ANY, "Tempo: detecting...");
     m_tempo->SetForegroundColour(ui::C(ui::pal::text2));
     tr->Add(m_tempo, 1, wxALIGN_CENTER_VERTICAL);
+    m_meter = new wxChoice(this, wxID_ANY);
+    for (int n = 2; n <= 7; ++n) m_meter->Append(wxString::Format("%d/4", n));
+    m_meter->SetSelection(2);
+    m_meter->SetToolTip("Time signature: beats per bar for the bar grid and the count-in");
+    tr->Add(m_meter, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(6));
     auto* barOne = new ui::Button(this, wxID_ANY, "Bar 1 here", ui::Icon::Flag, ui::Button::Kind::Ghost);
     barOne->setHeight(FromDIP(28));
     barOne->setIconSize(FromDIP(14));
@@ -501,8 +507,19 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     });
     detect->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->detectSections(true); });
     barOne->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->setBarOneAt(m_loop->playhead()); });
-    for (ui::Switch* c : {m_countIn, m_countEvery, m_speedUp}) c->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { pushTrainer(); });
-    m_countLen->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { pushTrainer(); });
+    m_meter->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
+        if (m_updating || !m_loop->analysisReady()) return;
+        const int n = m_meter->GetSelection() + 2;
+        // Picking what was detected goes back to "detected" (follows a re-analysis).
+        m_loop->setBeatsPerBar(n == m_loop->analysis().detectedBeatsPerBar ? 0 : n);
+    });
+    // Count-in controls edit the app-wide count-in setting directly (exact length, never
+    // re-derived from a beat count); the other trainer controls go through pushTrainer,
+    // which leaves the count-in untouched.
+    m_countIn->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { pushCountIn(false); });
+    m_countLen->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { pushCountIn(true); });
+    m_countEvery->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { pushCountIn(false); });
+    m_speedUp->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { pushTrainer(); });
     for (wxSpinCtrl* c : {m_from, m_to, m_step, m_every}) c->Bind(wxEVT_SPINCTRL, [this](wxSpinEvent&) { pushTrainer(); });
 
     m_trainerToggle->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
@@ -528,14 +545,67 @@ void LoopSidePanel::applyTrainerOpen()
     Layout();
 }
 
+namespace {
+// Count-in length <-> trainer dropdown index: 0 = 1 bar, 1 = 2 bars, 1 + n = n beats (1..8).
+int CountInLenIndex(const CountInSettings& s)
+{
+    if (s.bars == 1) return 0;
+    if (s.bars == 2) return 1;
+    return 1 + std::clamp(s.beats, 1, 8);
+}
+void ApplyCountInLenIndex(int i, CountInSettings& s)
+{
+    if (i <= 0) s.bars = 1;
+    else if (i == 1) s.bars = 2;
+    else { s.bars = 0; s.beats = std::clamp(i - 1, 1, 8); }
+}
+} // namespace
+
+void LoopSidePanel::pushCountIn(bool lengthChanged)
+{
+    if (m_updating) return;
+    CountInSettings ci = CountIn::Get().settings();
+    if (lengthChanged) {
+        ApplyCountInLenIndex(m_countLen->GetSelection(), ci);
+        ci.enabled = true;                       // picking a length turns the count-in on
+    } else {
+        ci.enabled = m_countIn->GetValue();
+    }
+    ci.everyPass = m_countEvery->GetValue();
+    CountIn::Get().setSettings(ci);             // listeners refresh the trainer and the transport
+}
+
+wxString LoopSidePanel::countInLengthShown()
+{
+    refresh();
+    return m_countLen->GetStringSelection();
+}
+
+void LoopSidePanel::clickTrainerSwitch(int which)
+{
+    refresh();
+    ui::Switch* sw = which == 0 ? m_countIn : which == 1 ? m_countEvery : m_speedUp;
+    sw->SetValue(!sw->GetValue());
+    wxCommandEvent ev(wxEVT_CHECKBOX, sw->GetId());
+    ev.SetEventObject(sw);
+    ev.SetInt(sw->GetValue() ? 1 : 0);
+    sw->GetEventHandler()->ProcessEvent(ev);
+}
+
+void LoopSidePanel::chooseCountInLength(int index)
+{
+    refresh();
+    m_countLen->SetSelection(index);
+    wxCommandEvent ev(wxEVT_CHOICE, m_countLen->GetId());
+    ev.SetEventObject(m_countLen);
+    ev.SetInt(index);
+    m_countLen->GetEventHandler()->ProcessEvent(ev);
+}
+
 void LoopSidePanel::pushTrainer()
 {
     if (m_updating) return;
-    TrainerSettings t = m_loop->trainer();
-    const int bpb = m_loop->analysisReady() ? m_loop->analysis().beatsPerBar : 4;
-    const int sel = m_countLen->GetSelection();
-    t.countInBeats = m_countIn->GetValue() ? (sel == 1 ? 2 * bpb : sel == 2 ? 2 : bpb) : 0;
-    t.countInEveryPass = m_countEvery->GetValue();
+    TrainerSettings t = m_loop->trainer();       // count-in fields stay as the app-wide setting has them
     t.speedUp = m_speedUp->GetValue();
     t.speedStart = m_from->GetValue();
     t.speedTarget = m_to->GetValue();
@@ -553,7 +623,11 @@ void LoopSidePanel::refresh()
     const TrainerSettings t = m_loop->trainer();
     const int bpb = m_loop->analysisReady() ? m_loop->analysis().beatsPerBar : 4;
     m_countIn->SetValue(t.countInBeats > 0);
-    if (t.countInBeats > 0) m_countLen->SetSelection(t.countInBeats == 2 * bpb ? 1 : t.countInBeats == 2 ? 2 : 0);
+    {
+        const CountInSettings& ci = CountIn::Get().settings();
+        const int idx = CountInLenIndex(ci);
+        if (m_countLen->GetSelection() != idx) m_countLen->SetSelection(idx);
+    }
     m_countEvery->SetValue(t.countInEveryPass);
     m_speedUp->SetValue(t.speedUp);
     if (m_from->GetValue() != t.speedStart) m_from->SetValue(t.speedStart);
@@ -563,15 +637,22 @@ void LoopSidePanel::refresh()
     {
         const bool active = t.countInBeats > 0 || t.speedUp;
         wxString sum;
-        if (t.countInBeats > 0) sum += wxString::Format("count-in %d", t.countInBeats);
+        if (t.countInBeats > 0) sum += "count-in " + wxString::FromUTF8(CountIn::Get().settings().lengthLabel());
         if (t.speedUp) sum += (sum.empty() ? wxString() : wxString::FromUTF8(" · ")) + wxString::Format(wxString::FromUTF8("%d→%d%%"), t.speedStart, t.speedTarget);
         if (!active) sum = "off";
         if (m_trainerSummary->GetLabel() != sum) m_trainerSummary->SetLabel(sum);
         if (!m_trainerUserSet && m_trainerOpen != active) { m_trainerOpen = active; applyTrainerOpen(); }
     }
+    if (m_meter->GetSelection() != bpb - 2) m_meter->SetSelection(std::clamp(bpb - 2, 0, 5));
+    m_meter->Enable(m_loop->analysisReady() && m_loop->analysis().bpm > 0);
+    if (m_loop->analysisReady()) {
+        const int det = m_loop->analysis().detectedBeatsPerBar;
+        m_meter->SetToolTip(wxString::Format("Time signature: beats per bar for the bar grid and the count-in. Detected: %d/4%s", det,
+                                             bpb != det ? wxString(" (changed by you)") : wxString()));
+    }
     if (m_loop->analysisReady() && m_loop->analysis().bpm > 0)
-        m_tempo->SetLabel(wxString::Format(wxString::FromUTF8("%.1f BPM  \xC2\xB7  %d/4  \xC2\xB7  %zu bars"),
-                                           m_loop->analysis().bpm, bpb, m_loop->bars().size()));
+        m_tempo->SetLabel(wxString::Format(wxString::FromUTF8("%.1f BPM  \xC2\xB7  %zu bars"),
+                                           m_loop->analysis().bpm, m_loop->bars().size()));
     else
         m_tempo->SetLabel(m_loop->analysisReady() ? "Tempo: not detected" : "Tempo: detecting...");
     m_updating = false;

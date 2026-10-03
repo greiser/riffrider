@@ -4,7 +4,7 @@
 //  * tempo + beat tracking (spectral-flux onset envelope, autocorrelation
 //    tempo estimate, Ellis-style dynamic-programming beat tracker, then a
 //    local linear fit so beat spacing is jitter-free)
-//  * bar grid (downbeat phase from low-frequency onsets + harmonic change)
+//  * meter (3/4 or 4/4 from beat-synchronous accents) and bar grid (downbeat phase from low-frequency onsets + harmonic change)
 //  * automatic song sections (bar-synchronous chroma/timbre self-similarity,
 //    checkerboard novelty, repeated parts get the same letter: A B A B C ...)
 //
@@ -24,7 +24,9 @@ struct AutoSection {
 struct SongAnalysis {
     bool valid = false;
     double bpm = 0.0;
-    int beatsPerBar = 4;
+    int beatsPerBar = 4;            // detected meter: 3 or 4 (see meterScore*)
+    int detectedBeatsPerBar = 4;    // what the analysis found (beatsPerBar may be a user override)
+    double meterScore3 = 0, meterScore4 = 0;   // phase-explained accent variance for 3 and 4 beats per bar
     std::vector<int64_t> beats;     // beat positions (frames), ascending
     int downbeat = 0;               // beats[i] starts a bar when (i - downbeat) % beatsPerBar == 0
     std::vector<AutoSection> sections;
