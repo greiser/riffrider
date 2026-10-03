@@ -460,7 +460,7 @@ StemExportResult StemExportJob::Run(const StemExportOptions& oIn, const StemMixS
         prog[pi] = v;
         report();
     };
-    auto cancelled = [&] { return cancel && cancel->load(); };
+    auto canceled = [&] { return cancel && cancel->load(); };
     if (stage) stage(stretch ? "Rendering at the practice speed" : "Mixing");
 
     auto work = [&](size_t pi) {
@@ -474,7 +474,7 @@ StemExportResult StemExportJob::Run(const StemExportOptions& oIn, const StemMixS
         std::vector<double> acc;
         int64_t stemClips = 0;   // overs clipped when a stem is quantized (counted once per sample)
         for (int64_t c0 = 0; c0 < len; c0 += chunk) {
-            if (cancelled()) return;
+            if (canceled()) return;
             const int64_t n = std::min(chunk, len - c0);
             acc.assign(size_t(n) * kChannels, 0.0);
             for (size_t k = 0; k < p.stems.size(); ++k) {
@@ -523,7 +523,7 @@ StemExportResult StemExportJob::Run(const StemExportOptions& oIn, const StemMixS
             rendered.reserve(size_t(outLen) * kChannels);
             const int64_t step = s.sampleRate;
             while (int64_t(rendered.size() / kChannels) < outLen) {
-                if (cancelled()) return;
+                if (canceled()) return;
                 const int64_t want = std::min(step, outLen - int64_t(rendered.size() / kChannels));
                 std::vector<float> b = eng.renderOffline(want);
                 if (b.empty()) break;
@@ -534,7 +534,7 @@ StemExportResult StemExportJob::Run(const StemExportOptions& oIn, const StemMixS
             data.reset();
             src = rendered.data();
         }
-        if (cancelled()) return;
+        if (canceled()) return;
         const fs::path final = U8Path(o.outDir) / U8Path(names[pi]);
         const fs::path part = fs::path(final).concat(L".part");
         std::string err;
@@ -564,10 +564,10 @@ StemExportResult StemExportJob::Run(const StemExportOptions& oIn, const StemMixS
     for (auto& t : pool) t.join();
 
     res.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    if (cancelled()) {
+    if (canceled()) {
         for (const auto& p : paths) if (!p.empty()) fs::remove(U8Path(p), ec);   // all or nothing
-        res.cancelled = true;
-        res.error = "cancelled";
+        res.canceled = true;
+        res.error = "canceled";
         return res;
     }
     for (size_t i = 0; i < parts.size(); ++i) {

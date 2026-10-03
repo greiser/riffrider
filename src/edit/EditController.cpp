@@ -48,10 +48,10 @@ enum {
 
 wxString W(const std::string& s) { return wxString::FromUTF8(s); }
 
-wxStaticText* Label(wxWindow* parent, const wxString& text, ui::Rgb colour = pal::text, ui::Type type = ui::Type::Body)
+wxStaticText* Label(wxWindow* parent, const wxString& text, ui::Rgb color = pal::text, ui::Type type = ui::Type::Body)
 {
     auto* t = new wxStaticText(parent, wxID_ANY, text);
-    t->SetForegroundColour(C(colour));
+    t->SetForegroundColour(C(color));
     t->SetBackgroundColour(parent->GetBackgroundColour());
     t->SetFont(ui::Font(type));
     return t;

@@ -30,10 +30,10 @@ $song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav'
 .\build\riffmaster.exe --load $song --no-audio --seek 66 --speed 0.75 --pitch -1 --cents -50 --render-wav C:\tmp\p.wav --render-seconds 26.667
 # real-time safety (per-callback CPU in 10 ms blocks, incl. a live seek)
 .\build\riffmaster.exe --load $song --no-audio --stretch-bench --exit-after 0.1
-# BAR: Rubber Band CLI R3 (finer) + formant preservation (+ centre focus), ffmpeg filters
+# BAR: Rubber Band CLI R3 (finer) + formant preservation (+ center focus), ffmpeg filters
 ffmpeg -ss 66 -t 20 -i $song -c:a pcm_f32le C:\tmp\orig.wav
 C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F -T 0.5 C:\tmp\orig.wav C:\tmp\rb_50.wav
-C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F --centre-focus -T 0.5 C:\tmp\orig.wav C:\tmp\rbcf_50.wav
+C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F --center-focus -T 0.5 C:\tmp\orig.wav C:\tmp\rbcf_50.wav
 ffmpeg -i C:\tmp\orig.wav -af "rubberband=tempo=0.5:formant=preserved:pitchq=quality" C:\tmp\ffrb_50.wav
 ffmpeg -i C:\tmp\orig.wav -af "atempo=0.5" C:\tmp\atempo_50.wav
 ```
@@ -57,5 +57,5 @@ voice), G1 (E1's guitar stem; OURS through the stem mixer, `--stem-solo guitar`)
 OURS = `riffmaster --render-wav --render-float` (real playback path); bar = `rubberband -3 -F --tempo`. Renders are
 aligned by onset-envelope cross-correlation, loudness-matched (BS.1770), and every metric runs the same code on both
 sides; one table per metric with A/B labels (`key.json` says which is which; `--blind` shuffles it per excerpt),
-plus `spectrogram_E3_50_{A,B}.png`. Last run: `results-r3/`. Known weakness: pYIN on full mixes quantises to its
+plus `spectrogram_E3_50_{A,B}.png`. Last run: `results-r3/`. Known weakness: pYIN on full mixes quantizes to its
 2-cent grid and finds few voiced frames on E5, so the pitch tables barely discriminate.

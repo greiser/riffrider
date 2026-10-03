@@ -330,14 +330,14 @@ void MainFrame::onTimer(wxTimerEvent&)
 
     // Stems tab badge: live separation progress, or the stem count once they are ready.
     wxString badge;
-    ui::Rgb badgeColour = ui::pal::accent;
+    ui::Rgb badgeColor = ui::pal::accent;
     if (m_stems->phase() == StemsPanel::Phase::Separating) {
         badge = wxString::Format("%d%%", int(m_stems->separationProgress() * 100));
-        badgeColour = ui::pal::loop;
+        badgeColor = ui::pal::loop;
     } else if (m_stems->phase() == StemsPanel::Phase::Ready && m_stems->mixer()) {
         badge = wxString::Format("%d", m_stems->mixer()->stemCount());
     }
-    m_top->setTabBadge(1, badge, badgeColour);
+    m_top->setTabBadge(1, badge, badgeColor);
 }
 
 } // namespace rm

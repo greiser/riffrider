@@ -287,7 +287,7 @@ def onset_metrics(orig, x, speed, ons_src):
                 precision=float(100 * prec), f1=float(f1))
 
 
-def analyse(job):
+def analyze(job):
     name, speed, orig_p, paths = job
     import librosa
     orig, _ = sf.read(orig_p, dtype='float64', always_2d=True)
@@ -429,12 +429,12 @@ def main():
     def collect(it):
         for name, sp, res in it:
             results[f'{name}@{int(round(sp * 100))}'] = res
-            print('analysed', name, sp, flush=True)
+            print('analyzed', name, sp, flush=True)
     if args.jobs > 1:
         with ProcessPoolExecutor(args.jobs) as ex:
-            collect(ex.map(analyse, jobs))
+            collect(ex.map(analyze, jobs))
     else:
-        collect(map(analyse, jobs))
+        collect(map(analyze, jobs))
     # spectrograms of E3 at 50 %
     if 'E3' in names and 0.5 in speeds:
         spectrograms(out, key['E3'])

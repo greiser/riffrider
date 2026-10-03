@@ -1,4 +1,4 @@
-# Stem separation models: provenance, licences, files
+# Stem separation models: provenance, licenses, files
 
 RiffMaster separates stems natively (C++, ONNX Runtime; no Python in the app). It ships only the
 model **graphs** (`src/stems/models/*.onnx`, no learned weights) and a **recipe** per model
@@ -17,7 +17,7 @@ checkpoint is then deleted. RiffMaster never redistributes weights.
 | URL | https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/BS-Roformer-SW.ckpt |
 | Size / SHA-256 | 699,412,152 bytes / `24e7d35ee9c64415673d3fd33e06a67cac2c103c5df6267ba1576459c775916e` |
 | Rebuilt weights | 698,626,944 bytes / `3192885620566539cb064b403e74e4640ed8d830ff467f0553ad5e865b9ed6ed` (recipe in `bs_roformer_sw.tensors.tsv`) |
-| Licence | **No licence is published with these weights.** They are distributed publicly, free of charge, by the UVR / python-audio-separator community (MIT-licensed tooling) and by MVSep, for free use in separation tools. RiffMaster does not bundle or rehost them: the user's copy of the app downloads them from the public URL on first use. Anyone shipping RiffMaster commercially should obtain explicit permission from the checkpoint author first. |
+| License | **No license is published with these weights.** They are distributed publicly, free of charge, by the UVR / python-audio-separator community (MIT-licensed tooling) and by MVSep, for free use in separation tools. RiffMaster does not bundle or rehost them: the user's copy of the app downloads them from the public URL on first use. Anyone shipping RiffMaster commercially should obtain explicit permission from the checkpoint author first. |
 | Why this model | Best guitar stem of every public model measured on the guitar eval set (`C:\dev\deps\riffmaster\bar\stems\LEADERBOARD.md`): 10.5 dB SDR vs 6.7 (becruily Mel-RoFormer guitar) and 6.2 (htdemucs_6s); also best or within 0.3 dB of the best on vocals, drums and bass. |
 
 ## bs_roformer_viperx1297 (Max quality only: vocals blended 50/50 with SW's vocals)
@@ -29,7 +29,7 @@ checkpoint is then deleted. RiffMaster never redistributes weights.
 | URL | https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/model_bs_roformer_ep_317_sdr_12.9755.ckpt |
 | Size / SHA-256 | 639,331,213 bytes / `5b84f37e8d444c8cb30c79d77f613a41c05868ff9c9ac6c7049c00aefae115aa` |
 | Rebuilt weights | 639,033,088 bytes / `cf5f57996dcf3620aa34828f52afb6c65cea768c65d66bab7fb6762ba075d109` |
-| Licence | **No licence is published with these weights**; publicly distributed in the UVR model repository for free use. Same handling as above: downloaded by the user from the public URL, never rehosted. |
+| License | **No license is published with these weights**; publicly distributed in the UVR model repository for free use. Same handling as above: downloaded by the user from the public URL, never rehosted. |
 | Why | Best vocal model on the bar (17.00 dB on the guitar set); blending it with SW's vocals gives 17.4 dB. |
 
 ## Graph files (in this repository)
@@ -55,7 +55,7 @@ copy out\bs_roformer_sw.onnx, out\bs_roformer_sw.cpu.onnx, out\bs_roformer_sw.te
 
 ## Runtime libraries
 
-| Library | Version | Licence |
+| Library | Version | License |
 |---|---|---|
 | ONNX Runtime (Microsoft.ML.OnnxRuntime.DirectML) | 1.24.4 | MIT |
-| DirectML (Microsoft.AI.DirectML) | 1.15.4 | Microsoft DirectML licence (redistributable with applications) |
+| DirectML (Microsoft.AI.DirectML) | 1.15.4 | Microsoft DirectML license (redistributable with applications) |

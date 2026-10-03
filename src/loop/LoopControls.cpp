@@ -861,14 +861,14 @@ bool LoopControls::setRangeEdge(int target, RangeEdge edge, int64_t f, std::stri
 }
 
 // A typed section edit never swallows, hides or cuts across another section, so
-// the coloured strip (nested sections drawn on top) and the Sections list always
+// the colored strip (nested sections drawn on top) and the Sections list always
 // show the same boundaries. Sections may be disjoint or nested (a riff inside a
 // verse), never partially overlapping. Relative to the section's old range:
 //  Resize (the new range overlaps the old one):
-//  - neighbours (disjoint before): an edge that crosses into one trims it (the
+//  - neighbors (disjoint before): an edge that crosses into one trims it (the
 //    shared boundary moves); one that shared the edited boundary exactly follows
 //    it (contiguous song structure stays contiguous); the edge is clamped so
-//    every neighbour keeps at least kMinLoop - nothing is ever removed;
+//    every neighbor keeps at least kMinLoop - nothing is ever removed;
 //  - a section that contained it (its parent) keeps containing it: the edge is
 //    held at the parent's edge;
 //  - a section it contained (a child) stays inside it: the edge is held there.

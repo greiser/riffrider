@@ -24,7 +24,7 @@ public:
     // `scratch` is reused between calls (resized as needed).
     void inverse(const float* spec, int length, float* left, float* right, std::vector<float>& scratch) const;
 
-    // In-place complex FFT of nfft() points (inverse: unnormalised).
+    // In-place complex FFT of nfft() points (inverse: unnormalized).
     void fft(std::complex<float>* a, bool inverse) const;
     const std::vector<float>& window() const { return m_window; }
 

@@ -49,7 +49,7 @@ public:
     AudioDataPtr materialize(std::shared_ptr<AudioData> reuse = nullptr) const;
 
 private:
-    void merge();        // join neighbours that are contiguous in one buffer
+    void merge();        // join neighbors that are contiguous in one buffer
     std::vector<Segment> m_segs;
     int64_t m_len = 0;
 };

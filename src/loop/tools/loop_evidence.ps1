@@ -4,7 +4,7 @@
 #     restored from the per-song store)
 #   * --render-wav through the real playback path (8 passes) for a bar-snapped
 #     loop and an arbitrary unsnapped loop, plus the same loops as a
-#     sample-exact ffmpeg reference (atrim + aloop), analysed identically
+#     sample-exact ffmpeg reference (atrim + aloop), analyzed identically
 #     (seam clicks + loop-length accuracy) by loop_seams.py
 #   * a hard-splice render of our own path (--loop-xfade 0): proves the click
 #     detector fires on a real splice

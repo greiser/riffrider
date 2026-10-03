@@ -90,7 +90,7 @@ double PlannedPeak(const StemExportOptions& o, const StemMixSnapshot& s);
 
 struct StemExportResult {
     bool ok = false;
-    bool cancelled = false;
+    bool canceled = false;
     std::string error;
     std::vector<std::string> files;       // full UTF-8 paths written
     int64_t framesPerFile = 0;            // output length

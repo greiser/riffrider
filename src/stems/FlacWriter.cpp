@@ -100,7 +100,7 @@ int BestRice(uint64_t count, uint64_t sum, uint64_t& bits)
     return best;
 }
 
-Plan Analyse(const int64_t* x, int n, int bps, std::vector<int64_t>& e, std::vector<uint64_t>& u)
+Plan Analyze(const int64_t* x, int n, int bps, std::vector<int64_t>& e, std::vector<uint64_t>& u)
 {
     Plan best;
     best.kind = Plan::Verbatim;
@@ -333,8 +333,8 @@ bool WriteFlacFile(const std::string& pathUtf8, const int32_t* pcm, int64_t fram
                 side[size_t(i)] = ch[0][size_t(i)] - ch[1][size_t(i)];
                 mid[size_t(i)] = (ch[0][size_t(i)] + ch[1][size_t(i)]) >> 1;
             }
-            const Plan pl = Analyse(ch[0].data(), n, bits, e, u), pr = Analyse(ch[1].data(), n, bits, e, u);
-            const Plan ps = Analyse(side.data(), n, bits + 1, e, u), pm = Analyse(mid.data(), n, bits, e, u);
+            const Plan pl = Analyze(ch[0].data(), n, bits, e, u), pr = Analyze(ch[1].data(), n, bits, e, u);
+            const Plan ps = Analyze(side.data(), n, bits + 1, e, u), pm = Analyze(mid.data(), n, bits, e, u);
             const uint64_t c[4] = {pl.bits + pr.bits, pl.bits + ps.bits, ps.bits + pr.bits, pm.bits + ps.bits};
             const int best = int(std::min_element(c, c + 4) - c);
             if (best == 0) { assign = 1; setPair(pl, pr, ch[0].data(), ch[1].data(), bits, bits); }
@@ -342,7 +342,7 @@ bool WriteFlacFile(const std::string& pathUtf8, const int32_t* pcm, int64_t fram
             if (best == 2) { assign = 9; setPair(ps, pr, side.data(), ch[1].data(), bits + 1, bits); }
             if (best == 3) { assign = 10; setPair(pm, ps, mid.data(), side.data(), bits, bits + 1); }
         } else {
-            for (int c = 0; c < nch; ++c) { plans[c] = Analyse(ch[size_t(c)].data(), n, bits, e, u); data[c] = ch[size_t(c)].data(); }
+            for (int c = 0; c < nch; ++c) { plans[c] = Analyze(ch[size_t(c)].data(), n, bits, e, u); data[c] = ch[size_t(c)].data(); }
         }
 
         const size_t frameStart = out.bytes();

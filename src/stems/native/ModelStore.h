@@ -21,7 +21,7 @@ struct ModelSpec {
     std::string id;             // "bs_roformer_sw"
     std::string title;          // shown in the UI
     std::string author;
-    std::string licence;        // what is known about the weights' licence (see src/stems/MODELS.md)
+    std::string license;        // what is known about the weights' license (see src/stems/MODELS.md)
     std::string url;            // public download URL of the original checkpoint
     std::string fileName;       // checkpoint file name
     uint64_t bytes = 0;         // checkpoint size

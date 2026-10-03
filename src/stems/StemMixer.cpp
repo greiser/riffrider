@@ -61,7 +61,7 @@ StemMixer::Gains StemMixer::targetGains() const
         const bool on = !c.mute.load() && (!anySolo || c.solo.load());
         const float v = on ? std::clamp(c.volume.load(), 0.f, kMaxVolume) : 0.f;
         const float p = std::clamp(c.pan.load(), -1.f, 1.f);
-        // Balance law: centre = unity on both sides (so a flat mix is the original).
+        // Balance law: center = unity on both sides (so a flat mix is the original).
         g.l[size_t(i)] = v * std::min(1.f, 1.f - p);
         g.r[size_t(i)] = v * std::min(1.f, 1.f + p);
         sum += v;

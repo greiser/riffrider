@@ -62,7 +62,7 @@ private:
 struct StretchConfig {
     bool passthrough = false;        // engine=passthrough: bypass (A/B testing only)
     bool channelsTogether = true;    // R3 mid/side stereo handling (channels=together|apart):
-                                     // focused centre, mono-compatible, no phasy widening
+                                     // focused center, mono-compatible, no phasy widening
     bool limiter = true;             // output guard (limiter=on|clip|off). Stretched loud masters
                                      // overshoot the source peak by 1-3 dB (phase-vocoder peaks).
     bool softClip = false;           // limiter=on (default): transparent lookahead limiter, gain

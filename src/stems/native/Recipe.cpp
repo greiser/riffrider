@@ -158,7 +158,7 @@ void RedistributeResidual(const float* mix, int64_t L, std::vector<std::vector<f
     };
     for (int64_t t = 0; t < T; ++t) {
         const int64_t s0 = t * hop - half;
-        // samples before s0 are no longer read by this or later frames: finalise them
+        // samples before s0 are no longer read by this or later frames: finalize them
         flushUpTo(s0);
         // Stereo in one complex FFT: channel 0 = real, channel 1 = imaginary.
         for (int i = 0; i < N; ++i) {

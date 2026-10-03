@@ -8,8 +8,8 @@ Measures, on a rendered loop (N passes of [A, B) starting at A):
   * clicks at the seams. A click is energy the loop ADDS that the song itself
     does not have, so each seam is compared with the natural (unlooped) song
     around A and around B:
-      - hf_excess_dB: 8 kHz+ energy in a 1.5 ms window centred on the seam,
-        relative to the louder of the same windows centred on A and on B in the
+      - hf_excess_dB: 8 kHz+ energy in a 1.5 ms window centered on the seam,
+        relative to the louder of the same windows centered on A and on B in the
         source. A splice discontinuity is broadband and shows up here. A seam
         is flagged as a CLICK when hf_excess_dB > 3 dB.
       - step_LSB / step_ratio: the sample jump across the seam, relative to
@@ -109,7 +109,7 @@ _SOS = butter(4, 8000, "hp", fs=44100, output="sos")
 
 
 def local_hp(y, c, r=4096):
-    """8 kHz high-pass of y[c-r : c+r] (zero-phase); returns (segment, centre index)."""
+    """8 kHz high-pass of y[c-r : c+r] (zero-phase); returns (segment, center index)."""
     lo, hi = max(0, c - r), min(len(y), c + r)
     return sosfiltfilt(_SOS, y[lo:hi], axis=0), c - lo
 
@@ -124,7 +124,7 @@ def hf_excess(y, s, src, naturals):
     return 10 * np.log10(hf_energy(y, s) / max(hf_energy(src, n) for n in naturals))
 
 
-def quantise(src_region, model):
+def quantize(src_region, model):
     if model == "copy":
         return np.rint(src_region * 32768)
     # app: miniaudio decodes s16 -> f32 as s/32768, the WAV writer stores
@@ -134,9 +134,9 @@ def quantise(src_region, model):
 
 def writer_model(y, src_region):
     """The app's 16-bit writer stores lrint(x * 32767); ffmpeg copies samples.
-    Pick whichever quantisation of the source matches the render."""
+    Pick whichever quantization of the source matches the render."""
     yi = np.rint(y * 32768)
-    miss = {m: int(np.count_nonzero(yi != quantise(src_region, m))) for m in ("copy", "app")}
+    miss = {m: int(np.count_nonzero(yi != quantize(src_region, m))) for m in ("copy", "app")}
     return min(miss, key=miss.get)
 
 
@@ -179,7 +179,7 @@ def analyze(path, src_path, a, b, label, skip=512, seed=1):
     for k in range(passes):
         seg = y[k * L + skip:(k + 1) * L - skip]
         ref = src[a + skip:a + skip + len(seg)]
-        d = np.abs(np.rint(seg * 32768) - quantise(ref, wname))
+        d = np.abs(np.rint(seg * 32768) - quantize(ref, wname))
         exact.append({"pass": k + 1, "maxDiffLSB": float(d.max()), "differing": int(np.count_nonzero(d > 0.5))})
 
     # --- seams ---
@@ -287,7 +287,7 @@ def table(ours, ref):
     rows = [
         ("passes rendered", "passesRendered"), ("loop length (samples)", "loopFrames"),
         ("max pass-length error (samples)", "passLengthMaxErr"), ("sample-exact outside seam fades", "bitExactAfterSkip"),
-        ("seams analysed", None), ("seams flagged as clicks", "clicks"),
+        ("seams analyzed", None), ("seams flagged as clicks", "clicks"),
         ("seam 8k+ excess vs song mean/max (dB)", ("seamHfExcessMean_dB", "seamHfExcessMax_dB")),
         ("max sample step at seam (LSB)", "seamStepMax_LSB"),
         ("  song's own max step near A/B (LSB)", "naturalMaxStepNearAorB_LSB"),
@@ -297,7 +297,7 @@ def table(ours, ref):
     ]
 
     def cell(d, key, name):
-        if name == "seams analysed":
+        if name == "seams analyzed":
             return str(len(d["seams"]))
         if name.startswith("controls LPC"):
             return f"{d['control']['lpc_p50']:.1f} / {d['control']['lpc_p99']:.1f}"
@@ -333,7 +333,7 @@ def countin(path, src_path, a, b, beat_frames, beats, every_pass=False):
     # music after the count-in must be the source region (after the 2 ms fade-in)
     n = min(L - 1000, len(y) - ci) - 200
     wname = writer_model(y[ci + 200:ci + 200 + n], src[a + 200:a + 200 + n])
-    d = np.abs(np.rint(y[ci + 200:ci + 200 + n] * 32768) - quantise(src[a + 200:a + 200 + n], wname))
+    d = np.abs(np.rint(y[ci + 200:ci + 200 + n] * 32768) - quantize(src[a + 200:a + 200 + n], wname))
     # then the loop wraps (no count-in on later passes unless every_pass)
     seam = ci + L
     res = {"file": os.path.abspath(path), "beatFrames": beat_frames, "beats": beats, "countInFrames": ci,
@@ -343,7 +343,7 @@ def countin(path, src_path, a, b, beat_frames, beats, every_pass=False):
            "musicBitExactAfterFadeIn": bool(d.max() < 0.5), "musicMaxDiffLSB": float(d.max()),
            "firstSeamFrame": seam, "sampleModel": wname}
     if not every_pass and seam + 20000 < len(y):
-        d2 = np.abs(np.rint(y[seam + 200:seam + 20000] * 32768) - quantise(src[a + 200:a + 20000], wname))
+        d2 = np.abs(np.rint(y[seam + 200:seam + 20000] * 32768) - quantize(src[a + 200:a + 20000], wname))
         res["secondPassBitExact"] = bool(d2.max() < 0.5)
     return res
 

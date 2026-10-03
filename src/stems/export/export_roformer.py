@@ -66,7 +66,7 @@ class Core(nn.Module):
 
 
 class GroupedCore(nn.Module):
-    """Same maths as Core for BS-RoFormer, but the 62 per-band Linear layers of the band split and of every
+    """Same math as Core for BS-RoFormer, but the 62 per-band Linear layers of the band split and of every
     stem's mask estimator are merged into a few batched MatMuls (one per run of equal-width bands, all stems
     at once). ~900 small Gemms become ~16 MatMuls, which matters a lot for DirectML and helps the CPU EP.
 
@@ -134,11 +134,11 @@ class GroupedCore(nn.Module):
         x = torch.cat(feats, dim=0).unsqueeze(0)                     # 1 F T 256  (b f t d)
         for blk in m.layers:
             time_t, freq_t = blk[-2], blk[-1]
-            # time attention over 62 band sequences of T frames, 16 sequences at a time: same maths, but the
+            # time attention over 62 band sequences of T frames, 16 sequences at a time: same math, but the
             # attention working set is 4x smaller
             x = torch.cat([time_t(x[0, j:j + 16]) for j in range(0, x.shape[1], 16)], dim=0).unsqueeze(0)
             x = rearrange(x, "b f t d -> b t f d")
-            # frequency attention over T frame sequences of 62 bands, 300 frames at a time (same maths, ~4x
+            # frequency attention over T frame sequences of 62 bands, 300 frames at a time (same math, ~4x
             # smaller working set: this is the memory peak of the whole network otherwise)
             x = torch.cat([freq_t(x[0, j:j + 300]) for j in range(0, x.shape[1], 300)], dim=0).unsqueeze(0)
             x = rearrange(x, "b t f d -> b f t d")
@@ -154,7 +154,7 @@ class GroupedCore(nn.Module):
 
 
 class OrtRotary(torch.autograd.Function):
-    """com.microsoft.RotaryEmbedding (interleaved) on [N, S, H*64]; forward = rotary_embedding_torch maths."""
+    """com.microsoft.RotaryEmbedding (interleaved) on [N, S, H*64]; forward = rotary_embedding_torch math."""
 
     @staticmethod
     def forward(ctx, x, pos, cos, sin):

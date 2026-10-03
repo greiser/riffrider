@@ -20,7 +20,7 @@ namespace rm {
 class LoopControls;
 
 wxString FormatClock(int64_t frames, bool fine);          // "1:23.45" / "1:23"
-wxColour SectionColour(const std::string& name);          // stable colour per name
+wxColour SectionColor(const std::string& name);          // stable color per name
 
 class LoopLane : public wxWindow {
 public:

@@ -616,9 +616,9 @@ void RunExportCli(CliContext& ctx, StemsPanel& panel, StemMixer& mixer)
                 const wxString nm = wxFileName(f).GetFullName();
                 if (nm.StartsWith(base)) { ++left; Log("stems-export: left behind after cancel: %s", nm.utf8_string().c_str()); }
             }
-            Log("stems-export: cancel result: %s, %d file(s) left in the folder", res.cancelled ? "canceled" : res.ok ? "finished first" : "failed",
+            Log("stems-export: cancel result: %s, %d file(s) left in the folder", res.canceled ? "canceled" : res.ok ? "finished first" : "failed",
                 left);
-            if (res.cancelled && left > 0) { ctx.exitCode = 6; }
+            if (res.canceled && left > 0) { ctx.exitCode = 6; }
         }
         if (res.ok && ctx.has("stems-export-show-folder")) {
             dlg->showInFolder();
@@ -651,7 +651,7 @@ void RunExportCli(CliContext& ctx, StemsPanel& panel, StemMixer& mixer)
     dlg->Destroy();
     wxTheApp->Yield(true);
     if (!haveResult) return;
-    if (res.cancelled && ctx.has("stems-export-cancel-after")) return;   // expected; reported above
+    if (res.canceled && ctx.has("stems-export-cancel-after")) return;   // expected; reported above
     if (!res.ok) { failStemsExport(ctx, res.error); return; }
     const int64_t a = o.end > o.start ? o.start : 0, b = o.end > o.start ? o.end : snap.length;
     const std::string spd = o.applySpeed ? wxString::Format(", speed %.3f pitch %+.2f", o.speed, o.pitch).utf8_string() : std::string();

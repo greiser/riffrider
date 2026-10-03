@@ -2,10 +2,10 @@
 // Multi-resolution peak pyramid of an AudioData for fast drawing at any zoom.
 // Owned by: waveform piece.
 //
-// Level 0 summarises kBaseBucket frames per cell; every further level merges
+// Level 0 summarizes kBaseBucket frames per cell; every further level merges
 // kLevelFactor cells. Each cell keeps, per channel, min / max / sum of squares
 // (for RMS) and, for the mono fold, the energy in three frequency bands (low /
-// mid / high) that drives the spectral colouring. summarize() answers "what is
+// mid / high) that drives the spectral coloring. summarize() answers "what is
 // in frames [a, b)" exactly, combining the coarsest fitting level with finer
 // levels / raw samples at the edges, so a column costs O(levels) cells no
 // matter how zoomed out the view is.
@@ -65,9 +65,9 @@ public:
 
     void summarize(int64_t begin, int64_t end, Summary& out) const;
 
-    // Spectral "brightness" of a Summary's band energies, normalised to this
+    // Spectral "brightness" of a Summary's band energies, normalized to this
     // song's own range (0 = its darkest/bassiest passages, 1 = its brightest),
-    // so the colouring shows contrast on any mix.
+    // so the coloring shows contrast on any mix.
     float spectralPosition(const float band[3]) const;
     static float RawSpectral(const float band[3]);
 

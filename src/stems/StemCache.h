@@ -26,7 +26,7 @@ public:
     Sha256Stream(const Sha256Stream&) = delete;
     Sha256Stream& operator=(const Sha256Stream&) = delete;
     void update(const void* data, size_t size);
-    std::string hex();          // finalises; call once
+    std::string hex();          // finalizes; call once
 private:
     class Impl;
     Impl* m;

@@ -102,15 +102,15 @@ inline RGBf Mix(RGBf a, RGBf b, float t) { return {a.r + (b.r - a.r) * t, a.g + 
 inline RGBf Scale(RGBf a, float k) { return {a.r * k, a.g * k, a.b * k}; }
 inline RGBf FromWx(const wxColour& c) { return {float(c.Red()), float(c.Green()), float(c.Blue())}; }
 
-// Waveform palette: one saturated, high-contrast colour for the peak (min/max)
+// Waveform palette: one saturated, high-contrast color for the peak (min/max)
 // fill on a near-black lane, a flat lighter core for RMS. Like Audition's solid
-// single-colour fill, pick attacks read as hard vertical edges.
+// single-color fill, pick attacks read as hard vertical edges.
 const RGBf kPeak{38, 200, 236};
 const RGBf kWhite{255, 255, 255};
 // Optional "band tint": the band gradient below is only blended in lightly
 // (kBandTint) so the outline never loses its contrast.
 constexpr float kBandTint = 0.30f;
-// Spectral gradient keyed to the song-normalised brightness: bass-heavy
+// Spectral gradient keyed to the song-normalized brightness: bass-heavy
 // passages -> deep indigo, balanced -> azure/cyan, bright (cymbals, distorted
 // guitars, sibilance) -> mint / pale gold.
 struct Stop { float t; RGBf c; };
@@ -122,7 +122,7 @@ const Stop kGrad[] = {
     {1.00f, {206, 250, 212}},
 };
 
-RGBf SpectralColour(float t)
+RGBf SpectralColor(float t)
 {
     t = std::clamp(t, 0.f, 1.f);
     for (size_t i = 1; i < std::size(kGrad); ++i)
@@ -141,7 +141,7 @@ inline float Cov(float y, float t, float b)
 
 struct Column {
     float oT, oB, iT, iB;    // outer / inner span (pixel y, float)
-    RGBf oc, ic;             // colours
+    RGBf oc, ic;             // colors
     bool on;
 };
 
@@ -185,11 +185,11 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
             const float fr = float(u - double(i));
             return raw(i, c) * (1.f - fr) + raw(i + 1, c) * fr;
         };
-        // Colour is taken from a window wider than one column (>= 4 px and
+        // Color is taken from a window wider than one column (>= 4 px and
         // >= 150 ms) so it describes the passage rather than flickering per
-        // beat/column; centred on the column, so it is stable while panning.
+        // beat/column; centered on the column, so it is stable while panning.
         const double sr = ad->sampleRate > 0 ? ad->sampleRate : 44100.0;
-        const double colourWin = std::max(4.0 * fpp, (p.overview ? 0.6 : 0.15) * sr);
+        const double colorWin = std::max(4.0 * fpp, (p.overview ? 0.6 : 0.15) * sr);
         // RMS core: full from kCoreFull samples/px up (so at ~1 s on screen,
         // ~35-40 spp, where loop edges are placed on pick attacks, the band is
         // the same solid min/max fill + RMS core as at song zooms), fading out
@@ -197,7 +197,7 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
         constexpr double kCoreFade = 3.0, kCoreFull = 8.0;
         const float rmsW = lineMode ? 0.f : std::clamp(float((fpp - kCoreFade) / (kCoreFull - kCoreFade)), 0.f, 1.f);
         // At deep zooms one column's RMS is too noisy to read as a core: measure
-        // it over at least kRmsWin frames centred on the column (min/max stay per pixel).
+        // it over at least kRmsWin frames centered on the column (min/max stay per pixel).
         constexpr double kRmsWin = 96.0;
         constexpr int kColChunk = 48;
         const std::function<void(int)> colJob = [&](int chunk) {
@@ -222,8 +222,8 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
             RGBf base = peak0;
             if (p.style == WaveStyle::Spectral) {
                 const double c = 0.5 * (a + b);
-                pk->summarize(std::max<int64_t>(0, int64_t(c - colourWin / 2)), std::min(total, int64_t(c + colourWin / 2) + 1), sc);
-                base = Mix(peak0, SpectralColour(pk->spectralPosition(sc.band)), kBandTint);
+                pk->summarize(std::max<int64_t>(0, int64_t(c - colorWin / 2)), std::min(total, int64_t(c + colorWin / 2) + 1), sc);
+                base = Mix(peak0, SpectralColor(pk->spectralPosition(sc.band)), kBandTint);
             }
             for (int l = 0; l < nl; ++l) {
                 const WaveLane& L = p.lanes[size_t(l)];
@@ -258,7 +258,7 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
                     if (c.oB - c.oT < 1.f) { const float m = 0.5f * (c.oT + c.oB); c.oT = m - 0.5f; c.oB = m + 0.5f; }
                     c.iT = std::max(c.oT, Y(std::min(r, mx)));
                     c.iB = std::min(c.oB, Y(std::max(-r, mn)));
-                    // Flat colours: solid saturated peak fill, flat light RMS core.
+                    // Flat colors: solid saturated peak fill, flat light RMS core.
                     c.oc = base;
                     c.ic = Mix(base, kWhite, p.overview ? 0.30f : 0.36f);
                     if (rmsW <= 0.f) {
@@ -268,7 +268,7 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
                         c.oT -= grow; c.oB += grow;
                         c.oc = Mix(base, kWhite, 0.30f);
                     }
-                    else if (rmsW < 1.f) {   // shrink the core toward the centre as it fades
+                    else if (rmsW < 1.f) {   // shrink the core toward the center as it fades
                         c.iT = mid + (c.iT - mid) * rmsW; c.iB = mid + (c.iB - mid) * rmsW;
                     }
                 }
@@ -280,7 +280,7 @@ WaveRasterStats RasterizeWave(const WaveRasterParams& p, wxBitmap& out)
     }
     const auto t1 = clk::now();
 
-    // ---- per-row background (lanes, centre line, -6 dB guides)
+    // ---- per-row background (lanes, center line, -6 dB guides)
     const RGBf bg = FromWx(wavecolors::kBg), laneBg = FromWx(p.overview ? wavecolors::kBg : wavecolors::kLaneBg);
     std::vector<RGBf> rowBg(size_t(H), bg);
     std::vector<int> rowLane(size_t(H), -1);
@@ -379,7 +379,7 @@ const Stop kHeat[] = {
     {1.00f, {252, 252, 180}},
 };
 
-RGBf HeatColour(float t)
+RGBf HeatColor(float t)
 {
     t = std::clamp(t, 0.f, 1.f);
     for (size_t i = 1; i < std::size(kHeat); ++i)
@@ -402,12 +402,12 @@ WaveRasterStats RasterizeSpectrum(const SpecRasterParams& p, wxBitmap& out)
     const int nb = p.spec ? p.spec->bins() : 0;
     const bool have = p.columns && nb > 0 && p.columns->size() == size_t(W) * size_t(nb);
 
-    // byte -> colour
+    // byte -> color
     RGBf lut[256];
     for (int v = 0; v < 256; ++v) {
         const double db = Spectrogram::ByteToDb(v);
         const float t = float((db - p.loDb) / std::max(1.0, p.hiDb - p.loDb));
-        lut[v] = HeatColour(std::pow(std::clamp(t, 0.f, 1.f), 1.35f));   // gamma: darker bed, partials pop
+        lut[v] = HeatColor(std::pow(std::clamp(t, 0.f, 1.f), 1.35f));   // gamma: darker bed, partials pop
     }
     // row -> bin range
     struct Row { float a, b; float guide; float off; };
@@ -449,11 +449,11 @@ WaveRasterStats RasterizeSpectrum(const SpecRasterParams& p, wxBitmap& out)
         for (int y = y0; y < y1; ++y) {
             wxNativePixelData::Iterator px = rowIt;
             const Row& r = rows[size_t(y)];
-            const float centre = 0.5f * (r.a + r.b);
+            const float center = 0.5f * (r.a + r.b);
             const bool span = r.b - r.a >= 1.f;
             const int ja = int(std::lround(r.a)), jb = std::max(ja, int(std::lround(r.b)) - 1);
-            const int j0 = std::min(nb - 2, int(centre));
-            const float fr = centre - float(j0);
+            const int j0 = std::min(nb - 2, int(center));
+            const float fr = center - float(j0);
             for (int x = 0; x < W; ++x, ++px) {
                 RGBf c = empty;
                 if (cols) {
@@ -535,7 +535,7 @@ std::vector<std::string> RunWaveRasterSelfTest(bool& allPassed)
     wxBitmap bmp, ref;
     RasterizeWave(p, bmp);
     WaveRasterParams pr = p;
-    pr.peaks = nullptr;                 // background only (lane, centre line, dB guides)
+    pr.peaks = nullptr;                 // background only (lane, center line, dB guides)
     RasterizeWave(pr, ref);
 
     const int W = p.width, H = p.height;
@@ -574,7 +574,7 @@ std::vector<std::string> RunWaveRasterSelfTest(bool& allPassed)
             if (painted) { if (top[size_t(x)] < 0) top[size_t(x)] = y; bot[size_t(x)] = y; }
             if (float(y) >= std::ceil(yT) && float(y + 1) <= std::floor(yB)) {   // fully inside the min/max band
                 ++solidRows;
-                // opaque: peak colour, core colour or the anti-aliased core edge between them, never the lane
+                // opaque: peak color, core color or the anti-aliased core edge between them, never the lane
                 const float tc = std::clamp((c.r - peakC.r) / (coreC.r - peakC.r), 0.f, 1.f);
                 if (!same(c, Mix(peakC, coreC, tc), 1.5f)) ++solidBad;
                 if (same(c, coreC, 1.5f)) ++nCore;
@@ -590,7 +590,7 @@ std::vector<std::string> RunWaveRasterSelfTest(bool& allPassed)
             (top[size_t(x)] > bot[size_t(x - 1)] + 1 || top[size_t(x - 1)] > bot[size_t(x)] + 1)) ++joins;
     }
     char d[200];
-    std::snprintf(d, sizeof d, "%ld of %ld in-band pixels not opaque peak/core colour", solidBad, solidRows);
+    std::snprintf(d, sizeof d, "%ld of %ld in-band pixels not opaque peak/core color", solidBad, solidRows);
     check(solidRows > 0 && solidBad == 0, "37 spp: solid min/max band", d);
     std::snprintf(d, sizeof d, "%ld of %ld loud columns have an opaque RMS core", coreCols, loudCols);
     check(loudCols > 0 && coreCols * 100 >= loudCols * 95, "37 spp: RMS core", d);
@@ -598,7 +598,7 @@ std::vector<std::string> RunWaveRasterSelfTest(bool& allPassed)
     check(outsideBad == 0, "37 spp: nothing outside band", d);
     std::snprintf(d, sizeof d, "%ld of %d columns whose band misses the true min/max by > 1.5 px", edgeBad, W);
     check(edgeBad == 0, "37 spp: band reaches the peaks", d);
-    std::snprintf(d, sizeof d, "%ld columns with holes, %ld breaks between neighbours", gaps, joins);
+    std::snprintf(d, sizeof d, "%ld columns with holes, %ld breaks between neighbors", gaps, joins);
     check(gaps == 0 && joins == 0, "37 spp: continuous band", d);
     std::snprintf(d, sizeof d, "first col rows %d..%d, last col rows %d..%d", top[0], bot[0], top[size_t(W - 1)], bot[size_t(W - 1)]);
     check(top[0] >= 0 && top[size_t(W - 1)] >= 0, "37 spp: drawn edge to edge", d);

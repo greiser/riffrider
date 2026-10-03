@@ -2,11 +2,11 @@
 // CPU rasterizer for waveform lanes. Owned by: waveform piece.
 //
 // Every pixel column gets two vertical spans with sub-pixel (float) ends:
-//   outer: peak min..max       (or, at sample level, centre..signal fill)
+//   outer: peak min..max       (or, at sample level, center..signal fill)
 //   inner: RMS -r..+r          (or, at sample level, the signal line itself)
 // Rows are then filled left-to-right with fractional coverage at span ends,
 // which gives anti-aliased edges at a cost of a few ms for a full-HD view and
-// keeps memory access row-major. Colours are flat: one saturated peak colour
+// keeps memory access row-major. Colors are flat: one saturated peak color
 // on a near-black lane and a lighter RMS core (classic, the default); the
 // spectral style ("Band tint") only blends ~30 % of a band-balance hue into it.
 // From ~8 samples/px up every column is the same crisp, opaque per-pixel
@@ -45,7 +45,7 @@ struct WaveRasterParams {
     std::vector<uint8_t> gridColumns;   // width entries: 1 = major grid line, 2 = minor
     std::vector<uint8_t> tint;          // width entries (lanes only): bit0 outside active loop (dim), bit1 outside inactive loop (light dim), bit2 selection
     bool overview = false;        // dimmer palette, no dB lines
-    wxColour peak;                // peak colour; invalid = the default cyan (the Practice tab uses the guitar stem colour)
+    wxColour peak;                // peak color; invalid = the default cyan (the Practice tab uses the guitar stem color)
 };
 
 struct WaveRasterStats {
@@ -68,13 +68,13 @@ void ParallelFor(int n, const std::function<void(int)>& fn);
 
 class Spectrogram;
 
-// Spectral display raster: log-frequency rows (fHi at the top), heat-map colours.
+// Spectral display raster: log-frequency rows (fHi at the top), heat-map colors.
 struct SpecRasterParams {
     const Spectrogram* spec = nullptr;
     const std::vector<uint8_t>* columns = nullptr;   // width * spec->bins() bytes (empty: not ready)
     int width = 0, height = 0;
     double fLo = 40, fHi = 12000;
-    double loDb = -96, hiDb = -12;   // colour map range
+    double loDb = -96, hiDb = -12;   // color map range
     std::vector<uint8_t> gridColumns; // as WaveRasterParams
     std::vector<uint8_t> tint;        // as WaveRasterParams
     std::vector<double> guideFreqs;   // faint horizontal lines (e.g. the E strings)

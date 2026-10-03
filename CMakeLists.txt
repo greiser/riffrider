@@ -78,7 +78,7 @@ add_custom_command(TARGET riffmaster POST_BUILD
 # Install / package: `cmake --install build --prefix <dir>` or `cpack` (ZIP) in
 # the build dir gives a self-contained app folder: the exe, the ONNX Runtime
 # (+ DirectML) DLLs, the separation graphs in models/, the MSVC runtime and the
-# third-party licences. No Python anywhere: stem separation is in-process.
+# third-party licenses. No Python anywhere: stem separation is in-process.
 # ---------------------------------------------------------------------------
 if(APPLE)
   set(RM_INSTALL_BIN ".")

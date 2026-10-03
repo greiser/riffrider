@@ -32,7 +32,7 @@ bool Control::Enable(bool enable)
     return changed;
 }
 
-wxColour Control::groundColour() const
+wxColour Control::groundColor() const
 {
     return GetParent() ? GetParent()->GetBackgroundColour() : C(pal::bg1);
 }
@@ -40,7 +40,7 @@ wxColour Control::groundColour() const
 void Control::onPaint(wxPaintEvent&)
 {
     wxAutoBufferedPaintDC dc(this);
-    dc.SetBackground(wxBrush(groundColour()));
+    dc.SetBackground(wxBrush(groundColor()));
     dc.Clear();
     std::unique_ptr<wxGraphicsContext> gc(CreateGc(dc));
     if (!gc) return;
@@ -125,7 +125,7 @@ wxSize Button::DoGetBestClientSize() const
 
 void Button::paint(wxGraphicsContext* gc, const wxRect& r)
 {
-    const wxColour ground = groundColour();
+    const wxColour ground = groundColor();
     const bool en = IsEnabled();
     wxColour fill, fg, border;
     const double radius = m_kind == Kind::Chip ? r.height / 2.0 : FromDIP(8);
@@ -172,7 +172,7 @@ void Button::paint(wxGraphicsContext* gc, const wxRect& r)
         const double d = std::min(r.width, r.height);
         gc->DrawEllipse(r.x + (r.width - d) / 2, r.y + (r.height - d) / 2, d, d);
         const double is = m_iconPx ? m_iconPx : d * 0.44;
-        // optical centring: play triangles sit slightly right
+        // optical centering: play triangles sit slightly right
         const double dx = m_icon == Icon::Play ? d * 0.03 : 0;
         DrawIcon(gc, m_icon, r.x + (r.width - is) / 2 + dx, r.y + (r.height - is) / 2, is, fg);
         return;
@@ -241,7 +241,7 @@ wxSize Switch::DoGetBestClientSize() const
 
 void Switch::paint(wxGraphicsContext* gc, const wxRect& r)
 {
-    const wxColour ground = groundColour();
+    const wxColour ground = groundColor();
     const bool en = IsEnabled();
     const int tw = FromDIP(30), th = FromDIP(17);
     const wxRect track(r.x + 1, r.y + (r.height - th) / 2, tw, th);
@@ -331,7 +331,7 @@ void Slider::setFromUser(int v)
 
 void Slider::paint(wxGraphicsContext* gc, const wxRect&)
 {
-    const wxColour ground = groundColour();
+    const wxColour ground = groundColor();
     const bool en = IsEnabled();
     const wxRect t = track();
     auto xOf = [&](int v) { return t.x + double(v - m_min) / (m_max - m_min) * t.width; };
@@ -387,15 +387,15 @@ void Segmented::SetSelection(int i)
     Refresh();
 }
 
-void Segmented::setBadge(int i, const wxString& badge, Rgb colour)
+void Segmented::setBadge(int i, const wxString& badge, Rgb color)
 {
     if (i < 0 || i >= int(m_items.size())) return;
     Item& it = m_items[size_t(i)];
-    if (it.badge == badge && it.badgeColour.r == colour.r && it.badgeColour.g == colour.g && it.badgeColour.b == colour.b)
+    if (it.badge == badge && it.badgeColor.r == color.r && it.badgeColor.g == color.g && it.badgeColor.b == color.b)
         return;
     const bool resize = it.badge.empty() != badge.empty() || it.badge.length() != badge.length();
     it.badge = badge;
-    it.badgeColour = colour;
+    it.badgeColor = color;
     if (resize) {
         m_widths.clear();
         InvalidateBestSize();
@@ -463,9 +463,9 @@ void Segmented::paint(wxGraphicsContext* gc, const wxRect& r)
         if (bw > 0) {
             const double ph = bh + FromDIP(4);
             const wxRect pill(int(cx + tw + FromDIP(6)), int(seg.y + (seg.height - ph) / 2), int(bw), int(ph));
-            FillRoundRect(gc, pill, ph / 2, C(m_items[i].badgeColour));
+            FillRoundRect(gc, pill, ph / 2, C(m_items[i].badgeColor));
             gc->SetFont(Font(Type::Caption), C(pal::onAccent));
-            DrawTextCentred(gc, badge, pill);
+            DrawTextCentered(gc, badge, pill);
             gc->SetFont(GetFont(), fg);
         }
         x += m_widths[i];
@@ -504,8 +504,8 @@ void Popover::OnDismiss()
 // ---------------------------------------------------------------------------
 // Caption
 
-Caption::Caption(wxWindow* parent, const wxString& text, Rgb colour, Type type)
-    : Control(parent, wxID_ANY), m_text(text), m_colour(colour)
+Caption::Caption(wxWindow* parent, const wxString& text, Rgb color, Type type)
+    : Control(parent, wxID_ANY), m_text(text), m_color(color)
 {
     SetFont(Font(type));
 }
@@ -527,7 +527,7 @@ wxSize Caption::DoGetBestClientSize() const
 
 void Caption::paint(wxGraphicsContext* gc, const wxRect& r)
 {
-    gc->SetFont(GetFont(), C(m_colour));
+    gc->SetFont(GetFont(), C(m_color));
     double w = 0, h = 0;
     gc->GetTextExtent(m_text, &w, &h);
     gc->DrawText(m_text, r.x, r.y + (r.height - h) / 2);

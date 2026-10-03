@@ -188,7 +188,7 @@ void WaveformPeaks::Pyramid::build(const AudioData& a)
     }
 
     // ---- per-song spectral range (robust percentiles over ~0.1 s cells that
-    // carry signal), used to normalise the colouring.
+    // carry signal), used to normalize the coloring.
     {
         const Level* L = &levels[0];
         for (const Level& lv : levels) if (lv.bucket <= 4096) L = &lv;
@@ -256,7 +256,7 @@ void WaveformPeaks::Pyramid::accumulate(int level, int64_t begin, int64_t end, A
 
 void WaveformPeaks::Pyramid::cellBands(int64_t begin, int64_t end, Acc& acc) const
 {
-    // Tiny range: the colour of the enclosing level-0 cell(s).
+    // Tiny range: the color of the enclosing level-0 cell(s).
     if (levels.empty()) return;
     const Level& L = levels[0];
     const int64_t c0 = begin / L.bucket, c1 = std::min<int64_t>(int64_t(L.cells.size()), (end - 1) / L.bucket + 1);

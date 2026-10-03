@@ -133,7 +133,7 @@ private:
         for (int i = 0; i < int(s.names.size()); ++i) {
             const wxRect r = cell(i);
             const bool on = m_dlg.m_sel[size_t(i)];
-            const wxColour c = StemMixerView::StemColour(s.names[size_t(i)]);
+            const wxColour c = StemMixerView::StemColor(s.names[size_t(i)]);
             ui::FillRoundRect(gc.get(), r, FromDIP(8), on ? ui::Mix(kCard, c, 0.10) : (m_hover == i ? ui::C(ui::pal::bg3) : kCard),
                               on ? ui::Mix(kCard, c, 0.55) : ui::C(ui::pal::line), 1.0);
             // check box
@@ -256,7 +256,7 @@ private:
             const int d = FromDIP(10);
             for (const std::string& st : row.stems) {
                 gc->SetPen(wxPen(kCard, FromDIP(2)));
-                gc->SetBrush(wxBrush(StemMixerView::StemColour(st)));
+                gc->SetBrush(wxBrush(StemMixerView::StemColor(st)));
                 gc->DrawEllipse(x, y + (h - d) / 2.0, d, d);
                 x += d - FromDIP(2);
             }
@@ -362,7 +362,7 @@ void StemExportDialog::build(const Initial& init)
     picks.push_back({"audible", "As heard in the mixer"});
     for (auto& [id, label] : picks) {
         auto* b = new ui::Button(root, wxID_ANY, label, id == "guitar-only" ? ui::Icon::Guitar : ui::Icon::None, ui::Button::Kind::Chip);
-        b->setAccent(id == "guitar-only" || id == "no-guitar" ? StemMixerView::StemColour("guitar") : ui::C(ui::pal::accent));
+        b->setAccent(id == "guitar-only" || id == "no-guitar" ? StemMixerView::StemColor("guitar") : ui::C(ui::pal::accent));
         const std::string pid = id;
         b->Bind(wxEVT_BUTTON, [this, pid](wxCommandEvent&) { applyQuickPick(pid); });
         quick->Add(b, 0, wxRIGHT, FromDIP(8));
@@ -629,7 +629,7 @@ void StemExportDialog::refresh()
         else if (over && !o.avoidClip) t = "Peaks at " + db + ": the loudest moments will clip in " + wxString::FromUTF8(FormatInfo(f).label) + ".";
         else if (over) t = wxString::Format("Peaks at %s: lowered by %.1f dB so nothing clips.", db, 20 * std::log10(m_peak));
         m_clipNote->SetLabel(t);
-        m_clipNote->setColour(over && f != ExportFormat::Wav32f && !o.avoidClip ? ui::pal::solo : ui::pal::text3);
+        m_clipNote->setColor(over && f != ExportFormat::Wav32f && !o.avoidClip ? ui::pal::solo : ui::pal::text3);
         m_avoidClip->Show(over && f != ExportFormat::Wav32f);
     }
 
@@ -649,7 +649,7 @@ void StemExportDialog::refresh()
                             Clock(outLen, m_snap.sampleRate, o.rangeIsLoop) + (names.size() > 1 ? " each" : "") + dot +
                             wxString::FromUTF8(FormatInfo(f).label) + dot + (showSaved ? Bytes(m_savedBytes) : "about " + Bytes(bytes)) +
                             (showSaved ? dot + "in " + m_folder->GetValue() : wxString()));
-    m_summary->setColour(showSaved ? ui::pal::accent : ui::pal::text2);
+    m_summary->setColor(showSaved ? ui::pal::accent : ui::pal::text2);
     {
         std::vector<FileList::Row> rows;
         auto label = [&](int i) { return StemMixerView::DisplayName(m_snap.names[size_t(i)], m_snap.names.size()); };
@@ -767,7 +767,7 @@ void StemExportDialog::startExport()
     m_showFolder->Hide();
     m_doneKey.clear();
     m_progress->set(0);
-    m_status->setColour(ui::pal::text2);
+    m_status->setColor(ui::pal::text2);
     m_status->SetLabel("Starting...");
     Log("stems-export: dialog export of %d stem(s), %s, %s", int(o.stems.size()), o.combined ? "combined" : "one file per stem",
         FormatInfo(o.format).id);
@@ -799,7 +799,7 @@ void StemExportDialog::finishJob()
         if (r.gainDb < -0.01) msg += wxString::Format(" (lowered %.1f dB to avoid clipping)", -r.gainDb);
         if (r.clippedSamples > 0) msg += wxString::Format(" (%lld samples clipped)", static_cast<long long>(r.clippedSamples));
         m_status->SetLabel(msg);
-        m_status->setColour(ui::pal::accent);
+        m_status->setColor(ui::pal::accent);
         m_lastFile = r.files.empty() ? std::string() : r.files.front();
         m_saved.clear();
         m_savedBytes = 0;
@@ -810,14 +810,14 @@ void StemExportDialog::finishJob()
         }
         m_doneKey = optionsKey(options());
         m_showFolder->Show(!m_lastFile.empty());
-    } else if (r.cancelled) {
+    } else if (r.canceled) {
         m_progress->set(0);
         m_status->SetLabel("Export canceled. No files were left behind.");
-        m_status->setColour(ui::pal::text2);
+        m_status->setColor(ui::pal::text2);
     } else {
         m_progress->set(1.0, true);
         m_status->SetLabel("Export failed: " + wxString::FromUTF8(r.error));
-        m_status->setColour(ui::pal::danger);
+        m_status->setColor(ui::pal::danger);
     }
     refresh();
 }

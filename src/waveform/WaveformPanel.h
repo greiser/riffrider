@@ -33,7 +33,7 @@
 //             double-click to show the whole song
 //   keys: + / - (or Up/Down) zoom, Shift+Up/Down amplitude, Left/Right pan,
 //         Home/End, 0 or F full, Z zoom to selection/loop, S cycle
-//         Waveform/Split/Spectrum, Shift+C centre on playhead, P toggle follow
+//         Waveform/Split/Spectrum, Shift+C center on playhead, P toggle follow
 // During playback the view pages to keep the playhead visible (follow mode).
 #include "audio/AudioTypes.h"
 #include "waveform/WaveformPeaks.h"
@@ -118,14 +118,14 @@ public:
     void setViewExact(double start, double end, bool animate);   // fractional frames
     void zoomBy(double factor, double anchorFrame, bool animate); // factor > 1 zooms in
     void zoomToSelection();
-    void zoomToSpan(double seconds, bool animate);                // keep the anchor (playhead/centre)
+    void zoomToSpan(double seconds, bool animate);                // keep the anchor (playhead/center)
     void zoomAround(double frame, double seconds, bool animate);
     void panBy(double fractionOfView, bool animate);
     void centerOnPlayhead();
     void setStyle(WaveStyle s);
-    // Peak colour of the lanes and overview (invalid = default cyan). Presentation only: the Practice tab
-    // draws the guitar stem in the guitar colour when "Guitar only" is on.
-    void setPeakColour(const wxColour& c);
+    // Peak color of the lanes and overview (invalid = default cyan). Presentation only: the Practice tab
+    // draws the guitar stem in the guitar color when "Guitar only" is on.
+    void setPeakColor(const wxColour& c);
     WaveStyle style() const { return m_style; }
     void setViewMode(WaveView v);
     WaveView viewMode() const { return m_viewMode; }
@@ -243,7 +243,7 @@ private:
     double m_lastReplaceMs[2] = {0, 0};
     Spectrogram m_spec;
     WaveStyle m_style = WaveStyle::Classic;
-    wxColour m_peakColour;
+    wxColour m_peakColor;
     WaveView m_viewMode = WaveView::Wave;
     double m_splitFrac = 0.42;                // waveform share of the main area in Split
     double m_fLo = 50, m_fHi = 10000;         // spectral display range (Hz)

@@ -4,7 +4,7 @@
 // Owned by: polish piece.
 //
 // The palette is constexpr RGB (no static-init order issues), so module-local
-// colour constants in other translation units can be defined from it:
+// color constants in other translation units can be defined from it:
 //     const wxColour kBg = ui::C(ui::pal::bg1);
 #include <wx/colour.h>
 #include <wx/font.h>
@@ -80,7 +80,7 @@ wxSize TextExtent(const wxFont& font, const wxString& text);
 // Drawing helpers on a wxGraphicsContext.
 void FillRoundRect(wxGraphicsContext* gc, const wxRect& r, double radius, const wxColour& fill,
                    const wxColour& border = wxNullColour, double borderWidth = 1.0);
-// Text centred in r (single line).
-void DrawTextCentred(wxGraphicsContext* gc, const wxString& s, const wxRect& r);
+// Text centered in r (single line).
+void DrawTextCentered(wxGraphicsContext* gc, const wxString& s, const wxRect& r);
 
 } // namespace rm::ui

@@ -1,6 +1,6 @@
-"""Lead/rhythm stand-in test (dev only): split our guitar stem into centre and sides by inter-channel coherence
+"""Lead/rhythm stand-in test (dev only): split our guitar stem into center and sides by inter-channel coherence
 and score each part's bleed (README.md, "Lead / rhythm"). Per track: L/R correlation of the true guitar, then
-C<k>/S<k>: bleed / recall (dB) of the centre and side parts for coherence exponent k.
+C<k>/S<k>: bleed / recall (dB) of the center and side parts for coherence exponent k.
 
     python guitar_split_lab.py [our guitar-set output dir]
 """
@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 EST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("C:/dev/deps/riffmaster/_eval/native_std/guitar")
 def split(g, k):
     n=g.shape[0]; G=stft(g,4096,1024); L,R=G[0],G[1]
-    psi=2*np.abs(L*R.conj())/(np.abs(L)**2+np.abs(R)**2+1e-12)   # 1 = identical (centre)
+    psi=2*np.abs(L*R.conj())/(np.abs(L)**2+np.abs(R)**2+1e-12)   # 1 = identical (center)
     mc=psi**k
     C=istft(G*mc[None],n,4096,1024); S=g-C
     return C,S

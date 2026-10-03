@@ -2,7 +2,7 @@
 //   --zoom <A:B>              show seconds A..B (e.g. --zoom 30:45, --zoom 61.2:61.205)
 //   --wave-view <v>           wave (default) | split | spectrum
 //   --wave-freq <lo:hi>       spectral display range in Hz (default 50:10000)
-//   --wave-style <s>          spectral (band colours, default) | classic
+//   --wave-style <s>          spectral (band colors, default) | classic
 //   --wave-vzoom <x>          amplitude zoom 1..64
 //   --wave-follow <on|off>    page the view to follow the playhead during playback
 //   --wave-select <A:B>       show a selection (seconds) without enabling the loop
@@ -12,7 +12,7 @@
 //   --wave-bench [csv]        run the zoom/pan/redraw timing sweep in all three views, log a
 //                             summary (and write per-frame timings to csv if given)
 // Any spectral view waits (up to 60 s) for the background analysis before the
-// screenshot, so captures never show the "Analysing" placeholder.
+// screenshot, so captures never show the "Analyzing" placeholder.
 #include "app/Cli.h"
 #include "app/Log.h"
 #include "app/MainFrame.h"
@@ -29,7 +29,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("zoom", "waveform view range in seconds, A:B", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("wave-view", "waveform view: wave | split | spectrum", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("wave-freq", "spectral display range in Hz, lo:hi (default 50:10000)", wxCMD_LINE_VAL_STRING);
-    p.AddLongOption("wave-style", "waveform colouring: spectral | classic", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("wave-style", "waveform coloring: spectral | classic", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("wave-vzoom", "waveform amplitude zoom 1..64", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("wave-follow", "follow the playhead during playback: on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("wave-select", "waveform selection in seconds, A:B", wxCMD_LINE_VAL_STRING);

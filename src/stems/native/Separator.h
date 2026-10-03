@@ -2,10 +2,10 @@
 // Separator: runs an exported RoFormer graph with ONNX Runtime, in-process (no Python).
 // Owned by: stems piece.
 //
-// Pipeline (identical maths to ZFTurbo MSST's demix(), which produced the bar's numbers):
+// Pipeline (identical math to ZFTurbo MSST's demix(), which produced the bar's numbers):
 //   reflect-pad the song by (chunk - step), cut it into chunks of `chunk` samples every
 //   step = chunk / overlap, STFT each chunk (Stft), run the network (spectrum -> complex masks),
-//   mask, iSTFT, and overlap-add with linear fades (chunk/10), normalised by the summed fades.
+//   mask, iSTFT, and overlap-add with linear fades (chunk/10), normalized by the summed fades.
 // Test-time augmentation: extra passes over polarity-inverted and/or channel-swapped input,
 // un-done on the output and averaged (the network is non-linear, so they really differ).
 //

@@ -139,11 +139,11 @@ public:
     // Change a section's range; returns its (possibly new, list is sorted) index.
     int setSectionRange(int i, int64_t a, int64_t b);
     int lastEditedSection() const { return m_lastEdited; }   // index after the last setSectionRange
-    // What the last typed section edit did to its neighbours (trimmed / followed /
+    // What the last typed section edit did to its neighbors (trimmed / followed /
     // clamped), empty when nothing else changed. Shown in the Sections list status.
     const std::string& lastEditNote() const { return m_lastEditNote; }
-    // Resolve a typed edit of section i against its neighbours (see LoopControls.cpp);
-    // may clamp a/b and trim neighbours; false (+ why) when there is no room.
+    // Resolve a typed edit of section i against its neighbors (see LoopControls.cpp);
+    // may clamp a/b and trim neighbors; false (+ why) when there is no room.
     bool fitSectionEdit(int i, RangeEdge edge, int64_t& a, int64_t& b, std::string& why);
     LoopRangePanel* rangePanel() const;
     LoopSidePanel* sidePanelImpl() const { return m_side; }

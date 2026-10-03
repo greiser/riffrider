@@ -33,7 +33,7 @@ const std::vector<ModelSpec>& Models()
         sw.id = "bs_roformer_sw";
         sw.title = "BS-RoFormer SW (6 stems)";
         sw.author = "jarredou et al. (BS-RoFormer architecture: Lu et al., ByteDance 2023; code: lucidrains, ZFTurbo MSST)";
-        sw.licence = "No licence file published with the weights; distributed publicly for free use by the "
+        sw.license = "No license file published with the weights; distributed publicly for free use by the "
                      "python-audio-separator / UVR community. Downloaded by the user from the public URL, never "
                      "redistributed by RiffMaster.";
         sw.url = "https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/BS-Roformer-SW.ckpt";
@@ -50,7 +50,7 @@ const std::vector<ModelSpec>& Models()
         vx.id = "bs_roformer_viperx1297";
         vx.title = "BS-RoFormer viperx 1297 (vocals)";
         vx.author = "viperx (Roman Solovyev's MSST training code); BS-RoFormer architecture: Lu et al. 2023";
-        vx.licence = "No licence file published with the weights; distributed publicly for free use in the UVR "
+        vx.license = "No license file published with the weights; distributed publicly for free use in the UVR "
                      "model repository. Downloaded by the user from the public URL, never redistributed by RiffMaster.";
         vx.url = "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/model_bs_roformer_ep_317_sdr_12.9755.ckpt";
         vx.fileName = "model_bs_roformer_ep_317_sdr_12.9755.ckpt";
@@ -234,7 +234,7 @@ bool Prepare(const ModelSpec& m, const std::string& checkpoint, const Progress& 
     // 1. The checkpoint must be exactly the file the model author published.
     if (progress) progress(0.0, "Verifying model download");
     const std::string sha = HashFileSha256(checkpoint, &cancel);
-    if (cancel) { error = "cancelled"; return false; }
+    if (cancel) { error = "canceled"; return false; }
     if (sha != m.sha256) {
         error = "model file checksum mismatch (" + checkpoint + "): expected " + m.sha256 + ", got " +
                 (sha.empty() ? std::string("unreadable") : sha);
@@ -256,7 +256,7 @@ bool Prepare(const ModelSpec& m, const std::string& checkpoint, const Progress& 
         const std::vector<uint8_t> zeros(4096, 0);
         size_t done = 0;
         for (const auto& e : recipe.entries) {
-            if (cancel) { out.Close(); wxRemoveFile(tmp); error = "cancelled"; return false; }
+            if (cancel) { out.Close(); wxRemoveFile(tmp); error = "canceled"; return false; }
             buf.clear();
             for (const auto& p : e.parts) {
                 auto it = ck.tensors().find(p.key);

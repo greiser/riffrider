@@ -88,7 +88,7 @@ private:
 class LevelHud : public wxWindow {
 public:
     LevelHud(wxWindow* waveform, Editor* ed);
-    void place();                 // top centre of the waveform lanes
+    void place();                 // top center of the waveform lanes
     void setValue(double db, bool preview);
     double value() const { return m_db; }
     bool AcceptsFocus() const override { return false; }
@@ -113,7 +113,7 @@ public:
 
     void populateMenus(wxMenuBar* bar);
     // Before closing the window / opening another file / Paste to New: offers to save unsaved edits.
-    // true = go ahead (saved or discarded), false = the user cancelled.
+    // true = go ahead (saved or discarded), false = the user canceled.
     bool confirmDiscard(const wxString& action);
     void setQuiet(bool q) { m_quiet = q; }
 

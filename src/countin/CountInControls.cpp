@@ -144,12 +144,12 @@ void CountInControls::paintOverlay(wxDC& dc, const wxRect& area)
                                               : gen->lastPlan().beatFrames;
     const double bpmOut = 60.0 * kEngineSampleRate / double(std::max<int64_t>(1, capBeat));
     gc->SetFont(ui::Font(ui::Type::Caption), ui::C(ui::pal::text2));
-    ui::DrawTextCentred(gc.get(), wxString::FromUTF8("COUNT-IN  \xC2\xB7  ") + wxString::Format("%.0f BPM", bpmOut),
+    ui::DrawTextCentered(gc.get(), wxString::FromUTF8("COUNT-IN  \xC2\xB7  ") + wxString::Format("%.0f BPM", bpmOut),
                         wxRect(card.x, card.y + m_wave->FromDIP(12), card.width, m_wave->FromDIP(20)));
 
     // The beat of the bar, large: 1 2 3 4 (beat 1 accented).
     gc->SetFont(ui::FontPt(54, wxFONTWEIGHT_BOLD), ui::C(tone));
-    ui::DrawTextCentred(gc.get(), wxString::Format("%d", beatOfBar(beat) + 1),
+    ui::DrawTextCentered(gc.get(), wxString::Format("%d", beatOfBar(beat) + 1),
                         wxRect(card.x, card.y + m_wave->FromDIP(34), card.width, m_wave->FromDIP(92)));
 
     // One dot per click: done / current / to come; bar downbeats ringed.

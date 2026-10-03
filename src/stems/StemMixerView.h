@@ -2,7 +2,7 @@
 // StemMixerView: the custom-drawn body of the Stems tab. Owned by: stems piece.
 //
 //  * Mixer mode: a header strip (what is playing + quick-mix presets + compare
-//    / reset), a time ruler, and one row per stem: colour tag, name, M / S
+//    / reset), a time ruler, and one row per stem: color tag, name, M / S
 //    buttons, volume fader (0-150 %), pan, and the stem's waveform lane with the
 //    shared playhead. Click a lane to seek. Double-click a fader to reset it,
 //    wheel to nudge, Ctrl+click S for exclusive solo.
@@ -10,7 +10,7 @@
 //    ruler (or Shift+drag on a lane) to set a loop; drag either edge to move it.
 //  * Progress mode: dimmed placeholder lanes for the stems being made with a
 //    progress card on top (bar, percent, stage, elapsed / remaining).
-//  * Message mode: a centred card (no track, separation needed, errors...).
+//  * Message mode: a centered card (no track, separation needed, errors...).
 #include "stems/StemMixer.h"
 
 #include <wx/window.h>
@@ -64,7 +64,7 @@ public:
     std::function<int64_t(int64_t frame, int64_t tolerance)> snapFrame;
 
     static wxString DisplayName(const std::string& stem, size_t stemCount);
-    static wxColour StemColour(const std::string& stem);
+    static wxColour StemColor(const std::string& stem);
 
     // Quick-mix presets (also used by the CLI): "full", "guitar-only", "guitar-up" (band at 25 %), "no-guitar" (play along),
     // "no-vocals", "no-drums", "no-bass", "no-other", "no-piano", "vocals-only", "rhythm" (drums + bass).

@@ -83,7 +83,7 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     app.addTrackListener([this](const AudioDataPtr& audio, const std::string&) {
         m_track = audio;
         m_waveGuitar = false;
-        m_wave->setPeakColour(wxColour());
+        m_wave->setPeakColor(wxColour());
         m_wave->setAudio(audio);
         showEmpty(!audio);
         tick();
@@ -91,7 +91,7 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     // Edited audio (edit piece): same song, so keep view, selection and loop; the peaks update in place.
     app.addEditListener([this](const AudioDataPtr& audio, const AppContext::TrackEdit& e) {
         m_track = audio;
-        if (m_waveGuitar) { m_waveGuitar = false; m_wave->setPeakColour(wxColour()); }
+        if (m_waveGuitar) { m_waveGuitar = false; m_wave->setPeakColor(wxColour()); }
         m_wave->replaceAudio(audio, e.pieces.empty() ? nullptr : &e.pieces, e.hasKeep ? &e.keep : nullptr);
         m_wave->setPlayhead(AppContext::Get().engine().position());
         updateFocusStrip();
@@ -174,7 +174,7 @@ void PracticePanel::showWaveOf(const AudioDataPtr& audio, bool guitar)
 {
     if (!audio || guitar == m_waveGuitar) return;
     const int64_t vs = m_wave->viewStart(), ve = m_wave->viewEnd();
-    m_wave->setPeakColour(guitar ? StemMixerView::StemColour("guitar") : wxColour());
+    m_wave->setPeakColor(guitar ? StemMixerView::StemColor("guitar") : wxColour());
     m_wave->setAudio(audio);
     m_wave->setView(vs, ve);
     m_wave->setPlayhead(AppContext::Get().engine().position());
@@ -216,11 +216,11 @@ void PracticePanel::updateFocusStrip()
         m_focus->SetSelection(focus == "guitar-only" ? 1 : focus == "no-guitar" ? 2 : focus == "full" ? 0 : -1);
         // Guitar only: the waveform below turns the Stems tab's guitar color and shows the stem.
         m_focusCaption->SetLabel(focus == "guitar-only" ? wxString("SHOWING THE GUITAR STEM") : wxString("HEAR"));
-        const wxColour gc = StemMixerView::StemColour("guitar");
-        m_focusCaption->setColour(focus == "guitar-only" ? ui::Rgb{gc.Red(), gc.Green(), gc.Blue()} : ui::pal::text3);
+        const wxColour gc = StemMixerView::StemColor("guitar");
+        m_focusCaption->setColor(focus == "guitar-only" ? ui::Rgb{gc.Red(), gc.Green(), gc.Blue()} : ui::pal::text3);
     } else {
         m_focusCaption->SetLabel(state == 2 ? "STEMS" : "");
-        m_focusCaption->setColour(ui::pal::text3);
+        m_focusCaption->setColor(ui::pal::text3);
     }
 
     // Guitar only: draw the guitar stem in the Practice waveform (same length and timeline as the song).

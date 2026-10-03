@@ -242,7 +242,7 @@ private:
         if (ok) {
             m_tIndex = m_loop->lastEditedSection();
             m_teditDirty = false;
-            // Neighbours trimmed / edge clamped: say so, the strip and this list changed together.
+            // Neighbors trimmed / edge clamped: say so, the strip and this list changed together.
             m_range->showStatus(wxString::FromUTF8(m_loop->lastEditNote()), false);
             RefreshAll();
             placeTimeEditor(true);
@@ -301,7 +301,7 @@ private:
         const Section& s = secs[n];
         const bool active = int(n) == m_loop->activeSection();
         const bool looping = active && m_loop->enabled();
-        const wxColour c = SectionColour(s.name);
+        const wxColour c = SectionColor(s.name);
         dc.SetPen(*wxTRANSPARENT_PEN);
         dc.SetBrush(wxBrush(c));
         dc.DrawRoundedRectangle(r.x + FromDIP(10), r.y + FromDIP(10), FromDIP(4), r.height - FromDIP(20), FromDIP(2));
@@ -679,7 +679,7 @@ void LoopSidePanel::tick()
             }
         }
     } else {
-        st = "Turn the loop on to start practising";
+        st = "Turn the loop on to start practicing";
     }
     if (m_status->GetLabel() != st) m_status->SetLabel(st);
     m_list->RefreshAll();

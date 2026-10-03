@@ -117,7 +117,7 @@ Frames ComputeFrames(const AudioData& audio)
     F.chroma.resize(size_t(nFrames));
     F.bands.resize(size_t(nFrames));
     for (int64_t t = 0; t < nFrames; ++t) {
-        const int64_t c = t * kHop - kN / 2;       // window centred on t*hop
+        const int64_t c = t * kHop - kN / 2;       // window centered on t*hop
         for (int i = 0; i < kN; ++i) {
             const int64_t k = c + i;
             buf[i] = {(k >= 0 && k < n2) ? x[size_t(k)] * win[i] : 0.0f, 0.0f};
@@ -145,8 +145,8 @@ Frames ComputeFrames(const AudioData& audio)
     return F;
 }
 
-// Subtract a moving average, half-wave rectify, normalise to unit std.
-std::vector<double> Normalise(const std::vector<double>& v, int halfWin)
+// Subtract a moving average, half-wave rectify, normalize to unit std.
+std::vector<double> Normalize(const std::vector<double>& v, int halfWin)
 {
     const size_t n = v.size();
     std::vector<double> pre(n + 1, 0.0), out(n);
@@ -219,7 +219,7 @@ std::vector<double> TrackBeats(const std::vector<double>& o, double period)
     return beats;
 }
 
-// Local linear fit (index -> time) over +-8 beats: removes frame-quantisation jitter.
+// Local linear fit (index -> time) over +-8 beats: removes frame-quantization jitter.
 void SmoothBeats(std::vector<double>& b)
 {
     const int n = int(b.size()), W = 8;
@@ -345,7 +345,7 @@ SongAnalysis AnalyzeSong(const AudioData& audio)
     const double fps = F.fps;
     const double framesPerHop = double(kHop) * kDecim;   // source frames per analysis frame
 
-    std::vector<double> o = Normalise(F.flux, int(fps * 0.25));
+    std::vector<double> o = Normalize(F.flux, int(fps * 0.25));
     const double period = EstimatePeriod(o, fps);
     std::vector<double> bt = TrackBeats(o, period);
     if (bt.size() < 8) return R;
@@ -450,7 +450,7 @@ SongAnalysis AnalyzeSong(const AudioData& audio)
             for (int k = 0; k < kBands; ++k) loud = std::max(loud, v[size_t(12 + k)]);
             v[size_t(D - 1)] = loud;
         }
-        // z-score each dimension, weight chroma vs timbre, unit-normalise.
+        // z-score each dimension, weight chroma vs timbre, unit-normalize.
         for (int d = 0; d < D; ++d) {
             std::vector<double> col(static_cast<size_t>(NB));
             for (int b = 0; b < NB; ++b) col[size_t(b)] = feat[size_t(b)][size_t(d)];
@@ -467,7 +467,7 @@ SongAnalysis AnalyzeSong(const AudioData& audio)
         //  * avg:  mean of bars b..b+3. Chord cycles (1-4 bars) average out, so
         //          the SSM shows section-level harmony/timbre -> novelty/boundaries.
         //  * emb:  bars b..b+3 concatenated. Exact phrase repetition shows up
-        //          on the diagonals -> labelling repeated sections (A B A B).
+        //          on the diagonals -> labeling repeated sections (A B A B).
         std::vector<std::vector<double>> avg(static_cast<size_t>(NB)), emb(static_cast<size_t>(NB));
         for (int b = 0; b < NB; ++b) {
             std::vector<double> m(feat[0].size(), 0.0), e;
@@ -504,7 +504,7 @@ SongAnalysis AnalyzeSong(const AudioData& audio)
         }
         {
             // Row b of the SSM describes bars b..b+3, so a change at bar T
-            // peaks around index T-1.5: re-centre the curve on the bar lines.
+            // peaks around index T-1.5: re-center the curve on the bar lines.
             constexpr int kShift = 2;
             std::vector<double> c(nov.size(), 0.0);
             for (int i = kShift; i < NB; ++i) c[size_t(i)] = nov[size_t(i - kShift)];

@@ -63,7 +63,7 @@ void RiffMasterApp::registerOptions(wxCmdLineParser& p)
     p.AddLongSwitch("play", "start playback after loading");
     p.AddLongOption("render-wav", "render through the playback path to a WAV file", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("render-seconds", "length of --render-wav output in seconds (default: to end)", wxCMD_LINE_VAL_STRING);
-    p.AddLongSwitch("render-float", "write --render-wav as 32-bit float WAV (no 16-bit quantisation or clamping)");
+    p.AddLongSwitch("render-float", "write --render-wav as 32-bit float WAV (no 16-bit quantization or clamping)");
     p.AddLongOption("screenshot", "save the main window client area to PNG, then exit", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("screenshot-delay", "ms to wait for layout/paint before the screenshot (default 400)", wxCMD_LINE_VAL_NUMBER);
     p.AddLongSwitch("screenshot-menubar", "the screenshot also covers the menu bar strip above the client area");
@@ -117,7 +117,7 @@ bool RiffMasterApp::OnInit()
     if (wantDevice) AppContext::Get().engine().openDevice();
 
     if (automated) m_frame->Move(0, 0);
-    else m_frame->Centre();
+    else m_frame->Center();
     m_frame->Show();
     SetTopWindow(m_frame);
 

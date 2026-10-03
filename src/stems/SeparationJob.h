@@ -44,7 +44,7 @@ struct SeparationRequest {
 
 class SeparationJob : public wxEvtHandler {
 public:
-    enum class State { Idle, Running, Done, Failed, Cancelled };
+    enum class State { Idle, Running, Done, Failed, Canceled };
 
     SeparationJob();
     ~SeparationJob() override;        // cancels and joins a running separation
@@ -65,7 +65,7 @@ public:
 
     // Fired on the UI thread.
     std::function<void()> onProgress;               // progress/stage changed
-    std::function<void(State)> onFinished;          // Done / Failed / Cancelled
+    std::function<void(State)> onFinished;          // Done / Failed / Canceled
 
     // Test-time-augmentation passes for a pass count (1 = none).
     static std::vector<int> PassesFor(int shifts);

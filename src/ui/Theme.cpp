@@ -214,7 +214,7 @@ void FillRoundRect(wxGraphicsContext* gc, const wxRect& r, double radius, const 
     }
 }
 
-void DrawTextCentred(wxGraphicsContext* gc, const wxString& s, const wxRect& r)
+void DrawTextCentered(wxGraphicsContext* gc, const wxString& s, const wxRect& r)
 {
     double w = 0, h = 0;
     gc->GetTextExtent(s, &w, &h);

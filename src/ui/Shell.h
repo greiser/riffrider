@@ -28,7 +28,7 @@ public:
     void setTab(int index);
     int tab() const;
     // Status pill on a tab ("34%" while separating, "6" stems ready); empty = none.
-    void setTabBadge(int index, const wxString& badge, Rgb colour = pal::accent);
+    void setTabBadge(int index, const wxString& badge, Rgb color = pal::accent);
 
     std::function<void(int)> onTab;
     std::function<void()> onOpen;

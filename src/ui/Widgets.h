@@ -19,7 +19,7 @@
 
 namespace rm::ui {
 
-// Base: hover / press tracking, parent-coloured background, no focus.
+// Base: hover / press tracking, parent-colored background, no focus.
 class Control : public wxControl {
 public:
     Control(wxWindow* parent, wxWindowID id, const wxSize& size = wxDefaultSize);
@@ -29,7 +29,7 @@ public:
 
 protected:
     virtual void paint(wxGraphicsContext* gc, const wxRect& r) = 0;
-    wxColour groundColour() const;
+    wxColour groundColor() const;
     bool hover() const { return m_hover; }
     bool pressed() const { return m_pressed; }
 
@@ -51,7 +51,7 @@ public:
     void setChecked(bool on);
     bool checked() const { return m_checked; }
     void setDropdown(bool on) { m_dropdown = on; InvalidateBestSize(); Refresh(); }
-    void setAccent(const wxColour& c) { m_accent = c; Refresh(); }   // Toggle/Chip "on" colour
+    void setAccent(const wxColour& c) { m_accent = c; Refresh(); }   // Toggle/Chip "on" color
     void setMinWidth(int w) { m_minWidth = w; InvalidateBestSize(); }
     void setHeight(int h) { m_height = h; InvalidateBestSize(); }
     void setIconSize(int px) { m_iconPx = px; InvalidateBestSize(); }
@@ -112,12 +112,12 @@ private:
 
 class Segmented : public Control {
 public:
-    struct Item { wxString label; Icon icon; wxString badge = {}; Rgb badgeColour = pal::accent; };
+    struct Item { wxString label; Icon icon; wxString badge = {}; Rgb badgeColor = pal::accent; };
     Segmented(wxWindow* parent, wxWindowID id, std::vector<Item> items);
     int GetSelection() const { return m_sel; }
     void SetSelection(int i);
     // Small status pill after an item's label ("34%", "6"), empty = none. Re-lays out the parent.
-    void setBadge(int i, const wxString& badge, Rgb colour = pal::accent);
+    void setBadge(int i, const wxString& badge, Rgb color = pal::accent);
 
 protected:
     wxSize DoGetBestClientSize() const override;
@@ -147,10 +147,10 @@ private:
 // Small uppercase caption ("SPEED", "SECTIONS") as a lightweight static label.
 class Caption : public Control {
 public:
-    Caption(wxWindow* parent, const wxString& text, Rgb colour = pal::text3, Type type = Type::Caption);
+    Caption(wxWindow* parent, const wxString& text, Rgb color = pal::text3, Type type = Type::Caption);
     void SetLabel(const wxString& label) override;
     wxString GetLabel() const override { return m_text; }
-    void setColour(Rgb c) { m_colour = c; Refresh(); }
+    void setColor(Rgb c) { m_color = c; Refresh(); }
 
 protected:
     wxSize DoGetBestClientSize() const override;
@@ -158,7 +158,7 @@ protected:
 
 private:
     wxString m_text;
-    Rgb m_colour;
+    Rgb m_color;
 };
 
 } // namespace rm::ui

@@ -253,7 +253,7 @@ TopBar::TopBar(wxWindow* parent) : wxPanel(parent)
 void TopBar::setSong(const wxString& title, const wxString& meta) { m_song->set(title, meta); }
 void TopBar::setTab(int index) { m_tabs->SetSelection(index); }
 int TopBar::tab() const { return m_tabs->GetSelection(); }
-void TopBar::setTabBadge(int index, const wxString& badge, Rgb colour) { m_tabs->setBadge(index, badge, colour); }
+void TopBar::setTabBadge(int index, const wxString& badge, Rgb color) { m_tabs->setBadge(index, badge, color); }
 
 void TopBar::onPaint(wxPaintEvent&)
 {
@@ -327,17 +327,17 @@ TransportBar::TransportBar(wxWindow* parent) : wxPanel(parent)
     m_gaps.push_back({buttons->AddSpacer(FromDIP(10)), false});
     buttons->Add(m_countIn, 0, wxALIGN_CENTER_VERTICAL);
     buttons->Add(m_countInMenu, 0, wxALIGN_CENTER_VERTICAL);
-    auto* centre = new wxBoxSizer(wxVERTICAL);
-    centre->Add(buttons, 0, wxALIGN_CENTER_HORIZONTAL);
-    centre->AddSpacer(FromDIP(4));
-    centre->Add(m_scrub, 0, wxEXPAND);
+    auto* center = new wxBoxSizer(wxVERTICAL);
+    center->Add(buttons, 0, wxALIGN_CENTER_HORIZONTAL);
+    center->AddSpacer(FromDIP(4));
+    center->Add(m_scrub, 0, wxEXPAND);
 
     m_rightSlot = new wxBoxSizer(wxHORIZONTAL);
     auto* s = new wxBoxSizer(wxHORIZONTAL);
     s->AddSpacer(FromDIP(24));
     s->Add(m_clock, 0, wxALIGN_CENTER_VERTICAL);
     s->AddStretchSpacer(1);
-    s->Add(centre, 0, wxALIGN_CENTER_VERTICAL);
+    s->Add(center, 0, wxALIGN_CENTER_VERTICAL);
     s->AddStretchSpacer(1);
     s->Add(m_rightSlot, 0, wxALIGN_CENTER_VERTICAL);
     s->AddSpacer(FromDIP(20));
@@ -364,7 +364,7 @@ void TransportBar::setRightControl(wxWindow* w)
     fitColumns();
 }
 
-// Equal side columns keep the transport buttons centred in the window when there is room; in a narrow
+// Equal side columns keep the transport buttons centered in the window when there is room; in a narrow
 // window the clock keeps its natural width and the scrubber shrinks, so the speed / pitch controls at the
 // right are never pushed off screen.
 void TransportBar::fitColumns()
@@ -387,10 +387,10 @@ void TransportBar::fitColumns()
         for (auto& [gap, large] : m_gaps) gap->AssignSpacer(large ? gapL : gapS, 0);
         const int buttonsW = m_buttons->CalcMin().x;
         const int centreMin = std::max(scrubMin, buttonsW);
-        const bool centred = width <= 0 || width >= margins + 2 * side + centreMin;
-        m_clock->SetMinSize(wxSize(centred ? side : clockW, -1));
+        const bool centered = width <= 0 || width >= margins + 2 * side + centreMin;
+        m_clock->SetMinSize(wxSize(centered ? side : clockW, -1));
         const int scrub = width <= 0 ? scrubFull
-                          : std::clamp(width - margins - (centred ? 2 * side : clockW + rightW), scrubMin, scrubFull);
+                          : std::clamp(width - margins - (centered ? 2 * side : clockW + rightW), scrubMin, scrubFull);
         m_scrub->SetMinSize(wxSize(scrub, FromDIP(16)));
         if (width <= 0 || GetSizer()->CalcMin().x <= width) break;
     }
@@ -513,7 +513,7 @@ void EmptyState::onPaint(wxPaintEvent&)
 
     double tw = 0, th = 0;
     gc->SetFont(Font(Type::Display), C(pal::text));
-    const wxString title = "Drop a song here to start practising";
+    const wxString title = "Drop a song here to start practicing";
     gc->GetTextExtent(title, &tw, &th);
     gc->DrawText(title, z.x + (z.width - tw) / 2, z.y + FromDIP(118));
     gc->SetFont(Font(Type::Body), C(pal::text2));
@@ -608,7 +608,7 @@ const std::vector<Group>& Groups()
                       {"Home / End", "Start / end of the song"},
                       {"0 or F", "Fit the whole song"},
                       {"Z", "Zoom to the selection"},
-                      {"Shift+C", "Centre on the playhead"},
+                      {"Shift+C", "Center on the playhead"},
                       {"P", "Follow the playhead on / off"}}},
         {"Loop", {{"L", "Loop on / off"},
                   {"[ / ]", "Set loop start / end at the playhead"},

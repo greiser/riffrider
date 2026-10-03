@@ -141,13 +141,13 @@ struct Spectrogram::Analyzer {
         for (auto& d : sc.db) d.resize(size_t(bins));
     }
 
-    // Spectrum of the mono signal centred on frame `centre` -> out[bins] bytes.
-    void analyze(const float* mono, int64_t total, double centre, uint8_t* out, Scratch& sc) const
+    // Spectrum of the mono signal centered on frame `center` -> out[bins] bytes.
+    void analyze(const float* mono, int64_t total, double center, uint8_t* out, Scratch& sc) const
     {
         for (int s = 0; s < 3; ++s) {
             const Size& z = sizes[s];
             const int M = z.n / 2;
-            const int64_t start = int64_t(std::floor(centre)) - z.n / 2;
+            const int64_t start = int64_t(std::floor(center)) - z.n / 2;
             float* re = sc.re.data();
             float* im = sc.im.data();
             auto at = [&](int64_t i) -> float { return (i >= 0 && i < total) ? mono[i] : 0.f; };
@@ -407,19 +407,19 @@ void Spectrogram::patch(AudioDataPtr audio, std::vector<AudioKeep> keepIn, std::
     std::vector<int64_t> todo;
     bool approx = false;
     {
-        constexpr int64_t kHalfWin = 2048;   // the largest FFT (4096) around the cell centre
+        constexpr int64_t kHalfWin = 2048;   // the largest FFT (4096) around the cell center
         size_t r = 0;
         for (int64_t c = 0; c < cells; ++c) {
             if ((c & 4095) == 0 && cancel->load()) return;
-            const int64_t centre = c * kHop + kHop / 2;
-            const int64_t w0 = std::max<int64_t>(0, centre - kHalfWin), w1 = std::min(total, centre + kHalfWin);
+            const int64_t center = c * kHop + kHop / 2;
+            const int64_t w0 = std::max<int64_t>(0, center - kHalfWin), w1 = std::min(total, center + kHalfWin);
             while (r < keep.size() && keep[r].newStart + keep[r].len <= w0) ++r;
             bool moved = false;
             for (size_t q = r; q < keep.size() && keep[q].newStart <= w0; ++q) {
                 const AudioKeep& k = keep[q];
                 if (k.newStart + k.len < w1) continue;
                 const int64_t delta = k.oldStart - k.newStart;
-                const int64_t oc = (centre + delta) / kHop;   // nearest old cell (centres at k * hop + hop / 2)
+                const int64_t oc = (center + delta) / kHop;   // nearest old cell (centers at k * hop + hop / 2)
                 if (oc < 0 || oc >= oldCells) break;
                 std::copy_n(&old0[size_t(oc) * nb], nb, &lv0[size_t(c) * nb]);
                 if (delta % kHop != 0) approx = true;
@@ -583,8 +583,8 @@ void Spectrogram::run(AudioDataPtr audio, std::shared_ptr<std::atomic<bool>> can
         levels.push_back(std::move(l));
         counts.push_back(nc);
     }
-    // Per-frequency level normalisation (partial whitening): a mix's bass and
-    // low-mid sit 20-30 dB above its treble, which with one colour range
+    // Per-frequency level normalization (partial whitening): a mix's bass and
+    // low-mid sit 20-30 dB above its treble, which with one color range
     // saturates the guitar's register and hides the upper partials. Each bin
     // gets an offset of -kWhiten x (its 95th-percentile level - the median of
     // those levels), smoothed over half an octave, so notes have contrast in
@@ -617,7 +617,7 @@ void Spectrogram::run(AudioDataPtr audio, std::shared_ptr<std::atomic<bool>> can
         const float ref = mid[mid.size() / 2];
         for (int j = 0; j < nb; ++j) offset[size_t(j)] = float(-kWhiten * (sm[size_t(j)] - ref));   // bytes (0.5 dB)
     }
-    // display range from the song's own (normalised) level distribution (60 Hz..8 kHz)
+    // display range from the song's own (normalized) level distribution (60 Hz..8 kHz)
     double loDb, hiDb;
     {
         std::vector<int64_t> hist(512, 0);
@@ -732,7 +732,7 @@ Spectrogram::ColumnStats Spectrogram::columns(double viewStart, double fpp, int 
                 if (b <= 0 || a >= double(total)) continue;
                 uint8_t* o = &out[size_t(x) * nb];
                 if (fpp < cell * 1.5) {
-                    // ~1 cell per column: interpolate at the column centre
+                    // ~1 cell per column: interpolate at the column center
                     const double t = (0.5 * (a + b)) / cell - 0.5;
                     const int64_t i = std::clamp<int64_t>(int64_t(std::floor(t)), 0, std::max<int64_t>(0, cells - 2));
                     const float fr = float(std::clamp(t - double(i), 0.0, 1.0));

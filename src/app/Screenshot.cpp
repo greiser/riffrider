@@ -24,7 +24,7 @@
 namespace rm {
 namespace {
 
-// True if every pixel has the same colour (typical failed-capture result).
+// True if every pixel has the same color (typical failed-capture result).
 bool IsUniform(const wxImage& img)
 {
     const unsigned char* d = img.GetData();

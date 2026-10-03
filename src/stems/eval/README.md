@@ -73,10 +73,10 @@ keeps the guitar at 100 % and drops the band to 25 %. Bleed then sits under a qu
 ### Lead / rhythm
 
 There is still no public lead/rhythm (or acoustic/electric) guitar model; Moises' is proprietary. We measured a
-spatial split instead: centre versus sides of the guitar stem, by inter-channel coherence. Double-tracked rhythm
+spatial split instead: center versus sides of the guitar stem, by inter-channel coherence. Double-tracked rhythm
 guitars are often panned hard. On this set the side part had **worse** bleed than the whole stem (median -7.7 dB vs -14.5),
 because most excerpts' guitars are not hard-panned (median L/R correlation of the true guitar 0.69). We kept one guitar stem.
-Per-stem pan still lets you favour one side.
+Per-stem pan still lets you favor one side.
 
 ### Loops on the Stems tab (exact range)
 

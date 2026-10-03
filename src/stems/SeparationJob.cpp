@@ -199,12 +199,12 @@ void SeparationJob::onDownloadState(wxWebRequestEvent& e)
     case wxWebRequest::State_Failed:
     case wxWebRequest::State_Cancelled:
     case wxWebRequest::State_Unauthorized: {
-        const bool cancelled = e.GetState() == wxWebRequest::State_Cancelled || m_state == State::Cancelled;
+        const bool canceled = e.GetState() == wxWebRequest::State_Cancelled || m_state == State::Canceled;
         m_downloading = false;
         if (m_dlFile) m_dlFile->Close();
         m_dlFile.reset();
         wxRemoveFile(W(m_dlPath + ".part"));
-        if (cancelled) finish(State::Cancelled);
+        if (canceled) finish(State::Canceled);
         else finish(State::Failed, "model download failed: " + e.GetErrorDescription().utf8_string() +
                                    " - check the internet connection and try again");
         break;
@@ -324,12 +324,12 @@ void SeparationJob::launchWorker()
 void SeparationJob::cancel()
 {
     if (!running()) return;
-    Log("stems: cancelling separation");
-    m_state = State::Cancelled;
+    Log("stems: canceling separation");
+    m_state = State::Canceled;
     if (m_downloading && m_request.IsOk()) { m_request.Cancel(); return; }   // State_Cancelled event finishes
     if (m_shared) {
         m_shared->cancel = true;
-        m_shared->setStage("Cancelling");
+        m_shared->setStage("Canceling");
     }
     if (onProgress) onProgress();
 }
@@ -337,7 +337,7 @@ void SeparationJob::cancel()
 double SeparationJob::elapsedSeconds() const
 {
     if (m_state == State::Idle) return 0;
-    if (m_state != State::Running && m_state != State::Cancelled) return m_elapsedFinal;
+    if (m_state != State::Running && m_state != State::Canceled) return m_elapsedFinal;
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - m_t0).count();
 }
 
@@ -366,7 +366,7 @@ void SeparationJob::poll()
             err = m_shared->error;
             ok = m_shared->ok;
         }
-        if (m_state == State::Cancelled || (m_shared->cancel && !ok)) finish(State::Cancelled);
+        if (m_state == State::Canceled || (m_shared->cancel && !ok)) finish(State::Canceled);
         else finish(ok ? State::Done : State::Failed, ok ? std::string() : (err.empty() ? std::string("separation failed") : err));
         return;
     }
@@ -380,7 +380,7 @@ void SeparationJob::finish(State s, const std::string& error)
     m_elapsedFinal = std::chrono::duration<double>(std::chrono::steady_clock::now() - m_t0).count();
     m_state = s;
     if (!error.empty()) m_error = error;
-    Log("stems: separation %s after %.1f s%s%s", s == State::Done ? "done" : s == State::Cancelled ? "cancelled" : "FAILED",
+    Log("stems: separation %s after %.1f s%s%s", s == State::Done ? "done" : s == State::Canceled ? "canceled" : "FAILED",
         m_elapsedFinal, m_error.empty() ? "" : ": ", m_error.c_str());
     if (onFinished) onFinished(s);
 }

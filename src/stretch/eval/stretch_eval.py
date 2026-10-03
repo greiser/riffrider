@@ -5,7 +5,7 @@ OURS : the test song's busiest 20 s rendered through the app's REAL playback
        real-time mode, exactly what the audio device hears).
 BAR  : the same excerpt (float WAV) rendered offline with
          * Rubber Band's own CLI, R3 finer, formant preserved      (rb-cli-r3)
-         * Rubber Band's own CLI, R3 finer, formant, centre focus  (rb-cli-r3-cf)
+         * Rubber Band's own CLI, R3 finer, formant, center focus  (rb-cli-r3-cf)
          * ffmpeg's rubberband filter, best options (R2 engine)    (ffmpeg-rubberband)
          * ffmpeg atempo                                           (ffmpeg-atempo)
        B = the best-ranked of those per speed (average rank over all metrics).
@@ -114,7 +114,7 @@ def render_bar(name, excerpt, speed, out):
     if name == "rb-cli-r3":
         cmd = [rb, "-q", "-3", "-F", "-T", f"{speed}", excerpt, out]
     elif name == "rb-cli-r3-cf":
-        cmd = [rb, "-q", "-3", "-F", "--centre-focus", "-T", f"{speed}", excerpt, out]
+        cmd = [rb, "-q", "-3", "-F", "--center-focus", "-T", f"{speed}", excerpt, out]
     elif name == "ffmpeg-rubberband":
         f = (f"rubberband=tempo={speed}:transients=crisp:detector=compound:phase=laminar:"
              f"window=standard:smoothing=off:formant=preserved:pitchq=quality:channels=apart")

@@ -8,7 +8,7 @@
 // `mix` is the exact audio Demucs separated (mix.wav in the cache), G_i the
 // stem's gain (volume x pan x mute/solo) and r the residual gain: the mean
 // stem gain, or 0 while any stem is soloed. So a flat mix (every stem at 100%,
-// centred, nothing muted/soloed) plays the untouched song *bit-exactly* (the
+// centered, nothing muted/soloed) plays the untouched song *bit-exactly* (the
 // same samples the Practice tab's BufferSource plays), muting
 // vocals gives "mix minus vocals" (nothing Demucs left unassigned is lost),
 // and soloing gives the pure stem. Gain changes are ramped per block (no

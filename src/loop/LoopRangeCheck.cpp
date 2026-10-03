@@ -144,7 +144,7 @@ double NaturalStep(const Buf& b, int64_t c, int64_t r = 882)
     return m;
 }
 
-// Lag d in [-D, D] minimising the squared difference between y[p..p+n) and
+// Lag d in [-D, D] minimizing the squared difference between y[p..p+n) and
 // src[q+d..q+d+n) (mono sum). 0 when they already match.
 int64_t BestLag(const Buf& y, int64_t p, const Buf& src, int64_t q, int64_t n = 4096, int64_t D = 2000)
 {
@@ -295,7 +295,7 @@ std::vector<float> Render(LoopControls& L, int64_t from, int64_t frames, bool lo
     return out;
 }
 
-// Analyse rendered loop audio `y` (starting at A, `passes` passes).
+// Analyze rendered loop audio `y` (starting at A, `passes` passes).
 Analysis Analyze(LoopControls& L, const Buf& y, int64_t A, int64_t B, double speed, const std::vector<ABLoopController::Wrap>& wraps)
 {
     Analysis R;

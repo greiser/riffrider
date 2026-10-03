@@ -255,7 +255,7 @@ StemsPanel::StemsPanel(wxWindow* parent) : wxPanel(parent), m_timer(this)
     root->Add(m_info, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(16));
     SetSizer(root);
 
-    // --- behaviour --------------------------------------------------------------
+    // --- behavior --------------------------------------------------------------
     m_separate->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { startSeparation(m_phase == Phase::Failed); });
     m_cancel->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { cancelSeparation(); });
     m_export->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showExportDialog(); });
@@ -716,7 +716,7 @@ void StemsPanel::onJobFinished(SeparationJob::State s)
         if (auto set = StemCache::Read(req.outDir)) { loadStemSet(*set); return; }
         m_error = "separation finished but the stems could not be read from " + req.outDir;
         m_phase = Phase::Failed;
-    } else if (s == SeparationJob::State::Cancelled) {
+    } else if (s == SeparationJob::State::Canceled) {
         m_phase = m_mixer ? Phase::Ready : Phase::NotSeparated;
     } else {
         m_error = m_job.error();
@@ -775,7 +775,7 @@ void StemsPanel::tick()
             remaining = remaining.BeforeFirst('(').Trim();
         }
         const wxString note = wxString::Format(
-            "%s, %s quality, on this computer. Keep practising on the Practice tab meanwhile: the guitar "
+            "%s, %s quality, on this computer. Keep practicing on the Practice tab meanwhile: the guitar "
             "lane lights up here when it is done, and the stems are cached so this song never splits again.",
             W(sep::FindModel(m_job.request().model) ? sep::FindModel(m_job.request().model)->title : m_job.request().model),
             m_job.request().shifts <= 1 ? "standard" : "max");

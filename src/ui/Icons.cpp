@@ -71,7 +71,7 @@ struct Painter {
 
 } // namespace
 
-void DrawIcon(wxGraphicsContext* gc, Icon icon, double x, double y, double size, const wxColour& colour)
+void DrawIcon(wxGraphicsContext* gc, Icon icon, double x, double y, double size, const wxColour& color)
 {
     if (icon == Icon::None || !gc) return;
     gc->PushState();
@@ -80,9 +80,9 @@ void DrawIcon(wxGraphicsContext* gc, Icon icon, double x, double y, double size,
     gc->Scale(s, s);
     // Keep the stroke at least ~1.5 device px so small icons do not go faint.
     const double w = std::max(2.0, 1.5 / s);
-    gc->SetPen(gc->CreatePen(wxGraphicsPenInfo(colour, w).Cap(wxCAP_ROUND).Join(wxJOIN_ROUND)));
-    gc->SetBrush(wxBrush(colour));
-    Painter P{gc, colour};
+    gc->SetPen(gc->CreatePen(wxGraphicsPenInfo(color, w).Cap(wxCAP_ROUND).Join(wxJOIN_ROUND)));
+    gc->SetBrush(wxBrush(color));
+    Painter P{gc, color};
 
     switch (icon) {
     case Icon::None: break;

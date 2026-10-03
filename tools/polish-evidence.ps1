@@ -3,7 +3,7 @@
 # Uses a private RIFFMASTER_CACHE (so loops saved by other branches' runs never show up) whose
 # stems/ and models/ folders are junctions to the shared %LOCALAPPDATA%\RiffMaster ones: the full
 # song's cached stems are reused, nothing is re-separated. Shot 4 separates a 25 s excerpt and is
-# captured mid-run (the run is cancelled when the app exits).
+# captured mid-run (the run is canceled when the app exits).
 param([string]$Out = (Join-Path $PSScriptRoot '..\build\polish-shots'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent

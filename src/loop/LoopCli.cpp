@@ -20,7 +20,7 @@
 //                             "loop.end.time=1:15.2" or "section.3.end=1:15.2"
 //   --loop-range-check <dir>  typed ranges (time, bars.beats.ticks, samples, section editor)
 //                             -> render 4 passes -> start/end error in samples + seam clicks
-//   --loop-analyze <wav>      analyse a --render-wav output of the current loop (writes <wav>.json)
+//   --loop-analyze <wav>      analyze a --render-wav output of the current loop (writes <wav>.json)
 #include "app/AppContext.h"
 #include "app/Cli.h"
 #include "app/Log.h"
@@ -65,7 +65,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("loop-nudge-step", "nudge step for the range fields: smp|1ms|10ms|beat|bar", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("loop-edit-open", "leave a range editor open with text: loop.end.time=1:15.2 | section.3.end=1:15.2", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("loop-range-check", "typed-range accuracy + seam check, outputs into <dir>", wxCMD_LINE_VAL_STRING);
-    p.AddLongOption("loop-analyze", "analyse a rendered WAV of the current loop", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("loop-analyze", "analyze a rendered WAV of the current loop", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("loop-report", "write loop/grid/sections facts to a JSON file", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("loop-selftest", "drive the loop UI with synthesized events and check the results");
 }

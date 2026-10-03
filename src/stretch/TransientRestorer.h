@@ -58,7 +58,7 @@ public:
     // clearly dominates the sustained background (split 1.2 / 2.5 / 5 kHz,
     // the lowest that qualifies; none = leave the onset alone), with shorter
     // windows and correlation-compensated crossfades. adaptive=false: the
-    // round-1 behaviour (always the band above 1.2 kHz, 15 + 12 ms windows).
+    // round-1 behavior (always the band above 1.2 kHz, 15 + 12 ms windows).
     void init(int sampleRate, bool enabled, bool unityBypass, bool adaptive = true, float dominanceDb = -3.0f);
     int skippedCount() const noexcept { return m_skipped; }
     void reset() noexcept;

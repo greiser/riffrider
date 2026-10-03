@@ -292,9 +292,9 @@ void SpeedControl::updateUi()
     else if (m_bpm > 0) sc += wxString::Format("%.0f BPM", m_bpm) + dot + "PITCH KEPT";
     else sc += "PITCH KEPT";
     m_speedCaption->SetLabel(sc);
-    m_speedCaption->setColour(m_pct != 100 ? ui::pal::accent : ui::pal::text3);
+    m_speedCaption->setColor(m_pct != 100 ? ui::pal::accent : ui::pal::text3);
     m_pitchCaption->SetLabel("PITCH" + dot + TuningHint(m_semis, m_cents));
-    m_pitchCaption->setColour(m_semis || m_cents ? ui::pal::accent : ui::pal::text3);
+    m_pitchCaption->setColor(m_semis || m_cents ? ui::pal::accent : ui::pal::text3);
 }
 
 } // namespace rm

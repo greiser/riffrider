@@ -310,9 +310,9 @@ void WaveformPanel::setSelection(int64_t a, int64_t b)
 
 void WaveformPanel::setStyle(WaveStyle s) { m_style = s; m_baseDirty = true; Refresh(false); }
 
-void WaveformPanel::setPeakColour(const wxColour& c)
+void WaveformPanel::setPeakColor(const wxColour& c)
 {
-    m_peakColour = c;
+    m_peakColor = c;
     m_waveKey = {};
     m_ovKey = {};
     m_baseDirty = true;
@@ -629,7 +629,7 @@ bool WaveformPanel::ensureOverview(const Layout& L)
     p.viewStart = 0;
     p.framesPerPixel = double(m_audio->frames()) / std::max(1, k.w);
     p.style = m_style;
-    p.peak = m_peakColour;
+    p.peak = m_peakColor;
     p.lanes.push_back(WaveLane{0, p.height, -1});
     p.overview = true;
     const auto st = RasterizeWave(p, m_ovBmp);
@@ -702,7 +702,7 @@ bool WaveformPanel::ensureWave(const Layout& L)
     p.framesPerPixel = fpp();
     p.vzoom = m_vzoom;
     p.style = m_style;
-    p.peak = m_peakColour;
+    p.peak = m_peakColor;
     const int gap = FromDIP(3);
     const int nch = std::max(1, m_peaks.channels());
     if (nch >= 2) {
@@ -860,7 +860,7 @@ void WaveformPanel::drawGutter(wxDC& dc, const Layout& L)
 }
 
 // Piano-key strip + note / Hz labels for the spectral display. The guitar's
-// open strings (E2 A2 D3 G3 B3 E4) are highlighted on the keys and labelled first.
+// open strings (E2 A2 D3 G3 B3 E4) are highlighted on the keys and labeled first.
 void WaveformPanel::drawSpecGutter(wxDC& dc, const Layout& L)
 {
     const wxRect g = L.gutter;
@@ -938,7 +938,7 @@ std::vector<WaveformPanel::Button> WaveformPanel::buttons(const Layout& L) const
         {BTN_VIEW_WAVE, "Waveform", m_viewMode == WaveView::Wave, G_NONE, "Waveform only (S cycles the views)", 0},
         {BTN_VIEW_SPLIT, "Split", m_viewMode == WaveView::Split, G_NONE, "Waveform above, spectrum below (drag the divider)", 0},
         {BTN_VIEW_SPEC, "Spectrum", m_viewMode == WaveView::Spectrum, G_NONE, "Spectral display: see the notes (Alt+wheel zooms frequency)", 0},
-        {BTN_STYLE, "Band tint", m_style == WaveStyle::Spectral, G_NONE, "Lightly tint the waveform by its bass / mid / treble balance (off: solid single colour)", 10},
+        {BTN_STYLE, "Band tint", m_style == WaveStyle::Spectral, G_NONE, "Lightly tint the waveform by its bass / mid / treble balance (off: solid single color)", 10},
         {BTN_FOLLOW, "Follow", m_follow, G_NONE, "Page the view to follow the playhead (P)", 4},
     };
     const Def row2[] = {
@@ -1511,7 +1511,7 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
             mf.SetPointSize(10);
             dc.SetFont(mf);
             dc.SetTextForeground(wc::kTextDim);
-            const wxString msg = wxString::FromUTF8("Analysing the spectrum…  ") + wxString::Format("%d %%", int(m_spec.progress() * 100));
+            const wxString msg = wxString::FromUTF8("Analyzing the spectrum…  ") + wxString::Format("%d %%", int(m_spec.progress() * 100));
             const wxSize ms = dc.GetTextExtent(msg);
             dc.DrawText(msg, L.spec.x + (L.spec.width - ms.x) / 2, L.spec.y + (L.spec.height - ms.y) / 2);
         }
@@ -1686,7 +1686,7 @@ void WaveformPanel::OnMouseDown(wxMouseEvent& e)
         else if (rh.Inflate(slop, 0).Contains(p)) m_drag = Drag::OvRight;
         else if (p.x >= x0 && p.x <= x1) m_drag = Drag::OvMove;
         else {
-            // jump: centre the window on the click, then keep dragging it
+            // jump: center the window on the click, then keep dragging it
             const double f = ovXToFrame(p.x, L), span = m_ve - m_vs;
             setViewExact(f - span / 2, f + span / 2, false);
             m_dragVs0 = m_vs; m_dragVe0 = m_ve;

@@ -17,6 +17,6 @@ enum class Icon {
 };
 
 // Draws `icon` fitted into the square box (x, y, size).
-void DrawIcon(wxGraphicsContext* gc, Icon icon, double x, double y, double size, const wxColour& colour);
+void DrawIcon(wxGraphicsContext* gc, Icon icon, double x, double y, double size, const wxColour& color);
 
 } // namespace rm::ui

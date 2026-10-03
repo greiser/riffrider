@@ -164,7 +164,7 @@ int RunLoopSelfTest(LoopControls& L)
     L.renameSection(target, "Chorus riff");
     T.check(L.sections()[size_t(target)].name == "Chorus riff", "rename section", 1, 1);
 
-    // 9. typed section edits never swallow neighbours; the strip shows exactly the list's boundaries
+    // 9. typed section edits never swallow neighbors; the strip shows exactly the list's boundaries
     {
         const std::vector<Section> saved = L.sections();
         const bool zc = L.zeroCross();
@@ -198,14 +198,14 @@ int RunLoopSelfTest(LoopControls& L)
         // End typed far past the next section (into the one after): Chorus is trimmed, Solo untouched.
         bool ok = L.typeRange(0, RangeEdge::End, RangeUnit::Time, "0:35", &err);
         auto s = L.sections();
-        T.check(ok && s.size() == 3, "section End past two neighbours keeps all 3 sections", long(s.size()), 3);
+        T.check(ok && s.size() == 3, "section End past two neighbors keeps all 3 sections", long(s.size()), 3);
         T.check(s.size() == 3 && s[0].b == 30 * sr - minLen && s[1].a == s[0].b && s[1].b == 30 * sr,
                 "Verse end clamped so Chorus keeps 50 ms, Chorus start follows", s.size() == 3 ? s[0].b : 0, 30 * sr - minLen);
         T.check(s.size() == 3 && s[2].a == 30 * sr && s[2].b == 40 * sr, "Solo untouched", s.size() == 3 ? s[2].a : 0, 30 * sr);
         T.check(!L.lastEditNote().empty(), "clamp/trim is reported to the user", long(L.lastEditNote().size()), 1);
         Log("selftest: note: %s", L.lastEditNote().c_str());
         stripMatchesList("after End edit");
-        // End moved earlier on a shared boundary: the neighbour follows (no gap, no overlap).
+        // End moved earlier on a shared boundary: the neighbor follows (no gap, no overlap).
         ok = L.typeRange(0, RangeEdge::End, RangeUnit::Time, "0:18", &err);
         s = L.sections();
         T.check(ok && s[0].b == 18 * sr && s[1].a == 18 * sr, "shared boundary moves both sections", s[1].a, 18 * sr);

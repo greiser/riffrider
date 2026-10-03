@@ -434,7 +434,7 @@ bool Separator::separate(const float* interleaved, int64_t frames64, SeparationR
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
     for (auto& t : threads) if (t.joinable()) t.join();
-    if (cancel) { error = "cancelled"; return false; }
+    if (cancel) { error = "canceled"; return false; }
     if (failed) { error = workerError; return false; }
     if (done.load() != total) { error = "separation incomplete"; return false; }
 

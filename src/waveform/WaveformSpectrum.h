@@ -7,7 +7,7 @@
 // attacks), cross-faded per bin. Hann windows, magnitudes in dBFS (a full-scale
 // sine reads 0 dB), stored as one byte per bin (0.5 dB steps).
 //
-// The whole song is analysed once on background threads at a 256-frame hop
+// The whole song is analyzed once on background threads at a 256-frame hop
 // (5.8 ms) into a mean pyramid, so any zoomed-out column is O(1) cells. When a
 // view column is narrower than the hop, columns() runs the STFT directly at
 // the view's own resolution (hop down to 32 frames), so deep zoom stays sharp.
@@ -33,7 +33,7 @@ public:
     Spectrogram();
     ~Spectrogram();
 
-    // Starts analysing `audio` in the background (cancels any running job).
+    // Starts analyzing `audio` in the background (cancels any running job).
     void start(const AudioDataPtr& audio);
     void clear();
     // Same song, edited (edit piece; UI thread, returns at once): a background patch moves the

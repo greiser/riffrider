@@ -31,7 +31,7 @@ wxString FormatClock(int64_t frames, bool fine)
     return fine ? wxString::Format("%d:%05.2f", m, s) : wxString::Format("%d:%02d", m, int(s));
 }
 
-wxColour SectionColour(const std::string& name)
+wxColour SectionColor(const std::string& name)
 {
     static const wxColour pal[] = {
         {66, 133, 244}, {0, 172, 193}, {156, 102, 230}, {245, 124, 0}, {67, 160, 71},
@@ -145,7 +145,7 @@ void LoopLane::onPaint(wxPaintEvent&)
         if (x1 < 0 || x0 > sz.x) continue;
         x0 = std::max(x0, -4);
         x1 = std::min(x1, sz.x + 4);
-        wxColour c = SectionColour(secs[i].name);
+        wxColour c = SectionColor(secs[i].name);
         const bool hi = int(i) == active || int(i) == m_hoverSection;
         if (!hi) c = wxColour(c.Red() * 6 / 10 + 12, c.Green() * 6 / 10 + 12, c.Blue() * 6 / 10 + 14);
         dc.SetBrush(wxBrush(c));
