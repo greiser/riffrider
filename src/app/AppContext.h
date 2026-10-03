@@ -38,10 +38,17 @@ public:
         bool structural = false;     // length / timeline changed (cut, paste, crop ...)
         bool matchesFile = false;    // the audio is again exactly what the file on disk decodes to
         std::string label;           // "Cut", "Amplify +3.0 dB", "Undo Cut" ...
+        // For incremental updates (both optional; empty = recompute from the audio):
+        std::vector<AudioPiece> pieces;   // the edited audio as ranges of (cached) buffers
+        std::vector<AudioKeep> keep;      // unchanged runs relative to the previous audio
+        bool hasKeep = false;             // keep is meaningful (it may legitimately be empty)
     };
     void replaceTrackAudio(AudioDataPtr audio, int64_t playhead, const TrackEdit& edit);
     using EditListener = std::function<void(const AudioDataPtr&, const TrackEdit&)>;
-    void addEditListener(EditListener l) { m_editListeners.push_back(std::move(l)); }
+    void addEditListener(EditListener l, std::string name = {}) { m_editListeners.push_back({std::move(l), std::move(name)}); }
+    // What the last replaceTrackAudio cost on the UI thread: the engine swap and each listener (ms).
+    struct EditCost { std::string name; double ms = 0; };
+    const std::vector<EditCost>& lastEditCosts() const { return m_editCosts; }
     // After Save As: the track now lives at another path (no reload, no listeners).
     void setTrackPath(const std::string& pathUtf8) { m_trackPath = pathUtf8; }
 
@@ -55,7 +62,9 @@ private:
     AudioDataPtr m_track;
     std::string m_trackPath;
     std::vector<TrackListener> m_listeners;
-    std::vector<EditListener> m_editListeners;
+    struct NamedEditListener { EditListener fn; std::string name; };
+    std::vector<NamedEditListener> m_editListeners;
+    std::vector<EditCost> m_editCosts;
 };
 
 } // namespace rm

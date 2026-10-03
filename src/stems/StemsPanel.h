@@ -19,6 +19,7 @@
 
 #include <chrono>
 #include <functional>
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <string>
@@ -92,6 +93,7 @@ private:
     void onAudioEdited(const AudioDataPtr& audio, bool matchesFile);
     bool m_stale = false;
     std::string m_fileHash;   // content hash of the file on disk (edits: were there stems for it?)
+    std::shared_ptr<std::atomic<bool>> m_editHashCancel;   // the running hash of an edited version
     void onHashed(unsigned gen, const std::string& hash);
     void lookupCache();
     void loadStemSet(const StemSet& set);

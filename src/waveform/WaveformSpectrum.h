@@ -36,6 +36,19 @@ public:
     // Starts analysing `audio` in the background (cancels any running job).
     void start(const AudioDataPtr& audio);
     void clear();
+    // Same song, edited (edit piece; UI thread, returns at once): a background patch moves the
+    // analysis of unchanged runs with the audio and analyzes only the changed cells (a long changed
+    // range keeps its old look for a moment), then an exact pass follows when the patch had to
+    // approximate. adoptPending() swaps results in. Edits during the first analysis are patched
+    // onto it when it lands.
+    void applyEdit(const AudioDataPtr& audio, const std::vector<AudioKeep>& keep);
+    // UI thread: takes a finished background pass. True = new data (repaint).
+    bool adoptPending();
+    // Nothing pending: the shown analysis is exact and belongs to the latest audio.
+    bool settled() const;
+    bool refining() const { return !settled(); }
+    double lastEditMs() const { return m_editMs; }      // UI-thread cost of applyEdit
+    double lastPatchMs() const { return m_patchMs; }    // background patch of the last edit
     bool ready() const { return m_ready.load(); }
     float progress() const { return m_progress.load(); }
     // Blocks until the analysis is done (or timeoutSec passes). True = ready.
@@ -63,7 +76,9 @@ public:
     struct Analyzer;
 
 private:
-    void run(AudioDataPtr audio, std::shared_ptr<std::atomic<bool>> cancel);
+    void run(AudioDataPtr audio, std::shared_ptr<std::atomic<bool>> cancel, bool refine);
+    void launchPatch();
+    void patch(AudioDataPtr audio, std::vector<AudioKeep> keep, std::shared_ptr<std::atomic<bool>> cancel);
     void joinWorker();
 
     int m_bins = 0;
@@ -81,6 +96,15 @@ private:
     double m_buildMs = 0;
     double m_loDb = -96, m_hiDb = -12;
     std::vector<float> m_offset;                     // per-bin display offset (bytes), see run()
+    // background exact pass after an edit (applyEdit): the worker fills m_pending, the UI thread adopts it
+    struct Result;
+    mutable std::mutex m_pendMutex;
+    std::unique_ptr<Result> m_pending;
+    std::atomic<bool> m_busy{false};                 // a worker (analysis, patch, exact pass) is running
+    AudioDataPtr m_trackAudio;                       // the latest edited audio (m_audio: what is shown)
+    std::vector<AudioKeep> m_trackKeep;              // its unchanged runs relative to m_audio
+    double m_editMs = 0;
+    std::atomic<double> m_patchMs{0};
     // last detail STFT frames (UI thread only): reused by the next columns() call
     struct Detail { double hop = 0; int64_t i0 = 0; int n = 0; std::vector<uint8_t> data; int gen = -1; };
     mutable Detail m_detail;

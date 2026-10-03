@@ -45,7 +45,8 @@ public:
 
     // Contiguous copy of [a, b) into dst (interleaved stereo).
     void read(int64_t a, int64_t b, float* dst) const;
-    AudioDataPtr materialize() const;
+    // `reuse`: a buffer to fill instead of allocating (used only when nothing else holds it).
+    AudioDataPtr materialize(std::shared_ptr<AudioData> reuse = nullptr) const;
 
 private:
     void merge();        // join neighbours that are contiguous in one buffer

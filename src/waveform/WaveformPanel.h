@@ -64,10 +64,17 @@ public:
     ~WaveformPanel() override;
 
     void setAudio(AudioDataPtr audio);
-    // Same song, edited audio (edit piece): rebuilds the peaks but keeps the view (clamped),
-    // selection, loop overlay, amplitude zoom and playhead. restartSpectrum = false for live
-    // level previews (the spectral display catches up on the next commit).
-    void replaceAudio(AudioDataPtr audio, bool restartSpectrum = true);
+    // Same song, edited audio (edit piece): keeps the view (clamped), selection, loop overlay,
+    // amplitude zoom and playhead. `pieces` (how the audio is made of buffers) lets the peaks reuse
+    // every buffer's cached pyramid; `keep` (unchanged runs vs. the previous audio) lets the
+    // spectrum move its analysis instead of redoing it. Null = rebuild from scratch.
+    void replaceAudio(AudioDataPtr audio, const std::vector<AudioPiece>* pieces = nullptr,
+                      const std::vector<AudioKeep>* keep = nullptr);
+    // Live level preview (edit piece): [a, b) drawn with these gains, no audio copied; b <= a clears.
+    void setDisplayGain(int64_t a, int64_t b, double gainL, double gainR);
+    // Cost of the last replaceAudio: [0] peaks, [1] spectrum (ms).
+    double lastReplaceMs(int i) const { return m_lastReplaceMs[i & 1]; }
+    const WaveformPeaks& peaks() const { return m_peaks; }
     void setPlayhead(int64_t frame);
     int64_t playhead() const { return m_playhead; }
 
@@ -231,6 +238,7 @@ private:
 
     AudioDataPtr m_audio;
     WaveformPeaks m_peaks;
+    double m_lastReplaceMs[2] = {0, 0};
     Spectrogram m_spec;
     WaveStyle m_style = WaveStyle::Classic;
     wxColour m_peakColour;

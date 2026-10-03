@@ -203,22 +203,28 @@ void WaveformPanel::setAudio(AudioDataPtr audio)
     zoomToFit();
 }
 
-void WaveformPanel::replaceAudio(AudioDataPtr audio, bool restartSpectrum)
+void WaveformPanel::replaceAudio(AudioDataPtr audio, const std::vector<AudioPiece>* pieces, const std::vector<AudioKeep>* keep)
 {
     if (!audio || !m_audio) { setAudio(std::move(audio)); return; }
+    using clk = std::chrono::steady_clock;
+    const auto t0 = clk::now();
     cancelEdit();
     const double vs = m_animating ? m_ts : m_vs, ve = m_animating ? m_te : m_ve;
     m_animating = false;
     m_anim.Stop();
     m_audio = std::move(audio);
-    m_peaks.build(m_audio);
-    if (restartSpectrum) {
-        m_spec.start(m_audio);
-        m_specCols.clear();
-        m_colKey = {};
-        m_specKey = {};
-        m_specTimer.Start(60);
-    }
+    // Peaks: only buffers never seen before get a pyramid (a level effect's output); cut / paste /
+    // undo just re-arrange the cached ones.
+    if (pieces) m_peaks.buildPieces(m_audio, *pieces);
+    else m_peaks.build(m_audio);
+    const auto t1 = clk::now();
+    // Spectrum: unchanged runs keep their analysis, changed cells are analyzed now.
+    if (keep) m_spec.applyEdit(m_audio, *keep);
+    else m_spec.start(m_audio);
+    m_specCols.clear();
+    m_colKey = {};
+    m_specKey = {};
+    if (!m_spec.ready() || m_spec.refining()) m_specTimer.Start(60);
     const int64_t len = m_audio->frames();
     m_selA = std::min(m_selA, len);
     m_selB = std::min(m_selB, len);
@@ -230,6 +236,17 @@ void WaveformPanel::replaceAudio(AudioDataPtr audio, bool restartSpectrum)
     const double span = ve - vs;
     if (span >= double(len)) setViewExact(0, double(len), false);
     else setViewExact(std::min(vs, double(len) - span), std::min(vs, double(len) - span) + span, false);
+    Refresh(false);
+    m_lastReplaceMs[0] = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    m_lastReplaceMs[1] = std::chrono::duration<double, std::milli>(clk::now() - t1).count();
+}
+
+void WaveformPanel::setDisplayGain(int64_t a, int64_t b, double gainL, double gainR)
+{
+    m_peaks.setDisplayGain(a, b, float(gainL), float(gainR));
+    m_waveKey = {};
+    m_ovKey = {};
+    m_baseDirty = true;
     Refresh(false);
 }
 
@@ -245,7 +262,9 @@ void WaveformPanel::clearSelection()
 
 void WaveformPanel::OnSpecTimer(wxTimerEvent&)
 {
-    if (!m_audio || m_spec.ready()) m_specTimer.Stop();
+    // An exact spectrum pass after an edit (applyEdit) is swapped in here, on the UI thread.
+    if (m_spec.adoptPending()) { m_specCols.clear(); m_colKey = {}; m_specKey = {}; }
+    if (!m_audio || (m_spec.ready() && !m_spec.refining())) m_specTimer.Stop();
     if (m_viewMode != WaveView::Wave) { m_baseDirty = true; Refresh(false); }
 }
 
@@ -1443,7 +1462,7 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
                     gc->SetPen(wxPen(wxColour(120, 200, 235, 110), 1));
                     for (int64_t i = i0; i <= i1; ++i) {
                         const double x = frameToXD(double(i));
-                        const double v = std::clamp(double(smp[i * ch + std::min(c, ch - 1)]) * m_vzoom, -1.06, 1.06);
+                        const double v = std::clamp(double(smp[i * ch + std::min(c, ch - 1)]) * m_peaks.displayGain(c, i) * m_vzoom, -1.06, 1.06);
                         gc->StrokeLine(x, mid, x, mid - v * half);
                     }
                 }
@@ -1451,7 +1470,7 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
                 gc->SetBrush(wxBrush(wxColour(235, 250, 255)));
                 for (int64_t i = i0; i <= i1; ++i) {
                     const double x = frameToXD(double(i));
-                    const double v = std::clamp(double(smp[i * ch + std::min(c, ch - 1)]) * m_vzoom, -1.06, 1.06);
+                    const double v = std::clamp(double(smp[i * ch + std::min(c, ch - 1)]) * m_peaks.displayGain(c, i) * m_vzoom, -1.06, 1.06);
                     gc->DrawRectangle(x - rad, mid - v * half - rad, 2 * rad, 2 * rad);
                 }
             }

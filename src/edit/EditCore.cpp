@@ -111,13 +111,23 @@ void Timeline::read(int64_t a, int64_t b, float* dst) const
     }
 }
 
-AudioDataPtr Timeline::materialize() const
+AudioDataPtr Timeline::materialize(std::shared_ptr<AudioData> reuse) const
 {
-    auto out = std::make_shared<AudioData>();
+    // A recycled buffer (no one else holds it) has its pages committed already: filling it is a
+    // plain parallel copy, while a fresh 80 MB allocation pays a zero-fill plus page faults first.
+    const size_t n = size_t(m_len) * kChannels;
+    std::shared_ptr<AudioData> out;
+    if (reuse && reuse.use_count() == 1 && reuse->samples.capacity() >= n) {
+        out = std::move(reuse);
+        out->samples.resize(n);          // shrinks for free; a small growth zero-fills only the tail
+    } else {
+        out = std::make_shared<AudioData>();
+        out->samples.reserve(n + n / 8); // room for later pastes into a recycled copy (address space only)
+        out->samples.resize(n);
+    }
     out->sampleRate = m_segs.empty() ? kEngineSampleRate : m_segs.front().buf->sampleRate;
     out->channels = kChannels;
-    if (!m_segs.empty()) out->sourcePath = m_segs.front().buf->sourcePath;
-    out->samples.resize(size_t(m_len) * kChannels);
+    out->sourcePath = m_segs.empty() ? std::string() : m_segs.front().buf->sourcePath;
     // Large copies in parallel (a full song is ~80 MB): segment-wise, split into chunks.
     struct Job { const float* src; float* dst; size_t n; };
     std::vector<Job> jobs;
@@ -125,11 +135,11 @@ AudioDataPtr Timeline::materialize() const
     const size_t chunk = size_t(1) << 22;   // floats
     for (const Segment& s : m_segs) {
         const float* src = s.buf->samples.data() + s.off * kChannels;
-        size_t n = size_t(s.len) * kChannels;
-        while (n) {
-            const size_t k = std::min(n, chunk);
+        size_t left = size_t(s.len) * kChannels;
+        while (left) {
+            const size_t k = std::min(left, chunk);
             jobs.push_back({src, w, k});
-            src += k; w += k; n -= k;
+            src += k; w += k; left -= k;
         }
     }
     if (jobs.size() <= 1) {

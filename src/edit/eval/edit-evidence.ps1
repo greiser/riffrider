@@ -1,10 +1,12 @@
-# Edit piece evidence: 1600x900 screenshots of the editing UI (side B = ours on odd rounds, A on even),
-# the Audition bar images on the other side, the numeric check (edit_eval.py) and the self-test log.
-#   powershell -File src\edit\eval\edit-evidence.ps1 -Round 1 [-Out C:\dev\git\riffmaster-judge\r4\edit]
+# Edit piece evidence: 1600x900 screenshots of the editing UI, the Audition bar images on the other side,
+# the numeric check (edit_eval.py) and the self-test log. Ours is side A when the PROJECT round is even
+# (r4 -> A), B when it is odd; the folder is named after the builder iteration (i1, i2, ...).
+#   powershell -File src\edit\eval\edit-evidence.ps1 -Iteration 2 [-Round 4] [-Out C:\dev\git\riffmaster-judge\r4\edit]
 # Uses a private RIFFMASTER_CACHE (junctions to the shared stems/models, so cached stems are reused and
 # no stored loop from another branch shows up). App logo/name are painted over (blind comparison).
 param(
-    [int]$Round = 1,
+    [int]$Iteration = 1,
+    [int]$Round = 4,
     [string]$Out = 'C:\dev\git\riffmaster-judge\r4\edit',
     [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
 )
@@ -13,7 +15,7 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 $exe = Join-Path $root 'build\riffmaster.exe'
 $py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
 $bar = 'C:\dev\deps\riffmaster\bar\audition-edit'
-$dir = Join-Path $Out "i$Round"
+$dir = Join-Path $Out "i$Iteration"
 if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
 New-Item -ItemType Directory -Force $dir | Out-Null
 $ours = if ($Round % 2 -eq 0) { 'A' } else { 'B' }
@@ -100,14 +102,14 @@ foreach ($f in 'fmt_wav16.wav', 'fmt_flac24.flac', 'fmt_48k.flac', 'fmt.mp3') {
         Add-Content -Encoding utf8 (Join-Path $dir "${ours}_saved_file_headers.txt") "$f  $info"
     }
 }
-$st = (& (Join-Path $root 'tools\run-headless.ps1') --load $Song --no-audio --edit-selftest --exit-after 0.1) -split "`r?`n"
+$st = (& (Join-Path $root 'tools\run-headless.ps1') --load $Song --no-audio --edit-selftest --edit-keytest --exit-after 0.1) -split "`r?`n"
 $st | Where-Object { $_ -match 'edit-selftest|edit: ' } | Out-File -Encoding utf8 (Join-Path $dir "${ours}_selftest.txt")
 cmd /c rmdir /s /q "$evalDir" | Out-Null
 cmd /c rmdir /s /q "$cache" | Out-Null
 
 $readme = @"
 EDIT PIECE: waveform editing on the practice screen, in the style of a professional audio editor. Blind comparison,
-iteration $Round. Focus: a guitar player selects part of the song, cuts / copies / pastes it, changes its level
+iteration $Iteration. Focus: a guitar player selects part of the song, cuts / copies / pastes it, changes its level
 (amplify with live preview, normalize, fades, an on-waveform level knob), steps back through the edit history,
 and saves the result in a chosen format - without losing the practice loop and sections.
 
@@ -138,12 +140,14 @@ peaks at 0 dBFS, so +dB previews reach the top of the scale)
   ${ours}_10  Cosine fade-in over 0:20-0:25, zoomed
   ${ours}_11  Effects menu (Amplify, Normalize, Fade In, Fade Out)
   ${ours}_12  Stems tab after an edit: the stems made before the edit are flagged out of date with a re-split offer
-  ${ours}_numeric_checks.txt / .json   31 checks run headless on the song and verified sample by sample: cut, copy+paste,
+  ${ours}_numeric_checks.txt / .json   checks run headless on the song and verified sample by sample: cut, copy+paste,
         paste over a selection, delete, crop, amplify x2 / +6 dB / overs kept in float / 16-bit clipping, normalize
         (linked, per channel), fades (sample-exact, monotonic), undo and History bit-identical, Save As WAV 16/24/32f,
-        FLAC 16/24, FLAC 48 kHz, MP3 (headers + reloading), sections shifting after a cut / paste, stale-stems flag.
+        FLAC 16/24, FLAC 48 kHz, MP3 (headers + reloading), Save over an MP3 keeping its bit rate, sections shifting
+        after a cut / paste, stale-stems flag, and the time each edit takes on the full song (logged by the app).
   ${ours}_saved_file_headers.txt   ffprobe of saved files
-  ${ours}_selftest.txt   the in-app self-test (operations, undo, markers, real mouse gestures and menu commands)
+  ${ours}_selftest.txt   the in-app self-test (operations, undo, markers, mouse gestures, menu commands, and every
+        shortcut typed as key messages through the app's message loop, plus a mouse drag of the level knob)
 "@
 $readme | Out-File -Encoding utf8 (Join-Path $dir 'README.txt')
 Write-Output "evidence -> $dir (ours = side $ours)"

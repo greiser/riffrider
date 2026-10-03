@@ -7,7 +7,8 @@ every operation sample by sample against the app's own unedited decode:
   (+6.0206 dB == x2 exactly, +6 dB ratio, clipping only in integer files), normalize peak (linked
   and per channel), fades (sample-exact gain law, monotonic, end points), undo (bit-identical),
   Save As formats (WAV 16/24/32f, FLAC 16/24, MP3; 48 kHz) by their headers and by reloading them,
-  sections shifting after a cut, and the stale-stems flag.
+  sections shifting after a cut, the stale-stems flag, Save over an MP3 keeping its bit rate, and the
+  UI-thread cost of an edit on the full song.
 
 Usage (eval venv):  C:\\dev\\deps\\riffmaster\\evalvenv\\Scripts\\python.exe src\\edit\\eval\\edit_eval.py
                     [--exe build\\riffmaster.exe] [--song <file>] [--out <dir>] [--stems]
@@ -192,6 +193,29 @@ def main():
         C.add("save as MP3 (ffmpeg)", st["codec_name"] == "mp3" and int(st["sample_rate"]) == SR, json.dumps(st))
     except Exception as e:  # ffmpeg missing: the app reports it
         C.add("save as MP3 (ffmpeg)", False, str(e)[:200])
+
+    # Save over an MP3 keeps its encoding (bit rate), as Audition does
+    src_mp3 = W("save_over.mp3")
+    try:
+        shutil.copyfile(a.song, src_mp3)
+        probe = lambda p: json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=bit_rate", "-of", "json", p],
+                                                    capture_output=True, text=True).stdout)["format"]
+        b0 = int(probe(src_mp3)["bit_rate"])
+        log = run(exe, ["--load", src_mp3, "--edit", "cut 10 12.5; save"], cache)
+        b1 = int(probe(src_mp3)["bit_rate"])
+        C.add("save over MP3 keeps its bit rate", abs(b1 - b0) <= 0.02 * b0, f"{b0 // 1000} kbps before, {b1 // 1000} kbps after")
+    except Exception as e:
+        C.add("save over MP3 keeps its bit rate", False, str(e)[:200])
+
+    # speed: the UI-thread cost of each edit on the full song (the app logs it), with the app idle in between
+    log = run(exe, ["--load", a.song, "--edit", "idle; cut 10 12.5; wait 0.3; amplify 3; wait 0.3; cut 20 21; wait 0.3; copy 30 40; "
+                    "paste 60; wait 0.3; fade-in 0 5; wait 0.3; normalize -1; wait 0.3; undo; wait 0.3; undo; wait 0.3; redo; wait 0.3; "
+                    "history 0"], cache)
+    import re
+    ms = [float(m) for m in re.findall(r"applied in ([0-9.]+) ms", log)]
+    med = float(np.median(ms)) if ms else float("inf")
+    C.add("edits apply instantly (full song)", len(ms) >= 9 and med < 60, f"{len(ms)} edits, median {med:.1f} ms, max {max(ms or [0]):.1f} ms; "
+          f"all: {', '.join(f'{m:.0f}' for m in ms)}")
 
     # reload the saved file in the app: it is the edited audio
     log = run(exe, ["--load", W("fmt_flac24.flac"), "--edit-report", W("reload.json")], cache)

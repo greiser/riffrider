@@ -18,6 +18,7 @@
 #include <wx/window.h>
 
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,8 @@ private:
     void onPaint(wxPaintEvent&);
     void onMouse(wxMouseEvent&);
     int hit(const wxPoint& p) const;
+    int textW(const wxFont& f, const wxString& s) const;
+    mutable std::map<wxString, int> m_textW;
 
     EditController* m_ctl;
     Editor* m_ed;
@@ -135,6 +138,7 @@ public:
 
     Editor* editor() const { return m_ed; }
     EditBar* bar() const { return m_bar; }
+    LevelHud* hud() const { return m_hud; }
     void report(bool ok, const wxString& what = wxString());   // toast the editor's error on failure
 
 private:

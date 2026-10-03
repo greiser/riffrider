@@ -377,7 +377,9 @@ double BesselI0(double x)
 std::string ExportFormat::describe() const
 {
     char buf[128];
-    if (container == Container::Mp3) std::snprintf(buf, sizeof buf, "MP3 %d kbps, %d Hz", mp3Kbps, sampleRate);
+    if (container == Container::Mp3 && mp3VbrQuality >= 0)
+        std::snprintf(buf, sizeof buf, "MP3 VBR V%d (about %d kbps), %d Hz", mp3VbrQuality, mp3Kbps, sampleRate);
+    else if (container == Container::Mp3) std::snprintf(buf, sizeof buf, "MP3 %d kbps, %d Hz", mp3Kbps, sampleRate);
     else
         std::snprintf(buf, sizeof buf, "%s %s, %d Hz", container == Container::Wav ? "WAV" : "FLAC",
                       sample == SampleType::S16 ? "16-bit PCM" : sample == SampleType::S24 ? "24-bit PCM" : "32-bit float",
@@ -393,14 +395,22 @@ std::string ExportFormat::extension() const
 bool ParseFormatName(const std::string& nameIn, ExportFormat& out)
 {
     std::string name = Lower(nameIn);
-    int kbps = 0;
-    if (auto at = name.find('@'); at != std::string::npos) { kbps = std::atoi(name.c_str() + at + 1); name = name.substr(0, at); }
+    int kbps = 0, vbr = -1;
+    if (auto at = name.find('@'); at != std::string::npos) {
+        if (at + 1 < name.size() && name[at + 1] == 'v') vbr = std::clamp(std::atoi(name.c_str() + at + 2), 0, 9);
+        else kbps = std::atoi(name.c_str() + at + 1);
+        name = name.substr(0, at);
+    }
     if (name == "wav16" || name == "wav") { out.container = Container::Wav; out.sample = SampleType::S16; }
     else if (name == "wav24") { out.container = Container::Wav; out.sample = SampleType::S24; }
     else if (name == "wav32f" || name == "wav32" || name == "wavf") { out.container = Container::Wav; out.sample = SampleType::F32; }
     else if (name == "flac16" || name == "flac") { out.container = Container::Flac; out.sample = SampleType::S16; }
     else if (name == "flac24") { out.container = Container::Flac; out.sample = SampleType::S24; }
-    else if (name == "mp3") { out.container = Container::Mp3; if (kbps) out.mp3Kbps = std::clamp(kbps, 32, 320); }
+    else if (name == "mp3") {
+        out.container = Container::Mp3;
+        if (kbps) out.mp3Kbps = std::clamp(kbps, 32, 320);
+        if (vbr >= 0) { out.mp3VbrQuality = vbr; out.mp3Kbps = Mp3VbrAverageKbps(vbr); }
+    }
     else return false;
     return true;
 }
@@ -423,7 +433,8 @@ const std::vector<int>& SupportedSampleRates()
 double EstimateBytes(int64_t frames, int engineRate, const ExportFormat& fmt)
 {
     const double secs = double(frames) / std::max(1, engineRate);
-    if (fmt.container == Container::Mp3) return secs * fmt.mp3Kbps * 1000.0 / 8.0;
+    if (fmt.container == Container::Mp3)
+        return secs * (fmt.mp3VbrQuality >= 0 ? Mp3VbrAverageKbps(fmt.mp3VbrQuality) : fmt.mp3Kbps) * 1000.0 / 8.0;
     const double bytesPer = fmt.sample == SampleType::S16 ? 2 : fmt.sample == SampleType::S24 ? 3 : 4;
     const double pcm = secs * fmt.sampleRate * kChannels * bytesPer;
     return fmt.container == Container::Flac ? pcm * 0.62 : pcm + 44;   // FLAC: typical ~60 % on full mixes
@@ -541,8 +552,8 @@ WriteResult WriteAudioFile(const std::string& pathUtf8, const AudioData& audio, 
         ok = std::fclose(f) == 0 && ok;
         if (ok) {
             const wxString cmd = wxString::Format(
-                "\"%s\" -hide_banner -loglevel error -nostdin -y -i \"%s\" -c:a libmp3lame -b:a %dk -f mp3 \"%s\"", FfmpegExe(),
-                W(wav), fmt.mp3Kbps, W(tmp));
+                "\"%s\" -hide_banner -loglevel error -nostdin -y -i \"%s\" -c:a libmp3lame %s -f mp3 \"%s\"", FfmpegExe(), W(wav),
+                fmt.mp3VbrQuality >= 0 ? wxString::Format("-q:a %d", fmt.mp3VbrQuality) : wxString::Format("-b:a %dk", fmt.mp3Kbps), W(tmp));
             wxArrayString o, e;
             const long rc = wxExecute(cmd, o, e, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
             ok = rc == 0 && wxFileExists(W(tmp));
@@ -571,6 +582,113 @@ WriteResult WriteAudioFile(const std::string& pathUtf8, const AudioData& audio, 
     res.ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     return res;
 }
+
+int Mp3VbrAverageKbps(int quality)
+{
+    static const int kAvg[10] = {245, 225, 190, 175, 165, 130, 115, 100, 85, 65};
+    return kAvg[std::clamp(quality, 0, 9)];
+}
+
+namespace {
+
+int NearestVbrQuality(int avgKbps)
+{
+    int best = 0;
+    for (int k = 1; k < 10; ++k)
+        if (std::abs(Mp3VbrAverageKbps(k) - avgKbps) < std::abs(Mp3VbrAverageKbps(best) - avgKbps)) best = k;
+    return best;
+}
+
+// How an MP3 was encoded, from its first frame header and the Xing / Info / VBRI header after it.
+void ProbeMp3(const std::string& pathUtf8, ProbeResult& pr)
+{
+    FILE* fp = nullptr;
+#ifdef _WIN32
+    fp = _wfopen(W(pathUtf8).wc_str(), L"rb");
+#else
+    fp = std::fopen(pathUtf8.c_str(), "rb");
+#endif
+    if (!fp) return;
+    std::fseek(fp, 0, SEEK_END);
+    const long long fileSize = std::ftell(fp);
+    std::fseek(fp, 0, SEEK_SET);
+    unsigned char id3[10] = {};
+    long long start = 0;
+    if (std::fread(id3, 1, 10, fp) == 10 && std::memcmp(id3, "ID3", 3) == 0) {
+        start = 10 + ((id3[6] & 0x7F) << 21 | (id3[7] & 0x7F) << 14 | (id3[8] & 0x7F) << 7 | (id3[9] & 0x7F));
+        if (id3[5] & 0x10) start += 10;   // footer
+    }
+    std::vector<unsigned char> b(1 << 16);
+    std::fseek(fp, long(start), SEEK_SET);
+    const size_t n = std::fread(b.data(), 1, b.size(), fp);
+    std::fclose(fp);
+    static const int kBr1[16] = {0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0};
+    static const int kBr2[16] = {0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0};
+    static const int kSr[3][3] = {{44100, 48000, 32000}, {22050, 24000, 16000}, {11025, 12000, 8000}};
+    struct Hdr { int ver, br, sr, pad, mono, len; };
+    auto parse = [&](size_t i, Hdr& h) -> bool {
+        if (i + 4 > n || b[i] != 0xFF || (b[i + 1] & 0xE0) != 0xE0) return false;
+        const int v = (b[i + 1] >> 3) & 3, layer = (b[i + 1] >> 1) & 3, bri = b[i + 2] >> 4, sri = (b[i + 2] >> 2) & 3;
+        if (v == 1 || layer != 1 || bri == 0 || bri == 15 || sri == 3) return false;
+        h.ver = v == 3 ? 0 : v == 2 ? 1 : 2;   // MPEG-1, 2, 2.5
+        h.br = h.ver == 0 ? kBr1[bri] : kBr2[bri];
+        h.sr = kSr[h.ver][sri];
+        h.pad = (b[i + 2] >> 1) & 1;
+        h.mono = (b[i + 3] >> 6) == 3;
+        h.len = (h.ver == 0 ? 144 : 72) * h.br * 1000 / h.sr + h.pad;
+        return h.len > 4;
+    };
+    for (size_t i = 0; i + 4 <= n; ++i) {
+        Hdr h, h2;
+        if (!parse(i, h)) continue;
+        // A real frame is followed by another one (or is the Xing frame, which may be followed by padding).
+        const bool chained = parse(i + size_t(h.len), h2) && h2.ver == h.ver && h2.sr == h.sr;
+        const size_t side = h.ver == 0 ? (h.mono ? 17 : 32) : (h.mono ? 9 : 17);
+        const size_t x = i + 4 + side;
+        auto be32 = [&](size_t p) { return p + 4 <= n ? (uint32_t(b[p]) << 24 | uint32_t(b[p + 1]) << 16 | uint32_t(b[p + 2]) << 8 | b[p + 3]) : 0u; };
+        const int spf = h.ver == 0 ? 1152 : 576;
+        if (x + 8 <= n && (std::memcmp(&b[x], "Xing", 4) == 0 || std::memcmp(&b[x], "Info", 4) == 0)) {
+            const bool vbr = std::memcmp(&b[x], "Xing", 4) == 0;
+            const uint32_t flags = be32(x + 4);
+            size_t p = x + 8;
+            uint32_t frames = 0, bytes = 0, scale = 0;
+            if (flags & 1) { frames = be32(p); p += 4; }
+            if (flags & 2) { bytes = be32(p); p += 4; }
+            if (flags & 4) p += 100;
+            if (flags & 8) { scale = be32(p); p += 4; }
+            if (!bytes) bytes = uint32_t(std::max<long long>(0, fileSize - start - (long long)i));
+            const double secs = frames ? double(frames) * spf / h.sr : 0;
+            const int avg = secs > 0 ? int(std::lround(bytes * 8.0 / secs / 1000.0)) : h.br;
+            if (vbr) {
+                pr.mp3Kbps = avg;
+                int q = -1;
+                // LAME stores 100 - 10 x V - quality; other muxers (ffmpeg) leave the field 0: use the average then.
+                const bool lame = p + 4 <= n && std::memcmp(&b[p], "LAME", 4) == 0;
+                if ((flags & 8) && lame && scale > 0 && scale <= 100) q = std::clamp(int(100 - scale) / 10, 0, 9);
+                if (q < 0) q = NearestVbrQuality(avg);
+                pr.mp3VbrQuality = q;
+            } else {
+                pr.mp3Kbps = h.br;   // "Info": a constant-bit-rate file written by LAME
+                pr.mp3VbrQuality = -1;
+            }
+            return;
+        }
+        if (x + 18 <= n && std::memcmp(&b[i + 4 + 32], "VBRI", 4) == 0) {
+            const size_t v = i + 4 + 32;
+            const uint32_t bytes = be32(v + 10), frames = be32(v + 14);
+            const double secs = frames ? double(frames) * spf / h.sr : 0;
+            pr.mp3Kbps = secs > 0 ? int(std::lround(bytes * 8.0 / secs / 1000.0)) : h.br;
+            pr.mp3VbrQuality = NearestVbrQuality(pr.mp3Kbps);
+            return;
+        }
+        if (!chained) continue;
+        pr.mp3Kbps = h.br;   // no header: constant bit rate (the first frame's)
+        pr.mp3VbrQuality = -1;
+        return;
+    }
+}
+
+} // namespace
 
 ProbeResult ProbeAudioFile(const std::string& pathUtf8)
 {
@@ -620,6 +738,7 @@ ProbeResult ProbeAudioFile(const std::string& pathUtf8)
             }
         }
     }
+    if (pr.container == Container::Mp3 && pr.writable) ProbeMp3(pathUtf8, pr);
     if (std::find(SupportedSampleRates().begin(), SupportedSampleRates().end(), pr.sampleRate) == SupportedSampleRates().end())
         pr.sampleRate = kEngineSampleRate;
     return pr;

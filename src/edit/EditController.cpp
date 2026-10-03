@@ -9,6 +9,7 @@
 #include "ui/Widgets.h"
 #include "waveform/WaveformPanel.h"
 
+#include <wx/accel.h>
 #include <wx/bookctrl.h>
 #include <wx/choice.h>
 #include <wx/config.h>
@@ -207,8 +208,10 @@ private:
         }
         const double outL = m_pl * DbToGain(m_db[0]), outR = m_pr * DbToGain(m_db[1]);
         const double peak = std::max(outL, outR);
-        wxString info = wxString::Format(wxString::FromUTF8("Peak now %.1f dBFS  \xE2\x86\x92  after %.1f dBFS."),
-                                         GainToDb(std::max(m_pl, m_pr)), GainToDb(peak));
+        // Levels over full scale carry a plus sign ("+4.5 dBFS"), so they never read as a loss.
+        auto dbfs = [](double g) { const double d = GainToDb(g); return wxString::Format(d >= 0.05 ? "%+.1f" : "%.1f", d); };
+        wxString info = wxString::FromUTF8("Peak now ") + dbfs(std::max(m_pl, m_pr)) + wxString::FromUTF8(" dBFS  \xE2\x86\x92  after ") +
+                        dbfs(peak) + " dBFS.";
         if (peak > 1.0)
             info += "\nAbove 0 dBFS: kept in memory and in 32-bit float WAV; 16/24-bit WAV, FLAC and MP3 clip those peaks.";
         m_info->SetLabel(info);
@@ -322,6 +325,21 @@ public:
         ExportFormat def = ed->defaultFormat();
         if (!ed->fileFormat().writable) def = ExportFormat{};
         if (initial) def = *initial;
+        // MP3 bit rates offered; the file's own encoding (Save keeps it) is listed and preselected.
+        m_mp3Opts = {{128, -1}, {160, -1}, {192, -1}, {256, -1}, {320, -1}, {Mp3VbrAverageKbps(0), 0}, {Mp3VbrAverageKbps(2), 2}};
+        const ProbeResult& pf = ed->fileFormat();
+        if (pf.container == Container::Mp3 && pf.mp3Kbps > 0) {
+            const std::pair<int, int> own{pf.mp3VbrQuality >= 0 ? Mp3VbrAverageKbps(pf.mp3VbrQuality) : pf.mp3Kbps, pf.mp3VbrQuality};
+            auto same = [&](const std::pair<int, int>& o) { return o.second >= 0 ? o.second == own.second : (own.second < 0 && o.first == own.first); };
+            if (std::none_of(m_mp3Opts.begin(), m_mp3Opts.end(), same)) m_mp3Opts.insert(m_mp3Opts.begin(), own);
+            m_mp3Own = int(std::find_if(m_mp3Opts.begin(), m_mp3Opts.end(), same) - m_mp3Opts.begin());
+        }
+        m_mp3Init = 4;   // 320 kbps
+        if (def.container == Container::Mp3)
+            for (size_t i = 0; i < m_mp3Opts.size(); ++i)
+                if (def.mp3VbrQuality >= 0 ? m_mp3Opts[i].second == def.mp3VbrQuality
+                                           : (m_mp3Opts[i].second < 0 && m_mp3Opts[i].first == def.mp3Kbps))
+                    m_mp3Init = int(i);
         body()->Add(Label(this, exportCopy ? "Export a copy" : "Save As", pal::text, ui::Type::Title), 0, wxBOTTOM, FromDIP(4));
         body()->Add(Label(this, exportCopy ? "Writes the edited audio to a new file. The song you are editing stays as it is."
                                            : "Writes the edited audio to a file, which becomes the song you are editing.",
@@ -395,7 +413,11 @@ public:
         f.container = fi == 0 ? Container::Wav : fi == 1 ? Container::Flac : Container::Mp3;
         f.sampleRate = SupportedSampleRates()[size_t(std::max(0, m_rate->GetSelection()))];
         const int d = m_depth->GetSelection();
-        if (f.container == Container::Mp3) { static const int kb[] = {128, 192, 256, 320}; f.mp3Kbps = kb[std::clamp(d, 0, 3)]; }
+        if (f.container == Container::Mp3) {
+            const auto& o = m_mp3Opts[size_t(std::clamp(d, 0, int(m_mp3Opts.size()) - 1))];
+            f.mp3Kbps = o.first;
+            f.mp3VbrQuality = o.second;
+        }
         else f.sample = d == 0 ? SampleType::S16 : d == 1 ? SampleType::S24 : SampleType::F32;
         f.dither = m_dither->GetValue();
         return f;
@@ -423,8 +445,14 @@ private:
         m_depth->Clear();
         if (fi == 2) {
             m_depthLabel->SetLabel("Bit rate");
-            for (const char* s : {"128 kbps", "192 kbps", "256 kbps", "320 kbps"}) m_depth->Append(s);
-            m_depth->SetSelection(3);
+            for (size_t i = 0; i < m_mp3Opts.size(); ++i) {
+                const auto& o = m_mp3Opts[i];
+                wxString s = o.second >= 0 ? wxString::Format("Variable, V%d (about %d kbps)", o.second, o.first)
+                                           : wxString::Format("%d kbps", o.first);
+                if (int(i) == m_mp3Own) s += " - same as the file";
+                m_depth->Append(s);
+            }
+            m_depth->SetSelection(std::clamp(m_mp3Init, 0, int(m_mp3Opts.size()) - 1));
         } else {
             m_depthLabel->SetLabel("Bit depth");
             m_depth->Append("16-bit integer (CD)");
@@ -474,6 +502,8 @@ private:
     wxStaticText* m_size;
     wxStaticText* m_note;
     int m_initDepth = -1;
+    std::vector<std::pair<int, int>> m_mp3Opts;   // (kbps, VBR quality or -1)
+    int m_mp3Own = -1, m_mp3Init = 0;
 };
 
 // First Save over the original file: confirm, offer a backup.
@@ -532,7 +562,7 @@ EditController::EditController(MainFrame* frame, Editor* ed) : m_frame(frame), m
     wave->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); m_frame->CallAfter([this] { m_hud->place(); placeHistory(); }); });
     pp->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); m_frame->CallAfter([this] { placeHistory(); }); });
     ed->addListener([this] { onChanged(); });
-    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { m_hud->place(); });
+    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { m_hud->place(); }, "hud");
 
     m_frame->Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent& e) {
         if (e.CanVeto() && !confirmDiscard("closing")) { e.Veto(); return; }
@@ -589,6 +619,13 @@ void EditController::populateMenus(wxMenuBar* bar)
     bar->Insert(1, m_editMenu, "&Edit");
     bar->Insert(2, fx, "Effe&cts");
 
+    // Second Redo shortcut (as in Audition and most editors): a menu item shows one accelerator,
+    // so Ctrl+Shift+Z goes through the frame's accelerator table to the same command.
+    {
+        wxAcceleratorEntry acc[1];
+        acc[0].Set(wxACCEL_CTRL | wxACCEL_SHIFT, 'Z', ID_Redo);
+        m_frame->SetAcceleratorTable(wxAcceleratorTable(1, acc));
+    }
     auto on = [this](int id, std::function<void()> fn) { m_frame->Bind(wxEVT_MENU, [fn](wxCommandEvent&) { fn(); }, id); };
     on(ID_Undo, [this] { undo(); });
     on(ID_Redo, [this] { redo(); });

@@ -94,6 +94,7 @@ public:
     bool hasClipboard() const { return m_clip.length() > 0; }
     int64_t clipboardFrames() const { return m_clip.length(); }
     const std::string& lastError() const { return m_error; }
+    double lastApplyMs() const { return m_lastApplyMs; }   // UI cost of the last edit / undo / redo
     // Where the next level operation applies: the selection, or [0, length).
     void targetRange(int64_t& a, int64_t& b) const;
 
@@ -147,7 +148,12 @@ private:
     void refreshCurrentMarkers();
     void prune();
     void notify();
-    void syncPersistPath();
+    void syncPersistPath(bool deferred = false);
+    std::string costText(double matMs, double markersMs, double uiMs) const;
+    // Materialized buffers the app has let go of, refilled by the next edit (no 80 MB allocation).
+    std::shared_ptr<AudioData> takeRetired(size_t samples);
+    void retire(const AudioDataPtr& audio);
+    std::vector<AudioDataPtr> m_retired;
 
     MainFrame* m_frame;
     PracticePanel* m_practice;
@@ -165,6 +171,7 @@ private:
     std::vector<std::function<void()>> m_listeners;
     bool m_applying = false;
     std::string m_persist;            // where LoopControls currently saves the markers
+    double m_lastApplyMs = 0;
 
     struct Preview;
     std::shared_ptr<Preview> m_preview;

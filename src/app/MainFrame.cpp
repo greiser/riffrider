@@ -119,7 +119,7 @@ MainFrame::MainFrame()
         m_metaHasTempo = false;
         updateSongInfo();
     });
-    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { updateSongInfo(); });
+    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { updateSongInfo(); }, "title");
 
     // Waveform editing (edit piece): document + history, then its toolbar, menus and dialogs.
     m_editor = new Editor(this, m_practice, m_stems);

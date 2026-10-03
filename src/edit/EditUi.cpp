@@ -116,7 +116,7 @@ EditBar::EditBar(wxWindow* parent, EditController* ctl, Editor* ed)
     add(Delete, "delete", "", "Delete (Del): remove the selection", 0);
     add(Crop, "crop", "", "Crop (Ctrl+T): keep only the selection", 0);
     add(Undo, "undo", "", "Undo (Ctrl+Z)", 1);
-    add(Redo, "redo", "", "Redo (Ctrl+Y / Ctrl+Shift+Z)", 1);
+    add(Redo, "redo", "", "Redo (Ctrl+Y or Ctrl+Shift+Z)", 1);
     add(History, "history", "History", "History: every edit, click one to go back to it", 1);
     add(Amplify, "amplify", "Amplify", "Amplify: change the level in dB, with live preview", 2);
     add(Normalize, "normalize", "Normalize", "Normalize: bring the peak to a level (all channels or each channel)", 2);
@@ -145,7 +145,7 @@ void EditBar::refresh()
         case Cut: case Copy: case Delete: case Crop: case LoopSel: it.enabled = sel; break;
         case Paste: it.enabled = has && m_ed->hasClipboard(); break;
         case Undo: it.enabled = m_ed->canUndo(); it.tip = wxString::FromUTF8(m_ed->undoLabel()) + " (Ctrl+Z)"; break;
-        case Redo: it.enabled = m_ed->canRedo(); it.tip = wxString::FromUTF8(m_ed->redoLabel()) + " (Ctrl+Y)"; break;
+        case Redo: it.enabled = m_ed->canRedo(); it.tip = wxString::FromUTF8(m_ed->redoLabel()) + " (Ctrl+Y or Ctrl+Shift+Z)"; break;
         case History: it.enabled = has; it.checked = m_ctl->historyShown(); break;
         case SelLoop: it.enabled = has && m_ed->loops()->hasRegion(); break;
         case Link: it.enabled = has; it.checked = m_ed->linkedToLoop(); break;
@@ -180,10 +180,10 @@ void EditBar::layoutItems()
     auto width = [&](const Item& it) {
         if (it.id == Status) {
             if (!m_ed->modified()) return 0;
-            return ui::TextExtent(f, "Edited \xC2\xB7 99 changes").x + FromDIP(24);
+            return textW(f, wxString::FromUTF8("Edited \xC2\xB7 99 changes")) + FromDIP(24);
         }
         const bool label = !it.label.empty() && (roomy || it.id == Save || it.id == History || it.id == Link);
-        return FromDIP(30) + (label ? ui::TextExtent(f, it.label).x + FromDIP(4) : 0);
+        return FromDIP(30) + (label ? textW(f, it.label) + FromDIP(4) : 0);
     };
     int x = FromDIP(6);
     int prevGroup = 0;
@@ -216,6 +216,17 @@ void EditBar::layoutItems()
         gx -= gap;
     }
     m_selRect = wxRect(x, y, std::max(0, gx - x - FromDIP(10)), h);
+}
+
+int EditBar::textW(const wxFont& f, const wxString& s) const
+{
+    // Measuring text creates a graphics context: the bar re-lays out on every edit, so cache.
+    const wxString key = s + wxString::Format("|%d", f.GetPixelSize().y);
+    auto it = m_textW.find(key);
+    if (it != m_textW.end()) return it->second;
+    const int w = ui::TextExtent(f, s).x;
+    m_textW[key] = w;
+    return w;
 }
 
 int EditBar::hit(const wxPoint& p) const
@@ -311,38 +322,61 @@ void EditBar::onPaint(wxPaintEvent&)
             gc->DrawText(it.label, ix, it.r.y + (it.r.height - th) / 2);
         }
     }
-    // selection readout / toast
-    if (m_selRect.width > FromDIP(60)) {
-        gc->Clip(m_selRect.x, m_selRect.y, m_selRect.width, m_selRect.height);
-        double tw, th;
+    // selection readout / toast: the longest wording that fits whole (never cut mid-word)
+    if (m_selRect.width > FromDIP(40)) {
+        const double room = m_selRect.width;
+        const double cy = m_selRect.y + m_selRect.height / 2.0;
+        auto extent = [&](const wxFont& f, const wxString& s) {
+            double w = 0, h = 0;
+            gc->SetFont(f, *wxBLACK);
+            if (!s.empty()) gc->GetTextExtent(s, &w, &h);
+            return w;
+        };
         if (!m_toast.empty()) {
-            gc->SetFont(ui::Font(ui::Type::Small), m_toastError ? C(pal::danger) : C(pal::accentHi));
-            gc->GetTextExtent(m_toast, &tw, &th);
-            gc->DrawText(m_toast, m_selRect.x, m_selRect.y + (m_selRect.height - th) / 2);
+            // Too long: trimmed at a word with an ellipsis (the full text is in the log).
+            wxString t = m_toast;
+            while (t.length() > 4 && extent(small, t) > room) {
+                const int sp = t.Left(t.length() - 2).Find(' ', true);
+                t = (sp > 0 ? t.Left(size_t(sp)) : t.Left(t.length() - 2)) + wxString::FromUTF8("\xE2\x80\xA6");
+            }
+            gc->SetFont(small, m_toastError ? C(pal::danger) : C(pal::accentHi));
+            double tw, th;
+            gc->GetTextExtent(t, &tw, &th);
+            gc->DrawText(t, m_selRect.x, cy - th / 2);
         } else if (m_ed->hasAudio()) {
             const wxFont cap = ui::Font(ui::Type::Caption);
-            wxString head, body;
-            if (m_ed->hasSelection()) {
+            struct Wording { wxString head, body; };
+            std::vector<Wording> options;
+            const bool sel = m_ed->hasSelection();
+            if (sel) {
                 const double a = FramesToSeconds(m_ed->selA()), b = FramesToSeconds(m_ed->selB());
-                head = "SELECTION";
-                body = WaveformPanel::FormatClock(a, 3) + wxString::FromUTF8(" \xE2\x80\x93 ") + WaveformPanel::FormatClock(b, 3) +
-                       wxString::Format(wxString::FromUTF8("  \xC2\xB7  %.3f s"), b - a);
+                const wxString range = WaveformPanel::FormatClock(a, 3) + wxString::FromUTF8(" \xE2\x80\x93 ") + WaveformPanel::FormatClock(b, 3);
+                const wxString len = wxString::Format("%.3f s", b - a);
+                const wxString dot = wxString::FromUTF8("  \xC2\xB7  ");
+                options = {{"SELECTION", range + dot + len}, {"", range + dot + len}, {"", range}, {"SELECTION", len}, {"", len}};
             } else {
-                head = "NO SELECTION";
-                body = "effects apply to the whole song";
+                options = {{"NO SELECTION", "effects apply to the whole song"}, {"NO SELECTION", "whole song"},
+                           {"", "Effects apply to the whole song"}, {"", "Whole song"}};
             }
-            gc->SetFont(cap, C(pal::text3));
-            gc->GetTextExtent(head, &tw, &th);
-            gc->DrawText(head, m_selRect.x, m_selRect.y + (m_selRect.height - th) / 2);
-            gc->SetFont(small, m_ed->hasSelection() ? C(pal::text) : C(pal::text3));
-            double bw, bh;
-            gc->GetTextExtent(body, &bw, &bh);
-            gc->DrawText(body, m_selRect.x + tw + FromDIP(8), m_selRect.y + (m_selRect.height - bh) / 2);
+            const double gap = FromDIP(8);
+            for (const Wording& o : options) {
+                const double hw = extent(cap, o.head), bw = extent(small, o.body);
+                if (hw + (o.head.empty() ? 0 : gap) + bw > room) continue;
+                double x = m_selRect.x, tw, th;
+                if (!o.head.empty()) {
+                    gc->SetFont(cap, C(pal::text3));
+                    gc->GetTextExtent(o.head, &tw, &th);
+                    gc->DrawText(o.head, x, cy - th / 2);
+                    x += tw + gap;
+                }
+                gc->SetFont(small, sel ? C(pal::text) : C(pal::text3));
+                gc->GetTextExtent(o.body, &tw, &th);
+                gc->DrawText(o.body, x, cy - th / 2);
+                break;
+            }
         }
-        gc->ResetClip();
     }
 }
-
 // ---------------------------------------------------------------- HistoryPanel
 
 HistoryPanel::HistoryPanel(wxWindow* parent, Editor* ed)

@@ -60,6 +60,42 @@ private:
     std::atomic<float> m_gl{1.f}, m_gr{1.f};
 };
 
+std::vector<AudioPiece> PiecesOf(const Timeline& t)
+{
+    std::vector<AudioPiece> out;
+    out.reserve(t.segments().size());
+    for (const Segment& s : t.segments()) out.push_back({s.buf, s.off, s.len});
+    return out;
+}
+
+// Runs of `to` that are sample-identical to runs of `from`: both timelines show the same frames
+// of the same buffer there (the piece table makes this exact; no audio is compared).
+std::vector<AudioKeep> KeepBetween(const Timeline& from, const Timeline& to)
+{
+    struct Ref { const AudioData* buf; int64_t off, len, start; };
+    std::vector<Ref> old;
+    int64_t pos = 0;
+    for (const Segment& s : from.segments()) { old.push_back({s.buf.get(), s.off, s.len, pos}); pos += s.len; }
+    std::vector<AudioKeep> out;
+    pos = 0;
+    for (const Segment& s : to.segments()) {
+        for (const Ref& r : old) {
+            if (r.buf != s.buf.get()) continue;
+            const int64_t a = std::max(s.off, r.off), b = std::min(s.off + s.len, r.off + r.len);
+            if (b <= a) continue;
+            out.push_back({pos + (a - s.off), r.start + (a - r.off), b - a});
+        }
+        pos += s.len;
+    }
+    std::sort(out.begin(), out.end(), [](const AudioKeep& x, const AudioKeep& y) { return x.newStart < y.newStart; });
+    return out;
+}
+
+double MsSince(std::chrono::steady_clock::time_point t)
+{
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count();
+}
+
 } // namespace
 
 struct Editor::Preview {
@@ -67,9 +103,6 @@ struct Editor::Preview {
     AudioSourcePtr previous;
     int64_t a = 0, b = 0;
     double dbL = 0, dbR = 0;
-    bool waveDirty = false;
-    std::chrono::steady_clock::time_point lastWave{};
-    wxTimer timer;
 };
 
 const char* EditKindIconName(Editor::Kind k)
@@ -94,7 +127,7 @@ Editor::Editor(MainFrame* frame, PracticePanel* practice, StemsPanel* stems)
     : m_frame(frame), m_practice(practice), m_stems(stems)
 {
     AppContext::Get().addTrackListener([this](const AudioDataPtr& a, const std::string& p) { onTrack(a, p); });
-    waveform()->onSelectionChanged = [this](int64_t, int64_t) { notify(); };
+    waveform()->onSelectionChanged = [this](int64_t, int64_t) { if (!m_applying) notify(); };
     bool link = false;
     if (auto* cfg = wxConfigBase::Get()) cfg->Read("edit/linkLoop", &link, false);
     waveform()->setSelectionLinkedToLoop(link);
@@ -118,7 +151,8 @@ void Editor::notify()
 
 void Editor::onTrack(const AudioDataPtr& audio, const std::string& path)
 {
-    if (m_preview) { m_preview->timer.Stop(); m_preview.reset(); }
+    m_preview.reset();
+    m_retired.clear();
     m_states.clear();
     m_audio = audio;
     m_path = path;
@@ -155,9 +189,14 @@ bool Editor::commit(State st, int64_t playheadAfter)
     if (m_savedIndex > m_index) m_savedIndex = -1;
     if (m_fileIndex > m_index) m_fileIndex = -1;
     const auto t0 = std::chrono::steady_clock::now();
-    AudioDataPtr audio = st.timeline.materialize();
-    const double matMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    AudioDataPtr audio = st.timeline.materialize(takeRetired(size_t(st.timeline.length()) * kChannels));
+    const double matMs = MsSince(t0);
+    retire(m_audio);
     const bool structural = !st.splices.empty();
+    AppContext::TrackEdit te;
+    te.pieces = PiecesOf(st.timeline);
+    te.keep = KeepBetween(m_states[size_t(m_index)].timeline, st.timeline);
+    te.hasKeep = true;
     const std::vector<Splice> splices = st.splices;
     const std::string name = st.name;
     const int64_t sa = st.selA, sb = st.selB;
@@ -167,26 +206,47 @@ bool Editor::commit(State st, int64_t playheadAfter)
 
     auto& engine = AppContext::Get().engine();
     const int64_t ph = playheadAfter >= 0 ? playheadAfter : MapFrame(engine.position(), splices);
-    AppContext::TrackEdit te;
     te.structural = structural;
     te.matchesFile = m_index == m_fileIndex;
     te.label = name;
     m_applying = true;
     AppContext::Get().replaceTrackAudio(audio, ph, te);
+    const auto tm = std::chrono::steady_clock::now();
     if (structural) loops()->applyAudioEdit(audio, [&splices](int64_t f) { return MapFrame(f, splices); });
     else loops()->setAudioSameTimeline(audio);
     m_states[size_t(m_index)].markers = std::make_shared<LoopControls::EditSnapshot>(loops()->editSnapshot());
     if (sb > sa) waveform()->setSelection(sa, sb);
     else waveform()->clearSelection();
     m_applying = false;
-    const double totalMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    Log("edit: %s -> %lld frames (%.3f s), %zu segment(s); materialize %.0f ms, applied in %.0f ms; history %d/%d",
-        name.c_str(), static_cast<long long>(audio->frames()), audio->durationSeconds(), m_states.back().timeline.segments().size(),
-        matMs, totalMs, m_index + 1, int(m_states.size()));
+    const double markersMs = MsSince(tm);
+    const auto tu = std::chrono::steady_clock::now();
     prune();
-    syncPersistPath();
+    syncPersistPath(true);
     notify();
+    m_lastApplyMs = MsSince(t0);
+    Log("edit: %s -> %lld frames (%.3f s), %zu segment(s); applied in %.1f ms (%s); history %d/%d", name.c_str(),
+        static_cast<long long>(audio->frames()), audio->durationSeconds(), m_states.back().timeline.segments().size(), m_lastApplyMs,
+        costText(matMs, markersMs, MsSince(tu)).c_str(), m_index + 1, int(m_states.size()));
     return true;
+}
+
+std::string Editor::costText(double matMs, double markersMs, double uiMs) const
+{
+    // Where the UI thread spent the edit: making the contiguous audio, each consumer, the markers,
+    // the toolbar / menus / title. Background work (spectrum patch, stems lookup) is not in here.
+    char b[96];
+    std::snprintf(b, sizeof b, "materialize %.1f", matMs);
+    std::string s = b;
+    for (const auto& c : AppContext::Get().lastEditCosts()) {
+        std::snprintf(b, sizeof b, ", %s %.1f", c.name.c_str(), c.ms);
+        s += b;
+        if (c.name == "waveform") {
+            std::snprintf(b, sizeof b, " [peaks %.1f, spectrum %.1f]", waveform()->lastReplaceMs(0), waveform()->lastReplaceMs(1));
+            s += b;
+        }
+    }
+    std::snprintf(b, sizeof b, ", markers %.1f, ui %.1f", markersMs, uiMs);
+    return s + b;
 }
 
 void Editor::applyIndex(int target, const std::vector<Splice>*, const std::string& label)
@@ -205,26 +265,62 @@ void Editor::applyIndex(int target, const std::vector<Splice>*, const std::strin
         for (int k = m_index + 1; k <= target; ++k)
             for (const auto& s : m_states[size_t(k)].splices) path.push_back(s);
     }
+    const auto t0 = std::chrono::steady_clock::now();
+    const int from = m_index;
     m_index = target;
     const State& st = m_states[size_t(target)];
-    AudioDataPtr audio = st.timeline.materialize();
+    AudioDataPtr audio = st.timeline.materialize(takeRetired(size_t(st.timeline.length()) * kChannels));
+    const double matMs = MsSince(t0);
+    retire(m_audio);
     m_audio = audio;
     AppContext::TrackEdit te;
+    te.pieces = PiecesOf(st.timeline);
+    te.keep = KeepBetween(m_states[size_t(from)].timeline, st.timeline);
+    te.hasKeep = true;
     te.structural = !path.empty();
     te.matchesFile = target == m_fileIndex;
     te.label = label;
     m_applying = true;
     auto& engine = AppContext::Get().engine();
     AppContext::Get().replaceTrackAudio(audio, MapFrame(engine.position(), path), te);
+    const auto tm = std::chrono::steady_clock::now();
     if (st.markers) loops()->restoreEditSnapshot(*st.markers, audio);
     else loops()->applyAudioEdit(audio, [&path](int64_t f) { return MapFrame(f, path); });
     if (st.selB > st.selA) waveform()->setSelection(st.selA, st.selB);
     else waveform()->clearSelection();
     m_applying = false;
-    Log("edit: %s -> state %d/%d \"%s\", %lld frames", label.c_str(), m_index + 1, int(m_states.size()), st.name.c_str(),
-        static_cast<long long>(audio->frames()));
-    syncPersistPath();
+    const double markersMs = MsSince(tm);
+    const auto tu = std::chrono::steady_clock::now();
+    syncPersistPath(true);
     notify();
+    m_lastApplyMs = MsSince(t0);
+    Log("edit: %s -> state %d/%d \"%s\", %lld frames; applied in %.1f ms (%s)", label.c_str(), m_index + 1, int(m_states.size()),
+        st.name.c_str(), static_cast<long long>(audio->frames()), m_lastApplyMs, costText(matMs, markersMs, MsSince(tu)).c_str());
+}
+
+std::shared_ptr<AudioData> Editor::takeRetired(size_t samples)
+{
+    for (auto it = m_retired.begin(); it != m_retired.end(); ++it) {
+        if (it->use_count() != 1 || (*it)->samples.capacity() < samples) continue;
+        auto p = std::const_pointer_cast<AudioData>(*it);
+        m_retired.erase(it);
+        return p;
+    }
+    return nullptr;
+}
+
+void Editor::retire(const AudioDataPtr& audio)
+{
+    // Only buffers the edit made itself (not the decode or an effect's output, which history keeps).
+    if (!audio) return;
+    for (const State& s : m_states)
+        for (const Segment& g : s.timeline.segments())
+            if (g.buf == audio) return;
+    if (m_clip.length() > 0)
+        for (const Segment& g : m_clip.segments())
+            if (g.buf == audio) return;
+    m_retired.push_back(audio);
+    while (m_retired.size() > 2) m_retired.erase(m_retired.begin());
 }
 
 bool Editor::undo()
@@ -287,13 +383,16 @@ void Editor::prune()
     }
 }
 
-void Editor::syncPersistPath()
+void Editor::syncPersistPath(bool deferred)
 {
     // Practice markers are saved per file: only while the audio is what that file holds.
     const std::string want = modified() || m_path.empty() ? std::string() : m_path;
     if (want == m_persist) return;
     m_persist = want;
-    loops()->setPersistPath(want);
+    if (!deferred) { loops()->setPersistPath(want); return; }
+    // After an edit / undo: the switch (and the write of the marker file it does) waits until the
+    // edit has been drawn; only the latest switch is made.
+    m_frame->CallAfter([this, want] { if (m_persist == want) loops()->setPersistPath(want); });
 }
 
 // ---------------------------------------------------------------- selection
@@ -545,15 +644,6 @@ void Editor::beginPreview()
     p->previous = engine.source();
     p->source = std::make_shared<GainSource>(m_audio, p->a, p->b);
     engine.swapSource(p->source, -1);
-    Preview* raw = p.get();
-    p->timer.Bind(wxEVT_TIMER, [this, raw](wxTimerEvent&) {
-        if (!m_preview || m_preview.get() != raw || !raw->waveDirty) return;
-        raw->waveDirty = false;
-        raw->lastWave = std::chrono::steady_clock::now();
-        auto copy = std::make_shared<AudioData>(*m_audio);
-        ApplyGain(copy->samples.data() + raw->a * kChannels, raw->b - raw->a, DbToGain(raw->dbL), DbToGain(raw->dbR));
-        waveform()->replaceAudio(copy, false);
-    });
     m_preview = p;
 }
 
@@ -563,12 +653,11 @@ void Editor::setPreviewGain(double dbL, double dbR)
     if (!m_preview) return;
     m_preview->dbL = dbL;
     m_preview->dbR = dbR;
-    m_preview->source->setGain(float(DbToGain(dbL)), float(DbToGain(dbR)));
-    m_preview->waveDirty = true;
-    // The waveform redraw copies the song: at most ~12 per second, the last value always lands.
-    const auto since = std::chrono::steady_clock::now() - m_preview->lastWave;
-    const int wait = std::max(1, 80 - int(std::chrono::duration_cast<std::chrono::milliseconds>(since).count()));
-    if (!m_preview->timer.IsRunning()) m_preview->timer.StartOnce(wait);
+    const double gl = DbToGain(dbL), gr = DbToGain(dbR);
+    m_preview->source->setGain(float(gl), float(gr));
+    // The waveform draws the range with the gain (its peaks scale exactly); no audio is copied,
+    // so the preview follows the knob / slider on every move, whatever the song's length.
+    waveform()->setDisplayGain(m_preview->a, m_preview->b, gl, gr);
 }
 
 void Editor::endPreview(bool commitIt)
@@ -576,18 +665,16 @@ void Editor::endPreview(bool commitIt)
     if (!m_preview) return;
     auto p = m_preview;
     m_preview.reset();
-    p->timer.Stop();
     auto& engine = AppContext::Get().engine();
     if (engine.source() == p->source) engine.swapSource(p->previous ? p->previous : std::make_shared<BufferSource>(m_audio), -1);
     const bool change = std::fabs(p->dbL) > 1e-6 || std::fabs(p->dbR) > 1e-6;
     if (commitIt && change) {
         amplifyRange(p->a, p->b, p->dbL, p->dbR);
     } else {
-        waveform()->replaceAudio(m_audio, false);
+        waveform()->setDisplayGain(0, 0, 1.0, 1.0);
         notify();
     }
 }
-
 // ---------------------------------------------------------------- files
 
 ExportFormat Editor::defaultFormat() const
@@ -597,6 +684,11 @@ ExportFormat Editor::defaultFormat() const
         f.container = m_fileFmt.container;
         f.sample = m_fileFmt.sample;
         f.sampleRate = m_fileFmt.ok ? m_fileFmt.sampleRate : kEngineSampleRate;
+        // An MP3 is written back as it was encoded (its bit rate, or VBR quality), as Audition does.
+        if (f.container == Container::Mp3 && m_fileFmt.mp3Kbps > 0) {
+            f.mp3Kbps = m_fileFmt.mp3Kbps;
+            f.mp3VbrQuality = m_fileFmt.mp3VbrQuality;
+        }
     }
     if (f.container == Container::Flac && f.sample == SampleType::F32) f.sample = SampleType::S24;
     return f;

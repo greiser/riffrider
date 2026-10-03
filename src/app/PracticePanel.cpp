@@ -89,14 +89,13 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
         tick();
     });
     // Edited audio (edit piece): same song, so keep view, selection and loop; the peaks update in place.
-    app.addEditListener([this](const AudioDataPtr& audio, const AppContext::TrackEdit&) {
+    app.addEditListener([this](const AudioDataPtr& audio, const AppContext::TrackEdit& e) {
         m_track = audio;
         if (m_waveGuitar) { m_waveGuitar = false; m_wave->setPeakColour(wxColour()); }
-        m_wave->replaceAudio(audio, true);
+        m_wave->replaceAudio(audio, e.pieces.empty() ? nullptr : &e.pieces, e.hasKeep ? &e.keep : nullptr);
         m_wave->setPlayhead(AppContext::Get().engine().position());
-        m_shownState = -1;
         updateFocusStrip();
-    });
+    }, "waveform");
     showEmpty(true);
 }
 
@@ -195,7 +194,10 @@ void PracticePanel::updateFocusStrip()
     case P::Separating:
         isolate = wxString::Format("Separating stems  %d%%", int(m_stems->separationProgress() * 100));
         break;
-    case P::Hashing: case P::Loading: isolate = "Loading stems..."; break;
+    // Right after an edit the edited audio is being identified, but the stems are already known
+    // to be out of date: keep saying so (as the Stems tab does) instead of flashing "Loading".
+    case P::Hashing: if (!m_stems->stemsStale()) isolate = "Loading stems..."; break;
+    case P::Loading: isolate = "Loading stems..."; break;
     case P::Failed: isolate = "Stems: see the Stems tab"; break;
     default: break;
     }

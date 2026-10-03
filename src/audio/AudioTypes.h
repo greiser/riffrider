@@ -29,6 +29,19 @@ struct AudioData {
 };
 using AudioDataPtr = std::shared_ptr<const AudioData>;
 
+// How edited audio relates to buffers / to the audio before the edit (edit piece), so
+// consumers can update incrementally instead of re-analyzing a whole song:
+//   AudioPiece  the edited audio is the concatenation of these frame ranges of buffers
+//   AudioKeep   an unchanged run: new frames [newStart, newStart + len) equal the previous
+//               audio's frames [oldStart, oldStart + len) sample for sample
+struct AudioPiece {
+    AudioDataPtr buf;
+    int64_t off = 0, len = 0;
+};
+struct AudioKeep {
+    int64_t newStart = 0, oldStart = 0, len = 0;
+};
+
 inline int64_t SecondsToFrames(double s, int sr = kEngineSampleRate) { return int64_t(s * sr + 0.5); }
 inline double FramesToSeconds(int64_t f, int sr = kEngineSampleRate) { return double(f) / sr; }
 

@@ -8,6 +8,7 @@
 //        fade-in [A B] [linear|log|cosine] | fade-out [A B] [curve]
 //        undo [N] | redo [N] | history N (0 = Open) | clear-history
 //        loop-selection | select-loop | link on|off | save [backup]
+//        wait S (let the app run S seconds) | idle (until background analysis is done)
 //      Times: seconds (12.5), m:ss.fff, 120ms, or exact samples (#551250 / 551250smp).
 //      Without a range, cut/copy/delete/crop use the selection; level commands use the
 //      selection or the whole file; paste goes to the playhead and replaces the selection.
@@ -18,6 +19,7 @@
 //   --dither              TPDF dither when writing 16/24-bit
 //   --edit-report <json>  document state: length, history, selection, loop, sections, stems stale flag, peaks
 //   --edit-selftest       numeric checks of every operation + undo on the loaded song (PASS/FAIL, exit 3)
+//   --edit-keytest        (with --edit-selftest) the shortcuts typed as key messages through the message loop
 //   --edit-show <what>    UI state for screenshots: menu | amplify[:dB] | normalize | fade | history | save-as | export | hud[:dB]
 #include "app/AppContext.h"
 #include "app/Cli.h"
@@ -29,11 +31,18 @@
 #include "stems/StemsPanel.h"
 #include "waveform/WaveformPanel.h"
 
+#include <wx/app.h>
 #include <wx/cmdline.h>
+#include <wx/utils.h>
 #include <wx/filename.h>
 #include <wx/menu.h>
 
+#ifdef __WXMSW__
+#include <wx/msw/wrapwin.h>
+#endif
+
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -55,6 +64,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongSwitch("dither", "TPDF dither when writing 16/24-bit");
     p.AddLongOption("edit-report", "write the edit document state as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("edit-selftest", "numeric self-test of every edit operation and undo");
+    p.AddLongSwitch("edit-keytest", "with --edit-selftest: drive the shortcuts with real key messages (Windows)");
     p.AddLongOption("edit-show", "edit UI for screenshots: menu | amplify[:dB] | normalize | fade | history | save-as | export | hud[:dB]", wxCMD_LINE_VAL_STRING);
 }
 
@@ -229,6 +239,26 @@ bool RunCommand(Editor& ed, const std::vector<std::string>& w, std::string& err)
         return true;
     }
     if (c == "clear-history") { ed.clearHistory(); return true; }
+    if (c == "wait" || c == "idle") {
+        // Let the app run between edits as it does for a user: `wait S` pumps events for S seconds,
+        // `idle` until background work (spectrum, beat analysis, stems lookup) is done (max 30 s).
+        double sec = c == "wait" ? 1.0 : 30.0;
+        if (c == "wait" && (w.size() < 2 || !ParseNum(w[1], sec))) { err = "wait: expected seconds"; return false; }
+        const auto t0 = std::chrono::steady_clock::now();
+        auto busy = [&] {
+            const Spectrogram& sp = ed.waveform()->spectrogram();
+            return !sp.ready() || sp.refining() || !ed.loops()->analysisReady() ||
+                   (ed.stems() && ed.stems()->phase() == StemsPanel::Phase::Hashing);
+        };
+        for (;;) {
+            const double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            if (el >= sec || (c == "idle" && el > 0.05 && !busy())) break;
+            wxTheApp->Yield(true);
+            wxMilliSleep(5);
+        }
+        Log("edit: %s %.2f s", c.c_str(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+        return true;
+    }
     if (c == "loop-selection") { if (!ed.loopSelection()) { err = "loop-selection: " + ed.lastError(); return false; } return true; }
     if (c == "select-loop") { if (!ed.selectLoop()) { err = "select-loop: " + ed.lastError(); return false; } return true; }
     if (c == "link") {
@@ -516,6 +546,119 @@ void RunUiSelfTest(MainFrame& frame, Editor& ed, LoopControls* lc, SelfTest& T)
     ed.setLinkedToLoop(savedLink);
 }
 
+// Real keystrokes through the app's own message loop: WM_KEYDOWN / WM_KEYUP are posted to the
+// waveform window and the modifier state is set for this thread only (SetKeyboardState), so the
+// keys go through the same accelerator translation as typing does - and reach no other window.
+void RunKeyTest(MainFrame& frame, Editor& ed, LoopControls* lc, SelfTest& T)
+{
+#ifdef __WXMSW__
+    WaveformPanel* wave = frame.practice()->waveform();
+    frame.Raise();
+    wave->SetFocus();
+    HWND target = HWND(wave->GetHWND());
+    const int sr = kEngineSampleRate;
+    const int baseIndex = ed.historyIndex();
+    auto pump = [](int ms) {
+        const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+        while (std::chrono::steady_clock::now() < until) {
+            wxTheApp->Yield(true);
+            wxMilliSleep(2);
+        }
+    };
+    auto press = [&](UINT vk, bool ctrl, bool shift) {
+        BYTE saved[256], ks[256];
+        GetKeyboardState(saved);
+        std::memcpy(ks, saved, sizeof ks);
+        if (ctrl) ks[VK_CONTROL] = ks[VK_LCONTROL] = 0x80;
+        if (shift) ks[VK_SHIFT] = ks[VK_LSHIFT] = 0x80;
+        SetKeyboardState(ks);
+        const LPARAM scan = LPARAM(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC)) << 16;
+        PostMessageW(target, WM_KEYDOWN, vk, 1 | scan);
+        pump(60);
+        PostMessageW(target, WM_KEYUP, vk, 1 | scan | (LPARAM(1) << 30) | (LPARAM(1) << 31));
+        pump(30);
+        SetKeyboardState(saved);
+    };
+    char d[256];
+    const int64_t L = ed.length();
+    // Ctrl+C
+    ed.setSelection(20 * sr, 25 * sr);
+    press('C', true, false);
+    T.check("key_ctrl_c_copy", ed.clipboardFrames() == 5 * sr, "Ctrl+C copies the 5 s selection to the clipboard");
+    // Ctrl+X
+    press('X', true, false);
+    std::snprintf(d, sizeof d, "Ctrl+X: %lld -> %lld frames", static_cast<long long>(L), static_cast<long long>(ed.length()));
+    T.check("key_ctrl_x_cut", ed.length() == L - 5 * sr, d);
+    // Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z
+    press('Z', true, false);
+    const bool undoOk = ed.length() == L;
+    press('Y', true, false);
+    const bool redoY = ed.length() == L - 5 * sr;
+    press('Z', true, false);
+    const bool undo2 = ed.length() == L;
+    press('Z', true, true);
+    const bool redoZ = ed.length() == L - 5 * sr;
+    std::snprintf(d, sizeof d, "Ctrl+Z undo %s, Ctrl+Y redo %s, Ctrl+Z %s, Ctrl+Shift+Z redo %s", undoOk ? "ok" : "FAIL",
+                  redoY ? "ok" : "FAIL", undo2 ? "ok" : "FAIL", redoZ ? "ok" : "FAIL");
+    T.check("key_undo_redo", undoOk && redoY && undo2 && redoZ, d);
+    // Ctrl+V at the playhead (no selection)
+    ed.setSelection(0, 0);
+    AppContext::Get().engine().seek(40 * sr);
+    const int64_t before = ed.length();
+    press('V', true, false);
+    T.check("key_ctrl_v_paste", ed.length() == before + 5 * sr && ed.selA() == 40 * sr,
+            "Ctrl+V inserts the 5 s clipboard at the playhead (40 s) and selects it");
+    // Ctrl+A
+    ed.setSelection(0, 0);
+    press('A', true, false);
+    T.check("key_ctrl_a_select_all", ed.hasSelection() && ed.selA() == 0 && ed.selB() == ed.length(), "Ctrl+A selects the whole song");
+    // Del
+    ed.setSelection(10 * sr, 11 * sr);
+    const int64_t b2 = ed.length();
+    press(VK_DELETE, false, false);
+    T.check("key_del_delete", ed.length() == b2 - sr, "Del removes the 1 s selection");
+    // Ctrl+L: the selection becomes the loop
+    ed.setSelection(5 * sr, 6 * sr);
+    press('L', true, false);
+    T.check("key_ctrl_l_loop", lc->loopA() == 5 * sr && lc->loopB() == 6 * sr && lc->enabled(), "Ctrl+L loops the selection");
+    // Ctrl+T: crop
+    ed.setSelection(30 * sr, 60 * sr);
+    press('T', true, false);
+    T.check("key_ctrl_t_crop", ed.length() == 30 * sr, "Ctrl+T keeps only the 30 s selection");
+    // The level knob, dragged with real mouse messages: up 45 px = +4.5 dB, previewed on the waveform
+    // while held, applied as Amplify on release.
+    ed.goTo(baseIndex);
+    if (LevelHud* hud = frame.editUi() ? frame.editUi()->hud() : nullptr) {
+        ed.setSelection(20 * sr, 35 * sr);
+        hud->place();
+        pump(30);
+        HWND h = HWND(hud->GetHWND());
+        const wxRect k(hud->FromDIP(30), hud->FromDIP(5), hud->FromDIP(28), hud->FromDIP(28));
+        const int x = k.x + k.width / 2, y0 = k.y + k.height / 2;
+        const float x0 = ed.audio()->samples[size_t(25 * sr) * 2];
+        PostMessageW(h, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(x, y0));
+        pump(40);
+        for (int i = 1; i <= 9; ++i) { PostMessageW(h, WM_MOUSEMOVE, MK_LBUTTON, MAKELPARAM(x, y0 - 5 * i)); pump(15); }
+        const bool previewing = ed.previewing();
+        const float shownGain = wave->peaks().displayGain(0, 25 * sr);
+        PostMessageW(h, WM_LBUTTONUP, 0, MAKELPARAM(x, y0 - 45));
+        pump(80);
+        const std::string top = ed.state(ed.historyIndex()).name;
+        const float after = ed.audio()->samples[size_t(25 * sr) * 2];
+        const double want = DbToGain(4.5);
+        const bool sampleOk = std::fabs(double(after) - double(x0) * want) <= 1e-6 + 1e-6 * std::fabs(x0);
+        std::snprintf(d, sizeof d, "drag: preview %s, waveform drawn x%.4f (want x%.4f), on release \"%s\", sample x%.4f",
+                      previewing ? "on" : "OFF", shownGain, want, top.c_str(), x0 != 0 ? after / x0 : 0.f);
+        T.check("hud_knob_mouse_drag", previewing && std::fabs(shownGain - want) < 1e-3 && top == "Amplify +4.5 dB" && sampleOk, d);
+    }
+    ed.goTo(baseIndex);
+    ed.setSelection(0, 0);
+#else
+    (void)frame; (void)ed; (void)lc;
+    T.check("key_test", true, "keystroke test runs on Windows only");
+#endif
+}
+
 } // namespace
 
 const CliModule kEditCli = {
@@ -538,6 +681,7 @@ const CliModule kEditCli = {
             SelfTest T;
             RunSelfTest(*ed, lc, T);
             RunUiSelfTest(c.frame, *ed, lc, T);
+            if (c.has("edit-keytest")) RunKeyTest(c.frame, *ed, lc, T);
             for (const auto& l : T.lines) Log("%s", l.c_str());
             Log("edit-selftest: %s", T.ok ? "ALL PASS" : "FAILURES");
             if (!T.ok) { c.exitCode = 3; return; }
@@ -603,6 +747,8 @@ const CliModule kEditCli = {
             static const char* phases[] = {"no-track", "hashing", "not-separated", "separating", "loading", "ready", "failed"};
             std::snprintf(b, sizeof b, "  \"stems\": {\"stale\": %s, \"phase\": \"%s\"},\n", st->stemsStale() ? "true" : "false",
                           phases[int(st->phase())]);
+            j += b;
+            std::snprintf(b, sizeof b, "  \"lastApplyMs\": %.2f,\n  \"peakPieces\": %zu,\n", ed->lastApplyMs(), ed->waveform()->peaks().pieceCount());
             j += b;
             j += "  \"historyIndex\": " + std::to_string(ed->historyIndex()) + ",\n  \"history\": [";
             for (int i = 0; i < ed->historyCount(); ++i) {
