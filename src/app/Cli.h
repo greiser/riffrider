@@ -19,7 +19,7 @@
 //
 // Module flags: each module owns a CliModule (declared below, defined in the
 // module's own *Cli.cpp) that registers and applies its own options. The
-// shell applies them after --load in this order: stretch, loop, waveform, stems.
+// shell applies them after --load in this order: stretch, countin, loop, waveform, stems.
 #include <optional>
 #include <string>
 #include <utility>
@@ -51,6 +51,7 @@ struct CliModule {
 };
 
 extern const CliModule kStretchCli;       // src/stretch/StretchCli.cpp
+extern const CliModule kCountInCli;       // src/countin/CountInCli.cpp
 extern const CliModule kLoopCli;          // src/loop/LoopCli.cpp
 extern const CliModule kWaveformCli;      // src/waveform/WaveformCli.cpp
 extern const CliModule kStemsCli;         // src/stems/StemsCli.cpp

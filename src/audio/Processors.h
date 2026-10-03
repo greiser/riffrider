@@ -51,6 +51,11 @@ public:
     virtual double speed() const noexcept = 0;
     // Audio thread. Called after a seek (source position jumped); drop state.
     virtual void reset() noexcept = 0;
+    // Audio thread. Like reset(), but the next process() call starts a new
+    // stream after silence (a count-in just played instead of the music): prime
+    // at once so output frame 0 is exactly the new source position, exactly as
+    // the first block of a fresh render. Default: reset().
+    virtual void resetCold() noexcept { reset(); }
     // Audio thread. Produce exactly `frames` output frames into `out`
     // (interleaved stereo) unless the source ends; return frames produced.
     virtual size_t process(ISourceReader& src, float* out, size_t frames) noexcept = 0;
@@ -82,7 +87,43 @@ public:
     // to crossfade across a loop seam (reading extra frames from `src`) or to
     // insert count-in clicks. Must be real-time safe.
     virtual void processRead(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept {}
+    // Audio thread. Asked right before the reader takes the jump `from` -> `to`
+    // that decide() requested. true = stop the read head here instead (the
+    // stretcher drains, so the pass ends exactly at `from`), play a count-in
+    // (ICountIn, Trigger::LoopPass) and only then continue at `to`. onJump()
+    // is still called, when the head moves to `to`.
+    virtual bool countInBeforeJump(int64_t from, int64_t to) noexcept { return false; }
+    // Audio thread. The next read starts at `pos` right after a count-in (from
+    // silence, on the downbeat): it is not a seek inside running audio, so no
+    // de-click fade-in is wanted.
+    virtual void startsAfterCountIn(int64_t pos) noexcept {}
 };
 using LoopControllerPtr = std::shared_ptr<ILoopController>;
+
+// Count-in before playback, in the OUTPUT domain (after the time-stretcher, so
+// the clicks are never smeared and their spacing is exact at any speed). The
+// engine asks for a plan whenever playback (re)starts: play(), a seek while
+// playing, the start of an offline render, or a loop pass that asked for one
+// (ILoopController::countInBeforeJump). It then renders `frames` output frames
+// of clicks and starts the music (stretcher reset cold) on the next output
+// frame, at source frame `startPos`. Implemented in src/countin.
+class ICountIn {
+public:
+    enum class Trigger { Play, Seek, LoopPass };
+    struct Plan {
+        int64_t frames = 0;      // output frames of count-in (0 = none)
+        int64_t startPos = -1;   // source frame the music starts at (-1 = the requested position)
+    };
+    virtual ~ICountIn() = default;
+    // Any thread (UI thread for Play/Seek, audio thread for LoopPass; must be
+    // real-time safe for LoopPass). `speed` is the current practice speed.
+    virtual Plan plan(Trigger t, int64_t pos, double speed) noexcept = 0;
+    // Audio thread: write count-in output frames [offset, offset + frames) of
+    // the current plan (interleaved stereo, overwrites dst).
+    virtual void render(float* dst, int64_t offset, size_t frames) noexcept = 0;
+    // Audio thread: the count-in in progress was dropped (pause, new plan).
+    virtual void cancel() noexcept {}
+};
+using CountInPtr = std::shared_ptr<ICountIn>;
 
 } // namespace rm

@@ -1,0 +1,427 @@
+// CLI flags owned by the count-in piece (see ARCHITECTURE.md, "CLI").
+//   --count-in <len>            count-in before playback: off | 1bar | 2bars | N (beats, 1..16) | beats:N | bars:N
+//   --count-in-every-pass       also count in before every loop pass (trainer)
+//   --count-in-volume <0..100>  click volume in percent (default 80)
+//   --count-in-align on|off     starting mid-bar: start on the nearest bar line instead
+//   --count-in-preview <beat>   show the visual countdown at count-in beat N (1-based) for screenshots
+//   --count-in-check <dir>      render count-ins at 100 %, 70 %, from a loop start, before every loop pass and
+//                               aligned to a bar line; verify click count / spacing / accents and that the music
+//                               starts exactly one beat after the last click, bit-identical to a plain render
+//                               from that source frame. WAVs + countin-check.json in <dir>; exit 3 on failure.
+#include "app/AppContext.h"
+#include "app/Cli.h"
+#include "app/Log.h"
+#include "app/MainFrame.h"
+#include "app/PracticePanel.h"
+#include "audio/AudioDecoder.h"
+#include "countin/CountIn.h"
+#include "countin/CountInControls.h"
+#include "loop/LoopControls.h"
+#include "stretch/SpeedControl.h"
+
+#include <wx/cmdline.h>
+#include <wx/filename.h>
+#include <wx/utils.h>
+
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace rm {
+namespace {
+
+void Register(wxCmdLineParser& p)
+{
+    p.AddLongOption("count-in", "count-in before playback: off | 1bar | 2bars | N beats | beats:N | bars:N", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("count-in-every-pass", "also count in before every loop pass");
+    p.AddLongOption("count-in-volume", "count-in click volume 0..100 (default 80)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("count-in-align", "start on the nearest bar line when starting mid-bar: on|off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("count-in-preview", "show the visual countdown at count-in beat N (1-based), for screenshots", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("count-in-check", "verify count-in timing through the render path, outputs into <dir>", wxCMD_LINE_VAL_STRING);
+}
+
+struct CaseResult {
+    std::string name;
+    bool pass = true;
+    std::vector<std::string> fails;
+    std::ostringstream json;
+};
+
+class Checker {
+public:
+    Checker(CliContext& c, LoopControls* L, SpeedControl* sc, const std::string& dir) : m_c(c), m_L(L), m_sc(sc), m_dir(dir) {}
+
+    int failures = 0;
+    std::vector<std::string> caseJson;
+
+    void setSpeed(double s)
+    {
+        if (m_sc) m_sc->setSpeed(s);
+        else AppContext::Get().engine().setSpeed(s);
+    }
+
+    std::vector<float> render(int64_t pos, int64_t frames)
+    {
+        auto& e = AppContext::Get().engine();
+        // A pristine stretcher and a cold start, exactly like a fresh --render-wav run (Rubber Band's
+        // reset() does not forget everything, so renders in one process depend on what played before).
+        e.timeStretch().prepare(e.sampleRate(), kChannels, PlaybackEngine::kMaxBlock);
+        wxMilliSleep(80);
+        e.seek(pos);
+        std::vector<float> v = e.renderOffline(frames);
+        v.resize(size_t(frames) * kChannels, 0.0f);
+        e.seek(pos);
+        return v;
+    }
+
+    // One count-in case: render with the count-in, then a plain render from where the music starts.
+    void runCase(const std::string& name, const CountInSettings& s, double speed, int64_t pos, double musicSeconds,
+                 int64_t expectStart = -1)
+    {
+        auto& ci = CountIn::Get();
+        auto& e = AppContext::Get().engine();
+        const int sr = e.sampleRate();
+        ci.setSettings(s);
+        setSpeed(speed);
+        const int bpb = m_L->analysisReady() ? m_L->analysis().beatsPerBar : 4;
+        const double bpm = ci.generator()->bpm();
+        e.seek(pos);
+        const int64_t ciFrames = e.countInFramesForStart();
+        const int64_t music = SecondsToFrames(musicSeconds, sr);
+        std::vector<float> withCi = render(pos, ciFrames + music);
+        const CountInPlanInfo plan = ci.generator()->lastPlan();
+        LogCountInPlan(name.c_str());
+        WriteWavFile(m_dir + "/" + name + ".wav", withCi.data(), int64_t(withCi.size() / kChannels), sr, kChannels, true);
+
+        CountInSettings off = s;
+        off.enabled = false;
+        ci.setSettings(off);
+        // Reference: playback started at startPos without a count-in (loop off so its seek fade-in is not in it).
+        const bool loopOn = m_L->enabled();
+        if (loopOn) m_L->setEnabled(false);
+        std::vector<float> plain = render(plan.startPos, music);
+        if (loopOn) m_L->setEnabled(true);
+        WriteWavFile(m_dir + "/" + name + "-plain.wav", plain.data(), music, sr, kChannels, true);
+        ci.setSettings(s);
+
+        std::vector<std::string> fails;
+        auto expect = [&](bool ok, const std::string& what) {
+            Log("count-in-check %s: %s: %s", ok ? "PASS" : "FAIL", name.c_str(), what.c_str());
+            if (!ok) fails.push_back(what);
+        };
+        const int beats = s.totalBeats(bpb);
+        const int64_t bf = plan.beatFrames;
+        const double wantBeatSec = 60.0 / (bpm * speed);
+        const double gotBeatSec = double(bf) / sr;
+        char buf[512];
+
+        std::snprintf(buf, sizeof(buf), "beat %lld frames = %.6f s, 60/(%.3f BPM x %.2f) = %.6f s, error %.4f ms (< 1 ms)",
+                      static_cast<long long>(bf), gotBeatSec, bpm, speed, wantBeatSec, (gotBeatSec - wantBeatSec) * 1000);
+        expect(std::abs(gotBeatSec - wantBeatSec) < 0.001, buf);
+        std::snprintf(buf, sizeof(buf), "count-in length %lld frames = %d beats x %lld", static_cast<long long>(ciFrames), beats,
+                      static_cast<long long>(bf));
+        expect(ciFrames == int64_t(beats) * bf && plan.frames == ciFrames, buf);
+
+        // Clicks: exact template matches in the count-in region.
+        std::vector<float> head(withCi.begin(), withCi.begin() + ptrdiff_t(ciFrames * kChannels));
+        const auto clicks = FindCountInClicks(head, bf, float(s.volume) / 100.0f);
+        std::snprintf(buf, sizeof(buf), "%zu clicks found, want %d", clicks.size(), beats);
+        expect(int(clicks.size()) == beats, buf);
+        bool spacing = int(clicks.size()) == beats, accents = spacing;
+        float accPeak = 1e9f, otherPeak = 0;
+        for (size_t k = 0; k < clicks.size(); ++k) {
+            if (clicks[k].frame != int64_t(k) * bf) spacing = false;
+            if (clicks[k].accent != (k % size_t(bpb) == 0)) accents = false;
+            if (clicks[k].accent) accPeak = std::min(accPeak, clicks[k].peak);
+            else otherPeak = std::max(otherPeak, clicks[k].peak);
+        }
+        expect(spacing, "click k starts at output frame k x beat (spacing exact to the sample)");
+        expect(accents, "beat 1 of each bar accented (A6 click), other beats E6");
+        if (beats > 1 && otherPeak > 0) {
+            std::snprintf(buf, sizeof(buf), "accent louder: %.3f vs %.3f peak", accPeak, otherPeak);
+            expect(accPeak > 1.3f * otherPeak, buf);
+        }
+        // Between the clicks: nothing but the clicks (no music leaking in before the downbeat).
+        double leak = 0;
+        for (int64_t i = 0; i < ciFrames; ++i) {
+            const int64_t inBeat = i % bf;
+            if (inBeat < std::min<int64_t>(sr * 40 / 1000, bf * 6 / 10)) continue;
+            leak = std::max(leak, double(std::abs(withCi[size_t(i) * kChannels])) + std::abs(withCi[size_t(i) * kChannels + 1]));
+        }
+        expect(leak == 0.0, "silence between the clicks until the downbeat");
+
+        // Music: exactly one beat after the last click, identical to a plain render from startPos.
+        if (!clicks.empty()) {
+            std::snprintf(buf, sizeof(buf), "music starts at output frame %lld = last click %lld + one beat %lld",
+                          static_cast<long long>(ciFrames), static_cast<long long>(clicks.back().frame), static_cast<long long>(bf));
+            expect(clicks.back().frame + bf == ciFrames, buf);
+        }
+        // (The plain start fades in over its first 64 frames, the stretcher's de-click after a seek; the
+        // count-in start does not: the music enters on its own first sample. Compared from frame 64 on.)
+        constexpr int64_t kSeekFade = 64;
+        double maxDiff = 0;
+        int64_t firstNonZero = -1;
+        for (int64_t k = 0; k < music; ++k) {
+            for (int c = 0; c < kChannels; ++c) {
+                const float a = withCi[size_t(ciFrames + k) * kChannels + c], b = plain[size_t(k) * kChannels + c];
+                if (k >= kSeekFade) maxDiff = std::max(maxDiff, double(std::abs(a - b)));
+                if (firstNonZero < 0 && a != 0.0f) firstNonZero = k;
+            }
+        }
+        std::snprintf(buf, sizeof(buf), "music after the count-in is bit-identical to playback started at source frame %lld without one (max diff %.3g)",
+                      static_cast<long long>(plan.startPos), maxDiff);
+        expect(maxDiff == 0.0, buf);
+        std::snprintf(buf, sizeof(buf), "first music sample is output frame %lld (first non-zero: +%lld)",
+                      static_cast<long long>(ciFrames), static_cast<long long>(firstNonZero));
+        expect(firstNonZero >= 0 && firstNonZero < 4, buf);
+        if (expectStart >= 0) {
+            std::snprintf(buf, sizeof(buf), "music starts at source frame %lld, want %lld", static_cast<long long>(plan.startPos),
+                          static_cast<long long>(expectStart));
+            expect(plan.startPos == expectStart, buf);
+        }
+        // At 100 % the stretcher bypasses (bit-exact unity path): the music IS the song from startPos.
+        double srcDiff = -1;
+        if (std::abs(speed - 1.0) < 1e-9 && AppContext::Get().track()) {
+            const auto& tr = AppContext::Get().track()->samples;
+            srcDiff = 0;
+            for (int64_t k = 0; k < music; ++k)
+                for (int c = 0; c < kChannels; ++c)
+                    srcDiff = std::max(srcDiff, double(std::abs(withCi[size_t(ciFrames + k) * kChannels + c] -
+                                                                tr[size_t(plan.startPos + k) * kChannels + c])));
+            Log("count-in-check info: %s: music vs decoded song from source frame %lld: max diff %.3g "
+                "(first output sample %.6f, song sample %.6f)",
+                name.c_str(), static_cast<long long>(plan.startPos), srcDiff, withCi[size_t(ciFrames) * kChannels],
+                tr[size_t(plan.startPos) * kChannels]);
+            std::snprintf(buf, sizeof(buf), "at 100%% the music is the song itself from source frame %lld, first sample on (max diff %.3g < 1e-6)",
+                          static_cast<long long>(plan.startPos), srcDiff);
+            expect(srcDiff < 1e-6, buf);   // the unity path is exact to float rounding (< -120 dB)
+        }
+
+        std::ostringstream j;
+        j << "    {\"name\": \"" << name << "\", \"pass\": " << (fails.empty() ? "true" : "false") << ", \"speed\": " << speed
+          << ", \"songBpm\": " << bpm << ", \"countBpm\": " << 60.0 * sr / double(bf) << ", \"beats\": " << beats
+          << ", \"beatsPerBar\": " << bpb << ", \"beatFrames\": " << bf << ", \"beatSeconds\": " << gotBeatSec
+          << ", \"expectedBeatSeconds\": " << wantBeatSec << ", \"countInFrames\": " << ciFrames
+          << ", \"requestedSourceFrame\": " << pos << ", \"musicStartSourceFrame\": " << plan.startPos
+          << ", \"musicStartOutputFrame\": " << ciFrames << ", \"clicks\": [";
+        for (size_t k = 0; k < clicks.size(); ++k)
+            j << (k ? ", " : "") << "{\"frame\": " << clicks[k].frame << ", \"accent\": " << (clicks[k].accent ? "true" : "false")
+              << ", \"peak\": " << clicks[k].peak << "}";
+        j << "], \"musicMaxDiffVsPlain\": " << maxDiff << ", \"musicMaxDiffVsSong\": " << srcDiff
+          << ", \"wav\": \"" << name << ".wav\", \"plainWav\": \"" << name << "-plain.wav\", \"fails\": " << fails.size() << "}";
+        caseJson.push_back(j.str());
+        failures += int(fails.size());
+    }
+
+    // Before every loop pass: count-in, pass A..B, count-in, A again on the downbeat.
+    void runEveryPass(const std::string& name, CountInSettings s, double speed, int64_t a, int64_t b)
+    {
+        auto& ci = CountIn::Get();
+        auto& e = AppContext::Get().engine();
+        const int sr = e.sampleRate();
+        s.everyPass = true;
+        ci.setSettings(s);
+        setSpeed(speed);
+        m_L->setRegion(a, b, true);
+        m_L->controller()->resetPasses();
+        const int bpb = m_L->analysisReady() ? m_L->analysis().beatsPerBar : 4;
+        const int beats = s.totalBeats(bpb);
+        e.seek(a);
+        const int64_t ciFrames = e.countInFramesForStart();
+        const int64_t bf = ci.generator()->beatFramesAt(speed);
+        const int64_t passOut = int64_t(double(b - a) / speed);
+        const int64_t music = SecondsToFrames(1.5, sr);
+        const int64_t total = ciFrames + passOut + sr / 2 + ciFrames + music;
+        std::vector<float> v = render(a, total);
+        WriteWavFile(m_dir + "/" + name + ".wav", v.data(), total, sr, kChannels, true);
+        const int passes = m_L->controller()->passes();
+
+        std::vector<std::string> fails;
+        auto expect = [&](bool ok, const std::string& what) {
+            Log("count-in-check %s: %s: %s", ok ? "PASS" : "FAIL", name.c_str(), what.c_str());
+            if (!ok) fails.push_back(what);
+        };
+        char buf[400];
+        const auto clicks = FindCountInClicks(v, bf, float(s.volume) / 100.0f);
+        std::snprintf(buf, sizeof(buf), "%zu clicks in two count-ins, want %d", clicks.size(), 2 * beats);
+        expect(int(clicks.size()) == 2 * beats, buf);
+        int64_t second = -1;
+        if (int(clicks.size()) == 2 * beats) {
+            bool ok = true;
+            second = clicks[size_t(beats)].frame;
+            for (int k = 0; k < beats; ++k) {
+                ok = ok && clicks[size_t(k)].frame == int64_t(k) * bf && clicks[size_t(beats + k)].frame == second + int64_t(k) * bf;
+                ok = ok && clicks[size_t(k)].accent == (k % bpb == 0) && clicks[size_t(beats + k)].accent == (k % bpb == 0);
+            }
+            expect(ok, "both count-ins: exact spacing and accents");
+            const int64_t passLen = second - ciFrames;
+            std::snprintf(buf, sizeof(buf), "pass plays %lld output frames (%.3f s) for %lld source frames at %.2fx, then counts in",
+                          static_cast<long long>(passLen), double(passLen) / sr, static_cast<long long>(b - a), speed);
+            expect(std::llabs(passLen - passOut) < sr / 4, buf);   // + the stretcher's drained tail (~0.1 s)
+            if (std::abs(speed - 1.0) < 1e-9) {
+                std::snprintf(buf, sizeof(buf), "at 1.0x the count-in starts exactly at B (pass = %lld frames = B - A)", static_cast<long long>(passLen));
+                expect(passLen == b - a, buf);
+            }
+            // The second pass starts on its downbeat: the same music as the first pass, time-aligned to the
+            // sample (best cross-correlation lag 0). At 1.0x it is the same samples; at other speeds Rubber
+            // Band's reset() keeps some state from the pass before, so it is near-identical, not bit-identical.
+            const int64_t m2 = second + int64_t(beats) * bf;
+            const int64_t n = std::min<int64_t>(music, total - m2);
+            auto corr = [&](int lag) {
+                double xy = 0, xx = 0, yy = 0;
+                for (int64_t k = 512; k < n - 512; ++k) {
+                    const double x = v[size_t(ciFrames + k) * kChannels], y = v[size_t(m2 + k + lag) * kChannels];
+                    xy += x * y; xx += x * x; yy += y * y;
+                }
+                return xy / std::sqrt(std::max(1e-30, xx * yy));
+            };
+            int bestLag = 0;
+            double best = -2;
+            for (int lag = -256; lag <= 256; ++lag) { const double r = corr(lag); if (r > best) { best = r; bestLag = lag; } }
+            std::snprintf(buf, sizeof(buf), "pass 2 starts one beat after its last click (output frame %lld), aligned with pass 1 "
+                          "(best lag %d frames, correlation %.4f)", static_cast<long long>(m2), bestLag, best);
+            expect(bestLag == 0 && best > 0.98, buf);
+            if (std::abs(speed - 1.0) < 1e-9) {
+                double d = 0;
+                for (int64_t k = 0; k < n; ++k)
+                    for (int c = 0; c < kChannels; ++c)
+                        d = std::max(d, double(std::abs(v[size_t(ciFrames + k) * kChannels + c] - v[size_t(m2 + k) * kChannels + c])));
+                std::snprintf(buf, sizeof(buf), "at 1.0x pass 2 is sample-identical to pass 1 (max diff %.3g)", d);
+                expect(d < 1e-6, buf);
+            }
+        }
+        std::snprintf(buf, sizeof(buf), "loop passes counted: %d", passes);
+        expect(passes == 1, buf);
+
+        std::ostringstream j;
+        j << "    {\"name\": \"" << name << "\", \"pass\": " << (fails.empty() ? "true" : "false") << ", \"speed\": " << speed
+          << ", \"loopA\": " << a << ", \"loopB\": " << b << ", \"beats\": " << beats << ", \"beatFrames\": " << bf
+          << ", \"countInFrames\": " << ciFrames << ", \"secondCountInOutputFrame\": " << second << ", \"clicks\": [";
+        for (size_t k = 0; k < clicks.size(); ++k) j << (k ? ", " : "") << clicks[k].frame;
+        j << "], \"wav\": \"" << name << ".wav\", \"fails\": " << fails.size() << "}";
+        caseJson.push_back(j.str());
+        failures += int(fails.size());
+    }
+
+private:
+    CliContext& m_c;
+    LoopControls* m_L;
+    SpeedControl* m_sc;
+    std::string m_dir;
+};
+
+int RunCountInCheck(CliContext& c, const std::string& dir)
+{
+    LoopControls* L = c.frame.practice()->loopControls();
+    SpeedControl* sc = c.frame.practice()->speedControl();
+    auto& e = AppContext::Get().engine();
+    auto& ci = CountIn::Get();
+    L->waitForAnalysis();
+    if (c.frame.countIn()) c.frame.countIn()->syncTempo();
+    const auto& bars = L->bars();
+    if (bars.size() < 24) { Log("count-in-check FAIL: no bar grid"); return 1; }
+    wxFileName::Mkdir(wxString::FromUTF8(dir), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+
+    const CountInSettings saved = ci.settings();
+    const double savedSpeed = e.speed();
+    const bool loopWas = L->enabled();
+    const int64_t la = L->loopA(), lb = L->loopB();
+    L->setRegion(la, lb, false);
+
+    Checker k(c, L, sc, dir);
+    CountInSettings oneBar;
+    oneBar.enabled = true;
+    oneBar.bars = 1;
+    oneBar.volume = 80;
+    k.runCase("speed100", oneBar, 1.0, bars[8], 3.0);
+    k.runCase("speed70", oneBar, 0.7, bars[8], 3.0);
+    CountInSettings twoBars = oneBar;
+    twoBars.bars = 2;
+    L->setRegion(bars[12], bars[14], true);
+    k.runCase("loopstart", twoBars, 0.85, bars[12], 3.0, bars[12]);
+    L->setRegion(bars[12], bars[14], false);
+    k.runEveryPass("everypass", oneBar, 0.7, bars[12], bars[13]);
+    k.runEveryPass("everypass100", oneBar, 1.0, bars[12], bars[13]);
+    L->setRegion(bars[12], bars[13], false);
+    CountInSettings align = oneBar;
+    align.bars = 0;
+    align.beats = 3;
+    align.alignToBar = true;
+    const int64_t mid = bars[20] + (bars[21] - bars[20]) * 2 / 5;   // 40 % into bar 21: nearest bar line is bar 21's start
+    k.runCase("align", align, 1.25, mid, 3.0, bars[20]);
+
+    std::ofstream f(wxString::FromUTF8(dir + "/countin-check.json").fn_str());
+    f << "{\n  \"sampleRate\": " << e.sampleRate() << ",\n  \"songBpm\": " << ci.generator()->bpm()
+      << ",\n  \"failures\": " << k.failures << ",\n  \"cases\": [\n";
+    for (size_t i = 0; i < k.caseJson.size(); ++i) f << k.caseJson[i] << (i + 1 < k.caseJson.size() ? ",\n" : "\n");
+    f << "  ]\n}\n";
+
+    ci.setSettings(saved);
+    k.setSpeed(savedSpeed);
+    L->setRegion(la, lb, loopWas);
+    Log("count-in-check: %d failure(s); WAVs and countin-check.json in %s", k.failures, dir.c_str());
+    return k.failures;
+}
+
+void Apply(CliContext& c)
+{
+    auto& ci = CountIn::Get();
+    CountInSettings s = ci.settings();
+    bool changed = false;
+    if (auto v = c.str("count-in")) {
+        std::string err;
+        if (!CountInSettings::parseLength(*v, s, &err)) { c.fail("--count-in: " + err); return; }
+        changed = true;
+    }
+    if (c.has("count-in-every-pass")) { s.everyPass = true; s.enabled = true; changed = true; }
+    if (auto v = c.number("count-in-volume")) {
+        if (*v < 0 || *v > 100) { c.fail("--count-in-volume expects 0..100"); return; }
+        s.volume = int(std::lround(*v));
+        changed = true;
+    }
+    if (auto v = c.str("count-in-align")) {
+        if (*v != "on" && *v != "off") { c.fail("--count-in-align expects on|off"); return; }
+        s.alignToBar = *v == "on";
+        changed = true;
+    }
+    if (c.exitCode) return;
+    if (changed) ci.setSettings(s);
+
+    const bool needTempo = changed || c.has("count-in-preview") || c.has("count-in-check");
+    if (needTempo && AppContext::Get().track()) {
+        LoopControls* L = c.frame.practice()->loopControls();
+        L->waitForAnalysis();
+        if (c.frame.countIn()) c.frame.countIn()->syncTempo();
+    }
+    if (changed) {
+        const auto gen = ci.generator();
+        const int bpb = c.frame.practice()->loopControls()->analysisReady() ? c.frame.practice()->loopControls()->analysis().beatsPerBar : 4;
+        Log("count-in: %s, %s (%d clicks), volume %d%%, every loop pass %s, nearest bar line %s, song %.3f BPM %d/4",
+            s.enabled ? "on" : "off", s.lengthLabel().c_str(), s.totalBeats(bpb), s.volume, s.everyPass ? "on" : "off",
+            s.alignToBar ? "on" : "off", gen->bpm(), bpb);
+    }
+    if (auto v = c.number("count-in-preview")) {
+        const int bpb = c.frame.practice()->loopControls()->analysisReady() ? c.frame.practice()->loopControls()->analysis().beatsPerBar : 4;
+        const int n = s.totalBeats(bpb);
+        if (*v < 1 || *v > n) { c.fail("--count-in-preview expects a beat 1.." + std::to_string(n)); return; }
+        auto& e = AppContext::Get().engine();
+        e.countInFramesForStart();                 // plan at the current position / speed (for the BPM shown)
+        ci.generator()->setPreview(int(*v) - 1);
+        if (c.frame.countIn()) c.frame.countIn()->tick();
+        Log("count-in: preview beat %d of %d", int(*v), n);
+    }
+    if (auto dir = c.str("count-in-check")) {
+        if (!AppContext::Get().track()) { c.fail("--count-in-check needs --load"); return; }
+        const int fails = RunCountInCheck(c, *dir);
+        if (fails) c.exitCode = 3;
+    }
+}
+
+} // namespace
+
+const CliModule kCountInCli{"countin", &Register, &Apply};
+
+} // namespace rm

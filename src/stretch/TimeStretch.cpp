@@ -266,7 +266,18 @@ void RubberBandStretch::reset() noexcept
     // Deferred to the next process() call (on the audio thread) so the old
     // stream can be faded out instead of being cut (no click on seek).
     m_resetPending = true;
+    m_coldNoFade = false;
     m_latency = 0;
+}
+
+void RubberBandStretch::resetCold() noexcept
+{
+    // (countin) The old stream already ended (the count-in replaced it): no
+    // fade-out, prime at once exactly as a fresh render's first block does.
+    m_resetPending = true;
+    m_latency = 0;
+    m_lastProcess = {};
+    m_coldNoFade = true;
 }
 
 double RubberBandStretch::latencyMs() const noexcept
@@ -306,7 +317,8 @@ void RubberBandStretch::prime() noexcept
     m_toDrop = 0;
     if (!m_warming)
         while (m_padLeft > 0) padStep();                // cold start: all at once
-    m_fadeIn = kFadeInFrames;
+    m_fadeIn = m_coldNoFade ? 0 : kFadeInFrames;   // after a count-in the music enters on its first sample
+    m_coldNoFade = false;
     m_restorer.reset();
     m_limiter.reset();
     m_limiterSkip = useLimiter() ? size_t(PeakLimiter::kLookahead) : 0;

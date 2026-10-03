@@ -131,6 +131,7 @@ public:
     void setSpeed(double speed) noexcept override;
     double speed() const noexcept override { return m_speed.load(); }
     void reset() noexcept override;
+    void resetCold() noexcept override;
     size_t process(ISourceReader& src, float* out, size_t frames) noexcept override;
     int64_t latencySourceFrames() const noexcept override { return m_latency.load(); }
 
@@ -179,6 +180,7 @@ private:
     bool m_inputEnded = false;
     size_t m_toDrop = 0;
     size_t m_fadeIn = 0;                 // frames of fade-in remaining after a reset
+    bool m_coldNoFade = false;           // (countin) next prime starts after silence: no fade-in
     int64_t m_inputFed = 0;              // real source frames fed since reset
     double m_heard = 0.0;                // source frames heard (emitted) since reset
     double m_prodSrc = 0.0;              // source position of the next stretcher output frame

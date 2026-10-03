@@ -44,6 +44,13 @@ public:
     ITimeStretch& timeStretch() { return *m_stretch; }
     void setLoopController(LoopControllerPtr lc);      // null -> no looping
     LoopControllerPtr loopController() const;
+    // Count-in (output domain, see ICountIn). null = none.
+    void setCountIn(CountInPtr ci);
+    // Output frames of count-in that starting playback now would play (for
+    // sizing a render), 0 when count-in is off.
+    int64_t countInFramesForStart() const;
+    // Output frames of count-in still to play (0 = none in progress).
+    int64_t countInRemaining() const { return m_ciRemainingPub.load(); }
 
     // Transport.
     void play();
@@ -78,6 +85,9 @@ public:
 private:
     class Reader;
     void renderChunk(float* out, size_t frames) noexcept;
+    size_t renderMusic(float* out, size_t frames) noexcept;
+    void stopStage() noexcept;
+    void armCountIn(ICountIn::Trigger t, int64_t pos);   // UI thread
 
     ma_device* m_device = nullptr;
     std::string m_deviceName;
@@ -87,6 +97,23 @@ private:
     TimeStretchPtr m_stretch;
     LoopControllerPtr m_loop;
     std::unique_ptr<Reader> m_reader;
+    CountInPtr m_countIn;
+
+    // Count-in: UI -> audio (a plan armed by play()/seek()/renderOffline()).
+    std::atomic<int64_t> m_ciPendingFrames{0};
+    std::atomic<int64_t> m_ciPendingPos{-1};
+    std::atomic<bool> m_ciCancel{false};
+    std::atomic<bool> m_freshStart{true};            // play()/render start: nothing audible to fade out
+    bool m_musicLive = false;                         // the previous output frames were music
+    // music staged in whole blocks aligned to its first frame after a count-in
+    std::vector<float> m_stage;
+    size_t m_stageBlock = 0, m_stageLen = 0, m_stagePos = 0;
+    bool m_stageEnded = false;
+    size_t m_blockFrames = kMaxBlock;               // frames of the current renderBlock call
+    // audio-thread count-in state
+    int64_t m_ciTotal = 0, m_ciDone = 0;
+    int m_ciFadeOut = 0;                              // frames of old stream to fade before the clicks
+    std::atomic<int64_t> m_ciRemainingPub{0};
 
     std::atomic<bool> m_playing{false};
     std::atomic<int64_t> m_pendingSeek{-1};

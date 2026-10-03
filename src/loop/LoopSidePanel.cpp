@@ -1,6 +1,7 @@
 #include "loop/LoopSidePanel.h"
 #include "app/AppContext.h"
 #include "app/Log.h"
+#include "countin/CountIn.h"
 #include "loop/LoopControls.h"
 #include "loop/LoopLane.h"
 #include "loop/LoopRangePanel.h"
@@ -423,7 +424,7 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     box->AddSpacer(FromDIP(6));
     auto* r1 = new wxBoxSizer(wxHORIZONTAL);
     m_countIn = new ui::Switch(bp, wxID_ANY, "Count-in");
-    m_countIn->SetToolTip("Metronome clicks at the song tempo before the loop starts (C)");
+    m_countIn->SetToolTip("Count-in at the song tempo and your practice speed (C). The same setting as the metronome button on the transport.");
     r1->Add(m_countIn, 0, wxALIGN_CENTER_VERTICAL);
     m_countLen = new wxChoice(bp, wxID_ANY);
     m_countLen->Append("1 bar");
@@ -584,7 +585,7 @@ void LoopSidePanel::tick()
     const TrainerSettings t = m_loop->trainer();
     if (m_loop->enabled()) {
         st = wxString::Format("Pass %d", c->passes() + 1);
-        if (c->inCountIn()) st += "  \xB7  counting in";
+        if (CountIn::Get().generator()->currentBeat() >= 0 && AppContext::Get().engine().isPlaying()) st += "  \xB7  counting in";
         if (t.speedUp) {
             const int sp = int(std::lround(c->trainerSpeed() * 100));
             st += wxString::Format(wxString::FromUTF8("  \xC2\xB7  speed %d%%"), sp);

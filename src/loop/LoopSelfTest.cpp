@@ -3,6 +3,8 @@
 // char hook) and checks the resulting loop state. Owned by: loop piece.
 #include "app/AppContext.h"
 #include "app/Log.h"
+#include "audio/PlaybackEngine.h"
+#include "countin/CountIn.h"
 #include "loop/LoopControls.h"
 #include "loop/LoopLane.h"
 #include "loop/LoopRange.h"
@@ -246,6 +248,66 @@ int RunLoopSelfTest(LoopControls& L)
         while (!L.sections().empty()) L.removeSection(0);
         for (const auto& sec0 : saved) L.addSection(sec0.name, sec0.a, sec0.b);
         L.setZeroCross(zc);
+    }
+
+    // 10. Trainer count-in before every pass (one app-wide count-in setting, played by the engine):
+    //     count-in, pass A..B, count-in, A again exactly one beat after the last click.
+    {
+        const CountInSettings savedCi = CountIn::Get().settings();
+        const TrainerSettings savedT = L.trainer();
+        const double savedSpeed = engine.speed();
+        const bool wasOn = L.enabled();
+        const int64_t a0 = L.loopA(), b0 = L.loopB();
+        const int bpb = L.analysisReady() ? L.analysis().beatsPerBar : 4;
+        TrainerSettings t = savedT;
+        t.countInBeats = bpb;
+        t.countInEveryPass = true;
+        t.speedUp = false;
+        L.setTrainer(t);
+        T.check(CountIn::Get().settings().enabled && CountIn::Get().settings().bars == 1 && CountIn::Get().settings().everyPass,
+                "trainer count-in writes the app-wide count-in (1 bar, every pass)", CountIn::Get().settings().bars, 1);
+        CountInSettings two = CountIn::Get().settings();
+        two.bars = 2;
+        CountIn::Get().setSettings(two);
+        T.check(L.trainer().countInBeats == 2 * bpb, "transport count-in length shows in the trainer", L.trainer().countInBeats, 2 * bpb);
+        two.bars = 1;
+        CountIn::Get().setSettings(two);
+
+        engine.setSpeed(1.0);
+        L.setRegion(bars[12], bars[13], true);
+        L.controller()->resetPasses();
+        const int64_t a = L.loopA(), b = L.loopB();
+        engine.timeStretch().prepare(engine.sampleRate(), kChannels, PlaybackEngine::kMaxBlock);
+        engine.seek(a);
+        const int64_t ci = engine.countInFramesForStart();
+        const int64_t bf = CountIn::Get().generator()->beatFramesAt(1.0);
+        const int64_t total = ci + (b - a) + engine.sampleRate() / 2 + ci + engine.sampleRate();
+        std::vector<float> out = engine.renderOffline(total);
+        out.resize(size_t(total) * kChannels, 0.0f);
+        engine.seek(a);
+        const auto clicks = FindCountInClicks(out, bf, float(CountIn::Get().settings().volume) / 100.0f);
+        T.check(int(clicks.size()) == 2 * bpb, "count-in before pass 1 and before pass 2", long(clicks.size()), 2 * bpb);
+        T.check(L.controller()->passes() == 1, "the count-in pass is counted once", L.controller()->passes(), 1);
+        if (int(clicks.size()) == 2 * bpb) {
+            const int64_t second = clicks[size_t(bpb)].frame;
+            bool spacing = true;
+            for (int k = 0; k < bpb; ++k)
+                spacing = spacing && clicks[size_t(k)].frame == k * bf && clicks[size_t(bpb + k)].frame == second + k * bf &&
+                          clicks[size_t(k)].accent == (k == 0) && clicks[size_t(bpb + k)].accent == (k == 0);
+            T.check(spacing, "both count-ins: one beat apart, beat 1 accented", second, ci + (b - a));
+            T.check(second - ci == b - a, "pass 2 count-in starts right where the pass ends (B)",
+                    second - ci, b - a);
+            const int64_t m2 = second + bpb * bf;
+            double d = 0;
+            for (int64_t k = 0; k < engine.sampleRate() && m2 + k < total; ++k)
+                for (int c = 0; c < kChannels; ++c)
+                    d = std::max(d, double(std::abs(out[size_t(ci + k) * kChannels + c] - out[size_t(m2 + k) * kChannels + c])));
+            T.check(d < 1e-6, "pass 2 starts on A one beat after its last click (same samples as pass 1)", long(d * 1e6), 0);
+        }
+        CountIn::Get().setSettings(savedCi);
+        L.setTrainer(savedT);
+        engine.setSpeed(savedSpeed);
+        L.setRegion(a0, b0, wasOn);
     }
 
     Log("selftest: %d passed, %d failed", T.passes, T.fails);

@@ -8,8 +8,11 @@
 
 #include <wx/dialog.h>
 #include <wx/panel.h>
+#include <wx/sizer.h>
 
 #include <functional>
+#include <utility>
+#include <vector>
 
 namespace rm::ui {
 
@@ -54,6 +57,13 @@ public:
     std::function<void(double)> onSeekFraction;  // 0..1
     std::function<void()> onLoop;
 
+    // Count-in toggle (metronome) + its settings chevron (count-in piece).
+    // `label` is the length ("1 bar") or, while counting, the countdown ("2 / 4").
+    void setCountIn(bool on, bool counting, const wxString& label, const wxString& tip);
+    wxWindow* countInButton() const;
+    std::function<void()> onCountIn;
+    std::function<void(wxWindow* anchor)> onCountInMenu;
+
 private:
     void onPaint(wxPaintEvent&);
     void fitColumns();
@@ -61,6 +71,11 @@ private:
     wxWindow* m_right = nullptr;
     Clock* m_clock;
     Button *m_stop, *m_back, *m_play, *m_fwd, *m_loop;
+    Button *m_countIn = nullptr, *m_countInMenu = nullptr;
+    wxBoxSizer* m_buttons = nullptr;
+    std::vector<std::pair<wxSizerItem*, bool>> m_gaps;   // spacers between the transport buttons (large?)
+    bool m_ciCompact = false;
+    wxString m_ciLabel = "1 bar";
     Scrubber* m_scrub;
     bool m_playing = false;
 };

@@ -36,6 +36,7 @@ include(src/waveform/sources.cmake)
 include(src/loop/sources.cmake)
 include(src/stretch/sources.cmake)
 include(src/stems/sources.cmake)
+include(src/countin/sources.cmake)
 
 if(WIN32)
   list(APPEND RM_SOURCES resources/riffmaster.rc)
