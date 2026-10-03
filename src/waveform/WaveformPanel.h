@@ -80,6 +80,8 @@ public:
     std::function<void(int64_t frame)> onSeek;
     std::function<void(int64_t a, int64_t b)> onRangeSelected;
     std::function<void(int64_t a, int64_t b)> onRangeTyped;
+    // Drawn last, on top of everything (e.g. the count-in countdown); `area` = waveArea().
+    std::function<void(wxDC& dc, const wxRect& area)> onPaintOverlay;
 
     // Coordinate helpers (client pixels <-> source frames).
     int64_t xToFrame(int x) const;

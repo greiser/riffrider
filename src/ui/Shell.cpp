@@ -305,17 +305,28 @@ TransportBar::TransportBar(wxWindow* parent) : wxPanel(parent)
     m_loop->SetToolTip("Loop on/off (L)");
     m_scrub = new Scrubber(this);
     m_scrub->SetToolTip("Song position - click or drag to seek");
+    m_countIn = new Button(this, wxID_ANY, "1 bar", Icon::Metronome, Button::Kind::Toggle);
+    m_countIn->setHeight(FromDIP(38));
+    m_countIn->setIconSize(FromDIP(18));
+    m_countIn->setMinWidth(FromDIP(92));
+    m_countIn->setAccent(C(pal::accent));
+    m_countIn->SetToolTip("Count-in before playback (C)");
+    m_countInMenu = iconBtn(Icon::ChevronDown, "Count-in settings");
+    m_countInMenu->setIconSize(FromDIP(14));
 
-    auto* buttons = new wxBoxSizer(wxHORIZONTAL);
+    auto* buttons = m_buttons = new wxBoxSizer(wxHORIZONTAL);
     buttons->Add(m_stop, 0, wxALIGN_CENTER_VERTICAL);
-    buttons->AddSpacer(FromDIP(10));
+    m_gaps.push_back({buttons->AddSpacer(FromDIP(10)), false});
     buttons->Add(m_back, 0, wxALIGN_CENTER_VERTICAL);
-    buttons->AddSpacer(FromDIP(14));
+    m_gaps.push_back({buttons->AddSpacer(FromDIP(14)), true});
     buttons->Add(m_play, 0, wxALIGN_CENTER_VERTICAL);
-    buttons->AddSpacer(FromDIP(14));
+    m_gaps.push_back({buttons->AddSpacer(FromDIP(14)), true});
     buttons->Add(m_fwd, 0, wxALIGN_CENTER_VERTICAL);
-    buttons->AddSpacer(FromDIP(10));
+    m_gaps.push_back({buttons->AddSpacer(FromDIP(10)), false});
     buttons->Add(m_loop, 0, wxALIGN_CENTER_VERTICAL);
+    m_gaps.push_back({buttons->AddSpacer(FromDIP(10)), false});
+    buttons->Add(m_countIn, 0, wxALIGN_CENTER_VERTICAL);
+    buttons->Add(m_countInMenu, 0, wxALIGN_CENTER_VERTICAL);
     auto* centre = new wxBoxSizer(wxVERTICAL);
     centre->Add(buttons, 0, wxALIGN_CENTER_HORIZONTAL);
     centre->AddSpacer(FromDIP(4));
@@ -337,6 +348,9 @@ TransportBar::TransportBar(wxWindow* parent) : wxPanel(parent)
     m_play->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onPlayPause) onPlayPause(); });
     m_stop->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onStop) onStop(); });
     m_back->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onSkip) onSkip(-5); });
+    m_countIn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onCountIn) onCountIn(); });
+    m_countIn->Bind(wxEVT_CONTEXT_MENU, [this](wxContextMenuEvent&) { if (onCountInMenu) onCountInMenu(m_countIn); });
+    m_countInMenu->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onCountInMenu) onCountInMenu(m_countIn); });
     m_fwd->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onSkip) onSkip(5); });
     m_loop->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onLoop) onLoop(); });
     m_scrub->onSeek = [this](double f) { if (onSeekFraction) onSeekFraction(f); };
@@ -361,11 +375,25 @@ void TransportBar::fitColumns()
     const int margins = FromDIP(24) + FromDIP(20) + FromDIP(32);
     const int scrubFull = FromDIP(440), scrubMin = FromDIP(220);
     const int side = std::max(clockW, rightW);
-    const bool centred = width <= 0 || width >= margins + 2 * side + scrubMin;
-    m_clock->SetMinSize(wxSize(centred ? side : clockW, -1));
-    const int scrub = width <= 0 ? scrubFull
-                      : std::clamp(width - margins - (centred ? 2 * side : clockW + rightW), scrubMin, scrubFull);
-    m_scrub->SetMinSize(wxSize(scrub, FromDIP(16)));
+    // Count-in control: label + settings arrow; narrower: tighter button spacing; then a compact button
+    // (no settings arrow: right-click or the Playback menu) that keeps room for the countdown "3/4", so
+    // the countdown always shows on the transport as well as on the waveform; last, icon only when idle.
+    for (int mode = 0; mode < 4; ++mode) {
+        m_ciCompact = mode >= 2;
+        m_countIn->SetLabel(ciShown());
+        m_countIn->setMinWidth(mode < 2 ? FromDIP(92) : mode == 2 ? FromDIP(66) : 0);
+        m_countInMenu->Show(!m_ciCompact);
+        const int gapS = FromDIP(mode >= 1 ? 4 : 10), gapL = FromDIP(mode >= 1 ? 6 : 14);
+        for (auto& [gap, large] : m_gaps) gap->AssignSpacer(large ? gapL : gapS, 0);
+        const int buttonsW = m_buttons->CalcMin().x;
+        const int centreMin = std::max(scrubMin, buttonsW);
+        const bool centred = width <= 0 || width >= margins + 2 * side + centreMin;
+        m_clock->SetMinSize(wxSize(centred ? side : clockW, -1));
+        const int scrub = width <= 0 ? scrubFull
+                          : std::clamp(width - margins - (centred ? 2 * side : clockW + rightW), scrubMin, scrubFull);
+        m_scrub->SetMinSize(wxSize(scrub, FromDIP(16)));
+        if (width <= 0 || GetSizer()->CalcMin().x <= width) break;
+    }
     Layout();
 }
 
@@ -383,6 +411,28 @@ void TransportBar::update(bool hasTrack, bool playing, double posSec, double len
     m_loop->setChecked(loopOn);
     m_clock->set(ClockText(posSec, true), ClockText(lenSec, true));
     m_scrub->set(lenSec > 0 ? posSec / lenSec : 0.0);
+}
+
+void TransportBar::setCountIn(bool on, bool counting, const wxString& label, const wxString& tip)
+{
+    m_countIn->setChecked(on || counting);
+    m_countIn->setAccent(C(counting ? pal::loop : pal::accent));
+    m_ciLabel = label;
+    m_ciCounting = counting;
+    const wxString shown = ciShown();
+    if (m_countIn->GetLabel() != shown) m_countIn->SetLabel(shown);
+    if (m_countIn->GetToolTipText() != tip) m_countIn->SetToolTip(tip);
+}
+
+wxWindow* TransportBar::countInButton() const { return m_countIn; }
+
+wxString TransportBar::ciShown() const
+{
+    if (!m_ciCompact) return m_ciLabel;
+    if (!m_ciCounting) return wxString();
+    wxString s = m_ciLabel;               // "3 / 4" -> "3/4"
+    s.Replace(" ", "");
+    return s;
 }
 
 void TransportBar::onPaint(wxPaintEvent&)

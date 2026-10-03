@@ -36,6 +36,8 @@
 #include "audio/AudioSource.h"
 #include "audio/Processors.h"
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <climits>
 #include <functional>
@@ -83,6 +85,33 @@ public:
     ITimeStretch& timeStretch() { return *m_stretch; }
     void setLoopController(LoopControllerPtr lc);      // null -> no looping
     LoopControllerPtr loopController() const;
+    // Count-in (output domain, see ICountIn). null = none.
+    void setCountIn(CountInPtr ci);
+    // Output frames of count-in that starting playback now would play (for
+    // sizing a render), 0 when count-in is off.
+    int64_t countInFramesForStart() const;
+    // Output frames of count-in still to play (0 = none in progress). With
+    // render-ahead running this is the render thread's state (up to the FIFO
+    // target ahead of what is heard).
+    int64_t countInRemaining() const { return m_ciRemainingPub.load(); }
+    // Count-ins played by the last renderOffline() (where each started in the render's output).
+    struct CountInEvent {
+        int trigger = 0;            // ICountIn::Trigger
+        int64_t outputFrame = 0;    // first click, output frames from the render start
+        int64_t frames = 0;         // count-in length (output frames); the music starts right after
+        int64_t sourceFrame = 0;    // where the music starts
+        double speed = 1.0;
+    };
+    std::vector<CountInEvent> countInEvents() const
+    {
+        const int n = m_ciEventCount.load(std::memory_order_acquire);
+        return {m_ciEvents.begin(), m_ciEvents.begin() + std::clamp(n, 0, int(m_ciEvents.size()))};
+    }
+    // UI thread (count-in timer): stretcher housekeeping off the audio thread (ITimeStretch::maintain()).
+    void maintain() { m_stretch->maintain(); }
+    // renderOffline(): seek (as if clicked while playing) to source frame `second` when the render's
+    // output reaches frame `first`. Testing aid for count-ins after a seek.
+    void setRenderSeeks(std::vector<std::pair<int64_t, int64_t>> s) { m_renderSeeks = std::move(s); }
 
     // Transport.
     void play();
@@ -139,14 +168,25 @@ private:
     class Reader;
     struct Slot;
     static constexpr uint64_t kNoSeek = ~uint64_t(0);
+    static constexpr uint32_t kNoGen = ~uint32_t(0);
     static uint64_t PackSeek(uint32_t gen, int64_t frame) { return (uint64_t(gen & 0xFFFFFF) << 40) | uint64_t(frame); }
     static int64_t SeekFrame(uint64_t v) { return int64_t(v & ((uint64_t(1) << 40) - 1)); }
     static uint32_t SeekGen(uint64_t v) { return uint32_t(v >> 40); }
     uint32_t nextSeekGen() noexcept { return (m_seekGen.fetch_add(1) + 1) & 0xFFFFFF; }
 
-    // Runs the graph for one chunk; applies a pending seek. Returns frames
-    // produced (the rest of `out` is zeroed) and the playhead after the chunk.
-    size_t renderChunk(float* out, size_t frames, int64_t& playhead, bool& ended, bool& seeked) noexcept;
+    // Runs the graph for one chunk (count-in clicks and/or music); applies a
+    // pending seek or count-in plan. Fills `out` completely (silence after the
+    // end). Outputs: the playhead after the chunk (-1 = leave it), whether the
+    // source ended, whether a seek was applied, whether count-in clicks are in
+    // it. `fadeOld`: a seek's count-in fades the music that was playing out
+    // over 128 frames first (direct path; with render-ahead the device
+    // callback fades what the listener hears instead).
+    void renderChunk(float* out, size_t frames, int64_t& playhead, bool& ended, bool& seeked, bool& counting,
+                     bool fadeOld) noexcept;
+    size_t renderMusic(float* out, size_t frames) noexcept;
+    size_t passClip(size_t got, bool& cut) noexcept;
+    void stopStage() noexcept;
+    bool armCountIn(ICountIn::Trigger t, int64_t pos, uint32_t seekGen, int64_t& start);   // UI thread
     void renderDirect(float* out, uint32_t frames) noexcept;
     void renderDirectLocked(float* out, uint32_t frames) noexcept;   // graph mutex held
     void consume(float* out, uint32_t frames) noexcept;
@@ -166,6 +206,35 @@ private:
     TimeStretchPtr m_stretch;
     LoopControllerPtr m_loop;
     std::unique_ptr<Reader> m_reader;
+    CountInPtr m_countIn;
+
+    // ---- count-in (graph thread = render thread or direct path, under the graph mutex) ----
+    // UI -> graph: a plan armed by play()/seek()/renderOffline().
+    std::atomic<int64_t> m_ciPendingFrames{0};
+    std::atomic<int64_t> m_ciPendingPos{-1};
+    std::atomic<uint32_t> m_ciPendingGen{kNoGen};     // seek generation the plan belongs to (kNoGen: Play)
+    std::atomic<bool> m_ciCancel{false};
+    std::atomic<bool> m_freshStart{true};            // play()/render start: nothing audible to fade out
+    uint32_t m_ciGen = kNoGen;                        // generation of the last plan taken (its seek is done)
+    bool m_musicLive = false;                         // the previous output frames were music
+    // music staged in whole blocks aligned to its first frame after a count-in
+    std::vector<float> m_stage;
+    size_t m_stageBlock = 0, m_stageLen = 0, m_stagePos = 0;
+    bool m_stageEnded = false;
+    size_t m_blockFrames = kMaxBlock;               // frames per graph call (device callback / render block / offline chunk)
+    int64_t m_ciTotal = 0, m_ciDone = 0;
+    std::atomic<int64_t> m_ciRemainingPub{0};
+    std::atomic<int> m_ciPendingTrigger{0};
+    int m_ciTrigger = 0;
+    int64_t m_ciSource = 0;
+    int64_t m_outCount = 0;                           // output frames rendered
+    std::array<CountInEvent, 64> m_ciEvents{};
+    std::atomic<int> m_ciEventCount{0};
+    std::vector<std::pair<int64_t, int64_t>> m_renderSeeks;
+    // the music since the last cold start after a count-in (exact loop-pass end)
+    int64_t m_segSrc = 0, m_segOut = 0, m_segJumps = 0;
+    double m_segSpeed = 1.0;
+    bool m_segExact = false;
 
     std::atomic<bool> m_playing{false};
     std::atomic<uint64_t> m_pendingSeek{kNoSeek};     // PackSeek(gen, frame)

@@ -131,6 +131,8 @@ public:
     void setSpeed(double speed) noexcept override;
     double speed() const noexcept override { return m_speed.load(); }
     void reset() noexcept override;
+    void resetCold() noexcept override;
+    void maintain() override;
     size_t process(ISourceReader& src, float* out, size_t frames) noexcept override;
     int64_t latencySourceFrames() const noexcept override { return m_latency.load(); }
 
@@ -166,6 +168,13 @@ private:
 
     StretchConfig m_cfg;
     std::unique_ptr<RubberBand::RubberBandStretcher> m_rb;
+    std::unique_ptr<RubberBand::RubberBandStretcher> makeRb(double speed, double pitchScale) const;
+    void dropSpares() noexcept;
+    // (countin) a new, warmed-up stretcher for resetCold() (built by maintain(), off the audio thread)
+    std::atomic<RubberBand::RubberBandStretcher*> m_spare{nullptr};
+    std::atomic<RubberBand::RubberBandStretcher*> m_retired{nullptr};   // swapped out, maintain() deletes it
+    double m_spareSpeed = 1.0, m_sparePitch = 1.0;
+    bool m_prepared = false;
     int m_sampleRate = 44100;
     int m_channels = 2;
     size_t m_inChunk = 512;
@@ -182,6 +191,7 @@ private:
     bool m_inputEnded = false;
     size_t m_toDrop = 0;
     size_t m_fadeIn = 0;                 // frames of fade-in remaining after a reset
+    bool m_coldNoFade = false;           // (countin) next prime starts after silence: no fade-in
     int64_t m_inputFed = 0;              // real source frames fed since reset
     double m_heard = 0.0;                // source frames heard (emitted) since reset
     double m_prodSrc = 0.0;              // source position of the next stretcher output frame

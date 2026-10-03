@@ -3,6 +3,7 @@
 #include "app/Log.h"
 #include "app/PracticePanel.h"
 #include "audio/AudioDecoder.h"
+#include "countin/CountInControls.h"
 #include "loop/LoopControls.h"
 #include "stems/StemsPanel.h"
 #include "stretch/SpeedControl.h"
@@ -32,7 +33,7 @@ namespace {
 
 enum {
     ID_PlayPause = wxID_HIGHEST + 1, ID_Stop, ID_Slower, ID_Faster, ID_NormalSpeed, ID_PitchDown, ID_PitchUp,
-    ID_TabPractice, ID_TabStems, ID_Shortcuts,
+    ID_TabPractice, ID_TabStems, ID_Shortcuts, ID_CountIn, ID_CountInSettings,
 };
 
 class DropTarget : public wxFileDropTarget {
@@ -112,6 +113,7 @@ MainFrame::MainFrame()
         LoopControls* lc = m_practice->loopControls();
         lc->setEnabled(!lc->enabled());
     };
+    m_countIn = std::make_unique<CountInControls>(m_transport, m_practice->loopControls(), m_practice->waveform());
 
     AppContext::Get().addTrackListener([this](const AudioDataPtr&, const std::string&) {
         m_metaHasTempo = false;
@@ -127,7 +129,11 @@ MainFrame::MainFrame()
     m_timer.Start(33);
 }
 
-MainFrame::~MainFrame() { m_timer.Stop(); }
+MainFrame::~MainFrame()
+{
+    m_timer.Stop();
+    m_countIn.reset();
+}
 
 wxBookCtrlBase* MainFrame::notebook() const { return m_book; }
 
@@ -140,6 +146,9 @@ void MainFrame::buildMenu()
     auto* play = new wxMenu;
     play->Append(ID_PlayPause, "&Play / Pause  (Space)");
     play->Append(ID_Stop, "&Stop");
+    play->AppendSeparator();
+    play->Append(ID_CountIn, "&Count-in on / off  (C)");
+    play->Append(ID_CountInSettings, "Count-in se&ttings...");
     play->AppendSeparator();
     play->Append(ID_Slower, "S&lower 5 %  (,)");
     play->Append(ID_Faster, "&Faster 5 %  (.)");
@@ -168,6 +177,8 @@ void MainFrame::buildMenu()
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { Close(); }, wxID_EXIT);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { togglePlay(); }, ID_PlayPause);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { stop(); }, ID_Stop);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_countIn) m_countIn->toggle(); }, ID_CountIn);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_countIn) m_countIn->showSettings(m_transport->countInButton()); }, ID_CountInSettings);
     Bind(wxEVT_MENU, [speedBy](wxCommandEvent&) { speedBy(-5); }, ID_Slower);
     Bind(wxEVT_MENU, [speedBy](wxCommandEvent&) { speedBy(5); }, ID_Faster);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_speed->setSpeed(1.0); }, ID_NormalSpeed);

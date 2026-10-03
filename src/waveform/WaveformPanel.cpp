@@ -1583,6 +1583,7 @@ void WaveformPanel::OnPaint(wxPaintEvent&)
     if (!m_back.IsOk() || m_back.GetWidth() != sz.x || m_back.GetHeight() != sz.y) m_back.Create(sz.x, sz.y);
     wxMemoryDC mdc(m_back);
     render(mdc);
+    if (onPaintOverlay) onPaintOverlay(mdc, waveArea());
     wxPaintDC pdc(this);
     pdc.Blit(0, 0, sz.x, sz.y, &mdc, 0, 0);
 }

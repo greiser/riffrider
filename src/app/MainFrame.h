@@ -7,6 +7,8 @@
 #include <wx/frame.h>
 #include <wx/timer.h>
 
+#include <memory>
+
 class wxSimplebook;
 class wxBookCtrlBase;
 class wxKeyEvent;
@@ -16,6 +18,7 @@ namespace rm {
 class PracticePanel;
 class StemsPanel;
 class SpeedControl;
+class CountInControls;
 namespace ui { class TopBar; class TransportBar; }
 
 class MainFrame : public wxFrame {
@@ -30,6 +33,7 @@ public:
 
     PracticePanel* practice() const { return m_practice; }
     StemsPanel* stems() const { return m_stems; }
+    CountInControls* countIn() const { return m_countIn.get(); }
     wxBookCtrlBase* notebook() const;
     bool selectTab(const wxString& name);   // "practice" | "stems"
     void selectTab(int index);
@@ -51,6 +55,7 @@ private:
     PracticePanel* m_practice = nullptr;
     StemsPanel* m_stems = nullptr;
     SpeedControl* m_speed = nullptr;
+    std::unique_ptr<CountInControls> m_countIn;
     wxTimer m_timer;
     bool m_quiet = false;
     bool m_metaHasTempo = false;

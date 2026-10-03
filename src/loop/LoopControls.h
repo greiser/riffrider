@@ -81,6 +81,11 @@ public:
     int barNear(int64_t f, int64_t tol = 441) const;   // bar line within tol frames of f, else -1
     double beatFrames() const;
     void setBarOneAt(int64_t f);         // shift downbeat to the beat nearest f
+    // Time signature: beats per bar 2..7, 0 = as detected (3/4 or 4/4). Per song, persisted;
+    // drives the bar grid, bar-based loops and the count-in length / accents.
+    // `persist` false (CLI --time-sig): this session only, never written to the song's store.
+    void setBeatsPerBar(int n, bool persist = true);
+    int beatsPerBarOverride() const { return m_sessionBpb >= 0 ? m_sessionBpb : m_state.beatsPerBar; }
 
     // ---- sections ----------------------------------------------------------------
     const std::vector<Section>& sections() const { return m_state.sections; }
@@ -146,6 +151,9 @@ public:
     // ---- trainer -------------------------------------------------------------------
     TrainerSettings trainer() const;
     void setTrainer(const TrainerSettings& t);
+    // Test harnesses (--count-in-check): hold the song's saved speed-up off for this session
+    // without changing or saving it; false applies the saved trainer again.
+    void suspendSpeedTrainer(bool on) { m_speedUpSuspended = on; applyTrainer(); }
     void setCrossfadeMs(double ms);
 
     // Views register here to repaint when anything changes.
@@ -185,6 +193,7 @@ private:
     std::string m_path;
     int64_t m_a = 0, m_b = 0;
     SongLoopState m_state;
+    int m_sessionBpb = -1;               // CLI --time-sig for this song only (-1 = none, 0 = detected)
     SongAnalysis m_analysis;
     std::vector<int64_t> m_bars, m_beats;
     bool m_analysisReady = false;
@@ -193,6 +202,7 @@ private:
     std::vector<std::function<void()>> m_listeners;
     int m_lastPasses = -1;
     double m_lastTrainerSpeed = -1;
+    bool m_speedUpSuspended = false;
     bool m_edgeDrag = false;
     bool m_edgeDragB = false;
     NudgeStep m_nudgeStep = NudgeStep::Ms10;

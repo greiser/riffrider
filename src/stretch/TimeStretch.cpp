@@ -160,16 +160,10 @@ void PeakLimiter::process(float* lr, size_t frames, bool active) noexcept
 //                                                   --> [emit] --> PeakLimiter --> fades --> out
 // ---------------------------------------------------------------------------
 RubberBandStretch::RubberBandStretch(StretchConfig cfg) : m_cfg(cfg) {}
-RubberBandStretch::~RubberBandStretch() = default;
+RubberBandStretch::~RubberBandStretch() { dropSpares(); }
 
-void RubberBandStretch::prepare(int sampleRate, int channels, size_t maxBlockFrames)
+std::unique_ptr<RubberBandStretcher> RubberBandStretch::makeRb(double sp, double ps) const
 {
-    m_sampleRate = sampleRate > 0 ? sampleRate : 44100;
-    // The engine format is always interleaved stereo (rm::kChannels); the
-    // restorer and limiter are written for exactly that.
-    m_channels = 2;
-    (void)channels;
-
     RubberBandStretcher::Options o =
         RubberBandStretcher::OptionProcessRealTime |
         RubberBandStretcher::OptionEngineFiner |
@@ -185,9 +179,21 @@ void RubberBandStretch::prepare(int sampleRate, int channels, size_t maxBlockFra
         (m_cfg.windowShort ? RubberBandStretcher::OptionWindowShort
                            : RubberBandStretcher::OptionWindowStandard);
 
+    return std::make_unique<RubberBandStretcher>(size_t(m_sampleRate), size_t(m_channels), o, 1.0 / sp, ps);
+}
+
+void RubberBandStretch::prepare(int sampleRate, int channels, size_t maxBlockFrames)
+{
+    dropSpares();
+    m_sampleRate = sampleRate > 0 ? sampleRate : 44100;
+    // The engine format is always interleaved stereo (rm::kChannels); the
+    // restorer and limiter are written for exactly that.
+    m_channels = 2;
+    (void)channels;
+
     const double sp = std::clamp(m_speed.load(), 0.05, 4.0);
     const double ps = PitchScaleFromSemitones(m_pitchSemis.load());
-    m_rb = std::make_unique<RubberBandStretcher>(size_t(m_sampleRate), size_t(m_channels), o, 1.0 / sp, ps);
+    m_rb = makeRb(sp, ps);
     m_rb->setMaxProcessSize(m_inChunk);
     m_appliedSpeed = sp;
     m_appliedPitch = ps;
@@ -248,6 +254,8 @@ void RubberBandStretch::prepare(int sampleRate, int channels, size_t maxBlockFra
     m_startDelay = m_rb->getStartDelay();
     m_restorer.reset();
     m_limiter.reset();
+    m_prepared = true;
+    maintain();                                         // (countin) the spare for resetCold()
 }
 
 void RubberBandStretch::setSpeed(double speed) noexcept
@@ -266,7 +274,68 @@ void RubberBandStretch::reset() noexcept
     // Deferred to the next process() call (on the audio thread) so the old
     // stream can be faded out instead of being cut (no click on seek).
     m_resetPending = true;
+    m_coldNoFade = false;
     m_latency = 0;
+}
+
+void RubberBandStretch::resetCold() noexcept
+{
+    // (countin) The old stream already ended (the count-in replaced it): no
+    // fade-out, prime at once exactly as a fresh render's first block does.
+    m_resetPending = true;
+    m_latency = 0;
+    m_lastProcess = {};
+    m_coldNoFade = true;
+    // Rubber Band's reset() keeps some analysis state from the stream before (R3 phase / scale data),
+    // so a restart after music would not be the same audio as a fresh start. Swap in the spare: a new
+    // stretcher warmed up off the audio thread exactly as prepare() warms one (maintain()). Pointer
+    // swaps only; the used one is retired for maintain() to delete. No spare ready: plain reset().
+    RubberBandStretcher* fresh = m_spare.exchange(nullptr, std::memory_order_acq_rel);
+    if (!fresh) return;
+    if (m_retired.load(std::memory_order_acquire) != nullptr) {
+        m_spare.store(fresh, std::memory_order_release);
+        return;
+    }
+    RubberBandStretcher* old = m_rb.release();
+    m_rb.reset(fresh);
+    m_appliedSpeed = m_spareSpeed;
+    m_appliedPitch = m_sparePitch;
+    m_retired.store(old, std::memory_order_release);
+}
+
+void RubberBandStretch::maintain()
+{
+    delete m_retired.exchange(nullptr, std::memory_order_acq_rel);
+    if (m_spare.load(std::memory_order_acquire) || !m_prepared) return;   // never reads m_rb (the audio thread swaps it)
+    // Built and warmed up at 100 % speed and no pitch shift, as prepare() builds one when a song is
+    // loaded (the warm-up ratio stays in Rubber Band's state); the current speed and pitch are applied
+    // when it starts. So every count-in start is the same audio as playback started on a freshly
+    // loaded song, whatever played before.
+    const double sp = 1.0, ps = 1.0;
+    std::unique_ptr<RubberBandStretcher> rb = makeRb(sp, ps);
+    rb->setMaxProcessSize(m_inChunk);
+    // The warm-up prepare() gives a new stretcher: ~0.2 s of silence through it, then reset.
+    std::vector<std::vector<float>> in(size_t(m_channels), std::vector<float>(m_inChunk, 0.0f));
+    std::vector<std::vector<float>> out(size_t(m_channels), std::vector<float>(4096, 0.0f));
+    std::vector<const float*> ip;
+    std::vector<float*> op;
+    for (int c = 0; c < m_channels; ++c) { ip.push_back(in[size_t(c)].data()); op.push_back(out[size_t(c)].data()); }
+    for (size_t left = 8192; left > 0;) {
+        const size_t req = std::min({rb->getSamplesRequired() == 0 ? size_t(256) : rb->getSamplesRequired(), m_inChunk, left});
+        rb->process(ip.data(), req, false);
+        left -= req;
+        for (int avail = rb->available(); avail > 0; avail = rb->available()) rb->retrieve(op.data(), std::min<size_t>(size_t(avail), 4096));
+    }
+    rb->reset();
+    m_spareSpeed = sp;
+    m_sparePitch = ps;
+    m_spare.store(rb.release(), std::memory_order_release);
+}
+
+void RubberBandStretch::dropSpares() noexcept
+{
+    delete m_spare.exchange(nullptr);
+    delete m_retired.exchange(nullptr);
 }
 
 double RubberBandStretch::latencyMs() const noexcept
@@ -306,7 +375,8 @@ void RubberBandStretch::prime() noexcept
     m_toDrop = 0;
     if (!m_warming)
         while (m_padLeft > 0) padStep();                // cold start: all at once
-    m_fadeIn = kFadeInFrames;
+    m_fadeIn = m_coldNoFade ? 0 : kFadeInFrames;   // after a count-in the music enters on its first sample
+    m_coldNoFade = false;
     m_restorer.reset();
     m_limiter.reset();
     m_limiterSkip = useLimiter() ? size_t(PeakLimiter::kLookahead) : 0;

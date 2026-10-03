@@ -6,8 +6,7 @@
 //   --loop-xfade <ms>         seam crossfade length (default 8, 0 = hard splice)
 //   --sections <list>         replace the song's sections: "Intro@0:12.5,Verse 1@12.5:40"
 //   --detect-sections         replace the song's sections with auto-detected ones
-//   --count-in <beats>        count-in clicks before the loop (0 = off)
-//   --count-in-every-pass     count in before every pass, not just the first
+//   (--count-in / --count-in-every-pass moved to the count-in piece: src/countin/CountInCli.cpp)
 //   --trainer <S:STEP:N:T>    auto speed-up: start S%, +STEP% every N passes, up to T% ("off" disables)
 //   --loop-report <file>      write loop/grid/sections facts as JSON (frames + seconds)
 //   --loop-selftest           drive the loop UI with synthesized mouse/key events, log PASS/FAIL
@@ -59,8 +58,6 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("loop-xfade", "loop seam crossfade in ms (default 8, 0 = hard splice)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("sections", "replace sections: \"Name@A:B,Name@A:B\" (seconds)", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("detect-sections", "replace sections with auto-detected ones");
-    p.AddLongOption("count-in", "count-in beats before the loop (0 = off)", wxCMD_LINE_VAL_STRING);
-    p.AddLongSwitch("count-in-every-pass", "count in before every loop pass");
     p.AddLongOption("trainer", "auto speed-up START:STEP:EVERY:TARGET (percent, passes), or off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("loop-type", "type into the loop range fields: \"start.time=1:04.700,end.bars=38.1\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("section-type", "type into the sections list editors: \"3.start=1:04.700,3.end=1:15.2\"", wxCMD_LINE_VAL_STRING);
@@ -230,13 +227,6 @@ void Apply(CliContext& c)
 
     TrainerSettings t = L->trainer();
     bool trainerChanged = false;
-    if (auto ci = c.number("count-in")) {
-        if (*ci < 0 || *ci > 16) { c.fail("--count-in expects 0..16 beats"); return; }
-        t.countInBeats = int(*ci);
-        trainerChanged = true;
-    }
-    if (c.exitCode) return;
-    if (c.has("count-in-every-pass")) { t.countInEveryPass = true; trainerChanged = true; }
     if (auto tr = c.str("trainer"); tr && *tr == "off") {
         t.speedUp = false;
         trainerChanged = true;

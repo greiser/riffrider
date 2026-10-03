@@ -31,10 +31,13 @@ public:
     int64_t pos = 0;
     bool ended = false;
     bool discontinuity = false;
+    bool barrier = false;          // stopped before a loop jump for a count-in
+    int64_t barrierTo = 0;         // where that jump goes
+    int64_t jumpCount = 0;         // jumps taken (a pass end measured from a count-in start is only exact without one)
 
     size_t pull(float* dst, size_t frames) noexcept override
     {
-        if (!source) return 0;
+        if (!source || barrier) return 0;
         size_t done = 0;
         int jumps = 0;
         while (done < frames) {
@@ -51,8 +54,17 @@ public:
                 }
             }
             if (d.jumpTo >= 0 && d.readable <= want) {
+                if (loop && loop->countInBeforeJump(pos, d.jumpTo)) {
+                    // Count-in between passes: end the stream here (the stretcher
+                    // drains its tail); the engine takes the jump after the clicks.
+                    barrier = true;
+                    barrierTo = d.jumpTo;
+                    ended = true;
+                    break;
+                }
                 if (loop) loop->onJump(pos, d.jumpTo);
                 pos = d.jumpTo;
+                ++jumpCount;
                 discontinuity = true;
                 ended = false;
                 if (++jumps > 8) break;           // degenerate (zero-length) loop guard
@@ -74,7 +86,7 @@ struct PlaybackEngine::Slot {
     uint32_t frames = 0;
     uint32_t epoch = 0;          // m_epoch when rendered (stale after a flush)
     uint32_t gen = 0;            // m_seekGen when rendered (stale playhead after a seek)
-    int64_t playhead = 0;        // audible position after this block
+    int64_t playhead = 0;        // audible position after this block (-1: unchanged)
     bool end = false;            // the source ended in this block
 };
 
@@ -88,6 +100,7 @@ static void DataCallback(ma_device* dev, void* out, const void*, ma_uint32 frame
 PlaybackEngine::PlaybackEngine()
     : m_stretch(CreateDefaultTimeStretch()), m_reader(std::make_unique<Reader>()), m_slots(std::make_unique<Slot[]>(kSlots))
 {
+    m_stage.assign(4 * kMaxBlock * kChannels, 0.0f);
     m_stretch->prepare(kEngineSampleRate, kChannels, kMaxBlock);
     // First touch of the FIFO here, not in the first callback.
     for (uint32_t i = 0; i < kSlots; ++i) std::memset(m_slots[i].data, 0, sizeof m_slots[i].data);
@@ -229,10 +242,11 @@ bool PlaybackEngine::renderSlot()
     Slot& s = m_slots[w % kSlots];
     s.epoch = m_epoch.load(std::memory_order_relaxed);     // only changes under the graph mutex
     const uint32_t block = uint32_t(std::clamp(m_sampleRate.load() / 100, 64, int(kSlotFrames)));
-    int64_t ph = 0;
-    bool ended = false, seeked = false;
-    renderChunk(s.data, block, ph, ended, seeked);
-    if (seeked) {
+    int64_t ph = -1;
+    bool ended = false, seeked = false, counting = false;
+    m_blockFrames = block;
+    renderChunk(s.data, block, ph, ended, seeked, counting, false);
+    if (seeked && !counting) {
         m_endQueued = false;
         // A seek while playing: the stretcher's first block is a short fade of
         // its stale queue followed by silence while it re-primes. That queue
@@ -379,7 +393,7 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
         done += n;
         m_fifoFrames.fetch_sub(n);
         if (m_readOffset == s.frames) {
-            if (m_pendingSeek.load() == kNoSeek) m_playhead = s.playhead;
+            if (s.playhead >= 0 && m_pendingSeek.load() == kNoSeek) m_playhead = s.playhead;
             const bool end = s.end;
             m_readOffset = 0;
             m_slotR.store(r + 1, std::memory_order_release);
@@ -407,6 +421,11 @@ void PlaybackEngine::setSource(AudioSourcePtr src)
     m_reader->source = m_source.get();
     m_reader->pos = 0;
     m_reader->ended = false;
+    m_reader->barrier = false;
+    m_ciPendingFrames = 0;
+    m_segExact = false;
+    stopStage();
+    m_ciCancel = true;
     m_length = m_source ? m_source->length() : 0;
     m_sampleRate = m_source ? m_source->sampleRate() : kEngineSampleRate;
     m_stretch->prepare(m_sampleRate, kChannels, kMaxBlock);
@@ -437,30 +456,94 @@ void PlaybackEngine::setLoopController(LoopControllerPtr lc)
 
 LoopControllerPtr PlaybackEngine::loopController() const { std::lock_guard lock(m_graphMutex); return m_loop; }
 
+void PlaybackEngine::setCountIn(CountInPtr ci)
+{
+    std::lock_guard lock(m_graphMutex);
+    m_countIn = std::move(ci);
+    m_ciPendingFrames = 0;
+    m_ciCancel = true;
+}
+
+int64_t PlaybackEngine::countInFramesForStart() const
+{
+    CountInPtr ci;
+    {
+        std::lock_guard lock(m_graphMutex);
+        ci = m_countIn;
+    }
+    return ci ? ci->plan(ICountIn::Trigger::Play, position(), m_stretch->speed()).frames : 0;
+}
+
+bool PlaybackEngine::armCountIn(ICountIn::Trigger t, int64_t pos, uint32_t seekGen, int64_t& start)
+{
+    CountInPtr ci;
+    {
+        std::lock_guard lock(m_graphMutex);
+        ci = m_countIn;
+    }
+    if (!ci) return false;
+    const ICountIn::Plan p = ci->plan(t, pos, m_stretch->speed());
+    if (p.frames <= 0) return false;
+    start = std::clamp<int64_t>(p.startPos >= 0 ? p.startPos : pos, 0, m_length.load());
+    m_ciPendingPos.store(start, std::memory_order_relaxed);
+    m_ciPendingTrigger.store(int(t), std::memory_order_relaxed);
+    m_ciPendingGen.store(seekGen, std::memory_order_relaxed);
+    m_ciPendingFrames.store(p.frames, std::memory_order_seq_cst);
+    return true;
+}
+
 void PlaybackEngine::play()
 {
     if (m_length.load() <= 0) return;
     if (position() >= m_length.load()) seek(0);
+    if (!m_playing.load()) {
+        m_freshStart = true;
+        int64_t start = 0;
+        if (armCountIn(ICountIn::Trigger::Play, position(), kNoGen, start)) {
+            m_playhead = start;
+            // Render-ahead: what was queued before the pause continues the old
+            // position; the count-in restarts at `start` instead.
+            if (m_worker.joinable()) {
+                std::lock_guard lock(m_graphMutex);
+                flushAhead();
+            }
+        }
+    }
     m_prerolling = true;
     m_playing = true;
     wakeWorker();
 }
-void PlaybackEngine::pause() { m_playing = false; }
-void PlaybackEngine::stop() { m_playing = false; seek(0); }
+void PlaybackEngine::pause()
+{
+    m_playing = false;
+    m_ciPendingFrames = 0;
+    m_ciCancel = true;
+}
+void PlaybackEngine::stop() { pause(); seek(0); }
 
 void PlaybackEngine::seek(int64_t frame)
 {
     frame = std::clamp<int64_t>(frame, 0, m_length.load());
     const uint32_t gen = nextSeekGen();
-    m_pendingSeek.store(PackSeek(gen, frame), std::memory_order_release);
-    m_playhead = frame;                 // report immediately for a responsive UI
+    int64_t shown = frame;
+    // A seek while playing counts in (when on). The plan is armed BEFORE the
+    // seek is published, so the graph thread never sees the seek without it.
+    if (m_playing.load()) {
+        int64_t start = 0;
+        if (armCountIn(ICountIn::Trigger::Seek, frame, gen, start)) shown = start;
+    }
+    m_pendingSeek.store(PackSeek(gen, frame), std::memory_order_seq_cst);
+    m_playhead = shown;                 // report immediately for a responsive UI
     if (!m_playing) {
         // Paused: apply now so the position is exact even with no device callback.
         std::lock_guard lock(m_graphMutex);
         const uint64_t v = m_pendingSeek.exchange(kNoSeek);
         if (v != kNoSeek) {
+            stopStage();
+            m_segExact = false;
             m_reader->pos = SeekFrame(v);
             m_reader->ended = false;
+            m_reader->barrier = false;
             m_stretch->reset();
             m_renderGen = SeekGen(v);
         }
@@ -483,23 +566,226 @@ void PlaybackEngine::setSpeed(double speed)
 }
 double PlaybackEngine::speed() const { return m_stretch->speed(); }
 
-size_t PlaybackEngine::renderChunk(float* out, size_t frames, int64_t& playhead, bool& ended, bool& seeked) noexcept
+// Music through the stretcher. After a count-in the music is produced in whole
+// blocks aligned to its first frame (the stage), exactly as a fresh start would
+// call the stretcher, so the music after the clicks is the same audio as
+// starting playback (or a render) at that frame without a count-in.
+// A loop pass that asked for a count-in ends the stream at the seam (the
+// reader's barrier): the stretcher drains its tail, then the jump is taken here
+// and the count-in plan starts (m_ciTotal > 0).
+size_t PlaybackEngine::renderMusic(float* out, size_t frames) noexcept
 {
-    const uint64_t v = m_pendingSeek.exchange(kNoSeek, std::memory_order_acq_rel);
-    seeked = v != kNoSeek;
-    if (seeked) {
-        m_reader->pos = SeekFrame(v);
+    size_t done = 0;
+    int guard = 0;
+    if (m_segExact && (m_stretch->speed() != m_segSpeed || m_reader->jumpCount != m_segJumps)) m_segExact = false;
+    while (done < frames && ++guard < 64) {
+        if (m_stagePos < m_stageLen) {
+            const size_t n = std::min(frames - done, m_stageLen - m_stagePos);
+            std::memcpy(out + done * kChannels, m_stage.data() + m_stagePos * kChannels, n * kChannels * sizeof(float));
+            m_stagePos += n;
+            done += n;
+            continue;
+        }
+        bool shortRead;
+        if (m_reader->barrier || (m_stageBlock > 0 && !m_stageEnded)) {
+            if (m_stageEnded) {
+                shortRead = true;                        // stage drained after the last (short) block
+            } else {
+                // Staged blocks; or, once the read head stopped at a loop seam for a count-in, the
+                // whole drained tail at once, so trailing digital silence can be dropped and the
+                // count-in starts as soon as the pass has sounded.
+                const size_t blk = m_stageBlock > 0 ? m_stageBlock : kMaxBlock;
+                const size_t cap = m_stage.size() / kChannels;
+                m_stageLen = m_stagePos = 0;
+                bool cut = false;
+                do {
+                    const size_t want = std::min(blk, cap - m_stageLen);
+                    const size_t got0 = m_stretch->process(*m_reader, m_stage.data() + m_stageLen * kChannels, want);
+                    const size_t got = passClip(got0, cut);
+                    m_stageLen += got;
+                    if (cut || got0 < want) { m_stageEnded = true; break; }
+                } while (m_reader->barrier && m_stageLen + blk <= cap);
+                if (m_stageEnded && m_reader->barrier && !cut)
+                    while (m_stageLen > 0 && m_stage[m_stageLen * kChannels - 1] == 0.0f && m_stage[m_stageLen * kChannels - 2] == 0.0f)
+                        --m_stageLen;
+                continue;
+            }
+        } else {
+            const size_t want = frames - done;
+            bool cut = false;
+            const size_t got = passClip(m_stretch->process(*m_reader, out + done * kChannels, want), cut);
+            done += got;
+            shortRead = got < want;
+            if (shortRead && m_reader->barrier && !cut)  // drained in this call (inexact pass): drop trailing digital silence
+                for (size_t keep = done - got; done > keep && out[done * kChannels - 1] == 0.0f && out[done * kChannels - 2] == 0.0f;) --done;
+        }
+        if (!shortRead) continue;
+        if (!m_reader->barrier) break;                   // end of the song
+        const int64_t from = m_reader->pos, to = m_reader->barrierTo;
+        m_reader->barrier = false;
         m_reader->ended = false;
-        m_stretch->reset();
+        stopStage();
+        if (m_loop) m_loop->onJump(from, to);         // passes / trainer speed step happen here
+        m_reader->pos = to;
+        m_segExact = false;
+        m_stretch->resetCold();
+        const ICountIn::Plan p = m_countIn ? m_countIn->plan(ICountIn::Trigger::LoopPass, to, m_stretch->speed())
+                                           : ICountIn::Plan{};
+        if (p.frames > 0) {
+            if (m_loop) m_loop->startsAfterCountIn(to);
+            m_ciTotal = p.frames;
+            m_ciDone = 0;
+            m_ciTrigger = int(ICountIn::Trigger::LoopPass);
+            m_ciSource = to;
+            break;
+        }
+    }
+    return done;
+}
+
+size_t PlaybackEngine::passClip(size_t got, bool& cut) noexcept
+{
+    // A loop pass that started cold after a count-in: its output frame k is source frame start + k x speed,
+    // so the pass ends exactly at output frame round((B - start) / speed). The stretcher's drained tail
+    // after B (a decaying smear) is dropped there, and the next count-in starts on the loop's beat grid.
+    cut = false;
+    if (!m_segExact) return got;
+    if (m_reader->barrier) {
+        const int64_t allowed = std::llround(double(m_reader->pos - m_segSrc) / m_segSpeed);
+        const int64_t keep = std::clamp<int64_t>(allowed - m_segOut, 0, int64_t(got));
+        cut = m_segOut + int64_t(got) >= allowed;
+        got = size_t(keep);
+    }
+    m_segOut += int64_t(got);
+    return got;
+}
+
+void PlaybackEngine::stopStage() noexcept
+{
+    m_stageBlock = 0;
+    m_stageLen = m_stagePos = 0;
+    m_stageEnded = false;
+}
+
+void PlaybackEngine::renderChunk(float* out, size_t frames, int64_t& playhead, bool& ended, bool& seeked, bool& counting,
+                                 bool fadeOld) noexcept
+{
+    playhead = -1;
+    ended = seeked = counting = false;
+    int64_t outBase = m_outCount;
+    m_outCount += int64_t(frames);
+    if (m_freshStart.exchange(false)) m_musicLive = false;
+    if (m_ciCancel.exchange(false) && m_ciTotal > 0) {
+        m_ciTotal = m_ciDone = 0;
+        if (m_countIn) m_countIn->cancel();
+    }
+    // The seek first, then the count-in plan: seek() arms its plan before it
+    // publishes the seek, so a seek seen here is seen with its plan.
+    const uint64_t v = m_pendingSeek.exchange(kNoSeek, std::memory_order_seq_cst);
+    const int64_t ciFrames = m_ciPendingFrames.exchange(0, std::memory_order_seq_cst);
+    if (v != kNoSeek) {
+        seeked = true;
         m_renderGen = SeekGen(v);
     }
+    if (ciFrames > 0) {
+        m_ciGen = m_ciPendingGen.load(std::memory_order_relaxed);
+        const int64_t start = m_ciPendingPos.load(std::memory_order_relaxed);
+        if (fadeOld && m_musicLive && frames > 0 && m_ciTotal == 0) {
+            // Seek while playing: fade the old stream out over ~3 ms, then count in.
+            const size_t n = std::min<size_t>(frames, 128);
+            const size_t got = renderMusic(out, n);
+            for (size_t i = 0; i < got; ++i) {
+                const float g = float(got - i) / float(got + 1);
+                out[i * kChannels] *= g;
+                out[i * kChannels + 1] *= g;
+            }
+            if (got < n) std::memset(out + got * kChannels, 0, (n - got) * kChannels * sizeof(float));
+            out += n * kChannels;
+            frames -= n;
+            outBase += int64_t(n);
+        }
+        stopStage();
+        m_reader->pos = start;                          // the plan's start position wins
+        m_reader->ended = false;
+        m_reader->barrier = false;
+        m_segExact = false;
+        m_stretch->resetCold();
+        if (m_loop) m_loop->startsAfterCountIn(start);
+        if (m_ciTotal > 0 && m_countIn) m_countIn->cancel();
+        m_ciTotal = ciFrames;
+        m_ciDone = 0;
+        m_ciTrigger = m_ciPendingTrigger.load(std::memory_order_relaxed);
+        m_ciSource = start;
+        playhead = start;
+    } else if (v != kNoSeek && SeekGen(v) != m_ciGen) {
+        // A plain seek (one whose count-in plan was taken already is done).
+        stopStage();
+        m_segExact = false;
+        m_reader->pos = SeekFrame(v);
+        m_reader->ended = false;
+        m_reader->barrier = false;
+        m_stretch->reset();
+    }
 
-    const size_t got = m_stretch->process(*m_reader, out, frames);
-    if (got < frames) std::memset(out + got * kChannels, 0, (frames - got) * kChannels * sizeof(float));
+    size_t done = 0;
+    while (done < frames) {
+        if (m_ciDone < m_ciTotal) {
+            counting = true;
+            if (m_ciDone == 0) {
+                const int k = m_ciEventCount.load(std::memory_order_relaxed);
+                if (k < int(m_ciEvents.size())) {
+                    m_ciEvents[size_t(k)] = {m_ciTrigger, outBase + int64_t(done), m_ciTotal, m_ciSource, m_stretch->speed()};
+                    m_ciEventCount.store(k + 1, std::memory_order_release);
+                }
+            }
+            const size_t n = size_t(std::min<int64_t>(int64_t(frames - done), m_ciTotal - m_ciDone));
+            if (m_countIn) m_countIn->render(out + done * kChannels, m_ciDone, n);
+            else std::memset(out + done * kChannels, 0, n * kChannels * sizeof(float));
+            m_ciDone += int64_t(n);
+            done += n;
+            m_musicLive = false;
+            playhead = m_ciSource;
+            if (m_ciDone >= m_ciTotal) {
+                m_ciTotal = m_ciDone = 0;
+                // Music from here in whole blocks aligned to its first frame.
+                m_stageBlock = std::clamp<size_t>(m_blockFrames, 1, kMaxBlock);
+                m_stageLen = m_stagePos = 0;
+                m_stageEnded = false;
+                // The music starts cold here: track the pass so it can end exactly at B.
+                m_segSrc = m_reader->pos;
+                m_segOut = 0;
+                m_segSpeed = m_stretch->speed();
+                m_segJumps = m_reader->jumpCount;
+                m_segExact = true;
+            }
+            m_ciRemainingPub = m_ciTotal - m_ciDone;
+            continue;
+        }
+        const size_t want = frames - done;
+        const size_t got = renderMusic(out + done * kChannels, want);
+        if (got > 0) m_musicLive = true;
+        done += got;
+        if (m_ciTotal > 0) {                            // loop-pass count-in starts now
+            playhead = m_ciSource;
+            continue;
+        }
 
-    playhead = std::clamp<int64_t>(m_reader->pos - m_stretch->latencySourceFrames(), 0, m_length.load());
-    ended = got < frames && m_reader->atEnd();
-    return got;
+        const int64_t staged = int64_t(std::llround(double(m_stageLen - m_stagePos) * m_stretch->speed()));
+        playhead = std::clamp<int64_t>(m_reader->pos - m_stretch->latencySourceFrames() - staged, 0, m_length.load());
+
+        if (got < want) {
+            std::memset(out + done * kChannels, 0, (frames - done) * kChannels * sizeof(float));
+            if (m_reader->atEnd()) {
+                ended = true;
+                playhead = m_length.load();
+                m_musicLive = false;
+                stopStage();
+            }
+            break;
+        }
+    }
+    if (m_ciPendingFrames.load() != 0) playhead = -1;   // a new plan is waiting: keep the UI's position
+    m_ciRemainingPub = m_ciTotal - m_ciDone;
 }
 
 void PlaybackEngine::renderDirect(float* out, uint32_t frames) noexcept
@@ -515,6 +801,7 @@ void PlaybackEngine::renderDirect(float* out, uint32_t frames) noexcept
 
 void PlaybackEngine::renderDirectLocked(float* out, uint32_t frames) noexcept
 {
+    m_blockFrames = std::min<size_t>(frames, kMaxBlock);
     size_t done = 0;
     while (done < frames) {
         const size_t n = std::min<size_t>(kMaxBlock, frames - done);
@@ -522,10 +809,10 @@ void PlaybackEngine::renderDirectLocked(float* out, uint32_t frames) noexcept
             std::memset(out + done * kChannels, 0, (frames - done) * kChannels * sizeof(float));
             break;
         }
-        int64_t ph = 0;
-        bool ended = false, seeked = false;
-        renderChunk(out + done * kChannels, n, ph, ended, seeked);
-        if (m_pendingSeek.load() == kNoSeek) m_playhead = ph;
+        int64_t ph = -1;
+        bool ended = false, seeked = false, counting = false;
+        renderChunk(out + done * kChannels, n, ph, ended, seeked, counting, true);
+        if (ph >= 0 && m_pendingSeek.load() == kNoSeek) m_playhead = ph;
         if (ended) {
             m_playing = false;
             m_playhead = m_length.load();
@@ -549,11 +836,27 @@ std::vector<float> PlaybackEngine::renderOffline(int64_t frames)
     if (hadDevice) ma_device_stop(m_device);
     m_offline = true;                   // render thread idles from here on
     result.reserve(size_t(frames) * kChannels);
+    // A render is a fresh "play": it counts in like play() does.
+    m_freshStart = true;
+    m_ciCancel = true;
+    m_ciPendingFrames = 0;
+    m_outCount = 0;
+    m_ciEventCount = 0;
+    if (int64_t start = 0; armCountIn(ICountIn::Trigger::Play, position(), kNoGen, start)) m_playhead = start;
     m_playing = true;
     std::vector<float> block(kMaxBlock * kChannels);
     int64_t done = 0;
+    // Seeks while playing at given output frames (--render-seek): exactly what a click on the
+    // waveform during playback does (seek() -> count-in when it is on).
+    std::vector<std::pair<int64_t, int64_t>> seeks = m_renderSeeks;
+    std::sort(seeks.begin(), seeks.end());
+    size_t nextSeek = 0;
     while (done < frames && m_playing.load()) {
-        const uint32_t n = uint32_t(std::min<int64_t>(int64_t(kMaxBlock), frames - done));
+        while (nextSeek < seeks.size() && seeks[nextSeek].first <= done) seek(seeks[nextSeek++].second);
+        int64_t lim = std::min<int64_t>(int64_t(kMaxBlock), frames - done);
+        if (nextSeek < seeks.size()) lim = std::min<int64_t>(lim, seeks[nextSeek].first - done);
+        const uint32_t n = uint32_t(lim);
+        m_stretch->maintain();                       // what the UI timer does while playing
         {
             // Blocking lock (a render never drops a block); the render thread
             // does not take it for a block while m_offline is set.

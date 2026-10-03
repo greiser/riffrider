@@ -11,10 +11,11 @@
 //    that leads up to A, [A-X, A). The wrap then lands on A with the waveform
 //    already continuous, so the pass length is unchanged (exactly B - A), the
 //    attack at A plays bit-exact and the downbeat at B never leaks in.
-//    Starting/seeking playback and the end of a count-in get a 2 ms fade-in.
-//  * Count-in (trainer): N metronome clicks at the song tempo before a pass
-//    (first pass only, or every pass). The head is held at A meanwhile; the
-//    clicks go through the stretcher so they follow the practice speed.
+//    Starting/seeking playback gets a 2 ms fade-in.
+//  * Count-in (trainer, every pass): the pass ends at B, the engine plays the
+//    count-in (src/countin, output domain, exact at any speed) and the next
+//    pass starts at A on the downbeat after the clicks (countInBeforeJump).
+//    The count-in before the first pass is the engine's ordinary start count-in.
 //  * Auto speed-up (trainer): every N passes the speed goes up by a step until
 //    a target is reached (applied exactly at the loop seam).
 //
@@ -58,12 +59,11 @@ public:
     void setCrossfadeFrames(int frames);                 // 0 = hard splice
     int crossfadeFrames() const { return m_xfade; }
 
-    // Count-in: `beats` clicks (0 = off) of `beatFrames` source frames each;
-    // the first click of each bar (every `beatsPerBar`) is accented.
-    void setCountIn(int beats, int64_t beatFrames, int beatsPerBar, bool everyPass);
+    // Count-in before every pass: beats > 0 and everyPass = the pass stops at B
+    // for the engine's count-in (the clicks are the count-in piece's, CountIn.h).
+    void setCountIn(int beats, bool everyPass);
     int countInBeats() const { return m_ciBeats; }
     bool countInEveryPass() const { return m_ciEveryPass; }
-    bool inCountIn() const { return m_ciActive; }         // approximate, for the UI
 
     // Auto speed-up trainer. Speeds are factors (1.0 = original tempo).
     void setSpeedTrainer(bool on, double startSpeed, double step, int everyPasses, double target);
@@ -75,12 +75,12 @@ public:
     LoopDecision decide(int64_t pos, int64_t maxFrames) noexcept override;
     void onJump(int64_t from, int64_t to) noexcept override;
     void processRead(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept override;
+    bool countInBeforeJump(int64_t from, int64_t to) noexcept override;
+    void startsAfterCountIn(int64_t pos) noexcept override { m_expected = pos; m_headDone = m_headLen = 0; }
 
 private:
     void readRegion(int64_t& a, int64_t& b) const noexcept;
     int effectiveFade(int64_t a, int64_t b) const noexcept;
-    void startCountIn() noexcept;
-    float clickSample(int64_t i) const noexcept;
 
     PlaybackEngine* m_engine;
 
@@ -90,8 +90,6 @@ private:
     std::atomic<bool> m_enabled{false};
     std::atomic<int> m_xfade{0};
     std::atomic<int> m_ciBeats{0};
-    std::atomic<int64_t> m_ciBeatFrames{22050};
-    std::atomic<int> m_ciBeatsPerBar{4};
     std::atomic<bool> m_ciEveryPass{false};
     std::atomic<bool> m_trOn{false};
     std::atomic<double> m_trStart{0.7}, m_trStep{0.05}, m_trTarget{1.0};
@@ -101,14 +99,10 @@ private:
     std::atomic<int> m_passes{0};
     std::atomic<int> m_trainerPasses{0};
     std::atomic<double> m_trSpeed{1.0};
-    std::atomic<bool> m_ciActive{false};
 
     // audio-thread state
     int64_t m_expected = -1;        // position the next read continues from
-    bool m_holding = false;         // current decision is a count-in "hold at A"
-    int m_headDone = 0, m_headLen = 0;   // short fade-in after a seek / count-in
-    int64_t m_ciRemaining = 0, m_ciPos = 0, m_ciBeatLen = 0;
-    int m_ciBpb = 4;
+    int m_headDone = 0, m_headLen = 0;   // short fade-in after a seek / forced wrap
     std::vector<float> m_scratch;   // pre-A read buffer (sized once in the ctor)
     std::atomic<int64_t> m_wrapFrom[kJumpLog] = {}, m_wrapTo[kJumpLog] = {};
     std::atomic<uint32_t> m_wrapCount{0};

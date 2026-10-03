@@ -3,9 +3,12 @@
 // char hook) and checks the resulting loop state. Owned by: loop piece.
 #include "app/AppContext.h"
 #include "app/Log.h"
+#include "audio/PlaybackEngine.h"
+#include "countin/CountIn.h"
 #include "loop/LoopControls.h"
 #include "loop/LoopLane.h"
 #include "loop/LoopRange.h"
+#include "loop/LoopSidePanel.h"
 #include "waveform/WaveformPanel.h"
 
 #include <wx/event.h>
@@ -140,9 +143,11 @@ int RunLoopSelfTest(LoopControls& L)
     T.check(L.loopB() == bars[22], "] sets B at the playhead", L.loopB(), bars[22]);
 
     // 8. sections: save, loop by digit, click a chip
+    // (When the song's saved sections already hold this exact loop, M selects that section instead.)
     const size_t n0 = L.sections().size();
+    const size_t want = n0 + (L.activeSection() >= 0 ? 0 : 1);
     T.key('M');
-    T.check(L.sections().size() == n0 + 1 && L.activeSection() >= 0, "M saves the loop as a section", long(L.sections().size()), long(n0 + 1));
+    T.check(L.sections().size() == want && L.activeSection() >= 0, "M saves the loop as a section", long(L.sections().size()), long(want));
     T.key('1');
     T.check(!L.sections().empty() && L.loopA() == L.sections()[0].a && L.loopB() == L.sections()[0].b, "1 loops section 1",
             L.loopA(), L.sections().empty() ? 0 : L.sections()[0].a);
@@ -246,6 +251,112 @@ int RunLoopSelfTest(LoopControls& L)
         while (!L.sections().empty()) L.removeSection(0);
         for (const auto& sec0 : saved) L.addSection(sec0.name, sec0.a, sec0.b);
         L.setZeroCross(zc);
+    }
+
+    // 10. Trainer count-in before every pass (one app-wide count-in setting, played by the engine):
+    //     count-in, pass A..B, count-in, A again exactly one beat after the last click.
+    {
+        const CountInSettings savedCi = CountIn::Get().settings();
+        const TrainerSettings savedT = L.trainer();
+        const double savedSpeed = engine.speed();
+        const bool wasOn = L.enabled();
+        const int64_t a0 = L.loopA(), b0 = L.loopB();
+        const int bpb = L.analysisReady() ? L.analysis().beatsPerBar : 4;
+        TrainerSettings t = savedT;
+        t.countInBeats = bpb;
+        t.countInEveryPass = true;
+        t.speedUp = false;
+        L.setTrainer(t);
+        T.check(CountIn::Get().settings().enabled && CountIn::Get().settings().bars == 1 && CountIn::Get().settings().everyPass,
+                "trainer count-in writes the app-wide count-in (1 bar, every pass)", CountIn::Get().settings().bars, 1);
+        CountInSettings two = CountIn::Get().settings();
+        two.bars = 2;
+        CountIn::Get().setSettings(two);
+        T.check(L.trainer().countInBeats == 2 * bpb, "transport count-in length shows in the trainer", L.trainer().countInBeats, 2 * bpb);
+        two.bars = 1;
+        CountIn::Get().setSettings(two);
+
+        // The trainer panel shows the exact count-in length and never rewrites it when another
+        // trainer control is touched (3 beats chosen on the transport stays 3 beats).
+        if (LoopSidePanel* side = L.sidePanelImpl()) {
+            CountInSettings three = CountIn::Get().settings();
+            three.bars = 0;
+            three.beats = 3;
+            three.everyPass = false;
+            CountIn::Get().setSettings(three);
+            T.check(side->countInLengthShown() == "3 beats", "trainer dropdown shows the transport's 3 beats",
+                    long(side->countInLengthShown().length()), 7);
+            side->clickTrainerSwitch(1);                                   // every pass on
+            const CountInSettings& s1 = CountIn::Get().settings();
+            T.check(s1.bars == 0 && s1.beats == 3 && s1.everyPass && s1.enabled, "every-pass switch keeps 3 beats", s1.bars * 100 + s1.beats, 3);
+            side->clickTrainerSwitch(2);                                   // speed-up on, then off
+            side->clickTrainerSwitch(2);
+            const CountInSettings& s2 = CountIn::Get().settings();
+            T.check(s2.bars == 0 && s2.beats == 3, "speed-up switch keeps 3 beats", s2.bars * 100 + s2.beats, 3);
+            side->clickTrainerSwitch(0);                                   // count-in off, then on
+            side->clickTrainerSwitch(0);
+            const CountInSettings& s3 = CountIn::Get().settings();
+            T.check(s3.enabled && s3.bars == 0 && s3.beats == 3, "count-in switch off/on keeps 3 beats", s3.bars * 100 + s3.beats, 3);
+            side->chooseCountInLength(1);                                  // 2 bars
+            T.check(CountIn::Get().settings().bars == 2 && side->countInLengthShown() == "2 bars", "trainer dropdown picks 2 bars",
+                    CountIn::Get().settings().bars, 2);
+            side->chooseCountInLength(2 + 4);                              // 5 beats
+            T.check(CountIn::Get().settings().bars == 0 && CountIn::Get().settings().beats == 5, "trainer dropdown picks 5 beats",
+                    CountIn::Get().settings().beats, 5);
+            CountIn::Get().setSettings(two);
+        }
+
+        // Time signature: 3/4 makes 1 bar = 3 clicks (accent every 3) and 3-beat bars; back to detected.
+        {
+            const int det = L.analysis().detectedBeatsPerBar;
+            const int other = det == 3 ? 4 : 3;
+            L.setBeatsPerBar(other, false);
+            const auto& g = L.bars();
+            const double bfr = L.beatFrames();
+            const double barBeats = g.size() > 30 ? double(g[30] - g[20]) / (10.0 * bfr) : 0.0;   // mean bar length in beats
+            T.check(L.analysis().beatsPerBar == other && L.trainer().countInBeats == other && std::abs(barBeats - other) < 0.05,
+                    "time signature change: 1-bar count-in and bar grid follow it (count, bar length x100 in beats)",
+                    L.trainer().countInBeats * 1000 + std::lround(barBeats * 100), other * 1000 + other * 100);
+            L.setBeatsPerBar(0, false);
+            T.check(L.analysis().beatsPerBar == det && L.trainer().countInBeats == det, "back to the detected time signature",
+                    L.analysis().beatsPerBar, det);
+        }
+
+        engine.setSpeed(1.0);
+        L.setRegion(bars[12], bars[13], true);
+        L.controller()->resetPasses();
+        const int64_t a = L.loopA(), b = L.loopB();
+        engine.timeStretch().prepare(engine.sampleRate(), kChannels, PlaybackEngine::kMaxBlock);
+        engine.seek(a);
+        const int64_t ci = engine.countInFramesForStart();
+        const int64_t bf = CountIn::Get().generator()->beatFramesAt(1.0);
+        const int64_t total = ci + (b - a) + engine.sampleRate() / 2 + ci + engine.sampleRate();
+        std::vector<float> out = engine.renderOffline(total);
+        out.resize(size_t(total) * kChannels, 0.0f);
+        engine.seek(a);
+        const auto clicks = FindCountInClicks(out, bf, float(CountIn::Get().settings().volume) / 100.0f);
+        T.check(int(clicks.size()) == 2 * bpb, "count-in before pass 1 and before pass 2", long(clicks.size()), 2 * bpb);
+        T.check(L.controller()->passes() == 1, "the count-in pass is counted once", L.controller()->passes(), 1);
+        if (int(clicks.size()) == 2 * bpb) {
+            const int64_t second = clicks[size_t(bpb)].frame;
+            bool spacing = true;
+            for (int k = 0; k < bpb; ++k)
+                spacing = spacing && clicks[size_t(k)].frame == k * bf && clicks[size_t(bpb + k)].frame == second + k * bf &&
+                          clicks[size_t(k)].accent == (k == 0) && clicks[size_t(bpb + k)].accent == (k == 0);
+            T.check(spacing, "both count-ins: one beat apart, beat 1 accented", second, ci + (b - a));
+            T.check(second - ci == b - a, "pass 2 count-in starts right where the pass ends (B)",
+                    second - ci, b - a);
+            const int64_t m2 = second + bpb * bf;
+            double d = 0;
+            for (int64_t k = 0; k < engine.sampleRate() && m2 + k < total; ++k)
+                for (int c = 0; c < kChannels; ++c)
+                    d = std::max(d, double(std::abs(out[size_t(ci + k) * kChannels + c] - out[size_t(m2 + k) * kChannels + c])));
+            T.check(d < 1e-6, "pass 2 starts on A one beat after its last click (same samples as pass 1)", long(d * 1e6), 0);
+        }
+        CountIn::Get().setSettings(savedCi);
+        L.setTrainer(savedT);
+        engine.setSpeed(savedSpeed);
+        L.setRegion(a0, b0, wasOn);
     }
 
     Log("selftest: %d passed, %d failed", T.passes, T.fails);

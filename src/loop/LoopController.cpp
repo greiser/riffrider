@@ -48,10 +48,8 @@ int64_t ABLoopController::end() const { return m_b.load(); }
 
 void ABLoopController::setCrossfadeFrames(int frames) { m_xfade = std::clamp(frames, 0, kMaxCrossfade); }
 
-void ABLoopController::setCountIn(int beats, int64_t beatFrames, int beatsPerBar, bool everyPass)
+void ABLoopController::setCountIn(int beats, bool everyPass)
 {
-    m_ciBeatFrames = std::max<int64_t>(beatFrames, 2000);
-    m_ciBeatsPerBar = std::max(1, beatsPerBar);
     m_ciEveryPass = everyPass;
     m_ciBeats = std::max(0, beats);
 }
@@ -87,55 +85,27 @@ int ABLoopController::effectiveFade(int64_t a, int64_t b) const noexcept
     return int(std::min<int64_t>(m_xfade.load(), (b - a) / 2));
 }
 
-void ABLoopController::startCountIn() noexcept
+bool ABLoopController::countInBeforeJump(int64_t from, int64_t to) noexcept
 {
-    const int beats = m_ciBeats.load();
-    m_ciBeatLen = m_ciBeatFrames.load();
-    m_ciBpb = m_ciBeatsPerBar.load();
-    m_ciRemaining = beats > 0 ? beats * m_ciBeatLen : 0;
-    m_ciPos = 0;
-    m_headDone = m_headLen = 0;           // music fades in when the count-in ends
-    m_ciActive = m_ciRemaining > 0;
-}
-
-float ABLoopController::clickSample(int64_t i) const noexcept
-{
-    const int64_t beat = i / m_ciBeatLen, off = i % m_ciBeatLen;
-    const int64_t len = kEngineSampleRate * 35 / 1000;
-    if (off >= len) return 0.0f;
-    const bool accent = (beat % m_ciBpb) == 0;
-    const double f = accent ? 1760.0 : 1320.0;
-    const double t = double(off) / kEngineSampleRate;
-    const double env = std::min(1.0, off / 40.0) * std::exp(-t / 0.007);
-    return float((accent ? 0.6 : 0.42) * env * std::sin(2 * kPi * f * t));
+    // Only a regular pass end at B (not a forced wrap of a moved loop).
+    if (!(m_ciEveryPass.load() && m_ciBeats.load() > 0) || !m_enabled.load()) return false;
+    int64_t a, b;
+    readRegion(a, b);
+    return from == b && to == a;
 }
 
 LoopDecision ABLoopController::decide(int64_t pos, int64_t maxFrames) noexcept
 {
-    m_holding = false;
     int64_t a, b;
     readRegion(a, b);
     const bool on = m_enabled.load() && b > a;
     const bool seeked = pos != m_expected;
     m_expected = pos;
-    if (!on) {
-        m_ciRemaining = 0;
-        m_ciActive = false;
-        return {maxFrames, -1};
-    }
+    if (!on) return {maxFrames, -1};
     if (seeked) {
-        // Playback (re)started or the user seeked: fade in to avoid a start
-        // click, and count in if we start exactly at A.
-        m_ciRemaining = 0;
-        m_ciActive = false;
-        if (pos == a && m_ciBeats.load() > 0) startCountIn();
-        else { m_headLen = kStartFade; m_headDone = 0; }
-    }
-    if (m_ciRemaining > 0) {
-        // Count-in: re-read frames at A (replaced by clicks) and hold the head.
-        if (pos != a) return {0, a};
-        m_holding = true;
-        return {std::min(maxFrames, m_ciRemaining), a};
+        // Playback (re)started or the user seeked: fade in to avoid a start click.
+        m_headLen = kStartFade;
+        m_headDone = 0;
     }
     if (pos > b) return {0, a};                 // loop moved behind the head: wrap now
     const int64_t untilEnd = b - pos;           // pos < A plays into the loop
@@ -146,8 +116,6 @@ LoopDecision ABLoopController::decide(int64_t pos, int64_t maxFrames) noexcept
 void ABLoopController::onJump(int64_t from, int64_t to) noexcept
 {
     m_expected = to;
-    if (m_holding) { m_holding = false; return; }    // count-in hold, not a pass
-    if (m_ciRemaining > 0) return;                    // relocating to A for a count-in
     int64_t a, b;
     readRegion(a, b);
     ++m_passes;
@@ -168,13 +136,14 @@ void ABLoopController::onJump(int64_t from, int64_t to) noexcept
             const double target = m_trTarget.load();
             double sp = m_trSpeed.load() + m_trStep.load();
             sp = m_trStep.load() >= 0 ? std::min(sp, target) : std::max(sp, target);
+            sp = std::round(sp * 1e4) / 1e4;   // 0.7 + 0.1 is 0.79999..., not the 80 % the trainer shows
+                                               // (and a plain 80 % start would use)
             m_trSpeed = sp;
             // We run inside renderBlock, which holds the engine's graph mutex,
             // so the stretcher cannot be swapped under us.
             if (m_engine) m_engine->timeStretch().setSpeed(sp);
         }
     }
-    if (m_ciEveryPass.load() && m_ciBeats.load() > 0) startCountIn();
 }
 
 void ABLoopController::processRead(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept
@@ -184,25 +153,7 @@ void ABLoopController::processRead(IAudioSource& src, int64_t pos, float* dst, s
     int64_t a, b;
     readRegion(a, b);
     if (b <= a) return;
-    size_t i = 0;
-
-    if (m_ciRemaining > 0 && m_holding) {
-        const size_t k = size_t(std::min<int64_t>(int64_t(frames), m_ciRemaining));
-        for (size_t j = 0; j < k; ++j) {
-            const float s = clickSample(m_ciPos + int64_t(j));
-            dst[j * kChannels] = s;
-            dst[j * kChannels + 1] = s;
-        }
-        m_ciPos += int64_t(k);
-        m_ciRemaining -= int64_t(k);
-        i = k;
-        if (m_ciRemaining == 0) {
-            m_headLen = kStartFade;
-            m_headDone = 0;
-            m_ciActive = false;
-        }
-        if (i == frames) return;
-    }
+    const size_t i = 0;
 
     // Short fade-in after a seek / count-in / forced wrap.
     for (size_t j = i; j < frames && m_headDone < m_headLen; ++j, ++m_headDone) {

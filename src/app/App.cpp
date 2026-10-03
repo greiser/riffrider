@@ -5,6 +5,7 @@
 #include "app/Log.h"
 #include "app/MainFrame.h"
 #include "app/PracticePanel.h"
+#include "countin/CountIn.h"
 #include "loop/LoopControls.h"
 #include "stems/StemsPanel.h"
 #include "waveform/WaveformPanel.h"
@@ -24,7 +25,7 @@
 
 namespace rm {
 
-static const CliModule* const kModules[] = {&kStretchCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kRtCli};
+static const CliModule* const kModules[] = {&kStretchCli, &kCountInCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kRtCli};
 
 class RiffMasterApp : public wxApp {
 public:
@@ -101,6 +102,8 @@ bool RiffMasterApp::OnInit()
                 cond.utf8_str().data(), msg.utf8_str().data());
         });
     }
+    // Automated / timed runs never use (or overwrite) the user's saved count-in choice.
+    if (automated || m_cli->Found("exit-after")) CountIn::Get().useDefaultsForAutomation();
     ui::InitAppearance(*this);   // dark, palette-matched native controls on every OS
     m_frame = new MainFrame();
     m_frame->setQuiet(automated);
@@ -173,9 +176,11 @@ void RiffMasterApp::runAutomation()
         const int64_t startPos = engine.position();
         int64_t frames;
         if (auto secs = ctx.number("render-seconds")) frames = SecondsToFrames(*secs, sr);
-        else frames = int64_t(double(engine.length() - startPos) / std::max(0.05, engine.speed())) + sr / 2;
+        else frames = int64_t(double(engine.length() - startPos) / std::max(0.05, engine.speed())) + sr / 2 +
+                      engine.countInFramesForStart();
         if (ctx.exitCode) { finish(ctx.exitCode); return; }
         std::vector<float> out = engine.renderOffline(frames);
+        LogCountInPlan("render-wav", true);   // the plan the render started with
         const int64_t got = int64_t(out.size() / kChannels);
         const bool ok = WriteWavFile(wavPath.utf8_string(), out.data(), got, sr, kChannels, p.Found("render-float"));
         Log("render-wav: %s %lld frames (%.2f s) from %.2f s, speed %.3f, stretcher %s -> %s",

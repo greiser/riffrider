@@ -2,6 +2,7 @@
 #include "app/AppContext.h"
 #include "app/Log.h"
 #include "app/PracticePanel.h"
+#include "countin/CountIn.h"
 #include "loop/LoopLane.h"
 #include "loop/LoopSidePanel.h"
 #include "stretch/SpeedControl.h"
@@ -42,6 +43,7 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     : wxPanel(parent), m_ctrl(std::make_shared<ABLoopController>(&AppContext::Get().engine())), m_wave(waveform),
       m_timer(this), m_saveTimer(this)
 {
+    CountIn::Get().addListener([this] { applyTrainer(); sync(); });
     // Loop toolbar (above the lane): [Loop] A-B readout | Loop bar | Save | Snap | Loop tools
     SetBackgroundColour(parent->GetBackgroundColour());
     auto* s = new wxBoxSizer(wxHORIZONTAL);
@@ -197,6 +199,7 @@ void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
 {
     if (m_saveTimer.IsRunning()) { m_saveTimer.Stop(); if (!m_path.empty()) SaveSongLoopState(m_path, m_state); }
     m_audio = audio;
+    if ((audio ? path : std::string()) != m_path) m_sessionBpb = -1;   // a CLI time signature belongs to its song
     m_path = audio ? path : std::string();
     m_a = m_b = 0;
     m_ctrl->setRegion(0, 0);
@@ -245,10 +248,17 @@ void LoopControls::onAnalysisDone()
     m_analysis = std::move(m_job->result);
     m_job.reset();
     m_analysisReady = true;
-    if (m_state.downbeat >= 0) m_analysis.downbeat = m_state.downbeat;
+    if (const int ov = beatsPerBarOverride(); ov >= 2 && ov <= 7 && ov != m_analysis.beatsPerBar) {
+        m_analysis.beatsPerBar = ov;
+        m_analysis.downbeat %= m_analysis.beatsPerBar;
+    }
+    if (m_state.downbeat >= 0) m_analysis.downbeat = m_state.downbeat % std::max(1, m_analysis.beatsPerBar);
     rebuildGrid();
     Log("loop: analysis %.2f s: %.1f BPM (onset cal %+.1f ms), %zu beats, %zu bars, %zu auto sections", m_analysis.seconds, m_analysis.bpm, m_analysis.onsetOffsetMs,
         m_analysis.beats.size(), m_bars.size(), m_analysis.sections.size());
+    Log("loop: meter %d/4%s (detected %d/4, accent score 3/4 %.3f, 4/4 %.3f)", m_analysis.beatsPerBar,
+        m_analysis.beatsPerBar != m_analysis.detectedBeatsPerBar ? " (set by you)" : "", m_analysis.detectedBeatsPerBar,
+        m_analysis.meterScore3, m_analysis.meterScore4);
     if (!m_state.analyzed) {
         m_state.analyzed = true;
         if (m_state.sections.empty()) detectSections(true);
@@ -317,6 +327,27 @@ void LoopControls::setBarOneAt(int64_t f)
     m_state.downbeat = m_analysis.downbeat;
     rebuildGrid();
     scheduleSave();
+    sync();
+}
+
+void LoopControls::setBeatsPerBar(int n, bool persist)
+{
+    n = (n >= 2 && n <= 7) ? n : 0;
+    if (persist) { m_state.beatsPerBar = n; m_sessionBpb = -1; }
+    else m_sessionBpb = n;
+    if (m_analysisReady && !m_analysis.beats.empty()) {
+        const int bpb = n ? n : m_analysis.detectedBeatsPerBar;
+        if (bpb != m_analysis.beatsPerBar) {
+            // Keep the first downbeat where it is; bars now span `bpb` beats from there.
+            m_analysis.downbeat %= bpb;
+            m_analysis.beatsPerBar = bpb;
+            if (m_state.downbeat >= 0) m_state.downbeat = m_analysis.downbeat;
+            rebuildGrid();
+            Log("loop: meter %d/4%s", bpb, n ? " (set by you)" : " (detected)");
+        }
+    }
+    applyTrainer();
+    if (persist) scheduleSave();
     sync();
 }
 
@@ -898,8 +929,10 @@ void LoopControls::nudge(int target, RangeEdge edge, int dir, NudgeStep step)
 TrainerSettings LoopControls::trainer() const
 {
     TrainerSettings t;
-    t.countInBeats = m_state.countInBeats;
-    t.countInEveryPass = m_state.countInEveryPass;
+    // The count-in is one app-wide setting (count-in piece); the trainer shows it.
+    const CountInSettings& ci = CountIn::Get().settings();
+    t.countInBeats = ci.enabled ? ci.totalBeats(m_analysisReady ? m_analysis.beatsPerBar : 4) : 0;
+    t.countInEveryPass = ci.everyPass;
     t.speedUp = m_state.speedUp;
     t.speedStart = m_state.speedStart;
     t.speedStep = m_state.speedStep;
@@ -912,8 +945,26 @@ void LoopControls::setTrainer(const TrainerSettings& t)
 {
     const bool speedTurnedOn = t.speedUp && !m_state.speedUp;
     const bool speedParamsChanged = t.speedStart != m_state.speedStart;
-    m_state.countInBeats = std::clamp(t.countInBeats, 0, 16);
-    m_state.countInEveryPass = t.countInEveryPass;
+    {
+        // Count-in fields write through to the app-wide count-in setting, only when they changed
+        // (the side panel offers 1 bar / 2 bars / 2 beats; other lengths come from the transport).
+        const TrainerSettings cur = trainer();
+        CountInSettings ci = CountIn::Get().settings();
+        const int bpb = m_analysisReady ? m_analysis.beatsPerBar : 4;
+        const int n = std::clamp(t.countInBeats, 0, 16);
+        if (n != cur.countInBeats) {
+            ci.enabled = n > 0;
+            if (n > 0) {
+                if (n == bpb) ci.bars = 1;
+                else if (n == 2 * bpb) ci.bars = 2;
+                else { ci.bars = 0; ci.beats = std::min(n, 16); }
+            }
+        }
+        if (t.countInEveryPass != cur.countInEveryPass) ci.everyPass = t.countInEveryPass;
+        CountIn::Get().setSettings(ci);
+        m_state.countInBeats = n;
+        m_state.countInEveryPass = t.countInEveryPass;
+    }
     m_state.speedUp = t.speedUp;
     m_state.speedStart = std::clamp(t.speedStart, 25, 150);
     m_state.speedStep = std::clamp(t.speedStep, -50, 50);
@@ -933,11 +984,12 @@ void LoopControls::setTrainer(const TrainerSettings& t)
 
 void LoopControls::applyTrainer()
 {
-    m_ctrl->setCountIn(m_state.countInBeats, int64_t(std::llround(beatFrames())),
-                       m_analysisReady ? m_analysis.beatsPerBar : 4, m_state.countInEveryPass);
-    const bool keepSpeed = m_ctrl->speedTrainerOn() && m_state.speedUp;
+    const TrainerSettings ti = trainer();
+    m_ctrl->setCountIn(ti.countInBeats, ti.countInEveryPass);
+    const bool speedUp = m_state.speedUp && !m_speedUpSuspended;
+    const bool keepSpeed = m_ctrl->speedTrainerOn() && speedUp;
     const double cur = keepSpeed ? m_ctrl->trainerSpeed() : m_state.speedStart / 100.0;
-    m_ctrl->setSpeedTrainer(m_state.speedUp, cur, m_state.speedStep / 100.0, m_state.speedEvery, m_state.speedTarget / 100.0);
+    m_ctrl->setSpeedTrainer(speedUp, cur, m_state.speedStep / 100.0, m_state.speedEvery, m_state.speedTarget / 100.0);
 }
 
 void LoopControls::setCrossfadeMs(double ms)
@@ -987,11 +1039,7 @@ void LoopControls::onCharHook(wxKeyEvent& e)
     else if (plain && !shift && k == 'M') addLoopAsSection();
     else if (plain && !shift && k >= '1' && k <= '9') loopSection(k - '1');
     else if (plain && !shift && k == 'T') { auto t = trainer(); t.speedUp = !t.speedUp; setTrainer(t); }
-    else if (plain && !shift && k == 'C') {
-        auto t = trainer();
-        t.countInBeats = t.countInBeats ? 0 : (m_analysisReady ? m_analysis.beatsPerBar : 4);
-        setTrainer(t);
-    }
+    else if (plain && !shift && k == 'C') CountIn::Get().setEnabled(!CountIn::Get().settings().enabled);   // keeps the chosen length
     else e.Skip();
 }
 

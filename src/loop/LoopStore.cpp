@@ -55,6 +55,7 @@ bool LoadSongLoopState(const std::string& pathUtf8, SongLoopState& st)
     wxString s;
     st.analyzed = cfg.ReadBool("/song/analyzed", false);
     st.downbeat = int(cfg.ReadLong("/song/downbeat", -1));
+    st.beatsPerBar = int(cfg.ReadLong("/song/beatsPerBar", 0));
     cfg.Read("/loop/a", &s); st.loopA = std::strtoll(s.utf8_str(), nullptr, 10);
     cfg.Read("/loop/b", &s); st.loopB = std::strtoll(s.utf8_str(), nullptr, 10);
     st.loopOn = cfg.ReadBool("/loop/on", false);
@@ -86,6 +87,7 @@ bool SaveSongLoopState(const std::string& pathUtf8, const SongLoopState& st)
     cfg.Write("/song/path", wxString::FromUTF8(pathUtf8));
     cfg.Write("/song/analyzed", st.analyzed);
     cfg.Write("/song/downbeat", long(st.downbeat));
+    cfg.Write("/song/beatsPerBar", long(st.beatsPerBar));
     cfg.Write("/loop/a", wxString::Format("%lld", static_cast<long long>(st.loopA)));
     cfg.Write("/loop/b", wxString::Format("%lld", static_cast<long long>(st.loopB)));
     cfg.Write("/loop/on", st.loopOn);
