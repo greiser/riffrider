@@ -94,6 +94,8 @@ void CountInControls::refreshTransport()
 void CountInControls::tick()
 {
     syncTempo();
+    // A count-in restarts the stretcher from a new, warmed-up one; build the next one here, off the audio thread.
+    AppContext::Get().engine().maintain();
     auto gen = CountIn::Get().generator();
     gen->setLoopStart(m_loop->enabled() && m_loop->hasRegion() ? m_loop->loopA() : -1);
     const auto& engine = AppContext::Get().engine();
@@ -122,7 +124,9 @@ void CountInControls::paintOverlay(wxDC& dc, const wxRect& area)
     const int w = std::max(m_wave->FromDIP(240), dotsW + m_wave->FromDIP(56));
     const int h = m_wave->FromDIP(176);
     const wxRect card(area.x + (area.width - w) / 2, area.y + (area.height - h) / 2, w, h);
-    const bool accent = beat % bpb == 0;
+    // Beats of the bar counted back from the music, which enters on beat 1 (3 beats in 4/4: 2 3 4).
+    auto beatOfBar = [&](int i) { return ((i - beats) % bpb + bpb) % bpb; };
+    const bool accent = CountInGenerator::Accented(beat, beats, bpb);
     const ui::Rgb tone = accent ? ui::pal::loop : ui::pal::accent;
     ui::FillRoundRect(gc.get(), card, m_wave->FromDIP(16), ui::C(ui::pal::bg1, 248), ui::C(tone, 220), m_wave->FromDIP(2));
 
@@ -138,14 +142,14 @@ void CountInControls::paintOverlay(wxDC& dc, const wxRect& area)
 
     // The beat of the bar, large: 1 2 3 4 (beat 1 accented).
     gc->SetFont(ui::FontPt(54, wxFONTWEIGHT_BOLD), ui::C(tone));
-    ui::DrawTextCentred(gc.get(), wxString::Format("%d", beat % bpb + 1),
+    ui::DrawTextCentred(gc.get(), wxString::Format("%d", beatOfBar(beat) + 1),
                         wxRect(card.x, card.y + m_wave->FromDIP(34), card.width, m_wave->FromDIP(92)));
 
     // One dot per click: done / current / to come; bar downbeats ringed.
     int x = card.x + (card.width - dotsW) / 2;
     const int y = card.y + h - m_wave->FromDIP(32);
     for (int i = 0; i < beats; ++i, x += dot + gap) {
-        const bool down = i % bpb == 0;
+        const bool down = beatOfBar(i) == 0;
         wxColour fill = i < beat ? ui::C(ui::pal::text3) : i == beat ? ui::C(tone) : ui::C(ui::pal::bg3);
         gc->SetBrush(wxBrush(fill));
         gc->SetPen(down ? wxPen(ui::C(ui::pal::loop), m_wave->FromDIP(2)) : *wxTRANSPARENT_PEN);
@@ -153,7 +157,9 @@ void CountInControls::paintOverlay(wxDC& dc, const wxRect& area)
     }
 }
 
-void CountInControls::showSettings(wxWindow* anchor)
+ui::Popover* CountInControls::showSettings() { return showSettings(m_transport->countInButton()); }
+
+ui::Popover* CountInControls::showSettings(wxWindow* anchor)
 {
     auto* pop = new ui::Popover(anchor);
     wxWindow* p = pop->panel();
@@ -197,7 +203,8 @@ void CountInControls::showSettings(wxWindow* anchor)
     v->AddSpacer(p->FromDIP(8));
     auto* align = new ui::Switch(p, wxID_ANY, "Start on the nearest bar line");
     align->SetToolTip("Starting in the middle of a bar: begin on the closest downbeat instead, so the count lands on beat 1. "
-                     "When this is off, playback still starts on the closest beat, so the song stays in time with the clicks.");
+                     "When this is off, playback starts on the beat at or just before where you started, so nothing is "
+                     "skipped and the song stays in time with the clicks.");
     v->Add(align, 0, wxLEFT | wxRIGHT, pad);
     v->AddSpacer(p->FromDIP(10));
     auto* note = new ui::Caption(p, "", ui::pal::text3, ui::Type::Small);
@@ -218,7 +225,7 @@ void CountInControls::showSettings(wxWindow* anchor)
         auto gen = CountIn::Get().generator();
         const double sp = AppContext::Get().engine().speed(), bpm = gen->bpm();
         const int bpb = m_loop->analysisReady() ? m_loop->analysis().beatsPerBar : 4;
-        note->SetLabel(wxString::Format("%d clicks at %.0f BPM: the song's %.0f BPM at %.0f%% speed, %d/4. Beat 1 is accented.",
+        note->SetLabel(wxString::Format("%d clicks at %.0f BPM: the song's %.0f BPM at %.0f%% speed, %d/4.\nBeat 1 is accented, counted back from where the music comes in.",
                                         s.totalBeats(bpb), bpm * sp, bpm, sp * 100, bpb));
         p->Layout();
     };
@@ -239,6 +246,7 @@ void CountInControls::showSettings(wxWindow* anchor)
     every->Bind(wxEVT_CHECKBOX, [apply](wxCommandEvent& e) { const bool b = e.IsChecked(); apply([b](CountInSettings& s) { s.everyPass = b; }); });
     align->Bind(wxEVT_CHECKBOX, [apply](wxCommandEvent& e) { const bool b = e.IsChecked(); apply([b](CountInSettings& s) { s.alignToBar = b; }); });
     pop->popupBelow(anchor);
+    return pop;
 }
 
 } // namespace rm

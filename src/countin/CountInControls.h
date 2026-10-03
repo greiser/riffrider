@@ -14,7 +14,7 @@ namespace rm {
 
 class LoopControls;
 class WaveformPanel;
-namespace ui { class TransportBar; }
+namespace ui { class TransportBar; class Popover; }
 
 class CountInControls : public wxEvtHandler {
 public:
@@ -22,7 +22,8 @@ public:
     ~CountInControls() override;
 
     void toggle();                                  // C key / transport button
-    void showSettings(wxWindow* anchor);
+    ui::Popover* showSettings(wxWindow* anchor);    // the popover (destroys itself when dismissed)
+    ui::Popover* showSettings();                    // under the transport's count-in button
     void tick();                                    // ~30 Hz (own timer)
     // Feed the tempo / grid now (CLI: after the analysis finished).
     void syncTempo();

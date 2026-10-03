@@ -11,6 +11,8 @@
 #include "audio/AudioSource.h"
 #include "audio/Processors.h"
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <functional>
 #include <mutex>
@@ -51,6 +53,24 @@ public:
     int64_t countInFramesForStart() const;
     // Output frames of count-in still to play (0 = none in progress).
     int64_t countInRemaining() const { return m_ciRemainingPub.load(); }
+    // Count-ins played by the last renderOffline() (where each started in the render's output).
+    struct CountInEvent {
+        int trigger = 0;            // ICountIn::Trigger
+        int64_t outputFrame = 0;    // first click, output frames from the render start
+        int64_t frames = 0;         // count-in length (output frames); the music starts right after
+        int64_t sourceFrame = 0;    // where the music starts
+        double speed = 1.0;
+    };
+    std::vector<CountInEvent> countInEvents() const
+    {
+        const int n = m_ciEventCount.load(std::memory_order_acquire);
+        return {m_ciEvents.begin(), m_ciEvents.begin() + std::clamp(n, 0, int(m_ciEvents.size()))};
+    }
+    // renderOffline(): seek (as if clicked while playing) to source frame `second` when the render's
+    // output reaches frame `first`. Testing aid for count-ins after a seek.
+    // UI thread (count-in timer): stretcher housekeeping off the audio thread (ITimeStretch::maintain()).
+    void maintain() { m_stretch->maintain(); }
+    void setRenderSeeks(std::vector<std::pair<int64_t, int64_t>> s) { m_renderSeeks = std::move(s); }
 
     // Transport.
     void play();
@@ -86,6 +106,7 @@ private:
     class Reader;
     void renderChunk(float* out, size_t frames) noexcept;
     size_t renderMusic(float* out, size_t frames) noexcept;
+    size_t passClip(size_t got, bool& cut) noexcept;
     void stopStage() noexcept;
     void armCountIn(ICountIn::Trigger t, int64_t pos);   // UI thread
 
@@ -114,6 +135,17 @@ private:
     int64_t m_ciTotal = 0, m_ciDone = 0;
     int m_ciFadeOut = 0;                              // frames of old stream to fade before the clicks
     std::atomic<int64_t> m_ciRemainingPub{0};
+    std::atomic<int> m_ciPendingTrigger{0};
+    int m_ciTrigger = 0;
+    int64_t m_ciSource = 0;
+    int64_t m_outCount = 0;                           // output frames rendered (audio thread)
+    std::array<CountInEvent, 64> m_ciEvents{};
+    std::atomic<int> m_ciEventCount{0};
+    std::vector<std::pair<int64_t, int64_t>> m_renderSeeks;
+    // the music since the last cold start after a count-in (exact loop-pass end)
+    int64_t m_segSrc = 0, m_segOut = 0, m_segJumps = 0;
+    double m_segSpeed = 1.0;
+    bool m_segExact = false;
 
     std::atomic<bool> m_playing{false};
     std::atomic<int64_t> m_pendingSeek{-1};

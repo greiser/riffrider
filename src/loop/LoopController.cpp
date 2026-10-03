@@ -136,6 +136,8 @@ void ABLoopController::onJump(int64_t from, int64_t to) noexcept
             const double target = m_trTarget.load();
             double sp = m_trSpeed.load() + m_trStep.load();
             sp = m_trStep.load() >= 0 ? std::min(sp, target) : std::max(sp, target);
+            sp = std::round(sp * 1e4) / 1e4;   // 0.7 + 0.1 is 0.79999..., not the 80 % the trainer shows
+                                               // (and a plain 80 % start would use)
             m_trSpeed = sp;
             // We run inside renderBlock, which holds the engine's graph mutex,
             // so the stretcher cannot be swapped under us.

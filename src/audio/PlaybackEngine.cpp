@@ -31,6 +31,7 @@ public:
     bool discontinuity = false;
     bool barrier = false;          // stopped before a loop jump for a count-in
     int64_t barrierTo = 0;         // where that jump goes
+    int64_t jumpCount = 0;         // jumps taken (a pass end measured from a count-in start is only exact without one)
 
     size_t pull(float* dst, size_t frames) noexcept override
     {
@@ -61,6 +62,7 @@ public:
                 }
                 if (loop) loop->onJump(pos, d.jumpTo);
                 pos = d.jumpTo;
+                ++jumpCount;
                 discontinuity = true;
                 ended = false;
                 if (++jumps > 8) break;           // degenerate (zero-length) loop guard
@@ -140,6 +142,7 @@ void PlaybackEngine::setSource(AudioSourcePtr src)
     m_reader->ended = false;
     m_reader->barrier = false;
     m_ciPendingFrames = 0;
+    m_segExact = false;
     stopStage();
     m_ciCancel = true;
     m_length = m_source ? m_source->length() : 0;
@@ -203,6 +206,7 @@ void PlaybackEngine::armCountIn(ICountIn::Trigger t, int64_t pos)
     if (p.frames <= 0) return;
     const int64_t start = std::clamp<int64_t>(p.startPos >= 0 ? p.startPos : pos, 0, m_length.load());
     m_ciPendingPos.store(start, std::memory_order_relaxed);
+    m_ciPendingTrigger.store(int(t), std::memory_order_relaxed);
     m_ciPendingFrames.store(p.frames, std::memory_order_release);
     m_playhead = start;
 }
@@ -234,7 +238,7 @@ void PlaybackEngine::seek(int64_t frame)
         // Paused: apply now so the position is exact even with no device callback.
         std::lock_guard lock(m_graphMutex);
         int64_t s = m_pendingSeek.exchange(-1);
-        if (s >= 0) { stopStage(); m_reader->pos = s; m_reader->ended = false; m_reader->barrier = false; m_stretch->reset(); }
+        if (s >= 0) { stopStage(); m_segExact = false; m_reader->pos = s; m_reader->ended = false; m_reader->barrier = false; m_stretch->reset(); }
     } else {
         armCountIn(ICountIn::Trigger::Seek, frame);
     }
@@ -263,6 +267,7 @@ size_t PlaybackEngine::renderMusic(float* out, size_t frames) noexcept
 {
     size_t done = 0;
     int guard = 0;
+    if (m_segExact && (m_stretch->speed() != m_segSpeed || m_reader->jumpCount != m_segJumps)) m_segExact = false;
     while (done < frames && ++guard < 64) {
         if (m_stagePos < m_stageLen) {
             const size_t n = std::min(frames - done, m_stageLen - m_stagePos);
@@ -282,23 +287,26 @@ size_t PlaybackEngine::renderMusic(float* out, size_t frames) noexcept
                 const size_t blk = m_stageBlock > 0 ? m_stageBlock : kMaxBlock;
                 const size_t cap = m_stage.size() / kChannels;
                 m_stageLen = m_stagePos = 0;
+                bool cut = false;
                 do {
                     const size_t want = std::min(blk, cap - m_stageLen);
-                    const size_t got = m_stretch->process(*m_reader, m_stage.data() + m_stageLen * kChannels, want);
+                    const size_t got0 = m_stretch->process(*m_reader, m_stage.data() + m_stageLen * kChannels, want);
+                    const size_t got = passClip(got0, cut);
                     m_stageLen += got;
-                    if (got < want) { m_stageEnded = true; break; }
+                    if (cut || got0 < want) { m_stageEnded = true; break; }
                 } while (m_reader->barrier && m_stageLen + blk <= cap);
-                if (m_stageEnded && m_reader->barrier)
+                if (m_stageEnded && m_reader->barrier && !cut)
                     while (m_stageLen > 0 && m_stage[m_stageLen * kChannels - 1] == 0.0f && m_stage[m_stageLen * kChannels - 2] == 0.0f)
                         --m_stageLen;
                 continue;
             }
         } else {
             const size_t want = frames - done;
-            const size_t got = m_stretch->process(*m_reader, out + done * kChannels, want);
+            bool cut = false;
+            const size_t got = passClip(m_stretch->process(*m_reader, out + done * kChannels, want), cut);
             done += got;
             shortRead = got < want;
-            if (shortRead && m_reader->barrier)          // drained in this call: drop trailing digital silence
+            if (shortRead && m_reader->barrier && !cut)  // drained in this call (inexact pass): drop trailing digital silence
                 for (size_t keep = done - got; done > keep && out[done * kChannels - 1] == 0.0f && out[done * kChannels - 2] == 0.0f;) --done;
         }
         if (!shortRead) continue;
@@ -309,6 +317,7 @@ size_t PlaybackEngine::renderMusic(float* out, size_t frames) noexcept
         stopStage();
         if (m_loop) m_loop->onJump(from, to);         // passes / trainer speed step happen here
         m_reader->pos = to;
+        m_segExact = false;
         m_stretch->resetCold();
         const ICountIn::Plan p = m_countIn ? m_countIn->plan(ICountIn::Trigger::LoopPass, to, m_stretch->speed())
                                            : ICountIn::Plan{};
@@ -316,11 +325,30 @@ size_t PlaybackEngine::renderMusic(float* out, size_t frames) noexcept
             if (m_loop) m_loop->startsAfterCountIn(to);
             m_ciTotal = p.frames;
             m_ciDone = 0;
+            m_ciTrigger = int(ICountIn::Trigger::LoopPass);
+            m_ciSource = to;
             m_playhead = to;
             break;
         }
     }
     return done;
+}
+
+size_t PlaybackEngine::passClip(size_t got, bool& cut) noexcept
+{
+    // A loop pass that started cold after a count-in: its output frame k is source frame start + k x speed,
+    // so the pass ends exactly at output frame round((B - start) / speed). The stretcher's drained tail
+    // after B (a decaying smear) is dropped there, and the next count-in starts on the loop's beat grid.
+    cut = false;
+    if (!m_segExact) return got;
+    if (m_reader->barrier) {
+        const int64_t allowed = std::llround(double(m_reader->pos - m_segSrc) / m_segSpeed);
+        const int64_t keep = std::clamp<int64_t>(allowed - m_segOut, 0, int64_t(got));
+        cut = m_segOut + int64_t(got) >= allowed;
+        got = size_t(keep);
+    }
+    m_segOut += int64_t(got);
+    return got;
 }
 
 void PlaybackEngine::stopStage() noexcept
@@ -332,6 +360,8 @@ void PlaybackEngine::stopStage() noexcept
 
 void PlaybackEngine::renderChunk(float* out, size_t frames) noexcept
 {
+    int64_t outBase = m_outCount;
+    m_outCount += int64_t(frames);
     if (m_freshStart.exchange(false)) m_musicLive = false;
     if (m_ciCancel.exchange(false) && m_ciTotal > 0) {
         m_ciTotal = m_ciDone = 0;
@@ -351,23 +381,34 @@ void PlaybackEngine::renderChunk(float* out, size_t frames) noexcept
             if (got < n) std::memset(out + got * kChannels, 0, (n - got) * kChannels * sizeof(float));
             out += n * kChannels;
             frames -= n;
+            outBase += int64_t(n);
         }
         stopStage();
         m_pendingSeek.store(-1);                       // the plan's start position wins
         m_reader->pos = start;
         m_reader->ended = false;
         m_reader->barrier = false;
+        m_segExact = false;
         m_stretch->resetCold();
         if (m_loop) m_loop->startsAfterCountIn(start);
         if (m_ciTotal > 0 && m_countIn) m_countIn->cancel();
         m_ciTotal = ciFrames;
         m_ciDone = 0;
+        m_ciTrigger = m_ciPendingTrigger.load(std::memory_order_relaxed);
+        m_ciSource = start;
         m_playhead = start;
     }
 
     size_t done = 0;
     while (done < frames) {
         if (m_ciDone < m_ciTotal) {
+            if (m_ciDone == 0) {
+                const int k = m_ciEventCount.load(std::memory_order_relaxed);
+                if (k < int(m_ciEvents.size())) {
+                    m_ciEvents[size_t(k)] = {m_ciTrigger, outBase + int64_t(done), m_ciTotal, m_ciSource, m_stretch->speed()};
+                    m_ciEventCount.store(k + 1, std::memory_order_release);
+                }
+            }
             const size_t n = size_t(std::min<int64_t>(int64_t(frames - done), m_ciTotal - m_ciDone));
             if (m_countIn) m_countIn->render(out + done * kChannels, m_ciDone, n);
             else std::memset(out + done * kChannels, 0, n * kChannels * sizeof(float));
@@ -380,12 +421,18 @@ void PlaybackEngine::renderChunk(float* out, size_t frames) noexcept
                 m_stageBlock = std::clamp<size_t>(m_blockFrames, 1, kMaxBlock);
                 m_stageLen = m_stagePos = 0;
                 m_stageEnded = false;
+                // The music starts cold here: track the pass so it can end exactly at B.
+                m_segSrc = m_reader->pos;
+                m_segOut = 0;
+                m_segSpeed = m_stretch->speed();
+                m_segJumps = m_reader->jumpCount;
+                m_segExact = true;
             }
             m_ciRemainingPub = m_ciTotal - m_ciDone;
             continue;
         }
         const int64_t s = m_pendingSeek.exchange(-1);
-        if (s >= 0) { stopStage(); m_reader->pos = s; m_reader->ended = false; m_reader->barrier = false; m_stretch->reset(); }
+        if (s >= 0) { stopStage(); m_segExact = false; m_reader->pos = s; m_reader->ended = false; m_reader->barrier = false; m_stretch->reset(); }
 
         const size_t want = frames - done;
         const size_t got = renderMusic(out + done * kChannels, want);
@@ -443,12 +490,23 @@ std::vector<float> PlaybackEngine::renderOffline(int64_t frames)
     m_freshStart = true;
     m_ciCancel = true;
     m_ciPendingFrames = 0;
+    m_outCount = 0;
+    m_ciEventCount = 0;
     armCountIn(ICountIn::Trigger::Play, position());
     m_playing = true;
     std::vector<float> block(kMaxBlock * kChannels);
     int64_t done = 0;
+    // Seeks while playing at given output frames (--render-seek): exactly what a click on the
+    // waveform during playback does (seek() -> count-in when it is on).
+    std::vector<std::pair<int64_t, int64_t>> seeks = m_renderSeeks;
+    std::sort(seeks.begin(), seeks.end());
+    size_t nextSeek = 0;
     while (done < frames && m_playing.load()) {
-        const uint32_t n = uint32_t(std::min<int64_t>(int64_t(kMaxBlock), frames - done));
+        while (nextSeek < seeks.size() && seeks[nextSeek].first <= done) seek(seeks[nextSeek++].second);
+        int64_t lim = std::min<int64_t>(int64_t(kMaxBlock), frames - done);
+        if (nextSeek < seeks.size()) lim = std::min<int64_t>(lim, seeks[nextSeek].first - done);
+        const uint32_t n = uint32_t(lim);
+        m_stretch->maintain();                       // what the UI timer does while playing
         renderBlock(block.data(), n);
         result.insert(result.end(), block.begin(), block.begin() + size_t(n) * kChannels);
         done += n;

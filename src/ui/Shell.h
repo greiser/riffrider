@@ -75,7 +75,9 @@ private:
     wxBoxSizer* m_buttons = nullptr;
     std::vector<std::pair<wxSizerItem*, bool>> m_gaps;   // spacers between the transport buttons (large?)
     bool m_ciCompact = false;
+    bool m_ciCounting = false;
     wxString m_ciLabel = "1 bar";
+    wxString ciShown() const;
     Scrubber* m_scrub;
     bool m_playing = false;
 };

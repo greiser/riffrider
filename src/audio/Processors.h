@@ -56,6 +56,9 @@ public:
     // at once so output frame 0 is exactly the new source position, exactly as
     // the first block of a fresh render. Default: reset().
     virtual void resetCold() noexcept { reset(); }
+    // Not the audio thread (UI timer, or between the blocks of an offline render): housekeeping that must
+    // not run in a callback, e.g. building what the next resetCold() swaps in. Default: nothing.
+    virtual void maintain() {}
     // Audio thread. Produce exactly `frames` output frames into `out`
     // (interleaved stereo) unless the source ends; return frames produced.
     virtual size_t process(ISourceReader& src, float* out, size_t frames) noexcept = 0;

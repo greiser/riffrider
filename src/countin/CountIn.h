@@ -37,7 +37,7 @@ struct CountInSettings {
     int volume = 80;           // percent, separate from the music
     bool everyPass = false;    // also before every loop pass (trainer)
     bool alignToBar = false;   // starting mid-bar: start on the nearest bar line instead
-                               // (otherwise a start between beats moves to the nearest beat)
+                               // (otherwise a start between beats moves back to the beat at or before it)
 
     int totalBeats(int beatsPerBar) const { return bars > 0 ? bars * std::max(1, beatsPerBar) : std::max(1, beats); }
     std::string lengthLabel() const;               // "1 bar", "2 bars", "3 beats"
@@ -66,7 +66,7 @@ public:
     // Tempo: source frames per beat at 100 % (0 = unknown: 120 BPM), beats per
     // bar, the bar starts (source frames) for "start on the nearest bar line" and
     // the beat grid (source frames): a start that is not on a beat moves to the
-    // nearest beat, so the music enters on the song's beat grid, in phase with the clicks.
+    // beat at or before it, so the music enters on the song's beat grid, in phase with the clicks.
     void setTempo(double beatFramesSource, int beatsPerBar, std::vector<int64_t> bars, std::vector<int64_t> beats = {});
     // Never moved by alignment (the enabled loop's start), -1 = none.
     void setLoopStart(int64_t a) { m_loopStart = a; }
@@ -88,12 +88,14 @@ public:
     int beats() const { return m_planBeats.load(); }
     int beatsPerBar() const { return m_planBpb.load(); }
     CountInPlanInfo lastPlan() const;
-    // The last plan made by Play or a seek (what a render or playback started with);
-    // later every-pass loop-pass plans do not replace it.
+    // The last plan made by Play (what a render or playback started with); later seek and
+    // every-pass loop-pass plans do not replace it.
     CountInPlanInfo startPlan() const;
     double bpm() const;                                  // song tempo in use
     int64_t beatFramesAt(double speed) const;             // output frames per beat at `speed`
 
+    // Is click `click` (0-based) of a `beats`-click count-in accented? Counted back from the music.
+    static bool Accented(int click, int beats, int beatsPerBar) noexcept;
     static float ClickSample(int64_t offsetInBeat, bool accent, float gain, int64_t beatFrames) noexcept;
 
 private:
