@@ -98,7 +98,8 @@ void RunBench(CliContext& c)
     const double budget = 1e6 * double(block) / sr;
     Log("stretch-bench: %d callbacks of %zu frames (budget %.0f us): mean %.0f us (%.1f%% CPU), p99 %.0f us, p99.9 %.0f us, "
         "max while playing %.0f us (incl. a live seek, speed and pitch changes), blocks over budget while playing: %d; "
-        "cold start (first block, nothing playing yet) %.0f us; live seek block %.0f us + %d silent block(s) while re-priming",
+        "cold start (first block, nothing playing yet) %.0f us; live seek block %.0f us + %d silent block(s) while re-priming "
+        "(stretcher cost on the calling thread, back to back; the device deadline is measured by --rt-bench)",
         calls, block, budget, mean, 100.0 * mean / budget, sorted[size_t(calls * 0.99)], sorted[size_t(calls * 0.999)],
         liveMax, int(std::count_if(us.begin() + 1, us.end(), [&](double v) { return v > budget; })),
         firstBlock, afterSeek, silentAfterSeek);

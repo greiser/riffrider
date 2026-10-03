@@ -24,7 +24,7 @@
 
 namespace rm {
 
-static const CliModule* const kModules[] = {&kStretchCli, &kLoopCli, &kWaveformCli, &kStemsCli};
+static const CliModule* const kModules[] = {&kStretchCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kRtCli};
 
 class RiffMasterApp : public wxApp {
 public:
@@ -90,7 +90,8 @@ bool RiffMasterApp::OnInit()
     wxString v;
     if (m_cli->Found("log", &v)) SetLogFile(v.utf8_string());
 
-    const bool automated = m_cli->Found("screenshot") || m_cli->Found("render-wav");
+    // Any scripted run (it exits on its own) must never block on a modal dialog.
+    const bool automated = m_cli->Found("screenshot") || m_cli->Found("render-wav") || m_cli->Found("exit-after");
     if (automated) {
         // Never block a headless run on a modal dialog: wx log messages and
         // failed asserts go to stderr instead of message boxes.

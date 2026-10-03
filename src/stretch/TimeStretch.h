@@ -146,6 +146,9 @@ public:
     // so they start instantly. Informational.
     double latencyMs() const noexcept;
     int restoredTransients() const noexcept { return m_restorer.restoredCount(); }
+    // Rubber Band process() calls made by the last process() (read on the
+    // audio thread right after it; diagnostics for --rt-bench).
+    int lastProcessCalls() const noexcept { return m_rbCalls; }
 
     // Test hook (UI thread, before rendering): speed automation keyed on output
     // time in seconds since the last reset, e.g. {{0,1.0},{5,0.5},{10,0.75}}.
