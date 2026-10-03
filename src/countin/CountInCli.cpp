@@ -94,8 +94,8 @@ public:
         const int64_t ciFrames = e.countInFramesForStart();
         const int64_t music = SecondsToFrames(musicSeconds, sr);
         std::vector<float> withCi = render(pos, ciFrames + music);
-        const CountInPlanInfo plan = ci.generator()->lastPlan();
-        LogCountInPlan(name.c_str());
+        const CountInPlanInfo plan = ci.generator()->startPlan();
+        LogCountInPlan(name.c_str(), true);
         WriteWavFile(m_dir + "/" + name + ".wav", withCi.data(), int64_t(withCi.size() / kChannels), sr, kChannels, true);
 
         CountInSettings off = s;
@@ -184,8 +184,9 @@ public:
                           static_cast<long long>(expectStart), static_cast<long long>(pos));
             expect(plan.startPos == expectStart, buf);
         }
-        {
-            // In phase with the clicks: the music enters on a beat of the song's beat grid.
+        if (!(m_L->enabled() && m_L->hasRegion() && plan.startPos == m_L->loopA())) {
+            // In phase with the clicks: the music enters on a beat of the song's beat grid
+            // (except at the loop's own start, which is where the user put it).
             const auto& grid = m_L->beats();
             const bool onBeat = std::binary_search(grid.begin(), grid.end(), plan.startPos);
             std::snprintf(buf, sizeof(buf), "music starts on a beat of the song (source frame %lld is %s the beat grid)",
@@ -276,6 +277,29 @@ public:
             if (std::abs(speed - 1.0) < 1e-9) {
                 std::snprintf(buf, sizeof(buf), "at 1.0x the count-in starts exactly at B (pass = %lld frames = B - A)", static_cast<long long>(passLen));
                 expect(passLen == b - a, buf);
+                // ... and the pass is the song A..B itself, to its last sample (no stale or extra audio
+                // before the second count-in, whatever the loop length).
+                if (passLen == b - a && AppContext::Get().track()) {
+                    const auto& tr = AppContext::Get().track()->samples;
+                    // The last X frames before B are the song faded out (the loop's de-click, an equal-power
+                    // fade with nothing from A mixed in, since the count-in follows).
+                    const int64_t X = std::min<int64_t>(m_L->controller()->crossfadeFrames(), (b - a) / 2);
+                    double d = 0;
+                    int64_t firstBad = -1, lastBad = -1;
+                    for (int64_t k = 0; k < passLen; ++k) {
+                        const int64_t kf = k - (passLen - X);
+                        const double g = kf < 0 ? 1.0 : std::cos(0.5 * 3.14159265358979323846 * (double(kf) + 0.5) / double(X));
+                        for (int c = 0; c < kChannels; ++c) {
+                            const double e1 = std::abs(double(v[size_t(ciFrames + k) * kChannels + c]) - double(tr[size_t(a + k) * kChannels + c]) * g);
+                            d = std::max(d, e1);
+                            if (e1 >= 1e-6) { if (firstBad < 0) firstBad = k; lastBad = k; }
+                        }
+                    }
+                    std::snprintf(buf, sizeof(buf), "at 1.0x the pass is the song from A to B, last sample included, its last %lld frames "
+                                  "faded out (max diff %.3g < 1e-6; differing pass frames %lld..%lld of %lld)", static_cast<long long>(X), d,
+                                  static_cast<long long>(firstBad), static_cast<long long>(lastBad), static_cast<long long>(passLen));
+                    expect(d < 1e-6, buf);
+                }
             }
             // The second pass starts on its downbeat: the same music as the first pass, time-aligned to the
             // sample (best cross-correlation lag 0). At 1.0x it is the same samples; at other speeds Rubber
@@ -455,6 +479,16 @@ int RunCountInCheck(CliContext& c, const std::string& dir)
     L->setRegion(bars[12], bars[14], false);
     k.runEveryPass("everypass", oneBar, 0.7, bars[12], bars[13]);
     k.runEveryPass("everypass100", oneBar, 1.0, bars[12], bars[13]);
+    // A loop longer than the stretcher's dry ring (131072 frames): the drained pass must still end at B.
+    k.runEveryPass("everypass100-long", oneBar, 1.0, bars[12], bars[14]);
+    {
+        // A loop whose start is off the beat grid, set and played in one go (no UI tick in between):
+        // the loop's own start is never moved.
+        const int64_t offA = bars[30] + (bars[31] - bars[30]) * 3 / 7;
+        L->setRegion(offA, offA + (bars[31] - bars[30]) * 2, true);
+        k.runCase("loopstart-offgrid", oneBar, 1.0, offA, 3.0, offA);
+        L->setRegion(bars[12], bars[13], false);
+    }
     k.runEveryPassSpeedUp("everypass-speedup", oneBar, bars[12], bars[14]);
     L->setRegion(bars[12], bars[13], false);
     // Starting between beats (alignment off, the default): the music moves to the nearest beat.

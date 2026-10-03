@@ -98,7 +98,10 @@ ICountIn::Plan CountInGenerator::plan(Trigger t, int64_t pos, double speed) noex
     const int64_t beatOut = beatFramesAt(speed);
 
     int64_t start = pos;
-    if (t != Trigger::LoopPass && pos != m_loopStart.load()) {
+    // Play / Seek plans are made on the UI thread: ask the loop for its start now
+    // (the timer-fed m_loopStart can lag a loop that was just set).
+    const int64_t loopStart = t != Trigger::LoopPass && m_loopStartQuery ? m_loopStartQuery() : m_loopStart.load();
+    if (t != Trigger::LoopPass && pos != loopStart) {
         // The clicks are a beat grid ending one beat before the music, so the music must start ON a
         // beat of the song or the song's beats fall between the clicks. Starting between beats moves
         // the start to the nearest beat (or, with "start on the nearest bar line", the nearest bar
@@ -124,6 +127,7 @@ ICountIn::Plan CountInGenerator::plan(Trigger t, int64_t pos, double speed) noex
         m_info.requestedPos = pos;
         m_info.startPos = start;
         m_info.trigger = int(t);
+        if (t != Trigger::LoopPass) m_startInfo = m_info;
     }
     return {int64_t(beats) * beatOut, start};
 }
@@ -132,6 +136,12 @@ CountInPlanInfo CountInGenerator::lastPlan() const
 {
     std::lock_guard lock(m_infoMutex);
     return m_info;
+}
+
+CountInPlanInfo CountInGenerator::startPlan() const
+{
+    std::lock_guard lock(m_infoMutex);
+    return m_startInfo;
 }
 
 float CountInGenerator::ClickSample(int64_t off, bool accent, float gain, int64_t beatFrames) noexcept
@@ -277,10 +287,11 @@ std::vector<FoundClick> FindCountInClicks(const std::vector<float>& x, int64_t b
     return out;
 }
 
-void LogCountInPlan(const char* what)
+void LogCountInPlan(const char* what, bool start)
 {
     if (!CountIn::Get().settings().enabled) return;
-    const CountInPlanInfo p = CountIn::Get().generator()->lastPlan();
+    const auto gen = CountIn::Get().generator();
+    const CountInPlanInfo p = start ? gen->startPlan() : gen->lastPlan();
     if (p.beats <= 0) return;
     std::string clicks;
     for (int i = 0; i < p.beats; ++i) clicks += (i ? "," : "") + std::to_string(int64_t(i) * p.beatFrames);

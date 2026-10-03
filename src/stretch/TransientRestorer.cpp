@@ -328,7 +328,11 @@ double TransientRestorer::pop(float* dst, size_t n) noexcept
         float o1 = m_lo[2 * k + 1] + m_hi[2 * k + 1];
         const float mix = m_dryMix[k];
         if (mix > 0.0f) {
-            const float* d = &m_inDry[(size_t(std::llround(m_src[k])) & (kInRing - 1)) * 2];
+            // (countin) The stretcher's drained tail runs past the last source frame fed: there the
+            // dry source is silence, not whatever the ring held kInRing frames earlier.
+            const int64_t si = std::llround(m_src[k]);
+            static constexpr float kZero[2] = {0.0f, 0.0f};
+            const float* d = si >= 0 && si < m_fed ? &m_inDry[(size_t(si) & (kInRing - 1)) * 2] : kZero;
             o0 += (d[0] - o0) * mix;
             o1 += (d[1] - o1) * mix;
         }

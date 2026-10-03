@@ -22,6 +22,9 @@ CountInControls::CountInControls(ui::TransportBar* transport, LoopControls* loop
 {
     auto& ci = CountIn::Get();
     AppContext::Get().engine().setCountIn(ci.generator());
+    ci.generator()->setLoopStartQuery([this]() -> int64_t {
+        return m_loop->enabled() && m_loop->hasRegion() ? m_loop->loopA() : -1;
+    });
     m_transport->onCountIn = [this] { toggle(); };
     m_transport->onCountInMenu = [this](wxWindow* anchor) { showSettings(anchor); };
     m_wave->onPaintOverlay = [this](wxDC& dc, const wxRect& area) { paintOverlay(dc, area); };
@@ -34,6 +37,7 @@ CountInControls::CountInControls(ui::TransportBar* transport, LoopControls* loop
 CountInControls::~CountInControls()
 {
     m_timer.Stop();
+    CountIn::Get().generator()->setLoopStartQuery({});
     AppContext::Get().engine().setCountIn(nullptr);
 }
 
@@ -123,7 +127,11 @@ void CountInControls::paintOverlay(wxDC& dc, const wxRect& area)
     ui::FillRoundRect(gc.get(), card, m_wave->FromDIP(16), ui::C(ui::pal::bg1, 248), ui::C(tone, 220), m_wave->FromDIP(2));
 
     // Caption: COUNT-IN · 77 BPM
-    const double bpmOut = 60.0 * kEngineSampleRate / double(std::max<int64_t>(1, gen->lastPlan().beatFrames));
+    // Live: the plan being counted. Preview (screenshots): the tempo a count-in would use now, at the
+    // current speed (there is no plan, or one made before --speed was applied).
+    const int64_t capBeat = gen->previewing() ? gen->beatFramesAt(AppContext::Get().engine().speed())
+                                              : gen->lastPlan().beatFrames;
+    const double bpmOut = 60.0 * kEngineSampleRate / double(std::max<int64_t>(1, capBeat));
     gc->SetFont(ui::Font(ui::Type::Caption), ui::C(ui::pal::text2));
     ui::DrawTextCentred(gc.get(), wxString::FromUTF8("COUNT-IN  \xC2\xB7  ") + wxString::Format("%.0f BPM", bpmOut),
                         wxRect(card.x, card.y + m_wave->FromDIP(12), card.width, m_wave->FromDIP(20)));

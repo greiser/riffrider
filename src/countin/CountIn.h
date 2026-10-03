@@ -70,8 +70,12 @@ public:
     void setTempo(double beatFramesSource, int beatsPerBar, std::vector<int64_t> bars, std::vector<int64_t> beats = {});
     // Never moved by alignment (the enabled loop's start), -1 = none.
     void setLoopStart(int64_t a) { m_loopStart = a; }
+    // The same, asked at plan time (UI thread) so a loop set and seeked to in one
+    // handler (or by the CLI before a render) is known without waiting for a UI tick.
+    void setLoopStartQuery(std::function<int64_t()> q) { m_loopStartQuery = std::move(q); }
     // Display-only countdown (screenshots): beat 0..n-1 shown as counting, -1 = live.
     void setPreview(int beat) { m_preview = beat; }
+    bool previewing() const { return m_preview.load() >= 0; }
 
     // ---- ICountIn
     Plan plan(Trigger t, int64_t pos, double speed) noexcept override;
@@ -84,7 +88,10 @@ public:
     int beats() const { return m_planBeats.load(); }
     int beatsPerBar() const { return m_planBpb.load(); }
     CountInPlanInfo lastPlan() const;
-    double bpm() const;                                   // song tempo in use
+    // The last plan made by Play or a seek (what a render or playback started with);
+    // later every-pass loop-pass plans do not replace it.
+    CountInPlanInfo startPlan() const;
+    double bpm() const;                                  // song tempo in use
     int64_t beatFramesAt(double speed) const;             // output frames per beat at `speed`
 
     static float ClickSample(int64_t offsetInBeat, bool accent, float gain, int64_t beatFrames) noexcept;
@@ -97,6 +104,7 @@ private:
     std::atomic<double> m_beatSrc{22050.0};
     std::atomic<int> m_bpb{4};
     std::atomic<int64_t> m_loopStart{-1};
+    std::function<int64_t()> m_loopStartQuery;            // UI thread only
     std::mutex m_barsMutex;                               // UI-thread only (alignment)
     std::vector<int64_t> m_barStarts, m_beatGrid;
 
@@ -109,6 +117,7 @@ private:
 
     mutable std::mutex m_infoMutex;                       // try_lock on the audio thread
     CountInPlanInfo m_info;
+    CountInPlanInfo m_startInfo;
 };
 
 class CountIn {
@@ -139,7 +148,8 @@ private:
 // Logs the last count-in plan (no-op while count-in is off):
 // "count-in: <what>: N clicks, beat B frames (X BPM = song Y BPM x speed S), accent every K,
 //  clicks at output frames 0,B,..; music at output frame F = source frame P".
-void LogCountInPlan(const char* what);
+// `start`: log the plan playback/the render started with (startPlan()) instead of the last one.
+void LogCountInPlan(const char* what, bool start = false);
 // The same facts as JSON (an object).
 std::string CountInPlanJson();
 

@@ -179,7 +179,7 @@ void RiffMasterApp::runAutomation()
                       engine.countInFramesForStart();
         if (ctx.exitCode) { finish(ctx.exitCode); return; }
         std::vector<float> out = engine.renderOffline(frames);
-        LogCountInPlan("render-wav");
+        LogCountInPlan("render-wav", true);   // the plan the render started with
         const int64_t got = int64_t(out.size() / kChannels);
         const bool ok = WriteWavFile(wavPath.utf8_string(), out.data(), got, sr, kChannels, p.Found("render-float"));
         Log("render-wav: %s %lld frames (%.2f s) from %.2f s, speed %.3f, stretcher %s -> %s",
