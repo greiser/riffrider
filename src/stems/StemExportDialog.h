@@ -42,6 +42,14 @@ public:
     bool exporting() const { return m_job.running(); }
     const StemExportResult& lastResult() const { return m_job.result(); }
     void startExport();
+    // Test hooks (CLI): the same as the user flipping the control / pressing Close, Cancel or X.
+    void setApplySpeed(bool on);
+    void setFormat(ExportFormat f);
+    void requestClose();
+    void showInFolder();
+    const std::string& lastFile() const { return m_lastFile; }
+    // Empty when every visible control fits inside the dialog; otherwise what is cut off.
+    std::string layoutProblems() const;
 
 private:
     class StemPicker;
@@ -54,7 +62,7 @@ private:
     std::string activeQuickPick() const;
     void pollJob();
     void finishJob();
-    void showInFolder();
+    void ensureFits();
     ExportFormat format() const;
     void onClose();
 

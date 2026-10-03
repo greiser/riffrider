@@ -28,6 +28,14 @@
 //   --stems-export-ui           run the export through the Export dialog (progress bar, status) instead
 //   --stems-export-shot <png>   screenshot: the Stems tab with the Export dialog open on top, at the
 //                               window size (after the export when --stems-export-ui is given)
+//   --stems-export-folder <dir> the folder the dialog shows (for screenshots; --stems-export <dir> also exports)
+//   --stems-export-set-speed <on|off>  after the dialog opens, flip "Apply practice speed and pitch"
+//                               (as a click would; the dialog must re-fit its content)
+//   --stems-export-set-format <f>      after the dialog opens, pick this format (as a click would)
+//   --stems-export-cancel-after <s>    with --stems-export-ui: press Cancel s seconds into the export,
+//                               then check that no file (and no .part file) was left in the folder
+//   --stems-export-show-folder  with --stems-export-ui: press "Show in folder" after the export
+//   --stems-export-layout-check fail (exit 5) when any visible control of the dialog is cut off
 //   --stems-export-report <f>   JSON: files written, frames, range, format, clipped samples
 //   --stems-preset <id>         full | guitar-only | guitar-up (band at 25 %) | no-guitar (play along) | no-vocals | no-drums |
 //                               no-bass | no-other | no-piano | vocals-only | rhythm
@@ -53,6 +61,16 @@
 #include "app/Screenshot.h"
 #include "ui/Theme.h"
 #include <wx/image.h>
+#include <wx/dcmemory.h>
+#include <wx/dcscreen.h>
+#ifdef __WXMSW__
+#include <wx/msw/wrapwin.h>
+#include <dwmapi.h>
+#ifndef PW_RENDERFULLCONTENT
+#define PW_RENDERFULLCONTENT 0x00000002
+#endif
+#pragma comment(lib, "dwmapi.lib")
+#endif
 #include "loop/LoopControls.h"
 #include "stems/native/ModelStore.h"
 #include "stems/native/Recipe.h"
@@ -105,6 +123,12 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("stems-export-name", "start of the exported file names", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("stems-export-avoid-clip", "lower a file that would clip (integer formats / MP3) just enough");
     p.AddLongSwitch("stems-export-ui", "run the export through the Export dialog");
+    p.AddLongOption("stems-export-folder", "folder shown in the Export dialog (without exporting)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-set-speed", "after the dialog opens: on | off for 'Apply practice speed and pitch'", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-set-format", "after the dialog opens: pick this format", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("stems-export-cancel-after", "with --stems-export-ui: press Cancel after N seconds", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("stems-export-show-folder", "with --stems-export-ui: press 'Show in folder' after the export");
+    p.AddLongSwitch("stems-export-layout-check", "fail when a control of the Export dialog is cut off");
     p.AddLongOption("stems-export-shot", "save a screenshot of the Stems tab with the Export dialog open", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("stems-export-report", "write a JSON report of the export", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("stems-preset", "quick mix: full|guitar-only|guitar-up|no-guitar|no-vocals|no-drums|no-bass|no-other|no-piano|vocals-only|rhythm",
@@ -369,8 +393,81 @@ void RunBatch(CliContext& ctx, const std::string& setDir, const std::string& out
         audio, wall, wall / audio, 60.0 * wall / audio, loadSeconds);
 }
 
-// Composite for the evidence: the main window dimmed, the dialog's client area on top (centered,
-// with a hairline border and a soft shadow), at the main window's client size.
+#ifdef __WXMSW__
+bool Uniform(const wxImage& img)
+{
+    const unsigned char* d = img.GetData();
+    const size_t n = size_t(img.GetWidth()) * img.GetHeight() * 3;
+    for (size_t i = 3; i < n; ++i)
+        if (d[i] != d[i % 3]) return false;
+    return true;
+}
+
+// The whole dialog window as the user sees it: native title bar and frame included, so a
+// cut-off bottom row shows up exactly as on screen. The frame comes from PrintWindow / the screen;
+// the client area is the reliable client capture pasted at its real offset inside the frame.
+bool CaptureWholeWindow(wxWindow* win, const wxImage& client, wxImage& out)
+{
+    HWND hwnd = static_cast<HWND>(win->GetHWND());
+    RECT wr{}, vis{};
+    if (!::GetWindowRect(hwnd, &wr)) return false;
+    if (FAILED(::DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, &vis, sizeof vis))) vis = wr;
+    const int w = wr.right - wr.left, h = wr.bottom - wr.top;
+    if (w <= 0 || h <= 0) return false;
+    const wxRect crop(vis.left - wr.left, vis.top - wr.top, vis.right - vis.left, vis.bottom - vis.top);
+    if (crop.width <= 0 || crop.height <= 0 || !wxRect(0, 0, w, h).Contains(crop)) return false;
+    POINT c0{0, 0};
+    ::ClientToScreen(hwnd, &c0);
+    const wxPoint at(c0.x - vis.left, c0.y - vis.top);
+    // the title bar strip (above the client area) decides whether a capture worked
+    auto frameOk = [&](const wxImage& img) {
+        if (!img.IsOk() || at.y < 4) return false;
+        return !Uniform(img.GetSubImage(wxRect(0, 0, img.GetWidth(), std::min(at.y, img.GetHeight()))));
+    };
+    wxImage img;
+    // 1) the pixels on screen, used only when they really show this dialog (unobscured): their client
+    //    area must match the client capture.
+    {
+        wxBitmap bmp(crop.width, crop.height, 24);
+        {
+            wxMemoryDC dc(bmp);
+            wxScreenDC sdc;
+            dc.Blit(0, 0, crop.width, crop.height, &sdc, vis.left, vis.top);
+        }
+        wxImage scr = bmp.ConvertToImage();
+        if (client.IsOk() && frameOk(scr) && at.x + client.GetWidth() <= scr.GetWidth() && at.y + client.GetHeight() <= scr.GetHeight()) {
+            const wxImage sc = scr.GetSubImage(wxRect(at, client.GetSize()));
+            const unsigned char *p = sc.GetData(), *q = client.GetData();
+            const size_t n = size_t(client.GetWidth()) * client.GetHeight() * 3;
+            double diff = 0;
+            for (size_t i = 0; i < n; ++i) diff += std::abs(int(p[i]) - int(q[i]));
+            if (diff / double(n) < 2.0) img = scr;
+        }
+    }
+    for (UINT flags : {UINT(PW_RENDERFULLCONTENT), UINT(0)}) {
+        if (img.IsOk()) break;
+        wxBitmap bmp(w, h, 24);
+        bool ok;
+        {
+            wxMemoryDC dc(bmp);
+            dc.SetBackground(*wxBLACK_BRUSH);
+            dc.Clear();
+            ok = ::PrintWindow(hwnd, static_cast<HDC>(dc.GetHDC()), flags) != 0;
+        }
+        if (ok) img = bmp.ConvertToImage().GetSubImage(crop);
+        if (frameOk(img)) break;
+        img = wxImage();
+    }
+    if (!img.IsOk()) return false;
+    if (client.IsOk()) img.Paste(client, at.x, at.y);
+    out = img;
+    return true;
+}
+#endif
+
+// Composite for the evidence: the main window dimmed, the dialog window on top (centered, with a
+// hairline border and a soft shadow), at the main window's client size. On Windows the dialog is
+// captured with its native title bar and frame, exactly as it is on screen.
 bool SaveDialogShot(wxWindow* frame, wxDialog* dlg, const wxString& png)
 {
     const wxString t1 = wxFileName::CreateTempFileName("rm_shot_frame") + ".png";
@@ -378,8 +475,15 @@ bool SaveDialogShot(wxWindow* frame, wxDialog* dlg, const wxString& png)
     bool ok = SaveWindowScreenshot(frame, t1) && SaveWindowScreenshot(dlg, t2);
     wxImage base, top;
     if (ok) ok = base.LoadFile(t1, wxBITMAP_TYPE_PNG) && top.LoadFile(t2, wxBITMAP_TYPE_PNG);
+#ifdef __WXMSW__
+    if (ok) {
+        wxImage whole;
+        if (CaptureWholeWindow(dlg, top, whole)) top = whole;
+        else Log("stems-export-shot: native frame capture failed, showing the client area only");
+    }
+#endif
     wxRemoveFile(t1);
-    wxRemoveFile(t2);
+    if (wxFileExists(t2)) wxRemoveFile(t2);
     if (!ok) return false;
     unsigned char* d = base.GetData();
     const size_t n = size_t(base.GetWidth()) * base.GetHeight() * 3;
@@ -454,6 +558,7 @@ void RunExportCli(CliContext& ctx, StemsPanel& panel, StemMixer& mixer)
         return;
     }
     init.format = fmt;
+    if (auto d = ctx.str("stems-export-folder")) init.outDir = *d;
     if (auto d = ctx.str("stems-export")) init.outDir = *d;
     if (auto nm = ctx.str("stems-export-name")) init.baseName = *nm;
     const bool run = ctx.has("stems-export");
@@ -467,6 +572,21 @@ void RunExportCli(CliContext& ctx, StemsPanel& panel, StemMixer& mixer)
     panel.Layout();
     wxTheApp->Yield(true);
     auto* dlg = new StemExportDialog(&ctx.frame, panel, init);
+    const bool interact = ctx.has("stems-export-set-speed") || ctx.has("stems-export-set-format");
+    if (interact) {
+        dlg->Show();
+        wxTheApp->Yield(true);
+        if (auto v = ctx.str("stems-export-set-speed")) {
+            if (*v != "on" && *v != "off") { dlg->Destroy(); ctx.fail("--stems-export-set-speed must be on|off"); return; }
+            dlg->setApplySpeed(*v == "on");
+        }
+        if (auto v = ctx.str("stems-export-set-format")) {
+            ExportFormat f2;
+            if (!ParseExportFormat(*v, f2)) { dlg->Destroy(); ctx.fail("--stems-export-set-format: unknown format"); return; }
+            dlg->setFormat(f2);
+        }
+        wxTheApp->Yield(true);
+    }
     const StemExportOptions o = dlg->options();
     StemExportResult res;
     bool haveResult = false;
@@ -474,10 +594,35 @@ void RunExportCli(CliContext& ctx, StemsPanel& panel, StemMixer& mixer)
         dlg->Show();
         wxTheApp->Yield(true);
         dlg->startExport();
+        if (auto ca = ctx.number("stems-export-cancel-after")) {
+            const auto t0 = std::chrono::steady_clock::now();
+            const auto wait = std::chrono::milliseconds(int64_t(*ca * 1000));
+            WaitWhile([&] { return dlg->exporting() && std::chrono::steady_clock::now() - t0 < wait; }, 0);
+            const bool wasRunning = dlg->exporting();
+            Log("stems-export: pressing Cancel (%s)", wasRunning ? "export running" : "export had already finished");
+            dlg->requestClose();
+        }
         WaitWhile([&] { return dlg->exporting(); }, 0);
         for (int i = 0; i < 10; ++i) { wxTheApp->Yield(true); wxMilliSleep(15); }
         res = dlg->lastResult();
         haveResult = true;
+        if (ctx.has("stems-export-cancel-after")) {
+            // Nothing from this export may remain: no finished file, no .part file.
+            int left = 0;
+            wxArrayString all;
+            wxDir::GetAllFiles(wxString::FromUTF8(o.outDir), &all, wxEmptyString, wxDIR_FILES);
+            const wxString base = wxString::FromUTF8(o.baseName);
+            for (const wxString& f : all) {
+                const wxString nm = wxFileName(f).GetFullName();
+                if (nm.StartsWith(base)) { ++left; Log("stems-export: left behind after cancel: %s", nm.utf8_string().c_str()); }
+            }
+            Log("stems-export: cancel result: %s, %d file(s) left in the folder", res.cancelled ? "canceled" : res.ok ? "finished first" : "failed",
+                left);
+            if (res.cancelled && left > 0) { ctx.exitCode = 6; }
+        }
+        if (res.ok && ctx.has("stems-export-show-folder")) {
+            dlg->showInFolder();
+        }
     } else if (run) {
         std::atomic<double> prog{0};
         std::atomic<bool> cancel{false};
@@ -495,9 +640,18 @@ void RunExportCli(CliContext& ctx, StemsPanel& panel, StemMixer& mixer)
             ctx.exitCode = 4;
         } else Log("stems-export-shot: saved %s", shot->c_str());
     }
+    if (dlg->IsShown() || ctx.has("stems-export-layout-check")) {
+        if (!dlg->IsShown()) { dlg->Show(); wxTheApp->Yield(true); }
+        const std::string problems = dlg->layoutProblems();
+        const wxSize cs = dlg->GetClientSize(), ws = dlg->GetSize();
+        if (problems.empty()) Log("stems-export-layout: ok (dialog %dx%d, client %dx%d)", ws.x, ws.y, cs.x, cs.y);
+        else Log("stems-export-layout: CUT OFF: %s", problems.c_str());
+        if (!problems.empty() && ctx.has("stems-export-layout-check")) ctx.exitCode = 5;
+    }
     dlg->Destroy();
     wxTheApp->Yield(true);
     if (!haveResult) return;
+    if (res.cancelled && ctx.has("stems-export-cancel-after")) return;   // expected; reported above
     if (!res.ok) { failStemsExport(ctx, res.error); return; }
     const int64_t a = o.end > o.start ? o.start : 0, b = o.end > o.start ? o.end : snap.length;
     const std::string spd = o.applySpeed ? wxString::Format(", speed %.3f pitch %+.2f", o.speed, o.pitch).utf8_string() : std::string();
@@ -537,7 +691,9 @@ void Apply(CliContext& ctx)
     for (const char* f : mixerFlags) wantMixer |= ctx.has(f);
     static const char* exportFlags[] = {"stems-export-stems", "stems-export-mode", "stems-export-mix", "stems-export-range",
                                         "stems-export-speed", "stems-export-format", "stems-export-name", "stems-export-ui", "stems-export-avoid-clip",
-                                        "stems-export-report"};
+                                        "stems-export-report", "stems-export-set-speed", "stems-export-set-format",
+                                        "stems-export-cancel-after", "stems-export-show-folder", "stems-export-layout-check",
+                                        "stems-export-folder"};
     bool exportOpts = false;
     for (const char* f : exportFlags) exportOpts |= ctx.has(f);
     const bool wantShot = ctx.has("stems-export-shot");

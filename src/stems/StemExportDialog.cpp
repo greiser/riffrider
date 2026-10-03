@@ -9,6 +9,7 @@
 
 #include <wx/dcbuffer.h>
 #include <wx/dirdlg.h>
+#include <wx/display.h>
 #include <wx/filename.h>
 #include <wx/graphics.h>
 #include <wx/sizer.h>
@@ -426,6 +427,9 @@ void StemExportDialog::build(const Initial& init)
                             "Off keeps the exact sum of the stems (overs are clipped). 32-bit float never clips.");
     cl->Add(m_clipNote, 1, wxALIGN_CENTER_VERTICAL);
     cl->Add(m_avoidClip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(12));
+    // The row always keeps its height (the note always shows the peak level), so turning options
+    // on and off never grows the dialog and never pushes the buttons out of view.
+    cl->SetMinSize(wxSize(-1, std::max(m_avoidClip->GetBestSize().y, FromDIP(28))));
     v->AddSpacer(FromDIP(8));
     v->Add(cl, 0, wxEXPAND | wxLEFT | wxRIGHT, pad);
 
@@ -618,12 +622,14 @@ void StemExportDialog::refresh()
         const bool over = m_peak > 1.0 && !stretched;
         const wxString db = wxString::Format("%+.1f dBFS", 20 * std::log10(std::max(m_peak, 1e-9)));
         wxString t;
-        if (over && f == ExportFormat::Wav32f) t = "Peaks at " + db + ": kept intact in 32-bit float (no clipping).";
+        if (o.stems.empty()) t = "";
+        else if (stretched) t = "Level: the speed change is rendered with the same limiter you hear, so it does not clip.";
+        else if (!over) t = "Peaks at " + db + ": no clipping.";
+        else if (over && f == ExportFormat::Wav32f) t = "Peaks at " + db + ": kept intact in 32-bit float (no clipping).";
         else if (over && !o.avoidClip) t = "Peaks at " + db + ": the loudest moments will clip in " + wxString::FromUTF8(FormatInfo(f).label) + ".";
         else if (over) t = wxString::Format("Peaks at %s: lowered by %.1f dB so nothing clips.", db, 20 * std::log10(m_peak));
         m_clipNote->SetLabel(t);
         m_clipNote->setColour(over && f != ExportFormat::Wav32f && !o.avoidClip ? ui::pal::solo : ui::pal::text3);
-        m_clipNote->Show(over);
         m_avoidClip->Show(over && f != ExportFormat::Wav32f);
     }
 
@@ -673,7 +679,68 @@ void StemExportDialog::refresh()
                                                         m_depthFlac, m_folder, m_name})
         w->Enable(!busy);
     if (wxWindow* r = m_export->GetParent()) r->Layout();
+    ensureFits();
 }
+
+// Safety net: if the content ever needs more room than the dialog has (a longer label, a larger
+// font), grow the dialog instead of cutting off the bottom row, and keep it on screen.
+void StemExportDialog::ensureFits()
+{
+    if (!GetSizer()) return;
+    const wxSize need = GetSizer()->CalcMin();
+    const wxSize have = GetClientSize();
+    if (need.x <= have.x && need.y <= have.y) return;
+    SetClientSize(wxSize(std::max(need.x, have.x), std::max(need.y, have.y)));
+    Layout();
+    const int d = wxDisplay::GetFromWindow(this);
+    const wxRect area = wxDisplay(d == wxNOT_FOUND ? 0u : unsigned(d)).GetClientArea();
+    wxRect r = GetRect();
+    if (r.GetBottom() > area.GetBottom()) r.y = std::max(area.y, area.GetBottom() - r.height);
+    if (r.GetRight() > area.GetRight()) r.x = std::max(area.x, area.GetRight() - r.width);
+    if (r.GetPosition() != GetPosition()) Move(r.GetPosition());
+}
+
+std::string StemExportDialog::layoutProblems() const
+{
+    std::string out;
+    wxWindow* root = m_export->GetParent();
+    const wxSize client = root->GetClientSize();
+    const wxRect inside(wxPoint(0, 0), client);
+    for (wxWindow* w : root->GetChildren()) {
+        if (!w->IsShown()) continue;
+        const wxRect r = w->GetRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        if (!inside.Contains(r)) {
+            wxString label = w->GetLabel();
+            if (label.empty()) label = w->GetClassInfo() ? wxString(w->GetClassInfo()->GetClassName()) : wxString("window");
+            out += wxString::Format("'%s' at %d,%d %dx%d is outside the %dx%d dialog; ", label, r.x, r.y, r.width, r.height, client.x,
+                                    client.y).utf8_string();
+        }
+    }
+    if (GetSizer()) {
+        const wxSize need = GetSizer()->CalcMin(), have = GetClientSize();
+        if (need.y > have.y || need.x > have.x)
+            out += wxString::Format("content needs %dx%d but the dialog is %dx%d; ", need.x, need.y, have.x, have.y).utf8_string();
+    }
+    return out;
+}
+
+void StemExportDialog::setApplySpeed(bool on)
+{
+    m_applySpeed->SetValue(on);
+    refresh();
+}
+
+void StemExportDialog::setFormat(ExportFormat f)
+{
+    m_container->SetSelection(f == ExportFormat::Flac16 || f == ExportFormat::Flac24 ? 1 : f == ExportFormat::Mp3 ? 2 : 0);
+    if (f == ExportFormat::Mp3 && !m_hasFfmpeg) m_container->SetSelection(0);
+    m_depthWav->SetSelection(f == ExportFormat::Wav16 ? 0 : f == ExportFormat::Wav32f ? 2 : 1);
+    m_depthFlac->SetSelection(f == ExportFormat::Flac16 ? 0 : 1);
+    refresh();
+}
+
+void StemExportDialog::requestClose() { onClose(); }
 
 std::string StemExportDialog::optionsKey(const StemExportOptions& o) const
 {
@@ -758,8 +825,11 @@ void StemExportDialog::finishJob()
 void StemExportDialog::showInFolder()
 {
     if (m_lastFile.empty()) return;
+    Log("stems-export: show in folder: %s", m_lastFile.c_str());
 #ifdef __WXMSW__
-    wxExecute("explorer.exe /select,\"" + wxString::FromUTF8(m_lastFile) + "\"", wxEXEC_ASYNC);
+    wxString path = wxString::FromUTF8(m_lastFile);
+    path.Replace("/", "\\");
+    wxExecute("explorer.exe /select,\"" + path + "\"", wxEXEC_ASYNC);
 #else
     wxLaunchDefaultApplication(wxFileName(wxString::FromUTF8(m_lastFile)).GetPath());
 #endif

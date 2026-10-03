@@ -72,8 +72,26 @@ Write-Output 'reference: the song through the playback path at 75 %'
 
 Write-Output 'screenshots:'
 & $run --load $Song --no-audio --window $Window --loop "${LoopA}:${LoopB}" --tab stems --stems-wait --screenshot (Join-Path $Out 'stems-tab.png') | Select-String 'screenshot|error'
-& $run --load $Song --no-audio --window $Window --loop "${LoopA}:${LoopB}" --speed 0.75 --stems-wait --stems-export-shot (Join-Path $Out 'export-dialog.png') --stems-export-stems no-guitar --stems-export-mode combined --stems-export-range loop --stems-export-speed --exit-after 0.1 | Select-String 'shot|error'
-& $run --load $Song --no-audio --window $Window --stems-wait --stems-export-shot (Join-Path $Out 'export-dialog-clip.png') --stems-export-stems no-guitar --stems-export-mode combined --stems-export-format wav24 --exit-after 0.1 | Select-String 'shot|error'
+& $run --load $Song --no-audio --window $Window --loop "${LoopA}:${LoopB}" --speed 0.75 --stems-wait --stems-export-folder $neutral --stems-export-shot (Join-Path $Out 'export-dialog.png') --stems-export-stems no-guitar --stems-export-mode combined --stems-export-range loop --stems-export-speed --exit-after 0.1 | Select-String 'shot|error'
+& $run --load $Song --no-audio --window $Window --stems-wait --stems-export-folder $neutral --stems-export-shot (Join-Path $Out 'export-dialog-clip.png') --stems-export-stems no-guitar --stems-export-mode combined --stems-export-format wav24 --exit-after 0.1 | Select-String 'shot|error'
+
+Write-Output 'dialog behavior:'
+# The real dialog after a click that changes its content (speed on -> off brings back the clipping row):
+# every control must stay inside the window (exit 5 otherwise). The shot includes the native title bar.
+$log = & $run --load $Song --no-audio --window $Window --speed 0.75 --tab stems --stems-wait --stems-export-folder $neutral --stems-export-shot (Join-Path $Out 'export-dialog-speed-off.png') --stems-export-set-speed off --stems-export-layout-check --exit-after 0.1
+($log | Select-String 'stems-export-layout|error') | ForEach-Object { "  $_" }
+if ($LASTEXITCODE -ne 0) { throw "layout check failed (exit $LASTEXITCODE)" }
+$log = & $run --load $Song --no-audio --window $Window --stems-wait --stems-export-folder $neutral --stems-export-shot (Join-Path $Out 'export-dialog-wav32f.png') --stems-export-set-format wav32f --stems-export-mode combined --stems-export-layout-check --exit-after 0.1
+($log | Select-String 'stems-export-layout|error') | ForEach-Object { "  $_" }
+if ($LASTEXITCODE -ne 0) { throw "layout check failed (exit $LASTEXITCODE)" }
+# Cancel through the dialog (the Cancel button = Close = Escape = X): nothing may be left behind.
+foreach ($t in '0.5', '5.0') {
+    $cdir = Join-Path $Out "cancel-$t"
+    $log = & $run --load $Song --no-audio --stems-export $cdir --stems-export-ui --stems-export-format flac24 --stems-export-cancel-after $t --exit-after 0.1
+    ($log | Select-String 'Cancel|cancel result|left behind|error') | ForEach-Object { "  $_" }
+    if ($LASTEXITCODE -ne 0) { throw "cancel after $t s left files (exit $LASTEXITCODE)" }
+    if ((Test-Path $cdir) -and (Get-ChildItem $cdir).Count -gt 0) { throw "cancel after $t s left files" }
+}
 
 $py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
 $ErrorActionPreference = 'Continue'
