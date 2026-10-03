@@ -39,6 +39,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("rt-bench-start", "rt-bench: start position in seconds (default: playhead, or 30 at 0)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("rt-bench-block", "rt-bench: frames per callback (default 441)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("rt-bench-csv", "rt-bench: write per-callback timings to this CSV file", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("rt-bench-wav", "rt-bench: write what the callbacks of run 1 output to this float WAV", wxCMD_LINE_VAL_STRING);
 }
 
 void Apply(CliContext& c)
@@ -75,6 +76,7 @@ void Apply(CliContext& c)
     }
     if (c.exitCode) return;
     if (auto v = c.str("rt-bench-csv")) o.csv = *v;
+    if (auto v = c.str("rt-bench-wav")) o.wav = *v;
     const RtBenchResult r = RunRtBench(engine, o);
     if (!r.pass()) {
         Log("error: rt-bench: %d callback(s) over the %.0f us budget, %llu underrun(s), %llu graph-lock miss(es)",

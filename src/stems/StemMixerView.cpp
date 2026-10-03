@@ -165,9 +165,9 @@ wxColour StemMixerView::StemColour(const std::string& stem)
 {
     if (stem == "drums") return wxColour(255, 168, 64);
     if (stem == "bass") return wxColour(178, 120, 255);
-    if (stem == "vocals") return wxColour(64, 200, 255);
+    if (stem == "vocals") return wxColour(239, 108, 96);    // coral (was the guitar color until round 4)
     if (stem == "other") return wxColour(92, 214, 140);
-    if (stem == "guitar") return wxColour(239, 108, 96);
+    if (stem == "guitar") return wxColour(64, 200, 255);    // sky blue (swapped with vocals in round 4)
     if (stem == "piano") return wxColour(255, 213, 79);
     return wxColour(144, 164, 174);
 }

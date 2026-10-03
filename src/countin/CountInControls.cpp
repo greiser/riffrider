@@ -100,6 +100,13 @@ void CountInControls::tick()
     gen->setLoopStart(m_loop->enabled() && m_loop->hasRegion() ? m_loop->loopA() : -1);
     const auto& engine = AppContext::Get().engine();
     int beat = gen->currentBeat();
+    if (!gen->previewing()) {
+        // (integration) The beat being HEARD: with render-ahead the clicks are generated up to the FIFO
+        // target (60 ms) before the device plays them, so the generator's own beat would run ahead.
+        const int64_t heard = engine.countInHeard();
+        const int64_t beatOut = gen->lastPlan().beatFrames;
+        beat = heard >= 0 && beatOut > 0 ? std::min(int((heard > 0 ? heard - 1 : 0) / beatOut), std::max(1, gen->beats()) - 1) : -1;
+    }
     // A live countdown only while playing (a paused count-in is dropped).
     if (beat >= 0 && !engine.isPlaying() && engine.countInRemaining() > 0) beat = -1;
     if (beat != m_lastBeat) {

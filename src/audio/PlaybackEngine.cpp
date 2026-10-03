@@ -88,6 +88,7 @@ struct PlaybackEngine::Slot {
     uint32_t gen = 0;            // m_seekGen when rendered (stale playhead after a seek)
     int64_t playhead = 0;        // audible position after this block (-1: unchanged)
     bool end = false;            // the source ended in this block
+    int64_t ciHeard = -1;        // count-in frames done after this block (-1: none in progress)
 };
 
 // ---------------------------------------------------------------------------
@@ -263,6 +264,7 @@ bool PlaybackEngine::renderSlot()
     s.frames = block;
     s.playhead = ph;
     s.end = ended;
+    s.ciHeard = m_ciAfterChunk;
     if (ended) m_endQueued = true;
     m_slotW.store(w + 1, std::memory_order_release);
     m_fifoFrames.fetch_add(block);
@@ -394,6 +396,7 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
         m_fifoFrames.fetch_sub(n);
         if (m_readOffset == s.frames) {
             if (s.playhead >= 0 && m_pendingSeek.load() == kNoSeek) m_playhead = s.playhead;
+            m_ciHeard.store(s.ciHeard, std::memory_order_relaxed);
             const bool end = s.end;
             m_readOffset = 0;
             m_slotR.store(r + 1, std::memory_order_release);
@@ -832,6 +835,7 @@ void PlaybackEngine::renderChunk(float* out, size_t frames, int64_t& playhead, b
     }
     if (m_ciPendingFrames.load() != 0) playhead = -1;   // a new plan is waiting: keep the UI's position
     m_ciRemainingPub = m_ciTotal - m_ciDone;
+    m_ciAfterChunk = m_ciTotal > 0 ? m_ciDone : -1;
 }
 
 void PlaybackEngine::renderDirect(float* out, uint32_t frames) noexcept
@@ -858,6 +862,7 @@ void PlaybackEngine::renderDirectLocked(float* out, uint32_t frames) noexcept
         int64_t ph = -1;
         bool ended = false, seeked = false, counting = false;
         renderChunk(out + done * kChannels, n, ph, ended, seeked, counting, true);
+        m_ciHeard.store(m_ciAfterChunk, std::memory_order_relaxed);
         if (ph >= 0 && m_pendingSeek.load() == kNoSeek) m_playhead = ph;
         if (ended) {
             m_playing = false;

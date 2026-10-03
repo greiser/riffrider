@@ -2,6 +2,7 @@
 #include "rt/RtThread.h"
 
 #include "app/Log.h"
+#include "audio/AudioDecoder.h"
 #include "audio/PlaybackEngine.h"
 #include "loop/LoopController.h"
 #include "stretch/TimeStretch.h"
@@ -206,6 +207,8 @@ RtBenchResult RunRtBench(PlaybackEngine& engine, const RtBenchOptions& opt)
         std::atomic<size_t> workerN{0};
         if (!opt.direct) engine.setRenderTimingSink(workerUs.data(), workerUs.size(), &workerN);
         std::vector<float> out(size_t(block) * kChannels);
+        // --rt-bench-wav: what the callbacks of run 1 output (preallocated, copied after each callback).
+        std::vector<float> cap(run == 0 && !opt.wav.empty() ? size_t(calls) * block * kChannels : 0);
         std::atomic<bool> stop{false};
         bool mmcss = false;
         std::thread audio([&] {
@@ -225,6 +228,7 @@ RtBenchResult RunRtBench(PlaybackEngine& engine, const RtBenchOptions& opt)
                 engine.renderBlock(out.data(), block);
                 const auto w1 = Clock::now();
                 const double c1 = rt::ThreadCpuMicros();
+                if (!cap.empty()) std::copy(out.begin(), out.end(), cap.begin() + std::ptrdiff_t(size_t(i) * block * kChannels));
                 auto* ts = opt.direct ? AsRubberBand(engine.timeStretch()) : nullptr;
                 samples[size_t(i)] = {float(std::chrono::duration<double, std::micro>(w1 - w0).count()), float(c1 - c0),
                                       ts ? ts->lastProcessCalls() : -1, ahead};
@@ -237,6 +241,10 @@ RtBenchResult RunRtBench(PlaybackEngine& engine, const RtBenchOptions& opt)
         stop = true;
         if (ui.joinable()) ui.join();
         engine.setRenderTimingSink(nullptr, 0, nullptr);
+        if (!cap.empty()) {
+            const bool ok = WriteWavFile(opt.wav, cap.data(), int64_t(cap.size() / kChannels), sr, kChannels, true);
+            Log("rt-bench: run 1 output (what the device callbacks played) %s %s", ok ? "written to" : "NOT written to", opt.wav.c_str());
+        }
 
         const uint64_t misses = engine.lockMisses() - missesBefore;
         const uint64_t underruns = engine.underruns() - underrunsBefore;

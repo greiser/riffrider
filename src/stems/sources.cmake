@@ -13,6 +13,12 @@ list(APPEND RM_SOURCES
   src/stems/StemsPanel.h
   src/stems/StemsPanel.cpp
   src/stems/StemsCli.cpp
+  src/stems/StemExport.h
+  src/stems/StemExport.cpp
+  src/stems/StemExportDialog.h
+  src/stems/StemExportDialog.cpp
+  src/stems/FlacWriter.h
+  src/stems/FlacWriter.cpp
   src/stems/native/Stft.h
   src/stems/native/Stft.cpp
   src/stems/native/TorchCheckpoint.h

@@ -3,6 +3,7 @@
 #include "app/MainFrame.h"
 #include "app/PracticePanel.h"
 #include "audio/AudioSource.h"
+#include "countin/CountInControls.h"
 #include "stems/StemsPanel.h"
 #include "waveform/WaveformPanel.h"
 
@@ -144,6 +145,9 @@ std::string Editor::displayName() const
 
 void Editor::notify()
 {
+    // (integration) The count-in counts on the song's beat grid, which the markers update just moved with
+    // the edit: give it the new grid now, not at the next UI timer tick (a Play or render may come first).
+    if (m_frame && m_frame->countIn()) m_frame->countIn()->syncTempo();
     for (auto& l : m_listeners) l();
 }
 

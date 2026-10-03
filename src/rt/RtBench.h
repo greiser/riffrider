@@ -39,6 +39,7 @@ struct RtBenchOptions {
     int64_t startFrame = -1;      // -1: the engine's current position
     uint32_t block = 441;         // frames per callback (10 ms at 44.1 kHz)
     std::string csv;              // optional per-callback / per-block CSV
+    std::string wav;              // optional: float WAV of what run 1's callbacks output (integration check)
 };
 
 struct RtBenchResult {

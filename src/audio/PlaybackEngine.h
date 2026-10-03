@@ -98,6 +98,9 @@ public:
     // render-ahead running this is the render thread's state (up to the FIFO
     // target ahead of what is heard).
     int64_t countInRemaining() const { return m_ciRemainingPub.load(); }
+    // Output frames of the count-in already HEARD (the block the device last played; render-ahead
+    // runs up to the FIFO target ahead of it), -1 when no count-in is being heard. For the countdown.
+    int64_t countInHeard() const { return m_ciHeard.load(); }
     // Count-ins played by the last renderOffline() (where each started in the render's output).
     struct CountInEvent {
         int trigger = 0;            // ICountIn::Trigger
@@ -228,6 +231,8 @@ private:
     size_t m_blockFrames = kMaxBlock;               // frames per graph call (device callback / render block / offline chunk)
     int64_t m_ciTotal = 0, m_ciDone = 0;
     std::atomic<int64_t> m_ciRemainingPub{0};
+    std::atomic<int64_t> m_ciHeard{-1};               // count-in frames heard (see countInHeard())
+    int64_t m_ciAfterChunk = -1;                      // count-in frames done after the last chunk (-1: none)
     std::atomic<int> m_ciPendingTrigger{0};
     int m_ciTrigger = 0;
     int64_t m_ciSource = 0;
