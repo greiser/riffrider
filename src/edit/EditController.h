@@ -6,8 +6,9 @@
 //                  (and "Loop it" / "Select loop" / link switch) | modified marker, Save
 //   HistoryPanel   Audition's History panel: one row per state, click to go back/forward,
 //                  undo count and Clear; floats over the top right of the waveform
-//   LevelHud       the on-waveform level knob (Audition's HUD): drag for live gain of the
-//                  selection (or the whole song), release to apply, double-click to type dB
+//   LevelControl   the level knob + dB value in the status strip under the waveform (Audition's
+//                  HUD, never over the waveform): drag for live gain of the selection (or the
+//                  whole song), release to apply, click the value to type dB
 //   EditController menus (Edit menu, File > Save / Save As / Export), shortcuts, dialogs
 //                  (Amplify with live preview, Normalize, Save As / Export, overwrite
 //                  confirmation), save prompts on close / open, error toasts.
@@ -85,26 +86,46 @@ private:
     int m_scroll = 0;
 };
 
-class LevelHud : public wxWindow {
+// The Level control in the status strip under the waveform (Audition's level HUD, moved so it
+// never covers the waveform): "Level" + what it acts on (selection / whole song), a knob (drag
+// up or right = louder, live preview, release applies Amplify as one undo step; Shift = fine) and
+// the dB value (click to type: previews while typing, Enter applies, Esc cancels). It shows any
+// level preview in progress, the Amplify dialog's included, and warns when peaks go over 0 dBFS.
+class LevelControl : public wxWindow {
 public:
-    LevelHud(wxWindow* waveform, Editor* ed);
-    void place();                 // top center of the waveform lanes
-    void setValue(double db, bool preview);
-    double value() const { return m_db; }
+    LevelControl(wxWindow* waveform, Editor* ed);
+    void place();                 // into the waveform's status-strip slot
+    void setValue(double db, bool preview);   // preview = drive the editor's live preview
+    double value() const { return m_db; }     // shown gain (left; right in valueR)
+    double valueR() const { return m_dbR; }
+    wxString valueText() const;
+    bool clipping() const;        // previewed peak above 0 dBFS
     bool AcceptsFocus() const override { return false; }
+    wxRect knobRect() const;
+    wxRect valueRect() const;
+    void beginType();
+    wxTextCtrl* typeField() const { return m_edit; }
+    // Every text the control draws fits inside its box (--edit-selftest checks it).
+    bool labelsFit(wxString* why = nullptr) const;
+    std::function<void(const wxString&)> onApplied;   // toast after a commit
 
 private:
     void onPaint(wxPaintEvent&);
     void onMouse(wxMouseEvent&);
-    void beginType();
-    wxRect knobRect() const;
-    wxRect valueRect() const;
+    void onPreview();
+    void commitTyped();
+    void cancelTyped();
+    wxString scopeText() const;
+    void updateTip();
     Editor* m_ed;
-    double m_db = 0;
-    bool m_drag = false, m_hover = false;
+    double m_db = 0, m_dbR = 0;
+    bool m_drag = false, m_hover = false, m_typing = false;
     int m_y0 = 0, m_x0 = 0;
-    double m_db0 = 0;
     wxTextCtrl* m_edit = nullptr;
+    // peak of the previewed range before the gain (for the clip warning)
+    const void* m_peakAudio = nullptr;
+    int64_t m_peakA = -1, m_peakB = -1;
+    float m_peakL = 0, m_peakR = 0;
 };
 
 class EditController {
@@ -135,10 +156,12 @@ public:
 
     // --edit-show
     bool showForScreenshot(const std::string& what);
+    // Closes a dialog opened modeless (--edit-show, self-tests) as its Apply (true) or Cancel would.
+    bool finishModeless(bool apply);
 
     Editor* editor() const { return m_ed; }
     EditBar* bar() const { return m_bar; }
-    LevelHud* hud() const { return m_hud; }
+    LevelControl* level() const { return m_level; }
     void report(bool ok, const wxString& what = wxString());   // toast the editor's error on failure
 
 private:
@@ -151,7 +174,7 @@ private:
     Editor* m_ed;
     EditBar* m_bar = nullptr;
     HistoryPanel* m_history = nullptr;
-    LevelHud* m_hud = nullptr;
+    LevelControl* m_level = nullptr;
     wxMenu* m_editMenu = nullptr;
     wxMenu* m_fileMenu = nullptr;
     bool m_quiet = false;

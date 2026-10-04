@@ -1,4 +1,4 @@
-// Edit piece widgets: toolbar, History panel, on-waveform level HUD, icon glyphs.
+// Edit piece widgets: toolbar, History panel, Level control (status strip), icon glyphs.
 #include "app/AppContext.h"
 #include "edit/EditController.h"
 #include "edit/Editor.h"
@@ -501,67 +501,141 @@ void HistoryPanel::onPaint(wxPaintEvent&)
     gc->DrawText("Clear history", cl.x + FromDIP(26), cl.y + (cl.height - th) / 2);
 }
 
-// ---------------------------------------------------------------- LevelHud
+// ---------------------------------------------------------------- LevelControl
 
-LevelHud::LevelHud(wxWindow* waveform, Editor* ed)
-    : wxWindow(waveform, wxID_ANY, wxDefaultPosition, wxSize(waveform->FromDIP(150), waveform->FromDIP(38)), wxBORDER_NONE), m_ed(ed)
+namespace {
+constexpr double kLevelMin = -48.0, kLevelMax = 24.0;   // knob / display range (typed: +-40 dB as Amplify)
+const wxColour kLvText(214, 220, 232), kLvDim(128, 136, 152), kLvField(86, 176, 255), kLvWarn(240, 176, 64);
+
+bool ParseDb(wxString t, double& v)
+{
+    t.Replace("dB", "");
+    t.Replace("db", "");
+    t.Replace(wxString::FromUTF8("\xE2\x88\x92"), "-");   // typographic minus
+    t.Trim().Trim(false);
+    return !t.empty() && t.ToCDouble(&v) && std::isfinite(v);
+}
+} // namespace
+
+LevelControl::LevelControl(wxWindow* waveform, Editor* ed)
+    : wxWindow(waveform, wxID_ANY, wxDefaultPosition, wxSize(waveform->FromDIP(118), waveform->FromDIP(57)), wxBORDER_NONE), m_ed(ed)
 {
     SetBackgroundStyle(wxBG_STYLE_PAINT);
-    SetCursor(wxCursor(wxCURSOR_SIZEWE));
-    Bind(wxEVT_PAINT, &LevelHud::onPaint, this);
-    Bind(wxEVT_LEFT_DOWN, &LevelHud::onMouse, this);
-    Bind(wxEVT_LEFT_UP, &LevelHud::onMouse, this);
-    Bind(wxEVT_LEFT_DCLICK, &LevelHud::onMouse, this);
-    Bind(wxEVT_MOTION, &LevelHud::onMouse, this);
-    Bind(wxEVT_ENTER_WINDOW, &LevelHud::onMouse, this);
-    Bind(wxEVT_LEAVE_WINDOW, &LevelHud::onMouse, this);
+    Bind(wxEVT_PAINT, &LevelControl::onPaint, this);
+    Bind(wxEVT_LEFT_DOWN, &LevelControl::onMouse, this);
+    Bind(wxEVT_LEFT_UP, &LevelControl::onMouse, this);
+    Bind(wxEVT_LEFT_DCLICK, &LevelControl::onMouse, this);
+    Bind(wxEVT_MOTION, &LevelControl::onMouse, this);
+    Bind(wxEVT_ENTER_WINDOW, &LevelControl::onMouse, this);
+    Bind(wxEVT_LEAVE_WINDOW, &LevelControl::onMouse, this);
     Bind(wxEVT_MOUSE_CAPTURE_LOST, [this](wxMouseCaptureLostEvent&) {
-        if (m_drag) { m_drag = false; m_ed->endPreview(false); setValue(0, false); }
+        if (m_drag) { m_drag = false; m_ed->endPreview(false); }
     });
-    SetToolTip("Level (HUD): drag left/right to change the level of the selection (or the whole song) live; "
-               "release to apply. Shift = fine. Double-click the value to type dB.");
+    ed->addPreviewListener([this] { onPreview(); });
+    updateTip();
 }
 
-void LevelHud::place()
+void LevelControl::place()
 {
     auto* wave = static_cast<WaveformPanel*>(GetParent());
-    const wxRect area = wave->waveArea();
-    const wxSize sz = GetSize();
-    if (area.width < sz.x + FromDIP(20) || area.height < sz.y + FromDIP(30) || !m_ed->hasAudio()) { Hide(); return; }
-    Move(area.x + (area.width - sz.x) / 2, area.y + FromDIP(10));
+    const wxRect r = wave->statusSlotRect();
+    if (r.IsEmpty() || !m_ed->hasAudio()) { Hide(); return; }
+    if (GetRect() != r) SetSize(r);
     if (!IsShown()) Show();
-    Raise();
+    updateTip();
+    Refresh(false);
 }
 
-wxRect LevelHud::knobRect() const { return wxRect(FromDIP(30), FromDIP(5), FromDIP(28), FromDIP(28)); }
-wxRect LevelHud::valueRect() const { return wxRect(FromDIP(62), 0, GetClientSize().x - FromDIP(66), GetClientSize().y); }
+wxRect LevelControl::knobRect() const { return wxRect(FromDIP(2), FromDIP(21), FromDIP(28), FromDIP(28)); }
+wxRect LevelControl::valueRect() const { return wxRect(FromDIP(36), FromDIP(26), GetClientSize().x - FromDIP(38), FromDIP(19)); }
 
-void LevelHud::setValue(double db, bool preview)
+void LevelControl::setValue(double db, bool preview)
 {
-    m_db = std::clamp(db, -48.0, 24.0);
-    if (preview) m_ed->setPreviewGain(m_db, m_db);
-    Refresh(false);
+    db = std::clamp(db, kLevelMin, kLevelMax);
+    if (preview) {
+        m_ed->setPreviewGain(db, db);   // onPreview() picks the value up from the editor
+    } else {
+        m_db = m_dbR = db;
+        Refresh(false);
+    }
     Update();
 }
 
-void LevelHud::onMouse(wxMouseEvent& e)
+// Mirrors whatever is previewed: this control's drag or typing, or the Amplify dialog.
+void LevelControl::onPreview()
+{
+    double l = 0, r = 0;
+    m_ed->previewDb(l, r);
+    m_db = l;
+    m_dbR = r;
+    if (m_ed->previewing() && m_ed->hasAudio()) {
+        int64_t a = 0, b = 0;
+        m_ed->previewRange(a, b);
+        const AudioDataPtr au = m_ed->audio();
+        if (au.get() != m_peakAudio || a != m_peakA || b != m_peakB) {
+            m_peakL = m_peakR = 0;
+            if (b > a) edit::MeasurePeak(au->samples.data() + a * kChannels, b - a, m_peakL, m_peakR);
+            m_peakAudio = au.get();
+            m_peakA = a;
+            m_peakB = b;
+        }
+    }
+    updateTip();
+    Refresh(false);
+}
+
+bool LevelControl::clipping() const
+{
+    if (!m_ed->previewing()) return false;
+    return m_peakL * edit::DbToGain(m_db) > 1.0 || m_peakR * edit::DbToGain(m_dbR) > 1.0;
+}
+
+wxString LevelControl::valueText() const
+{
+    auto one = [](double v) { return std::fabs(v) < 0.05 ? wxString("+0.0") : wxString::Format("%+.1f", v); };
+    if (std::fabs(m_db - m_dbR) >= 0.05) return one(m_db) + "/" + one(m_dbR) + " dB";
+    return one(m_db) + " dB";
+}
+
+wxString LevelControl::scopeText() const
+{
+    if (clipping()) return "over 0 dBFS";
+    bool sel = m_ed->hasSelection();
+    if (m_ed->previewing()) {
+        int64_t a = 0, b = 0;
+        m_ed->previewRange(a, b);
+        sel = !(a == 0 && b == m_ed->length());
+    }
+    return sel ? "selection" : "whole song";
+}
+
+void LevelControl::updateTip()
+{
+    const wxString what = m_ed->hasSelection() ? "the selection" : "the whole song";
+    wxString tip = "Level of " + what + ". Drag the knob up or right to make it louder (Shift = fine): you hear and see it live, "
+                   "release to apply (Ctrl+Z undoes it). Click the value to type dB, Enter applies.";
+    if (clipping()) tip = "Peaks go over 0 dBFS: kept in memory and in 32-bit float WAV; 16/24-bit WAV, FLAC and MP3 clip them.\n" + tip;
+    if (GetToolTipText() != tip) SetToolTip(tip);
+}
+
+void LevelControl::onMouse(wxMouseEvent& e)
 {
     if (e.Entering()) { m_hover = true; Refresh(false); return; }
     if (e.Leaving()) { m_hover = false; Refresh(false); return; }
-    if (e.LeftDClick() && valueRect().Contains(e.GetPosition())) { beginType(); return; }
+    const wxPoint p = e.GetPosition();
+    if ((e.LeftDown() || e.LeftDClick()) && valueRect().Contains(p) && !m_drag) { beginType(); return; }
     if (e.LeftDown()) {
-        if (!m_ed->hasAudio()) return;
+        if (!m_ed->hasAudio() || m_ed->previewing()) return;   // the Amplify dialog owns a preview in progress
         m_drag = true;
         m_x0 = e.GetX();
         m_y0 = e.GetY();
-        m_db0 = 0;
         m_ed->beginPreview();
         CaptureMouse();
         return;
     }
     if (e.Dragging() && m_drag) {
         const double step = e.ShiftDown() ? 0.02 : 0.1;
-        double db = m_db0 + ((e.GetX() - m_x0) - (e.GetY() - m_y0)) * step / GetContentScaleFactor();
+        double db = ((e.GetX() - m_x0) - (e.GetY() - m_y0)) * step / GetContentScaleFactor();
         db = std::round(db * 10) / 10;
         setValue(db, true);
         return;
@@ -569,74 +643,152 @@ void LevelHud::onMouse(wxMouseEvent& e)
     if (e.LeftUp() && m_drag) {
         m_drag = false;
         if (HasCapture()) ReleaseMouse();
+        const double db = m_db;
+        const int before = m_ed->historyIndex();
         m_ed->endPreview(true);   // applies Amplify (no-op at 0 dB)
-        setValue(0, false);
+        if (m_ed->historyIndex() != before && onApplied) onApplied(wxString::Format("Level %+.1f dB applied (Ctrl+Z undoes it)", db));
+    }
+    if (e.Moving()) {
+        SetCursor(valueRect().Contains(p) ? wxCursor(wxCURSOR_IBEAM) : wxCursor(wxCURSOR_SIZENS));
     }
 }
 
-void LevelHud::beginType()
+void LevelControl::beginType()
 {
+    if (!m_ed->hasAudio() || (m_ed->previewing() && !m_typing)) return;
     if (!m_edit) {
         m_edit = new wxTextCtrl(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER | wxBORDER_SIMPLE);
-        m_edit->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) {
+        m_edit->SetBackgroundColour(wxColour(10, 12, 16));
+        m_edit->SetForegroundColour(wxColour(230, 240, 255));
+        wxFont fnt = GetFont();
+        fnt.SetPointSize(8);
+        m_edit->SetFont(fnt);
+        m_edit->SetToolTip("Level change in dB (for example -6 or +3.5). Enter applies, Esc cancels");
+        m_edit->Bind(wxEVT_TEXT, [this](wxCommandEvent&) {
             double v = 0;
-            wxString t = m_edit->GetValue();
-            t.Replace("dB", "");
-            t.Trim().Trim(false);
-            m_edit->Hide();
-            if (t.ToCDouble(&v) && std::fabs(v) > 1e-9) {
-                if (!m_ed->amplify(v, v)) wxBell();
-            }
-            setValue(0, false);
+            if (m_typing && ParseDb(m_edit->GetValue(), v)) m_ed->setPreviewGain(std::clamp(v, -40.0, 40.0), std::clamp(v, -40.0, 40.0));
         });
+        m_edit->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { commitTyped(); });
         m_edit->Bind(wxEVT_KEY_DOWN, [this](wxKeyEvent& e) {
-            if (e.GetKeyCode() == WXK_ESCAPE) { m_edit->Hide(); return; }
+            if (e.GetKeyCode() == WXK_ESCAPE) { cancelTyped(); return; }
             e.Skip();
         });
-        m_edit->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { e.Skip(); CallAfter([this] { if (m_edit) m_edit->Hide(); }); });
+        m_edit->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { e.Skip(); CallAfter([this] { if (m_typing) cancelTyped(); }); });
     }
+    m_typing = true;
+    m_ed->beginPreview();
     const wxRect r = valueRect();
-    m_edit->SetSize(r.x, r.y + FromDIP(8), r.width - FromDIP(4), r.height - FromDIP(16));
-    m_edit->ChangeValue("+0.0");
+    m_edit->SetSize(r.x, r.y - FromDIP(1), r.width, r.height + FromDIP(2));
+    m_edit->ChangeValue(wxString::Format("%+.1f", m_db));
     m_edit->Show();
     m_edit->SetFocus();
     m_edit->SelectAll();
 }
 
-void LevelHud::onPaint(wxPaintEvent&)
+void LevelControl::commitTyped()
+{
+    if (!m_typing) return;
+    double v = 0;
+    const bool ok = ParseDb(m_edit->GetValue(), v);
+    m_typing = false;
+    m_edit->Hide();
+    if (!ok) { m_ed->endPreview(false); wxBell(); return; }
+    v = std::clamp(v, -40.0, 40.0);
+    m_ed->setPreviewGain(v, v);
+    const int before = m_ed->historyIndex();
+    m_ed->endPreview(true);
+    if (m_ed->historyIndex() != before && onApplied) onApplied(wxString::Format("Level %+.1f dB applied (Ctrl+Z undoes it)", v));
+}
+
+void LevelControl::cancelTyped()
+{
+    if (!m_typing) return;
+    m_typing = false;
+    if (m_edit) m_edit->Hide();
+    m_ed->endPreview(false);
+}
+
+bool LevelControl::labelsFit(wxString* why) const
+{
+    wxClientDC dc(const_cast<LevelControl*>(this));
+    wxFont f = GetFont();
+    f.SetPointSize(8);
+    wxFont fh = f;
+    fh.SetPointSize(7);
+    const wxSize sz = GetClientSize();
+    dc.SetFont(f);
+    const int labelW = dc.GetTextExtent("Level").x;
+    dc.SetFont(fh);
+    const int scopeW = dc.GetTextExtent(scopeText()).x;
+    wxFont fv = f;
+    fv.SetWeight(wxFONTWEIGHT_BOLD);
+    dc.SetFont(fv);
+    const int valueW = dc.GetTextExtent(valueText()).x;
+    const wxRect vr = valueRect();
+    const bool topOk = FromDIP(2) + labelW + FromDIP(8) + scopeW <= sz.x - FromDIP(2);
+    const bool valOk = valueW + FromDIP(12) <= vr.width && vr.GetRight() < sz.x && vr.GetBottom() < sz.y;
+    const bool knobOk = knobRect().GetBottom() < sz.y;
+    if (why)
+        *why = wxString::Format("control %dx%d: \"Level\" %d + \"%s\" %d px in %d, value \"%s\" %d px in %d, knob bottom %d", sz.x, sz.y, labelW,
+                                scopeText(), scopeW, sz.x - FromDIP(4), valueText(), valueW, vr.width - FromDIP(12), knobRect().GetBottom());
+    return topOk && valOk && knobOk;
+}
+
+void LevelControl::onPaint(wxPaintEvent&)
 {
     wxAutoBufferedPaintDC dc(this);
     const wxSize sz = GetClientSize();
-    dc.SetBackground(wxBrush(wxColour(10, 12, 16)));
+    dc.SetBackground(wxBrush(WaveformPanel::StatusBackground()));
     dc.Clear();
+    wxFont f = GetFont();
+    f.SetPointSize(8);
+    wxFont fh = f;
+    fh.SetPointSize(7);
+    const bool clip = clipping();
+    const bool active = std::fabs(m_db) >= 0.05 || std::fabs(m_dbR) >= 0.05;
+    // top row (the strip's header row): "Level" and what it acts on
+    dc.SetFont(f);
+    dc.SetTextForeground(kLvText);
+    dc.DrawText("Level", FromDIP(2), FromDIP(3));
+    dc.SetFont(fh);
+    const wxString scope = scopeText();
+    const wxSize ss = dc.GetTextExtent(scope);
+    dc.SetTextForeground(clip ? kLvWarn : kLvDim);
+    dc.DrawText(scope, sz.x - FromDIP(2) - ss.x, FromDIP(4));
+
     std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
     if (!gc) return;
-    ui::FillRoundRect(gc.get(), wxRect(0, 0, sz.x, sz.y), FromDIP(8), C(pal::bg2, 245), m_hover || m_drag ? C(pal::accent, 160) : C(pal::lineStrong));
-    DrawEditIcon(gc.get(), "meter", FromDIP(6), (sz.y - FromDIP(20)) / 2.0, FromDIP(20), C(pal::text2));
+    gc->SetAntialiasMode(wxANTIALIAS_DEFAULT);
     // knob
     const wxRect k = knobRect();
-    const double cx = k.x + k.width / 2.0, cy = k.y + k.height / 2.0, rad = k.width / 2.0;
-    gc->SetPen(wxPen(C(pal::lineStrong), FromDIP(1)));
-    gc->SetBrush(wxBrush(C(pal::bg4)));
+    const double cx = k.x + k.width / 2.0, cy = k.y + k.height / 2.0, rad = k.width / 2.0 - 0.5;
+    gc->SetPen(wxPen(m_drag || m_hover ? wxColour(64, 170, 220) : wxColour(66, 74, 90), FromDIP(1)));
+    gc->SetBrush(wxBrush(m_drag ? wxColour(26, 70, 96) : wxColour(36, 40, 50)));
     gc->DrawEllipse(cx - rad, cy - rad, 2 * rad, 2 * rad);
-    // arc showing the gain
     const double a0 = -3.14159265358979323846 / 2;   // up = 0 dB
     const double ang = a0 + std::clamp(m_db / 24.0, -1.0, 1.0) * 2.4;
-    if (std::fabs(m_db) > 0.05) {
+    if (std::fabs(m_db) >= 0.05) {
         wxGraphicsPath arc = gc->CreatePath();
-        arc.AddArc(cx, cy, rad - FromDIP(2), std::min(a0, ang), std::max(a0, ang), true);
-        gc->SetPen(wxPen(m_db > 0 ? C(pal::accent) : C(pal::loop), FromDIP(3)));
+        arc.AddArc(cx, cy, rad - FromDIP(2.5), std::min(a0, ang), std::max(a0, ang), true);
+        gc->SetPen(wxPen(clip ? kLvWarn : m_db > 0 ? wxColour(64, 200, 255) : wxColour(150, 160, 180), FromDIP(3)));
         gc->StrokePath(arc);
     }
-    gc->SetPen(gc->CreatePen(wxGraphicsPenInfo(C(pal::text), FromDIP(2)).Cap(wxCAP_ROUND)));
-    gc->StrokeLine(cx, cy, cx + std::cos(ang) * (rad - FromDIP(6)), cy + std::sin(ang) * (rad - FromDIP(6)));
-    // value
-    const wxString v = std::fabs(m_db) < 0.05 ? wxString("+0 dB") : wxString::Format("%+.1f dB", m_db);
-    gc->SetFont(ui::Font(ui::Type::BodyStrong), std::fabs(m_db) < 0.05 ? C(pal::text2) : C(pal::text));
-    double tw, th;
-    gc->GetTextExtent(v, &tw, &th);
-    const wxRect vr = valueRect();
-    gc->DrawText(v, vr.x + FromDIP(4), (sz.y - th) / 2);
+    gc->SetPen(gc->CreatePen(wxGraphicsPenInfo(kLvText, FromDIP(2)).Cap(wxCAP_ROUND)));
+    gc->StrokeLine(cx, cy, cx + std::cos(ang) * (rad - FromDIP(5)), cy + std::sin(ang) * (rad - FromDIP(5)));
+    // value field (click to type)
+    if (!(m_edit && m_edit->IsShown())) {
+        const wxRect vr = valueRect();
+        gc->SetPen(wxPen(m_hover ? wxColour(70, 110, 150) : wxColour(50, 58, 72)));
+        gc->SetBrush(wxBrush(m_hover ? wxColour(20, 30, 42) : wxColour(16, 19, 25)));
+        gc->DrawRoundedRectangle(vr.x + 0.5, vr.y + 0.5, vr.width - 1, vr.height - 1, FromDIP(3));
+        wxFont fv = f;
+        fv.SetWeight(wxFONTWEIGHT_BOLD);
+        gc->SetFont(fv, clip ? kLvWarn : active ? kLvText : kLvField);
+        double tw = 0, th = 0;
+        const wxString v = valueText();
+        gc->GetTextExtent(v, &tw, &th);
+        gc->DrawText(v, vr.x + FromDIP(6), vr.y + (vr.height - th) / 2);
+    }
 }
 
 } // namespace rm

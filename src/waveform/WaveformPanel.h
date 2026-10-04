@@ -113,6 +113,13 @@ public:
     // the area whose x maps to frames via xToFrame/frameToX. The navigator,
     // ruler, gutter and status strip lie outside.
     wxRect waveArea() const;
+    // A slot in the status strip under the waveform for a control another piece owns (the edit
+    // piece's Level control): reserves `width` px right of the Selection/View table (0 = none).
+    // statusSlotRect() is the client rect to put that child window in (empty while the panel is too
+    // small); the readouts move right of it and the strip never draws under it.
+    void setStatusSlot(int width);
+    wxRect statusSlotRect() const;
+    static wxColour StatusBackground();   // ground color of the status strip
 
     // ---- waveform-piece API (CLI, keys, buttons)
     void setViewExact(double start, double end, bool animate);   // fractional frames
@@ -305,6 +312,16 @@ private:
     mutable std::vector<Button> m_btnCache;    // buttons() layout, keyed by status rect + state
     mutable wxRect m_btnCacheRect;
     mutable int m_btnCacheKey = -1;
+    // Status strip geometry: Selection/View columns, the reserved slot, where the readouts start.
+    struct StatusGeom {
+        int col[3] = {0, 0, 0};
+        int fieldW = 0;
+        wxRect slot;
+        int readX = 0;
+        bool narrow = false;
+    };
+    StatusGeom statusGeom(const Layout& L) const;
+    int m_slotW = 0;
 };
 
 } // namespace rm

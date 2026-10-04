@@ -564,6 +564,44 @@ WaveformPanel::Hit WaveformPanel::hitTest(const wxPoint& p) const
 
 wxRect WaveformPanel::waveArea() const { return layout().main; }
 
+wxColour WaveformPanel::StatusBackground() { return wc::kPanel; }
+
+void WaveformPanel::setStatusSlot(int width)
+{
+    m_slotW = std::max(0, width);
+    m_btnCacheKey = -1;
+    m_baseDirty = true;
+    Refresh(false);
+}
+
+wxRect WaveformPanel::statusSlotRect() const { return statusGeom(layout()).slot; }
+
+// Selection/View table | reserved slot (edit piece's Level control) | readouts | buttons.
+// Below ~1000 px of strip (a 1280 px window) the table columns move closer and the "Zoom to"
+// button shows only its icon, so the slot and the readouts keep their room.
+WaveformPanel::StatusGeom WaveformPanel::statusGeom(const Layout& L) const
+{
+    StatusGeom g;
+    g.narrow = L.status.width < FromDIP(1000);
+    const int pitch = g.narrow ? FromDIP(76) : FromDIP(94);
+    g.col[0] = g.narrow ? FromDIP(70) : FromDIP(76);
+    g.col[1] = g.col[0] + pitch;
+    g.col[2] = g.col[1] + pitch;
+    g.fieldW = g.narrow ? FromDIP(74) : FromDIP(88);
+    const int tableRight = g.col[2] - FromDIP(4) + g.fieldW;
+    g.readX = tableRight + FromDIP(20);
+    if (m_slotW > 0 && L.status.height >= FromDIP(40)) {
+        const int x = tableRight + FromDIP(12);
+        int bx = L.status.GetRight();
+        for (const Button& b : buttons(L)) bx = std::min(bx, b.r.x);
+        if (x + m_slotW + FromDIP(12) <= bx) {
+            g.slot = wxRect(x, L.status.y + 1, m_slotW, L.status.height - 1);
+            g.readX = g.slot.GetRight() + 1 + FromDIP(14);
+        }
+    }
+    return g;
+}
+
 double WaveformPanel::fpp() const { return (m_ve - m_vs) / std::max(1, layout().waveW); }
 double WaveformPanel::xToFrameD(double x) const { return m_vs + x * fpp(); }
 double WaveformPanel::frameToXD(double f) const { const double k = fpp(); return k > 0 ? (f - m_vs) / k : 0; }
@@ -937,6 +975,8 @@ std::vector<WaveformPanel::Button> WaveformPanel::buttons(const Layout& L) const
 {
     const int cacheKey = int(m_viewMode) | (int(m_style) << 2) | (m_follow ? 16 : 0);
     if (cacheKey == m_btnCacheKey && L.status == m_btnCacheRect) return m_btnCache;
+    // Narrow strip: "Zoom to" keeps its clock icon and arrow (the tooltip names it).
+    const bool narrow = L.status.width < FromDIP(1000);
     std::vector<Button> out;
     wxFont f = GetFont();
     f.SetPointSize(8);
@@ -955,7 +995,8 @@ std::vector<WaveformPanel::Button> WaveformPanel::buttons(const Layout& L) const
         {BTN_IN, "", false, G_ZOOM_IN, "Zoom in time (+, wheel)", 0},
         {BTN_FIT, "Full", false, G_NONE, "Zoom out full: the whole song (F)", 4},
         {BTN_SEL, "Selection", false, G_NONE, "Zoom to the selection / loop (Z)", 4},
-        {BTN_ZOOM_MENU, wxString::FromUTF8("Zoom to \xE2\x96\xBE"), false, G_CLOCK, "Zoom to a time span (5 ms .. 30 s), or to the loop start / end", 4},
+        {BTN_ZOOM_MENU, narrow ? wxString::FromUTF8("\xE2\x96\xBE") : wxString::FromUTF8("Zoom to \xE2\x96\xBE"), false, G_CLOCK,
+         "Zoom to a time span (5 ms .. 30 s), or to the loop start / end", 4},
     };
     const int h = FromDIP(21);
     auto rowOut = [&](const Def* defs, int n, int y) {
@@ -1161,9 +1202,10 @@ wxString WaveformPanel::fieldText(Field f) const
 std::vector<WaveformPanel::FieldRect> WaveformPanel::fieldRects(const Layout& L) const
 {
     std::vector<FieldRect> out;
-    const int colX[3] = {FromDIP(76), FromDIP(170), FromDIP(264)};
+    const StatusGeom g = statusGeom(L);
+    const int* colX = g.col;
     const int rowY[2] = {L.status.y + FromDIP(21), L.status.y + FromDIP(38)};
-    const int w = FromDIP(88), h = FromDIP(16);
+    const int w = g.fieldW, h = FromDIP(16);
     for (int r = 0; r < 2; ++r)
         for (int c = 0; c < 3; ++c)
             out.push_back({Field(r * 3 + c), wxRect(colX[c] - FromDIP(4), rowY[r] - FromDIP(1), w, h)});
@@ -1311,19 +1353,33 @@ void WaveformPanel::drawStatus(wxDC& dc, const Layout& L)
     }
 
     // -- readouts
-    const int ix = FromDIP(368);
+    const StatusGeom g = statusGeom(L);
+    if (!g.slot.IsEmpty()) {
+        // thin rules around the slot (the edit piece's Level control sits in it)
+        dc.SetPen(wxPen(wc::kGridMajor));
+        const int y0 = r.y + FromDIP(7), y1 = r.GetBottom() - FromDIP(5);
+        dc.DrawLine(g.slot.x - FromDIP(6), y0, g.slot.x - FromDIP(6), y1);
+        dc.DrawLine(g.slot.GetRight() + FromDIP(7), y0, g.slot.GetRight() + FromDIP(7), y1);
+    }
+    const int ix = g.readX;
     const int row[3] = {r.y + FromDIP(5), r.y + FromDIP(21), r.y + FromDIP(38)};
     int bx = r.GetRight();
     for (const Button& bt : buttons(L)) bx = std::min(bx, bt.r.x);
-    if (bx - ix > FromDIP(150)) {
-        dc.SetClippingRegion(wxRect(ix, r.y, bx - ix - FromDIP(8), r.height));
+    if (bx - ix > FromDIP(80)) {
+        const int right = bx - FromDIP(8);
+        dc.SetClippingRegion(wxRect(ix, r.y, right - ix, r.height));
         const double zoom = double(m_audio->frames()) / std::max(1e-9, m_ve - m_vs);
         const double k = fpp();
         int x = ix;
+        // A token that does not fit whole is left out with the rest of its row (never cut mid-word).
+        bool rowFull = false;
         auto put = [&](int y, const wxString& s, const wxColour& c, int gapAfter) {
+            if (x == ix) rowFull = false;
+            const int w = dc.GetTextExtent(s).x;
+            if (rowFull || x + w > right) { rowFull = true; return; }
             dc.SetTextForeground(c);
             dc.DrawText(s, x, y);
-            x += dc.GetTextExtent(s).x + gapAfter;
+            x += w + gapAfter;
         };
         dc.SetFont(f);
         put(row[0], "Zoom", wc::kTextDim, FromDIP(6));

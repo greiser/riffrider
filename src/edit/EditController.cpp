@@ -557,12 +557,15 @@ EditController::EditController(MainFrame* frame, Editor* ed) : m_frame(frame), m
     m_history->onClose = [this] { toggleHistory(); };
     WaveformPanel* wave = pp->waveform();
     wave->SetWindowStyleFlag(wave->GetWindowStyleFlag() | wxCLIP_CHILDREN);
-    m_hud = new LevelHud(wave, ed);
-    m_hud->Hide();
-    wave->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); m_frame->CallAfter([this] { m_hud->place(); placeHistory(); }); });
+    // The Level control lives in the status strip under the waveform (a slot the waveform reserves), never over it.
+    wave->setStatusSlot(wave->FromDIP(118));
+    m_level = new LevelControl(wave, ed);
+    m_level->Hide();
+    m_level->onApplied = [this](const wxString& msg) { report(true, msg); };
+    wave->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); m_frame->CallAfter([this] { m_level->place(); placeHistory(); }); });
     pp->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); m_frame->CallAfter([this] { placeHistory(); }); });
     ed->addListener([this] { onChanged(); });
-    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { m_hud->place(); }, "hud");
+    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { m_level->place(); }, "level");
 
     m_frame->Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent& e) {
         if (e.CanVeto() && !confirmDiscard("closing")) { e.Veto(); return; }
@@ -697,8 +700,8 @@ void EditController::onChanged()
     m_bar->refresh();
     if (m_history->IsShown()) m_history->refresh();
     updateMenus();
-    if (m_ed->hasAudio()) m_hud->place();
-    else m_hud->Hide();
+    if (m_ed->hasAudio()) m_level->place();
+    else m_level->Hide();
     m_frame->refreshSongInfo();
 }
 
@@ -897,6 +900,15 @@ bool EditController::confirmDiscard(const wxString& action)
     return !m_ed->modified();
 }
 
+bool EditController::finishModeless(bool apply)
+{
+    auto* d = dynamic_cast<DarkDialog*>(m_modeless);
+    m_modeless = nullptr;
+    if (!d) return false;
+    d->finish(apply);
+    return true;
+}
+
 bool EditController::showForScreenshot(const std::string& whatIn)
 {
     std::string what = whatIn, arg;
@@ -926,10 +938,10 @@ bool EditController::showForScreenshot(const std::string& whatIn)
         saveAsDialog(what == "export", true, have ? &f : nullptr);
         return true;
     }
-    if (what == "hud") {
-        m_hud->place();
+    if (what == "level" || what == "hud") {   // "hud": its old name
+        m_level->place();
         m_ed->beginPreview();
-        m_hud->setValue(arg.empty() ? 4.5 : v, true);
+        m_level->setValue(arg.empty() ? 4.5 : v, true);
         return true;
     }
     return false;
