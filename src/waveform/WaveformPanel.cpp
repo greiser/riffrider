@@ -518,7 +518,8 @@ WaveformPanel::Layout WaveformPanel::layout() const
 {
     Layout L;
     const wxSize sz = GetClientSize();
-    const int ovH = FromDIP(46), rulerH = FromDIP(34), statusH = FromDIP(58), gutterW = FromDIP(50);
+    const int ovH = FromDIP(46), rulerH = FromDIP(34), gutterW = FromDIP(50);
+    const int statusH = twoTierFor(sz.x) ? FromDIP(76) : FromDIP(58);
     L.waveW = std::max(1, sz.x - gutterW);
     L.overview = wxRect(0, 0, L.waveW, ovH);
     L.ruler = wxRect(0, ovH, L.waveW, rulerH);
@@ -577,29 +578,74 @@ void WaveformPanel::setStatusSlot(int width)
 wxRect WaveformPanel::statusSlotRect() const { return statusGeom(layout()).slot; }
 
 // Selection/View table | reserved slot (edit piece's Level control) | readouts | buttons.
-// Below ~1000 px of strip (a 1280 px window) the table columns move closer and the "Zoom to"
-// button shows only its icon, so the slot and the readouts keep their room.
+// When the readouts would not fit whole between the slot and the buttons (a 1280 px window), the
+// strip is two-tier: table | slot | buttons on top, all readouts on one row of their own below.
+// Nothing is shortened or dropped to make room.
+namespace {
+constexpr int kTableRightDip = 348;   // right edge of the Selection/View table (col 264 - 4 + field 88)
+}
+
+bool WaveformPanel::statusTwoTier() const { return statusGeom(layout()).twoTier; }
+
+bool WaveformPanel::twoTierFor(int width) const
+{
+    if (m_slotW <= 0) return false;
+    const int key = FromDIP(1000) ^ (m_slotW << 12);
+    if (key != m_oneTierKey) {
+        // widest readouts the one-tier strip must hold whole (cursor row over the spectrum)
+        wxFont f = GetFont();
+        f.SetPointSize(8);
+        auto tw = [&](const wxString& s) { int w = 0, h = 0; GetTextExtent(s, &w, &h, nullptr, nullptr, &f); return w; };
+        const int row0 = tw("Zoom") + FromDIP(6) + tw("999x") + FromDIP(8) + tw("99999 samples/px");
+        const int row1 = tw("Cursor") + FromDIP(6) + tw("3:52.12345") + FromDIP(8) + tw("#10 240 000") + FromDIP(10) +
+                         tw(NoteName(70) + " +50" + kCent) + FromDIP(6) + tw("10.00 kHz");
+        const int row2 = tw("Amplitude") + FromDIP(6) + tw("x10.0") + FromDIP(12) + tw("Spectrum") + FromDIP(6) +
+                         tw(wxString::FromUTF8("50 Hz \xE2\x80\x93 10.0 kHz"));
+        const int readW = std::max({row0, row1, row2});
+        // button rows' span: lay them out against a wide dummy strip
+        Layout d;
+        d.status = wxRect(0, 0, FromDIP(4000), FromDIP(58));
+        int bx = d.status.GetRight();
+        for (const Button& b : buttons(d)) bx = std::min(bx, b.r.x);
+        const int btnSpan = d.status.GetRight() - bx;
+        m_oneTierMinW = FromDIP(kTableRightDip) + FromDIP(12) + m_slotW + FromDIP(14) + readW + FromDIP(8) + btnSpan;
+        m_oneTierKey = key;
+        m_btnCacheKey = -1;
+    }
+    return width < m_oneTierMinW;
+}
+
 WaveformPanel::StatusGeom WaveformPanel::statusGeom(const Layout& L) const
 {
     StatusGeom g;
-    g.narrow = L.status.width < FromDIP(1000);
-    const int pitch = g.narrow ? FromDIP(76) : FromDIP(94);
-    g.col[0] = g.narrow ? FromDIP(70) : FromDIP(76);
-    g.col[1] = g.col[0] + pitch;
-    g.col[2] = g.col[1] + pitch;
-    g.fieldW = g.narrow ? FromDIP(74) : FromDIP(88);
-    const int tableRight = g.col[2] - FromDIP(4) + g.fieldW;
+    g.col[0] = FromDIP(76);
+    g.col[1] = FromDIP(170);
+    g.col[2] = FromDIP(264);
+    g.fieldW = FromDIP(88);
+    const int tableRight = FromDIP(kTableRightDip);
     g.readX = tableRight + FromDIP(20);
     if (m_slotW > 0 && L.status.height >= FromDIP(40)) {
+        g.twoTier = twoTierFor(L.status.width) && L.status.height >= FromDIP(70);
+        const int topH = g.twoTier ? FromDIP(58) : L.status.height;
         const int x = tableRight + FromDIP(12);
         int bx = L.status.GetRight();
         for (const Button& b : buttons(L)) bx = std::min(bx, b.r.x);
         if (x + m_slotW + FromDIP(12) <= bx) {
-            g.slot = wxRect(x, L.status.y + 1, m_slotW, L.status.height - 1);
+            g.slot = wxRect(x, L.status.y + 1, m_slotW, topH - 1);
             g.readX = g.slot.GetRight() + 1 + FromDIP(14);
+        }
+        if (g.twoTier) {
+            g.readX = FromDIP(10);
+            g.readRowY = L.status.y + FromDIP(58);
         }
     }
     return g;
+}
+
+wxString WaveformPanel::statusButtonLabel(int index) const
+{
+    const auto b = buttons(layout());
+    return index >= 0 && index < int(b.size()) ? b[size_t(index)].label : wxString();
 }
 
 double WaveformPanel::fpp() const { return (m_ve - m_vs) / std::max(1, layout().waveW); }
@@ -975,8 +1021,6 @@ std::vector<WaveformPanel::Button> WaveformPanel::buttons(const Layout& L) const
 {
     const int cacheKey = int(m_viewMode) | (int(m_style) << 2) | (m_follow ? 16 : 0);
     if (cacheKey == m_btnCacheKey && L.status == m_btnCacheRect) return m_btnCache;
-    // Narrow strip: "Zoom to" keeps its clock icon and arrow (the tooltip names it).
-    const bool narrow = L.status.width < FromDIP(1000);
     std::vector<Button> out;
     wxFont f = GetFont();
     f.SetPointSize(8);
@@ -995,8 +1039,7 @@ std::vector<WaveformPanel::Button> WaveformPanel::buttons(const Layout& L) const
         {BTN_IN, "", false, G_ZOOM_IN, "Zoom in time (+, wheel)", 0},
         {BTN_FIT, "Full", false, G_NONE, "Zoom out full: the whole song (F)", 4},
         {BTN_SEL, "Selection", false, G_NONE, "Zoom to the selection / loop (Z)", 4},
-        {BTN_ZOOM_MENU, narrow ? wxString::FromUTF8("\xE2\x96\xBE") : wxString::FromUTF8("Zoom to \xE2\x96\xBE"), false, G_CLOCK,
-         "Zoom to a time span (5 ms .. 30 s), or to the loop start / end", 4},
+        {BTN_ZOOM_MENU, wxString::FromUTF8("Zoom to \xE2\x96\xBE"), false, G_CLOCK, "Zoom to a time span (5 ms .. 30 s), or to the loop start / end", 4},
     };
     const int h = FromDIP(21);
     auto rowOut = [&](const Def* defs, int n, int y) {
@@ -1158,8 +1201,10 @@ void WaveformPanel::drawButtons(wxDC& dc, const Layout& L)
     int x0 = sz.x;
     for (const Button& b : bs) x0 = std::min(x0, b.r.x);
     x0 = std::max(0, x0 - FromDIP(2));
+    // two-tier strip: the buttons own the top tier only (the readouts row lies below them)
+    const int h = statusGeom(L).twoTier ? std::min(sz.y, FromDIP(58)) : sz.y;
     wxMemoryDC src(m_btnBmp);
-    dc.Blit(x0, L.status.y, sz.x - x0, sz.y, &src, x0, 0);
+    dc.Blit(x0, L.status.y, sz.x - x0, h, &src, x0, 0);
 }
 
 // ---- Selection / View table (Audition's Selection/View panel, inline)
@@ -1357,36 +1402,64 @@ void WaveformPanel::drawStatus(wxDC& dc, const Layout& L)
     if (!g.slot.IsEmpty()) {
         // thin rules around the slot (the edit piece's Level control sits in it)
         dc.SetPen(wxPen(wc::kGridMajor));
-        const int y0 = r.y + FromDIP(7), y1 = r.GetBottom() - FromDIP(5);
+        const int y0 = r.y + FromDIP(7), y1 = g.slot.GetBottom() - FromDIP(5);
         dc.DrawLine(g.slot.x - FromDIP(6), y0, g.slot.x - FromDIP(6), y1);
         dc.DrawLine(g.slot.GetRight() + FromDIP(7), y0, g.slot.GetRight() + FromDIP(7), y1);
     }
     const int ix = g.readX;
-    const int row[3] = {r.y + FromDIP(5), r.y + FromDIP(21), r.y + FromDIP(38)};
+    // two-tier: the three readout groups follow each other on the bottom row
+    const int groupGap = FromDIP(22);
+    int row[3] = {r.y + FromDIP(5), r.y + FromDIP(21), r.y + FromDIP(38)};
+    if (g.twoTier) {
+        row[0] = row[1] = row[2] = g.readRowY + 1 + (r.GetBottom() - g.readRowY - ch) / 2;
+        dc.SetPen(wxPen(wc::kGridMajor));
+        dc.DrawLine(FromDIP(10), g.readRowY, r.GetRight() - FromDIP(8), g.readRowY);
+    }
     int bx = r.GetRight();
-    for (const Button& bt : buttons(L)) bx = std::min(bx, bt.r.x);
+    if (g.twoTier) bx = r.GetRight() + 1;
+    else for (const Button& bt : buttons(L)) bx = std::min(bx, bt.r.x);
+    m_statusDropped = 0;
     if (bx - ix > FromDIP(80)) {
         const int right = bx - FromDIP(8);
         dc.SetClippingRegion(wxRect(ix, r.y, right - ix, r.height));
         const double zoom = double(m_audio->frames()) / std::max(1e-9, m_ve - m_vs);
         const double k = fpp();
         int x = ix;
-        // A token that does not fit whole is left out with the rest of its row (never cut mid-word).
+        // A token that does not fit whole is left out with the rest of its row (never cut mid-word);
+        // m_statusDropped counts them (the strip is sized so that it stays 0).
         bool rowFull = false;
         auto put = [&](int y, const wxString& s, const wxColour& c, int gapAfter) {
             if (x == ix) rowFull = false;
             const int w = dc.GetTextExtent(s).x;
-            if (rowFull || x + w > right) { rowFull = true; return; }
+            if (rowFull || x + w > right) { rowFull = true; ++m_statusDropped; return; }
             dc.SetTextForeground(c);
             dc.DrawText(s, x, y);
             x += w + gapAfter;
         };
         dc.SetFont(f);
+        // two-tier: the Zoom and Cursor groups keep a fixed width, so Amplitude / Spectrum stay put as
+        // the pointer moves (when the row has room for that)
+        int reserve[2] = {0, 0}, group = 0, groupX = ix;
+        if (g.twoTier) {
+            auto tw = [&](const wxString& s) { return dc.GetTextExtent(s).x; };
+            reserve[0] = tw("Zoom") + FromDIP(6) + tw("99.9x") + FromDIP(8) + tw("9999 samples/px");
+            reserve[1] = tw("Cursor") + FromDIP(6) + tw("3:52.12345") + FromDIP(8) + tw("#10 240 000") + FromDIP(10) +
+                         tw(NoteName(70) + " +50" + kCent) + FromDIP(6) + tw("10.00 kHz");
+            const int rest = tw("Amplitude") + FromDIP(6) + tw("x10.0") + FromDIP(12) + tw("Spectrum") + FromDIP(6) +
+                             tw(wxString::FromUTF8("50 Hz \xE2\x80\x93 10.0 kHz"));
+            if (ix + reserve[0] + reserve[1] + 2 * groupGap + rest > right) reserve[0] = reserve[1] = 0;
+        }
+        auto nextGroup = [&]() {
+            if (!g.twoTier) { x = ix; return; }
+            x = std::max(x, groupX + reserve[std::min(group, 1)]) + groupGap;
+            groupX = x;
+            ++group;
+        };
         put(row[0], "Zoom", wc::kTextDim, FromDIP(6));
         put(row[0], zoom >= 10 ? wxString::Format("%.0fx", zoom) : wxString::Format("%.1fx", zoom), wc::kText, FromDIP(8));
         put(row[0], k >= 1.0 ? wxString::Format("%s samples/px", k >= 100 ? wxString::Format("%.0f", k) : wxString::Format("%.1f", k))
                              : wxString::Format("%.1f px/sample", 1.0 / k), wc::kTextDim, 0);
-        x = ix;
+        nextGroup();
         const bool overMain = m_hoverX >= 0 && m_hoverX < L.waveW &&
                               (m_hoverHit == Hit::Lanes || m_hoverHit == Hit::Ruler || m_hoverHit == Hit::Spec);
         if (overMain) {
@@ -1406,7 +1479,7 @@ void WaveformPanel::drawStatus(wxDC& dc, const Layout& L)
             put(row[1], "Cursor", wc::kTextDim, FromDIP(6));
             put(row[1], wxString::FromUTF8("\xE2\x80\x94"), wc::kTextDim, 0);
         }
-        x = ix;
+        nextGroup();
         if (L.lanes.height > 0) {
             put(row[2], "Amplitude", wc::kTextDim, FromDIP(6));
             put(row[2], wxString::Format("x%.1f", m_vzoom), wc::kText, FromDIP(12));

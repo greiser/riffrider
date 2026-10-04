@@ -590,6 +590,28 @@ void RunLevelSelfTest(MainFrame& frame, Editor& ed, SelfTest& T)
             const bool fit = lv->labelsFit(&why);
             T.check("level_labels_fit", fit, std::string(wxString::Format("%dx%d: ", want.x, want.y).utf8_string()) + why.utf8_string());
         }
+        // the strip keeps all of its own content whole beside the Level control: Split view, pointer
+        // over the spectrum (the fullest readouts: zoom samples/px, cursor sample #, note, Spectrum range)
+        // and the "Zoom to" button with its text
+        {
+            const WaveView savedMode = wave->viewMode();
+            wave->setViewMode(WaveView::Split);
+            wave->setViewExact(10.0 * sr, 50.0 * sr, false);
+            pump(60);
+            wave->setHover(27.3 * sr, 440.0);
+            wave->Refresh(false);
+            wave->Update();
+            pump(60);
+            const int dropped = wave->statusReadoutsDropped();
+            bool zoomTo = false;
+            for (int i = 0; i < 32; ++i)
+                if (wave->statusButtonLabel(i).StartsWith("Zoom to")) zoomTo = true;
+            std::snprintf(d, sizeof d, "%dx%d split, pointer at 27.3 s / 440 Hz: strip %s, readout tokens left out %d, \"Zoom to\" label %s", want.x,
+                          want.y, wave->statusTwoTier() ? "two-tier (readouts on their own row)" : "one-tier", dropped, zoomTo ? "whole" : "MISSING");
+            T.check("strip_content_complete_beside_level", dropped == 0 && zoomTo, d);
+            wave->setViewMode(savedMode);
+            pump(30);
+        }
         // nothing of the edit piece floats over the waveform
         bool over = false;
         for (wxWindow* c : wave->GetChildren())

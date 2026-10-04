@@ -2,11 +2,11 @@
 # with an edit selection (+4.5 dB live preview) and while the Amplify dialog previews -6 dB, plus 2x crops of the
 # status strip under the waveform; the Audition bar images (level HUD knob, Amplify, waveform editor bottom bar,
 # Selection/View panel) on the other side; the in-app self-test log. Logos / product names are painted over.
-#   powershell -File src\edit\eval\level-evidence.ps1 [-Iteration 1] [-Ours B] [-Out C:\dev\git\riffmaster-judge]
+#   powershell -File src\edit\eval\level-evidence.ps1 [-Iteration 2] [-Ours A] [-Out C:\dev\git\riffmaster-judge]
 # Writes <Out>\r5\level\i<Iteration>. Uses a private RIFFMASTER_CACHE (junctions to the shared stems/models).
 param(
     [int]$Iteration = 1,
-    [ValidateSet('A', 'B')][string]$Ours = 'B',
+    [ValidateSet('A', 'B')][string]$Ours = 'A',
     [string]$Out = 'C:\dev\git\riffmaster-judge',
     [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
 )
@@ -46,8 +46,11 @@ function Shot([string]$name, [string]$size, [string[]]$appArgs) {
 
 foreach ($size in '1600x900', '1280x720') {
     Shot "${size}_1_no_selection" $size @()
-    Shot "${size}_2_selection_level_plus4.5_preview" $size @('--zoom', '10:50', '--edit', 'select 20 35', '--edit-show', 'level:4.5')
-    Shot "${size}_3_amplify_dialog_minus6_preview" $size @('--zoom', '10:50', '--edit', 'select 20 35', '--edit-show', 'amplify:-6')
+    Shot "${size}_2_selection" $size @('--zoom', '10:50', '--edit', 'select 20 35')
+    Shot "${size}_3_selection_level_plus4.5_preview" $size @('--zoom', '10:50', '--edit', 'select 20 35', '--edit-show', 'level:4.5')
+    Shot "${size}_4_amplify_dialog_minus6_preview" $size @('--zoom', '10:50', '--edit', 'select 20 35', '--edit-show', 'amplify:-6')
+    # fullest strip: Split view, pointer over the spectrum (cursor sample #, note readout, Spectrum range)
+    Shot "${size}_5_split_pointer_on_spectrum_note_readout" $size @('--zoom', '10:50', '--wave-view', 'split', '--wave-hover', '27.3@440', '--edit', 'select 20 35')
 }
 
 # the other side: Audition (bar) images
@@ -91,13 +94,18 @@ Side ${theirs} (images only)
 Side ${Ours} (screenshots of the build; full-length rock song, 3:52; hot master peaking at 0 dBFS)
   ${Ours}_<size>_1  Practice screen, no selection: the Level control (knob + "+0.0 dB" field, "whole song") sits in
                   the strip under the waveform next to the Selection/View table; nothing is drawn over the waveform
-  ${Ours}_<size>_2  An edit selection (0:20-0:35) previewed at +4.5 dB with the Level control: the selection is drawn
+  ${Ours}_<size>_2  An edit selection (0:20-0:35): the control says "selection"
+  ${Ours}_<size>_3  The same selection previewed at +4.5 dB with the Level control: the selection is drawn
                   louder, the control reads +4.5 dB / "over 0 dBFS" (amber: peaks would go over full scale)
-  ${Ours}_<size>_3  The Amplify dialog previewing -6 dB on the same selection: the Level control shows -6.0 dB too
+  ${Ours}_<size>_4  The Amplify dialog previewing -6 dB on the same selection: the Level control shows -6.0 dB too
+  ${Ours}_<size>_5  Split view, pointer over the spectrum at 0:27.3 / 440 Hz: the strip's fullest content (zoom with samples/px,
+                  cursor time + sample number + note and Hz, Amplitude, Spectrum range, "Zoom to" button with its text). In the
+                  1280x720 window the strip grows one row and these readouts get that row to themselves; nothing is dropped
   *_strip_2x       the strip under the waveform, cropped and enlarged 2x
   Sizes: 1600x900 and 1280x720 windows.
   ${Ours}_selftest.txt  in-app checks: the control lies in the strip under the waveform at 1280x720 and 1600x900 with and
-        without a selection, its labels fit, no window covers the waveform; a knob drag (+6 dB) and a typed value
+        without a selection, its labels fit, no window covers the waveform, every readout token and the "Zoom to" label
+        are drawn whole beside it (Split view, pointer on the spectrum); a knob drag (+6 dB) and a typed value
         (-6 dB, whole song) applied with the gain checked on every sample, one undo step each, undo bit-identical;
         the control shows the Amplify dialog's -6 dB preview and returns to +0.0 after Cancel; clip warning.
 "@
