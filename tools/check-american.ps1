@@ -60,7 +60,8 @@ if ($Path) {
     $files = if (Test-Path $p -PathType Container) { Get-ChildItem $p -Recurse -File | ForEach-Object { $_.FullName } } else { @($p.Path) }
 } else {
     Push-Location $root
-    try { $files = git ls-files --cached --others --exclude-standard | ForEach-Object { Join-Path $root $_ } } finally { Pop-Location }
+    # .claude/ holds the user's local agent tooling, not app text.
+    try { $files = git ls-files --cached --others --exclude-standard | Where-Object { $_ -notlike '.claude/*' } | ForEach-Object { Join-Path $root $_ } } finally { Pop-Location }
 }
 
 $hits = 0
