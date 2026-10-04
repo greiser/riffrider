@@ -119,7 +119,7 @@ private:
 
     // loop overlay + gestures
     void drawLoop(wxDC& dc);
-    wxRect rangeLabelRect(wxString* text = nullptr) const;   // exact loop range text on the ruler
+    wxRect playheadBubble(wxString* text = nullptr) const;   // playhead time on the ruler, clear of the A / B tabs
     int frameToX(int64_t f) const;
     int64_t xToFrame(int x) const;
     int loopEdgeAt(wxPoint p) const;                 // 0 = A, 1 = B, -1 = none

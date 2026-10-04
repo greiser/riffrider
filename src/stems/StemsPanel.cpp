@@ -858,11 +858,16 @@ void StemsPanel::updateUi()
         break;
     case Phase::Ready:
         if (m_mixer && m_view->shownMixer() != m_mixer.get()) m_view->showMixer(m_mixer, m_peaks);
-        if (m_set)
-            m_subtitle->SetLabel(wxString::Format("%s - %zu stems (%s)%s", Duration(m_track->durationSeconds()),
-                                                  m_set->sources.size(), W(sep::FindModel(m_set->model) ? sep::FindModel(m_set->model)->title : m_set->model),
+        if (m_set) {
+            // "3:52 - 6 stems, BS-RoFormer SW - playing your stem mix" (the model title's own
+            // "(6 stems)" suffix is dropped: the count is already said once)
+            wxString model = W(sep::FindModel(m_set->model) ? sep::FindModel(m_set->model)->title : m_set->model);
+            if (model.EndsWith(" stems)") && model.Find(" (") != wxNOT_FOUND) model = model.BeforeLast('(').Trim();
+            m_subtitle->SetLabel(wxString::Format("%s - %zu stems, %s%s", Duration(m_track->durationSeconds()),
+                                                  m_set->sources.size(), model,
                                                   m_mixer && !m_mixer->playingOriginal() ? " - playing your stem mix"
                                                                                          : " - playing the original"));
+        }
         break;
     case Phase::Failed:
         m_subtitle->SetLabel(hasTrack ? wxString::Format("%s - separation failed", Duration(m_track->durationSeconds()))

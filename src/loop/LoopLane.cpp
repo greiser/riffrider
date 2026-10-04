@@ -153,26 +153,37 @@ void LoopLane::onPaint(wxPaintEvent&)
         dc.DrawRoundedRectangle(x0 + 1, FromDIP(1), std::max(2, x1 - x0 - 2), chipH - FromDIP(1), FromDIP(4));
         dc.SetFont(int(i) == active ? smallBold : small);
         dc.SetTextForeground(wxColour(255, 255, 255));
-        // Unique label + bar count: "B2 · 8 bars", then "B2 · 8", then "B2" when the chip is narrow.
+        // Unique label + bar count, always both: "B2 · 8 bars", "B2 · 8", "B2·8", the same in a
+        // smaller font, then a shortened label that still keeps the count ("Ver…·8"), then "8".
         const wxString name = wxString::FromUTF8(m_loop->sectionLabel(int(i)));
         const wxString nbars = wxString::FromUTF8(m_loop->barsText(secs[i].a, secs[i].b));
         const int left = std::max(x0, 0);
-        const int avail = std::min(x1, sz.x) - left - FromDIP(9);
-        if (avail > FromDIP(8)) {
-            const wxString dot = wxString::FromUTF8(" \xC2\xB7 ");
+        const int avail = std::min(x1, sz.x) - left - FromDIP(8);
+        if (avail > FromDIP(6)) {
+            const wxString dot = wxString::FromUTF8(" \xC2\xB7 "), tight = wxString::FromUTF8("\xC2\xB7");
+            const wxString num = nbars.BeforeFirst(' ');
             wxString shown;
-            if (!nbars.empty()) {
-                const wxString num = nbars.BeforeFirst(' ');
-                for (const wxString& o : {name + dot + nbars, name + dot + num})
+            std::vector<wxString> forms;
+            if (nbars.empty()) forms = {name};
+            else forms = {name + dot + nbars, name + dot + num, name + tight + num};
+            wxFont tiny = (int(i) == active ? smallBold : small).Scaled(0.85f);
+            for (int pass = 0; pass < 2 && shown.empty(); ++pass) {
+                if (pass == 1) dc.SetFont(tiny);
+                for (const wxString& o : forms)
                     if (dc.GetTextExtent(o).x <= avail) { shown = o; break; }
             }
             if (shown.empty()) {
-                shown = name;
-                while (!shown.empty() && dc.GetTextExtent(shown).x > avail) shown.RemoveLast();
-                if (shown.length() < name.length() && shown.length() > 1) { shown.RemoveLast(); shown += wxString::FromUTF8("\xE2\x80\xA6"); }
+                // still too narrow: shorten the label, never the count
+                const wxString tail = nbars.empty() ? wxString() : tight + num;
+                const wxString ell = wxString::FromUTF8("\xE2\x80\xA6");
+                wxString head = name;
+                while (!head.empty() && dc.GetTextExtent(head + ell + tail).x > avail) head.RemoveLast();
+                shown = head.empty() ? (nbars.empty() ? name.Left(1) : num) : head + ell + tail;
             }
             const int ty = (chipH - dc.GetTextExtent("Ag").y) / 2 + FromDIP(1);
-            dc.DrawText(shown, left + FromDIP(5), ty);
+            dc.SetClippingRegion(wxRect(left, 0, std::max(1, std::min(x1, sz.x) - left - FromDIP(2)), chipH));
+            dc.DrawText(shown, left + FromDIP(4), ty);
+            dc.DestroyClippingRegion();
         }
     }
 

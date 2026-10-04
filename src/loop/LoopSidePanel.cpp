@@ -523,6 +523,7 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
         m_trainerUserSet = true;
         applyTrainerOpen();
     });
+    Bind(wxEVT_SIZE, [this](wxSizeEvent&) { layoutFit(); });
     loop->onRenameRequest = [this](int i) { m_list->beginRename(i); };
     loop->addListener([this] { refresh(); });
 }
@@ -538,7 +539,21 @@ void LoopSidePanel::applyTrainerOpen()
 {
     if (!m_sizer || m_sizer->IsShown(m_trainerBody) == m_trainerOpen) return;
     m_sizer->Show(m_trainerBody, m_trainerOpen, true);
-    Layout();
+    layoutFit();
+}
+
+void LoopSidePanel::layoutFit()
+{
+    // Short windows (1280x720): drop the Samples row, then the Nudge row, from the LOOP RANGE card
+    // before the Sections list would show fewer than three rows; and never show a half row.
+    const int row = FromDIP(34);
+    for (int level = 0; level <= 2; ++level) {
+        m_range->setCompact(level);
+        Layout();
+        if (m_list->GetSize().y >= 3 * row) break;
+    }
+    const wxSize ls = m_list->GetSize();
+    if (ls.y > row) m_list->SetSize(ls.x, ls.y - ls.y % row);
 }
 
 namespace {

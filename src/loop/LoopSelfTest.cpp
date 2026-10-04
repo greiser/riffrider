@@ -77,6 +77,26 @@ int RunLoopSelfTest(LoopControls& L)
     const int chipY = lane->FromDIP(6);
     Log("selftest: lane %dx%d, %.1f px per beat", lane->GetClientSize().x, lane->GetClientSize().y, beat / L.framesPerPixel());
 
+    // 0. section labels are unique (without case), even when names already end in a number
+    {
+        std::vector<Section> s;
+        for (const char* n : {"B", "B", "B2", "Verse", "Verse", "Verse 2", "Chorus", "Riff 1", "Riff", "Riff", "A", "a", "", "",
+                              "Solo 1", "Solo 1"})
+            s.push_back({n, 0, 1});
+        const auto lab = SectionLabels(s);
+        std::string all;
+        bool unique = true;
+        for (size_t i = 0; i < lab.size(); ++i) {
+            all += (i ? ", " : "") + lab[i];
+            for (size_t j = 0; j < i; ++j)
+                if (wxString::FromUTF8(lab[i]).IsSameAs(wxString::FromUTF8(lab[j]), false)) unique = false;
+        }
+        T.check(unique, "section labels are unique: " + all, unique, 1);
+        T.check(lab[0] == "B1" && lab[1] == "B3" && lab[2] == "B2" && lab[5] == "Verse 2" && lab[6] == "Chorus" &&
+                    lab[7] == "Riff 1" && lab[8] == "Riff 2" && lab[12] == "Section 1" && lab[15] == "Solo 1 (2)",
+                "typed names kept, repeats numbered around them");
+    }
+
     // 1. drag-select on the bar ruler, sloppy by a fraction of a beat: snaps to bars
     T.drag(lane, T.x(bars[12] + int64_t(beat * 0.2)), T.x(bars[14] - int64_t(beat * 0.15)), ruleY);
     T.check(L.loopA() == bars[12], "lane drag-select snaps A to bar 13", L.loopA(), bars[12]);

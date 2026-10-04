@@ -484,11 +484,10 @@ void StemMixerView::onPaint(wxPaintEvent&)
             dc.SetPen(wxPen(kPlayhead, FromDIP(2)));
             dc.DrawLine(x, m_ruler.y, x, m_lanes.back().GetBottom());
             // time bubble on the ruler
-            const double ps = FramesToSeconds(m_playhead, m_mixer->sampleRate());
-            const wxString t = m_v1 > m_v0 ? FineTime(ps) : TimeLabel(ps);
+            wxString t;
+            const wxRect bub = playheadBubble(&t);
+            dc.SetFont(ui::Font(ui::Type::Small));
             const wxSize te = dc.GetTextExtent(t);
-            wxRect bub(x - te.x / 2 - FromDIP(5), m_ruler.y + 1, te.x + FromDIP(10), m_ruler.height - 2);
-            bub.x = std::clamp(bub.x, m_ruler.x, m_ruler.GetRight() - bub.width);
             dc.SetBrush(wxBrush(kPlayhead));
             dc.SetPen(*wxTRANSPARENT_PEN);
             dc.DrawRoundedRectangle(bub, FromDIP(3));
@@ -560,24 +559,21 @@ void StemMixerView::drawRuler(wxDC& dc)
     dc.SetFont(ui::Font(ui::Type::Small));
     dc.SetTextForeground(kDim);
     dc.SetPen(wxPen(kFaint));
-    const wxRect rangeRect = m_mode == Mode::Mixer ? rangeLabelRect() : wxRect();
+    const wxRect bubble = m_mode == Mode::Mixer ? playheadBubble() : wxRect();
     for (double t = std::ceil(s0 / step - 1e-9) * step; t <= s0 + secs; t += step) {
         const int x = r.x + int((t - s0) / secs * r.width);
         dc.DrawLine(x, r.GetBottom() - FromDIP(5), x, r.GetBottom() + 1);
         const wxString lab = step < 1 ? FineTime(t) : TimeLabel(t);
         const int lw = dc.GetTextExtent(lab).x;
         if (x + lw + FromDIP(4) >= r.GetRight()) continue;
-        if (!rangeRect.IsEmpty() && x + lw + FromDIP(8) > rangeRect.x - FromDIP(6) && x < rangeRect.GetRight() + FromDIP(8)) continue;
         if (m_mode == Mode::Mixer && m_mixer && m_loopB > m_loopA) {
             // the A / B grab tabs (14 DIP wide, right of A and left of B) would cut the label off
             const int xa = frameToX(m_loopA), xb = std::max(frameToX(m_loopB), xa + 1), tw = FromDIP(14);
             const int l0 = x + FromDIP(1), l1 = x + FromDIP(5) + lw;
             if ((l1 > xa - FromDIP(2) && l0 < xa + tw + FromDIP(2)) || (l1 > xb - tw - FromDIP(2) && l0 < xb + FromDIP(2))) continue;
         }
-        if (m_mode == Mode::Mixer && m_mixer && m_playhead >= viewStart() && m_playhead <= viewEnd()) {
-            const int px = frameToX(m_playhead);   // the playhead's own time bubble covers this span
-            if (x + lw + FromDIP(4) > px - FromDIP(34) && x < px + FromDIP(34)) continue;
-        }
+        // the playhead's own time bubble covers this span
+        if (!bubble.IsEmpty() && x + lw + FromDIP(6) > bubble.x && x < bubble.GetRight() + FromDIP(4)) continue;
         dc.DrawText(lab, x + FromDIP(3), r.y + FromDIP(3));
     }
     if (m_v1 > m_v0) {   // zoomed: say so at the left end of the ruler
@@ -611,7 +607,7 @@ void StemMixerView::drawLoop(wxDC& dc)
     dc.SetPen(wxPen(ui::C(ui::pal::loop, m_loopOn ? 235 : 120), FromDIP(2)));
     dc.DrawLine(xa, top, xa, bottom);
     dc.DrawLine(xb, top, xb, bottom);
-    // ruler: solid amber bar between the edges with the exact range, A / B grab tabs at the ends
+    // ruler: solid amber bar between the edges, A / B grab tabs at the ends
     const int rh = m_ruler.height;
     dc.SetPen(*wxTRANSPARENT_PEN);
     dc.SetBrush(wxBrush(ui::C(ui::pal::loop, m_loopOn ? 255 : 110)));
@@ -628,43 +624,31 @@ void StemMixerView::drawLoop(wxDC& dc)
     };
     tab(xa, "A", true);
     tab(xb, "B", false);
-    wxString label;
-    const wxRect lr = rangeLabelRect(&label);
-    if (lr.IsEmpty()) return;
-    dc.SetFont(ui::Font(ui::Type::Small));
-    const wxSize le = dc.GetTextExtent(label);
-    const int lx = lr.x;
-    const wxRect bg(lr.x - FromDIP(4), m_ruler.y + FromDIP(1), lr.width + FromDIP(8), th);
-    dc.SetBrush(wxBrush(kBg));
-    dc.DrawRoundedRectangle(bg, FromDIP(3));
-    dc.SetTextForeground(m_loopOn ? kLoop : kDim);
-    dc.DrawText(label, lx, bg.y + (bg.height - le.y) / 2);
+    // The exact loop range is shown (and edited) once, in the LOOP row above the mixer; the ruler only
+    // marks the band and its A / B grab tabs.
 }
 
-// Where the exact loop range ("0:58.250 - 1:04.125 (5.875 s)") goes on the ruler: inside the band after the A tab,
-// clear of the playhead's time bubble; outside the band when it does not fit. The ruler's own time labels skip
-// this rect, so nothing is drawn half-hidden under it.
-wxRect StemMixerView::rangeLabelRect(wxString* text) const
+// The playhead's time bubble on the ruler: centered on the playhead, but moved just outside the loop when it
+// would cover the A or B grab tab (the playhead often rests exactly on A). The ruler's time labels skip it.
+wxRect StemMixerView::playheadBubble(wxString* text) const
 {
-    if (m_loopB <= m_loopA || m_lanes.empty() || !m_mixer) return {};
-    const int xa = frameToX(m_loopA), xb = std::max(frameToX(m_loopB), frameToX(m_loopA) + 1);
-    const int tw = FromDIP(14);
-    const double sa = FramesToSeconds(m_loopA, m_mixer->sampleRate()), sb = FramesToSeconds(m_loopB, m_mixer->sampleRate());
-    auto exact = [](double s) {
-        const int64_t ms = int64_t(std::llround(std::max(0.0, s) * 1000.0));
-        return wxString::Format("%d:%02d.%03d", int(ms / 60000), int(ms / 1000 % 60), int(ms % 1000));
-    };
-    const wxString label = exact(sa) + wxString::FromUTF8(" \xE2\x80\x93 ") + exact(sb) + wxString::Format("  (%.3f s)", sb - sa);
-    const wxSize le = ui::TextExtent(ui::Font(ui::Type::Small), label);
-    int lx = xa + tw + FromDIP(6);
-    if (m_playhead >= viewStart() && m_playhead <= viewEnd()) {                 // keep clear of the playhead bubble
-        const int px = frameToX(m_playhead), half = FromDIP(34);
-        if (lx < px + half && lx + le.x > px - half) lx = px + half + FromDIP(6);
+    if (!m_mixer || m_lanes.empty() || m_playhead < viewStart() || m_playhead > viewEnd()) return {};
+    const double ps = FramesToSeconds(m_playhead, m_mixer->sampleRate());
+    const wxString t = m_v1 > m_v0 ? FineTime(ps) : TimeLabel(ps);
+    const wxSize te = ui::TextExtent(ui::Font(ui::Type::Small), t);
+    const int x = frameToX(m_playhead);
+    wxRect bub(x - te.x / 2 - FromDIP(5), m_ruler.y + 1, te.x + FromDIP(10), m_ruler.height - 2);
+    if (m_loopB > m_loopA) {
+        const int xa = frameToX(m_loopA), xb = std::max(frameToX(m_loopB), xa + 1), tw = FromDIP(14);
+        const wxRect ta(xa - FromDIP(2), m_ruler.y, tw + FromDIP(4), m_ruler.height);
+        const wxRect tb(xb - tw - FromDIP(2), m_ruler.y, tw + FromDIP(4), m_ruler.height);
+        if (bub.Intersects(ta) && xa - bub.width - FromDIP(3) >= m_ruler.x) bub.x = xa - bub.width - FromDIP(3);
+        else if (bub.Intersects(tb)) bub.x = xb + FromDIP(3);
+        else if (bub.Intersects(ta)) bub.x = xa + tw + FromDIP(3);
     }
-    if (lx + le.x > xb - tw - FromDIP(6)) lx = xb + FromDIP(6);                 // narrow loop: label outside, right
-    if (lx + le.x > m_ruler.GetRight()) lx = xa - tw - FromDIP(6) - le.x;      // ...or left
-    if (text) *text = label;
-    return wxRect(lx, m_ruler.y, le.x, m_ruler.height);
+    bub.x = std::clamp(bub.x, m_ruler.x, m_ruler.GetRight() - bub.width);
+    if (text) *text = t;
+    return bub;
 }
 
 void StemMixerView::drawPlaceholderLane(wxDC& dc, const wxRect& r, const wxColour& c)

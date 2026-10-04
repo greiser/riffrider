@@ -1126,8 +1126,10 @@ void WaveformPanel::drawButtons(wxDC& dc, const Layout& L)
 void WaveformPanel::selectionShown(int64_t& a, int64_t& b, bool& isLoop, bool& isPoint) const
 {
     isLoop = isPoint = false;
-    if (m_hasSel) { a = m_selA; b = m_selB; isLoop = m_loopB > m_loopA && a == m_loopA && b == m_loopB; return; }
-    if (m_loopB > m_loopA) { a = m_loopA; b = m_loopB; isLoop = true; return; }
+    // The loop range has exactly one editable home (the LOOP RANGE card), so this table never
+    // shows the loop: it shows the edit selection, or with none the playhead as a zero-length
+    // point (as Audition's Selection/View panel does).
+    if (m_hasSel) { a = m_selA; b = m_selB; return; }
     a = b = m_playhead;
     isPoint = true;
 }
@@ -1288,8 +1290,8 @@ void WaveformPanel::drawStatus(wxDC& dc, const Layout& L)
     selectionShown(a, b, isLoop, isPoint);
     dc.SetFont(f);
     const int ch = dc.GetCharHeight();
-    dc.SetTextForeground(isLoop ? wc::kLoop : wc::kText);
-    dc.DrawText(isLoop ? "Loop" : "Selection", FromDIP(10), fields[0].r.y + (fields[0].r.height - ch) / 2);
+    dc.SetTextForeground(wc::kText);
+    dc.DrawText("Selection", FromDIP(10), fields[0].r.y + (fields[0].r.height - ch) / 2);
     dc.SetTextForeground(wc::kText);
     dc.DrawText("View", FromDIP(10), fields[3].r.y + (fields[3].r.height - ch) / 2);
     for (const auto& fr : fields) {
@@ -1302,7 +1304,10 @@ void WaveformPanel::drawStatus(wxDC& dc, const Layout& L)
         }
         const bool dim = isPoint && int(fr.f) <= int(Field::SelDur);
         dc.SetTextForeground(dim ? wxColour(70, 110, 150) : kField);
-        dc.DrawText(fieldText(fr.f), fr.r.x + FromDIP(4), fr.r.y + (fr.r.height - ch) / 2);
+        // No edit selection: show placeholders (still click-to-type), never a time that could be
+        // mistaken for the loop range.
+        const wxString txt = dim && !hover ? wxString::FromUTF8("\xE2\x80\x94") : fieldText(fr.f);
+        dc.DrawText(txt, fr.r.x + FromDIP(4), fr.r.y + (fr.r.height - ch) / 2);
     }
 
     // -- readouts
@@ -2176,6 +2181,19 @@ std::vector<std::string> WaveformPanel::runSelfTest(bool& allPassed)
                                (long long)wa, (long long)wb, fieldText(Field::SelDur)));
         onRangeTyped = savedTyped;
         m_hasSel = false;
+    }
+    // 11b. the Selection table never mirrors the loop (the loop has one home: the LOOP RANGE card)
+    {
+        const int64_t la = m_loopA, lb = m_loopB;
+        const bool lon = m_loopOn;
+        setLoopOverlay(int64_t(10 * sr), int64_t(20 * sr), true);
+        m_hasSel = false;
+        int64_t a = 0, b = 0; bool isLoop = true, isPoint = false;
+        selectionShown(a, b, isLoop, isPoint);
+        check("selection_table_not_loop", !isLoop && isPoint && a == m_playhead && b == m_playhead,
+              wxString::Format("no edit selection shows %s..%s (playhead %s, loop 0:10..0:20)", FormatClock(a / double(sr), 3),
+                               FormatClock(b / double(sr), 3), FormatClock(m_playhead / double(sr), 3)));
+        setLoopOverlay(la, lb, lon);
     }
     // 12. typed View Start/Duration
     {

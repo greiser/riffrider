@@ -59,6 +59,7 @@ private:
     wxChoice* m_meter = nullptr;          // time signature 2/4..7/4 (index = beats per bar - 2)
     bool m_updating = false;
     void applyTrainerOpen();
+    void layoutFit();   // Layout, compacting the LOOP RANGE card so the Sections list keeps 3+ whole rows
     ui::Caption* m_trainerSummary = nullptr;
     ui::Button* m_trainerToggle = nullptr;
     wxBoxSizer* m_trainerBody = nullptr;

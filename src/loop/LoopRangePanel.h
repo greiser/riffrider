@@ -50,6 +50,10 @@ public:
 
     class Field;
     void showStatus(const wxString& msg, bool error);   // hint line / error line
+    // Short windows: 0 = full card, 1 = without the Samples row, 2 = also without the Nudge row
+    // (Up/Down still nudge by the last step). Keeps the Sections list readable at 1280x720.
+    void setCompact(int level);
+    int compact() const { return m_compact; }
 
 private:
     friend class Field;
@@ -67,6 +71,10 @@ private:
     wxStaticText* m_msg = nullptr;
     bool m_error = false;
     bool m_hintHasLoop = false;          // the hint line currently describes a loop (else: how to make one)
+    wxWindow* m_unitLbl[3] = {};
+    wxSizer* m_nudgeRow = nullptr;
+    wxSizer* m_sizer = nullptr;
+    int m_compact = 0;
 };
 
 } // namespace rm

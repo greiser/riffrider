@@ -24,6 +24,8 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <map>
+#include <set>
 #include <thread>
 
 namespace rm {
@@ -1134,15 +1136,43 @@ std::string LoopControls::sectionLabel(int i) const
 {
     const auto& secs = m_state.sections;
     if (i < 0 || i >= int(secs.size())) return {};
-    const std::string& name = secs[size_t(i)].name;
-    auto same = [&](const std::string& x) { return wxString::FromUTF8(x).IsSameAs(wxString::FromUTF8(name), false); };
-    int count = 0, nth = 0;
-    for (size_t k = 0; k < secs.size(); ++k)
-        if (same(secs[k].name)) { ++count; if (int(k) <= i) ++nth; }
-    if (count <= 1) return name;
-    // Single letters (auto sections: same letter = same music) read "B1", "B2"; words read "Verse 1".
-    const bool word = name.size() > 1 || name.empty() || std::isdigit(static_cast<unsigned char>(name.back()));
-    return name + (word ? " " : "") + std::to_string(nth);
+    return SectionLabels(secs)[size_t(i)];
+}
+
+std::vector<std::string> SectionLabels(const std::vector<Section>& secs)
+{
+    // Every section gets a label no other section has (compared without case):
+    //  - a name used once keeps it as typed ("B2", "Riff 1");
+    //  - a repeated name is numbered in time order, skipping any label that is already some other
+    //    section's name or an earlier label: B, B, B2 -> "B1", "B3", "B2";
+    //    Verse, Verse, Verse 2 -> "Verse 1", "Verse 3", "Verse 2".
+    // Single letters (auto sections: same letter = same music) read "B1"; words read "Verse 1";
+    // names that already end in a digit read "Riff 1 (2)"; an empty name reads "Section 1".
+    auto key = [](const std::string& s) { return wxString::FromUTF8(s).Lower(); };
+    std::map<wxString, int> uses;
+    for (const auto& s : secs) ++uses[key(s.name)];
+    std::set<wxString> taken;
+    for (const auto& s : secs)
+        if (uses[key(s.name)] == 1 && !s.name.empty()) taken.insert(key(s.name));
+    std::map<wxString, int> next;
+    std::vector<std::string> out(secs.size());
+    for (size_t i = 0; i < secs.size(); ++i) {
+        const std::string& name = secs[i].name;
+        const wxString k = key(name);
+        if (uses[k] == 1 && !name.empty()) { out[i] = name; continue; }
+        const std::string base = name.empty() ? std::string("Section") : name;
+        const bool letter = base.size() == 1 && std::isalpha(static_cast<unsigned char>(base[0]));
+        const bool endsDigit = std::isdigit(static_cast<unsigned char>(base.back())) != 0;
+        int& n = next[k];
+        std::string cand;
+        do {
+            ++n;
+            cand = endsDigit ? base + " (" + std::to_string(n) + ")" : base + (letter ? "" : " ") + std::to_string(n);
+        } while (taken.count(key(cand)));
+        taken.insert(key(cand));
+        out[i] = cand;
+    }
+    return out;
 }
 
 int LoopControls::sectionByLabel(const std::string& name) const

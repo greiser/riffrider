@@ -44,6 +44,9 @@ class LoopLane;
 class LoopSidePanel;
 class LoopRangePanel;
 
+// One label per section, unique without case ("B1", "B3", "B2" for B, B, B2). Pure; self-tested.
+std::vector<std::string> SectionLabels(const std::vector<Section>& secs);
+
 struct TrainerSettings {
     int countInBeats = 0;          // 0 = off
     bool countInEveryPass = false;

@@ -11,6 +11,7 @@
 #include <wx/textctrl.h>
 #include <wx/timer.h>
 
+#include <algorithm>
 #include <memory>
 
 namespace rm {
@@ -268,6 +269,7 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     };
     for (int u = 0; u < 3; ++u) {
         auto* lbl = new ui::Caption(this, kUnitLabel[u], ui::pal::text2, ui::Type::Small);
+        m_unitLbl[u] = lbl;
         grid->Add(lbl, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(2));
         for (int e = 0; e < 3; ++e) {
             auto* f = new Field(this, this, RangeEdge(e), RangeUnit(u));
@@ -288,6 +290,8 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     m_step->SetToolTip("Step for Up/Down, the spinners and the mouse wheel in the range fields");
     nr->Add(m_step, 1, wxALIGN_CENTER_VERTICAL);
     s->Add(nr, 0, wxEXPAND | wxTOP, FromDIP(8));
+    m_nudgeRow = nr;
+    m_sizer = s;
 
     // Edge behavior + the one save action: (o) Snap  (o) Zero-cross ........ [Save as section]
     auto* br = new wxBoxSizer(wxHORIZONTAL);
@@ -322,6 +326,18 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     });
     loop->addListener([this] { refresh(); });
     refresh();
+}
+
+void LoopRangePanel::setCompact(int level)
+{
+    level = std::clamp(level, 0, 2);
+    if (level == m_compact) return;
+    m_compact = level;
+    const bool samples = level < 1, nudge = level < 2;
+    m_unitLbl[int(RangeUnit::Samples)]->Show(samples);
+    for (int e = 0; e < 3; ++e) m_fields[int(RangeUnit::Samples)][e]->Show(samples);
+    m_sizer->Show(m_nudgeRow, nudge, true);
+    Layout();
 }
 
 void LoopRangePanel::showStatus(const wxString& msg, bool error)
