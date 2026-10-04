@@ -160,7 +160,7 @@ private:
             // mixer state, right-aligned
             wxString hint;
             const float vol = std::max(s.gainL[size_t(i)], s.gainR[size_t(i)]);
-            if (!s.audible[size_t(i)]) hint = "muted in mixer";
+            if (!s.audible[size_t(i)]) hint = "silent in mixer";   // muted, or another stem is soloed
             else if (std::fabs(s.gainL[size_t(i)] - s.gainR[size_t(i)]) > 1e-4f) hint = wxString::Format("%d%%, panned", int(std::lround(vol * 100)));
             else if (std::fabs(vol - 1.f) > 1e-4f) hint = wxString::Format("%d%% in mixer", int(std::lround(vol * 100)));
             if (!hint.empty()) {

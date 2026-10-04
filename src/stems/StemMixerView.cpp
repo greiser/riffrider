@@ -568,6 +568,12 @@ void StemMixerView::drawRuler(wxDC& dc)
         const int lw = dc.GetTextExtent(lab).x;
         if (x + lw + FromDIP(4) >= r.GetRight()) continue;
         if (!rangeRect.IsEmpty() && x + lw + FromDIP(8) > rangeRect.x - FromDIP(6) && x < rangeRect.GetRight() + FromDIP(8)) continue;
+        if (m_mode == Mode::Mixer && m_mixer && m_loopB > m_loopA) {
+            // the A / B grab tabs (14 DIP wide, right of A and left of B) would cut the label off
+            const int xa = frameToX(m_loopA), xb = std::max(frameToX(m_loopB), xa + 1), tw = FromDIP(14);
+            const int l0 = x + FromDIP(1), l1 = x + FromDIP(5) + lw;
+            if ((l1 > xa - FromDIP(2) && l0 < xa + tw + FromDIP(2)) || (l1 > xb - tw - FromDIP(2) && l0 < xb + FromDIP(2))) continue;
+        }
         if (m_mode == Mode::Mixer && m_mixer && m_playhead >= viewStart() && m_playhead <= viewEnd()) {
             const int px = frameToX(m_playhead);   // the playhead's own time bubble covers this span
             if (x + lw + FromDIP(4) > px - FromDIP(34) && x < px + FromDIP(34)) continue;
@@ -839,7 +845,18 @@ void StemMixerView::drawRow(wxDC& dc, int i)
             why = "SILENT" + wxString::FromUTF8("  \xC2\xB7  ") + soloed + " SOLOED";
         }
         const wxSize we = dc.GetTextExtent(why);
-        const wxRect tag(l.x + FromDIP(8), l.y + FromDIP(6), we.x + FromDIP(12), we.y + FromDIP(4));
+        wxRect tag(l.x + FromDIP(8), l.y + FromDIP(6), we.x + FromDIP(12), we.y + FromDIP(4));
+        // Never under a loop edge (the amber lines are drawn over the lanes): first place that is clear of
+        // both edges, from the lane's left end, just right of A, just right of B.
+        if (m_loopB > m_loopA) {
+            const int xa = frameToX(m_loopA), xb = std::max(frameToX(m_loopB), xa + 1), m = FromDIP(6);
+            auto clear = [&](int x) {
+                const int x1 = x + tag.width;
+                return x1 <= l.GetRight() - FromDIP(4) && !(x1 > xa - m && x < xa + m) && !(x1 > xb - m && x < xb + m);
+            };
+            for (int x : {tag.x, xa + FromDIP(10), xb + FromDIP(10)})
+                if (x >= tag.x && clear(x)) { tag.x = x; break; }
+        }
         dc.SetPen(*wxTRANSPARENT_PEN);
         dc.SetBrush(wxBrush(ui::C(ui::pal::bg0, 200)));
         dc.DrawRoundedRectangle(tag, FromDIP(4));

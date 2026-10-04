@@ -349,11 +349,10 @@ void EditBar::onPaint(wxPaintEvent&)
             std::vector<Wording> options;
             const bool sel = m_ed->hasSelection();
             if (sel) {
-                const double a = FramesToSeconds(m_ed->selA()), b = FramesToSeconds(m_ed->selB());
-                const wxString range = WaveformPanel::FormatClock(a, 3) + wxString::FromUTF8(" \xE2\x80\x93 ") + WaveformPanel::FormatClock(b, 3);
-                const wxString len = wxString::Format("%.3f s", b - a);
-                const wxString dot = wxString::FromUTF8("  \xC2\xB7  ");
-                options = {{"SELECTION", range + dot + len}, {"", range + dot + len}, {"", range}, {"SELECTION", len}, {"", len}};
+                // The exact range is in the waveform's Selection fields (one readout per range on screen);
+                // here only what the tools act on.
+                options = {{"SELECTION", "edits and effects apply to it"}, {"SELECTION", "effects apply to it"},
+                           {"", "Effects apply to the selection"}, {"", "Selection"}};
             } else {
                 options = {{"NO SELECTION", "effects apply to the whole song"}, {"NO SELECTION", "whole song"},
                            {"", "Effects apply to the whole song"}, {"", "Whole song"}};

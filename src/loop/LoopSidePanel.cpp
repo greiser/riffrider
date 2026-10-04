@@ -196,10 +196,11 @@ private:
         GetTextExtent(wxString(FormatTime(s.a)), &wa, &h, nullptr, nullptr, &f);
         GetTextExtent(wxString(FormatTime(s.b)), &wb, &h, nullptr, nullptr, &f);
         GetTextExtent(wxString::FromUTF8("\xE2\x86\x92"), &wArrow, &h, nullptr, nullptr, &f);
+        // One line per section: the pills sit at the right end of the row, vertically centered.
         const int padX = FromDIP(5), padY = FromDIP(2);
-        const int x = r.x + FromDIP(22), y = r.y + FromDIP(27);
-        ra = wxRect(x - padX, y - padY, wa + 2 * padX, h + 2 * padY);
-        rb = wxRect(ra.GetRight() + FromDIP(6) + wArrow + FromDIP(6), y - padY, wb + 2 * padX, h + 2 * padY);
+        const int ph = h + 2 * padY, y = r.y + (r.height - ph) / 2;
+        rb = wxRect(r.GetRight() - FromDIP(10) - (wb + 2 * padX), y, wb + 2 * padX, ph);
+        ra = wxRect(rb.x - FromDIP(6) - wArrow - FromDIP(6) - (wa + 2 * padX), y, wa + 2 * padX, ph);
     }
 
     bool pillAt(const wxPoint& p, int& row, RangeEdge& edge) const
@@ -276,7 +277,7 @@ private:
         SetFocus();
     }
 
-    wxCoord OnMeasureItem(size_t) const override { return FromDIP(52); }
+    wxCoord OnMeasureItem(size_t) const override { return FromDIP(34); }
 
     void OnDrawBackground(wxDC& dc, const wxRect& r, size_t n) const override
     {
@@ -304,27 +305,37 @@ private:
         const wxColour c = SectionColor(s.name);
         dc.SetPen(*wxTRANSPARENT_PEN);
         dc.SetBrush(wxBrush(c));
-        dc.DrawRoundedRectangle(r.x + FromDIP(10), r.y + FromDIP(10), FromDIP(4), r.height - FromDIP(20), FromDIP(2));
+        dc.DrawRoundedRectangle(r.x + FromDIP(10), r.y + FromDIP(8), FromDIP(4), r.height - FromDIP(16), FromDIP(2));
 
+        // One line: unique label ("B1", "B2", "Verse 2": two different sections never read the same),
+        // its bar count, then the editable start -> end pills at the right. The looping row is tinted
+        // amber (OnDrawBackground), so no "looping" word is needed.
         const int x = r.x + FromDIP(22);
-        dc.SetFont(ui::Font(ui::Type::BodyStrong));
-        dc.SetTextForeground(ui::C(ui::pal::text));
-        wxString title = wxString::FromUTF8(s.name);
-        if (active) title += looping ? wxString::FromUTF8("   \xC2\xB7  looping") : wxString("   (loop off)");
-        dc.DrawText(title, x, r.y + FromDIP(5));
-
-        // length (and bars) at the right of the title line
-        wxString len = wxString::Format("%.3f s", FramesToSeconds(s.b - s.a));
-        const int ia = m_loop->barNear(s.a, 2205), ib = m_loop->barNear(s.b, 2205);
-        if (ia >= 0 && ib > ia) len = wxString::Format(wxString::FromUTF8("%d bar%s \xC2\xB7 "), ib - ia, ib - ia == 1 ? "" : "s") + len;
-        dc.SetFont(ui::Font(ui::Type::Small));
-        const int tw = dc.GetTextExtent(len).x;
-        dc.SetTextForeground(ui::C(ui::pal::text3));
-        dc.DrawText(len, r.GetRight() - tw - FromDIP(12), r.y + FromDIP(7));
-
-        // second line: editable start -> end pills
         wxRect ra, rb;
         pillRects(r, n, ra, rb);
+        const wxString ell = wxString::FromUTF8("\xE2\x80\xA6");
+        wxString title = wxString::FromUTF8(m_loop->sectionLabel(int(n)));
+        wxString bars = wxString::FromUTF8(m_loop->barsText(s.a, s.b));
+        if (bars.empty()) bars = wxString::Format("%.1f s", FramesToSeconds(s.b - s.a));
+        const wxFont fTitle = ui::Font(ui::Type::BodyStrong), fBars = ui::Font(ui::Type::Small);
+        dc.SetFont(fBars);
+        const wxSize bsz = dc.GetTextExtent(bars);
+        const int gapTB = FromDIP(8), room = ra.x - FromDIP(10) - x;
+        dc.SetFont(fTitle);
+        const int titleRoom = std::max(FromDIP(16), room - bsz.x - gapTB);
+        if (dc.GetTextExtent(title).x > titleRoom) {
+            while (title.length() > 1 && dc.GetTextExtent(title + ell).x > titleRoom) title.RemoveLast();
+            title += ell;
+        }
+        const wxSize tsz = dc.GetTextExtent(title);
+        dc.SetTextForeground(ui::C(ui::pal::text));
+        dc.DrawText(title, x, r.y + (r.height - tsz.y) / 2);
+        if (tsz.x + gapTB + bsz.x <= room) {
+            dc.SetFont(fBars);
+            dc.SetTextForeground(looping ? ui::C(ui::pal::loop) : ui::C(ui::pal::text3));
+            dc.DrawText(bars, x + tsz.x + gapTB, r.y + (r.height - bsz.y) / 2 + FromDIP(1));
+        }
+        dc.SetFont(fBars);
         const bool editing = m_tedit && m_tIndex == int(n);
         auto pill = [&](const wxRect& pr, int64_t f, bool hide) {
             if (hide) return;
@@ -390,16 +401,11 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     m_count->SetForegroundColour(ui::C(ui::pal::text3));
     head->Add(m_count, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, gap);
     head->AddStretchSpacer();
-    auto* add = new ui::Button(this, wxID_ANY, "Save loop", ui::Icon::Bookmark, ui::Button::Kind::Ghost);
-    add->setHeight(FromDIP(28));
-    add->setIconSize(FromDIP(14));
-    add->SetToolTip("Save the current loop as a named section with its exact start/end (M)");
-    head->Add(add, 0, wxALIGN_CENTER_VERTICAL);
     auto* detect = new ui::Button(this, wxID_ANY, "Detect", ui::Icon::Wand, ui::Button::Kind::Ghost);
     detect->setHeight(FromDIP(28));
     detect->setIconSize(FromDIP(14));
     detect->SetToolTip("Re-detect song sections automatically (replaces the list)");
-    head->Add(detect, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(2));
+    head->Add(detect, 0, wxALIGN_CENTER_VERTICAL);
     s->Add(head, 0, wxEXPAND | wxLEFT | wxRIGHT, pad);
     s->AddSpacer(FromDIP(2));
 
@@ -487,12 +493,7 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     for (int n = 2; n <= 7; ++n) m_meter->Append(wxString::Format("%d/4", n));
     m_meter->SetSelection(2);
     m_meter->SetToolTip("Time signature: beats per bar for the bar grid and the count-in");
-    tr->Add(m_meter, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(6));
-    auto* barOne = new ui::Button(this, wxID_ANY, "Bar 1 here", ui::Icon::Flag, ui::Button::Kind::Ghost);
-    barOne->setHeight(FromDIP(28));
-    barOne->setIconSize(FromDIP(14));
-    barOne->SetToolTip("Move the bar grid so a bar starts at the beat nearest the playhead");
-    tr->Add(barOne, 0, wxALIGN_CENTER_VERTICAL);
+    tr->Add(m_meter, 0, wxALIGN_CENTER_VERTICAL);
     s->Add(tr, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, pad);
     m_tempo->SetToolTip(wxString::FromUTF8("Press ? for every keyboard shortcut.\n"
                                            "L loop \xC2\xB7 [ ] set start/end at playhead \xC2\xB7 B bar \xC2\xB7 Shift+B section \xC2\xB7 M save\n"
@@ -501,12 +502,7 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     SetSizer(s);
     SetMinSize(wxSize(FromDIP(360), -1));
 
-    add->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-        const int i = m_loop->addLoopAsSection();
-        if (i >= 0) m_list->beginRename(i);
-    });
     detect->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->detectSections(true); });
-    barOne->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->setBarOneAt(m_loop->playhead()); });
     m_meter->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
         if (m_updating || !m_loop->analysisReady()) return;
         const int n = m_meter->GetSelection() + 2;
@@ -641,7 +637,9 @@ void LoopSidePanel::refresh()
         if (t.speedUp) sum += (sum.empty() ? wxString() : wxString::FromUTF8(" · ")) + wxString::Format(wxString::FromUTF8("%d→%d%%"), t.speedStart, t.speedTarget);
         if (!active) sum = "off";
         if (m_trainerSummary->GetLabel() != sum) m_trainerSummary->SetLabel(sum);
-        if (!m_trainerUserSet && m_trainerOpen != active) { m_trainerOpen = active; applyTrainerOpen(); }
+        // Opens by itself only for the speed-up: the count-in has its own button on the transport, and the
+        // summary on the collapsed header already says "count-in 1 bar" (keeps room for the Sections list).
+        if (!m_trainerUserSet && m_trainerOpen != t.speedUp) { m_trainerOpen = t.speedUp; applyTrainerOpen(); }
     }
     if (m_meter->GetSelection() != bpb - 2) m_meter->SetSelection(std::clamp(bpb - 2, 0, 5));
     m_meter->Enable(m_loop->analysisReady() && m_loop->analysis().bpm > 0);
@@ -666,7 +664,7 @@ void LoopSidePanel::tick()
     const TrainerSettings t = m_loop->trainer();
     if (m_loop->enabled()) {
         st = wxString::Format("Pass %d", c->passes() + 1);
-        if (CountIn::Get().generator()->currentBeat() >= 0 && AppContext::Get().engine().isPlaying()) st += "  \xB7  counting in";
+        if (CountIn::Get().generator()->currentBeat() >= 0 && AppContext::Get().engine().isPlaying()) st += wxString::FromUTF8("  \xC2\xB7  counting in");
         if (t.speedUp) {
             const int sp = int(std::lround(c->trainerSpeed() * 100));
             st += wxString::Format(wxString::FromUTF8("  \xC2\xB7  speed %d%%"), sp);

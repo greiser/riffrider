@@ -1,6 +1,8 @@
 #pragma once
-// "Practice" view: loop toolbar + the guitar focus strip, then the bar/section
-// lane + waveform with the Sections panel at the right; an empty state ("drop a
+// "Practice" view: one tool row (edit toolbar + the guitar focus strip), then the
+// bar/section lane + waveform with the loop side panel at the right (LOOP RANGE
+// card = the one place the loop range is shown and edited, Sections, trainer,
+// tempo); an empty state ("drop a
 // song") until a song is loaded. Transport, clock and speed/pitch live in the
 // frame's shared transport bar. Owned by: app shell (layout restyled by the
 // polish piece). Hosts widgets owned by the waveform, stretch and loop pieces;
@@ -37,7 +39,7 @@ public:
     LoopControls* loopControls() const { return m_loop; }
     void setSpeedControl(SpeedControl* s) { m_speed = s; }   // lives in the frame's transport bar
     void setStems(StemsPanel* s) { m_stems = s; }            // the Stems tab (guitar focus strip)
-    // Edit piece: its toolbar goes directly above the loop lane + waveform (same width).
+    // Edit piece: its toolbar is the left part of the top tool row, above the lane + waveform.
     void setEditBar(wxWindow* bar);
 
     void togglePlay();
@@ -61,6 +63,7 @@ private:
     ui::EmptyState* m_empty = nullptr;
     wxSizer* m_content = nullptr;
     wxBoxSizer* m_waveCol = nullptr;
+    wxWindow* m_editBar = nullptr;
 
     wxPanel* m_focusStrip = nullptr;
     wxBoxSizer* m_topRow = nullptr;

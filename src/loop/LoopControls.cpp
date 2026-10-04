@@ -19,6 +19,8 @@
 #include <wx/utils.h>
 
 #include <algorithm>
+#include <cctype>
+#include <cstdio>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -44,33 +46,10 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
       m_timer(this), m_saveTimer(this)
 {
     CountIn::Get().addListener([this] { applyTrainer(); sync(); });
-    // Loop toolbar (above the lane): [Loop] A-B readout | Loop bar | Save | Snap | Loop tools
+    // No toolbar of its own any more: loop on/off, Snap, Loop tools and Save as section are in the
+    // LOOP RANGE card (LoopRangePanel), the one place that shows and edits the loop range.
     SetBackgroundColour(parent->GetBackgroundColour());
-    auto* s = new wxBoxSizer(wxHORIZONTAL);
-    m_toggle = new ui::Button(this, wxID_ANY, "Loop", ui::Icon::Loop, ui::Button::Kind::Toggle);
-    m_toggle->setAccent(ui::C(ui::pal::loop));
-    m_toggle->setMinWidth(FromDIP(92));
-    m_toggle->SetToolTip("Loop on/off (L). Drag on the bar ruler to set a loop; Ctrl+L loops the waveform selection.");
-    s->Add(m_toggle, 0, wxALIGN_CENTER_VERTICAL);
-    m_label = new ui::Caption(this, "no loop", ui::pal::text2, ui::Type::Body);
-    m_label->SetMinSize(wxSize(m_label->GetTextExtent("0:00.000 - 0:00.000  .  00.000 s  .  00 bars  .  pass 000").x, -1));
-    s->Add(m_label, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
-    s->AddStretchSpacer();
-    m_barBtn = new ui::Button(this, wxID_ANY, "Loop bar", ui::Icon::Flag, ui::Button::Kind::Ghost);
-    m_barBtn->SetToolTip("Loop the bar under the playhead (B); Shift+B loops the section");
-    s->Add(m_barBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
-    m_saveBtn = new ui::Button(this, wxID_ANY, "Save as section", ui::Icon::Bookmark, ui::Button::Kind::Ghost);
-    m_saveBtn->SetToolTip("Save the current loop as a named section (M)");
-    s->Add(m_saveBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
-    m_snap = new ui::Switch(this, wxID_ANY, "Snap");
-    m_snap->SetValue(true);
-    m_snap->SetToolTip("Snap loop edges to bars, beats, sections and the playhead (hold Alt to bypass)");
-    s->Add(m_snap, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
-    m_menuBtn = new ui::Button(this, wxID_ANY, "Loop tools", ui::Icon::None, ui::Button::Kind::Secondary);
-    m_menuBtn->setDropdown(true);
-    m_menuBtn->SetToolTip("Loop actions and shortcuts");
-    s->Add(m_menuBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
-    SetSizer(s);
+    Hide();
 
     m_lane = new LoopLane(parent, this);
     m_side = new LoopSidePanel(parent, this);
@@ -78,14 +57,6 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     auto& engine = AppContext::Get().engine();
     engine.setLoopController(m_ctrl);
 
-    m_toggle->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setEnabled(!enabled()); });
-    m_snap->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { notify(); });
-    m_menuBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { showMenu(); });
-    m_barBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { loopCurrentBar(1); });
-    m_saveBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-        const int i = addLoopAsSection();
-        if (i >= 0 && onRenameRequest) onRenameRequest(i);
-    });
 
     // Drag-select on the waveform defines a new loop (snapped).
     m_wave->onRangeSelected = [this](int64_t a, int64_t b) {
@@ -469,21 +440,6 @@ void LoopControls::setEnabled(bool on)
 
 void LoopControls::sync()
 {
-    const bool on = m_ctrl->enabled();
-    m_toggle->setChecked(on);
-    wxString lbl;
-    if (hasRegion()) {
-        const double secs = FramesToSeconds(m_b - m_a);
-        lbl = wxString(FormatTime(m_a)) + wxString::FromUTF8(" \xE2\x80\x93 ") + wxString(FormatTime(m_b));
-        const int ia = barNear(m_a), ib = barNear(m_b);
-        const bool onBars = ia >= 0 && ib > ia;
-        if (onBars) lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.3f s   \xC2\xB7   %d bar%s"), secs, ib - ia, ib - ia == 1 ? "" : "s");
-        else lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   %.3f s"), secs);
-        if (on && m_ctrl->passes() > 0) lbl += wxString::Format(wxString::FromUTF8("   \xC2\xB7   pass %d"), m_ctrl->passes() + 1);
-    } else {
-        lbl = "No loop yet - drag on the bar ruler or click a section";
-    }
-    if (m_label->GetLabel() != lbl) m_label->SetLabel(lbl);
     m_wave->setLoopOverlay(m_a, m_b, hasRegion());
     notify();
 }
@@ -615,7 +571,7 @@ double LoopControls::framesPerPixel() const
     return double(std::max<int64_t>(1, m_wave->viewEnd() - m_wave->viewStart())) / w;
 }
 
-bool LoopControls::snapEnabled() const { return m_snap->GetValue() && !wxGetKeyState(WXK_ALT); }
+bool LoopControls::snapEnabled() const { return m_snapOn && !wxGetKeyState(WXK_ALT); }
 
 int64_t LoopControls::snap(int64_t f, int tolPx) const
 {
@@ -1101,7 +1057,7 @@ void LoopControls::onTimer(wxTimerEvent&)
 void LoopControls::onCharHook(wxKeyEvent& e)
 {
     wxWindow* focus = wxWindow::FindFocus();
-    if (!IsShownOnScreen() || !m_audio || dynamic_cast<wxTextCtrl*>(focus) || dynamic_cast<wxSpinCtrl*>(focus) ||
+    if (!m_lane || !m_lane->IsShownOnScreen() || !m_audio || dynamic_cast<wxTextCtrl*>(focus) || dynamic_cast<wxSpinCtrl*>(focus) ||
         (focus && dynamic_cast<wxSpinCtrl*>(focus->GetParent()))) {
         e.Skip();
         return;
@@ -1123,18 +1079,19 @@ void LoopControls::onCharHook(wxKeyEvent& e)
     else e.Skip();
 }
 
-void LoopControls::showMenu()
+void LoopControls::showMenu(wxWindow* anchor)
 {
+    if (!anchor) anchor = this;
     wxMenu m;
     m.AppendCheckItem(ID_Toggle, "Loop on/off\tL")->Check(enabled());
-    m.Append(ID_ClearLoop, "Clear loop");
+    m.Append(ID_ClearLoop, "Clear loop")->Enable(hasRegion());
     m.AppendSeparator();
-    m.Append(ID_SetA, "Set start (A) at playhead\t[");
-    m.Append(ID_SetB, "Set end (B) at playhead\t]");
     m.Append(ID_Bar, "Loop current bar\tB");
     m.Append(ID_Bars2, "Loop 2 bars from here");
     m.Append(ID_Bars4, "Loop 4 bars from here");
     m.Append(ID_Section, "Loop current section\tShift+B");
+    m.Append(ID_SetA, "Set start (A) at playhead\t[");
+    m.Append(ID_SetB, "Set end (B) at playhead\t]");
     m.AppendSeparator();
     m.Append(ID_NudgeAL, "Nudge start earlier\tCtrl+Left");
     m.Append(ID_NudgeAR, "Nudge start later\tCtrl+Right");
@@ -1145,9 +1102,9 @@ void LoopControls::showMenu()
     m.Append(ID_Prev, "Move loop back\tPgUp");
     m.Append(ID_Next, "Move loop forward\tPgDn");
     m.AppendSeparator();
-    m.Append(ID_AddSection, "Save loop as section\tM");
-    m.Append(ID_Detect, "Re-detect sections");
+    // Song grid and sections (saving the loop as a section is the card's "Save as section" button, M).
     m.Append(ID_BarOne, "Bar 1 starts at playhead");
+    m.Append(ID_Detect, "Re-detect sections");
     m.Bind(wxEVT_MENU, [this](wxCommandEvent& ev) {
         switch (ev.GetId()) {
         case ID_Toggle: setEnabled(!enabled()); break;
@@ -1166,12 +1123,61 @@ void LoopControls::showMenu()
         case ID_Halve: scaleLength(false); break;
         case ID_Prev: shiftLoop(-1); break;
         case ID_Next: shiftLoop(1); break;
-        case ID_AddSection: addLoopAsSection(); break;
         case ID_Detect: detectSections(true); break;
         case ID_BarOne: setBarOneAt(playhead()); break;
         }
     });
-    PopupMenu(&m, m_menuBtn->GetPosition() + wxPoint(0, m_menuBtn->GetSize().y));
+    anchor->PopupMenu(&m, 0, anchor->GetClientSize().y);
+}
+
+std::string LoopControls::sectionLabel(int i) const
+{
+    const auto& secs = m_state.sections;
+    if (i < 0 || i >= int(secs.size())) return {};
+    const std::string& name = secs[size_t(i)].name;
+    auto same = [&](const std::string& x) { return wxString::FromUTF8(x).IsSameAs(wxString::FromUTF8(name), false); };
+    int count = 0, nth = 0;
+    for (size_t k = 0; k < secs.size(); ++k)
+        if (same(secs[k].name)) { ++count; if (int(k) <= i) ++nth; }
+    if (count <= 1) return name;
+    // Single letters (auto sections: same letter = same music) read "B1", "B2"; words read "Verse 1".
+    const bool word = name.size() > 1 || name.empty() || std::isdigit(static_cast<unsigned char>(name.back()));
+    return name + (word ? " " : "") + std::to_string(nth);
+}
+
+int LoopControls::sectionByLabel(const std::string& name) const
+{
+    const wxString want = wxString::FromUTF8(name);
+    for (int i = 0; i < int(m_state.sections.size()); ++i)
+        if (wxString::FromUTF8(sectionLabel(i)).IsSameAs(want, false)) return i;
+    for (int i = 0; i < int(m_state.sections.size()); ++i)
+        if (wxString::FromUTF8(m_state.sections[size_t(i)].name).IsSameAs(want, false)) return i;
+    return -1;
+}
+
+std::string LoopControls::barsText(int64_t a, int64_t b) const
+{
+    if (m_bars.size() < 2 || b <= a) return {};
+    // Fractional bar position on the grid (extrapolated past the last bar line).
+    auto pos = [&](int64_t f) {
+        int i = std::clamp(barIndexAt(f), 0, int(m_bars.size()) - 2);
+        const double len = double(m_bars[size_t(i) + 1] - m_bars[size_t(i)]);
+        return i + double(f - m_bars[size_t(i)]) / std::max(1.0, len);
+    };
+    const double n = pos(b) - pos(a);
+    const double whole = std::round(n);
+    char buf[32];
+    if (std::abs(n - whole) < 0.06 && whole >= 1) std::snprintf(buf, sizeof buf, "%d bar%s", int(whole), whole == 1 ? "" : "s");
+    else std::snprintf(buf, sizeof buf, "%.1f bars", std::max(0.1, n));
+    return buf;
+}
+
+std::string LoopControls::loopStateText() const
+{
+    if (!hasRegion()) return {};
+    if (!enabled()) return "off";
+    const int p = m_ctrl->passes();
+    return p > 0 ? "on \xC2\xB7 pass " + std::to_string(p + 1) : std::string("on");
 }
 
 void LoopControls::showSectionMenu(wxWindow* where, int i)

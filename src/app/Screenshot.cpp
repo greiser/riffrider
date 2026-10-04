@@ -70,7 +70,7 @@ wxImage CaptureHwnd(HWND h, int w, int ht, UINT flags)
 
 } // namespace
 
-bool SaveWindowScreenshot(wxWindow* win, const wxString& path, bool withMenuBar)
+bool SaveWindowScreenshot(wxWindow* win, const wxString& path, bool withMenuBar, bool withDialogs)
 {
     if (!win) return false;
     win->Refresh();
@@ -136,6 +136,7 @@ bool SaveWindowScreenshot(wxWindow* win, const wxString& path, bool withMenuBar)
             return false;
         };
         for (wxWindow* tlw : wxTopLevelWindows) {
+            if (!withDialogs) break;   // the caller composites its dialog itself (--stems-export-shot)
             // (integration) Only windows owned by the one captured: a capture of a dialog itself (stems'
             // --stems-export-shot) must not get its owner frame pasted over it.
             if (tlw == top || !tlw->IsShown() || !ownedByTop(tlw)) continue;

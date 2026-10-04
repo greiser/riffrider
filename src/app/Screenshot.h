@@ -11,5 +11,6 @@ class wxWindow;
 class wxString;
 
 namespace rm {
-bool SaveWindowScreenshot(wxWindow* win, const wxString& pngPath, bool withMenuBar = false);
+// withDialogs = false: the window alone, no dialogs composited over it.
+bool SaveWindowScreenshot(wxWindow* win, const wxString& pngPath, bool withMenuBar = false, bool withDialogs = true);
 }

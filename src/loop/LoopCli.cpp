@@ -103,7 +103,8 @@ bool WriteReport(const std::string& path, LoopControls& L)
     j << "],\n  \"sections\": [\n";
     const auto& secs = L.sections();
     for (size_t i = 0; i < secs.size(); ++i) {
-        j << "    {\"name\": \"" << JsonEscape(secs[i].name) << "\", \"a\": " << secs[i].a << ", \"b\": " << secs[i].b
+        j << "    {\"name\": \"" << JsonEscape(secs[i].name) << "\", \"label\": \"" << JsonEscape(L.sectionLabel(int(i)))
+          << "\", \"bars\": \"" << L.barsText(secs[i].a, secs[i].b) << "\", \"a\": " << secs[i].a << ", \"b\": " << secs[i].b
           << ", \"aSec\": " << FramesToSeconds(secs[i].a) << ", \"bSec\": " << FramesToSeconds(secs[i].b) << "}"
           << (i + 1 < secs.size() ? ",\n" : "\n");
     }
@@ -173,8 +174,7 @@ void Apply(CliContext& c)
         const long v = std::strtol(s->c_str(), &end, 10);
         if (end && !*end && v >= 1) idx = int(v - 1);
         else
-            for (size_t i = 0; i < L->sections().size(); ++i)
-                if (wxString::FromUTF8(L->sections()[i].name).IsSameAs(wxString::FromUTF8(*s), false)) { idx = int(i); break; }
+            idx = L->sectionByLabel(*s);   // the label shown ("B2", "Verse 1") or the stored name
         if (idx < 0 || idx >= int(L->sections().size())) { c.fail("--loop-section: no section '" + *s + "'"); return; }
         L->loopSection(idx, true);
     }

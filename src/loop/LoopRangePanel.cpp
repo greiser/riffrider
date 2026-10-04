@@ -236,10 +236,21 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
 
     auto* head = new wxBoxSizer(wxHORIZONTAL);
     head->Add(new ui::Caption(this, "LOOP RANGE", ui::pal::text2), 0, wxALIGN_CENTER_VERTICAL);
-    head->AddStretchSpacer();
-    m_zero = new ui::Switch(this, wxID_ANY, "Zero-cross");
-    m_zero->SetToolTip("Snap loop and section edges to the nearest zero crossing (within 10 ms)");
-    head->Add(m_zero, 0, wxALIGN_CENTER_VERTICAL);
+    m_state = new ui::Caption(this, "", ui::pal::text3, ui::Type::Small);
+    head->Add(m_state, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
+    m_loopBtn = new ui::Button(this, wxID_ANY, "Loop", ui::Icon::Loop, ui::Button::Kind::Toggle);
+    m_loopBtn->setAccent(ui::C(ui::pal::loop));
+    m_loopBtn->setHeight(FromDIP(28));
+    m_loopBtn->setIconSize(FromDIP(14));
+    m_loopBtn->SetToolTip("Loop on/off (L). With no loop yet it loops the bar under the playhead. "
+                          "Drag on the bar ruler or click a section to set one; Ctrl+L loops the waveform selection.");
+    head->Add(m_loopBtn, 0, wxALIGN_CENTER_VERTICAL);
+    m_toolsBtn = new ui::Button(this, wxID_ANY, "Loop tools", ui::Icon::None, ui::Button::Kind::Secondary);
+    m_toolsBtn->setDropdown(true);
+    m_toolsBtn->setHeight(FromDIP(28));
+    m_toolsBtn->SetToolTip("Every loop action with its shortcut: loop a bar or section, set start/end at the playhead, "
+                           "nudge, double/halve, move, Bar 1 here, re-detect sections");
+    head->Add(m_toolsBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
     s->Add(head, 0, wxEXPAND | wxBOTTOM, FromDIP(6));
 
     auto* grid = new wxFlexGridSizer(4, FromDIP(5), FromDIP(5));
@@ -278,20 +289,19 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     nr->Add(m_step, 1, wxALIGN_CENTER_VERTICAL);
     s->Add(nr, 0, wxEXPAND | wxTOP, FromDIP(8));
 
+    // Edge behavior + the one save action: (o) Snap  (o) Zero-cross ........ [Save as section]
     auto* br = new wxBoxSizer(wxHORIZONTAL);
-    auto mk = [this](const wxString& label, ui::Icon icon, const wxString& tip) {
-        auto* b = new ui::Button(this, wxID_ANY, label, icon, ui::Button::Kind::Ghost);
-        b->setHeight(FromDIP(28));
-        b->setIconSize(FromDIP(14));
-        b->SetToolTip(tip);
-        return b;
-    };
-    auto* setA = mk("Start  [", ui::Icon::Flag, "Set the loop start at the playhead ( [ )");
-    auto* setB = mk("End  ]", ui::Icon::Flag, "Set the loop end at the playhead ( ] )");
-    auto* save = mk("Save as section", ui::Icon::Bookmark, "Save this exact range as a named section (M)");
-    br->Add(setA, 0, wxALIGN_CENTER_VERTICAL);
-    br->Add(setB, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(2));
+    m_snap = new ui::Switch(this, wxID_ANY, "Snap");
+    m_snap->SetToolTip("Snap dragged loop edges to bars, beats, sections and the playhead (hold Alt to bypass)");
+    br->Add(m_snap, 0, wxALIGN_CENTER_VERTICAL);
+    m_zero = new ui::Switch(this, wxID_ANY, "Zero-cross");
+    m_zero->SetToolTip("Move loop and section edges to the nearest zero crossing (within 10 ms)");
+    br->Add(m_zero, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(12));
     br->AddStretchSpacer();
+    auto* save = m_saveBtn = new ui::Button(this, wxID_ANY, "Save as section", ui::Icon::Bookmark, ui::Button::Kind::Ghost);
+    save->setHeight(FromDIP(28));
+    save->setIconSize(FromDIP(14));
+    save->SetToolTip("Save this exact loop range as a named section in the list below (M)");
     br->Add(save, 0, wxALIGN_CENTER_VERTICAL);
     s->Add(br, 0, wxEXPAND | wxTOP, FromDIP(6));
 
@@ -302,9 +312,10 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     SetSizer(s);
 
     m_zero->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { m_loop->setZeroCross(m_zero->GetValue()); });
+    m_snap->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { m_loop->setSnapOn(m_snap->GetValue()); });
+    m_loopBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->setEnabled(!m_loop->enabled()); });
+    m_toolsBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->showMenu(m_toolsBtn); });
     m_step->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent& e) { m_loop->setNudgeStep(LoopControls::NudgeStep(e.GetInt())); });
-    setA->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->setEdgeAtPlayhead(false); });
-    setB->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->setEdgeAtPlayhead(true); });
     save->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         const int i = m_loop->addLoopAsSection();
         if (i >= 0 && m_loop->onRenameRequest) m_loop->onRenameRequest(i);
@@ -317,8 +328,11 @@ void LoopRangePanel::showStatus(const wxString& msg, bool error)
 {
     m_error = error;
     m_msg->SetForegroundColour(error ? ui::C(ui::pal::danger) : ui::C(ui::pal::text3));
-    m_msg->SetLabel(error ? msg
-                          : wxString::FromUTF8("Enter applies \xC2\xB7 \xE2\x86\x91\xE2\x86\x93 nudge \xC2\xB7 Shift bar \xC2\xB7 Alt 1 sample"));
+    wxString hint;
+    if (error || !msg.empty()) hint = msg;
+    else if (!m_loop->hasRegion()) hint = "No loop yet: drag on the bar ruler, click a section, or press B";
+    else hint = wxString::FromUTF8("Enter applies \xC2\xB7 \xE2\x86\x91\xE2\x86\x93 nudge \xC2\xB7 Shift bar \xC2\xB7 Alt 1 sample");
+    m_msg->SetLabel(hint);
     m_msg->Refresh();
 }
 
@@ -338,6 +352,20 @@ void LoopRangePanel::refresh()
         }
     if (m_step->GetSelection() != int(m_loop->nudgeStep())) m_step->SetSelection(int(m_loop->nudgeStep()));
     if (m_zero->GetValue() != m_loop->zeroCross()) m_zero->SetValue(m_loop->zeroCross());
+    if (m_snap->GetValue() != m_loop->snapOn()) m_snap->SetValue(m_loop->snapOn());
+    if (m_loopBtn->checked() != m_loop->enabled()) m_loopBtn->setChecked(m_loop->enabled());
+    m_saveBtn->Enable(has);
+    const wxString st = wxString::FromUTF8(m_loop->loopStateText());
+    if (m_state->GetLabel() != st) {
+        m_state->SetLabel(st);
+        m_state->setColor(m_loop->enabled() ? ui::pal::loop : ui::pal::text3);
+    }
+    // No loop yet: the hint line says how to make one (the fields are empty).
+    if (!m_error) {
+        const bool hadLoop = m_hintHasLoop;
+        m_hintHasLoop = has;
+        if (hadLoop != has || m_msg->GetLabel().empty()) showStatus("", false);
+    }
 }
 
 bool LoopRangePanel::typeInto(RangeEdge e, RangeUnit u, const wxString& text, std::string* error)

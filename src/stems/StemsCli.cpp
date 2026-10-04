@@ -472,7 +472,7 @@ bool SaveDialogShot(wxWindow* frame, wxDialog* dlg, const wxString& png)
 {
     const wxString t1 = wxFileName::CreateTempFileName("rm_shot_frame") + ".png";
     const wxString t2 = wxFileName::CreateTempFileName("rm_shot_dlg") + ".png";
-    bool ok = SaveWindowScreenshot(frame, t1) && SaveWindowScreenshot(dlg, t2);
+    bool ok = SaveWindowScreenshot(frame, t1, false, false) && SaveWindowScreenshot(dlg, t2);   // frame without the dialog: it is pasted below
     wxImage base, top;
     if (ok) ok = base.LoadFile(t1, wxBITMAP_TYPE_PNG) && top.LoadFile(t2, wxBITMAP_TYPE_PNG);
 #ifdef __WXMSW__

@@ -792,6 +792,13 @@ void WaveformPanel::drawRuler(wxDC& dc, const Layout& L)
             dc.SetFont(f);
             dc.SetTextForeground(wc::kText);
             const wxString label = FormatClock(ts, t.decimals);
+            // A label the loop's start/end line or its handle would cross is left out (never drawn cut).
+            if (m_loopB > m_loopA) {
+                const int lx0 = x + FromDIP(2), lx1 = x + FromDIP(6) + dc.GetTextExtent(label).x;
+                const int xa = int(std::lround(frameToXD(double(m_loopA)))), xb = int(std::lround(frameToXD(double(m_loopB))));
+                const int hs = FromDIP(10);
+                if ((lx1 > xa - FromDIP(2) && lx0 < xa + hs) || (lx1 > xb - hs && lx0 < xb + FromDIP(2))) continue;
+            }
             dc.DrawText(label, x + FromDIP(4), textY);
             if (sampleLevel) {
                 dc.SetFont(fs);

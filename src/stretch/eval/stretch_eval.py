@@ -114,7 +114,7 @@ def render_bar(name, excerpt, speed, out):
     if name == "rb-cli-r3":
         cmd = [rb, "-q", "-3", "-F", "-T", f"{speed}", excerpt, out]
     elif name == "rb-cli-r3-cf":
-        cmd = [rb, "-q", "-3", "-F", "--center-focus", "-T", f"{speed}", excerpt, out]
+        cmd = [rb, "-q", "-3", "-F", "--centre-focus", "-T", f"{speed}", excerpt, out]
     elif name == "ffmpeg-rubberband":
         f = (f"rubberband=tempo={speed}:transients=crisp:detector=compound:phase=laminar:"
              f"window=standard:smoothing=off:formant=preserved:pitchq=quality:channels=apart")

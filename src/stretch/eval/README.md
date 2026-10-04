@@ -33,7 +33,7 @@ $song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav'
 # BAR: Rubber Band CLI R3 (finer) + formant preservation (+ center focus), ffmpeg filters
 ffmpeg -ss 66 -t 20 -i $song -c:a pcm_f32le C:\tmp\orig.wav
 C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F -T 0.5 C:\tmp\orig.wav C:\tmp\rb_50.wav
-C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F --center-focus -T 0.5 C:\tmp\orig.wav C:\tmp\rbcf_50.wav
+C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F --centre-focus -T 0.5 C:\tmp\orig.wav C:\tmp\rbcf_50.wav
 ffmpeg -i C:\tmp\orig.wav -af "rubberband=tempo=0.5:formant=preserved:pitchq=quality" C:\tmp\ffrb_50.wav
 ffmpeg -i C:\tmp\orig.wav -af "atempo=0.5" C:\tmp\atempo_50.wav
 ```

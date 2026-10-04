@@ -450,7 +450,7 @@ void TransportBar::onPaint(wxPaintEvent&)
 namespace {
 struct Feature { Icon icon; const char* title; const char* body; };
 const Feature kFeatures[] = {
-    {Icon::Loop, "Loop the riff exactly", "Drag across the waveform, pick a section, or type exact start / end times."},
+    {Icon::Loop, "Loop the riff exactly", "Drag on the bar ruler, pick a section, or type exact start / end times."},
     {Icon::Gauge, "Slow it down, keep the pitch", "25-200 % speed, studio-grade. Retune by semitones and cents for alternate tunings."},
     {Icon::Guitar, "Hear just the guitar", "Split a song once on this computer, then solo the guitar or mute it and play along."},
 };

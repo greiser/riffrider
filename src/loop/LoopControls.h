@@ -1,8 +1,9 @@
 #pragma once
 // Loop / section practice UI and logic. Owned by: loop/region piece.
 //
-// LoopControls is the transport-row widget ([Loop] A-B readout, snap, menu)
-// and also the brain of the loop piece: it owns the audio-thread controller,
+// LoopControls is the brain of the loop piece (a hidden window: since round 4
+// polish its controls live in the LOOP RANGE card, so the loop range is shown
+// and edited in exactly one place): it owns the audio-thread controller,
 // the song analysis (beats/bars/auto sections), the per-song sections list and
 // trainer settings, snapping, keyboard shortcuts and the loop operations.
 //
@@ -109,7 +110,20 @@ public:
     void shiftLoop(int dir);
     // Snap a frame to bars/beats/section edges/playhead within `tolPx` screen pixels.
     int64_t snap(int64_t f, int tolPx = 9) const;
-    bool snapEnabled() const;
+    bool snapEnabled() const;            // the Snap switch is on and Alt is not held
+    bool snapOn() const { return m_snapOn; }
+    void setSnapOn(bool on) { m_snapOn = on; notify(); }
+    // The "Loop tools" menu (every loop action with its shortcut), dropped below `anchor`.
+    void showMenu(wxWindow* anchor);
+    // Unique, informative label of section i for every view: a name used by more than one
+    // section is numbered ("B1", "B2", "Verse 1", "Verse 2"); the stored name is unchanged.
+    std::string sectionLabel(int i) const;
+    // Index of the section whose label (or stored name) is `name`, case-insensitive; -1 if none.
+    int sectionByLabel(const std::string& name) const;
+    // Length of a range in bars of the beat grid: "8 bars", "1 bar", "4.5 bars" ("" without a grid).
+    std::string barsText(int64_t a, int64_t b) const;
+    // Loop summary for the Loop range card: "on", "on - pass 3", "off", "" (no loop).
+    std::string loopStateText() const;
     double framesPerPixel() const;
 
     // ---- exact ranges (typed values, nudging, zero crossings) ------------------
@@ -195,19 +209,13 @@ private:
     void applyTrainer();
     void scheduleSave();
     void sync();
-    void showMenu();
     int beatIndexNear(int64_t f, int64_t tol) const;
 
     std::shared_ptr<ABLoopController> m_ctrl;
     WaveformPanel* m_wave;
     LoopLane* m_lane = nullptr;
     LoopSidePanel* m_side = nullptr;
-    ui::Button* m_toggle = nullptr;
-    ui::Caption* m_label = nullptr;
-    ui::Switch* m_snap = nullptr;
-    ui::Button* m_menuBtn = nullptr;
-    ui::Button* m_barBtn = nullptr;
-    ui::Button* m_saveBtn = nullptr;
+    bool m_snapOn = true;
     wxTimer m_timer, m_saveTimer;
 
     AudioDataPtr m_audio;

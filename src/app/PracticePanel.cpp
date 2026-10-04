@@ -24,7 +24,7 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     m_empty = new ui::EmptyState(this);
     m_empty->onOpen = [this] { if (onOpenRequest) onOpenRequest(); };
 
-    // Guitar focus strip, right of the loop toolbar.
+    // Guitar focus strip, right of the edit toolbar.
     m_focusStrip = new wxPanel(this);
     m_focusStrip->SetBackgroundColour(ui::C(ui::pal::bg0));
     m_focusCaption = new ui::Caption(m_focusStrip, "HEAR", ui::pal::text3);
@@ -50,11 +50,11 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
 
     const int pad = FromDIP(ui::sp::l);
     auto* content = new wxBoxSizer(wxVERTICAL);
-    // Loop toolbar (loop toggle, A-B readout, snap, loop menu) + guitar focus.
+    // One tool row: the edit toolbar (setEditBar inserts it here) + the guitar focus strip. The loop has no
+    // toolbar of its own: loop on/off, Snap, Loop tools and Save as section are in the LOOP RANGE card.
     auto* top = new wxBoxSizer(wxHORIZONTAL);
-    top->Add(m_loop, 1, wxALIGN_CENTER_VERTICAL);
-    top->AddSpacer(FromDIP(14));
-    top->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL);
+    top->AddStretchSpacer();
+    top->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     m_topRow = top;
     content->Add(top, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
     content->AddSpacer(FromDIP(10));
@@ -101,9 +101,12 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
 
 void PracticePanel::setEditBar(wxWindow* bar)
 {
-    if (!bar || !m_waveCol) return;
-    m_waveCol->Insert(0, bar, 0, wxEXPAND | wxBOTTOM, FromDIP(6));
-    Layout();
+    if (!bar || !m_topRow) return;
+    // Replaces the stretch spacer at the left of the tool row.
+    m_topRow->Remove(0);
+    m_topRow->Insert(0, bar, 1, wxALIGN_CENTER_VERTICAL);
+    m_editBar = bar;
+    showEmpty(!m_track);   // a window added after showEmpty(true) would otherwise show over the empty state
 }
 
 void PracticePanel::showEmpty(bool empty)
@@ -115,8 +118,8 @@ void PracticePanel::showEmpty(bool empty)
     Layout();
 }
 
-// The strip sits right of the loop toolbar when both fit on one row; in a narrow window it moves to the top
-// of the side column (caption above the toggle), so the loop toolbar never gets clipped.
+// The strip sits right of the edit toolbar when both fit on one row; in a narrow window it moves to the top
+// of the side column (caption above the toggle), so the edit toolbar never gets squeezed.
 void PracticePanel::placeFocusStrip()
 {
     if (!m_topRow || !m_sideCol) return;
@@ -124,7 +127,8 @@ void PracticePanel::placeFocusStrip()
     auto* fs = static_cast<wxBoxSizer*>(m_focusStrip->GetSizer());
     const int stripW = m_focusCaption->GetBestSize().x + FromDIP(10) +
                        (m_focus->IsShown() ? m_focus->GetBestSize().x : m_isolate->GetBestSize().x);
-    const int need = m_loop->GetBestSize().x + FromDIP(14) + stripW + 2 * pad;
+    // The edit toolbar stays readable (icons + its selection readout) from ~820 DIP.
+    const int need = FromDIP(820) + FromDIP(14) + stripW + 2 * pad;
     const bool side = GetClientSize().x < need;
     if (side == m_stripInSide) return;
     m_stripInSide = side;
@@ -136,7 +140,7 @@ void PracticePanel::placeFocusStrip()
         fs->GetItem(m_focusCaption)->SetBorder(FromDIP(6));
     } else {
         m_sideCol->Detach(m_focusStrip);
-        m_topRow->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL);
+        m_topRow->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
         fs->SetOrientation(wxHORIZONTAL);
         fs->GetItem(m_focusCaption)->SetFlag(wxALIGN_CENTER_VERTICAL | wxRIGHT);
         fs->GetItem(m_focusCaption)->SetBorder(FromDIP(10));

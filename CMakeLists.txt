@@ -117,3 +117,11 @@ set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_GENERATOR "ZIP")
 set(CPACK_PACKAGE_FILE_NAME "RiffMaster-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}")
 include(CPack)
+
+# Checks (ctest --test-dir build): American English in every user-visible text (tools/check-american.ps1).
+enable_testing()
+find_program(RM_PWSH NAMES pwsh powershell)
+if(RM_PWSH)
+  add_test(NAME american-english
+           COMMAND "${RM_PWSH}" -NoProfile -ExecutionPolicy Bypass -File "${CMAKE_CURRENT_SOURCE_DIR}/tools/check-american.ps1")
+endif()

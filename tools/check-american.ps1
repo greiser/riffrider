@@ -1,10 +1,11 @@
 # Fails (exit 1) if any tracked text file still contains a common British spelling.
-#   .\tools\check-american.ps1            # whole tree (git ls-files), prints file:line: word
+#   .\tools\check-american.ps1            # whole tree (tracked + new files, not ignored ones), prints file:line: word
 #   .\tools\check-american.ps1 -Path x    # one file or folder instead
 # Scope: everything a user can see (UI strings, menus, tooltips, dialogs, log and status lines,
 # CLI help, README / ARCHITECTURE / eval docs) and, to keep it simple and strict, comments and
 # identifiers too. The only exceptions are wxWidgets API names that are spelled the British
-# way (wxColour, SetBackgroundColour, wxSYS_COLOUR_..., ...): they are removed from each line
+# way (wxColour, SetBackgroundColour, wxSYS_COLOUR_..., ...) and external tool options that are spelled
+# that way (Rubber Band CLI `--centre-focus`): they are removed from each line
 # before matching. Binary files (images, ONNX graphs, WAV) are skipped.
 param([string]$Path = '')
 $ErrorActionPreference = 'Stop'
@@ -45,6 +46,8 @@ $rules = [ordered]@{
 }
 
 # wxWidgets API names that keep the British spelling (cannot be renamed).
+# Names of external tools that keep the British spelling (an option renamed here would break the command).
+$allowExt = "--centre-focus"
 $allow = 'wx/colour\.h|\b(wx(Colour\w*|NullColour|SystemColour|MenuColour|TheColourDatabase|SYS_COLOUR_\w+)|(Set|Get)(Own)?(Background|Foreground)Colour|(Set|Get|Use)Colour|GetMenuColour|InheritsBackgroundColour|wxColourDialog|wxColourData|wxColourPickerCtrl)\b'
 $binary = '\.(png|jpg|jpeg|gif|ico|wav|mp3|flac|ogg|onnx|tsv|bin|zip|exe|dll|lib|pdb|def)$'
 # This script names the British words it looks for, so it does not check itself.
@@ -55,7 +58,7 @@ if ($Path) {
     $files = if (Test-Path $p -PathType Container) { Get-ChildItem $p -Recurse -File | ForEach-Object { $_.FullName } } else { @($p.Path) }
 } else {
     Push-Location $root
-    try { $files = git ls-files | ForEach-Object { Join-Path $root $_ } } finally { Pop-Location }
+    try { $files = git ls-files --cached --others --exclude-standard | ForEach-Object { Join-Path $root $_ } } finally { Pop-Location }
 }
 
 $hits = 0
@@ -65,7 +68,7 @@ foreach ($f in $files) {
     $n = 0
     foreach ($line in [System.IO.File]::ReadLines($f)) {
         $n++
-        $clean = [regex]::Replace($line, $allow, '')
+        $clean = [regex]::Replace([regex]::Replace($line, $allow, ''), $allowExt, '')
         foreach ($r in $rules.GetEnumerator()) {
             $m = [regex]::Match($clean, $r.Key)
             if ($m.Success) {

@@ -153,14 +153,26 @@ void LoopLane::onPaint(wxPaintEvent&)
         dc.DrawRoundedRectangle(x0 + 1, FromDIP(1), std::max(2, x1 - x0 - 2), chipH - FromDIP(1), FromDIP(4));
         dc.SetFont(int(i) == active ? smallBold : small);
         dc.SetTextForeground(wxColour(255, 255, 255));
-        wxString name = wxString::FromUTF8(secs[i].name);
-        const int avail = x1 - x0 - FromDIP(8);
+        // Unique label + bar count: "B2 · 8 bars", then "B2 · 8", then "B2" when the chip is narrow.
+        const wxString name = wxString::FromUTF8(m_loop->sectionLabel(int(i)));
+        const wxString nbars = wxString::FromUTF8(m_loop->barsText(secs[i].a, secs[i].b));
+        const int left = std::max(x0, 0);
+        const int avail = std::min(x1, sz.x) - left - FromDIP(9);
         if (avail > FromDIP(8)) {
-            wxString shown = name;
-            while (!shown.empty() && dc.GetTextExtent(shown).x > avail) shown.RemoveLast();
-            if (shown.length() < name.length() && shown.length() > 1) { shown.RemoveLast(); shown += wxString::FromUTF8("\xE2\x80\xA6"); }
+            const wxString dot = wxString::FromUTF8(" \xC2\xB7 ");
+            wxString shown;
+            if (!nbars.empty()) {
+                const wxString num = nbars.BeforeFirst(' ');
+                for (const wxString& o : {name + dot + nbars, name + dot + num})
+                    if (dc.GetTextExtent(o).x <= avail) { shown = o; break; }
+            }
+            if (shown.empty()) {
+                shown = name;
+                while (!shown.empty() && dc.GetTextExtent(shown).x > avail) shown.RemoveLast();
+                if (shown.length() < name.length() && shown.length() > 1) { shown.RemoveLast(); shown += wxString::FromUTF8("\xE2\x80\xA6"); }
+            }
             const int ty = (chipH - dc.GetTextExtent("Ag").y) / 2 + FromDIP(1);
-            dc.DrawText(shown, std::max(x0, 0) + FromDIP(5), ty);
+            dc.DrawText(shown, left + FromDIP(5), ty);
         }
     }
 
@@ -192,7 +204,14 @@ void LoopLane::onPaint(wxPaintEvent&)
                 continue;
             }
             dc.DrawLine(x, rulerY, x, sz.y);
-            dc.DrawText(wxString::Format("%zu", i + 1), x + FromDIP(3), rulerY + FromDIP(2));
+            const wxString num = wxString::Format("%zu", i + 1);
+            // Never put a bar number under a loop handle (the flag at A or B would cut it off).
+            if (m_loop->hasRegion()) {
+                const int lx0 = x + FromDIP(2), lx1 = x + FromDIP(4) + dc.GetTextExtent(num).x;
+                const int xa = frameToX(m_loop->loopA()), xb = frameToX(m_loop->loopB()), hw = FromDIP(9);
+                if ((lx1 > xa - FromDIP(2) && lx0 < xa + hw) || (lx1 > xb - hw && lx0 < xb + FromDIP(2))) continue;
+            }
+            dc.DrawText(num, x + FromDIP(3), rulerY + FromDIP(2));
         }
     } else {
         dc.DrawText(m_loop->analysisReady() ? "no beat grid" : "detecting tempo...", FromDIP(6), rulerY + FromDIP(3));

@@ -1,14 +1,18 @@
 #pragma once
 // "LOOP RANGE" card at the top of the loop side panel: the exact loop range
 // as editable fields, like Audition's Selection/View panel but with every unit
-// at once. Owned by: loop/region piece.
+// at once. Owned by: loop/region piece. This card is the ONE place on the
+// Practice screen that shows and edits the loop range (polish, round 4): the
+// loop on/off button, Snap, the Loop tools menu and the one "Save as section"
+// action live here too.
 //
+//   LOOP RANGE  on · pass 2                 [Loop]  [Loop tools v]
 //              Start        End          Length
 //   Time       1:04.700     1:15.200     0:10.500
 //   Bars       33.2.480     38.2.103     4.3.583
 //   Samples    2853270      3316320      463050
-//   Nudge [1 smp|1 ms|10 ms|Beat|Bar]          Zero-cross ( )
-//   [ Set start  [ ]   [ Set end  ] ]   [ Save as section ]
+//   Nudge [1 smp|1 ms|10 ms|Beat|Bar]
+//   (o) Snap  (o) Zero-cross                    [ Save as section ]
 //
 // Every field takes any unit (see LoopRange.h); Enter (or leaving the field)
 // applies it through LoopControls::typeRange. The values follow the loop live
@@ -26,7 +30,7 @@ class wxStaticText;
 
 namespace rm {
 
-namespace ui { class Segmented; class Switch; class Button; }
+namespace ui { class Segmented; class Switch; class Button; class Caption; }
 class LoopControls;
 
 class LoopRangePanel : public wxPanel {
@@ -55,8 +59,14 @@ private:
     Field* m_fields[3][3] = {};
     ui::Segmented* m_step = nullptr;
     ui::Switch* m_zero = nullptr;
+    ui::Switch* m_snap = nullptr;
+    ui::Button* m_loopBtn = nullptr;     // loop on/off (L)
+    ui::Button* m_toolsBtn = nullptr;    // "Loop tools" menu
+    ui::Button* m_saveBtn = nullptr;     // the one "Save as section" action
+    ui::Caption* m_state = nullptr; // "on · pass 3" next to the title
     wxStaticText* m_msg = nullptr;
     bool m_error = false;
+    bool m_hintHasLoop = false;          // the hint line currently describes a loop (else: how to make one)
 };
 
 } // namespace rm
