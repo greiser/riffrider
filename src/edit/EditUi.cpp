@@ -547,7 +547,33 @@ void LevelControl::place()
 }
 
 wxRect LevelControl::knobRect() const { return wxRect(FromDIP(2), FromDIP(21), FromDIP(28), FromDIP(28)); }
-wxRect LevelControl::valueRect() const { return wxRect(FromDIP(36), FromDIP(26), GetClientSize().x - FromDIP(38), FromDIP(19)); }
+wxRect LevelControl::valueRect() const { return wxRect(FromDIP(36), FromDIP(22), GetClientSize().x - FromDIP(38), FromDIP(18)); }
+
+LevelControl::ValueFit LevelControl::fitValue(wxDC& dc) const
+{
+    const wxRect vr = valueRect();
+    const int room = vr.width - FromDIP(12);   // 6 DIP padding left and right inside the border
+    const wxString full = valueText();
+    wxString bare = full;
+    bare.Replace(" dB", "");
+    struct Cand {
+        const wxString* t;
+        double pt;
+        bool bold;
+    };
+    const Cand cands[] = {{&full, 8, true}, {&full, 7.5, true}, {&full, 7, true}, {&full, 6.5, true}, {&full, 6.5, false}, {&bare, 7, true}, {&bare, 6, false}};
+    ValueFit fit;
+    for (const Cand& c : cands) {
+        wxFont f = GetFont();
+        f.SetFractionalPointSize(c.pt);
+        f.SetWeight(c.bold ? wxFONTWEIGHT_BOLD : wxFONTWEIGHT_NORMAL);
+        dc.SetFont(f);
+        const wxSize e = dc.GetTextExtent(*c.t);
+        fit = {*c.t, f, e.x, e.y};
+        if (e.x <= room && e.y <= vr.height) break;
+    }
+    return fit;
+}
 
 void LevelControl::setValue(double db, bool preview)
 {
@@ -599,7 +625,6 @@ wxString LevelControl::valueText() const
 
 wxString LevelControl::scopeText() const
 {
-    if (clipping()) return "over 0 dBFS";
     bool sel = m_ed->hasSelection();
     if (m_ed->previewing()) {
         int64_t a = 0, b = 0;
@@ -614,6 +639,9 @@ void LevelControl::updateTip()
     const wxString what = m_ed->hasSelection() ? "the selection" : "the whole song";
     wxString tip = "Level of " + what + ". Drag the knob up or right to make it louder (Shift = fine): you hear and see it live, "
                    "release to apply (Ctrl+Z undoes it). Click the value to type dB, Enter applies.";
+    if (std::fabs(m_db - m_dbR) >= 0.05)
+        tip = "Left and right differ (Amplify dialog, Link off): left / right dB; on the knob the outer arc and long needle are "
+              "left, the inner arc and short needle right.\n" + tip;
     if (clipping()) tip = "Peaks go over 0 dBFS: kept in memory and in 32-bit float WAV; 16/24-bit WAV, FLAC and MP3 clip them.\n" + tip;
     if (GetToolTipText() != tip) SetToolTip(tip);
 }
@@ -708,6 +736,10 @@ void LevelControl::cancelTyped()
     m_ed->endPreview(false);
 }
 
+namespace {
+const char* const kClipText = "over 0 dBFS";
+}
+
 bool LevelControl::labelsFit(wxString* why) const
 {
     wxClientDC dc(const_cast<LevelControl*>(this));
@@ -717,21 +749,29 @@ bool LevelControl::labelsFit(wxString* why) const
     fh.SetPointSize(7);
     const wxSize sz = GetClientSize();
     dc.SetFont(f);
-    const int labelW = dc.GetTextExtent("Level").x;
+    const wxSize label = dc.GetTextExtent("Level");
     dc.SetFont(fh);
-    const int scopeW = dc.GetTextExtent(scopeText()).x;
-    wxFont fv = f;
-    fv.SetWeight(wxFONTWEIGHT_BOLD);
-    dc.SetFont(fv);
-    const int valueW = dc.GetTextExtent(valueText()).x;
+    const wxString scope = scopeText();
+    const int scopeW = dc.GetTextExtent(scope).x;
+    const wxSize warn = dc.GetTextExtent(kClipText);
+    const ValueFit v = fitValue(dc);
     const wxRect vr = valueRect();
-    const bool topOk = FromDIP(2) + labelW + FromDIP(8) + scopeW <= sz.x - FromDIP(2);
-    const bool valOk = valueW + FromDIP(12) <= vr.width && vr.GetRight() < sz.x && vr.GetBottom() < sz.y;
-    const bool knobOk = knobRect().GetBottom() < sz.y;
+    const int room = vr.width - FromDIP(12);
+    const bool topOk = FromDIP(2) + label.x + FromDIP(8) + scopeW <= sz.x - FromDIP(2) && FromDIP(3) + label.y <= vr.y;
+    const bool valOk = v.width <= room && v.height <= vr.height && vr.GetRight() < sz.x && vr.GetBottom() < sz.y;
+    const bool knobOk = knobRect().GetBottom() < sz.y && knobRect().GetRight() < vr.x;
+    const bool clip = clipping();
+    const int warnBottom = vr.GetBottom() + FromDIP(1) + warn.y;
+    const bool warnOk = !clip || (vr.x + warn.x <= sz.x - FromDIP(2) && warnBottom <= sz.y);
     if (why)
-        *why = wxString::Format("control %dx%d: \"Level\" %d + \"%s\" %d px in %d, value \"%s\" %d px in %d, knob bottom %d", sz.x, sz.y, labelW,
-                                scopeText(), scopeW, sz.x - FromDIP(4), valueText(), valueW, vr.width - FromDIP(12), knobRect().GetBottom());
-    return topOk && valOk && knobOk;
+        *why = wxString::Format("control %dx%d: \"Level\" %d + \"%s\" %d px in %d; value \"%s\" (%.1f pt%s) %d px in %d; knob bottom %d; "
+                                "clip warning %s",
+                                sz.x, sz.y, label.x, scope, scopeW, sz.x - FromDIP(4), v.text, v.font.GetFractionalPointSize(),
+                                v.font.GetWeight() == wxFONTWEIGHT_BOLD ? " bold" : "", v.width, room, knobRect().GetBottom(),
+                                clip ? wxString::Format("\"%s\" %d px in %d, bottom %d of %d", kClipText, warn.x, sz.x - FromDIP(2) - vr.x,
+                                                        warnBottom, sz.y)
+                                     : wxString("off"));
+    return topOk && valOk && knobOk && warnOk;
 }
 
 void LevelControl::onPaint(wxPaintEvent&)
@@ -746,48 +786,72 @@ void LevelControl::onPaint(wxPaintEvent&)
     fh.SetPointSize(7);
     const bool clip = clipping();
     const bool active = std::fabs(m_db) >= 0.05 || std::fabs(m_dbR) >= 0.05;
-    // top row (the strip's header row): "Level" and what it acts on
+    const bool unlinked = std::fabs(m_db - m_dbR) >= 0.05;
+    // top row (the strip's header row): "Level" and what it acts on (kept while the clip warning shows)
     dc.SetFont(f);
     dc.SetTextForeground(kLvText);
     dc.DrawText("Level", FromDIP(2), FromDIP(3));
     dc.SetFont(fh);
     const wxString scope = scopeText();
     const wxSize ss = dc.GetTextExtent(scope);
-    dc.SetTextForeground(clip ? kLvWarn : kLvDim);
+    dc.SetTextForeground(kLvDim);
     dc.DrawText(scope, sz.x - FromDIP(2) - ss.x, FromDIP(4));
 
-    std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
-    if (!gc) return;
-    gc->SetAntialiasMode(wxANTIALIAS_DEFAULT);
-    // knob
-    const wxRect k = knobRect();
-    const double cx = k.x + k.width / 2.0, cy = k.y + k.height / 2.0, rad = k.width / 2.0 - 0.5;
-    gc->SetPen(wxPen(m_drag || m_hover ? wxColour(64, 170, 220) : wxColour(66, 74, 90), FromDIP(1)));
-    gc->SetBrush(wxBrush(m_drag ? wxColour(26, 70, 96) : wxColour(36, 40, 50)));
-    gc->DrawEllipse(cx - rad, cy - rad, 2 * rad, 2 * rad);
-    const double a0 = -3.14159265358979323846 / 2;   // up = 0 dB
-    const double ang = a0 + std::clamp(m_db / 24.0, -1.0, 1.0) * 2.4;
-    if (std::fabs(m_db) >= 0.05) {
-        wxGraphicsPath arc = gc->CreatePath();
-        arc.AddArc(cx, cy, rad - FromDIP(2.5), std::min(a0, ang), std::max(a0, ang), true);
-        gc->SetPen(wxPen(clip ? kLvWarn : m_db > 0 ? wxColour(64, 200, 255) : wxColour(150, 160, 180), FromDIP(3)));
-        gc->StrokePath(arc);
+    const wxRect vr = valueRect();
+    const bool typing = m_edit && m_edit->IsShown();
+    {
+        std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
+        if (!gc) return;
+        gc->SetAntialiasMode(wxANTIALIAS_DEFAULT);
+        // knob: left gain = outer arc + long needle; when the dialog previews a different right gain,
+        // the right gain gets the inner arc + short needle
+        const wxRect k = knobRect();
+        const double cx = k.x + k.width / 2.0, cy = k.y + k.height / 2.0, rad = k.width / 2.0 - 0.5;
+        gc->SetPen(wxPen(m_drag || m_hover ? wxColour(64, 170, 220) : wxColour(66, 74, 90), FromDIP(1)));
+        gc->SetBrush(wxBrush(m_drag ? wxColour(26, 70, 96) : wxColour(36, 40, 50)));
+        gc->DrawEllipse(cx - rad, cy - rad, 2 * rad, 2 * rad);
+        const double a0 = -3.14159265358979323846 / 2;   // up = 0 dB
+        auto angOf = [&](double db) { return a0 + std::clamp(db / 24.0, -1.0, 1.0) * 2.4; };
+        auto arc = [&](double db, double r, double w) {
+            if (std::fabs(db) < 0.05) return;
+            const double ang = angOf(db);
+            wxGraphicsPath p = gc->CreatePath();
+            p.AddArc(cx, cy, r, std::min(a0, ang), std::max(a0, ang), true);
+            gc->SetPen(wxPen(clip ? kLvWarn : db > 0 ? wxColour(64, 200, 255) : wxColour(150, 160, 180), FromDIP(w)));
+            gc->StrokePath(p);
+        };
+        arc(m_db, rad - FromDIP(2.5), unlinked ? 2.5 : 3);
+        if (unlinked) arc(m_dbR, rad - FromDIP(6), 2);
+        if (unlinked) {
+            const double ar = angOf(m_dbR);
+            gc->SetPen(gc->CreatePen(wxGraphicsPenInfo(wxColour(150, 205, 255), FromDIP(1.5)).Cap(wxCAP_ROUND)));
+            gc->StrokeLine(cx, cy, cx + std::cos(ar) * (rad - FromDIP(8.5)), cy + std::sin(ar) * (rad - FromDIP(8.5)));
+        }
+        const double al = angOf(m_db);
+        gc->SetPen(gc->CreatePen(wxGraphicsPenInfo(kLvText, FromDIP(2)).Cap(wxCAP_ROUND)));
+        gc->StrokeLine(cx, cy, cx + std::cos(al) * (rad - FromDIP(5)), cy + std::sin(al) * (rad - FromDIP(5)));
+        // value field (click to type)
+        if (!typing) {
+            const wxColour border = clip ? kLvWarn : m_hover ? wxColour(70, 110, 150) : wxColour(50, 58, 72);
+            gc->SetPen(wxPen(border));
+            gc->SetBrush(wxBrush(m_hover ? wxColour(20, 30, 42) : wxColour(16, 19, 25)));
+            gc->DrawRoundedRectangle(vr.x + 0.5, vr.y + 0.5, vr.width - 1, vr.height - 1, FromDIP(3));
+        }
+    }   // the graphics context flushes here; the texts below go straight onto the DC
+    if (!typing) {
+        // drawn with the same DC measurements labelsFit() checks, clipped to the field's inside
+        const ValueFit v = fitValue(dc);
+        dc.SetFont(v.font);
+        dc.SetTextForeground(clip ? kLvWarn : active ? kLvText : kLvField);
+        const int pad = (vr.width - v.width) / 2 >= FromDIP(6) ? FromDIP(6) : std::max(0, (vr.width - v.width) / 2);
+        wxDCClipper clipper(dc, wxRect(vr.x + 1, vr.y + 1, vr.width - 2, vr.height - 2));
+        dc.DrawText(v.text, vr.x + pad, vr.y + (vr.height - v.height) / 2);
     }
-    gc->SetPen(gc->CreatePen(wxGraphicsPenInfo(kLvText, FromDIP(2)).Cap(wxCAP_ROUND)));
-    gc->StrokeLine(cx, cy, cx + std::cos(ang) * (rad - FromDIP(5)), cy + std::sin(ang) * (rad - FromDIP(5)));
-    // value field (click to type)
-    if (!(m_edit && m_edit->IsShown())) {
-        const wxRect vr = valueRect();
-        gc->SetPen(wxPen(m_hover ? wxColour(70, 110, 150) : wxColour(50, 58, 72)));
-        gc->SetBrush(wxBrush(m_hover ? wxColour(20, 30, 42) : wxColour(16, 19, 25)));
-        gc->DrawRoundedRectangle(vr.x + 0.5, vr.y + 0.5, vr.width - 1, vr.height - 1, FromDIP(3));
-        wxFont fv = f;
-        fv.SetWeight(wxFONTWEIGHT_BOLD);
-        gc->SetFont(fv, clip ? kLvWarn : active ? kLvText : kLvField);
-        double tw = 0, th = 0;
-        const wxString v = valueText();
-        gc->GetTextExtent(v, &tw, &th);
-        gc->DrawText(v, vr.x + FromDIP(6), vr.y + (vr.height - th) / 2);
+    if (clip) {
+        // the warning has its own line under the value field, so the scope above never goes away
+        dc.SetFont(fh);
+        dc.SetTextForeground(kLvWarn);
+        dc.DrawText(kClipText, vr.x, vr.GetBottom() + FromDIP(1));
     }
 }
 

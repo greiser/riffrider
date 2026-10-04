@@ -20,7 +20,7 @@
 //   --edit-report <json>  document state: length, history, selection, loop, sections, stems stale flag, peaks
 //   --edit-selftest       numeric checks of every operation + undo on the loaded song (PASS/FAIL, exit 3)
 //   --edit-keytest        (with --edit-selftest) the shortcuts typed as key messages through the message loop
-//   --edit-show <what>    UI state for screenshots: menu | amplify[:dB] | normalize | fade | history | save-as | export | level[:dB]
+//   --edit-show <what>    UI state for screenshots: menu | amplify[:dB[/rightdB]] | normalize | fade | history | save-as | export | level[:dB]
 #include "app/AppContext.h"
 #include "app/Cli.h"
 #include "app/Log.h"
@@ -66,7 +66,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("edit-report", "write the edit document state as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("edit-selftest", "numeric self-test of every edit operation and undo");
     p.AddLongSwitch("edit-keytest", "with --edit-selftest: drive the shortcuts with real key messages (Windows)");
-    p.AddLongOption("edit-show", "edit UI for screenshots: menu | amplify[:dB] | normalize | fade | history | save-as | export | level[:dB]", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("edit-show", "edit UI for screenshots: menu | amplify[:dB[/rightdB]] | normalize | fade | history | save-as | export | level[:dB]", wxCMD_LINE_VAL_STRING);
 }
 
 std::vector<std::string> Split(const std::string& s, char sep)
@@ -724,6 +724,62 @@ void RunLevelSelfTest(MainFrame& frame, Editor& ed, SelfTest& T)
     std::snprintf(d, sizeof d, "Amplify dialog %+.1f dB on the whole song (peak %.3f): control warns \"over 0 dBFS\" %s, labels fit %s",
                   hot, double(std::max(pl, pr)), clipShown ? "yes" : "NO", fitClip ? "yes" : "NO");
     T.check("level_clip_warning", clipShown && fitClip && !lv->clipping(), d);
+
+    // 5. unlinked previews (the Amplify dialog with Link off) at both window sizes: the two-value
+    // text fits inside the value field (also the widest, -40.0/+40.0 dB, and while the clip warning
+    // shows), and the scope label keeps saying what the level acts on while it clips
+    for (const wxSize want : {wxSize(1280, 720), wxSize(1600, 900)}) {
+        frame.SetClientSize(want);
+        frame.Layout();
+        pump(120);
+        lv->place();
+        struct Case {
+            double l, r;
+            bool sel;
+        };
+        for (const Case c : {Case{-12.5, 10.5, true}, Case{-40.0, 40.0, true}, Case{40.0, -40.0, false}, Case{-12.5, 10.5, false}}) {
+            if (c.sel) ed.setSelection(20 * sr, 35 * sr);
+            else ed.setSelection(0, 0);
+            ed.beginPreview();
+            ed.setPreviewGain(c.l, c.r);
+            lv->Refresh(false);
+            lv->Update();
+            pump(30);
+            wxString why2;
+            const bool fit = lv->labelsFit(&why2);
+            const wxString scope = lv->scopeText();
+            const bool clipNow = lv->clipping();
+            const bool mirroredLR = std::fabs(lv->value() - c.l) < 1e-9 && std::fabs(lv->valueR() - c.r) < 1e-9;
+            const bool scopeOk = scope == (c.sel ? "selection" : "whole song");
+            ed.endPreview(false);
+            pump(20);
+            std::snprintf(d, sizeof d, "%dx%d unlinked L %+.1f / R %+.1f (%s): mirrored %s, scope \"%s\", clip warning %s; %s", want.x, want.y, c.l,
+                          c.r, c.sel ? "selection" : "whole song", mirroredLR ? "yes" : "NO", scope.utf8_string().c_str(), clipNow ? "on" : "off",
+                          why2.utf8_string().c_str());
+            T.check("level_unlinked_labels_fit", fit && mirroredLR && scopeOk && ed.historyIndex() == baseIndex, d);
+        }
+        // the real Amplify dialog with Link off (L -12.5, R +10.5 on a selection)
+        ed.setSelection(20 * sr, 35 * sr);
+        const double rDb = 10.5;
+        ui->amplifyDialog(-12.5, true, &rDb);
+        pump(30);
+        lv->Refresh(false);
+        lv->Update();
+        wxString why3;
+        const bool fitDlg = lv->labelsFit(&why3);
+        const wxString shownLR = lv->valueText(), shownScope = lv->scopeText();
+        const bool dlgMirror = std::fabs(lv->value() + 12.5) < 1e-9 && std::fabs(lv->valueR() - 10.5) < 1e-9 && shownLR == "-12.5/+10.5 dB" &&
+                               shownScope == "selection";
+        ui->finishModeless(false);
+        pump(30);
+        std::snprintf(d, sizeof d, "%dx%d Amplify dialog, Link off, L -12.5 / R +10.5 dB: control \"%s\" / \"%s\"; %s", want.x, want.y,
+                      shownLR.utf8_string().c_str(), shownScope.utf8_string().c_str(), why3.utf8_string().c_str());
+        T.check("level_mirrors_unlinked_amplify_dialog", fitDlg && dlgMirror && !ed.previewing() && ed.historyIndex() == baseIndex, d);
+    }
+    frame.SetClientSize(savedClient);
+    frame.Layout();
+    pump(60);
+    lv->place();
     ed.goTo(baseIndex);
     ed.setSelection(0, 0);
 }

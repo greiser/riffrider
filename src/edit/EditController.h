@@ -103,6 +103,15 @@ public:
     bool AcceptsFocus() const override { return false; }
     wxRect knobRect() const;
     wxRect valueRect() const;
+    wxString scopeText() const;   // what the level acts on: "selection" / "whole song" (also while clipping)
+    // The value text as drawn: the largest of a few font sizes (and, last resort, without " dB")
+    // whose text fits inside the value field with its padding. Paint and labelsFit() share it.
+    struct ValueFit {
+        wxString text;
+        wxFont font;
+        int width = 0, height = 0;
+    };
+    ValueFit fitValue(wxDC& dc) const;
     void beginType();
     wxTextCtrl* typeField() const { return m_edit; }
     // Every text the control draws fits inside its box (--edit-selftest checks it).
@@ -115,7 +124,6 @@ private:
     void onPreview();
     void commitTyped();
     void cancelTyped();
-    wxString scopeText() const;
     void updateTip();
     Editor* m_ed;
     double m_db = 0, m_dbR = 0;
@@ -143,7 +151,7 @@ public:
     void cut(); void copy(); void paste(); void pasteToNew(); void del(); void crop(); void silence();
     void selectAll(); void deselect();
     void undo(); void redo();
-    void amplifyDialog(double initialDb = 0, bool modeless = false);
+    void amplifyDialog(double initialDb = 0, bool modeless = false, const double* rightDb = nullptr);   // rightDb: Link off, L / R differ
     void normalizeDialog(bool modeless = false);
     void fade(bool in, edit::FadeCurve c);
     void save();

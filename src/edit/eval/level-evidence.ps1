@@ -6,7 +6,7 @@
 # Writes <Out>\r5\level\i<Iteration>. Uses a private RIFFMASTER_CACHE (junctions to the shared stems/models).
 param(
     [int]$Iteration = 1,
-    [ValidateSet('A', 'B')][string]$Ours = 'A',
+    [ValidateSet('A', 'B')][string]$Ours = 'B',
     [string]$Out = 'C:\dev\git\riffmaster-judge',
     [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
 )
@@ -49,6 +49,8 @@ foreach ($size in '1600x900', '1280x720') {
     Shot "${size}_2_selection" $size @('--zoom', '10:50', '--edit', 'select 20 35')
     Shot "${size}_3_selection_level_plus4.5_preview" $size @('--zoom', '10:50', '--edit', 'select 20 35', '--edit-show', 'level:4.5')
     Shot "${size}_4_amplify_dialog_minus6_preview" $size @('--zoom', '10:50', '--edit', 'select 20 35', '--edit-show', 'amplify:-6')
+    # Amplify dialog with Link off (different left / right gains): the control shows both, inside its field
+    Shot "${size}_6_amplify_unlinked_L-12.5_R+10.5_preview" $size @('--zoom', '10:50', '--edit', 'select 20 35', '--edit-show', 'amplify:-12.5/10.5')
     # fullest strip: Split view, pointer over the spectrum (cursor sample #, note readout, Spectrum range)
     Shot "${size}_5_split_pointer_on_spectrum_note_readout" $size @('--zoom', '10:50', '--wave-view', 'split', '--wave-hover', '27.3@440', '--edit', 'select 20 35')
 }
@@ -96,8 +98,12 @@ Side ${Ours} (screenshots of the build; full-length rock song, 3:52; hot master 
                   the strip under the waveform next to the Selection/View table; nothing is drawn over the waveform
   ${Ours}_<size>_2  An edit selection (0:20-0:35): the control says "selection"
   ${Ours}_<size>_3  The same selection previewed at +4.5 dB with the Level control: the selection is drawn
-                  louder, the control reads +4.5 dB / "over 0 dBFS" (amber: peaks would go over full scale)
+                  louder, the control reads +4.5 dB, still says "selection", and adds "over 0 dBFS" under the value
+                  (amber: peaks would go over full scale)
   ${Ours}_<size>_4  The Amplify dialog previewing -6 dB on the same selection: the Level control shows -6.0 dB too
+  ${Ours}_<size>_6  The Amplify dialog with Link off, left -12.5 dB / right +10.5 dB: the control shows "-12.5/+10.5 dB"
+                  inside its field (smaller type when both values are shown); on the knob the long needle / outer arc
+                  is left, the short needle / inner arc right
   ${Ours}_<size>_5  Split view, pointer over the spectrum at 0:27.3 / 440 Hz: the strip's fullest content (zoom with samples/px,
                   cursor time + sample number + note and Hz, Amplitude, Spectrum range, "Zoom to" button with its text). In the
                   1280x720 window the strip grows one row and these readouts get that row to themselves; nothing is dropped
@@ -107,7 +113,8 @@ Side ${Ours} (screenshots of the build; full-length rock song, 3:52; hot master 
         without a selection, its labels fit, no window covers the waveform, every readout token and the "Zoom to" label
         are drawn whole beside it (Split view, pointer on the spectrum); a knob drag (+6 dB) and a typed value
         (-6 dB, whole song) applied with the gain checked on every sample, one undo step each, undo bit-identical;
-        the control shows the Amplify dialog's -6 dB preview and returns to +0.0 after Cancel; clip warning.
+        the control shows the Amplify dialog's -6 dB preview and returns to +0.0 after Cancel; clip warning (scope label kept);
+        unlinked left / right previews (-12.5/+10.5, -40/+40, +40/-40, and the real dialog with Link off) fit the value field.
 "@
 $readme | Out-File -Encoding utf8 (Join-Path $dir 'README.txt')
 Write-Output "evidence -> $dir (ours = side $Ours)"

@@ -169,6 +169,12 @@ public:
         set(initialDb, initialDb);
         done();
     }
+    // Link off with different left / right gains (screenshots, self-test)
+    void setUnlinked(double l, double r)
+    {
+        m_link->SetValue(false);
+        set(l, r);
+    }
     void finish(bool ok) override
     {
         if (m_finished) return;
@@ -800,10 +806,11 @@ void EditController::redo()
     report(m_ed->redo());
 }
 
-void EditController::amplifyDialog(double initialDb, bool modeless)
+void EditController::amplifyDialog(double initialDb, bool modeless, const double* rightDb)
 {
     if (!m_ed->hasAudio()) return;
     auto* dlg = new AmplifyDialog(m_frame, m_ed, initialDb);
+    if (rightDb) dlg->setUnlinked(initialDb, *rightDb);
     if (modeless) { m_modeless = dlg; placeForScreenshot(dlg); dlg->Show(); return; }
     dlg->ShowModal();
     dlg->Destroy();
@@ -927,6 +934,12 @@ bool EditController::showForScreenshot(const std::string& whatIn)
 #else
         return false;
 #endif
+    }
+    if (what == "amplify" && arg.find('/') != std::string::npos) {
+        const double r = std::atof(arg.c_str() + arg.find('/') + 1);
+        amplifyDialog(v, true, &r);
+        Log("edit-show: Amplify dialog, Link off (L %+.1f / R %+.1f dB preview)", v, r);
+        return true;
     }
     if (what == "amplify") { amplifyDialog(arg.empty() ? 3.0 : v, true); Log("edit-show: Amplify dialog (%+.1f dB preview)", arg.empty() ? 3.0 : v); return true; }
     if (what == "normalize") { normalizeDialog(true); return true; }
