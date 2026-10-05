@@ -272,17 +272,17 @@ Separation wall time per minute of audio (this machine; B = each bar model used 
 Caveat on the B wall times: the bar measured torch with 8 threads while another job shared the machine; A ran
 alone on 16 threads. Same machine, same excerpts.
 
-### Screenshots (1280x720 unless noted; `shots/`)
+### Screenshots (1600x900, `shots/`; regenerate with `src\stems\eval\stems-shots.ps1`)
 
 | Ours | Moises reference (`C:\dev\deps\riffmaster\bar\moises\`) |
 |---|---|
-| `1-not-separated.png`: guitar-first placeholder lanes, what will happen, the time estimate as a range before the first run ("about 12-20 minutes"), one button | `help-web-change-track-separation-dialog.png`, `blog-web-separate-tracks-upload-custom-stems.jpg` |
-| `1b-estimate-measured.png`: the same card once this computer has timed a separation ("about 11-16 minutes (measured on this computer)"; the full song took 12:35) | (Moises shows no estimate) |
-| `2-separating.png`: progress card over the lanes-to-be, stage, elapsed / live remaining, Cancel | `help-web-separation-processing-state.png` |
+| `1-not-separated.png`: guitar-first placeholder lanes, what will happen, the time estimate as a range before the first run ("about 12-20 minutes (until it has timed one run on this computer)"), one button | `help-web-change-track-separation-dialog.png`, `blog-web-separate-tracks-upload-custom-stems.jpg` |
+| `1b-estimate-measured.png`: the same card once this computer has timed a separation ("about 12-18 minutes (measured on this computer)"; the full song took 12:35) | (Moises shows no estimate) |
+| `2-separating.png`: progress card over the lanes-to-be (a 25 s excerpt), device and threads, percent, elapsed / remaining, Cancel | `help-web-separation-processing-state.png` |
 | `3-ready-full-mix.png`: 6 stems, guitar first and tallest, M/S/volume/pan per stem, presets, the loop row (exact A / B) and the loop band on every lane | `msstore-desktop-stems-mixer-multitrack-waveforms.png`, `help-web-loop-02-loop-button-on.png` (Moises: a shaded range, no times) |
 | `4-guitar-only.png` / `5-play-along.png`: the header toggle (also `G`): guitar soloed / everything but guitar | `newsroom-guitar-lead-rhythm-stems-mixer.png` (Moises mutes the band to hear the guitars) |
-| `7-guitar-up.png`: "Guitar up (band quiet)": guitar 100 %, every other stem 25 % | `appletv-mixer-stem-volumes.jpg` (per-stem volumes, set by hand) |
-| `6-guitar-only-loop-zoom-1600.png`: guitar only at 75 % speed, loop 0:58.250-1:04.125 typed exactly, lanes zoomed to the loop (`Z`): individual pick attacks visible (1600x900) | `help-web-loop-01-drag-select-region.png`, `msstore-desktop-loop-sections-panel.png` |
+| `7-guitar-up.png`: "Guitar up, band quiet": guitar 100 %, every other stem 25 % | `appletv-mixer-stem-volumes.jpg` (per-stem volumes, set by hand) |
+| `6-guitar-only-loop-zoom-1600.png`: guitar only at 75 % speed, loop 0:58.250-1:04.125 typed exactly, lanes zoomed to the loop (`Z`): individual pick attacks visible | `help-web-loop-01-drag-select-region.png`, `msstore-desktop-loop-sections-panel.png` |
 
 Not matched: Moises can split guitar into lead / rhythm or acoustic / electric. No public model does that, and a
 spatial stand-in measured worse (see "Lead / rhythm" above), so RiffRider ships one guitar stem; per-stem pan
