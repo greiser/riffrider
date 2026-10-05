@@ -195,6 +195,9 @@ private:
     }
     void fromText(int c)
     {
+        // Closing the dialog moves the focus out of a gain field (wxEVT_KILL_FOCUS): after Cancel /
+        // Apply that must not start the preview again.
+        if (m_finished) return;
         wxString t = m_text[c]->GetValue();
         t.Replace("dB", "");
         t.Trim().Trim(false);
@@ -222,7 +225,7 @@ private:
             info += "\nAbove 0 dBFS: kept in memory and in 32-bit float WAV; 16/24-bit WAV, FLAC and MP3 clip those peaks.";
         m_info->SetLabel(info);
         m_info->SetForegroundColour(peak > 1.0 ? C(pal::loop) : C(pal::text2));
-        if (m_preview->GetValue()) m_ed->setPreviewGain(m_db[0], m_db[1]);
+        if (m_preview->GetValue() && !m_finished) m_ed->setPreviewGain(m_db[0], m_db[1]);
         Layout();
         if (IsShown()) Fit();
     }

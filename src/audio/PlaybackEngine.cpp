@@ -26,7 +26,17 @@ size_t BufferSource::read(int64_t pos, float* dst, size_t frames) noexcept
 // ---------------------------------------------------------------------------
 class PlaybackEngine::Reader final : public ISourceReader {
 public:
+    // The source as the reader (and the loop's seam crossfade) sees it: through the source filter.
+    struct Filtered final : IAudioSource {
+        IAudioSource* inner = nullptr;
+        ISourceFilter* filter = nullptr;
+        int sampleRate() const noexcept override { return inner->sampleRate(); }
+        int64_t length() const noexcept override { return inner->length(); }
+        size_t read(int64_t pos, float* dst, size_t frames) noexcept override { return filter->read(*inner, pos, dst, frames); }
+    };
     IAudioSource* source = nullptr;
+    ISourceFilter* filter = nullptr;
+    Filtered filtered;
     ILoopController* loop = nullptr;
     int64_t pos = 0;
     bool ended = false;
@@ -38,6 +48,8 @@ public:
     size_t pull(float* dst, size_t frames) noexcept override
     {
         if (!source || barrier) return 0;
+        IAudioSource* in = source;
+        if (filter) { filtered.inner = source; filtered.filter = filter; in = &filtered; }
         size_t done = 0;
         int jumps = 0;
         while (done < frames) {
@@ -45,8 +57,8 @@ public:
             LoopDecision d = loop ? loop->decide(pos, want) : LoopDecision{want, -1};
             const int64_t n = std::clamp<int64_t>(d.readable, 0, want);
             if (n > 0) {
-                const size_t got = source->read(pos, dst + done * kChannels, size_t(n));
-                if (loop && got) loop->processRead(*source, pos, dst + done * kChannels, got);
+                const size_t got = in->read(pos, dst + done * kChannels, size_t(n));
+                if (loop && got) loop->processRead(*in, pos, dst + done * kChannels, got);
                 pos += int64_t(got);
                 done += got;
                 if (int64_t(got) < n) {           // hit end of source
@@ -422,6 +434,7 @@ void PlaybackEngine::setSource(AudioSourcePtr src)
     std::lock_guard lock(m_graphMutex);
     m_source = std::move(src);
     m_reader->source = m_source.get();
+    if (m_filter) m_filter->sourceChanged();
     m_reader->pos = 0;
     m_reader->ended = false;
     m_reader->barrier = false;
@@ -446,6 +459,7 @@ void PlaybackEngine::swapSource(AudioSourcePtr src, int64_t seekTo)
         old = std::move(m_source);
         m_source = std::move(src);
         m_reader->source = m_source.get();
+        if (m_filter) m_filter->sourceChanged();
         const int64_t len = m_source ? m_source->length() : 0;
         m_length = len;
         const bool playing = m_playing.load();
@@ -504,6 +518,18 @@ void PlaybackEngine::setLoopController(LoopControllerPtr lc)
 }
 
 LoopControllerPtr PlaybackEngine::loopController() const { std::lock_guard lock(m_graphMutex); return m_loop; }
+
+void PlaybackEngine::setSourceFilter(SourceFilterPtr f)
+{
+    SourceFilterPtr old;
+    {
+        std::lock_guard lock(m_graphMutex);
+        old = std::move(m_filter);
+        m_filter = std::move(f);
+        m_reader->filter = m_filter.get();
+        if (m_filter) m_filter->sourceChanged();
+    }
+}
 
 void PlaybackEngine::setCountIn(CountInPtr ci)
 {

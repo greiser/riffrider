@@ -1,0 +1,50 @@
+﻿[
+    {
+        "case":  "full-100",
+        "ref":  "5C91F69BF06B9B4D",
+        "never_on":  "5C91F69BF06B9B4D",
+        "settings_but_off":  "5C91F69BF06B9B4D",
+        "bytes":  80072620,
+        "identical":  true
+    },
+    {
+        "case":  "speed-50",
+        "ref":  "379DEC6441AABF48",
+        "never_on":  "379DEC6441AABF48",
+        "settings_but_off":  "379DEC6441AABF48",
+        "bytes":  10584044,
+        "identical":  true
+    },
+    {
+        "case":  "speed-75-loop",
+        "ref":  "217B703CF289AE49",
+        "never_on":  "217B703CF289AE49",
+        "settings_but_off":  "217B703CF289AE49",
+        "bytes":  10584044,
+        "identical":  true
+    },
+    {
+        "case":  "speed-125",
+        "ref":  "AF362224470BB3DE",
+        "never_on":  "AF362224470BB3DE",
+        "settings_but_off":  "AF362224470BB3DE",
+        "bytes":  10584044,
+        "identical":  true
+    },
+    {
+        "case":  "countin-70",
+        "ref":  "AB74A3324170D60C",
+        "never_on":  "AB74A3324170D60C",
+        "settings_but_off":  "AB74A3324170D60C",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "guitar-stem",
+        "ref":  "6AC5DE4871FF6DDE",
+        "never_on":  "6AC5DE4871FF6DDE",
+        "settings_but_off":  "6AC5DE4871FF6DDE",
+        "bytes":  8820044,
+        "identical":  true
+    }
+]

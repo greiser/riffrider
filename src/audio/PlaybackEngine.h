@@ -94,6 +94,8 @@ public:
     void setTimeStretch(TimeStretchPtr ts);            // null -> passthrough
     ITimeStretch& timeStretch() { return *m_stretch; }
     void setLoopController(LoopControllerPtr lc);      // null -> no looping
+    // Source-domain filter between the source and the reader (isolate piece). null = none.
+    void setSourceFilter(SourceFilterPtr f);
     LoopControllerPtr loopController() const;
     // Count-in (output domain, see ICountIn). null = none.
     void setCountIn(CountInPtr ci);
@@ -220,6 +222,7 @@ private:
     LoopControllerPtr m_loop;
     std::unique_ptr<Reader> m_reader;
     CountInPtr m_countIn;
+    SourceFilterPtr m_filter;
 
     // ---- count-in (graph thread = render thread or direct path, under the graph mutex) ----
     // UI -> graph: a plan armed by play()/seek()/renderOffline().

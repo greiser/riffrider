@@ -19,7 +19,7 @@
 //
 // Module flags: each module owns a CliModule (declared below, defined in the
 // module's own *Cli.cpp) that registers and applies its own options. The
-// shell applies them after --load in this order: stretch, countin, loop, waveform, stems, edit, rt.
+// shell applies them after --load in this order: stretch, countin, loop, waveform, stems, isolate, edit, rt.
 #include <optional>
 #include <string>
 #include <utility>
@@ -55,6 +55,7 @@ extern const CliModule kCountInCli;       // src/countin/CountInCli.cpp
 extern const CliModule kLoopCli;          // src/loop/LoopCli.cpp
 extern const CliModule kWaveformCli;      // src/waveform/WaveformCli.cpp
 extern const CliModule kStemsCli;         // src/stems/StemsCli.cpp
+extern const CliModule kIsolateCli;       // src/isolate/IsolateCli.cpp (after stems: "Use the guitar stem" needs them)
 extern const CliModule kEditCli;          // src/edit/EditCli.cpp (after stems: edits follow --sections, --stems-wait ...)
 extern const CliModule kRtCli;            // src/rt/RtCli.cpp (applied last: benchmarks whatever the other flags set up)
 

@@ -225,6 +225,10 @@ void MainFrame::onCharHook(wxKeyEvent& e)
     case '.': case '>': ProcessCommand(shift || k == '>' ? ID_PitchUp : ID_Faster); return;
     case '/': case '?': if (shift || k == '?') showShortcuts(); else m_speed->setSpeed(1.0); return;
     case WXK_F1: showShortcuts(); return;
+    case 'I': case 'i':
+        // Isolate solo panel (Practice tab): open = on, close = off.
+        if (!shift && m_book->GetSelection() == 0) { m_practice->toggleIsolate(); return; }
+        break;
     case 'G': case 'g':
         // Guitar focus from the Practice tab too (the Stems tab handles G itself).
         if (!shift && m_book->GetSelection() == 0 && m_stems->guitarReady()) { m_stems->cycleFocus(); m_practice->tick(); return; }
