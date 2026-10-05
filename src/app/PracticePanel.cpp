@@ -1,5 +1,6 @@
 #include "app/PracticePanel.h"
 #include "app/AppContext.h"
+#include "isolate/IsolatePanel.h"
 #include "loop/LoopControls.h"
 #include "stems/StemsPanel.h"
 #include "stretch/SpeedControl.h"
@@ -32,7 +33,7 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
                                 {{"Full mix", ui::Icon::Sliders}, {"Guitar only", ui::Icon::Guitar}, {"Play along", ui::Icon::Guitar}});
     m_focus->SetToolTip("Guitar only: hear (and see) just the guitar part.  Play along: the band without the guitar, "
                         "so you play it.  G cycles these.");
-    m_isolate = new ui::Button(m_focusStrip, wxID_ANY, "Isolate the guitar", ui::Icon::Guitar, ui::Button::Kind::Secondary);
+    m_isolate = new ui::Button(m_focusStrip, wxID_ANY, "Split into stems", ui::Icon::Guitar, ui::Button::Kind::Secondary);
     m_isolate->SetToolTip("Split this song into stems on the Stems tab (once; cached afterwards)");
     {
         auto* fs = new wxBoxSizer(wxHORIZONTAL);
@@ -48,12 +49,23 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     });
     m_isolate->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onShowStems) onShowStems(); });
 
+    // Isolate piece: "Isolate solo" toggle in the tool row, its panel under the waveform.
+    m_isoPanel = new isolate::IsolatePanel(this);
+    m_isoPanel->Hide();
+    m_isoBtn = new ui::Button(this, wxID_ANY, "Isolate solo", ui::Icon::Sliders, ui::Button::Kind::Toggle);
+    m_isoBtn->SetToolTip("Isolate a solo by frequency: keep a band you set with two handles over a live spectrum and "
+                         "turn the rest down (I)");
+    m_isoBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { toggleIsolate(); });
+    m_isoPanel->onClose = [this] { showIsolate(false); };
+    m_isoPanel->onChanged = [this] { if (m_isoBtn) m_isoBtn->setChecked(isolateShown() && m_isoPanel->isOn()); };
+
     const int pad = FromDIP(ui::sp::l);
     auto* content = new wxBoxSizer(wxVERTICAL);
     // One tool row: the edit toolbar (setEditBar inserts it here) + the guitar focus strip. The loop has no
     // toolbar of its own: loop on/off, Snap, Loop tools and Save as section are in the LOOP RANGE card.
     auto* top = new wxBoxSizer(wxHORIZONTAL);
     top->AddStretchSpacer();
+    top->Add(m_isoBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     top->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     m_topRow = top;
     content->Add(top, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
@@ -63,6 +75,7 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     m_waveCol = waveCol;
     waveCol->Add(m_loop->lane(), 0, wxEXPAND);
     waveCol->Add(m_wave, 1, wxEXPAND);
+    waveCol->Add(m_isoPanel, 0, wxEXPAND | wxTOP, FromDIP(8));
     auto* body = new wxBoxSizer(wxHORIZONTAL);
     body->Add(waveCol, 1, wxEXPAND);
     body->AddSpacer(pad);
@@ -112,6 +125,7 @@ void PracticePanel::setEditBar(wxWindow* bar)
 void PracticePanel::showEmpty(bool empty)
 {
     GetSizer()->Show(m_content, !empty, true);
+    if (m_isoPanel) m_isoPanel->Show(!empty && m_isoWanted);   // the recursive Show above showed it
     GetSizer()->Show(m_empty, empty);
     m_shownState = -1;            // Show(..., recursive) just showed every strip child: re-apply
     updateFocusStrip();
@@ -128,7 +142,7 @@ void PracticePanel::placeFocusStrip()
     const int stripW = m_focusCaption->GetBestSize().x + FromDIP(10) +
                        (m_focus->IsShown() ? m_focus->GetBestSize().x : m_isolate->GetBestSize().x);
     // The edit toolbar stays readable (icons + its selection readout) from ~820 DIP.
-    const int need = FromDIP(820) + FromDIP(14) + stripW + 2 * pad;
+    const int need = FromDIP(820) + FromDIP(14) + stripW + 2 * pad + m_isoBtn->GetBestSize().x + FromDIP(14);
     const bool side = GetClientSize().x < need;
     if (side == m_stripInSide) return;
     m_stripInSide = side;
@@ -147,6 +161,31 @@ void PracticePanel::placeFocusStrip()
     }
     m_focusStrip->Layout();
     Layout();
+}
+
+void PracticePanel::setStems(StemsPanel* s)
+{
+    m_stems = s;
+    if (m_isoPanel) m_isoPanel->setStems(s);
+}
+
+bool PracticePanel::isolateShown() const { return m_isoPanel && m_isoPanel->IsShown(); }
+
+void PracticePanel::showIsolate(bool show)
+{
+    if (!m_isoPanel) return;
+    if (show && !m_track) return;
+    m_isoPanel->setOn(show);
+    m_isoWanted = show;
+    if (show != m_isoPanel->IsShown()) {
+        m_isoPanel->Show(show);
+        // The panel takes about a third of the waveform column's height (at least its own minimum).
+        const int h = std::max(m_isoPanel->GetBestSize().y, GetClientSize().y * 33 / 100);
+        m_isoPanel->SetMinSize(wxSize(-1, h));
+        Layout();
+        if (show) m_isoPanel->analyzeNow();
+    }
+    m_isoBtn->setChecked(show);
 }
 
 void PracticePanel::togglePlay()
@@ -192,7 +231,7 @@ void PracticePanel::updateFocusStrip()
     // 0 = no song, 1 = stems ready (toggle), 2 = not separated / busy (button)
     const bool ready = m_stems->guitarReady();
     const int state = !m_track ? 0 : ready ? 1 : 2;
-    wxString isolate = m_stems->stemsStale() ? "Stems out of date - re-split" : "Isolate the guitar";
+    wxString isolate = m_stems->stemsStale() ? "Stems out of date - re-split" : "Split into stems";
     using P = StemsPanel::Phase;
     switch (m_stems->phase()) {
     case P::Separating:

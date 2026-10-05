@@ -129,4 +129,21 @@ public:
 };
 using CountInPtr = std::shared_ptr<ICountIn>;
 
+// Source-domain filter (isolate piece): sits between the source and the reader, so it runs
+// BEFORE the loop wrap and the time-stretcher (it follows loops, speed, count-in and edits
+// for free). It is random access on the source timeline: read() must return what
+// src.read(pos, dst, frames) would return, processed, as a pure function of the source
+// around pos (look-ahead allowed, no added latency). Installed with
+// PlaybackEngine::setSourceFilter(); a filter that is switched off must return
+// src.read(...) unchanged (bit-identical renders).
+class ISourceFilter {
+public:
+    virtual ~ISourceFilter() = default;
+    // Audio thread (graph mutex held). Real-time safe.
+    virtual size_t read(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept = 0;
+    // Graph mutex held: the engine's source was replaced (new song, stems, edit); drop caches.
+    virtual void sourceChanged() noexcept {}
+};
+using SourceFilterPtr = std::shared_ptr<ISourceFilter>;
+
 } // namespace rm

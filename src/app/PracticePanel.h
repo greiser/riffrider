@@ -12,7 +12,7 @@
 // gets the same Full mix / Guitar only / Play along toggle as the Stems tab
 // (G on either tab), and with Guitar only the waveform shows the guitar stem
 // itself, so the picking you hear is the picking you see. Before that it is a
-// one-click way to the Stems tab ("Isolate the guitar", or the live separation
+// one-click way to the Stems tab ("Split into stems", or the live separation
 // progress).
 #include "audio/AudioTypes.h"
 
@@ -29,6 +29,7 @@ class SpeedControl;
 class LoopControls;
 class StemsPanel;
 namespace ui { class EmptyState; class Segmented; class Button; class Caption; }
+namespace isolate { class IsolatePanel; }
 
 class PracticePanel : public wxPanel {
 public:
@@ -38,9 +39,15 @@ public:
     SpeedControl* speedControl() const { return m_speed; }
     LoopControls* loopControls() const { return m_loop; }
     void setSpeedControl(SpeedControl* s) { m_speed = s; }   // lives in the frame's transport bar
-    void setStems(StemsPanel* s) { m_stems = s; }            // the Stems tab (guitar focus strip)
+    void setStems(StemsPanel* s);                             // the Stems tab (guitar focus strip, Isolate's guitar stem)
     // Edit piece: its toolbar is the left part of the top tool row, above the lane + waveform.
     void setEditBar(wxWindow* bar);
+
+    // Isolate piece: the "Isolate solo" panel under the waveform (frequency handles over a live spectrum).
+    isolate::IsolatePanel* isolate() const { return m_isoPanel; }
+    void showIsolate(bool show);                             // opening switches it on, closing switches it off
+    bool isolateShown() const;
+    void toggleIsolate() { showIsolate(!isolateShown()); }
 
     void togglePlay();
     void stop();
@@ -48,7 +55,7 @@ public:
     bool waveShowsGuitar() const { return m_waveGuitar; }
 
     std::function<void()> onOpenRequest;   // empty state's "Open audio file"
-    std::function<void()> onShowStems;     // "Isolate the guitar": go to the Stems tab
+    std::function<void()> onShowStems;     // "Split into stems": go to the Stems tab
 
 private:
     void showEmpty(bool empty);
@@ -72,6 +79,9 @@ private:
     ui::Caption* m_focusCaption = nullptr;
     ui::Segmented* m_focus = nullptr;
     ui::Button* m_isolate = nullptr;
+    isolate::IsolatePanel* m_isoPanel = nullptr;
+    ui::Button* m_isoBtn = nullptr;
+    bool m_isoWanted = false;
     AudioDataPtr m_track;
     bool m_waveGuitar = false;
     std::string m_shownFocus = "?";

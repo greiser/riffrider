@@ -25,7 +25,7 @@
 
 namespace rm {
 
-static const CliModule* const kModules[] = {&kStretchCli, &kCountInCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kEditCli, &kRtCli};
+static const CliModule* const kModules[] = {&kStretchCli, &kCountInCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kIsolateCli, &kEditCli, &kRtCli};
 
 class RiffMasterApp : public wxApp {
 public:

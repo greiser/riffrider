@@ -1,0 +1,177 @@
+#pragma once
+// Isolate (keep a frequency band, optionally narrowed by stereo position) as a
+// source-domain STFT mask. Owned by: isolate piece.
+//
+// What it does: every time-frequency bin of the playing audio gets a real gain
+//   g + (1 - g) * band(f) * pan(p)
+// where band(f) is 1 between the Low and High handles (raised-cosine edges,
+// 1/6 octave by default), pan(p) is 1 inside the optional stereo window (p = the
+// bin's stereo position, -1 = left .. +1 = right; off = 1 everywhere) and g is the
+// "outside" level (0 to -60 dB, or mute). Both channels get the same gain, so the
+// stereo image inside the band is untouched. Nothing inside the kept box is ever
+// removed: there is no inverse / karaoke mode.
+//
+// Optional "Use the guitar stem" (when the song's stems exist): inside the box the
+// guitar stem plays instead of the full mix, so the rest of the band inside the
+// box is turned down too: out = g * mix + (1 - g) * box * guitarStem.
+//
+// Where it sits: between the source and the reader (ISourceFilter), i.e. before
+// the loop wrap and the time-stretcher, so loops, any speed, count-in, stems and
+// edited audio all work unchanged. It is random access on the source timeline:
+// the output at frame p is a function of the source around p (a 2048-frame
+// window centered on each 512-frame hop, read ahead from the source), so it adds
+// NO latency and no state that a seek or loop jump could break. Parameter changes
+// glide per hop (~40 ms), on/off cross-fades the same way: no clicks or zipper
+// noise when the handles move during playback.
+//
+// Real-time safety: all buffers are allocated in the constructor; read() does no
+// allocation, takes no locks and logs nothing. Cost: one 2048-point complex FFT
+// + inverse per 512 source frames (two more with the pan window, for its 3-frame
+// stereo estimate; one more with the guitar stem).
+//
+// Off = bit-identical: while switched off (and after the fade-out has fully
+// played), read() is exactly src.read().
+#include "audio/AudioSource.h"
+#include "audio/AudioTypes.h"
+#include "audio/Processors.h"
+
+#include <array>
+#include <atomic>
+#include <complex>
+#include <memory>
+#include <vector>
+
+namespace rm::isolate {
+
+inline constexpr double kMinHz = 20.0, kMaxHz = 20000.0;
+inline constexpr double kMinAmountDb = -60.0;   // below this the slider reads "Mute"
+
+struct Params {
+    bool on = false;
+    double lowHz = 250.0, highHz = 3150.0;   // = the "Lead guitar solo" preset
+    double amountDb = -40.0;      // level of everything outside the box (kMinAmountDb..0)
+    bool mute = false;            // outside the box fully silent
+    bool panOn = false;           // narrow by stereo position
+    double panLo = -1.0, panHi = 1.0;
+    bool useStem = false;         // inside the box: the guitar stem instead of the mix
+    double edgeOct = 1.0 / 6.0;   // width of each band edge (octaves)
+};
+
+struct Preset {
+    const char* id;
+    const char* label;
+    double lowHz, highHz;
+    const char* hint;
+};
+// Starting points only: they set the handles, the user tunes them by ear.
+const std::array<Preset, 4>& Presets();
+const Preset* FindPreset(const std::string& idOrLabel);
+
+// Mask pieces, shared by the filter and the panel's display.
+double BandWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept;   // 0..1
+double PanWeight(double pan, double lo, double hi) noexcept;                          // 0..1
+inline constexpr double kPanEdge = 0.12;   // soft edge of the stereo window (pan units)
+double OutsideGain(double amountDb, bool mute) noexcept;                              // linear
+
+// Radix-2 complex FFT of a fixed size (tables built in the constructor).
+class Fft {
+public:
+    explicit Fft(int n);
+    int size() const { return m_n; }
+    void forward(std::complex<float>* a) const noexcept { run(a, false); }
+    void inverse(std::complex<float>* a) const noexcept { run(a, true); }   // unnormalized
+private:
+    void run(std::complex<float>* a, bool inv) const noexcept;
+    int m_n;
+    std::vector<int> m_rev;
+    std::vector<std::complex<float>> m_tw;
+};
+
+// One automation point for scripted tests (--isolate-sweep): handles at source frame `at`.
+struct SweepPoint {
+    int64_t at = 0;
+    double lowHz = 250, highHz = 3150, panLo = -1, panHi = 1;
+};
+
+class IsolateFilter final : public ISourceFilter {
+public:
+    static constexpr int kN = 2048;          // window (46 ms)
+    static constexpr int kHop = 512;         // 11.6 ms
+    static constexpr int kBins = kN / 2 + 1;
+
+    IsolateFilter();
+
+    // ---- UI thread (lock-free; the audio thread picks the values up per hop) ----
+    void setParams(const Params& p);
+    Params params() const;
+    // Guitar stem for "Use the guitar stem" (null = none). stemFrame = pos - offset.
+    void setGuitarStem(AudioDataPtr stem, int64_t offset);
+    bool hasGuitarStem() const { return m_stem.load() != nullptr; }
+    // Non-RT, nothing playing: jump the glides to the targets (a render starts fully engaged).
+    void snap();
+    // Testing aid: handle automation on the source timeline (empty = off). Not while playing.
+    void setSweep(std::vector<SweepPoint> pts);
+    // Measurement: apply the mask computed from the playing audio to THIS source's audio
+    // instead (same STFT, same gains): "pushing a stem through the same processing".
+    void setApplyTo(IAudioSource* other) { m_applyTo = other; }
+    // True while the filter is processing (on, or still fading out).
+    bool engaged() const noexcept { return m_engagedPub.load(std::memory_order_relaxed); }
+
+    // ---- ISourceFilter (audio thread) ----
+    size_t read(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept override;
+    void sourceChanged() noexcept override;
+
+private:
+    struct Spec {
+        int64_t k = INT64_MIN;
+        std::complex<float> z[kN];
+    };
+    struct OutFrame {
+        int64_t k = INT64_MIN;
+        float y[kN * kChannels];
+    };
+    struct Glide {
+        double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0;
+    };
+    static constexpr int kSpecRing = 8, kOutRing = 16;
+
+    const OutFrame& outFrame(IAudioSource& src, int64_t k) noexcept;
+    const Spec& spectrum(IAudioSource& src, Spec* ring, int64_t k) noexcept;
+    void stemSpectrum(int64_t k, std::complex<float>* z) noexcept;
+    void advanceGlide(int64_t k) noexcept;
+    void readWindow(IAudioSource& src, int64_t start, float* buf) noexcept;
+    void invalidate() noexcept;
+
+    Fft m_fft;
+    std::vector<float> m_win;                 // sqrt periodic Hann
+    std::unique_ptr<Spec[]> m_spec;           // spectra of the playing audio
+    std::unique_ptr<Spec[]> m_applySpec;      // spectra of setApplyTo()'s source
+    std::unique_ptr<OutFrame[]> m_out;
+    std::vector<float> m_buf;                 // kN stereo frames
+    std::vector<std::complex<float>> m_work, m_stemZ;
+    std::vector<float> m_gain, m_keep;        // per bin
+
+    // targets (UI thread)
+    std::atomic<bool> m_on{false}, m_mute{false}, m_panOn{false}, m_useStem{false};
+    std::atomic<double> m_lowHz{250}, m_highHz{3150}, m_amountDb{-40}, m_panLo{-1}, m_panHi{1}, m_edgeOct{1.0 / 6.0};
+    std::atomic<const AudioData*> m_stem{nullptr};
+    std::atomic<int64_t> m_stemOffset{0};
+    AudioDataPtr m_stemHold[2];
+    std::atomic<bool> m_snap{false};
+
+    // audio-thread state
+    Glide m_g;
+    bool m_active = false;                    // last read() went through the STFT path
+    int m_zeroFrames = 0;                     // consecutive frames computed at mix 0 while off
+    int64_t m_rampStartK = INT64_MIN;         // frames before this one (covering the switch-on point) stay dry
+    int64_t m_lastK = INT64_MIN;
+    std::atomic<bool> m_engagedPub{false};
+    std::vector<SweepPoint> m_sweep;
+    IAudioSource* m_applyTo = nullptr;
+};
+
+// Offline measurement helper: the mask computed from `mix` applied to `other` (both on
+// the same timeline), whole file, glides snapped. Returns interleaved stereo.
+std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other);
+
+} // namespace rm::isolate

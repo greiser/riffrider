@@ -1,0 +1,152 @@
+# Isolate solo: repeatable checks (dev-only).
+#   .\src\isolate\eval\isolate-check.ps1 -RefExe <riffmaster.exe built from bb9f614> [-Out <dir>] [-SkipBench]
+# 1. --isolate-selftest (numeric: bypass bit-exact, reconstruction, band/mute/stereo levels, no clicks on a
+#    sine while toggling and jumping; UI: handle/band drags, typed Hz, presets, mute, stereo window, on/off).
+# 2. Bit-identical renders with Isolate OFF vs the reference build: never switched on, and with settings
+#    applied but switched off (--isolate-off), at 50/75/100/125 %, in a loop, with a count-in, guitar stem soloed.
+# 3. No clicks while the box moves during playback: renders with a scripted sweep (jumps every 0.5 s,
+#    continuous drags, stereo window moving, on/off), at 100 %, at 75 % in a loop and at 50 % with a count-in,
+#    checked against the dry render (click_check.py); the detector is proven on injected clicks.
+# 4. --rt-bench with Isolate on (zero over-budget callbacks, no underruns): 50 %, 125 % in a loop with the
+#    stereo window, guitar stem inside the band, and live UI changes.
+# Private RIFFMASTER_CACHE with junctions to the shared stems/models (cached stems reused, never re-split).
+param([Parameter(Mandatory = $true)][string]$RefExe, [string]$Out = '', [switch]$SkipBench)
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+if (-not $Out) { $Out = Join-Path $root 'build\isolate-check' }
+New-Item -ItemType Directory -Force $Out | Out-Null
+$exe = Join-Path $root 'build\riffmaster.exe'
+$py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
+$song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
+$shared = Join-Path $env:LOCALAPPDATA 'RiffMaster'
+$cache = Join-Path $env:TEMP 'riffmaster-isolate-check-cache'
+function Remove-Cache {
+    foreach ($d in 'stems', 'models') { $j = Join-Path $cache $d; if (Test-Path $j) { cmd /c rmdir "$j" | Out-Null } }
+    if (Test-Path $cache) { cmd /c rmdir /s /q "$cache" | Out-Null }
+}
+Remove-Cache
+New-Item -ItemType Directory -Force $cache | Out-Null
+foreach ($d in 'stems', 'models') { cmd /c mklink /J (Join-Path $cache $d) (Join-Path $shared $d) | Out-Null }
+$env:RIFFMASTER_CACHE = $cache
+$fails = @()
+
+function Run([string]$exePath, [string[]]$argv) {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $exePath
+    $psi.Arguments = ($argv | ForEach-Object { if ("$_" -match '[\s"]') { '"' + $_ + '"' } else { "$_" } }) -join ' '
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardError = $true
+    $psi.RedirectStandardOutput = $true
+    $p = [Diagnostics.Process]::Start($psi)
+    $err = $p.StandardError.ReadToEndAsync()
+    $null = $p.StandardOutput.ReadToEnd()
+    $p.WaitForExit()
+    return @{ code = $p.ExitCode; log = $err.Result }
+}
+
+# ---- 1. self-test
+Write-Output '== 1. self-test'
+$r = Run $exe @('--load', $song, '--window', '1600x900', '--isolate-selftest', '--exit-after', '0.1')
+$r.log | Out-File (Join-Path $Out 'selftest.txt') -Encoding utf8
+$r.log -split "`n" | Select-String 'isolate-selftest' | ForEach-Object { "   $_" }
+if ($r.code -ne 0) { $fails += 'selftest' }
+
+# ---- 2. bit-identical renders with Isolate off
+Write-Output '== 2. bit-identical renders with Isolate off vs the reference build'
+$cases = [ordered]@{
+    'full-100'      = @('--seek', '0')
+    'speed-50'      = @('--seek', '60', '--speed', '0.5', '--render-seconds', '30')
+    'speed-75-loop' = @('--loop', '58.25:64.125', '--speed', '0.75', '--render-seconds', '30')
+    'speed-125'     = @('--seek', '100', '--speed', '1.25', '--render-seconds', '30')
+    'countin-70'    = @('--seek', '150', '--speed', '0.7', '--count-in', '1bar', '--render-seconds', '20')
+    'guitar-stem'   = @('--seek', '140', '--stems-wait', '--stem-solo', 'guitar', '--speed', '0.8', '--render-seconds', '25')
+}
+$ident = @()
+foreach ($k in $cases.Keys) {
+    $a = $cases[$k]
+    $refWav = Join-Path $Out "ident-$k-ref.wav"
+    $offWav = Join-Path $Out "ident-$k-never.wav"
+    $setWav = Join-Path $Out "ident-$k-isolate-off.wav"
+    $r1 = Run $RefExe (@('--load', $song) + $a + @('--render-wav', $refWav, '--render-float'))
+    $r2 = Run $exe (@('--load', $song) + $a + @('--render-wav', $offWav, '--render-float'))
+    $r3 = Run $exe (@('--load', $song) + $a + @('--isolate', 'f=300-3000,amount=-60,pan=-0.5..0.5', '--isolate-off', '--render-wav', $setWav, '--render-float'))
+    $h1 = (Get-FileHash $refWav).Hash; $h2 = (Get-FileHash $offWav).Hash; $h3 = (Get-FileHash $setWav).Hash
+    $ok = ($r1.code -eq 0) -and ($r2.code -eq 0) -and ($r3.code -eq 0) -and ($h1 -eq $h2) -and ($h1 -eq $h3)
+    $ident += [pscustomobject]@{ case = $k; ref = $h1.Substring(0, 16); never_on = $h2.Substring(0, 16); settings_but_off = $h3.Substring(0, 16); bytes = (Get-Item $refWav).Length; identical = $ok }
+    Write-Output ("   {0,-14} {1}  ref {2}  ours {3}  ours+settings-off {4}" -f $k, $(if ($ok) { 'IDENTICAL' } else { 'DIFFERENT' }), $h1.Substring(0, 12), $h2.Substring(0, 12), $h3.Substring(0, 12))
+    if (-not $ok) { $fails += "ident-$k" }
+    Remove-Item $refWav, $offWav, $setWav -ErrorAction SilentlyContinue
+}
+$ident | ConvertTo-Json | Out-File (Join-Path $Out 'bit-identical.json') -Encoding utf8
+
+# ---- 3. clicks while the box moves
+Write-Output '== 3. no clicks while the box moves during playback'
+# song seconds: jumps every 0.5 s (outside <-> inside the main guitar register), continuous drags,
+# a moving stereo window; then Isolate is toggled by a second render with --isolate-off segments is not
+# possible, so on/off toggling is covered by the self-test's sine check.
+$sweep = '150=700-5000,150.5=150-1000,151=2000-8000,151.5=300-1200@-1..-0.2,152=1000-4000@0.2..1,152.5=80-400,' +
+         '153=700-5000,155=200-1000,157=2000-8000,159=400-2500@-1..1,161=400-2500@-0.4..0.4,163=400-2500@0.5..1,' +
+         '163.5=100-6000,164=1500-2000,164.5=120-8000,165=600-3000@-1..0,165.3=600-3000@0..1,165.6=600-3000@-1..0'
+# instant handle jumps (what a preset click does), 1 s apart
+$jumps = '150=700-5000,151=700-5000,151.001=100-800,152=100-800,152.001=2000-8000,153=2000-8000,153.001=600-3000,' +
+         '154=600-3000,154.001=700-5000,155=700-5000,155.001=80-300,156=80-300,156.001=1500-2000,157=1500-2000,157.001=700-5000'
+$clickCases = [ordered]@{
+    'sweep-100'        = @('--seek', '150', '--render-seconds', '16')
+    'jumps-100'        = @('--seek', '150', '--render-seconds', '9')
+    # limiter off at other speeds: its level-dependent gain would make the louder dry render the odd one out
+    'sweep-75-loop'    = @('--loop', '150:166', '--speed', '0.75', '--stretch-config', 'limiter=off', '--render-seconds', '30')
+    'sweep-50-countin' = @('--seek', '150', '--speed', '0.5', '--stretch-config', 'limiter=off', '--count-in', '1bar', '--render-seconds', '34')
+}
+$clicks = @()
+foreach ($k in $clickCases.Keys) {
+    $a = $clickCases[$k]
+    $dry = Join-Path $Out "click-$k-dry.wav"
+    $wet = Join-Path $Out "click-$k-sweep.wav"
+    $null = Run $exe (@('--load', $song) + $a + @('--render-wav', $dry, '--render-float'))
+    # The sweep is keyed on the SONG timeline; in the loop it returns to its first setting before B, so the
+    # wrap B -> A is not also a jump of the handles (a user's handle moves are continuous in time, also across
+    # a loop seam; instant jumps are covered by the jumps every 0.5 s and by the self-test).
+    $sw = if ($k -eq 'sweep-75-loop') { $sweep + ',165.9=700-5000' } elseif ($k -eq 'jumps-100') { $jumps } else { $sweep }
+    $null = Run $exe (@('--load', $song) + $a + @('--isolate', 'f=700-5000,amount=-40', '--isolate-sweep', $sw, '--render-wav', $wet, '--render-float'))
+    $j = Join-Path $Out "click-$k.json"
+    & $py (Join-Path $PSScriptRoot 'click_check.py') $dry $wet --json $j | Out-Null
+    $c = Get-Content $j | ConvertFrom-Json
+    $ok = $c.clicks -eq 0
+    Write-Output ("   {0,-17} {1}  edge clicks {2}, HF bursts {3}, worst edge ratio {4:N2} (1.0 = threshold)" -f $k, $(if ($ok) { 'CLEAN' } else { 'CLICKS' }), $c.edge_clicks, $c.hf_bursts, $c.edge_worst_ratio)
+    if (-not $ok) { $fails += "click-$k" }
+    if ($k -eq 'sweep-100') {
+        & $py (Join-Path $PSScriptRoot 'click_check.py') $dry $wet --inject --json (Join-Path $Out "click-$k-injected.json") | Out-Null
+        $ci = Get-Content (Join-Path $Out "click-$k-injected.json") | ConvertFrom-Json
+        $det = ($ci.edge_clicks -ge 3) -or ($ci.hf_bursts -ge 3)
+        Write-Output ("   detector check: 3 injected -30 dBFS clicks -> edge {0}, HF {1}: {2}" -f $ci.edge_clicks, $ci.hf_bursts, $(if ($det) { 'DETECTED' } else { 'MISSED' }))
+        if (-not $det) { $fails += 'click-detector' }
+    }
+    $clicks += [pscustomobject]@{ case = $k; edge_clicks = $c.edge_clicks; hf_bursts = $c.hf_bursts; worst_edge_ratio = $c.edge_worst_ratio; clean = $ok }
+    if ($k -ne 'sweep-100') { Remove-Item $dry, $wet -ErrorAction SilentlyContinue }
+}
+$clicks | ConvertTo-Json | Out-File (Join-Path $Out 'clicks.json') -Encoding utf8
+
+# ---- 4. real-time benchmark with Isolate on
+if (-not $SkipBench) {
+    Write-Output '== 4. --rt-bench with Isolate on'
+    $bench = [ordered]@{
+        'lead-50'             = @('--seek', '140', '--speed', '0.5', '--isolate-preset', 'lead')
+        'box-125-loop'        = @('--loop', '150:166', '--speed', '1.25', '--isolate', 'f=400-2500,amount=-60,pan=0.2..1')
+        'guitar-stem-75'      = @('--seek', '140', '--speed', '0.75', '--stems-wait', '--isolate', 'f=300-4000,amount=-30,stem=on')
+        'live-ui-changes'     = @('--loop', '150:166', '--speed', '0.75', '--isolate', 'f=700-5000,pan=-1..0.5', '--rt-bench-live')
+    }
+    $rows = @()
+    foreach ($k in $bench.Keys) {
+        $r = Run $exe (@('--load', $song) + $bench[$k] + @('--rt-bench', '--rt-bench-runs', '3', '--rt-bench-seconds', '20', '--exit-after', '0.1'))
+        $r.log | Out-File (Join-Path $Out "rtbench-$k.txt") -Encoding utf8
+        $res = ($r.log -split "`n" | Select-String 'rt-bench: (RESULT|render thread)' | ForEach-Object { "$_".Trim() }) -join ' | '
+        Write-Output ("   {0,-16} exit {1}  {2}" -f $k, $r.code, $res)
+        if ($r.code -ne 0) { $fails += "rtbench-$k" }
+        $rows += [pscustomobject]@{ case = $k; exit = $r.code; summary = $res }
+    }
+    $rows | ConvertTo-Json | Out-File (Join-Path $Out 'rtbench.json') -Encoding utf8
+}
+
+Remove-Cache
+if ($fails.Count) { Write-Output ("FAILED: " + ($fails -join ', ')); exit 1 }
+Write-Output "ALL PASS (results in $Out)"

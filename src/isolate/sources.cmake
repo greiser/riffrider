@@ -1,0 +1,9 @@
+# Module: Isolate solo (frequency band + optional stereo window, source-domain STFT mask). Owner: isolate piece.
+# (src/isolate/eval/ is dev-only Python/PowerShell tooling, never built or shipped.)
+list(APPEND RM_SOURCES
+  src/isolate/IsolateFilter.h
+  src/isolate/IsolateFilter.cpp
+  src/isolate/IsolatePanel.h
+  src/isolate/IsolatePanel.cpp
+  src/isolate/IsolateCli.cpp
+)
