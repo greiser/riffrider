@@ -49,7 +49,7 @@ $rules = [ordered]@{
 
 # wxWidgets API names that keep the British spelling (cannot be renamed).
 # Names of external tools that keep the British spelling (an option renamed here would break the command).
-$allowExt = "--centre-focus"
+$allowExt = "--centre-focus|wxWindows Library Licence|docs/licence\.txt|wxwidgets/licence\.txt|pcre/LICENCE\.md"   # flag alias + the official title / file name of the wxWidgets licence
 $allow = 'wx/colour\.h|\b(wx(Colour\w*|NullColour|SystemColour|MenuColour|TheColourDatabase|SYS_COLOUR_\w+)|(Set|Get)(Own)?(Background|Foreground)Colour|(Set|Get|Use)Colour|GetMenuColour|InheritsBackgroundColour|wxColourDialog|wxColourData|wxColourPickerCtrl)\b'
 $binary = '\.(png|jpg|jpeg|gif|ico|wav|mp3|flac|ogg|onnx|tsv|bin|zip|exe|dll|lib|pdb|def)$'
 # This script names the British words it looks for, so it does not check itself.

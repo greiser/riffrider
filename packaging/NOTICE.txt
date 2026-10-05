@@ -1,0 +1,32 @@
+RiffRider - third-party notices
+===============================
+
+This package includes or links the following third-party components. Their
+license texts are in the "licenses" folder.
+
+Rubber Band Library 4.0.0 (time-stretching and pitch-shifting)
+  Copyright (c) Particular Programs Ltd.
+  GNU General Public License, version 2 or later - licenses/rubberband/COPYING
+  The source code of this RiffRider build, including the Rubber Band Library
+  it was built with, is available on request from the distributor.
+
+wxWidgets 3.3.3 (user interface)
+  wxWindows Library Licence 3.1 - licenses/wxwidgets/licence.txt
+  Bundled libraries built into wxWidgets: libpng, zlib, libjpeg, libtiff,
+  libwebp, PCRE2, NanoSVG - see licenses/wxwidgets/<name>
+
+miniaudio 0.11.25 (audio playback and decoding)
+  Public domain (Unlicense) or MIT No Attribution - licenses/miniaudio/LICENSE
+
+ONNX Runtime and DirectML (stem-separation inference)
+  MIT License (ONNX Runtime) and the DirectML license, with third-party
+  notices - licenses/onnxruntime/
+
+Microsoft Visual C++ Runtime
+  Redistributed under the Microsoft Visual Studio redistribution terms.
+
+Stem-separation models
+  The "models" folder contains model graphs only (no learned weights). The
+  model weights are downloaded by the app on first use from their public
+  sources. Architecture, sources and license status are described in
+  licenses/MODELS.md.

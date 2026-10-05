@@ -119,6 +119,33 @@ endif()
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/src/stems/models/" DESTINATION "${RM_INSTALL_MODELS}"
         PATTERN ".gitattributes" EXCLUDE)
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/stems/MODELS.md" DESTINATION "licenses")
+
+# Licenses of the libraries linked into the executable (statically or as DLLs), taken from
+# the dependency source trees, plus the package's NOTICE and README.
+set(RM_DEP_SRC "${RIFFRIDER_DEPS}/src")
+set(RM_WX_SRC "${RM_DEP_SRC}/wxWidgets-3.3.3")
+foreach(pair
+    "rubberband|${RM_DEP_SRC}/rubberband-4.0.0/COPYING"
+    "miniaudio|${RM_DEP_SRC}/miniaudio-0.11.25/LICENSE"
+    "wxwidgets|${RM_WX_SRC}/docs/licence.txt"
+    "wxwidgets/libpng|${RM_WX_SRC}/src/png/LICENSE"
+    "wxwidgets/zlib|${RM_WX_SRC}/src/zlib/LICENSE"
+    "wxwidgets/libjpeg|${RM_WX_SRC}/src/jpeg/README"
+    "wxwidgets/libtiff|${RM_WX_SRC}/src/tiff/LICENSE.md"
+    "wxwidgets/libwebp|${RM_WX_SRC}/3rdparty/libwebp/COPYING"
+    "wxwidgets/pcre2|${RM_WX_SRC}/3rdparty/pcre/LICENCE.md"
+    "wxwidgets/nanosvg|${RM_WX_SRC}/3rdparty/nanosvg/LICENSE.txt")
+  string(REPLACE "|" ";" pair "${pair}")
+  list(GET pair 0 dest)
+  list(GET pair 1 file)
+  if(EXISTS "${file}")
+    install(FILES "${file}" DESTINATION "licenses/${dest}")
+  else()
+    message(WARNING "License file not found, not packaged: ${file}")
+  endif()
+endforeach()
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/packaging/NOTICE.txt"
+              "${CMAKE_CURRENT_SOURCE_DIR}/packaging/README.txt" DESTINATION ".")
 if(MSVC)
   set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${RM_INSTALL_RUNTIME}")
   set(CMAKE_INSTALL_UCRT_LIBRARIES OFF)
@@ -127,7 +154,12 @@ endif()
 set(CPACK_PACKAGE_NAME "RiffRider")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_GENERATOR "ZIP")
-set(CPACK_PACKAGE_FILE_NAME "RiffRider-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}")
+set(RIFFRIDER_RELEASE_TAG "beta1" CACHE STRING "Suffix for the package file name (empty for a release)")
+if(RIFFRIDER_RELEASE_TAG)
+  set(CPACK_PACKAGE_FILE_NAME "RiffRider-${PROJECT_VERSION}-${RIFFRIDER_RELEASE_TAG}-${CMAKE_SYSTEM_NAME}-x64")
+else()
+  set(CPACK_PACKAGE_FILE_NAME "RiffRider-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-x64")
+endif()
 include(CPack)
 
 # Checks (ctest --test-dir build): American English in every user-visible text (tools/check-american.ps1).
