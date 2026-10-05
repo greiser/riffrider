@@ -8,6 +8,8 @@
 #include <chrono>
 #include <cmath>
 #include <complex>
+#include <cstdio>
+#include <cstdlib>
 
 namespace rm::isolate {
 
@@ -96,11 +98,23 @@ FitSpectra MeasureSpectra(const AudioData& mix, const float* guitar, int64_t gui
     return s;
 }
 
-FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double toleranceDb)
+void AddSpectra(FitSpectra& acc, const FitSpectra& s)
+{
+    if (acc.mix.empty()) { acc = s; return; }
+    for (size_t b = 0; b < acc.mix.size() && b < s.mix.size(); ++b) {
+        acc.mix[b] += s.mix[b];
+        acc.guitar[b] += s.guitar[b];
+        acc.rest[b] += s.rest[b];
+    }
+    acc.hasGuitar = acc.hasGuitar || s.hasGuitar;
+}
+
+FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight)
 {
     FitResult r;
     constexpr int B = IsolateFilter::kBins, N = IsolateFilter::kN;
     double gTot = 0, rTot = 0;
+    if (s.guitar.size() < size_t(B) || s.rest.size() < size_t(B)) return r;
     for (int b = 1; b < B; ++b) { gTot += s.guitar[size_t(b)]; rTot += s.rest[size_t(b)]; }
     if (!s.hasGuitar || gTot <= 1e-12 || rTot <= 1e-12) return r;
     const double g = OutsideGain(p.amountDb, p.mute), g2 = g * g;
@@ -109,48 +123,61 @@ FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double toleranceD
     const double reach = p.edgeOct / 2.0 + (p.fuller ? kFullerOct + kFullerEdgeOct / 2.0 : 0.0) + 0.01;
     std::vector<double> hz(B);
     for (int b = 0; b < B; ++b) hz[size_t(b)] = b * s.sampleRate / N;
-    struct Cand { int lo, hi; double gain, keep; };
+    struct Cand { int lo, hi; double gain, keep, sdr; };
     std::vector<Cand> cands;
     cands.reserve(size_t(kHighMidi - kLowMidi + 1) * (kMaxWidth + 1));
+    double bestGain = -1e18;
     for (int lo = kLowMidi; lo <= kHighMidi; ++lo) {
         for (int hi = lo; hi <= std::min(kHighMidi, lo + kMaxWidth); ++hi) {
             const double lHz = NoteHz(lo), hHz = NoteHz(hi);
             const double fa = lHz * std::exp2(-reach), fb = hHz * std::exp2(reach);
             const int b0 = std::max(1, int(std::floor(fa * N / s.sampleRate))), b1 = std::min(B - 1, int(std::ceil(fb * N / s.sampleRate)));
-            double sg = g2 * gTot, sr = g2 * rTot;
+            double sg = g2 * gTot, sr = g2 * rTot, s1 = g * gTot;   // sum H^2 Pg, sum H^2 Pr, sum H Pg
             for (int b = b0; b <= b1; ++b) {
                 const double h = g + (1.0 - g) * KeepWeight(hz[size_t(b)], lHz, hHz, p.edgeOct, p.fuller ? 1.0 : 0.0);
                 const double d = h * h - g2;
                 sg += d * s.guitar[size_t(b)];
                 sr += d * s.rest[size_t(b)];
+                s1 += (h - g) * s.guitar[size_t(b)];
             }
-            cands.push_back({lo, hi, Db(sg / std::max(sr, 1e-30)) - grrIn, Db(sg / gTot)});
+            // SI-SDR of the masked mix against the guitar (static mask, guitar and rest uncorrelated):
+            // target = a * guitar with a = sum H Pg / sum Pg; error = (H - a) guitar + H rest.
+            const double al = s1 / gTot;
+            const double err = std::max(sg - 2.0 * al * s1 + al * al * gTot + sr, 1e-30);
+            Cand c{lo, hi, Db(sg / std::max(sr, 1e-30)) - grrIn, Db(sg / gTot), Db(al * al * gTot / err)};
+            bestGain = std::max(bestGain, c.gain);
+            cands.push_back(c);
         }
     }
-    double best = -1e9;
-    for (const auto& c : cands) best = std::max(best, c.gain);
+    // Among the bands within kGainSlackDb of the most isolating one, the best mix of isolation, guitar
+    // kept and SI-SDR (a band that keeps more of the guitar's tone wins over a slightly more isolating
+    // sliver).
     const Cand* pick = nullptr;
-    for (const auto& c : cands)
-        if (c.gain >= best - toleranceDb && (!pick || c.keep > pick->keep)) pick = &c;
+    double bestScore = -1e18;
+    for (const auto& c : cands) {
+        if (c.gain < bestGain - kGainSlackDb) continue;
+        const double score = c.gain + keepWeight * c.keep + kSdrWeight * c.sdr;
+        if (score > bestScore) { bestScore = score; pick = &c; }
+    }
     if (!pick) return r;
     r.ok = true;
     r.lowHz = NoteHz(pick->lo);
     r.highHz = NoteHz(pick->hi);
     r.estGainDb = pick->gain;
     r.estKeepDb = pick->keep;
+    r.estSdrDb = pick->sdr;
     return r;
 }
 
-FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Params&)
+namespace {
+// The old spectrum-only guess (mono mixes): the note band (E2 .. E7) whose level is the steadiest
+// over the range (highest 10th percentile of its level per frame: a sustained part rather than drums
+// or a voice that comes and goes), two semitones either side.
+FitResult SteadiestNoteBand(const AudioData& mix, int64_t a, int64_t b)
 {
-    // No guitar estimate: the note band (E2 .. E7) whose level is the steadiest over the range
-    // (highest 10th percentile of its level per frame: a sustained part rather than drums or a
-    // voice that comes and goes), two semitones either side.
     FitResult r;
     constexpr int N = IsolateFilter::kN, H = IsolateFilter::kHop, B = IsolateFilter::kBins;
     const int64_t len = mix.frames();
-    a = std::clamp<int64_t>(a, 0, len);
-    b = std::clamp<int64_t>(b, a, len);
     const Fft fft(N);
     const std::vector<float> win = HannWindow(N);
     std::vector<std::complex<float>> z(N);
@@ -185,25 +212,67 @@ FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Param
     r.highHz = NoteHz(bm + 2);
     return r;
 }
+} // namespace
 
-std::vector<LoopNote> FindLoopNotes(const float* x, int64_t frames, int64_t a, int64_t b)
+FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Params& p)
+{
+    // Guitar proxy from the stereo image: per STFT bin and frame, the stereo position
+    // pan = (|R| - |L|) / (|R| + |L|); a bin counts as guitar by min(1, |pan| / 0.4), the rest as rest.
+    constexpr int N = IsolateFilter::kN, H = IsolateFilter::kHop, B = IsolateFilter::kBins;
+    const int64_t len = mix.frames();
+    a = std::clamp<int64_t>(a, 0, len);
+    b = std::clamp<int64_t>(b, a, len);
+    const Fft fft(N);
+    const std::vector<float> win = HannWindow(N);
+    std::vector<std::complex<float>> z(N);
+    FitSpectra s;
+    s.sampleRate = mix.sampleRate > 0 ? mix.sampleRate : kEngineSampleRate;
+    s.mix.assign(B, 0.0);
+    s.guitar.assign(B, 0.0);
+    s.rest.assign(B, 0.0);
+    s.hasGuitar = true;
+    double side = 0, all = 0;
+    for (int64_t st = a; st + N <= b; st += 2 * H) {
+        for (int j = 0; j < N; ++j) {
+            const int64_t q = st + j;
+            z[size_t(j)] = {win[size_t(j)] * mix.samples[size_t(2 * q)], win[size_t(j)] * mix.samples[size_t(2 * q + 1)]};
+        }
+        fft.forward(z.data());
+        for (int bb = 1; bb < B; ++bb) {
+            const std::complex<float> zb = z[size_t(bb)], zm = std::conj(z[size_t((N - bb) % N)]);
+            const double l2 = std::norm(0.5f * (zb + zm)), r2 = std::norm(std::complex<float>(0.f, -0.5f) * (zb - zm));
+            const double al = std::sqrt(l2), ar = std::sqrt(r2), pw = l2 + r2;
+            const double pan = al + ar > 1e-20 ? (ar - al) / (ar + al) : 0.0;
+            const double w = std::min(1.0, std::abs(pan) / 0.4);
+            s.mix[size_t(bb)] += pw;
+            s.guitar[size_t(bb)] += w * pw;
+            s.rest[size_t(bb)] += (1.0 - w) * pw;
+            side += w * pw;
+            all += pw;
+        }
+    }
+    FitResult r;
+    if (all > 0 && side / all > 0.03) r = FitFromSpectra(s, p);
+    if (!r.ok) r = SteadiestNoteBand(mix, a, b);
+    return r;
+}
+
+void NoteCounter::add(const float* x, int64_t frames, int64_t a, int64_t b)
 {
     // Harmonic salience per note (8192-point frames, hop 4096): sum of the first five partials'
     // magnitudes (weights 0.8^k). Per frame the strongest note and any other within 6 dB of it
     // count as sounding, unless its own fundamental is missing (a sub-octave) or it is an overtone of
     // a stronger note of that frame; a note is listed when it sounds in at least 4 % of the frames.
     constexpr int N = 8192, H = 4096;
-    std::vector<LoopNote> out;
+    if (count.empty()) count.assign(kNoteHi - kNoteLo + 1, 0);
     a = std::clamp<int64_t>(a, 0, frames);
     b = std::clamp<int64_t>(b, a, frames);
-    if (b - a < N) return out;
+    if (b - a < N) return;
     const Fft fft(N);
     const std::vector<float> win = HannWindow(N);
     std::vector<std::complex<float>> z(N);
     std::vector<double> mag(N / 2 + 1);
     const double binHz = double(kEngineSampleRate) / N;
-    std::vector<int> count(kNoteHi - kNoteLo + 1, 0);
-    std::vector<double> energy;
     struct Frame { std::vector<double> s; double e; };
     std::vector<Frame> fr;
     for (int64_t st = a; st + N <= b; st += H) {
@@ -232,10 +301,9 @@ std::vector<LoopNote> FindLoopNotes(const float* x, int64_t frames, int64_t a, i
         }
         fr.push_back(std::move(f));
     }
-    if (fr.empty()) return out;
+    if (fr.empty()) return;
     double emax = 0;
     for (const auto& f : fr) emax = std::max(emax, f.e);
-    int used = 0;
     for (const auto& f : fr) {
         if (f.e < emax * 1e-3) continue;   // near-silent frame
         ++used;
@@ -248,7 +316,7 @@ std::vector<LoopNote> FindLoopNotes(const float* x, int64_t frames, int64_t a, i
             if ((i > 0 && f.s[i - 1] > f.s[i]) || (i + 1 < f.s.size() && f.s[i + 1] > f.s[i])) continue;
             cand.push_back(i);
         }
-        std::sort(cand.begin(), cand.end(), [&](size_t x, size_t y) { return f.s[x] > f.s[y]; });
+        std::sort(cand.begin(), cand.end(), [&](size_t p, size_t q) { return f.s[p] > f.s[q]; });
         std::vector<size_t> took;
         for (size_t i : cand) {
             bool overtone = false;
@@ -262,6 +330,11 @@ std::vector<LoopNote> FindLoopNotes(const float* x, int64_t frames, int64_t a, i
             ++count[i];
         }
     }
+}
+
+std::vector<LoopNote> NoteCounter::notes() const
+{
+    std::vector<LoopNote> out;
     for (size_t i = 0; i < count.size(); ++i) {
         const double share = used ? double(count[i]) / used : 0.0;
         if (share >= 0.04) out.push_back({int(i) + kNoteLo, share});
@@ -269,6 +342,13 @@ std::vector<LoopNote> FindLoopNotes(const float* x, int64_t frames, int64_t a, i
     std::sort(out.begin(), out.end(), [](const LoopNote& x, const LoopNote& y) { return x.share > y.share; });
     if (out.size() > 16) out.resize(16);
     return out;
+}
+
+std::vector<LoopNote> FindLoopNotes(const float* x, int64_t frames, int64_t a, int64_t b)
+{
+    NoteCounter c;
+    c.add(x, frames, a, b);
+    return c.notes();
 }
 
 void NotesInBand(const std::vector<LoopNote>& notes, double lowHz, double highHz, std::vector<int>& fundamentals,
@@ -287,45 +367,167 @@ void NotesInBand(const std::vector<LoopNote>& notes, double lowHz, double highHz
     std::sort(overtones.begin(), overtones.end());
 }
 
+std::vector<int> KeptNotes(const std::vector<LoopNote>& notes, double lowHz, double highHz)
+{
+    std::vector<int> in, over;
+    NotesInBand(notes, lowHz, highHz, in, over);
+    in.insert(in.end(), over.begin(), over.end());
+    std::sort(in.begin(), in.end());
+    return in;
+}
+
+bool LeadLineRange(const std::vector<LoopNote>& notes, double& lowHz, double& highHz, double minShare)
+{
+    int lo = 1000, hi = -1;
+    for (const auto& n : notes)
+        if (n.share >= minShare) { lo = std::min(lo, n.midi); hi = std::max(hi, n.midi); }
+    if (hi < 0) return false;
+    if (hi - lo < 2) { lo -= 1; hi += 1; }   // a one- or two-note line: a little room either side
+    lowHz = NoteHz(lo);
+    highHz = NoteHz(hi);
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// The quick guitar listener
 // ---------------------------------------------------------------------------
 namespace {
-// The guitar estimate of [wa, wb) of the mix with the separation network (first model of the
-// Standard recipe, one pass, no overlap: one chunk). False with `err` when the model is missing.
-bool SeparateGuitar(const AudioData& mix, int64_t wa, int64_t wb, std::vector<float>& guitar, std::atomic<double>& progress,
-                    const std::atomic<bool>& cancel, const std::function<void(const std::string&)>& stage, std::string& err)
+constexpr int kListenFrames = 173;                         // STFT frames of the 2 s graph
+constexpr int64_t kListenChunk = int64_t(kListenFrames - 1) * 512;   // 88064 samples (2.0 s)
+constexpr size_t kSettlePieces = 4;
+
+struct ListenerHold {
+    std::mutex mutex;
+    std::unique_ptr<sep::Separator> sep;
+    bool busy = false;
+    std::chrono::steady_clock::time_point last;
+};
+ListenerHold& Hold()
 {
-    if (!sep::Separator::Available()) { err = "the separation runtime is not available"; return false; }
-    const sep::ModelSpec* spec = sep::FindModel("bs_roformer_sw");
-    if (!spec) { err = "no separation model"; return false; }
+    static ListenerHold h;
+    return h;
+}
+
+const sep::ModelSpec* ListenSpec() { return sep::FindModel("bs_roformer_sw"); }
+
+// Loads (once; kept between fits) the 2 s graph. False with `err` when it cannot run here.
+sep::Separator* AcquireListener(std::atomic<double>& progress, const std::atomic<bool>& cancel,
+                                const std::function<void(const std::string&)>& stage, std::string& err)
+{
+    if (!sep::Separator::Available()) { err = "the separation runtime is not available"; return nullptr; }
+    const sep::ModelSpec* spec = ListenSpec();
+    if (!spec) { err = "no separation model"; return nullptr; }
     if (!sep::ModelStore::Ready(*spec)) {
         const std::string ck = sep::ModelStore::FindLocalCheckpoint(*spec);
-        if (ck.empty()) { err = "the separation model is not on this computer yet (split a song into stems once)"; return false; }
-        stage("Preparing the guitar finder (first use only)");
-        if (!sep::ModelStore::Prepare(*spec, ck, [&](double f, const std::string&) { progress = 0.1 * f; }, cancel, err)) return false;
+        if (ck.empty()) { err = "the separation model is not on this computer yet (split a song into stems once)"; return nullptr; }
+        stage("Preparing the guitar listener (first use only)");
+        if (!sep::ModelStore::Prepare(*spec, ck, [&](double f, const std::string&) { progress = 0.1 * f; }, cancel, err)) return nullptr;
     }
-    if (cancel) return false;
-    stage("Loading the guitar finder");
-    sep::SeparatorOptions opt;
-    opt.overlap = 1;
-    opt.passes = {0};
-    sep::Separator s;
-    if (!s.load(*spec, opt, err)) return false;
-    if (cancel) return false;
-    stage("Listening for the guitar");
-    progress = 0.15;
-    sep::SeparationResult res;
-    if (!s.separate(mix.samples.data() + 2 * wa, wb - wa, res, [&](double f) { progress = 0.15 + 0.85 * f; }, cancel, err)) return false;
-    for (size_t i = 0; i < res.stems.size(); ++i)
-        if (res.stems[i] == "guitar") { guitar = std::move(res.audio[i]); return true; }
-    err = "the model has no guitar stem";
-    return false;
+    const std::string graph = sep::ModelStore::VariantModelPath(*spec, "listen.cpu");
+    if (graph.empty()) { err = "the guitar listener's graph is missing"; return nullptr; }
+    ListenerHold& h = Hold();
+    std::lock_guard<std::mutex> lk(h.mutex);
+    h.busy = true;
+    h.last = std::chrono::steady_clock::now();
+    if (!h.sep) {
+        stage("Loading the guitar listener");
+        auto s = std::make_unique<sep::Separator>();
+        sep::SeparatorOptions opt;
+        opt.overlap = 1;
+        opt.passes = {0};
+        opt.device = sep::Device::Cpu;
+        opt.cpuGraphPath = graph;
+        opt.chunk = int(kListenChunk);
+        if (!s->load(*spec, opt, err)) { h.busy = false; return nullptr; }
+        h.sep = std::move(s);
+    }
+    return h.sep.get();
 }
+
+void ReleaseListenerUse()
+{
+    ListenerHold& h = Hold();
+    std::lock_guard<std::mutex> lk(h.mutex);
+    h.busy = false;
+    h.last = std::chrono::steady_clock::now();
+}
+
+// Piece starts (kListenChunk long) covering [a, b): evenly spread, then ordered so that every next
+// piece is the farthest from those already analyzed (middle first), so early results see the range.
+std::vector<int64_t> PieceStarts(int64_t a, int64_t b, int64_t len, int maxPieces)
+{
+    std::vector<int64_t> s;
+    const int64_t L = b - a;
+    if (len <= kListenChunk) return {0};
+    if (L <= kListenChunk) {
+        s.push_back(std::clamp<int64_t>((a + b) / 2 - kListenChunk / 2, 0, len - kListenChunk));
+        return s;
+    }
+    const int k = int(std::clamp<int64_t>(L / kListenChunk, 1, std::max(1, maxPieces)));
+    for (int i = 0; i < k; ++i) {
+        const int64_t st = k == 1 ? a + (L - kListenChunk) / 2 : a + (L - kListenChunk) * i / (k - 1);
+        s.push_back(std::clamp<int64_t>(st, 0, len - kListenChunk));
+    }
+    std::vector<int64_t> order;
+    std::vector<bool> done(s.size(), false);
+    const int64_t mid = (a + b) / 2 - kListenChunk / 2;
+    size_t first = 0;
+    for (size_t i = 1; i < s.size(); ++i)
+        if (std::llabs(s[i] - mid) < std::llabs(s[first] - mid)) first = i;
+    order.push_back(s[first]);
+    done[first] = true;
+    while (order.size() < s.size()) {
+        size_t pick = 0;
+        int64_t bestD = -1;
+        for (size_t i = 0; i < s.size(); ++i) {
+            if (done[i]) continue;
+            int64_t d = INT64_MAX;
+            for (int64_t o : order) d = std::min(d, std::llabs(s[i] - o));
+            if (d > bestD) { bestD = d; pick = i; }
+        }
+        done[pick] = true;
+        order.push_back(s[pick]);
+    }
+    return order;
+}
+
+struct AvailCache {
+    std::mutex mutex;
+    bool value = false;
+    std::chrono::steady_clock::time_point at{};
+    bool valid = false;
+};
 } // namespace
 
+bool ListenerAvailable()
+{
+    static AvailCache c;
+    std::lock_guard<std::mutex> lk(c.mutex);
+    const auto now = std::chrono::steady_clock::now();
+    if (c.valid && now - c.at < std::chrono::seconds(10)) return c.value;
+    const sep::ModelSpec* spec = ListenSpec();
+    c.value = sep::Separator::Available() && spec && sep::ModelStore::Ready(*spec) &&
+              !sep::ModelStore::VariantModelPath(*spec, "listen.cpu").empty();
+    c.at = now;
+    c.valid = true;
+    return c.value;
+}
+
+void ReleaseIdleListener(double idleSeconds)
+{
+    ListenerHold& h = Hold();
+    std::unique_lock<std::mutex> lk(h.mutex, std::try_to_lock);
+    if (!lk.owns_lock() || h.busy || !h.sep) return;
+    if (std::chrono::duration<double>(std::chrono::steady_clock::now() - h.last).count() < idleSeconds) return;
+    h.sep.reset();
+    Log("isolate: guitar listener released (idle)");
+}
+
 FitResult RunFit(const FitRequest& rq, std::atomic<double>& progress, const std::atomic<bool>& cancel,
-                 const std::function<void(const std::string&)>& stage)
+                 const std::function<void(const std::string&)>& stage, const std::function<void(const FitResult&)>& step)
 {
     const auto t0 = std::chrono::steady_clock::now();
+    auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
     FitResult r;
     if (!rq.mix || rq.mix->frames() <= 0) { r.detail = "no song"; return r; }
     const AudioData& mix = *rq.mix;
@@ -336,82 +538,147 @@ FitResult RunFit(const FitRequest& rq, std::atomic<double>& progress, const std:
         a = std::max<int64_t>(0, mid - half);
         b = std::min(len, mid + half);
     }
-    std::shared_ptr<FitSpectra> spectra;
-    std::vector<LoopNote> notes;
-    std::string source, detail;
-    int64_t wa = a, wb = b;
+    auto finish = [&](FitResult& x) {
+        x.a = a;
+        x.b = b;
+        x.seconds = elapsed();
+    };
     if (rq.guitar) {
         stage("Reading the guitar stem");
-        spectra = std::make_shared<FitSpectra>(MeasureSpectra(mix, rq.guitar->samples.data(), rq.guitar->frames(), rq.guitarOffset, a, b));
-        // notes of the stem over the range (on the stem's own timeline)
-        notes = FindLoopNotes(rq.guitar->samples.data(), rq.guitar->frames(), a - rq.guitarOffset, b - rq.guitarOffset);
-        source = "guitar stem";
-    } else if (rq.allowFinder) {
-        const sep::ModelSpec* spec = sep::FindModel("bs_roformer_sw");
-        const int64_t chunk = spec ? spec->chunk : 588800;
-        const int64_t mid = (a + b) / 2;
-        wa = std::clamp<int64_t>(mid - chunk / 2, 0, std::max<int64_t>(0, len - chunk));
-        wb = std::min(len, wa + chunk);
-        std::vector<float> guitar;
+        auto spectra = std::make_shared<FitSpectra>(MeasureSpectra(mix, rq.guitar->samples.data(), rq.guitar->frames(), rq.guitarOffset, a, b));
+        r = FitFromSpectra(*spectra, rq.params);
+        r.spectra = spectra;
+        r.notes = FindLoopNotes(rq.guitar->samples.data(), rq.guitar->frames(), a - rq.guitarOffset, b - rq.guitarOffset);
+        r.source = "guitar stem";
+        r.wa = a;
+        r.wb = b;
+        if (r.ok) { finish(r); progress = 1.0; return r; }
+    }
+    // Instant first guess from the spectrum (also the result when the listener cannot run).
+    stage("Reading the spectrum");
+    FitResult guess = FitFromMixOnly(mix, a, b, rq.params);
+    guess.notes = FindLoopNotes(mix.samples.data(), len, a, b);
+    guess.source = "spectrum";
+    guess.wa = a;
+    guess.wb = b;
+    finish(guess);
+    std::string detail;
+    if (rq.allowFinder) {
         std::string err;
-        if (SeparateGuitar(mix, wa, wb, guitar, progress, cancel, stage, err)) {
-            const int64_t ma = std::max(a, wa), mb = std::min(b, wb);
-            spectra = std::make_shared<FitSpectra>(MeasureSpectra(mix, guitar.data(), int64_t(guitar.size() / 2), wa, ma, mb));
-            notes = FindLoopNotes(guitar.data(), int64_t(guitar.size() / 2), ma - wa, mb - wa);
-            source = "guitar finder";
-        } else if (cancel) {
-            r.detail = "canceled";
-            return r;
+        static std::mutex listenerRun;   // one run at a time uses the network (a canceled one finishes its piece)
+        std::unique_lock<std::mutex> runLock(listenerRun);
+        if (cancel) { r = {}; r.detail = "canceled"; return r; }
+        sep::Separator* s = AcquireListener(progress, cancel, stage, err);
+        if (s) {
+            guess.interim = true;
+            if (step) step(guess);
+            const std::vector<int64_t> starts = PieceStarts(a, b, len, rq.maxPieces);
+            auto spectra = std::make_shared<FitSpectra>();
+            NoteCounter notes;
+            int64_t wa = INT64_MAX, wb = 0;
+            FitResult last;
+            for (size_t i = 0; i < starts.size(); ++i) {
+                if (cancel) break;
+                char buf[96];
+                std::snprintf(buf, sizeof buf, "Listening for the guitar (%zu of %zu)", i + 1, starts.size());
+                stage(buf);
+                const int64_t ws = starts[i], n = std::min<int64_t>(kListenChunk, len - ws);
+                sep::SeparationResult res;
+                const double base = double(i) / double(starts.size());
+                if (!s->separate(mix.samples.data() + 2 * ws, n, res, [&](double f) { progress = base + f / double(starts.size()); }, cancel, err))
+                    break;
+                const std::vector<float>* g = nullptr;
+                for (size_t k = 0; k < res.stems.size(); ++k)
+                    if (res.stems[k] == "guitar") g = &res.audio[k];
+                if (!g) { err = "the model has no guitar stem"; break; }
+                const int64_t ma = std::max(a, ws), mb = std::min(b, ws + n);
+                AddSpectra(*spectra, MeasureSpectra(mix, g->data(), int64_t(g->size() / 2), ws, ma, mb));
+                notes.add(g->data(), int64_t(g->size() / 2), ma - ws, mb - ws);
+                wa = std::min(wa, ws);
+                wb = std::max(wb, ws + n);
+                FitResult x = FitFromSpectra(*spectra, rq.params);
+                if (!x.ok) continue;
+                x.spectra = std::make_shared<FitSpectra>(*spectra);
+                x.notes = notes.notes();
+                x.source = "guitar listener";
+                x.pieces = int(i + 1);
+                x.piecesTotal = int(starts.size());
+                x.wa = wa;
+                x.wb = wb;
+                x.firstSeconds = last.ok ? last.firstSeconds : elapsed();
+                // Settled: from the 4th piece on, a piece that leaves the band where it was ends the fit
+                // (measured on the eval set: the same result as all six pieces, 4.6 pieces on average).
+                const bool settled = i + 1 >= kSettlePieces && last.ok && x.lowHz == last.lowHz && x.highHz == last.highHz;
+                x.interim = i + 1 < starts.size() && !settled;
+                finish(x);
+                last = x;
+                if (settled) break;
+                if (step && x.interim) step(x);
+            }
+            ReleaseListenerUse();
+            if (cancel && !last.ok) { r = {}; r.detail = "canceled"; return r; }
+            if (last.ok) {
+                last.interim = false;
+                if (cancel) last.detail = "stopped after " + std::to_string(last.pieces) + " of " + std::to_string(last.piecesTotal) + " pieces";
+                finish(last);
+                progress = 1.0;
+                return last;
+            }
+            detail = err;
         } else {
             detail = err;
         }
+    } else {
+        detail = "guitar listener off";
     }
-    if (spectra) {
-        r = FitFromSpectra(*spectra, rq.params);
-        r.spectra = spectra;
-    }
-    if (!r.ok) {
-        stage("Reading the spectrum");
-        r = FitFromMixOnly(mix, a, b, rq.params);
-        notes = FindLoopNotes(mix.samples.data(), len, a, b);
-        source = "spectrum";
-        if (detail.empty() && !rq.allowFinder) detail = "guitar finder off";
-    }
-    r.source = source;
-    r.detail = detail;
-    r.notes = std::move(notes);
-    r.a = a;
-    r.b = b;
-    r.wa = wa;
-    r.wb = wb;
-    r.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    if (cancel) { r = {}; r.detail = "canceled"; return r; }
+    guess.interim = false;
+    guess.detail = detail;
+    finish(guess);
     progress = 1.0;
-    return r;
+    return guess;
 }
 
 // ---------------------------------------------------------------------------
 SoloFinder::~SoloFinder()
 {
-    m_cancel = true;
-    join();
+    if (m_run) m_run->cancel = true;
+    reap(true);
 }
 
-void SoloFinder::join()
+void SoloFinder::reap(bool all)
 {
-    if (m_worker.joinable()) m_worker.join();
+    for (auto it = m_threads.begin(); it != m_threads.end();) {
+        if (all || it->second->done) {
+            if (it->first.joinable()) it->first.join();
+            it = m_threads.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 std::string SoloFinder::stage() const
 {
-    std::lock_guard<std::mutex> lk(m_mutex);
-    return m_stage;
+    if (!m_run) return {};
+    std::lock_guard<std::mutex> lk(m_run->mutex);
+    return m_run->stage;
+}
+
+bool SoloFinder::sameRange(const FitRequest& r) const
+{
+    return r.mix.get() == m_cacheMix && r.a == m_cacheA && r.b == m_cacheB && bool(r.guitar) == m_cacheStem && r.allowFinder == m_cacheFinder;
+}
+
+bool SoloFinder::cached(const FitRequest& r) const
+{
+    if (m_run || !sameRange(r)) return false;
+    return m_cache.spectra || (m_cache.ok && m_cache.source == "spectrum" && !r.allowFinder);
 }
 
 bool SoloFinder::fromCache(const FitRequest& r, FitResult& out) const
 {
-    if (!m_cache.spectra && m_cache.source != "spectrum") return false;
-    if (r.mix.get() != m_cacheMix || r.a != m_cacheA || r.b != m_cacheB || bool(r.guitar) != m_cacheStem) return false;
-    if (m_cache.source == "spectrum" && r.allowFinder) return false;   // try the finder again
+    if (!cached(r)) return false;
     if (m_cache.spectra) {
         FitResult f = FitFromSpectra(*m_cache.spectra, r.params);
         if (!f.ok) return false;
@@ -420,68 +687,89 @@ bool SoloFinder::fromCache(const FitRequest& r, FitResult& out) const
         out.highHz = f.highHz;
         out.estGainDb = f.estGainDb;
         out.estKeepDb = f.estKeepDb;
+        out.estSdrDb = f.estSdrDb;
     } else {
         out = m_cache;
     }
     out.seconds = 0;
+    out.firstSeconds = 0;
+    out.interim = false;
     return true;
 }
 
-void SoloFinder::start(const FitRequest& r)
+void SoloFinder::start(const FitRequest& r, bool prefetch)
 {
+    FitResult cachedResult;
+    const bool hit = fromCache(r, cachedResult);
     cancel();
-    join();
-    m_cancel = false;
-    m_done = false;
-    m_progress = 0.0;
-    m_hasResult = false;
-    {
-        std::lock_guard<std::mutex> lk(m_mutex);
-        m_stage = "Listening for the guitar";
-    }
-    FitResult cached;
-    if (fromCache(r, cached)) {
-        m_result = cached;
-        m_hasResult = true;
-        m_running = true;
-        m_done = true;
+    reap(false);
+    auto run = std::make_shared<Run>();
+    run->prefetch = prefetch;
+    m_run = run;
+    if (hit) {
+        run->result = cachedResult;
+        run->progress = 1.0;
+        run->done = true;
         return;
     }
-    m_running = true;
-    const FitRequest req = r;
-    m_worker = std::thread([this, req] {
-        FitResult res = RunFit(req, m_progress, m_cancel, [this](const std::string& s) {
-            std::lock_guard<std::mutex> lk(m_mutex);
-            m_stage = s;
-        });
-        {
-            std::lock_guard<std::mutex> lk(m_mutex);
-            m_result = std::move(res);
-        }
-        m_done = true;
-    });
     m_cacheMix = r.mix.get();
     m_cacheA = r.a;
     m_cacheB = r.b;
     m_cacheStem = bool(r.guitar);
+    m_cacheFinder = r.allowFinder;
     m_cache = {};
+    const FitRequest req = r;
+    std::thread t([run, req] {
+        FitResult res = RunFit(
+            req, run->progress, run->cancel,
+            [run](const std::string& s) {
+                std::lock_guard<std::mutex> lk(run->mutex);
+                run->stage = s;
+            },
+            [run](const FitResult& x) {
+                std::lock_guard<std::mutex> lk(run->mutex);
+                run->step = x;
+                ++run->stepSeq;
+            });
+        {
+            std::lock_guard<std::mutex> lk(run->mutex);
+            run->result = std::move(res);
+        }
+        run->done = true;
+    });
+    m_threads.emplace_back(std::move(t), run);
 }
 
 void SoloFinder::cancel()
 {
-    if (m_running) m_cancel = true;
+    if (m_run) {
+        m_run->cancel = true;
+        m_run.reset();   // its thread finishes the current piece on its own; reap() joins it later
+    }
 }
 
-bool SoloFinder::poll(FitResult& out)
+bool SoloFinder::pollStep(FitResult& out)
 {
-    if (!m_running || !m_done) return false;
-    join();
-    m_running = false;
+    if (!m_run || m_run->prefetch) return false;
+    std::lock_guard<std::mutex> lk(m_run->mutex);
+    if (m_run->stepSeq == m_run->stepTaken) return false;
+    m_run->stepTaken = m_run->stepSeq;
+    out = m_run->step;
+    return true;
+}
+
+bool SoloFinder::poll(FitResult& out, bool* prefetch)
+{
+    reap(false);
+    if (!m_run || !m_run->done) return false;
     {
-        std::lock_guard<std::mutex> lk(m_mutex);
-        out = m_result;
+        std::lock_guard<std::mutex> lk(m_run->mutex);
+        out = m_run->result;
     }
-    if (out.ok && out.seconds > 0) m_cache = out;
+    if (prefetch) *prefetch = m_run->prefetch.load();
+    m_run.reset();
+    reap(false);
+    if (out.ok && out.seconds > 0 && (out.spectra || out.source == "spectrum") && out.detail.find("stopped") == std::string::npos) m_cache = out;
     return true;
 }
 

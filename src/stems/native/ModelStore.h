@@ -39,6 +39,10 @@ std::string GraphSource(const ModelSpec& m);      // shipped graph (<exe>/models
 std::string RecipePath(const ModelSpec& m);       // shipped <id>.tensors.tsv
 std::string ModelPath(const ModelSpec& m);        // prepared graph in Dir() (next to its weights)
 std::string CpuModelPath(const ModelSpec& m);     // CPU-tuned graph (contrib attention ops) if shipped, else ModelPath()
+// Graph of the same model for a short chunk (<id>.<variant>.onnx, shipped next to the others and kept
+// next to the weights). Empty if not shipped or the model is not prepared. Used by the isolate piece's
+// quick guitar listener ("listen.cpu": 2 s chunks).
+std::string VariantModelPath(const ModelSpec& m, const std::string& variant);
 bool Ready(const ModelSpec& m);                   // prepared and verified
 std::string DownloadPath(const ModelSpec& m);     // where a download is stored: Dir()/<fileName>
 // A local copy of the original checkpoint that can be used instead of downloading (an earlier

@@ -39,6 +39,7 @@
 #include <atomic>
 #include <complex>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace rm::isolate {
@@ -56,6 +57,12 @@ struct Params {
     bool useStem = false;         // inside the box: the guitar stem instead of the mix
     double edgeOct = 1.0 / 6.0;   // width of each band edge (octaves)
     bool fuller = false;          // "Fuller tone": an octave either side of the band kept at kFullerDb
+    // "Keep harmonics": the notes kept by the band (their fundamental or an overtone is inside it)
+    // also keep their other partials (fundamental .. 10th harmonic), outside the band too, at harmDb
+    // (-18 dB: measured on the eval set, +2.7 dB SI-SDR and +0.6 dB guitar kept for -3.3 dB isolation).
+    bool harmonics = false;
+    std::vector<int> harmNotes;   // MIDI notes (set by the panel from the fit's loop notes)
+    double harmDb = -18.0;
 };
 
 // "Fuller tone": a narrow band sounds thin because the notes' body and overtones outside it are
@@ -65,6 +72,11 @@ struct Params {
 inline constexpr double kFullerDb = -24.0;
 inline constexpr double kFullerOct = 1.0;           // skirt reach either side of the band
 inline constexpr double kFullerEdgeOct = 1.0 / 3.0;
+// "Keep harmonics": each partial is kept within +-kHarmCents (at least kHarmMinHz) around its frequency.
+inline constexpr double kHarmCents = 40.0, kHarmMinHz = 32.0;   // ~1.5 bins of the 2048-point STFT
+inline constexpr int kHarmPartials = 10;
+// Weight 0..1 of the harmonic comb of `notes` at `hz` (max over the notes' partials up to 10 kHz).
+double HarmonicWeight(double hz, const std::vector<int>& notes) noexcept;
 
 struct Preset {
     const char* id;
@@ -143,6 +155,7 @@ private:
     };
     struct Glide {
         double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0;
+        bool harm = false;   // the glided harmonic table is non-zero somewhere
     };
     static constexpr int kSpecRing = 8, kOutRing = 16;
 
@@ -169,6 +182,14 @@ private:
     std::atomic<int64_t> m_stemOffset{0};
     AudioDataPtr m_stemHold[2];
     std::atomic<bool> m_snap{false};
+    // Keep harmonics: per-bin target (level x comb, 0 when off) written by the UI thread, glided per
+    // bin on the audio thread (relaxed atomics: a hop that sees half an update just glides through it).
+    std::unique_ptr<std::atomic<float>[]> m_harmTarget;
+    std::vector<float> m_harmG;
+    std::vector<int> m_harmNotes;             // UI thread (params())
+    bool m_harmOn = false;
+    double m_harmDb = -18.0;
+    std::atomic<bool> m_harmAny{false};       // any target > 0 (else the glided table is skipped once at 0)
 
     // audio-thread state
     Glide m_g;

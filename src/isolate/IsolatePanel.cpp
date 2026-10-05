@@ -1,6 +1,7 @@
 #include "isolate/IsolatePanel.h"
 
 #include "app/AppContext.h"
+#include "app/Log.h"
 #include "app/PracticePanel.h"
 #include "loop/LoopControls.h"
 #include "waveform/WaveformPanel.h"
@@ -433,6 +434,7 @@ private:
 
         const double xl = xOf(p.lowHz), xh = xOf(p.highHz);
         const double gOut = OutsideGain(p.amountDb, p.mute);
+        const double harmLvl = std::pow(10.0, p.harmDb / 20.0);
 
         // live spectrum: input (gray) and what you hear (accent)
         if (L.valid) {
@@ -452,12 +454,14 @@ private:
                     vin = L.db[size_t(b0)] * (1 - t) + L.db[size_t(b0 + 1)] * t;
                     const double pan = L.pan[size_t(b0)] * (1 - t) + L.pan[size_t(b0 + 1)] * t;
                     double keep = KeepWeight(hzOf(x), p.lowHz, p.highHz, p.edgeOct, p.fuller ? 1.0 : 0.0);
+                    if (p.harmonics) keep = std::max(keep, harmLvl * HarmonicWeight(hzOf(x), p.harmNotes));
                     if (p.panOn) keep *= PanWeight(pan, p.panLo, p.panHi);
                     vout = vin + 20.0 * std::log10(std::max(1e-6, gOut + (1 - gOut) * keep));
                 } else {
                     for (int b = ba; b <= bb; ++b) {
                         vin = std::max(vin, double(L.db[size_t(b)]));
                         double keep = KeepWeight(b * binHz, p.lowHz, p.highHz, p.edgeOct, p.fuller ? 1.0 : 0.0);
+                        if (p.harmonics) keep = std::max(keep, harmLvl * HarmonicWeight(b * binHz, p.harmNotes));
                         if (p.panOn) keep *= PanWeight(L.pan[size_t(b)], p.panLo, p.panHi);
                         vout = std::max(vout, L.db[size_t(b)] + 20.0 * std::log10(std::max(1e-6, gOut + (1 - gOut) * keep)));
                     }
@@ -506,6 +510,18 @@ private:
         gc->DrawRectangle(xl, pr.y, xh - xl, pr.height);
         gc->SetBrush(wxBrush(A(ui::pal::accent, on ? 230 : 110)));
         gc->DrawRectangle(xl, pr.y, xh - xl, FromDIP(3));
+        // Keep harmonics: a thin mark at every kept partial (the kept notes' harmonics outside the band)
+        if (p.harmonics && !p.harmNotes.empty()) {
+            gc->SetBrush(wxBrush(A(ui::pal::accentHi, on ? 120 : 60)));
+            for (int m : p.harmNotes)
+                for (int k = 1; k <= kHarmPartials; ++k) {
+                    const double f = NoteHz(m) * k;
+                    if (f > 10000.0) break;
+                    const double x = xOf(f);
+                    if (x < pr.x || x > pr.GetRight() || (x >= xl && x <= xh)) continue;
+                    gc->DrawRectangle(x - FromDIP(0.75), pr.y + FromDIP(6), FromDIP(1.5), pr.height - FromDIP(6));
+                }
+        }
 
         // guitar note range (low E 82 Hz .. 24th fret high E 1319 Hz)
         {
@@ -524,15 +540,17 @@ private:
             const double y = pr.GetBottom() - FromDIP(3.5);   // on the guitar note range line
             double lastLabelEnd = -1e9;
             std::vector<LoopNote> ns = fit.notes;
+            const std::vector<int> kept = KeptNotes(fit.notes, p.lowHz, p.highHz);   // ringed: kept through an overtone
             std::sort(ns.begin(), ns.end(), [](const LoopNote& a, const LoopNote& b) { return a.midi < b.midi; });
             gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text));
             for (const auto& n : ns) {
                 const double f = NoteHz(n.midi), x = xOf(f);
                 if (x < pr.x || x > pr.GetRight()) continue;
                 const bool in = f >= p.lowHz * std::exp2(-0.5 / 12) && f <= p.highHz * std::exp2(0.5 / 12);
+                const bool over = !in && std::find(kept.begin(), kept.end(), n.midi) != kept.end();
                 const double r = FromDIP(2.0 + 2.5 * std::min(1.0, n.share * 3.0));
-                gc->SetPen(*wxTRANSPARENT_PEN);
-                gc->SetBrush(wxBrush(in ? A(ui::pal::accentHi, 255) : A(kGuitarColor, 120)));
+                gc->SetPen(over ? wxPen(A(ui::pal::accentHi, 255), FromDIP(1.5)) : *wxTRANSPARENT_PEN);
+                gc->SetBrush(wxBrush(in ? A(ui::pal::accentHi, 255) : A(kGuitarColor, over ? 60 : 120)));
                 gc->DrawEllipse(x - r, y - r, 2 * r, 2 * r);
                 if (in) {
                     const wxString t = wxString::FromUTF8(NoteLabel(n.midi));
@@ -838,11 +856,16 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_fitBtn = new ui::Button(col, wxID_ANY, "Fit to the solo", ui::Icon::Wand, ui::Button::Kind::Primary);
     m_fitBtn->SetToolTip("Set the handles from the loop (or the selection; without either, the 13 s around the playhead): "
                          "finds the band where the guitar is strongest against the rest, keeping as much of the guitar's tone as "
-                         "it can. Uses the guitar stem when the song is split, otherwise listens for the guitar in up to 13 s "
-                         "of the loop (about 20 s the first time). Click again to cancel.");
+                         "it can. The handles move at once (a first guess from the spectrum) and again as the guitar listener "
+                         "hears more of the loop (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the "
+                         "click is usually instant). Uses the guitar stem when the song is split. Click again to stop.");
+    m_lineBtn = new ui::Button(col, wxID_ANY, "Note range", ui::Icon::None, ui::Button::Kind::Chip);
+    m_lineBtn->SetToolTip("Set the handles from the lowest to the highest note the loop's guitar plays often (the lead line's "
+                          "notes themselves, after a fit). Wider and fuller than Fit to the solo; less isolation.");
     m_fitText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
     m_fitText->SetMinSize(wxSize(FromDIP(250), -1));
     fitRow->Add(m_fitBtn, 0, wxALIGN_CENTER_VERTICAL);
+    fitRow->Add(m_lineBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
     fitRow->Add(m_fitText, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(10));
 
     auto* presets = new wxBoxSizer(wxHORIZONTAL);
@@ -888,6 +911,10 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_mute->SetToolTip("Silence everything outside the band completely");
     amt->Add(m_mute, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
 
+    m_harmSw = new ui::Switch(col, wxID_ANY, "Keep harmonics");
+    m_harmSw->SetToolTip("The notes the band keeps (their fundamental or an overtone is inside it) also keep their other "
+                         "harmonics, outside the band too, at -18 dB: a narrow band keeps the notes' body and does not sound "
+                         "thin. Uses the loop's notes from Fit to the solo.");
     m_fullerSw = new ui::Switch(col, wxID_ANY, "Fuller tone");
     m_fullerSw->SetToolTip("Keeps an octave either side of the band at -24 dB, so a narrow band keeps the notes' body and overtones "
                            "and does not sound thin (a little less isolation)");
@@ -911,10 +938,13 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     // The switches in two rows: Fuller tone + stereo window, then the guitar stem.
     m_switches = new wxBoxSizer(wxVERTICAL);
     auto* row1 = new wxBoxSizer(wxHORIZONTAL);
-    row1->Add(m_fullerSw, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(18));
-    row1->Add(m_panSw, 0, wxALIGN_CENTER_VERTICAL);
-    row1->Add(m_panText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
+    row1->Add(m_harmSw, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(18));
+    row1->Add(m_fullerSw, 0, wxALIGN_CENTER_VERTICAL);
     m_switches->Add(row1, 0);
+    auto* rowPan = new wxBoxSizer(wxHORIZONTAL);
+    rowPan->Add(m_panSw, 0, wxALIGN_CENTER_VERTICAL);
+    rowPan->Add(m_panText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
+    m_panItem = m_switches->Add(rowPan, 0, wxTOP, FromDIP(6));
     auto* stemRow = new wxBoxSizer(wxHORIZONTAL);
     stemRow->Add(m_stemSw, 0, wxALIGN_CENTER_VERTICAL);
     stemRow->Add(m_stemText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
@@ -944,9 +974,11 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_mute->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Params p = m_p; p.mute = !p.mute; setParams(p); });
     m_panSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.panOn = e.GetInt() != 0; setParams(p); });
     m_fullerSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.fuller = e.GetInt() != 0; setParams(p); });
+    m_harmSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.harmonics = e.GetInt() != 0; setParams(p); });
+    m_lineBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { leadLineRange(); });
     m_snapSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { setSnap(e.GetInt() != 0); });
     m_fitBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-        if (m_finder.running()) { m_finder.cancel(); return; }
+        if (m_finder.running() && !m_finder.prefetching()) { m_finder.stop(); return; }
         fitToSolo();
     });
     m_stemSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.useStem = e.GetInt() != 0; setParams(p); });
@@ -982,6 +1014,8 @@ void IsolatePanel::setParams(const Params& in, bool persist)
     p.panLo = std::clamp(p.panLo, -1.0, 1.0);
     p.panHi = std::clamp(p.panHi, -1.0, 1.0);
     if (p.panLo > p.panHi) std::swap(p.panLo, p.panHi);
+    // Keep harmonics: the notes the band keeps, from the fit's loop notes (they follow the handles).
+    if (!m_fit.notes.empty()) p.harmNotes = KeptNotes(m_fit.notes, p.lowHz, p.highHz);
     m_p = p;
     m_filter->setParams(p);
     if (persist) save();
@@ -1057,11 +1091,11 @@ bool IsolatePanel::fitRange(int64_t& a, int64_t& b, std::string& what) const
     return b > a;
 }
 
-void IsolatePanel::fitToSolo(bool wait)
+bool IsolatePanel::fitRequest(FitRequest& r)
 {
-    FitRequest r;
+    r = {};
     r.mix = AppContext::Get().track();
-    if (!r.mix || !fitRange(r.a, r.b, m_fitWhat)) return;
+    if (!r.mix || !fitRange(r.a, r.b, m_fitWhat)) return false;
     if (m_stemReady && m_stems) {
         if (auto mx = m_stems->mixer())
             for (int i = 0; i < mx->stemCount(); ++i)
@@ -1069,8 +1103,32 @@ void IsolatePanel::fitToSolo(bool wait)
     }
     r.params = m_p;
     r.allowFinder = m_finderAllowed;
+    r.maxPieces = m_maxPieces;
+    return true;
+}
+
+void IsolatePanel::scheduleFitClick(int ms)
+{
+    m_clickTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) { fitToSolo(); });
+    m_clickTimer.StartOnce(ms);
+}
+
+void IsolatePanel::fitToSolo(bool wait)
+{
+    FitRequest r;
+    if (!fitRequest(r)) return;
+    m_clickAt = wxGetLocalTimeMillis().GetValue();
     if (wait) {
+        if (m_finder.running()) m_finder.cancel();
         applyFit(m_finder.runBlocking(r));
+        return;
+    }
+    if (m_finder.running() && m_finder.sameRange(r)) {
+        // Listening ahead for this range already: take it over (its newest result applies now).
+        m_finder.claim();
+        FitResult st;
+        if (m_finder.pollStep(st)) applyFit(st);
+        syncFitText();
         return;
     }
     m_finder.start(r);
@@ -1079,14 +1137,78 @@ void IsolatePanel::fitToSolo(bool wait)
     else syncFitText();
 }
 
-void IsolatePanel::applyFit(const FitResult& r)
+bool IsolatePanel::listenAheadNow()
 {
+    if (!m_finderAllowed || m_finder.running() || m_stemReady || !hasLoopOrSelection() || !ListenerAvailable()) return false;
+    FitRequest r;
+    if (!fitRequest(r) || m_finder.cached(r)) return false;
+    m_pfA = r.a;
+    m_pfB = r.b;
+    m_finder.start(r, true);
+    Log("isolate: listening ahead for the guitar in %.2f-%.2f s", FramesToSeconds(r.a), FramesToSeconds(r.b));
+    syncFitText();
+    return true;
+}
+
+void IsolatePanel::maybePrefetch()
+{
+    // Listen ahead: with the panel open and a loop or selection that has stayed put for 1.5 s, the
+    // guitar listener analyzes it in the background, so Fit to the solo is instant when clicked.
+    if (!m_prefetchAllowed || !m_finderAllowed || m_finder.running() || m_stemReady || !IsShownOnScreen() || !hasLoopOrSelection()) return;
+    FitRequest r;
+    if (!fitRequest(r)) return;
+    const long long now = wxGetLocalTimeMillis().GetValue();
+    if (r.a != m_pfA || r.b != m_pfB) {
+        m_pfA = r.a;
+        m_pfB = r.b;
+        m_pfSince = now;
+        if (m_aheadReady) { m_aheadReady = false; syncFitText(); }
+        return;
+    }
+    if (now - m_pfSince < 1500 || m_finder.cached(r) || !ListenerAvailable()) return;
+    m_finder.start(r, true);
+    Log("isolate: listening ahead for the guitar in %.2f-%.2f s", FramesToSeconds(r.a), FramesToSeconds(r.b));
+    syncFitText();
+}
+
+bool IsolatePanel::leadLineRange()
+{
+    double lo = 0, hi = 0;
+    if (!LeadLineRange(m_fit.notes, lo, hi)) return false;
+    Params p = m_p;
+    p.lowHz = lo;
+    p.highHz = hi;
+    p.on = m_fitKeepsOff ? m_p.on : true;
+    setParams(p);
+    return true;
+}
+
+void IsolatePanel::applyFit(const FitResult& in)
+{
+    FitResult r = in;
+    if (r.ok && r.spectra) {
+        // The analysis may have started with other settings (a prefetch): fit to the current ones.
+        const FitResult f = FitFromSpectra(*r.spectra, m_p);
+        if (f.ok) {
+            r.lowHz = f.lowHz;
+            r.highHz = f.highHz;
+            r.estGainDb = f.estGainDb;
+            r.estKeepDb = f.estKeepDb;
+        }
+    }
+    m_aheadReady = false;
+    if (m_clickAt && !r.interim) {
+        Log("isolate: Fit to the solo set the handles %.2f s after the click: %s - %s (%s%s)",
+            (wxGetLocalTimeMillis().GetValue() - m_clickAt) / 1000.0, FormatHz(r.lowHz).c_str(), FormatHz(r.highHz).c_str(), r.source.c_str(),
+            r.seconds == 0 ? ", analysis ready" : "");
+        m_clickAt = 0;
+    }
     if (r.ok) {
         m_fit = r;
         Params p = m_p;
         p.lowHz = r.lowHz;
         p.highHz = r.highHz;
-        p.on = true;
+        p.on = m_fitKeepsOff ? m_p.on : true;
         setParams(p);
     } else if (r.detail != "canceled") {
         m_fit = r;
@@ -1097,8 +1219,12 @@ void IsolatePanel::applyFit(const FitResult& r)
 
 wxString IsolatePanel::fitStatus() const
 {
+    if (m_finder.prefetching())
+        return wxString::Format("Listening ahead for the guitar in the loop...  %d%%", int(std::lround(m_finder.progress() * 100)));
+    if (m_aheadReady && !m_finder.running()) return "Listened ahead: Fit to the solo is instant for this " + wxString::FromUTF8(m_fitWhat);
     if (m_finder.running())
-        return wxString::FromUTF8(m_finder.stage()) + wxString::Format("...  %d%%", int(std::lround(m_finder.progress() * 100)));
+        return (m_fit.ok && m_fit.interim ? wxString("Handles set; ") : wxString()) + wxString::FromUTF8(m_finder.stage()) +
+               wxString::Format("...  %d%%", int(std::lround(m_finder.progress() * 100)));
     if (!m_fit.ok)
         return m_fit.detail.empty() ? wxString("Finds the band where the guitar is strongest") : wxString::FromUTF8("Fit failed: " + m_fit.detail);
     auto mmss = [](int64_t f) {
@@ -1107,8 +1233,9 @@ wxString IsolatePanel::fitStatus() const
     };
     const wxString where = m_fitWhat == "playhead" ? wxString("the playhead")
                                                    : wxString::FromUTF8(m_fitWhat) + " " + mmss(m_fit.a) + "-" + mmss(m_fit.b);
-    if (m_fit.source == "spectrum") return "Fitted to " + where + " (spectrum only)";
-    return "Fitted to " + where + (m_fit.source == "guitar stem" ? wxString(" (guitar stem)") : wxString(""));
+    if (m_fit.source == "spectrum") return "Fitted to " + where + " (spectrum only: no guitar listener here)";
+    if (m_fit.source == "guitar stem") return "Fitted to " + where + " (guitar stem)";
+    return "Fitted to " + where + wxString::Format(" (listened to %.0f s)", FramesToSeconds(int64_t(m_fit.pieces) * 88064));
 }
 
 wxString IsolatePanel::bandText() const { return m_bandText ? m_bandText->GetLabel() : wxString(); }
@@ -1118,7 +1245,8 @@ void IsolatePanel::syncFitText()
     if (!m_fitText) return;
     m_fitText->SetLabel(fitStatus());
     m_fitText->setColor(m_finder.running() ? ui::pal::accentHi : m_fit.ok ? ui::pal::text2 : ui::pal::text3);
-    m_fitBtn->SetLabel(m_finder.running() ? "Cancel fit" : "Fit to the solo");
+    m_fitBtn->SetLabel(m_finder.running() && !m_finder.prefetching() ? "Stop fit" : "Fit to the solo");
+    m_lineBtn->Enable(!m_fit.notes.empty());
     m_fitBtn->GetParent()->Layout();
 }
 
@@ -1145,8 +1273,10 @@ std::string IsolatePanel::notesSummary() const
         if (v.size() > max) s += " ...";
         return s;
     };
-    std::string s = in.empty() ? std::string("No loop notes in the band") : "Loop notes in the band: " + list(in, 7);
-    if (!over.empty()) s += (in.empty() ? "; overtones of " : "; overtones of ") + list(over, in.empty() ? 7 : 4);
+    std::string s;
+    if (!in.empty()) s = "Loop notes in the band: " + list(in, 7);
+    if (!over.empty()) s += (s.empty() ? "Band on the overtones of " : "; overtones of ") + list(over, in.empty() ? 7 : 4);
+    if (s.empty()) s = "None of the loop's notes or their overtones are in the band";
     return s;
 }
 
@@ -1257,6 +1387,10 @@ void IsolatePanel::setCompact(bool compact)
     m_switches->SetOrientation(compact ? wxHORIZONTAL : wxVERTICAL);
     m_stemItem->SetFlag(compact ? wxLEFT | wxALIGN_CENTER_VERTICAL : wxTOP);
     m_stemItem->SetBorder(FromDIP(compact ? 18 : 6));
+    m_panItem->SetFlag(compact ? wxLEFT | wxALIGN_CENTER_VERTICAL : wxTOP);
+    m_panItem->SetBorder(FromDIP(compact ? 18 : 6));
+    m_harmSw->SetLabel(compact ? "Harmonics" : "Keep harmonics");
+    m_fullerSw->SetLabel(compact ? "Fuller" : "Fuller tone");
     m_panSw->SetLabel(compact ? "Stereo window" : "Narrow by stereo position");
     m_stemSw->SetLabel(compact ? "Guitar stem" : "Use the guitar stem");
     const int gaps[4] = {10, 10, 8, 8}, tight[4] = {6, 6, 6, 6};
@@ -1280,6 +1414,8 @@ void IsolatePanel::syncControls()
     m_mute->setChecked(m_p.mute);
     m_panSw->SetValue(m_p.panOn);
     m_fullerSw->SetValue(m_p.fuller);
+    m_harmSw->SetValue(m_p.harmonics);
+    m_lineBtn->Enable(!m_fit.notes.empty());
     m_snapSw->SetValue(m_snap);
     m_bandText->SetLabel(wxString::FromUTF8(bandSummary()));
     m_notesText->SetLabel(wxString::FromUTF8(notesSummary()));
@@ -1309,6 +1445,7 @@ void IsolatePanel::save() const
     c->Write("/isolate/panHi", m_p.panHi);
     c->Write("/isolate/useStem", m_p.useStem);
     c->Write("/isolate/fuller", m_p.fuller);
+    c->Write("/isolate/harmonics", m_p.harmonics);
     c->Write("/isolate/snap", m_snap);
 }
 
@@ -1326,6 +1463,7 @@ void IsolatePanel::load()
     c->Read("/isolate/panHi", &p.panHi, p.panHi);
     c->Read("/isolate/useStem", &p.useStem, p.useStem);
     c->Read("/isolate/fuller", &p.fuller, p.fuller);
+    c->Read("/isolate/harmonics", &p.harmonics, p.harmonics);
     c->Read("/isolate/snap", &m_snap, m_snap);
     p.on = false;   // Isolate always starts off
     m_p = p;
@@ -1334,6 +1472,7 @@ void IsolatePanel::load()
 void IsolatePanel::useDefaults()
 {
     m_persist = false;
+    m_prefetchAllowed = false;   // scripted runs: no background listening unless asked (--isolate-prefetch on)
     m_snap = true;
     Params p;
     p.on = m_p.on;
@@ -1419,11 +1558,34 @@ void IsolatePanel::analyzeNow()
 void IsolatePanel::tick()
 {
     refreshStems();
-    if (m_finder.running()) {
-        FitResult r;
-        if (m_finder.poll(r)) applyFit(r);
-        else if (m_fitText && m_fitText->GetLabel() != fitStatus()) syncFitText();
+    if (m_finder.prefetching()) {
+        // listening ahead for a range that is gone (loop moved, panel closed): drop it
+        FitRequest r;
+        if (!IsShownOnScreen() || !hasLoopOrSelection() || !fitRequest(r) || !m_finder.sameRange(r)) {
+            m_finder.cancel();
+            syncFitText();
+        }
     }
+    if (m_finder.running()) {
+        FitResult st;
+        if (m_finder.pollStep(st)) applyFit(st);   // progressive: the handles move as the listener hears more
+        FitResult r;
+        bool prefetch = false;
+        if (m_finder.poll(r, &prefetch)) {
+            if (!prefetch) {
+                applyFit(r);
+            } else {
+                Log("isolate: listened ahead (%s, %d pieces, %.1f s): Fit to the solo is instant for this range", r.source.c_str(), r.pieces, r.seconds);
+                m_aheadReady = r.ok;
+                syncFitText();
+            }
+        } else if (m_fitText && m_fitText->GetLabel() != fitStatus()) {
+            syncFitText();
+        }
+    } else {
+        maybePrefetch();
+    }
+    ReleaseIdleListener(120.0);
     if (!IsShownOnScreen()) return;
     const int64_t pos = AppContext::Get().engine().position();
     if (pos != m_lastPos || !m_live.valid) {

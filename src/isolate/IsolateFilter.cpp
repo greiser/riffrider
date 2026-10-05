@@ -66,6 +66,23 @@ double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double
     return std::max(b, fuller * skirt);
 }
 
+double HarmonicWeight(double hz, const std::vector<int>& notes) noexcept
+{
+    double w = 0.0;
+    const double rel = std::exp2(kHarmCents / 1200.0) - 1.0;
+    for (int m : notes) {
+        const double f0 = 440.0 * std::exp2((m - 69) / 12.0);
+        for (int k = 1; k <= kHarmPartials; ++k) {
+            const double fk = f0 * k;
+            if (fk > 10000.0) break;
+            const double half = std::max(fk * rel, kHarmMinHz);
+            const double d = std::abs(hz - fk) / half;   // flat top to half way, then a raised-cosine edge
+            if (d < 1.0) w = std::max(w, d <= 0.5 ? 1.0 : 0.5 + 0.5 * std::cos(kPi * (d - 0.5) * 2.0));
+        }
+    }
+    return w;
+}
+
 double PanWeight(double pan, double lo, double hi) noexcept
 {
     const double a = lo <= -1.0 ? 1.0 : std::clamp((pan - (lo - 0.5 * kPanEdge)) / kPanEdge, 0.0, 1.0);
@@ -122,8 +139,10 @@ void Fft::run(std::complex<float>* a, bool inv) const noexcept
 IsolateFilter::IsolateFilter()
     : m_fft(kN), m_win(size_t(kN)), m_spec(std::make_unique<Spec[]>(kSpecRing)),
       m_applySpec(std::make_unique<Spec[]>(kSpecRing)), m_out(std::make_unique<OutFrame[]>(kOutRing)),
-      m_buf(size_t(kN) * kChannels), m_work(size_t(kN)), m_stemZ(size_t(kN)), m_gain(size_t(kBins)), m_keep(size_t(kBins))
+      m_buf(size_t(kN) * kChannels), m_work(size_t(kN)), m_stemZ(size_t(kN)), m_gain(size_t(kBins)), m_keep(size_t(kBins)),
+      m_harmTarget(std::make_unique<std::atomic<float>[]>(kBins)), m_harmG(size_t(kBins), 0.f)
 {
+    for (int b = 0; b < kBins; ++b) m_harmTarget[b].store(0.f, std::memory_order_relaxed);
     for (int j = 0; j < kN; ++j) m_win[size_t(j)] = float(std::sqrt(0.5 - 0.5 * std::cos(2.0 * kPi * j / kN)));
     // First touch of every buffer here, not on the audio thread.
     for (int i = 0; i < kSpecRing; ++i) { std::fill(std::begin(m_spec[i].z), std::end(m_spec[i].z), 0.f); std::fill(std::begin(m_applySpec[i].z), std::end(m_applySpec[i].z), 0.f); }
@@ -145,6 +164,21 @@ void IsolateFilter::setParams(const Params& p)
     m_useStem = p.useStem;
     m_edgeOct = std::clamp(p.edgeOct, 0.02, 2.0);
     m_fuller = p.fuller;
+    // Keep harmonics: rebuild the per-bin target only when it changes.
+    const double harmDb = std::clamp(p.harmDb, kMinAmountDb, 0.0);
+    if (p.harmonics != m_harmOn || p.harmNotes != m_harmNotes || harmDb != m_harmDb) {
+        m_harmOn = p.harmonics;
+        m_harmNotes = p.harmNotes;
+        m_harmDb = harmDb;
+        const double lvl = std::pow(10.0, harmDb / 20.0);
+        bool any = false;
+        for (int b = 0; b < kBins; ++b) {
+            const float v = m_harmOn ? float(lvl * HarmonicWeight(b * double(kEngineSampleRate) / kN, m_harmNotes)) : 0.f;
+            any |= v > 0.f;
+            m_harmTarget[b].store(v, std::memory_order_relaxed);
+        }
+        m_harmAny.store(any, std::memory_order_release);
+    }
     m_on = p.on;
 }
 
@@ -162,6 +196,9 @@ Params IsolateFilter::params() const
     p.useStem = m_useStem;
     p.edgeOct = m_edgeOct;
     p.fuller = m_fuller;
+    p.harmonics = m_harmOn;
+    p.harmNotes = m_harmNotes;
+    p.harmDb = m_harmDb;
     return p;
 }
 
@@ -307,6 +344,21 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         go(m_g.fuller, t.fuller);
         if (!hold) go(m_g.mix, t.mix);
     }
+    // Keep harmonics: glide every bin toward its target (snap: jump). Skipped while all are 0.
+    {
+        const bool jump = m_g.mix == 0.0 || m_lastK == INT64_MIN;
+        if (m_harmAny.load(std::memory_order_acquire) || m_g.harm) {
+            bool any = false;
+            for (int b = 0; b < kBins; ++b) {
+                const float tv = m_harmTarget[b].load(std::memory_order_relaxed);
+                float& v = m_harmG[size_t(b)];
+                v = jump ? tv : v + (tv - v) * float(kGlide);
+                if (std::abs(tv - v) < 1e-5f) v = tv;
+                any |= v > 0.f;
+            }
+            m_g.harm = any;
+        }
+    }
     if (hold) m_g.mix = 0.0;
     m_lastK = k;
     if (!m_on.load() && m_g.mix == 0.0) ++m_zeroFrames;
@@ -350,10 +402,13 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
             const double al = std::sqrt(double(l2)), ar = std::sqrt(double(r2));
             const double pan = (al + ar) > 1e-20 ? (ar - al) / (ar + al) : 0.0;
             const double pw = PanWeight(pan, g.panLo, g.panHi);
-            m_keep[size_t(b)] = float(KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller) * (1.0 + g.pan * (pw - 1.0)));
+            const double kw = std::max<double>(KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller), g.harm ? m_harmG[size_t(b)] : 0.f);
+            m_keep[size_t(b)] = float(kw * (1.0 + g.pan * (pw - 1.0)));
         }
     } else {
         for (int b = 0; b < kBins; ++b) m_keep[size_t(b)] = float(KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller));
+        if (g.harm)
+            for (int b = 0; b < kBins; ++b) m_keep[size_t(b)] = std::max(m_keep[size_t(b)], m_harmG[size_t(b)]);
     }
     for (int b = 0; b < kBins; ++b) {
         const double gain = g.gain + (1.0 - g.gain) * m_keep[size_t(b)];

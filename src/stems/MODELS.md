@@ -38,6 +38,7 @@ checkpoint is then deleted. RiffRider never redistributes weights.
 |---|---|---|
 | `bs_roformer_sw.onnx` | portable graph (standard ONNX ops; every tensor <= 4-D for DirectML). GPU sessions (DirectML on Windows, CoreML on macOS). | `src/stems/export/export_roformer.py` (band-split / mask-estimator per-band Linear layers merged into batched MatMuls; numerically identical, max rel. error 5e-6) |
 | `bs_roformer_sw.cpu.onnx` | CPU graph: same weights file and offsets, attention as ONNX Runtime contrib ops (`com.microsoft.RotaryEmbedding` + `MultiHeadAttention`), attention batches split into 16-band / 300-frame groups: 20 s per chunk instead of 31 s, ~3.5 GB peak memory instead of ~14 GB | same script, `--fused --weights-like` |
+| `bs_roformer_sw.listen.cpu.onnx` | the CPU graph for 2 s chunks (173 frames, same weights file and offsets): the isolate piece's quick guitar listener ("Fit to the solo"), ~2.5 s per chunk on the reference laptop | same script, `--name bs_roformer_sw.listen.cpu --frames 173 --fused --weights-like` |
 | `bs_roformer_viperx1297.onnx`, `.cpu.onnx`, `.tensors.tsv` | the same three files for the vocal model | same script (`--frames 801`) |
 | `bs_roformer_sw.tensors.tsv` | recipe: for every external tensor, its offset/size in `<id>.weights` and which checkpoint tensors it is built from (`N:` as is, `T:` transposed, `S<f>:` scaled, concatenated) | same script |
 
@@ -50,7 +51,9 @@ $sep = 'C:\dev\deps\riffmaster\models\sep\bs_roformer_sw'
       --name bs_roformer_sw --frames 1151 --out out --verify
 & $py src\stems\export\export_roformer.py --type bs_roformer --config $sep\BS-Roformer-SW.yaml --ckpt $sep\BS-Roformer-SW.ckpt `
       --name bs_roformer_sw.cpu --frames 1151 --out out --fused --weights-like out\bs_roformer_sw.tensors.tsv --verify
-copy out\bs_roformer_sw.onnx, out\bs_roformer_sw.cpu.onnx, out\bs_roformer_sw.tensors.tsv src\stems\models\
+& $py src\stems\export\export_roformer.py --type bs_roformer --config $sep\BS-Roformer-SW.yaml --ckpt $sep\BS-Roformer-SW.ckpt `
+      --name bs_roformer_sw.listen.cpu --frames 173 --out out --fused --weights-like out\bs_roformer_sw.tensors.tsv
+copy out\bs_roformer_sw.onnx, out\bs_roformer_sw.cpu.onnx, out\bs_roformer_sw.listen.cpu.onnx, out\bs_roformer_sw.tensors.tsv src\stems\models\
 ```
 
 ## Runtime libraries

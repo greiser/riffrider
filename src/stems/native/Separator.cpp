@@ -140,7 +140,7 @@ struct Separator::Impl {
     std::vector<Worker> workers;
     const ModelSpec* model = nullptr;
     SeparatorOptions opt;
-    int frames = 0, features = 0, stems = 0;
+    int frames = 0, features = 0, stems = 0, chunk = 0;
     std::string inName, outName;
 };
 
@@ -174,7 +174,8 @@ bool Separator::load(const ModelSpec& spec, const SeparatorOptions& opt, std::st
     m->workers.clear();
     m->model = &spec;
     m->opt = opt;
-    m->frames = spec.chunk / spec.hop + 1;
+    m->chunk = opt.chunk > 0 && !opt.cpuGraphPath.empty() ? opt.chunk : spec.chunk;
+    m->frames = m->chunk / spec.hop + 1;
     m->features = (spec.nfft / 2 + 1) * 2 * 2;
     m->stems = int(spec.stems.size());
     const auto path = OrtPath(ModelStore::ModelPath(spec));
@@ -190,9 +191,9 @@ bool Separator::load(const ModelSpec& spec, const SeparatorOptions& opt, std::st
         m->outName = s.GetOutputNameAllocated(0, alloc).get();
     };
 
-    bool wantGpu = opt.device != Device::Cpu;
-    const bool wantCpu = opt.device != Device::Gpu;
-    if (opt.device == Device::Auto) {
+    bool wantGpu = opt.device != Device::Cpu && opt.cpuGraphPath.empty();
+    const bool wantCpu = opt.device != Device::Gpu || !opt.cpuGraphPath.empty();
+    if (opt.device == Device::Auto && opt.cpuGraphPath.empty()) {
 #ifdef _WIN32
         std::string gpu;
         wantGpu = !DefaultGpuIsIntegrated(gpu);   // discrete GPU: worth running chunks on it as well
@@ -250,7 +251,7 @@ bool Separator::load(const ModelSpec& spec, const SeparatorOptions& opt, std::st
             so.SetCustomCreateThreadFn(CreateLowPrioThread);
             so.SetCustomJoinThreadFn(JoinLowPrioThread);
             const auto t0 = std::chrono::steady_clock::now();
-            const auto cpuPath = OrtPath(ModelStore::CpuModelPath(spec));
+            const auto cpuPath = OrtPath(opt.cpuGraphPath.empty() ? ModelStore::CpuModelPath(spec) : opt.cpuGraphPath);
             auto s = std::make_unique<Ort::Session>(Env(), cpuPath.c_str(), so);
             check(*s);
             Log("stems: CPU session (%d threads) ready in %.1f s", threads,
@@ -275,7 +276,7 @@ bool Separator::separate(const float* interleaved, int64_t frames64, SeparationR
     if (m->workers.empty() || !m->model) { error = "model not loaded"; return false; }
     const ModelSpec& spec = *m->model;
     const auto t0 = std::chrono::steady_clock::now();
-    const int chunk = spec.chunk;
+    const int chunk = m->chunk;
     const int overlap = std::max(1, m->opt.overlap);
     const int step = chunk / overlap;
     const int fade = chunk / 10;

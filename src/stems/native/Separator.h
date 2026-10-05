@@ -28,6 +28,10 @@ struct SeparatorOptions {
     int cpuThreads = 0;          // 0 = physical cores - 1
     int overlap = 2;             // chunks per chunk length (MSST num_overlap)
     std::vector<int> passes = {0};   // TTA passes: bit 0 = invert polarity, bit 1 = swap L/R
+    // A CPU graph of the same model exported for a shorter chunk (same weights file, e.g. the isolate
+    // piece's 2 s "listen" graph). Empty: the model's own graphs. With it, CPU only and `chunk` frames.
+    std::string cpuGraphPath;
+    int chunk = 0;
 };
 
 struct SeparationResult {

@@ -14,7 +14,13 @@
 //   --isolate-batch <file>    many settings in one run, one per line: "<spec> | in=out ; in=out"
 //   --isolate-fit [auto|A:B]  "Fit to the solo" (waits for it): the loop / selection / playhead, or seconds A:B
 //   --isolate-fit-background  with --isolate-fit: do not wait (the fit runs on its worker, e.g. during --rt-bench)
-//   --isolate-finder on|off   off: the fit never runs the guitar finder (spectrum-only guess without a stem)
+//   --isolate-finder on|off   off: the fit never runs the guitar listener (spectrum-only guess without a stem)
+//   --isolate-pieces <n>      the guitar listener's 2 s pieces per fit (1..6, default 6)
+//   --isolate-prefetch on|off listen ahead in the background while a loop / selection is set (default off
+//                             in scripted runs, on in the app)
+//   --isolate-line            "Note range": handles from the lowest to the highest note the loop plays often
+//   --isolate-click-fit <s>   click Fit to the solo s seconds into the run (as a user would; logs how long
+//                             after the click the handles were set)
 //   --isolate-snap on|off     snap handles to notes (default on in scripted runs)
 //   --isolate-keys <list>     keys to the spectrum's handler: "low,right,right,high,shift+left,up,tab"
 //   --isolate-report <json>   settings + state as JSON
@@ -97,6 +103,28 @@ bool ParsePanRange(const std::string& s, double& lo, double& hi)
     return lo >= -1.0 && hi <= 1.0 && lo < hi;
 }
 
+// "60", "C4", "F#3", "Bb2" -> MIDI note number
+bool ParseNote(const std::string& s, int& midi)
+{
+    if (s.empty()) return false;
+    if (std::isdigit(static_cast<unsigned char>(s[0]))) {
+        double x = 0;
+        if (!ParseNum(s, x) || x < 0 || x > 127) return false;
+        midi = int(std::lround(x));
+        return true;
+    }
+    static const int base[7] = {9, 11, 0, 2, 4, 5, 7};   // A B C D E F G
+    const char c = char(std::toupper(static_cast<unsigned char>(s[0])));
+    if (c < 'A' || c > 'G') return false;
+    int n = base[c - 'A'];
+    size_t i = 1;
+    if (i < s.size() && (s[i] == '#' || s[i] == 'b')) { n += s[i] == '#' ? 1 : -1; ++i; }
+    double oct = 0;
+    if (i >= s.size() || !ParseNum(s.substr(i), oct)) return false;
+    midi = n + 12 * (int(oct) + 1);
+    return midi >= 0 && midi <= 127;
+}
+
 // "f=700-5000,amount=-40,pan=-0.2..0.4,edge=0.17,stem=on,off"
 bool ParseSpec(const std::string& spec, Params& p, std::string& err)
 {
@@ -127,6 +155,19 @@ bool ParseSpec(const std::string& spec, Params& p, std::string& err)
             p.useStem = v == "on" || v == "1" || v == "true";
         } else if (k == "fuller" || k == "tone") {
             p.fuller = v.empty() || v == "on" || v == "1" || v == "true" || v == "fuller";
+        } else if (k == "harm" || k == "harmonics") {
+            p.harmonics = v.empty() || v == "on" || v == "1" || v == "true";
+        } else if (k == "harmdb") {
+            if (!ParseNum(v, x) || x > 0 || x < kMinAmountDb) { err = "bad harmdb '" + v + "' (0 to -60 dB)"; return false; }
+            p.harmDb = x;
+        } else if (k == "notes") {
+            // MIDI note numbers or names joined by '+': "50+57+64" or "D3+A3+E4"
+            p.harmNotes.clear();
+            for (const auto& n : Split(v, "+")) {
+                int m = 0;
+                if (!ParseNote(Trim(n), m)) { err = "bad note '" + n + "' (MIDI number or name like F#4)"; return false; }
+                p.harmNotes.push_back(m);
+            }
         } else if (k == "preset") {
             const Preset* pr = FindPreset(v);
             if (!pr) { err = "unknown preset '" + v + "'"; return false; }
@@ -153,7 +194,12 @@ std::string ParamsJson(const Params& p)
                   "\"panHi\": %.3f, \"useStem\": %s, \"edgeOct\": %.4f, \"fuller\": %s}",
                   p.on ? "true" : "false", p.lowHz, p.highHz, p.amountDb, p.mute ? "true" : "false", p.panOn ? "true" : "false",
                   p.panLo, p.panHi, p.useStem ? "true" : "false", p.edgeOct, p.fuller ? "true" : "false");
-    return b;
+    std::string s = b;
+    s.pop_back();
+    s += ", \"harmonics\": " + std::string(p.harmonics ? "true" : "false") + ", \"harmDb\": " + std::to_string(int(std::lround(p.harmDb))) +
+         ", \"harmNotes\": [";
+    for (size_t i = 0; i < p.harmNotes.size(); ++i) s += (i ? ", " : "") + std::to_string(p.harmNotes[i]);
+    return s + "]}";
 }
 
 bool ApplyFiles(const Params& p, const AudioDataPtr& mix, const std::string& list, std::string& err)
@@ -462,6 +508,56 @@ void SelfTest(CliContext& c)
                 "Fuller tone keeps the octave either side of the band at -24 dB", buf);
     }
 
+    // 7b. Keep harmonics: kept note A3 (220 Hz), band 400-500 Hz holds its 2nd harmonic. Its 3rd
+    //     harmonic (660 Hz, outside the band) comes up from -40 dB to about -18 dB; a 600 Hz tone that is
+    //     no harmonic of it stays at -40 dB; inside the band nothing changes.
+    {
+        AudioDataPtr a = MakeAudio(int64_t(sr * 2), [&](int64_t i, float& l, float& r) {
+            l = r = float(0.2 * (std::sin(2 * kPi * 660 * i / sr) + std::sin(2 * kPi * 600 * i / sr) + std::sin(2 * kPi * 440 * i / sr)));
+        });
+        double h3[2], other[2], in[2];
+        for (int on = 0; on < 2; ++on) {
+            IsolateFilter f;
+            Params p;
+            p.on = true;
+            p.lowHz = 400;
+            p.highHz = 500;
+            p.amountDb = -40;
+            p.harmonics = on != 0;
+            p.harmNotes = KeptNotes({{57, 0.5}}, p.lowHz, p.highHz);
+            f.setParams(p);
+            f.snap();
+            auto y = RunFilter(f, a);
+            const double ref = 20 * std::log10(0.2);
+            h3[on] = ToneDb(y, 0, 660, int64_t(sr / 2), int64_t(sr * 3 / 2)) - ref;
+            other[on] = ToneDb(y, 0, 600, int64_t(sr / 2), int64_t(sr * 3 / 2)) - ref;
+            in[on] = ToneDb(y, 0, 440, int64_t(sr / 2), int64_t(sr * 3 / 2)) - ref;
+        }
+        std::snprintf(buf, sizeof buf, "660 Hz (3rd harmonic of A3): %+.1f -> %+.1f dB; 600 Hz: %+.1f -> %+.1f dB; 440 Hz in the band %+.2f -> %+.2f dB",
+                      h3[0], h3[1], other[0], other[1], in[0], in[1]);
+        t.check(h3[0] < -35 && h3[1] > -20 && h3[1] < -15 && other[1] < -35 && std::abs(in[1]) < 0.3,
+                "Keep harmonics keeps the kept notes' other harmonics at -18 dB, nothing else", buf);
+    }
+    // 7c. Note range and the spectrum-only first guess.
+    {
+        double lo = 0, hi = 0;
+        const bool ok = LeadLineRange({{64, 0.3}, {69, 0.2}, {76, 0.1}, {40, 0.02}}, lo, hi);
+        std::snprintf(buf, sizeof buf, "notes E4 A4 E5 (+ a rare E2): %.1f-%.1f Hz", lo, hi);
+        t.check(ok && std::abs(lo - NoteHz(64)) < 0.01 && std::abs(hi - NoteHz(76)) < 0.01, "Note range spans the loop's common notes", buf);
+        // a panned part (A4 harmonics, hard left) over a centered one (bass + pad): the guess keeps the panned part
+        const int64_t n = int64_t(sr * 6);
+        auto mix = MakeAudio(n, [&](int64_t i, float& l, float& r) {
+            double g = 0;
+            for (int k = 1; k <= 6; ++k) g += std::sin(2 * kPi * 440 * k * i / sr) / k;
+            const double c = 0.3 * std::sin(2 * kPi * 82.4 * i / sr) + 0.15 * std::sin(2 * kPi * 196 * i / sr) + 0.1 * std::sin(2 * kPi * 330 * i / sr);
+            l = float(0.1 * g + c);
+            r = float(c);
+        });
+        const FitResult r = FitFromMixOnly(*mix, 0, n, Params{});
+        std::snprintf(buf, sizeof buf, "band %.0f-%.0f Hz", r.lowHz, r.highHz);
+        t.check(r.ok && r.lowHz > 350 && r.highHz < 4000, "Spectrum-only guess finds the panned part (A4 and its partials to 2.6 kHz)", buf);
+    }
+
     // 8. UI: drive the panel's real handlers.
     PracticePanel* pp = c.frame.practice();
     IsolatePanel* ip = pp ? pp->isolate() : nullptr;
@@ -604,7 +700,11 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-batch", "file with one \"<spec> | in=out ; in=out\" per line (measurements)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-fit", "Fit to the solo (waits): auto (loop / selection / playhead) or seconds A:B", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-fit-background", "with --isolate-fit: start the fit and go on (e.g. --rt-bench while it runs)");
-    p.AddLongOption("isolate-finder", "Fit to the solo may run the guitar finder: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-finder", "Fit to the solo may run the guitar listener: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-pieces", "guitar listener: 2 s pieces per fit (1..6)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-prefetch", "listen ahead while a loop / selection is set: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-click-fit", "click Fit to the solo after this many seconds of the run (with --exit-after)", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("isolate-line", "Note range: handles from the lowest to the highest note the loop plays often (after a fit)");
     p.AddLongOption("isolate-snap", "Isolate: snap handles to notes: on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-keys", "keys to the Isolate spectrum: \"low,right,right,high,shift+left,ctrl+shift+right,up,down,tab\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-report", "write the Isolate settings and state as JSON", wxCMD_LINE_VAL_STRING);
@@ -678,6 +778,9 @@ void Apply(CliContext& c)
             q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "off", q.useStem ? "on" : "off", q.edgeOct);
     }
     const std::string panel = c.str("isolate-panel").value_or(ip->params().on ? "open" : "");
+    // --isolate-panel closed and --isolate-off hold whatever else runs (a fit, the Lead preset's fit).
+    const bool keepOff = panel == "closed" || c.has("isolate-off");
+    ip->setFitKeepsOff(keepOff);
     if (panel == "open") {
         const Params keep = ip->params();
         pp->showIsolate(true);
@@ -702,6 +805,16 @@ void Apply(CliContext& c)
         if (*s != "on" && *s != "off") { c.fail("--isolate-finder: on | off"); return; }
         ip->setFinderAllowed(*s == "on");
     }
+    if (auto s = c.str("isolate-prefetch")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-prefetch: on | off"); return; }
+        ip->setPrefetchAllowed(*s == "on");
+        if (*s == "on" && ip->listenAheadNow()) Log("isolate-prefetch: started");
+    }
+    if (c.has("isolate-pieces")) {
+        const double n = c.number("isolate-pieces").value_or(0);
+        if (n < 1 || n > kMaxListen) { c.fail("--isolate-pieces: 1..6"); return; }
+        ip->setMaxPieces(int(n));
+    }
     // Lead guitar solo with a loop / selection fits to it, as the preset chip does.
     bool fit = c.has("isolate-fit");
     if (auto s = c.str("isolate-preset"); s && FindPreset(*s) == &Presets()[0] && ip->hasLoopOrSelection()) fit = true;
@@ -717,7 +830,7 @@ void Apply(CliContext& c)
             }
             ip->setFitRangeOverride(SecondsToFrames(a), SecondsToFrames(b));
         }
-        if (!pp->isolateShown()) {
+        if (!pp->isolateShown() && panel != "closed") {
             const Params keep = ip->params();
             pp->showIsolate(true);
             ip->setParams(keep, false);
@@ -732,11 +845,30 @@ void Apply(CliContext& c)
             ip->filter().snap();
             std::string notes;
             for (const auto& n : r.notes) notes += (notes.empty() ? "" : " ") + NoteLabel(n.midi);
-            Log("isolate-fit: %s - %s (%s), %s; source %s%s%s, range %.2f-%.2f s (analyzed %.2f-%.2f s), estimated guitar-to-rest %+.1f dB, "
-                "guitar kept %.1f dB, %.1f s; loop notes: %s; %s",
+            Log("isolate-fit: %s - %s (%s), %s; source %s%s%s, range %.2f-%.2f s (analyzed %.2f-%.2f s, %d pieces), estimated guitar-to-rest %+.1f dB, "
+                "guitar kept %.1f dB, first result %.1f s, done %.1f s; loop notes: %s; %s",
                 FormatHz(r.lowHz).c_str(), FormatHz(r.highHz).c_str(), NoteName(r.lowHz).c_str(), NoteName(r.highHz).c_str(), r.source.c_str(),
                 r.detail.empty() ? "" : " - ", r.detail.c_str(), FramesToSeconds(r.a), FramesToSeconds(r.b), FramesToSeconds(r.wa),
-                FramesToSeconds(r.wb), r.estGainDb, r.estKeepDb, r.seconds, notes.c_str(), ip->bandSummary().c_str());
+                FramesToSeconds(r.wb), r.pieces, r.estGainDb, r.estKeepDb, r.firstSeconds, r.seconds, notes.c_str(), ip->bandSummary().c_str());
+        }
+    }
+    if (c.has("isolate-click-fit")) {
+        const double sec = c.number("isolate-click-fit").value_or(-1);
+        if (sec < 0) { c.fail("--isolate-click-fit: seconds"); return; }
+        ip->scheduleFitClick(int(sec * 1000));
+    }
+    if (c.has("isolate-line")) {
+        if (!ip->leadLineRange()) { c.fail("--isolate-line: no loop notes (fit first: --isolate-fit)"); return; }
+        ip->filter().snap();
+        Log("isolate-line: %s - %s, %s", FormatHz(ip->params().lowHz).c_str(), FormatHz(ip->params().highHz).c_str(), ip->bandSummary().c_str());
+    }
+    // A fit (or the Lead preset's fit) must not undo --isolate-panel closed / --isolate-off.
+    if (keepOff) {
+        if (panel == "closed" && pp->isolateShown()) pp->showIsolate(false);
+        if (ip->params().on) {
+            Params q = ip->params();
+            q.on = false;
+            ip->setParams(q, false);
         }
     }
     if (auto s = c.str("isolate-keys")) {
@@ -794,9 +926,9 @@ void Apply(CliContext& c)
             char fb[512];
             std::snprintf(fb, sizeof fb,
                           ",\n  \"fit\": {\"lowHz\": %.4f, \"highHz\": %.4f, \"source\": \"%s\", \"rangeSec\": [%.3f, %.3f], \"analyzedSec\": [%.3f, %.3f], "
-                          "\"estGainDb\": %.2f, \"estKeepDb\": %.2f, \"seconds\": %.2f, \"notes\": [",
+                          "\"estGainDb\": %.2f, \"estKeepDb\": %.2f, \"seconds\": %.2f, \"firstSeconds\": %.2f, \"pieces\": %d, \"notes\": [",
                           r.lowHz, r.highHz, r.source.c_str(), FramesToSeconds(r.a), FramesToSeconds(r.b), FramesToSeconds(r.wa), FramesToSeconds(r.wb),
-                          r.estGainDb, r.estKeepDb, r.seconds);
+                          r.estGainDb, r.estKeepDb, r.seconds, r.firstSeconds, r.pieces);
             o << fb;
             for (size_t i = 0; i < r.notes.size(); ++i)
                 o << (i ? ", " : "") << "{\"note\": \"" << NoteLabel(r.notes[i].midi) << "\", \"share\": " << r.notes[i].share << "}";

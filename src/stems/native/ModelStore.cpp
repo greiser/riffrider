@@ -175,7 +175,8 @@ static void SyncGraph(const ModelSpec& m)
     synced.insert(m.id);
     const std::pair<std::string, wxString> graphs[] = {
         {GraphSource(m), W(ModelPath(m))},
-        {CpuGraphSource(m), W(Dir(m)) + wxFILE_SEP_PATH + W(m.id) + ".cpu.onnx"}};
+        {CpuGraphSource(m), W(Dir(m)) + wxFILE_SEP_PATH + W(m.id) + ".cpu.onnx"},
+        {Shipped(m.id + ".listen.cpu.onnx"), W(Dir(m)) + wxFILE_SEP_PATH + W(m.id) + ".listen.cpu.onnx"}};
     for (const auto& [srcU, dst] : graphs) {
         const wxString src = W(srcU);
         if (!wxFileExists(src)) continue;
@@ -184,6 +185,13 @@ static void SyncGraph(const ModelSpec& m)
             continue;
         wxCopyFile(src, dst, true);
     }
+}
+
+std::string VariantModelPath(const ModelSpec& m, const std::string& variant)
+{
+    SyncGraph(m);
+    const wxString p = W(Dir(m)) + wxFILE_SEP_PATH + W(m.id) + "." + W(variant) + ".onnx";
+    return wxFileExists(p) ? p.utf8_string() : std::string();
 }
 
 bool Ready(const ModelSpec& m)

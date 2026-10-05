@@ -4,7 +4,9 @@
 #    sine while toggling and jumping; Fit to the solo on a known part, Fuller tone level; UI: handle/band drags,
 #    typed Hz, presets, mute, stereo window, on/off, Snap + arrow keys).
 # 2. Bit-identical renders with Isolate OFF vs the reference build: never switched on, and with settings
-#    applied but switched off (--isolate-off), at 50/75/100/125 %, in a loop, with a count-in, guitar stem soloed.
+#    applied but switched off (--isolate-off), at 50/75/100/125 %, in a loop, with a count-in, guitar stem soloed;
+#    and a fit that must not switch it back on: --isolate-off / --isolate-panel closed with --isolate-fit, and
+#    the Lead guitar solo preset (which fits to the loop) with --isolate-panel closed.
 # 3. No clicks while the box moves during playback: renders with a scripted sweep (jumps every 0.5 s,
 #    continuous drags, stereo window moving, on/off), at 100 %, at 75 % in a loop and at 50 % with a count-in,
 #    checked against the dry render (click_check.py), also with Fuller tone on and with the semitone steps of
@@ -13,7 +15,8 @@
 # 4. --rt-bench with Isolate on (zero over-budget callbacks, no underruns): 50 %, 125 % in a loop with the
 #    stereo window, guitar stem inside the band, live UI changes, and Fuller tone while Fit to the solo's
 #    guitar finder runs on all cores (an excerpt with no stems).
-# Private RIFFRIDER_CACHE with junctions to the shared stems/models (cached stems reused, never re-split).
+# Private RIFFRIDER_CACHE: a junction to the shared stems (cached stems reused, never re-split) and a private
+# models folder (weights hard-linked, graphs copied), so nothing is written into the shared folders.
 param([Parameter(Mandatory = $true)][string]$RefExe, [string]$Out = '', [switch]$SkipBench)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
@@ -25,12 +28,20 @@ $song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
 $shared = & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1')
 $cache = Join-Path $env:TEMP 'riffrider-isolate-check-cache'
 function Remove-Cache {
-    foreach ($d in 'stems', 'models') { $j = Join-Path $cache $d; if (Test-Path $j) { cmd /c rmdir "$j" | Out-Null } }
+    $j = Join-Path $cache 'stems'; if (Test-Path $j) { cmd /c rmdir "$j" | Out-Null }
     if (Test-Path $cache) { cmd /c rmdir /s /q "$cache" | Out-Null }
 }
 Remove-Cache
 New-Item -ItemType Directory -Force $cache | Out-Null
-foreach ($d in 'stems', 'models') { cmd /c mklink /J (Join-Path $cache $d) (Join-Path $shared $d) | Out-Null }
+cmd /c mklink /J (Join-Path $cache 'stems') (Join-Path $shared 'stems') | Out-Null
+foreach ($m in Get-ChildItem (Join-Path $shared 'models') -Directory -ErrorAction SilentlyContinue) {
+    $dst = Join-Path $cache "models\$($m.Name)"
+    New-Item -ItemType Directory -Force $dst | Out-Null
+    foreach ($f in Get-ChildItem $m.FullName -File) {
+        if ($f.Extension -eq '.weights') { New-Item -ItemType HardLink -Path (Join-Path $dst $f.Name) -Target $f.FullName | Out-Null }
+        else { Copy-Item $f.FullName $dst }
+    }
+}
 $env:RIFFRIDER_CACHE = $cache
 $env:RIFFMASTER_CACHE = $cache   # names-check: legacy (a reference build from before the rename reads this name)
 $fails = @()
@@ -82,6 +93,29 @@ foreach ($k in $cases.Keys) {
     if (-not $ok) { $fails += "ident-$k" }
     Remove-Item $refWav, $offWav, $setWav -ErrorAction SilentlyContinue
 }
+# a fit (or the Lead preset's fit) together with --isolate-off / --isolate-panel closed: still bypassed
+$fitOff = [ordered]@{
+    'fit-isolate-off'    = @(@('--seek', '60', '--render-seconds', '20'), @('--isolate-off', '--isolate-fit', '60:70'))
+    'fit-panel-closed'   = @(@('--seek', '60', '--render-seconds', '20'), @('--isolate-panel', 'closed', '--isolate-fit', '60:70'))
+    'lead-panel-closed'  = @(@('--loop', '60:70', '--render-seconds', '20'), @('--isolate-preset', 'lead', '--isolate-panel', 'closed'))
+    'fit-off-75-loop'    = @(@('--loop', '60:70', '--speed', '0.75', '--render-seconds', '20'), @('--isolate', 'harm=on,fuller=on', '--isolate-fit', 'auto', '--isolate-off'))
+}
+foreach ($k in $fitOff.Keys) {
+    $base, $extra = $fitOff[$k]
+    $refWav = Join-Path $Out "ident-$k-ref.wav"
+    $ourWav = Join-Path $Out "ident-$k-ours.wav"
+    $rep = Join-Path $Out "ident-$k.json"
+    $r1 = Run $RefExe (@('--load', $song) + $base + @('--render-wav', $refWav, '--render-float'))
+    $r2 = Run $exe (@('--load', $song) + $base + $extra + @('--isolate-report', $rep, '--render-wav', $ourWav, '--render-float'))
+    $h1 = (Get-FileHash $refWav).Hash; $h2 = (Get-FileHash $ourWav).Hash
+    $j = Get-Content $rep -Raw | ConvertFrom-Json
+    $ok = ($r1.code -eq 0) -and ($r2.code -eq 0) -and ($h1 -eq $h2) -and (-not $j.params.on) -and ($null -ne $j.fit)
+    if ($k -match 'closed') { $ok = $ok -and (-not $j.panelOpen) }
+    $ident += [pscustomobject]@{ case = $k; ref = $h1.Substring(0, 16); never_on = $h2.Substring(0, 16); settings_but_off = "on=$($j.params.on) panelOpen=$($j.panelOpen) fitted=$($null -ne $j.fit)"; bytes = (Get-Item $refWav).Length; identical = $ok }
+    Write-Output ("   {0,-17} {1}  ref {2}  ours {3}  on={4} panelOpen={5} fitted={6}" -f $k, $(if ($ok) { 'IDENTICAL' } else { 'DIFFERENT' }), $h1.Substring(0, 12), $h2.Substring(0, 12), $j.params.on, $j.panelOpen, ($null -ne $j.fit))
+    if (-not $ok) { $fails += "ident-$k" }
+    Remove-Item $refWav, $ourWav -ErrorAction SilentlyContinue
+}
 $ident | ConvertTo-Json | Out-File (Join-Path $Out 'bit-identical.json') -Encoding utf8
 
 # ---- 3. clicks while the box moves
@@ -100,6 +134,7 @@ $steps = (0..23 | ForEach-Object { $t = 150 + 0.25 * $_; $lo = 440 * [math]::Pow
 $clickCases = [ordered]@{
     'sweep-100'        = @('--seek', '150', '--render-seconds', '16')
     'sweep-100-fuller' = @('--seek', '150', '--render-seconds', '16')
+    'sweep-100-harmonics' = @('--seek', '150', '--render-seconds', '16')
     'semitone-steps'   = @('--seek', '150', '--render-seconds', '7')
     'jumps-100'        = @('--seek', '150', '--render-seconds', '9')
     # limiter off at other speeds: its level-dependent gain would make the louder dry render the odd one out
@@ -116,7 +151,7 @@ foreach ($k in $clickCases.Keys) {
     # wrap B -> A is not also a jump of the handles (a user's handle moves are continuous in time, also across
     # a loop seam; instant jumps are covered by the jumps every 0.5 s and by the self-test).
     $sw = if ($k -eq 'sweep-75-loop') { $sweep + ',165.9=700-5000' } elseif ($k -eq 'jumps-100') { $jumps } elseif ($k -eq 'semitone-steps') { $steps } else { $sweep }
-    $spec = if ($k -eq 'sweep-100-fuller') { 'f=700-5000,amount=-40,fuller=on' } else { 'f=700-5000,amount=-40' }
+    $spec = if ($k -eq 'sweep-100-fuller') { 'f=700-5000,amount=-40,fuller=on' } elseif ($k -eq 'sweep-100-harmonics') { 'f=700-5000,amount=-40,harm=on,notes=E3+A3+B3+E4+G4' } else { 'f=700-5000,amount=-40' }
     $null = Run $exe (@('--load', $song) + $a + @('--isolate', $spec, '--isolate-sweep', $sw, '--render-wav', $wet, '--render-float'))
     $j = Join-Path $Out "click-$k.json"
     & $py (Join-Path $PSScriptRoot 'click_check.py') $dry $wet --json $j | Out-Null
@@ -145,11 +180,12 @@ if (-not $SkipBench) {
         'guitar-stem-75'      = @('--seek', '140', '--speed', '0.75', '--stems-wait', '--isolate', 'f=300-4000,amount=-30,stem=on')
         'live-ui-changes'     = @('--loop', '150:166', '--speed', '0.75', '--isolate', 'f=700-5000,pan=-1..0.5', '--rt-bench-live')
         'fuller-fit-running'  = @('--loop', '2:20', '--speed', '0.75', '--isolate', 'fuller=on', '--isolate-fit', 'auto', '--isolate-fit-background')
+        'harm-listen-ahead'   = @('--loop', '2:20', '--speed', '1', '--isolate', 'harm=on,notes=E3+A3+E4', '--isolate-prefetch', 'on')
     }
     $excerpt = 'C:\dev\deps\riffmaster\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
     $rows = @()
     foreach ($k in $bench.Keys) {
-        $file = if ($k -eq 'fuller-fit-running') { $excerpt } else { $song }
+        $file = if ($k -eq 'fuller-fit-running' -or $k -eq 'harm-listen-ahead') { $excerpt } else { $song }
         $r = Run $exe (@('--load', $file) + $bench[$k] + @('--rt-bench', '--rt-bench-runs', '3', '--rt-bench-seconds', '20', '--exit-after', '0.1'))
         $r.log | Out-File (Join-Path $Out "rtbench-$k.txt") -Encoding utf8
         $res = ($r.log -split "`n" | Select-String 'rt-bench: (RESULT|render thread)' | ForEach-Object { "$_".Trim() }) -join ' | '

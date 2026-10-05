@@ -46,5 +46,37 @@
         "settings_but_off":  "6AC5DE4871FF6DDE",
         "bytes":  8820044,
         "identical":  true
+    },
+    {
+        "case":  "fit-isolate-off",
+        "ref":  "F4B80FD94D45895D",
+        "never_on":  "F4B80FD94D45895D",
+        "settings_but_off":  "on=False panelOpen=True fitted=True",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "fit-panel-closed",
+        "ref":  "F4B80FD94D45895D",
+        "never_on":  "F4B80FD94D45895D",
+        "settings_but_off":  "on=False panelOpen=False fitted=True",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "lead-panel-closed",
+        "ref":  "DB67E3D382068B90",
+        "never_on":  "DB67E3D382068B90",
+        "settings_but_off":  "on=False panelOpen=False fitted=True",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "fit-off-75-loop",
+        "ref":  "253580298423C905",
+        "never_on":  "253580298423C905",
+        "settings_but_off":  "on=False panelOpen=True fitted=True",
+        "bytes":  7056044,
+        "identical":  true
     }
 ]

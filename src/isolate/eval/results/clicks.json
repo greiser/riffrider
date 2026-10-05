@@ -14,6 +14,13 @@
         "clean":  true
     },
     {
+        "case":  "sweep-100-harmonics",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.7148888609622085,
+        "clean":  true
+    },
+    {
         "case":  "semitone-steps",
         "edge_clicks":  0,
         "hf_bursts":  0,

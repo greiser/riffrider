@@ -74,6 +74,16 @@ public:
     bool hasLoopOrSelection() const;
     void setFitRangeOverride(int64_t a, int64_t b) { m_rangeA = a; m_rangeB = b; }   // CLI: an explicit range
     void setFinderAllowed(bool on) { m_finderAllowed = on; }
+    void setPrefetchAllowed(bool on) { m_prefetchAllowed = on; }
+    void setMaxPieces(int n) { m_maxPieces = n; }   // listen ahead while a loop / selection is set
+    void setFitKeepsOff(bool keep) { m_fitKeepsOff = keep; }       // automation: a fit does not switch Isolate on
+    bool prefetching() const { return m_finder.prefetching(); }
+    // Automation: click Fit to the solo after `ms` (as a user would, e.g. after listening ahead); the
+    // log then says how long after the click the final handles were set.
+    void scheduleFitClick(int ms);
+    bool listenAheadNow();                            // automation: start listening ahead at once (loop / selection set)
+    // "Lead line range": the handles from the lowest to the highest note the loop plays often.
+    bool leadLineRange();
 
     // Fine adjustment. Snap: handles land on note frequencies (drags, wheel, arrow keys; typed Hz stay exact).
     bool snap() const { return m_snap; }
@@ -113,6 +123,8 @@ public:
     ui::Switch* stemSwitch() const { return m_stemSw; }
     ui::Switch* snapSwitch() const { return m_snapSw; }
     ui::Switch* fullerSwitch() const { return m_fullerSw; }
+    ui::Switch* harmonicsSwitch() const { return m_harmSw; }
+    ui::Button* leadLineButton() const { return m_lineBtn; }
     ui::Button* fitButton() const { return m_fitBtn; }
     wxString fitStatus() const;
     wxString bandText() const;
@@ -135,6 +147,8 @@ private:
     void onTimer(wxTimerEvent&);
     void applyFit(const FitResult& r);
     void syncFitText();
+    bool fitRequest(FitRequest& r);
+    void maybePrefetch();
 
     std::shared_ptr<IsolateFilter> m_filter;
     Params m_p;
@@ -164,6 +178,8 @@ private:
     ui::Caption* m_fitText = nullptr;
     ui::Switch* m_snapSw = nullptr;
     ui::Switch* m_fullerSw = nullptr;
+    ui::Switch* m_harmSw = nullptr;
+    ui::Button* m_lineBtn = nullptr;
     ui::Caption* m_bandText = nullptr;
     ui::Caption* m_notesText = nullptr;
     SoloFinder m_finder;
@@ -172,6 +188,14 @@ private:
     int m_selHandle = 1;
     int64_t m_rangeA = -1, m_rangeB = -1;
     bool m_finderAllowed = true;
+    bool m_prefetchAllowed = true;
+    int m_maxPieces = kMaxListen;
+    bool m_fitKeepsOff = false;
+    int64_t m_pfA = -1, m_pfB = -1;               // range seen by the prefetch watch, and since when
+    long long m_pfSince = 0;
+    bool m_aheadReady = false;                    // a finished listen-ahead waits for the click
+    long long m_clickAt = 0;                      // when Fit to the solo was clicked (ms), 0 = no click pending
+    wxTimer m_clickTimer;
     std::string m_fitWhat;
     wxTimer m_timer;
     bool m_compact = false;
@@ -179,6 +203,7 @@ private:
     ui::Caption* m_sub = nullptr;
     wxBoxSizer* m_switches = nullptr;
     wxSizerItem* m_stemItem = nullptr;
+    wxSizerItem* m_panItem = nullptr;
     wxSizerItem* m_gaps[4] = {};
     wxSizerItem* m_leftItem = nullptr;
     wxSizerItem* m_colItem = nullptr;

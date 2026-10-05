@@ -11,15 +11,21 @@ Stereo window off, guitar stem off, rest level -40 dB (the default) in every row
   (first and last second skipped)
 
 Rows
-  (a)  ours: "Fit to the solo", one click, the whole excerpt as the loop (--isolate-fit 0:25)
-  (a+) ours: the same with "Fuller tone" on (the fit then optimizes for that mask)
+  (a)  ours: "Fit to the solo", one click, the whole excerpt as the loop (--isolate-fit 0:25): the guitar
+       listener (2 s pieces of the loop, no stem, no stereo window); its wall time to the first and the final result
+  (a1) ours: the listener's first result (one 2 s piece, --isolate-pieces 1): what the handles show after ~3 s
+  (a0) ours: the instant first guess from the spectrum alone (--isolate-finder off: also what a computer without the
+       separation model gets)
+  (ah) ours: the fit with "Keep harmonics" on (the kept notes' other harmonics at -18 dB)
+  (a+) ours: the fit with "Fuller tone" on (the fit then optimizes for that mask)
+  (l)  ours: "Note range" after the fit (lowest to highest note the loop's guitar plays often)
   (b)  ours: "Lead guitar solo" preset with the excerpt looped (it fits, = (a)); (b0) the preset without a loop
   (c)  a simulated user from the fit with Snap on: at most 10 semitone nudges of the two handles (any split);
        the best reachable band (ranked with the true stems by a model of the mask, the 6 best measured by the app)
   (d)  frequency-only ORACLE: the best single band per track, fine grid (1/8 semitone, both handles free, up to
        three octaves wide) ranked with the true stems by the model, the 6 best measured exactly by the app
   (e)  the previous build (--ref-exe, 943ec2c) with its Lead guitar solo preset (250 Hz - 3.15 kHz)
-  (f)  plain 200 Hz - 5 kHz band-pass (4th-order Butterworth)
+  (f)  plain 200 Hz - 5 kHz band-pass (4th-order Butterworth, zero phase)
 
 Usage:  evalvenv\\Scripts\\python.exe src\\isolate\\eval\\fit_eval.py --exe build\\riffrider.exe --ref-exe <943ec2c riffrider.exe>
             --cache <private RIFFRIDER_CACHE with the models junction> --out src\\isolate\\eval\\results
@@ -158,13 +164,14 @@ def nudge_cands(tr, lo, hi, top=6, budget=10):
 
 def eq_baseline(tr):
     sos = ss.butter(4, [200, 5000], btype="bandpass", fs=SR, output="sos")
-    return tr.score(ss.sosfilt(sos, tr.g.astype(np.float64), axis=0), ss.sosfilt(sos, tr.r.astype(np.float64), axis=0))
+    # zero phase (forward-backward): a causal filter's phase shift alone would cost it ~20 dB of SI-SDR
+    return tr.score(ss.sosfiltfilt(sos, tr.g.astype(np.float64), axis=0), ss.sosfiltfilt(sos, tr.r.astype(np.float64), axis=0))
 
 
-def fit(app, tr, extra):
+def fit(app, tr, extra, more=()):
     rep = os.path.join(tr.dir, "fit.json")
     t0 = time.time()
-    args = ["--load", tr.mix_path, "--no-audio", "--isolate-fit", "0:25", "--isolate-report", rep, "--exit-after", "0.1"]
+    args = ["--load", tr.mix_path, "--no-audio", "--isolate-fit", "0:25"] + list(more) + ["--isolate-report", rep, "--exit-after", "0.1"]
     if extra:
         args[3:3] = ["--isolate", extra]
     app.run(args)
@@ -192,8 +199,21 @@ def main():
             row = dict(track=name, grr_mix=tr.grr_in)
             fj = fit(app, tr, "")
             lo, hi = fj["fit"]["lowHz"], fj["fit"]["highHz"]
+            lj = fit(app, tr, "", ["--isolate-line"])
+            ll, lh = lj["params"]["lowHz"], lj["params"]["highHz"]
             row["fit"] = dict(lowHz=lo, highHz=hi, band=fj["band"], notesInBand=fj["notesInBand"], source=fj["fit"]["source"],
-                              seconds=fj["fit"]["seconds"], estGainDb=fj["fit"]["estGainDb"])
+                              seconds=fj["fit"]["seconds"], firstSeconds=fj["fit"]["firstSeconds"], pieces=fj["fit"]["pieces"],
+                              wall=fj["fit"]["wall"], estGainDb=fj["fit"]["estGainDb"], notes=[n["note"] for n in fj["fit"]["notes"]])
+            fj1 = fit(app, tr, "", ["--isolate-pieces", "1"])
+            l1, h1 = fj1["fit"]["lowHz"], fj1["fit"]["highHz"]
+            fj0 = fit(app, tr, "", ["--isolate-finder", "off"])
+            l0, h0 = fj0["fit"]["lowHz"], fj0["fit"]["highHz"]
+            row["fit_first"] = dict(lowHz=l1, highHz=h1, seconds=fj1["fit"]["seconds"])
+            row["fit_spectrum"] = dict(lowHz=l0, highHz=h0, seconds=fj0["fit"]["seconds"], wall=fj0["fit"]["wall"], source=fj0["fit"]["source"])
+            # Keep harmonics: the same fitted band (the fit does not depend on it) with the notes it keeps
+            hn = fj["params"]["harmNotes"]
+            hspec = spec(lo, hi, ",harm=on" + (",notes=" + "+".join(str(n) for n in hn) if hn else ""))
+            row["fit_harm"] = dict(notes=hn)
             fj2 = fit(app, tr, "fuller=on,amount=%g" % AMOUNT)
             lo2, hi2 = fj2["fit"]["lowHz"], fj2["fit"]["highHz"]
             row["fit_fuller"] = dict(lowHz=lo2, highHz=hi2)
@@ -203,11 +223,16 @@ def main():
             pp = json.load(open(pj, encoding="utf-8"))["params"]
             oc = oracle_cands(tr)
             nc = nudge_cands(tr, lo, hi)
-            specs = [spec(lo, hi), spec(lo2, hi2, ",fuller=on"), spec(pp["lowHz"], pp["highHz"]), "preset=lead,amount=%g" % AMOUNT]
+            specs = [spec(lo, hi), spec(lo2, hi2, ",fuller=on"), spec(pp["lowHz"], pp["highHz"]), "preset=lead,amount=%g" % AMOUNT,
+                     spec(l1, h1), spec(l0, h0), hspec, spec(ll, lh)]
             specs += [spec(c[1], c[2]) for c in oc] + [spec(c[1], c[2]) for c in nc]
             sc = batch(app, tr, specs)
             row["a"] = sc[spec(lo, hi)]
             row["a_fuller"] = sc[spec(lo2, hi2, ",fuller=on")]
+            row["a1"] = sc[spec(l1, h1)]
+            row["a0"] = sc[spec(l0, h0)]
+            row["a_harm"] = sc[hspec]
+            row["l"] = dict(sc[spec(ll, lh)], lowHz=ll, highHz=lh)
             row["b"] = dict(sc[spec(pp["lowHz"], pp["highHz"])], lowHz=pp["lowHz"], highHz=pp["highHz"])
             row["b0"] = sc["preset=lead,amount=%g" % AMOUNT]
             ko = max((spec(c[1], c[2]) for c in oc), key=lambda k: sc[k]["grr_gain"])
@@ -218,16 +243,20 @@ def main():
             row["e"] = batch(ref, tr, ["preset=lead,amount=%g" % AMOUNT])["preset=lead,amount=%g" % AMOUNT]
             row["f"] = eq_baseline(tr)
             rows.append(row)
-            print("%-40s a %+5.1f (%s)  c %+5.1f  d %+5.1f  e %+5.1f  f %+5.1f  fit %.0f s" % (
-                name, row["a"]["grr_gain"], row["fit"]["band"], row["c"]["grr_gain"], row["d"]["grr_gain"],
-                row["e"]["grr_gain"], row["f"]["grr_gain"], row["fit"]["seconds"]), flush=True)
+            print("%-40s a %+5.1f (%s)  a1 %+5.1f a0 %+5.1f ah %+5.1f  c %+5.1f  d %+5.1f  e %+5.1f  f %+5.1f  fit %.1f/%.1f s" % (
+                name, row["a"]["grr_gain"], row["fit"]["band"], row["a1"]["grr_gain"], row["a0"]["grr_gain"], row["a_harm"]["grr_gain"],
+                row["c"]["grr_gain"], row["d"]["grr_gain"], row["e"]["grr_gain"], row["f"]["grr_gain"], row["fit"]["firstSeconds"],
+                row["fit"]["seconds"]), flush=True)
             json.dump(rows, open(os.path.join(a.out, "fit_eval.json"), "w"), indent=1)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     write_table(rows, a.out)
 
 
-ROWS = [("a", "(a) ours: Fit to the solo, one click"), ("a_fuller", "(a+) ours: Fit to the solo with Fuller tone"),
+ROWS = [("a", "(a) ours: Fit to the solo, one click"), ("a1", "(a1) ours: its first result (one 2 s piece)"),
+        ("a0", "(a0) ours: instant first guess, spectrum only (no listener)"),
+        ("a_harm", "(ah) ours: Fit to the solo with Keep harmonics"), ("a_fuller", "(a+) ours: Fit to the solo with Fuller tone"),
+        ("l", "(l) ours: Note range after the fit"),
         ("b", "(b) ours: Lead guitar solo preset, excerpt looped"), ("b0", "(b0) ours: Lead guitar solo preset, no loop"),
         ("c", "(c) snap user, <= 10 semitone nudges from the fit"), ("d", "(d) frequency-only oracle (reference)"),
         ("e", "(e) previous build 943ec2c, Lead guitar solo preset"), ("f", "(f) plain 200 Hz - 5 kHz band-pass")]
@@ -238,8 +267,12 @@ def write_table(rows, out):
     a, d = m("a", "grr_gain"), m("d", "grr_gain")
     wide = 3.0
     beat = sum(1 for r in rows if r["a"]["grr_gain"] >= r["e"]["grr_gain"] + wide and r["a"]["grr_gain"] >= r["f"]["grr_gain"] + wide)
+    keep_ok = sum(1 for r in rows if r["a"]["keep"] >= r["d"]["keep"])
+    sdr_ok = sum(1 for r in rows if r["a"]["sisdr"] >= r["d"]["sisdr"])
     checks = [
         ("(a) mean within 3 dB of (d)", d - a <= 3.0, "%+.2f vs %+.2f dB" % (a, d)),
+        ("(a) retention >= (d)'s per excerpt", keep_ok == len(rows), "%d of %d" % (keep_ok, len(rows))),
+        ("(a) SI-SDR >= (d)'s per excerpt", sdr_ok == len(rows), "%d of %d" % (sdr_ok, len(rows))),
         ("(a) mean at least +10 dB", a >= 10.0, "%+.2f dB" % a),
         ("(a) beats (e) and (f) by >= %.0f dB on >= 11 of %d" % (wide, len(rows)), beat >= 11, "%d of %d" % (beat, len(rows))),
         ("(a) mean retention >= (d)'s", m("a", "keep") >= m("d", "keep"), "%.2f vs %.2f dB" % (m("a", "keep"), m("d", "keep"))),
@@ -257,14 +290,23 @@ def write_table(rows, out):
     L += ["", "| check | result | value |", "|---|---|---|"]
     L += ["| %s | %s | %s |" % (c, "PASS" if ok else "FAIL", v) for c, ok, v in checks]
     L += ["", "## Per track (GRR gain dB / retention dB / SI-SDR dB)", "",
-          "| track | fit band | (a) | (a+) | (c) | (d) oracle band | (d) | (e) | (f) |", "|---|---|---|---|---|---|---|---|---|"]
+          "| track | fit band | (a) | (a1) | (a0) | (ah) | (c) | (d) oracle band | (d) | (e) | (f) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     f3 = lambda x: "%+.1f / %.1f / %.1f" % (x["grr_gain"], x["keep"], x["sisdr"])
     for r in rows:
         ob = r["d"]["spec"].split(",")[0][2:].split("-")
-        L.append("| %s | %s (%.0f-%.0f Hz) | %s | %s | %s | %.0f-%.0f Hz | %s | %s | %s |" % (
-            r["track"], r["fit"]["band"].replace("Band ", ""), r["fit"]["lowHz"], r["fit"]["highHz"], f3(r["a"]), f3(r["a_fuller"]),
-            f3(r["c"]), float(ob[0]), float(ob[1]), f3(r["d"]), f3(r["e"]), f3(r["f"])))
-    L += ["", "Fit time per excerpt (guitar finder, one 13.4 s chunk, CPU): mean %.1f s." % np.mean([r["fit"]["seconds"] for r in rows])]
+        L.append("| %s | %s (%.0f-%.0f Hz) | %s | %s | %s | %s | %s | %.0f-%.0f Hz | %s | %s | %s |" % (
+            r["track"], r["fit"]["band"].replace("Band ", ""), r["fit"]["lowHz"], r["fit"]["highHz"], f3(r["a"]), f3(r["a1"]), f3(r["a0"]),
+            f3(r["a_harm"]), f3(r["c"]), float(ob[0]), float(ob[1]), f3(r["d"]), f3(r["e"]), f3(r["f"])))
+    L += ["", "## Fit time and what the readout says", "",
+          "| track | first result (s) | final (s) | pieces | whole run wall (s) | spectrum-only guess (s) | notes in the band |", "|---|---|---|---|---|---|---|"]
+    for r in rows:
+        L.append("| %s | %.1f | %.1f | %d | %.1f | %.2f | %s |" % (r["track"], r["fit"]["firstSeconds"], r["fit"]["seconds"], r["fit"]["pieces"],
+                                                             r["fit"]["wall"], r["fit_spectrum"]["seconds"], r["fit"]["notesInBand"]))
+    L += ["", "Fit to the solo (guitar listener, 2 s pieces, CPU, no stem): first result mean %.1f s (max %.1f), final mean %.1f s (max %.1f); "
+          "spectrum-only first guess mean %.2f s. In the app the listener also runs ahead while a loop is set, so the click is "
+          "usually instant." % (np.mean([r["fit"]["firstSeconds"] for r in rows]), np.max([r["fit"]["firstSeconds"] for r in rows]),
+                                np.mean([r["fit"]["seconds"] for r in rows]), np.max([r["fit"]["seconds"] for r in rows]),
+                                np.mean([r["fit_spectrum"]["seconds"] for r in rows]))]
     open(os.path.join(out, "fit_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 
