@@ -15,6 +15,7 @@
 
 #include <filesystem>
 #include <system_error>
+#include <vector>
 
 namespace rm {
 
@@ -74,25 +75,136 @@ wxString DefaultCacheDir()
     return legacy;
 }
 
+namespace {
+constexpr const char kMigratedMarker[] = "settingsMigrated";   // set in the new settings once they were merged
+
+#ifdef __WXMSW__
+// Copies every value and subkey of from into to (creating keys as needed); values only in to stay.
+bool MergeKey(wxRegKey& from, wxRegKey& to, int& copied)
+{
+    if (!to.Exists() && !to.Create(false)) return false;
+    wxString name;
+    long idx = 0;
+    for (bool more = from.GetFirstValue(name, idx); more; more = from.GetNextValue(name, idx)) {
+        if (!from.CopyValue(name, to)) return false;
+        ++copied;
+    }
+    for (bool more = from.GetFirstKey(name, idx); more; more = from.GetNextKey(name, idx)) {
+        wxRegKey f(from, name), t(to, name);
+        if (!MergeKey(f, t, copied)) return false;
+    }
+    return true;
+}
+#else
+void MergeGroup(wxFileConfig& from, wxFileConfig& to, const wxString& path, int& copied)
+{
+    from.SetPath(path.empty() ? "/" : path);
+    wxString name;
+    long idx = 0;
+    std::vector<wxString> entries, groups;
+    for (bool more = from.GetFirstEntry(name, idx); more; more = from.GetNextEntry(name, idx)) entries.push_back(name);
+    for (bool more = from.GetFirstGroup(name, idx); more; more = from.GetNextGroup(name, idx)) groups.push_back(name);
+    for (const auto& e : entries) {
+        to.Write(path + "/" + e, from.Read(path + "/" + e, wxString()));
+        ++copied;
+    }
+    for (const auto& g : groups) MergeGroup(from, to, path + "/" + g, copied);
+}
+#endif
+} // namespace
+
+int MigrateSettings(const wxString& oldLocation, const wxString& newLocation)
+{
+    int copied = 0;
+#ifdef __WXMSW__
+    wxLogNull quiet;
+    wxRegKey oldKey(wxRegKey::HKCU, oldLocation), newKey(wxRegKey::HKCU, newLocation);
+    if (!oldKey.Exists()) return 0;
+    if (newKey.Exists() && newKey.HasValue(kMigratedMarker)) return 0;
+    if (!MergeKey(oldKey, newKey, copied)) return -1;
+    if (!newKey.SetValue(kMigratedMarker, 1L)) return -1;
+#else
+    if (!wxFileExists(oldLocation)) return 0;
+    wxFileName::Mkdir(wxFileName(newLocation).GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+    wxFileConfig from(wxEmptyString, wxEmptyString, oldLocation, wxEmptyString, wxCONFIG_USE_LOCAL_FILE);
+    wxFileConfig to(wxEmptyString, wxEmptyString, newLocation, wxEmptyString, wxCONFIG_USE_LOCAL_FILE);
+    if (to.HasEntry(wxString("/") + kMigratedMarker)) return 0;
+    MergeGroup(from, to, wxString(), copied);
+    to.Write(wxString("/") + kMigratedMarker, 1L);
+    if (!to.Flush()) return -1;
+#endif
+    return copied;
+}
+
 void MigrateLegacySettings()
 {
 #ifdef __WXMSW__
     // wxRegConfig keeps the settings in HKCU\Software\<vendor>\<app>.
-    const wxString oldPath = wxString("Software\\") + kLegacyName + "\\" + kLegacyName;
-    const wxString newPath = "Software\\" + wxTheApp->GetVendorName() + "\\" + wxTheApp->GetAppName();
-    wxLogNull quiet;
-    wxRegKey oldKey(wxRegKey::HKCU, oldPath), newKey(wxRegKey::HKCU, newPath);
-    if (newKey.Exists() || !oldKey.Exists()) return;
-    if (oldKey.Copy(newKey)) Log("settings: copied %s -> %s", oldPath.utf8_str().data(), newPath.utf8_str().data());
-    else Log("settings: could not copy %s (starting with default settings)", oldPath.utf8_str().data());
+    const wxString oldLoc = wxString("Software\\") + kLegacyName + "\\" + kLegacyName;
+    const wxString newLoc = "Software\\" + wxTheApp->GetVendorName() + "\\" + wxTheApp->GetAppName();
 #else
     // wxFileConfig keeps them in one per-user file named after the app.
-    const wxString newFile = wxFileConfig::GetLocalFileName(wxTheApp->GetAppName(), wxCONFIG_USE_LOCAL_FILE);
-    const wxString oldFile = wxFileConfig::GetLocalFileName(kLegacyName, wxCONFIG_USE_LOCAL_FILE);
-    if (wxFileExists(newFile) || !wxFileExists(oldFile)) return;
-    wxFileName::Mkdir(wxFileName(newFile).GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
-    if (wxCopyFile(oldFile, newFile, false)) Log("settings: copied %s -> %s", oldFile.utf8_str().data(), newFile.utf8_str().data());
+    const wxString oldLoc = wxFileConfig::GetLocalFileName(kLegacyName, wxCONFIG_USE_LOCAL_FILE);
+    const wxString newLoc = wxFileConfig::GetLocalFileName(wxTheApp->GetAppName(), wxCONFIG_USE_LOCAL_FILE);
 #endif
+    const int n = MigrateSettings(oldLoc, newLoc);
+    if (n > 0) Log("settings: merged %d value(s) %s -> %s", n, oldLoc.utf8_str().data(), newLoc.utf8_str().data());
+    else if (n < 0) Log("settings: could not merge %s into %s (will try again next start)", oldLoc.utf8_str().data(), newLoc.utf8_str().data());
 }
+
+#ifdef __WXMSW__
+bool SettingsMigrationSelfTest()
+{
+    // Scratch keys only (deleted afterwards): the user's real settings are never read or written.
+    const wxString base = "Software\\RiffRider-selftest";
+    const wxString oldLoc = base + "\\Old", newLoc = base + "\\New";
+    wxLogNull quiet;
+    wxRegKey root(wxRegKey::HKCU, base);
+    if (root.Exists()) root.DeleteSelf();
+    bool ok = true;
+    auto check = [&](bool c, const char* what) { Log("settings-selftest: %s %s", c ? "PASS" : "FAIL", what); ok = ok && c; };
+    {
+        wxRegKey o(wxRegKey::HKCU, oldLoc), ci(o, "countin"), iso(o, "isolate"), ed(o, "edit");
+        ci.Create(); iso.Create(); ed.Create();
+        ci.SetValue("bars", 1L); ci.SetValue("beats", 2L); ci.SetValue("volume", 80L);
+        iso.SetValue("low", 250L); iso.SetValue("high", 3150L); iso.SetValue("amount", -40L);
+        ed.SetValue("lastDir", "C:\\guitar\\music-scratch");
+        // what a scripted run of the renamed exe already left in the new settings (the state that blocked
+        // the old copy-only-when-missing migration)
+        wxRegKey n(wxRegKey::HKCU, newLoc), ned(n, "edit");
+        ned.Create(); ned.SetValue("linkLoop", 0L);
+    }
+    const int first = MigrateSettings(oldLoc, newLoc);
+    check(first == 7, "first start merges all 7 old values although the new key already exists");
+    {
+        wxRegKey n(wxRegKey::HKCU, newLoc), ci(n, "countin"), iso(n, "isolate"), ed(n, "edit");
+        long v = 0;
+        wxString s;
+        check(ci.QueryValue("bars", &v) && v == 1 && ci.QueryValue("beats", &v) && v == 2 && ci.QueryValue("volume", &v) && v == 80,
+              "countin bars=1 beats=2 volume=80 copied");
+        check(iso.QueryValue("low", &v) && v == 250 && iso.QueryValue("high", &v) && v == 3150 && iso.QueryValue("amount", &v) && v == -40,
+              "isolate low=250 high=3150 amount=-40 copied");
+        check(ed.QueryValue("lastDir", s) && s == "C:\\guitar\\music-scratch", "edit lastDir copied");
+        check(ed.QueryValue("linkLoop", &v) && v == 0, "value only in the new key kept (edit linkLoop=0)");
+        // a later change in the new settings must survive the next start
+        iso.SetValue("low", 500L);
+    }
+    check(MigrateSettings(oldLoc, newLoc) == 0, "second start does nothing (merged once)");
+    {
+        wxRegKey iso(wxRegKey::HKCU, newLoc + "\\isolate");
+        long v = 0;
+        check(iso.QueryValue("low", &v) && v == 500, "a setting changed after the merge is not overwritten");
+        wxRegKey o(wxRegKey::HKCU, oldLoc + "\\countin");
+        check(o.QueryValue("bars", &v) && v == 1, "old key left as it was");
+    }
+    check(MigrateSettings(base + "\\Missing", base + "\\New2") == 0 && !wxRegKey(wxRegKey::HKCU, base + "\\New2").Exists(),
+          "no old key: nothing created");
+    root.DeleteSelf();
+    Log("settings-selftest: %s", ok ? "ALL PASS" : "FAILED");
+    return ok;
+}
+#else
+bool SettingsMigrationSelfTest() { Log("settings-selftest: registry test is Windows-only; skipped"); return true; }
+#endif
 
 } // namespace rm

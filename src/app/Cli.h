@@ -16,6 +16,7 @@
 //   --exit-after <sec>      quit after N seconds (interactive smoke tests)
 //   --no-audio              don't open an audio device
 //   --log <file>            also write log lines to a file
+//   --settings-migration-selftest  check the settings merge from the pre-rename name (scratch keys), exit
 //
 // Module flags: each module owns a CliModule (declared below, defined in the
 // module's own *Cli.cpp) that registers and applies its own options. The

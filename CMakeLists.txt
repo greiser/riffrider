@@ -140,3 +140,5 @@ if(RM_PWSH)
   add_test(NAME names
            COMMAND "${RM_PWSH}" -NoProfile -ExecutionPolicy Bypass -File "${CMAKE_CURRENT_SOURCE_DIR}/tools/check-names.ps1")
 endif()
+# The settings merge from the pre-rename name, on scratch registry keys (never the user's own settings).
+add_test(NAME settings-migration COMMAND riffrider --settings-migration-selftest)

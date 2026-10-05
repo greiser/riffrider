@@ -3,7 +3,8 @@
 #   1. only the old folder exists: it is moved (fake stems for a short song + a loops file with two named
 #      sections and a loop + a models folder), and the app finds the stems, sections and loop there;
 #   2. both folders exist: the new one is used and the old one is left byte-for-byte as it was;
-#   3. only the pre-rename cache variable is set: it is still honored.
+#   3. only the pre-rename cache variable is set: it is still honored;
+#   4. the settings merge (--settings-migration-selftest, on scratch registry keys).
 #   .\tools\check-migration.ps1 [-Exe build\riffrider.exe] [-Work <scratch dir>]     # exit 0 = all passed
 param([string]$Exe = '', [string]$Work = '')
 $ErrorActionPreference = 'Stop'
@@ -111,6 +112,13 @@ $leg = Join-Path $Work 'legacy-variable-cache'
 Set-Item "Env:$oldVar" $leg
 try { $log = App @('--load', $song, '--no-audio', '--exit-after', '1') } finally { Remove-Item "Env:$oldVar" }
 Check ($log -match [regex]::Escape("cache: $leg")) 'the pre-rename variable is honored'
+
+Write-Output "4. settings merge from the pre-rename name (scratch registry keys, never the real ones)"
+$slf = Join-Path $Work "settings-selftest.txt"
+$sp = Start-Process $env:RM_EXE -ArgumentList "--settings-migration-selftest" -Wait -PassThru -NoNewWindow -RedirectStandardError $slf
+$sl = @(Get-Content $slf)
+$sl | Where-Object { $_ -match "settings-selftest: (PASS|FAIL)" } | ForEach-Object { "    $_" } | Write-Host
+Check (($sp.ExitCode -eq 0) -and (($sl -join "`n") -match "settings-selftest: ALL PASS")) "the old settings are merged although the new key exists, once"
 
 if ($fails.Count) { Write-Output "check-migration: FAIL ($($fails.Count))"; exit 1 }
 Write-Output "check-migration: PASS (scratch profile $lad)"

@@ -72,6 +72,7 @@ void RiffRiderApp::registerOptions(wxCmdLineParser& p)
     p.AddLongSwitch("no-audio", "do not open an audio output device");
     p.AddLongOption("log", "also write log lines to this file", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("zoom-loop", "zoom the Practice waveform and the stem lanes to the loop (what Z does)");
+    p.AddLongSwitch("settings-migration-selftest", "check the settings merge from the pre-rename name on scratch registry keys, then exit");
     for (auto* m : kModules) m->registerOptions(p);
     p.AddParam("file", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL);
 }
@@ -92,13 +93,15 @@ bool RiffRiderApp::OnInit()
 
     wxString v;
     if (m_cli->Found("log", &v)) SetLogFile(v.utf8_string());
+    if (m_cli->Found("settings-migration-selftest")) { SetErrorExitCode(SettingsMigrationSelfTest() ? 0 : 1); return false; }
 
     // Any scripted run (it exits on its own) must never block on a modal dialog.
     bool scripted = false;   // also catches a mangled command line, e.g. all options quoted as one argument
     for (int i = 1; i < argc; ++i) if (wxString(argv[i]).Contains("--exit-after")) scripted = true;
     const bool automated = scripted || m_cli->Found("screenshot") || m_cli->Found("render-wav") || m_cli->Found("exit-after");
-    // First interactive run after the rename: carry the settings over from the app's old name (scripted
-    // runs leave that to the user's first real start, so they never snapshot settings early).
+    // First interactive run after the rename: merge the settings from the app's old name into the new ones
+    // (scripted runs leave that to the user's first real start, so they never snapshot settings early; a
+    // value a scripted run already wrote under the new name does not block the merge, see app/Env.h).
     if (!automated) MigrateLegacySettings();
     // Resolve the per-user data folder now (moves the pre-rename one on the first run, see app/Env.h),
     // so the move happens once at startup, never in the middle of loading a song.

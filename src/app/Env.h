@@ -28,9 +28,21 @@ extern const char* const kLegacyCacheFolderName;
 // Not used when RIFFRIDER_CACHE (or the legacy variable) is set.
 wxString DefaultCacheDir();
 
-// Copies the user's settings (wxConfig) from the old app/vendor name to the new one the first time,
-// when only the old ones exist (Windows registry key / settings file). The old settings stay as they
-// are. Call after SetAppName/SetVendorName and before the first wxConfigBase::Get().
+// Carries the user's settings (wxConfig) over from the old app/vendor name, once: every value of the old
+// settings (Windows registry key / settings file) is merged into the new ones, also when the new ones
+// already exist (a scripted run of the renamed exe may have written a value there first); values only in
+// the new settings stay. The new settings then get a "settingsMigrated" marker, so later starts never
+// overwrite changes made after the merge. The old settings stay as they are. Call after
+// SetAppName/SetVendorName, on interactive starts.
 void MigrateLegacySettings();
+
+// The merge itself (registry paths under HKCU on Windows, settings files elsewhere). Returns the number
+// of values copied, 0 when there was nothing to do (no old settings, or already merged), -1 on failure.
+int MigrateSettings(const wxString& oldLocation, const wxString& newLocation);
+
+// --settings-migration-selftest: runs MigrateSettings on scratch registry keys (never the user's real
+// ones), seeded like a real pre-rename profile plus a value a scripted run left in the new key.
+// Returns true when every check passed.
+bool SettingsMigrationSelfTest();
 
 } // namespace rm

@@ -22,8 +22,8 @@ Ours is measured two ways: exactly (the app applies the mask computed from the m
 --isolate-batch / --isolate-apply) and, for (a)/(b)/(b2), also from the app's real playback-path render
 of the mix (--render-wav) with the per-bin gain estimator (columns *_est).
 
-Tuned settings keep at least a minimum of the guitar (retention floor, dB): -12 dB, or per track from
---floors <json> ({"<track>": dB, ...}; results/retention_floors.json holds the floors of the committed results).
+Tuned settings (b, b2, d) must keep at least -12 dB of the guitar (a quarter of its amplitude), the same fixed
+retention floor on every track; among those the setting with the highest GRR gain is reported.
 
 Usage:  evalvenv\\Scripts\\python.exe src\\isolate\\eval\\isolate_eval.py --exe build\\riffrider.exe --out <dir>
 """
@@ -38,7 +38,7 @@ SR = 44100
 SKIP = SR  # first and last second skipped
 LOWS = [80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600]
 HIGHS = [1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 16000]
-MIN_KEEP = -12.0   # default retention floor of the tuned settings (dB of guitar kept); --floors sets it per track
+MIN_KEEP = -12.0   # retention floor of the tuned settings (dB of guitar kept), the same on every track
 TUNED_AMOUNT = "amount=-60"   # tuned settings use the deepest slider position (user-reachable)
 db = lambda v: 10 * np.log10(max(v, 1e-30))
 
@@ -255,9 +255,7 @@ def main():
     ap.add_argument("--exe", default="build/riffrider.exe")
     ap.add_argument("--out", required=True)
     ap.add_argument("--tracks", default="")
-    ap.add_argument("--floors", default="", help="JSON {track: retention floor dB} for the tuned settings")
     a = ap.parse_args()
-    floors = json.load(open(a.floors, encoding="utf-8")) if a.floors else {}
     os.makedirs(a.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix="isoeval_")
     app = App(a.exe, work)
@@ -268,8 +266,7 @@ def main():
         for name in tracks:
             tr = Track(name, work)
             row = dict(track=name, grr_mix=tr.grr_in)
-            mk = float(floors.get(name, MIN_KEEP))
-            row["min_keep"] = mk
+            mk = MIN_KEEP
             # (a) preset
             pa = "preset=lead,amount=-40"
             row["a"] = batch(app, tr, [pa])[pa]
@@ -318,7 +315,7 @@ def write_table(rows, out):
          "GRR gain = guitar-to-rest energy ratio of the output minus the plain mix's (dB, higher = the guitar stands out more). "
          "Retention = guitar energy kept (dB, 0 = all of it). Flutter = mean frame-to-frame jump of the per-bin gain (dB, "
          "artifact measure; 0 = static EQ). Fit err = part of the output a per-bin gain does not explain (dB, lower = cleaner). "
-         "Tuned settings (b, b2, d) keep at least the per-track retention floor of guitar (column 'floor'), and use the deepest Rest level (-60 dB).", "",
+         "Tuned settings (b, b2, d) keep at least %.0f dB of the guitar (a quarter of its amplitude) on every track, and use the deepest Rest level (-60 dB)." % MIN_KEEP, "",
          "| method | mean GRR gain | min | max | mean retention | mean flutter | mean fit err |",
          "|---|---|---|---|---|---|---|"]
     for k, label in keys:
@@ -338,11 +335,11 @@ def write_table(rows, out):
         if v:
             L.append("| %s | %+.1f | %.1f |" % (label, np.mean([x["grr_gain"] for x in v]), np.mean([x["keep"] for x in v])))
     L += ["", "## Per track (GRR gain dB / retention dB)", "",
-          "| track | mix GRR | floor | (a) | (b) | (b) handles | (b2) | (b2) box | (c) | (d) |", "|---|---|---|---|---|---|---|---|---|---|"]
+          "| track | mix GRR | (a) | (b) | (b) handles | (b2) | (b2) box | (c) | (d) |", "|---|---|---|---|---|---|---|---|---|"]
     f = lambda x: "%+.1f / %.1f" % (x["grr_gain"], x["keep"])
     for r in rows:
-        L.append("| %s | %.1f | %.1f | %s | %s | %s | %s | %s | %s | %s |" % (
-            r["track"], r["grr_mix"], r.get("min_keep", MIN_KEEP), f(r["a"]), f(r["b"]), r["b"]["spec"].split(",")[0][2:], f(r["b2"]),
+        L.append("| %s | %.1f | %s | %s | %s | %s | %s | %s | %s |" % (
+            r["track"], r["grr_mix"], f(r["a"]), f(r["b"]), r["b"]["spec"].split(",")[0][2:], f(r["b2"]),
             r["b2"]["spec"].replace("," + TUNED_AMOUNT, "").replace("f=", ""), f(r["c"]), f(r["d"])))
     open(os.path.join(out, "isolate_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))

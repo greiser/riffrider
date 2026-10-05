@@ -2,21 +2,21 @@
     {
         "case":  "lead-50",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 12.4 us, p50 6.9, p99 72.6, p99.9 583.7 (5.8% of budget), max 1231.0 us (12.3% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6009 blocks of 10000 us audio: mean 1804 us, p99 6739, p99.9 9801, max 12194 us, 6 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 24.5 us, p50 20.8, p99 113.4, p99.9 154.5 (1.5% of budget), max 1645.7 us (16.5% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6009 blocks of 10000 us audio: mean 1803 us, p99 3856, p99.9 5238, max 8135 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
     },
     {
         "case":  "box-125-loop",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 15.1 us, p50 11.2, p99 78.7, p99.9 437.7 (4.4% of budget), max 1389.5 us (13.9% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 2453 us, p99 8692, p99.9 11730, max 13202 us, 26 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 25.0 us, p50 21.2, p99 113.0, p99.9 182.3 (1.8% of budget), max 1665.1 us (16.7% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6009 blocks of 10000 us audio: mean 2317 us, p99 4166, p99.9 5563, max 10429 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
     },
     {
         "case":  "guitar-stem-75",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 10.9 us, p50 6.1, p99 63.9, p99.9 495.1 (5.0% of budget), max 1092.2 us (10.9% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6008 blocks of 10000 us audio: mean 2085 us, p99 7508, p99.9 11480, max 12850 us, 11 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 23.8 us, p50 21.2, p99 102.6, p99.9 155.9 (1.6% of budget), max 3070.6 us (30.7% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6008 blocks of 10000 us audio: mean 2120 us, p99 4066, p99.9 5079, max 13498 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
     },
     {
         "case":  "live-ui-changes",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 12.7 us, p50 10.2, p99 71.9, p99.9 376.0 (3.8% of budget), max 1609.3 us (16.1% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6037 blocks of 10000 us audio: mean 1939 us, p99 7365, p99.9 10061, max 12610 us, 7 over one period (absorbed by the FIFO); min FIFO ahead while playing 30.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 25.7 us, p50 22.4, p99 113.3, p99.9 180.3 (1.8% of budget), max 1322.3 us (13.2% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6038 blocks of 10000 us audio: mean 1982 us, p99 4211, p99.9 5226, max 15152 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 30.0 ms"
     }
 ]

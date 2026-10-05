@@ -8,7 +8,8 @@
 # Allowed for the old name only:
 #   - folder paths that keep their name on purpose: the repo folder (C:\dev\git\<old>, its -wt worktrees
 #     and the -judge evidence folder next to it) and the shared deps folder (C:\dev\deps\<old>, or
-#     ~/.local/share/<old>-deps);
+#     ~/.local/share/<old>-deps); with -Path only the part of a file's path below -Path (or below the
+#     repo) is checked as a file name;
 #   - lines marked "names-check: legacy": the migration code that moves the per-user data and settings
 #     from the old name, the fallbacks for the old environment variable names, the stem cache key of
 #     edited audio (changing it would make every cached split of edited audio look new), and the one
@@ -28,12 +29,15 @@ $rules = @(
 )
 # Folder paths that keep the old name (removed from a line before matching the old name).
 $o = [regex]::Escape($oldName)
-$allowedPaths = '(?i)(\b(deps|git)[\\/]+' + $o + '(?=$|[\\/"''`\s;:,)\]-])|\b' + $o + '-(wt|judge|deps)\b)'
+# ('-' also stands for the separator: tools name per-repo temp folders after the path, e.g. C--dev-git-<old>.)
+$allowedPaths = '(?i)(\b(deps|git)[\\/-]+' + $o + '(?=$|[\\/"''`\s;:,)\]-])|\b' + $o + '-(wt|judge|deps)\b)'
 $marker = 'names-check: legacy'
 $binary = '\.(png|jpg|jpeg|gif|ico|wav|mp3|flac|ogg|onnx|bin|zip|exe|dll|lib|pdb)$'
 
+$base = ''
 if ($Path) {
     $p = Resolve-Path $Path
+    $base = if (Test-Path $p -PathType Container) { $p.Path } else { Split-Path $p.Path -Parent }
     $files = if (Test-Path $p -PathType Container) { Get-ChildItem $p -Recurse -File | ForEach-Object { $_.FullName } } else { @($p.Path) }
 } else {
     Push-Location $root
@@ -43,7 +47,12 @@ if ($Path) {
 
 $hits = 0
 foreach ($f in $files) {
-    $rel = if ($f.StartsWith($root)) { $f.Substring($root.Length).TrimStart('\', '/').Replace('\', '/') } else { $f }
+    # Only the part of a path inside the repo (or inside -Path when that lies elsewhere) is checked as a file
+    # name: the folders above it (e.g. a temp or tool folder named after the repo folder) are not its files.
+    $rel = if ($f.StartsWith($root + [IO.Path]::DirectorySeparatorChar)) { $f.Substring($root.Length) }
+           elseif ($base -and $f.StartsWith($base)) { $f.Substring($base.Length) }
+           else { [IO.Path]::GetFileName($f) }
+    $rel = $rel.TrimStart('\', '/').Replace('\', '/')
     foreach ($r in $rules) {
         $name = if ($r.allowLegacy) { [regex]::Replace($rel, $allowedPaths, '') } else { $rel }
         if ([regex]::IsMatch($name, $r.re)) { Write-Output ("{0}: file name: {1}" -f $rel, $r.what); $hits++ }
