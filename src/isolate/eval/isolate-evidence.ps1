@@ -1,8 +1,9 @@
-# Isolate solo: screenshots at 1600x900 (dev-only).
-#   .\src\isolate\eval\isolate-evidence.ps1 -Eval <isolate_eval.json> [-Out build\isolate-shots]
-# Private RIFFRIDER_CACHE with junctions to the shared stems/models (Bad Sign's cached stems load, so
-# "Use the guitar stem" reads "stems ready"; nothing is re-separated). No audio device is opened.
-param([Parameter(Mandatory = $true)][string]$Eval, [string]$Out = '')
+# Isolate solo: screenshots at 1600x900 (and one at 1280x720) (dev-only).
+#   .\src\isolate\eval\isolate-evidence.ps1 [-Out build\isolate-shots]
+# Private RIFFRIDER_CACHE with junctions to the shared stems/models (Bad Sign's cached stems load, so the
+# guitar stem shot fits from the stem and the edit toolbar is shown with stems loaded; the excerpts have no
+# stems, so their fits run the guitar finder). No audio device is opened.
+param([string]$Out = '')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 if (-not $Out) { $Out = Join-Path $root 'build\isolate-shots' }
@@ -10,7 +11,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 Get-ChildItem $Out -Filter *.png | Remove-Item
 $run = Join-Path $root 'tools\run-headless.ps1'
 $song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
-$harkee = 'C:\dev\deps\riffmaster\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
+$set = 'C:\dev\deps\riffmaster\media\stemseval\guitar'
 $shared = & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1')
 $cache = Join-Path $env:TEMP 'riffrider-isolate-shots-cache'
 function Remove-Cache {
@@ -21,23 +22,26 @@ Remove-Cache
 New-Item -ItemType Directory -Force $cache | Out-Null
 foreach ($d in 'stems', 'models') { cmd /c mklink /J (Join-Path $cache $d) (Join-Path $shared $d) | Out-Null }
 $env:RIFFRIDER_CACHE = $cache
+if (-not $env:RM_TIMEOUT) { $env:RM_TIMEOUT = 600 }
 
-# Harkee's tuned box (handles + stereo window) from the evaluation
-$rows = Get-Content $Eval -Raw | ConvertFrom-Json
-$hk = ($rows | Where-Object { $_.track -eq 'Surplus Stems - Harkee' }).b2.spec
-if (-not $hk) { $hk = 'f=600-1500,amount=-40,pan=0..1' }
-
-function Shot($name, [string[]]$argv) {
+function Shot($name, [string]$size, [string[]]$argv) {
     Write-Output "== $name"
-    & $run --window 1600x900 --no-audio @argv --screenshot (Join-Path $Out "$name.png") --screenshot-delay 900 |
-        Select-String 'error|isolate:|screenshot|exit=' | ForEach-Object { "   $_" }
+    & $run --window $size --no-audio @argv --screenshot (Join-Path $Out "$name.png") --screenshot-delay 900 |
+        Select-String 'error|isolate-fit:|isolate-keys:|screenshot|exit=' | ForEach-Object { "   $_" }
 }
-# Bad Sign, guitar-heavy outro (2:36): handles on the solo's register (1-4 kHz: the band where the guitar
-# stem most outweighs the rest in 2:30-2:55, kept within 7 dB)
-Shot '01_handles-on-the-guitar-solo-2m36' @('--load', $song, '--stems-wait', '--seek', '156', '--isolate', 'f=1000-4000,amount=-40')
-Shot '02_stereo-window-on-guitar-right' @('--load', $song, '--stems-wait', '--seek', '156', '--isolate', 'f=1000-4000,amount=-40,pan=0.3..1')
-Shot '03_slowed-75-in-a-loop' @('--load', $song, '--stems-wait', '--loop', '150:166', '--speed', '0.75', '--seek', '156', '--isolate', 'f=1000-4000,amount=-40,pan=0.3..1')
-Shot '04_excerpt-harkee-tuned-box' @('--load', $harkee, '--seek', '17.2', '--isolate', $hk)
-Shot '05_lead-guitar-solo-preset-rest-muted' @('--load', $song, '--stems-wait', '--seek', '156', '--isolate-preset', 'lead', '--isolate', 'preset=lead,amount=mute')
+$solo = Join-Path $set 'AlbumDB - No More Mr Nice Guy\mixture.wav'     # lead solo + harmony over the band
+$acoustic = Join-Path $set 'AlbumDB - Take On The Seas\mixture.wav'    # acoustic + electric solo parts
+# 1. Fit to the solo on a guitar solo passage (no stems: the guitar finder listens to the loop)
+Shot '01_fit-to-the-solo_lead-solo-loop' '1600x900' @('--load', $solo, '--loop', '4:16', '--seek', '9', '--isolate-fit', 'auto')
+# 2. Fit with Snap and the loop's notes inside the band
+Shot '02_fit_snap_notes-in-band' '1600x900' @('--load', $acoustic, '--loop', '4:17', '--seek', '10', '--isolate-fit', 'auto')
+# 3. Fine adjustment: High handle selected, a semitone up then 5 cents down (arrow keys), hint shown
+Shot '03_fine-adjust_arrow-keys' '1600x900' @('--load', $solo, '--loop', '4:16', '--seek', '9', '--isolate-fit', 'auto', '--isolate-keys', 'high,right,shift+left')
+# 4. The same fit with Fuller tone (an octave either side kept at -24 dB)
+Shot '04_fit_fuller-tone' '1600x900' @('--load', $solo, '--loop', '4:16', '--seek', '9', '--isolate', 'fuller=on', '--isolate-fit', 'auto')
+# 5. Stems loaded: fit from the guitar stem (instant); the edit toolbar keeps Amplify / Normalize labels
+Shot '05_stems-loaded_fit-from-guitar-stem_toolbar-labels' '1600x900' @('--load', $song, '--stems-wait', '--loop', '150:163', '--seek', '156', '--isolate-fit', 'auto')
+# 6. Lead guitar solo preset with a loop = the fit; compact panel at 1280x720
+Shot '06_lead-preset-fits_1280x720' '1280x720' @('--load', $song, '--stems-wait', '--loop', '150:163', '--seek', '156', '--isolate-preset', 'lead')
 Remove-Cache
 Write-Output "screenshots in $Out"

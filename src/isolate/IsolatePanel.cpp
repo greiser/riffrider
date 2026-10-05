@@ -1,6 +1,9 @@
 #include "isolate/IsolatePanel.h"
 
 #include "app/AppContext.h"
+#include "app/PracticePanel.h"
+#include "loop/LoopControls.h"
+#include "waveform/WaveformPanel.h"
 #include "stems/StemsPanel.h"
 #include "ui/Theme.h"
 #include "ui/Widgets.h"
@@ -10,6 +13,7 @@
 #include <wx/graphics.h>
 #include <wx/sizer.h>
 #include <wx/textctrl.h>
+#include <wx/wrapsizer.h>
 
 #include <algorithm>
 #include <cctype>
@@ -58,6 +62,15 @@ std::string NoteName(double hz)
     return std::string(names[((m % 12) + 12) % 12]) + std::to_string(oct);
 }
 
+std::string NoteWithCents(double hz)
+{
+    if (hz <= 0) return "";
+    const double m = MidiOf(hz);
+    const int c = int(std::lround((m - std::round(m)) * 100.0));
+    if (c == 0) return NoteName(hz);
+    return NoteName(hz) + (c > 0 ? " +" : " ") + std::to_string(c) + "c";
+}
+
 bool ParseHz(const std::string& in, double& hz)
 {
     std::string s;
@@ -99,8 +112,10 @@ public:
         m_text->SetForegroundColour(ui::C(ui::pal::accentHi));
         m_text->SetFont(ui::Font(ui::Type::BodyStrong));
         m_text->SetMinSize(wxSize(FromDIP(78), -1));
-        m_text->SetToolTip(high ? "High handle: type a frequency (e.g. 5000, 5k, 4.5 kHz) and press Enter.  Up/Down: a semitone."
-                                : "Low handle: type a frequency (e.g. 700, 0.7k, 700 Hz) and press Enter.  Up/Down: a semitone.");
+        m_text->SetToolTip(high ? "High handle: type a frequency (e.g. 5000, 5k, 4.5 kHz) and press Enter.  Up/Down: a semitone "
+                                  "(Shift: 5 cents, Ctrl+Shift: 1 cent)."
+                                : "Low handle: type a frequency (e.g. 700, 0.7k, 700 Hz) and press Enter.  Up/Down: a semitone "
+                                  "(Shift: 5 cents, Ctrl+Shift: 1 cent).");
         auto* s = new wxBoxSizer(wxHORIZONTAL);
         s->Add(m_text, 1, wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, FromDIP(8));
         SetSizer(s);
@@ -121,11 +136,11 @@ public:
         m_text->Bind(wxEVT_KEY_DOWN, [this](wxKeyEvent& e) {
             const int k = e.GetKeyCode();
             if (k == WXK_UP || k == WXK_DOWN || k == WXK_NUMPAD_UP || k == WXK_NUMPAD_DOWN)
-                nudge(k == WXK_UP || k == WXK_NUMPAD_UP ? 1 : -1, e.ShiftDown());
+                nudge(k == WXK_UP || k == WXK_NUMPAD_UP ? 1 : -1, e.ShiftDown() ? (e.ControlDown() ? 2 : 1) : 0);
             else if (k == WXK_ESCAPE) { m_dirty = false; m_error = false; show(); Refresh(); }
             else e.Skip();
         });
-        auto wheel = [this](wxMouseEvent& e) { if (e.GetWheelRotation()) nudge(e.GetWheelRotation() > 0 ? 1 : -1, e.ShiftDown()); };
+        auto wheel = [this](wxMouseEvent& e) { if (e.GetWheelRotation()) nudge(e.GetWheelRotation() > 0 ? 1 : -1, e.ShiftDown() ? 1 : 0); };
         m_text->Bind(wxEVT_MOUSEWHEEL, wheel);
         Bind(wxEVT_MOUSEWHEEL, wheel);
         Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent&) { m_text->SetFocus(); });
@@ -170,14 +185,11 @@ public:
     }
 
 private:
-    void nudge(int dir, bool fine)
+    void nudge(int dir, int fine)
     {
         if (m_dirty && !commit()) return;
-        Params p = m_owner->params();
-        double& v = m_high ? p.highHz : p.lowHz;
-        v = std::clamp(v * std::exp2(dir * (fine ? 0.1 : 1.0) / 12.0), kMinHz, kMaxHz);
-        if (p.lowHz > p.highHz) return;
-        m_owner->setParams(p);
+        m_owner->selectHandle(m_high ? 1 : 0);
+        m_owner->nudgeHandle(m_high, dir, fine);
         show();
         if (m_text->HasFocus()) m_text->SelectAll();
     }
@@ -222,10 +234,18 @@ public:
         Bind(wxEVT_LEAVE_WINDOW, [this](wxMouseEvent&) { m_hoverX = -1; Refresh(false); });
         Bind(wxEVT_MOUSEWHEEL, &SpectrumView::onWheel, this);
         Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { Refresh(false); e.Skip(); });
-        SetToolTip("Drag the Low and High handles onto the solo (or drag the band to move both). "
-                   "Click outside the band to move the nearest handle there; double-click a handle to type its frequency. "
+        // Arrow keys while the spectrum has the focus (click it): before the frame's own shortcuts.
+        Bind(wxEVT_CHAR_HOOK, [this](wxKeyEvent& e) {
+            if (!m_owner->sendSpectrumKey(e.GetKeyCode(), e.ShiftDown(), e.ControlDown())) e.Skip();
+        });
+        Bind(wxEVT_SET_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
+        Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
+        SetToolTip("Drag the Low and High handles onto the solo (or drag the band to move both); with Snap they land on notes "
+                   "(hold Shift to drag freely). Click a handle, then Left/Right move it a semitone (Shift: 5 cents, "
+                   "Ctrl+Shift: 1 cent), Up/Down move the whole band. Double-click a handle to type its frequency. "
                    "Mouse wheel: move the nearest handle a semitone.");
     }
+    bool AcceptsFocus() const override { return true; }
 
     wxRect plot() const
     {
@@ -281,6 +301,7 @@ private:
     void onDown(wxMouseEvent& e)
     {
         const int x = e.GetX();
+        if (!HasFocus()) SetFocus();
         m_drag = hit(x);
         Params p = m_owner->params();
         if (m_drag == Drag::None) {
@@ -291,6 +312,7 @@ private:
             m_owner->setParams(p, false);
         }
         m_lastDrag = m_drag;
+        if (m_drag == Drag::Low || m_drag == Drag::High) m_owner->selectHandle(m_drag == Drag::High ? 1 : 0);
         m_downX = x;
         m_downLo = p.lowHz;
         m_downHi = p.highHz;
@@ -308,11 +330,14 @@ private:
             return;
         }
         Params p = m_owner->params();
+        const bool snap = m_owner->snap() && !e.ShiftDown();   // Shift: drag freely
         const double minRatio = std::exp2(1.0 / 12.0);   // the band is at least a semitone wide
-        if (m_drag == Drag::Low) p.lowHz = std::min(hzOf(e.GetX()), p.highHz / minRatio);
-        else if (m_drag == Drag::High) p.highHz = std::max(hzOf(e.GetX()), p.lowHz * minRatio);
+        auto at = [&](double hz) { return snap ? SnapToNote(hz) : hz; };
+        if (m_drag == Drag::Low) p.lowHz = std::min(at(hzOf(e.GetX())), p.highHz / minRatio * (snap ? 1.0001 : 1.0));
+        else if (m_drag == Drag::High) p.highHz = std::max(at(hzOf(e.GetX())), p.lowHz * minRatio / (snap ? 1.0001 : 1.0));
         else {
-            const double ratio = hzOf(e.GetX()) / hzOf(m_downX);
+            double ratio = hzOf(e.GetX()) / hzOf(m_downX);
+            if (snap) ratio = std::exp2(std::round(12.0 * std::log2(ratio)) / 12.0);   // whole semitones
             double lo = m_downLo * ratio, hi = m_downHi * ratio;
             if (lo < kMinHz) { hi *= kMinHz / lo; lo = kMinHz; }
             if (hi > kMaxHz) { lo *= kMaxHz / hi; hi = kMaxHz; }
@@ -344,13 +369,11 @@ private:
     void onWheel(wxMouseEvent& e)
     {
         if (!e.GetWheelRotation()) return;
-        Params p = m_owner->params();
+        const Params& p = m_owner->params();
         const double hz = hzOf(e.GetX());
         const bool low = std::abs(std::log(hz / p.lowHz)) <= std::abs(std::log(hz / p.highHz));
-        double& v = low ? p.lowHz : p.highHz;
-        v = std::clamp(v * std::exp2((e.GetWheelRotation() > 0 ? 1.0 : -1.0) / 12.0), kMinHz, kMaxHz);
-        if (p.lowHz >= p.highHz) return;
-        m_owner->setParams(p);
+        m_owner->selectHandle(low ? 0 : 1);
+        m_owner->nudgeHandle(!low, e.GetWheelRotation() > 0 ? 1 : -1, e.ShiftDown() ? 1 : 0);
     }
 
     void onPaint(wxPaintEvent&)
@@ -428,13 +451,13 @@ private:
                     const double t = std::clamp(fb2 - b0, 0.0, 1.0);
                     vin = L.db[size_t(b0)] * (1 - t) + L.db[size_t(b0 + 1)] * t;
                     const double pan = L.pan[size_t(b0)] * (1 - t) + L.pan[size_t(b0 + 1)] * t;
-                    double keep = BandWeight(hzOf(x), p.lowHz, p.highHz, p.edgeOct);
+                    double keep = KeepWeight(hzOf(x), p.lowHz, p.highHz, p.edgeOct, p.fuller ? 1.0 : 0.0);
                     if (p.panOn) keep *= PanWeight(pan, p.panLo, p.panHi);
                     vout = vin + 20.0 * std::log10(std::max(1e-6, gOut + (1 - gOut) * keep));
                 } else {
                     for (int b = ba; b <= bb; ++b) {
                         vin = std::max(vin, double(L.db[size_t(b)]));
-                        double keep = BandWeight(b * binHz, p.lowHz, p.highHz, p.edgeOct);
+                        double keep = KeepWeight(b * binHz, p.lowHz, p.highHz, p.edgeOct, p.fuller ? 1.0 : 0.0);
                         if (p.panOn) keep *= PanWeight(L.pan[size_t(b)], p.panLo, p.panHi);
                         vout = std::max(vout, L.db[size_t(b)] + 20.0 * std::log10(std::max(1e-6, gOut + (1 - gOut) * keep)));
                     }
@@ -495,14 +518,60 @@ private:
             gc->DrawText("GUITAR NOTES E2-E6", ga + FromDIP(4), y - h - FromDIP(1));
         }
 
+        // notes the loop plays (after a fit): bright inside the band, labeled; dim outside
+        {
+            const FitResult& fit = m_owner->lastFit();
+            const double y = pr.GetBottom() - FromDIP(3.5);   // on the guitar note range line
+            double lastLabelEnd = -1e9;
+            std::vector<LoopNote> ns = fit.notes;
+            std::sort(ns.begin(), ns.end(), [](const LoopNote& a, const LoopNote& b) { return a.midi < b.midi; });
+            gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text));
+            for (const auto& n : ns) {
+                const double f = NoteHz(n.midi), x = xOf(f);
+                if (x < pr.x || x > pr.GetRight()) continue;
+                const bool in = f >= p.lowHz * std::exp2(-0.5 / 12) && f <= p.highHz * std::exp2(0.5 / 12);
+                const double r = FromDIP(2.0 + 2.5 * std::min(1.0, n.share * 3.0));
+                gc->SetPen(*wxTRANSPARENT_PEN);
+                gc->SetBrush(wxBrush(in ? A(ui::pal::accentHi, 255) : A(kGuitarColor, 120)));
+                gc->DrawEllipse(x - r, y - r, 2 * r, 2 * r);
+                if (in) {
+                    const wxString t = wxString::FromUTF8(NoteLabel(n.midi));
+                    double w, h;
+                    gc->GetTextExtent(t, &w, &h);
+                    if (x - w / 2 > lastLabelEnd + FromDIP(3)) {
+                        gc->DrawText(t, x - w / 2, y - r - h - FromDIP(1));
+                        lastLabelEnd = x + w / 2;
+                    }
+                }
+            }
+        }
+
+        // band width (semitones) inside the band
+        {
+            const double st = 12.0 * std::log2(p.highHz / p.lowHz);
+            const double rs = std::round(st);
+            const wxString full = std::abs(st - rs) < 0.005 ? wxString::Format("%.0f semitone%s", rs, rs == 1 ? "" : "s")
+                                                            : wxString::Format("%.2f semitones", st);
+            const wxString shortT = std::abs(st - rs) < 0.005 ? wxString::Format("%.0f st", rs) : wxString::Format("%.1f st", st);
+            gc->SetFont(ui::Font(ui::Type::Small), A(ui::pal::accentHi, on ? 255 : 160));
+            double w, h;
+            gc->GetTextExtent(full, &w, &h);
+            const wxString& t = (xh - xl) > w + FromDIP(10) ? full : shortT;
+            gc->GetTextExtent(t, &w, &h);
+            if ((xh - xl) > w + FromDIP(6)) gc->DrawText(t, (xl + xh - w) / 2, pr.y + FromDIP(8));
+        }
+
         // handles with their exact frequency + note
+        const bool focus = HasFocus();
+        const int sel = m_owner->selectedHandle();
         auto handle = [&](double x, double hz, bool high) {
             const bool hot = (m_drag == (high ? Drag::High : Drag::Low)) ||
                              (m_drag == Drag::None && m_hoverX >= 0 && hit(m_hoverX) == (high ? Drag::High : Drag::Low));
-            const wxColour c = on ? ui::C(hot ? ui::pal::text : ui::pal::accentHi) : ui::C(ui::pal::text2);
-            gc->SetPen(wxPen(c, FromDIP(hot ? 3 : 2)));
+            const bool selected = focus && sel == (high ? 1 : 0);
+            const wxColour c = on ? ui::C(hot || selected ? ui::pal::text : ui::pal::accentHi) : ui::C(ui::pal::text2);
+            gc->SetPen(wxPen(c, FromDIP(hot || selected ? 3 : 2)));
             gc->StrokeLine(x, pr.y, x, pr.GetBottom());
-            const wxString t = wxString::FromUTF8(FormatHz(hz) + "  " + NoteName(hz));
+            const wxString t = wxString::FromUTF8(FormatHz(hz) + "  " + NoteWithCents(hz));
             gc->SetFont(ui::Font(ui::Type::BodyStrong), ui::C(on ? ui::pal::onAccent : ui::pal::text));
             double w, h;
             gc->GetTextExtent(t, &w, &h);
@@ -518,9 +587,28 @@ private:
             gc->SetPen(wxPen(ui::C(ui::pal::bg0), FromDIP(1)));
             gc->SetBrush(wxBrush(c));
             gc->DrawRoundedRectangle(x - FromDIP(4), ky - FromDIP(14), FromDIP(8), FromDIP(28), FromDIP(3));
+            if (selected) {   // keyboard focus ring: the arrow keys move this handle
+                gc->SetPen(wxPen(ui::C(ui::pal::accentHi), FromDIP(1.5)));
+                gc->SetBrush(*wxTRANSPARENT_BRUSH);
+                gc->DrawRoundedRectangle(x - FromDIP(7), ky - FromDIP(17), FromDIP(14), FromDIP(34), FromDIP(5));
+            }
         };
         handle(xl, p.lowHz, false);
         handle(xh, p.highHz, true);
+        if (focus) {   // fine-adjust hint
+            const wxString t = wxString::Format("%s handle:  Left/Right a semitone%s,  Shift 5 cents,  Ctrl+Shift 1 cent,  Up/Down the band",
+                                                sel ? "High" : "Low", m_owner->snap() ? " (snapped)" : "");
+            gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text2));
+            double w, h;
+            gc->GetTextExtent(t, &w, &h);
+            if (w < pr.width - FromDIP(16)) {
+                const double hx = pr.GetRight() - w - FromDIP(10), hy = pr.GetBottom() - h - FromDIP(30);
+                ui::FillRoundRect(gc.get(), wxRect(int(hx) - FromDIP(6), int(hy) - FromDIP(3), int(w) + FromDIP(12), int(h) + FromDIP(6)), FromDIP(4),
+                                  wxColour(6, 7, 10, 220), ui::C(ui::pal::line));
+                gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text2));
+                gc->DrawText(t, hx, hy);
+            }
+        }
 
         // pointer readout
         if (m_hoverX >= pr.x && m_hoverX <= pr.GetRight() && m_drag == Drag::None) {
@@ -730,10 +818,12 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     auto* col = new wxPanel(this);
     col->SetBackgroundColour(ui::C(ui::pal::bg1));
     auto* head = new wxBoxSizer(wxHORIZONTAL);
+    m_head = head;
     head->Add(new ui::Caption(col, "ISOLATE SOLO", ui::pal::text, ui::Type::BodyStrong), 0, wxALIGN_CENTER_VERTICAL);
     head->AddSpacer(FromDIP(12));
     m_onSw = new ui::Switch(col, wxID_ANY, "On");
-    m_onSw->SetToolTip("Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.");
+    m_onSw->SetToolTip("Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  "
+                       "No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.");
     head->Add(m_onSw, 0, wxALIGN_CENTER_VERTICAL);
     head->AddStretchSpacer();
     m_close = new ui::Button(col, wxID_ANY, "", ui::Icon::Close, ui::Button::Kind::Ghost);
@@ -741,6 +831,19 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     head->Add(m_close, 0, wxALIGN_CENTER_VERTICAL);
 
     auto* sub = new ui::Caption(col, "Keeps the band between the handles; turns the rest down.", ui::pal::text3, ui::Type::Small);
+
+    // Fit to the solo: one click sets the handles from the guitar in the loop / selection.
+    auto* fitRow = new wxBoxSizer(wxHORIZONTAL);
+    m_fitRow = fitRow;
+    m_fitBtn = new ui::Button(col, wxID_ANY, "Fit to the solo", ui::Icon::Wand, ui::Button::Kind::Primary);
+    m_fitBtn->SetToolTip("Set the handles from the loop (or the selection; without either, the 13 s around the playhead): "
+                         "finds the band where the guitar is strongest against the rest, keeping as much of the guitar's tone as "
+                         "it can. Uses the guitar stem when the song is split, otherwise listens for the guitar in up to 13 s "
+                         "of the loop (about 20 s the first time). Click again to cancel.");
+    m_fitText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
+    m_fitText->SetMinSize(wxSize(FromDIP(250), -1));
+    fitRow->Add(m_fitBtn, 0, wxALIGN_CENTER_VERTICAL);
+    fitRow->Add(m_fitText, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(10));
 
     auto* presets = new wxBoxSizer(wxHORIZONTAL);
     for (const auto& pr : Presets()) {
@@ -761,6 +864,16 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     hz->AddSpacer(FromDIP(14));
     hz->Add(new ui::Caption(col, "High", ui::pal::text2, ui::Type::Body), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(6));
     hz->Add(m_high, 0, wxALIGN_CENTER_VERTICAL);
+    hz->AddSpacer(FromDIP(14));
+    m_snapSw = new ui::Switch(col, wxID_ANY, "Snap to notes");
+    m_snapSw->SetToolTip("Handles land on note frequencies when dragged, scrolled or moved with the arrow keys "
+                         "(hold Shift while dragging to move freely; typed frequencies stay exact)");
+    hz->Add(m_snapSw, 0, wxALIGN_CENTER_VERTICAL);
+
+    m_bandText = new ui::Caption(col, "", ui::pal::text2, ui::Type::Small);
+    m_bandText->SetMinSize(wxSize(FromDIP(300), -1));
+    m_notesText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
+    m_notesText->SetMinSize(wxSize(FromDIP(300), -1));
 
     auto* amt = new wxBoxSizer(wxHORIZONTAL);
     amt->Add(new ui::Caption(col, "Rest", ui::pal::text2, ui::Type::Body), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(6));
@@ -775,35 +888,39 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_mute->SetToolTip("Silence everything outside the band completely");
     amt->Add(m_mute, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
 
+    m_fullerSw = new ui::Switch(col, wxID_ANY, "Fuller tone");
+    m_fullerSw->SetToolTip("Keeps an octave either side of the band at -24 dB, so a narrow band keeps the notes' body and overtones "
+                           "and does not sound thin (a little less isolation)");
     m_panSw = new ui::Switch(col, wxID_ANY, "Narrow by stereo position");
     m_panSw->SetToolTip("Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.");
     m_panText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
     m_stemSw = new ui::Switch(col, wxID_ANY, "Use the guitar stem");
     m_stemSw->SetToolTip("Inside the band, play the separated guitar stem instead of the full mix (needs the song's stems)");
     m_stemText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
-    m_footer = new ui::Caption(col, "No added delay (look-ahead filter, 46 ms window). Any speed, loops, count-in, edits.",
-                               ui::pal::text3, ui::Type::Small);
 
     m_sub = sub;
     auto* cs = new wxBoxSizer(wxVERTICAL);
     cs->Add(head, 0, wxEXPAND);
     cs->Add(sub, 0, wxTOP, FromDIP(2));
-    m_gaps[0] = cs->Add(presets, 0, wxTOP, FromDIP(10));
-    m_gaps[1] = cs->Add(hz, 0, wxTOP, FromDIP(10));
-    m_gaps[2] = cs->Add(amt, 0, wxEXPAND | wxTOP, FromDIP(8));
-    // The two switches: one under the other, or side by side in a short window (setCompact).
+    m_gaps[0] = m_fitRowItem = cs->Add(fitRow, 0, wxEXPAND | wxTOP, FromDIP(8));
+    cs->Add(presets, 0, wxTOP, FromDIP(6));
+    m_gaps[1] = cs->Add(hz, 0, wxTOP, FromDIP(8));
+    cs->Add(m_bandText, 0, wxEXPAND | wxTOP, FromDIP(4));
+    cs->Add(m_notesText, 0, wxEXPAND | wxTOP, FromDIP(1));
+    m_gaps[2] = cs->Add(amt, 0, wxEXPAND | wxTOP, FromDIP(6));
+    // The switches in two rows: Fuller tone + stereo window, then the guitar stem.
     m_switches = new wxBoxSizer(wxVERTICAL);
-    auto* panRow = new wxBoxSizer(wxHORIZONTAL);
-    panRow->Add(m_panSw, 0, wxALIGN_CENTER_VERTICAL);
-    panRow->Add(m_panText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
-    m_switches->Add(panRow, 0);
+    auto* row1 = new wxBoxSizer(wxHORIZONTAL);
+    row1->Add(m_fullerSw, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(18));
+    row1->Add(m_panSw, 0, wxALIGN_CENTER_VERTICAL);
+    row1->Add(m_panText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
+    m_switches->Add(row1, 0);
     auto* stemRow = new wxBoxSizer(wxHORIZONTAL);
     stemRow->Add(m_stemSw, 0, wxALIGN_CENTER_VERTICAL);
     stemRow->Add(m_stemText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
     m_stemItem = m_switches->Add(stemRow, 0, wxTOP, FromDIP(6));
     m_gaps[3] = cs->Add(m_switches, 0, wxTOP, FromDIP(8));
     cs->AddStretchSpacer();
-    cs->Add(m_footer, 0, wxTOP, FromDIP(6));
     col->SetSizer(cs);
     m_col = col;
 
@@ -826,6 +943,12 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     });
     m_mute->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Params p = m_p; p.mute = !p.mute; setParams(p); });
     m_panSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.panOn = e.GetInt() != 0; setParams(p); });
+    m_fullerSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.fuller = e.GetInt() != 0; setParams(p); });
+    m_snapSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { setSnap(e.GetInt() != 0); });
+    m_fitBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        if (m_finder.running()) { m_finder.cancel(); return; }
+        fitToSolo();
+    });
     m_stemSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.useStem = e.GetInt() != 0; setParams(p); });
 
     m_filter->setParams(m_p);
@@ -884,7 +1007,218 @@ bool IsolatePanel::applyPreset(const std::string& id)
     p.highHz = pr->highHz;
     p.on = true;
     setParams(p);
+    // Lead guitar solo with a loop or selection: fit the handles to the solo there (the preset's
+    // handles are the starting point until the fit is done).
+    if (std::string(pr->id) == "lead" && hasLoopOrSelection()) fitToSolo();
     return true;
+}
+
+// ---------------------------------------------------------------------------
+// Fit to the solo
+// ---------------------------------------------------------------------------
+bool IsolatePanel::hasLoopOrSelection() const
+{
+    if (m_rangeB > m_rangeA) return true;
+    auto* pp = dynamic_cast<PracticePanel*>(GetParent());
+    if (!pp) return false;
+    if (pp->waveform() && pp->waveform()->hasSelection() && pp->waveform()->selectionEnd() > pp->waveform()->selectionStart()) return true;
+    return pp->loopControls() && pp->loopControls()->hasRegion();
+}
+
+bool IsolatePanel::fitRange(int64_t& a, int64_t& b, std::string& what) const
+{
+    const AudioDataPtr track = AppContext::Get().track();
+    if (!track || track->frames() <= 0) return false;
+    const int64_t len = track->frames();
+    if (m_rangeB > m_rangeA) {
+        a = std::clamp<int64_t>(m_rangeA, 0, len);
+        b = std::clamp<int64_t>(m_rangeB, 0, len);
+        what = "range";
+        return b > a;
+    }
+    auto* pp = dynamic_cast<PracticePanel*>(GetParent());
+    WaveformPanel* w = pp ? pp->waveform() : nullptr;
+    if (w && w->hasSelection() && w->selectionEnd() > w->selectionStart()) {
+        a = w->selectionStart();
+        b = w->selectionEnd();
+        what = "selection";
+        return true;
+    }
+    if (pp && pp->loopControls() && pp->loopControls()->hasRegion()) {
+        a = pp->loopControls()->loopA();
+        b = pp->loopControls()->loopB();
+        what = "loop";
+        return true;
+    }
+    const int64_t pos = AppContext::Get().engine().position(), half = SecondsToFrames(6.7);
+    a = std::max<int64_t>(0, std::min(pos - half, len - 2 * half));
+    b = std::min(len, a + 2 * half);
+    what = "playhead";
+    return b > a;
+}
+
+void IsolatePanel::fitToSolo(bool wait)
+{
+    FitRequest r;
+    r.mix = AppContext::Get().track();
+    if (!r.mix || !fitRange(r.a, r.b, m_fitWhat)) return;
+    if (m_stemReady && m_stems) {
+        if (auto mx = m_stems->mixer())
+            for (int i = 0; i < mx->stemCount(); ++i)
+                if (mx->name(i) == "guitar" && mx->stem(i)) { r.guitar = mx->stem(i); r.guitarOffset = mx->stemOffset(); }
+    }
+    r.params = m_p;
+    r.allowFinder = m_finderAllowed;
+    if (wait) {
+        applyFit(m_finder.runBlocking(r));
+        return;
+    }
+    m_finder.start(r);
+    FitResult done;
+    if (m_finder.poll(done)) applyFit(done);   // a stem or a cached analysis: instant
+    else syncFitText();
+}
+
+void IsolatePanel::applyFit(const FitResult& r)
+{
+    if (r.ok) {
+        m_fit = r;
+        Params p = m_p;
+        p.lowHz = r.lowHz;
+        p.highHz = r.highHz;
+        p.on = true;
+        setParams(p);
+    } else if (r.detail != "canceled") {
+        m_fit = r;
+    }
+    syncFitText();
+    syncControls();
+}
+
+wxString IsolatePanel::fitStatus() const
+{
+    if (m_finder.running())
+        return wxString::FromUTF8(m_finder.stage()) + wxString::Format("...  %d%%", int(std::lround(m_finder.progress() * 100)));
+    if (!m_fit.ok)
+        return m_fit.detail.empty() ? wxString("Finds the band where the guitar is strongest") : wxString::FromUTF8("Fit failed: " + m_fit.detail);
+    auto mmss = [](int64_t f) {
+        const double t = FramesToSeconds(f);
+        return wxString::Format("%d:%04.1f", int(t / 60), std::fmod(t, 60.0));
+    };
+    const wxString where = m_fitWhat == "playhead" ? wxString("the playhead")
+                                                   : wxString::FromUTF8(m_fitWhat) + " " + mmss(m_fit.a) + "-" + mmss(m_fit.b);
+    if (m_fit.source == "spectrum") return "Fitted to " + where + " (spectrum only)";
+    return "Fitted to " + where + (m_fit.source == "guitar stem" ? wxString(" (guitar stem)") : wxString(""));
+}
+
+wxString IsolatePanel::bandText() const { return m_bandText ? m_bandText->GetLabel() : wxString(); }
+
+void IsolatePanel::syncFitText()
+{
+    if (!m_fitText) return;
+    m_fitText->SetLabel(fitStatus());
+    m_fitText->setColor(m_finder.running() ? ui::pal::accentHi : m_fit.ok ? ui::pal::text2 : ui::pal::text3);
+    m_fitBtn->SetLabel(m_finder.running() ? "Cancel fit" : "Fit to the solo");
+    m_fitBtn->GetParent()->Layout();
+}
+
+std::string IsolatePanel::bandSummary() const
+{
+    const double st = 12.0 * std::log2(m_p.highHz / m_p.lowHz);
+    char b[160];
+    if (std::abs(st - std::round(st)) < 0.005)
+        std::snprintf(b, sizeof b, "Band %s to %s, %.0f semitone%s", NoteWithCents(m_p.lowHz).c_str(), NoteWithCents(m_p.highHz).c_str(),
+                      std::round(st), std::round(st) == 1 ? "" : "s");
+    else
+        std::snprintf(b, sizeof b, "Band %s to %s, %.2f semitones", NoteWithCents(m_p.lowHz).c_str(), NoteWithCents(m_p.highHz).c_str(), st);
+    return b;
+}
+
+std::string IsolatePanel::notesSummary() const
+{
+    if (m_fit.notes.empty()) return m_fit.ok ? "No clear notes in the analyzed range" : "Fit to see which of the loop's notes are in the band";
+    std::vector<int> in, over;
+    NotesInBand(m_fit.notes, m_p.lowHz, m_p.highHz, in, over);
+    auto list = [](const std::vector<int>& v, size_t max) {
+        std::string s;
+        for (size_t i = 0; i < v.size() && i < max; ++i) s += (i ? " " : "") + NoteLabel(v[i]);
+        if (v.size() > max) s += " ...";
+        return s;
+    };
+    std::string s = in.empty() ? std::string("No loop notes in the band") : "Loop notes in the band: " + list(in, 7);
+    if (!over.empty()) s += (in.empty() ? "; overtones of " : "; overtones of ") + list(over, in.empty() ? 7 : 4);
+    return s;
+}
+
+void IsolatePanel::setSnap(bool on)
+{
+    m_snap = on;
+    if (m_persist)
+        if (wxConfigBase* c = wxConfigBase::Get()) c->Write("/isolate/snap", m_snap);
+    syncControls();
+}
+
+void IsolatePanel::selectHandle(int h)
+{
+    m_selHandle = h ? 1 : 0;
+    m_spec->Refresh(false);
+}
+
+void IsolatePanel::nudgeHandle(bool high, int steps, int fine)
+{
+    if (!steps) return;
+    Params p = m_p;
+    double& v = high ? p.highHz : p.lowHz;
+    if (fine) {
+        v *= std::exp2(steps * (fine == 2 ? 0.01 : 0.05) / 12.0);
+    } else if (m_snap) {
+        // to the next note in that direction (an off-grid handle first lands on the nearest note past it)
+        const double m = MidiOf(v);
+        const double target = steps > 0 ? std::floor(m + 1e-6) + steps : std::ceil(m - 1e-6) + steps;
+        v = NoteHz(target);
+    } else {
+        v *= std::exp2(steps / 12.0);
+    }
+    v = std::clamp(v, kMinHz, kMaxHz);
+    if (p.lowHz > p.highHz) return;   // the handles never cross
+    setParams(p);
+}
+
+void IsolatePanel::focusSpectrum() { m_spec->SetFocus(); m_spec->Refresh(false); }
+
+void IsolatePanel::moveBand(int semitones)
+{
+    Params p = m_p;
+    const double r = std::exp2(semitones / 12.0);
+    p.lowHz *= r;
+    p.highHz *= r;
+    if (m_snap) {
+        p.lowHz = SnapToNote(p.lowHz);
+        p.highHz = SnapToNote(p.highHz);
+    }
+    if (p.lowHz < kMinHz || p.highHz > kMaxHz) return;
+    setParams(p);
+}
+
+bool IsolatePanel::sendSpectrumKey(int k, bool shift, bool ctrl)
+{
+    const bool left = k == WXK_LEFT || k == WXK_NUMPAD_LEFT, right = k == WXK_RIGHT || k == WXK_NUMPAD_RIGHT;
+    const bool up = k == WXK_UP || k == WXK_NUMPAD_UP, down = k == WXK_DOWN || k == WXK_NUMPAD_DOWN;
+    if (left || right) {
+        if (ctrl && !shift) return false;   // Ctrl+arrows stay the loop's keys
+        nudgeHandle(m_selHandle == 1, right ? 1 : -1, shift ? (ctrl ? 2 : 1) : 0);
+        return true;
+    }
+    if (up || down) {
+        if (ctrl) return false;
+        moveBand(up ? 1 : -1);
+        return true;
+    }
+    if (k == WXK_TAB && !ctrl && !shift) {   // Tab: the other handle
+        selectHandle(1 - m_selHandle);
+        return true;
+    }
+    return false;
 }
 
 std::string IsolatePanel::matchingPreset() const
@@ -904,12 +1238,27 @@ void IsolatePanel::setCompact(bool compact)
     // side (the stereo window's range is also on the stereo strip; the stem status moves to the
     // switch's tooltip), tightens the gaps and lowers the spectrum / stereo strip minimums.
     m_sub->Show(!compact);
-    m_footer->Show(!compact);
     m_panText->Show(!compact);
     m_stemText->Show(!compact);
+    m_notesText->Show(!compact);
+    m_bandText->Show(!compact);   // the spectrum shows the width and the handles' notes
+    // Fit to the solo: its own row with the status, or (compact) in the header row next to On.
+    const bool inHead = m_head->GetItem(m_fitBtn) != nullptr;
+    if (compact && !inHead) {
+        m_fitRow->Detach(m_fitBtn);
+        m_head->Insert(3, m_fitBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(16));
+    } else if (!compact && inHead) {
+        m_head->Detach(m_fitBtn);
+        m_fitRow->Insert(0, m_fitBtn, 0, wxALIGN_CENTER_VERTICAL);
+    }
+    m_fitText->Show(!compact);
+    m_fitRowItem->Show(!compact);
+    // The three switches in one row with short labels, or two rows.
     m_switches->SetOrientation(compact ? wxHORIZONTAL : wxVERTICAL);
-    m_stemItem->SetFlag(compact ? wxLEFT : wxTOP);
-    m_stemItem->SetBorder(FromDIP(compact ? 20 : 6));
+    m_stemItem->SetFlag(compact ? wxLEFT | wxALIGN_CENTER_VERTICAL : wxTOP);
+    m_stemItem->SetBorder(FromDIP(compact ? 18 : 6));
+    m_panSw->SetLabel(compact ? "Stereo window" : "Narrow by stereo position");
+    m_stemSw->SetLabel(compact ? "Guitar stem" : "Use the guitar stem");
     const int gaps[4] = {10, 10, 8, 8}, tight[4] = {6, 6, 6, 6};
     for (int i = 0; i < 4; ++i) m_gaps[i]->SetBorder(FromDIP(compact ? tight[i] : gaps[i]));
     m_leftItem->SetBorder(FromDIP(compact ? 6 : 8));
@@ -930,6 +1279,10 @@ void IsolatePanel::syncControls()
     m_amountText->SetLabel(m_p.mute ? wxString("muted") : wxString::Format("%+.0f dB", m_p.amountDb));
     m_mute->setChecked(m_p.mute);
     m_panSw->SetValue(m_p.panOn);
+    m_fullerSw->SetValue(m_p.fuller);
+    m_snapSw->SetValue(m_snap);
+    m_bandText->SetLabel(wxString::FromUTF8(bandSummary()));
+    m_notesText->SetLabel(wxString::FromUTF8(notesSummary()));
     m_panText->SetLabel(m_p.panOn ? wxString::FromUTF8(FormatPan(m_p.panLo) + " to " + FormatPan(m_p.panHi)) : wxString());
     m_stemSw->SetValue(m_p.useStem && m_stemReady);
     m_stemSw->Enable(m_stemReady);
@@ -955,6 +1308,8 @@ void IsolatePanel::save() const
     c->Write("/isolate/panLo", m_p.panLo);
     c->Write("/isolate/panHi", m_p.panHi);
     c->Write("/isolate/useStem", m_p.useStem);
+    c->Write("/isolate/fuller", m_p.fuller);
+    c->Write("/isolate/snap", m_snap);
 }
 
 void IsolatePanel::load()
@@ -970,6 +1325,8 @@ void IsolatePanel::load()
     c->Read("/isolate/panLo", &p.panLo, p.panLo);
     c->Read("/isolate/panHi", &p.panHi, p.panHi);
     c->Read("/isolate/useStem", &p.useStem, p.useStem);
+    c->Read("/isolate/fuller", &p.fuller, p.fuller);
+    c->Read("/isolate/snap", &m_snap, m_snap);
     p.on = false;   // Isolate always starts off
     m_p = p;
 }
@@ -977,6 +1334,7 @@ void IsolatePanel::load()
 void IsolatePanel::useDefaults()
 {
     m_persist = false;
+    m_snap = true;
     Params p;
     p.on = m_p.on;
     setParams(p, false);
@@ -1061,6 +1419,11 @@ void IsolatePanel::analyzeNow()
 void IsolatePanel::tick()
 {
     refreshStems();
+    if (m_finder.running()) {
+        FitResult r;
+        if (m_finder.poll(r)) applyFit(r);
+        else if (m_fitText && m_fitText->GetLabel() != fitStatus()) syncFitText();
+    }
     if (!IsShownOnScreen()) return;
     const int64_t pos = AppContext::Get().engine().position();
     if (pos != m_lastPos || !m_live.valid) {

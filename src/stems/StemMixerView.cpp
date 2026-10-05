@@ -765,7 +765,7 @@ void StemMixerView::drawRow(wxDC& dc, int i)
     const int px = cx + int(pan * (p.width / 2));
     dc.SetFont(ui::Font(ui::Type::Caption));
     dc.SetTextForeground(kDim);
-    // L / R at the ends (Moises-style); the exact value shows while off-center.
+    // L / R at the ends; the exact value shows while off-center.
     const wxSize lte = dc.GetTextExtent("L");
     dc.SetTextForeground(pan < -0.005f ? kText : kDim);
     dc.DrawText("L", p.x - FromDIP(8) - lte.x, py - lte.y / 2);

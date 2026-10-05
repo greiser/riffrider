@@ -176,46 +176,50 @@ void EditBar::layoutItems()
     const wxSize sz = GetClientSize();
     const int h = FromDIP(28), y = (sz.y - h) / 2, gap = FromDIP(2), sepW = FromDIP(13);
     const wxFont f = ui::Font(ui::Type::Small);
-    const bool roomy = sz.x > FromDIP(1080);
-    auto width = [&](const Item& it) {
-        if (it.id == Status) {
-            if (!m_ed->modified()) return 0;
-            return textW(f, wxString::FromUTF8("Edited \xC2\xB7 99 changes")) + FromDIP(24);
+    // Labels (Amplify, Normalize, Loop it) whenever they fit with room left for the selection readout,
+    // not at a fixed width: with stems loaded the tool row is shared with the wider guitar focus strip.
+    for (const bool roomy : {true, false}) {
+        auto width = [&](const Item& it) {
+            if (it.id == Status) {
+                if (!m_ed->modified()) return 0;
+                return textW(f, wxString::FromUTF8("Edited \xC2\xB7 99 changes")) + FromDIP(24);
+            }
+            const bool label = !it.label.empty() && (roomy || it.id == Save || it.id == History || it.id == Link);
+            return FromDIP(30) + (label ? textW(f, it.label) + FromDIP(4) : 0);
+        };
+        int x = FromDIP(6);
+        int prevGroup = 0;
+        size_t i = 0;
+        for (; i < m_items.size() && m_items[i].group <= 2; ++i) {
+            Item& it = m_items[i];
+            if (it.group != prevGroup) { x += sepW; prevGroup = it.group; }
+            it.r = wxRect(x, y, width(it), h);
+            x += it.r.width + gap;
         }
-        const bool label = !it.label.empty() && (roomy || it.id == Save || it.id == History || it.id == Link);
-        return FromDIP(30) + (label ? textW(f, it.label) + FromDIP(4) : 0);
-    };
-    int x = FromDIP(6);
-    int prevGroup = 0;
-    size_t i = 0;
-    for (; i < m_items.size() && m_items[i].group <= 2; ++i) {
-        Item& it = m_items[i];
-        if (it.group != prevGroup) { x += sepW; prevGroup = it.group; }
-        it.r = wxRect(x, y, width(it), h);
-        x += it.r.width + gap;
+        x += sepW;
+        // right block (from the right edge): Save, Status
+        int rx = sz.x - FromDIP(6);
+        for (size_t k = m_items.size(); k-- > i;) {
+            Item& it = m_items[k];
+            if (it.group != 4) break;
+            const int w = width(it);
+            rx -= w;
+            it.r = wxRect(rx, y, w, h);
+            rx -= w ? gap + FromDIP(4) : 0;
+        }
+        // group 3 just left of the right block
+        int gx = rx - FromDIP(8);
+        for (size_t k = m_items.size(); k-- > i;) {
+            Item& it = m_items[k];
+            if (it.group != 3) continue;
+            const int w = width(it) + (it.id == Link ? FromDIP(22) : 0);
+            gx -= w;
+            it.r = wxRect(gx, y, w, h);
+            gx -= gap;
+        }
+        m_selRect = wxRect(x, y, std::max(0, gx - x - FromDIP(10)), h);
+        if (m_selRect.width >= FromDIP(150)) break;
     }
-    x += sepW;
-    // right block (from the right edge): Save, Status
-    int rx = sz.x - FromDIP(6);
-    for (size_t k = m_items.size(); k-- > i;) {
-        Item& it = m_items[k];
-        if (it.group != 4) break;
-        const int w = width(it);
-        rx -= w;
-        it.r = wxRect(rx, y, w, h);
-        rx -= w ? gap + FromDIP(4) : 0;
-    }
-    // group 3 just left of the right block
-    int gx = rx - FromDIP(8);
-    for (size_t k = m_items.size(); k-- > i;) {
-        Item& it = m_items[k];
-        if (it.group != 3) continue;
-        const int w = width(it) + (it.id == Link ? FromDIP(22) : 0);
-        gx -= w;
-        it.r = wxRect(gx, y, w, h);
-        gx -= gap;
-    }
-    m_selRect = wxRect(x, y, std::max(0, gx - x - FromDIP(10)), h);
 }
 
 int EditBar::textW(const wxFont& f, const wxString& s) const

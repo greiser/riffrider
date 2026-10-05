@@ -55,7 +55,16 @@ struct Params {
     double panLo = -1.0, panHi = 1.0;
     bool useStem = false;         // inside the box: the guitar stem instead of the mix
     double edgeOct = 1.0 / 6.0;   // width of each band edge (octaves)
+    bool fuller = false;          // "Fuller tone": an octave either side of the band kept at kFullerDb
 };
+
+// "Fuller tone": a narrow band sounds thin because the notes' body and overtones outside it are
+// turned down with the rest. This keeps a soft skirt of one octave either side of the band at
+// kFullerDb (never above the band itself). Measured on the guitar eval set in
+// src/isolate/eval/results/ (more SI-SDR of the guitar for a little guitar-to-rest).
+inline constexpr double kFullerDb = -24.0;
+inline constexpr double kFullerOct = 1.0;           // skirt reach either side of the band
+inline constexpr double kFullerEdgeOct = 1.0 / 3.0;
 
 struct Preset {
     const char* id;
@@ -69,6 +78,8 @@ const Preset* FindPreset(const std::string& idOrLabel);
 
 // Mask pieces, shared by the filter and the panel's display.
 double BandWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept;   // 0..1
+// Band weight including the optional "Fuller tone" skirt (fuller = 0..1 blend; the filter glides it).
+double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double fuller) noexcept;
 double PanWeight(double pan, double lo, double hi) noexcept;                          // 0..1
 inline constexpr double kPanEdge = 0.12;   // soft edge of the stereo window (pan units)
 double OutsideGain(double amountDb, bool mute) noexcept;                              // linear
@@ -131,7 +142,7 @@ private:
         float y[kN * kChannels];
     };
     struct Glide {
-        double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0;
+        double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0;
     };
     static constexpr int kSpecRing = 8, kOutRing = 16;
 
@@ -152,7 +163,7 @@ private:
     std::vector<float> m_gain, m_keep;        // per bin
 
     // targets (UI thread)
-    std::atomic<bool> m_on{false}, m_mute{false}, m_panOn{false}, m_useStem{false};
+    std::atomic<bool> m_on{false}, m_mute{false}, m_panOn{false}, m_useStem{false}, m_fuller{false};
     std::atomic<double> m_lowHz{250}, m_highHz{3150}, m_amountDb{-40}, m_panLo{-1}, m_panHi{1}, m_edgeOct{1.0 / 6.0};
     std::atomic<const AudioData*> m_stem{nullptr};
     std::atomic<int64_t> m_stemOffset{0};

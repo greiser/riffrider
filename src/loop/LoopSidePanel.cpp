@@ -41,7 +41,7 @@ public:
         SetMinSize(FromDIP(wxSize(250, 120)));
         Bind(wxEVT_LISTBOX_DCLICK, [this](wxCommandEvent& e) { m_loop->loopSection(e.GetSelection()); });
         Bind(wxEVT_LISTBOX, [this](wxCommandEvent& e) {
-            // Single click selects and loops the section (like Moises' "Loop").
+            // Single click selects and loops the section (one click to practice it).
             if (e.GetSelection() >= 0 && e.GetSelection() != m_loop->activeSection()) m_loop->loopSection(e.GetSelection());
         });
         // Clicks on a start/end pill open the numeric editor instead of looping the row.

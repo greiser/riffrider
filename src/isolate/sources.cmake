@@ -3,6 +3,8 @@
 list(APPEND RM_SOURCES
   src/isolate/IsolateFilter.h
   src/isolate/IsolateFilter.cpp
+  src/isolate/SoloFit.h
+  src/isolate/SoloFit.cpp
   src/isolate/IsolatePanel.h
   src/isolate/IsolatePanel.cpp
   src/isolate/IsolateCli.cpp

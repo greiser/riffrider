@@ -1,14 +1,18 @@
 # Isolate solo: repeatable checks (dev-only).
-#   .\src\isolate\eval\isolate-check.ps1 -RefExe <riffrider.exe built from bb9f614> [-Out <dir>] [-SkipBench]
+#   .\src\isolate\eval\isolate-check.ps1 -RefExe <riffrider.exe of the base commit> [-Out <dir>] [-SkipBench]
 # 1. --isolate-selftest (numeric: bypass bit-exact, reconstruction, band/mute/stereo levels, no clicks on a
-#    sine while toggling and jumping; UI: handle/band drags, typed Hz, presets, mute, stereo window, on/off).
+#    sine while toggling and jumping; Fit to the solo on a known part, Fuller tone level; UI: handle/band drags,
+#    typed Hz, presets, mute, stereo window, on/off, Snap + arrow keys).
 # 2. Bit-identical renders with Isolate OFF vs the reference build: never switched on, and with settings
 #    applied but switched off (--isolate-off), at 50/75/100/125 %, in a loop, with a count-in, guitar stem soloed.
 # 3. No clicks while the box moves during playback: renders with a scripted sweep (jumps every 0.5 s,
 #    continuous drags, stereo window moving, on/off), at 100 %, at 75 % in a loop and at 50 % with a count-in,
-#    checked against the dry render (click_check.py); the detector is proven on injected clicks.
+#    checked against the dry render (click_check.py), also with Fuller tone on and with the semitone steps of
+#    Snap (a handle stepping a semitone every 0.25 s, what holding an arrow key does); the detector is proven
+#    on injected clicks.
 # 4. --rt-bench with Isolate on (zero over-budget callbacks, no underruns): 50 %, 125 % in a loop with the
-#    stereo window, guitar stem inside the band, and live UI changes.
+#    stereo window, guitar stem inside the band, live UI changes, and Fuller tone while Fit to the solo's
+#    guitar finder runs on all cores (an excerpt with no stems).
 # Private RIFFRIDER_CACHE with junctions to the shared stems/models (cached stems reused, never re-split).
 param([Parameter(Mandatory = $true)][string]$RefExe, [string]$Out = '', [switch]$SkipBench)
 $ErrorActionPreference = 'Stop'
@@ -91,8 +95,12 @@ $sweep = '150=700-5000,150.5=150-1000,151=2000-8000,151.5=300-1200@-1..-0.2,152=
 # instant handle jumps (what a preset click does), 1 s apart
 $jumps = '150=700-5000,151=700-5000,151.001=100-800,152=100-800,152.001=2000-8000,153=2000-8000,153.001=600-3000,' +
          '154=600-3000,154.001=700-5000,155=700-5000,155.001=80-300,156=80-300,156.001=1500-2000,157=1500-2000,157.001=700-5000'
+# semitone steps every 0.25 s (snap + arrow keys held), both handles
+$steps = (0..23 | ForEach-Object { $t = 150 + 0.25 * $_; $lo = 440 * [math]::Pow(2, ($_ - 12) / 12.0); '{0}={1:F3}-{2:F3},{3}={1:F3}-{2:F3}' -f $t, $lo, ($lo * 4), ($t + 0.2499) }) -join ','
 $clickCases = [ordered]@{
     'sweep-100'        = @('--seek', '150', '--render-seconds', '16')
+    'sweep-100-fuller' = @('--seek', '150', '--render-seconds', '16')
+    'semitone-steps'   = @('--seek', '150', '--render-seconds', '7')
     'jumps-100'        = @('--seek', '150', '--render-seconds', '9')
     # limiter off at other speeds: its level-dependent gain would make the louder dry render the odd one out
     'sweep-75-loop'    = @('--loop', '150:166', '--speed', '0.75', '--stretch-config', 'limiter=off', '--render-seconds', '30')
@@ -107,8 +115,9 @@ foreach ($k in $clickCases.Keys) {
     # The sweep is keyed on the SONG timeline; in the loop it returns to its first setting before B, so the
     # wrap B -> A is not also a jump of the handles (a user's handle moves are continuous in time, also across
     # a loop seam; instant jumps are covered by the jumps every 0.5 s and by the self-test).
-    $sw = if ($k -eq 'sweep-75-loop') { $sweep + ',165.9=700-5000' } elseif ($k -eq 'jumps-100') { $jumps } else { $sweep }
-    $null = Run $exe (@('--load', $song) + $a + @('--isolate', 'f=700-5000,amount=-40', '--isolate-sweep', $sw, '--render-wav', $wet, '--render-float'))
+    $sw = if ($k -eq 'sweep-75-loop') { $sweep + ',165.9=700-5000' } elseif ($k -eq 'jumps-100') { $jumps } elseif ($k -eq 'semitone-steps') { $steps } else { $sweep }
+    $spec = if ($k -eq 'sweep-100-fuller') { 'f=700-5000,amount=-40,fuller=on' } else { 'f=700-5000,amount=-40' }
+    $null = Run $exe (@('--load', $song) + $a + @('--isolate', $spec, '--isolate-sweep', $sw, '--render-wav', $wet, '--render-float'))
     $j = Join-Path $Out "click-$k.json"
     & $py (Join-Path $PSScriptRoot 'click_check.py') $dry $wet --json $j | Out-Null
     $c = Get-Content $j | ConvertFrom-Json
@@ -135,10 +144,13 @@ if (-not $SkipBench) {
         'box-125-loop'        = @('--loop', '150:166', '--speed', '1.25', '--isolate', 'f=400-2500,amount=-60,pan=0.2..1')
         'guitar-stem-75'      = @('--seek', '140', '--speed', '0.75', '--stems-wait', '--isolate', 'f=300-4000,amount=-30,stem=on')
         'live-ui-changes'     = @('--loop', '150:166', '--speed', '0.75', '--isolate', 'f=700-5000,pan=-1..0.5', '--rt-bench-live')
+        'fuller-fit-running'  = @('--loop', '2:20', '--speed', '0.75', '--isolate', 'fuller=on', '--isolate-fit', 'auto', '--isolate-fit-background')
     }
+    $excerpt = 'C:\dev\deps\riffmaster\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
     $rows = @()
     foreach ($k in $bench.Keys) {
-        $r = Run $exe (@('--load', $song) + $bench[$k] + @('--rt-bench', '--rt-bench-runs', '3', '--rt-bench-seconds', '20', '--exit-after', '0.1'))
+        $file = if ($k -eq 'fuller-fit-running') { $excerpt } else { $song }
+        $r = Run $exe (@('--load', $file) + $bench[$k] + @('--rt-bench', '--rt-bench-runs', '3', '--rt-bench-seconds', '20', '--exit-after', '0.1'))
         $r.log | Out-File (Join-Path $Out "rtbench-$k.txt") -Encoding utf8
         $res = ($r.log -split "`n" | Select-String 'rt-bench: (RESULT|render thread)' | ForEach-Object { "$_".Trim() }) -join ' | '
         Write-Output ("   {0,-16} exit {1}  {2}" -f $k, $r.code, $res)

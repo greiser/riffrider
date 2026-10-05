@@ -7,6 +7,20 @@
         "clean":  true
     },
     {
+        "case":  "sweep-100-fuller",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.7099237292993363,
+        "clean":  true
+    },
+    {
+        "case":  "semitone-steps",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.37871436843518613,
+        "clean":  true
+    },
+    {
         "case":  "jumps-100",
         "edge_clicks":  0,
         "hf_bursts":  0,

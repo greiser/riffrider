@@ -14,6 +14,7 @@
 // The panel owns the IsolateFilter and installs it in the engine as the source
 // filter (see IsolateFilter.h for the signal path and why it adds no latency).
 #include "isolate/IsolateFilter.h"
+#include "isolate/SoloFit.h"
 
 #include <wx/panel.h>
 #include <wx/timer.h>
@@ -61,7 +62,30 @@ public:
     void setParams(const Params& p, bool persist = true);
     bool isOn() const { return m_p.on; }
     void setOn(bool on);
-    bool applyPreset(const std::string& id);          // false: unknown preset
+    bool applyPreset(const std::string& id);          // false: unknown preset (Lead guitar solo fits to the loop / selection)
+
+    // "Fit to the solo": the handles from the guitar in the loop / selection (else ~13 s around the
+    // playhead). Asynchronous unless `wait` (automation). See SoloFit.h.
+    void fitToSolo(bool wait = false);
+    bool fitting() const { return m_finder.running(); }
+    const FitResult& lastFit() const { return m_fit; }
+    // The range a fit uses now and what it is ("loop", "selection", "playhead"). False without a song.
+    bool fitRange(int64_t& a, int64_t& b, std::string& what) const;
+    bool hasLoopOrSelection() const;
+    void setFitRangeOverride(int64_t a, int64_t b) { m_rangeA = a; m_rangeB = b; }   // CLI: an explicit range
+    void setFinderAllowed(bool on) { m_finderAllowed = on; }
+
+    // Fine adjustment. Snap: handles land on note frequencies (drags, wheel, arrow keys; typed Hz stay exact).
+    bool snap() const { return m_snap; }
+    void setSnap(bool on);
+    // Move a handle: steps = semitones (snap-aware); fine = 1 (5 cents) or 2 (1 cent) per step instead.
+    void nudgeHandle(bool high, int steps, int fine = 0);
+    void moveBand(int semitones);
+    int selectedHandle() const { return m_selHandle; }   // 0 = Low, 1 = High (arrow keys move it)
+    void selectHandle(int h);
+    void focusSpectrum();                             // keyboard focus on the spectrum (arrow keys move the handle)
+    std::string bandSummary() const;                  // "D5 to G5 Â· 5 semitones"
+    std::string notesSummary() const;                 // the loop's notes inside the band
     std::string matchingPreset() const;               // preset id whose handles match, "" if none
 
     void setStems(StemsPanel* s) { m_stems = s; refreshStems(); }
@@ -87,6 +111,12 @@ public:
     ui::Switch* onSwitch() const { return m_onSw; }
     ui::Switch* panSwitch() const { return m_panSw; }
     ui::Switch* stemSwitch() const { return m_stemSw; }
+    ui::Switch* snapSwitch() const { return m_snapSw; }
+    ui::Switch* fullerSwitch() const { return m_fullerSw; }
+    ui::Button* fitButton() const { return m_fitBtn; }
+    wxString fitStatus() const;
+    wxString bandText() const;
+    bool sendSpectrumKey(int key, bool shift, bool ctrl);   // the spectrum's arrow-key handler
     ui::Slider* amountSlider() const { return m_amount; }
     ui::Button* muteChip() const { return m_mute; }
     ui::Button* presetChip(int i) const { return i >= 0 && i < int(m_presets.size()) ? m_presets[size_t(i)] : nullptr; }
@@ -103,6 +133,8 @@ private:
     void save() const;
     void load();
     void onTimer(wxTimerEvent&);
+    void applyFit(const FitResult& r);
+    void syncFitText();
 
     std::shared_ptr<IsolateFilter> m_filter;
     Params m_p;
@@ -125,7 +157,22 @@ private:
     ui::Caption* m_panText = nullptr;
     ui::Switch* m_stemSw = nullptr;
     ui::Caption* m_stemText = nullptr;
-    ui::Caption* m_footer = nullptr;
+    ui::Button* m_fitBtn = nullptr;
+    wxBoxSizer* m_head = nullptr;
+    wxBoxSizer* m_fitRow = nullptr;
+    wxSizerItem* m_fitRowItem = nullptr;
+    ui::Caption* m_fitText = nullptr;
+    ui::Switch* m_snapSw = nullptr;
+    ui::Switch* m_fullerSw = nullptr;
+    ui::Caption* m_bandText = nullptr;
+    ui::Caption* m_notesText = nullptr;
+    SoloFinder m_finder;
+    FitResult m_fit;
+    bool m_snap = true;
+    int m_selHandle = 1;
+    int64_t m_rangeA = -1, m_rangeB = -1;
+    bool m_finderAllowed = true;
+    std::string m_fitWhat;
     wxTimer m_timer;
     bool m_compact = false;
     wxWindow* m_col = nullptr;

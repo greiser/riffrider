@@ -23,7 +23,7 @@ const std::array<Preset, 4>& Presets()
     // presence up to ~5 kHz. A solo sits mostly above the rhythm parts' and the
     // bass's fundamentals, below the cymbals.
     static const std::array<Preset, 4> p{{
-        {"lead", "Lead guitar solo", 250.0, 3150.0, "Solo register (B3 up) and pick attack; drops bass, kick, the low strings' body and cymbals"},
+        {"lead", "Lead guitar solo", 250.0, 3150.0, "Solo register (B3 up) and pick attack. With a loop or selection it fits the handles to the solo there (Fit to the solo)"},
         {"rhythm", "Rhythm guitar", 100.0, 2500.0, "Chord body from the low E string up; drops bass, kick and cymbals"},
         {"bass", "Bass", 40.0, 400.0, "Bass guitar fundamentals and the low end"},
         {"vocals", "Vocals", 250.0, 4000.0, "Voice range; drops bass, kick and cymbals"},
@@ -55,6 +55,15 @@ double BandWeight(double hz, double lowHz, double highHz, double edgeOct) noexce
     const double b = std::clamp(((std::log2(highHz) + 0.5 * e) - l) / e, 0.0, 1.0);
     const double w = std::min(a, b);
     return 0.5 - 0.5 * std::cos(kPi * w);
+}
+
+double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double fuller) noexcept
+{
+    const double b = BandWeight(hz, lowHz, highHz, edgeOct);
+    if (fuller <= 0.0) return b;
+    const double r = std::exp2(kFullerOct);
+    const double skirt = std::pow(10.0, kFullerDb / 20.0) * BandWeight(hz, lowHz / r, highHz * r, kFullerEdgeOct);
+    return std::max(b, fuller * skirt);
 }
 
 double PanWeight(double pan, double lo, double hi) noexcept
@@ -135,6 +144,7 @@ void IsolateFilter::setParams(const Params& p)
     m_panOn = p.panOn;
     m_useStem = p.useStem;
     m_edgeOct = std::clamp(p.edgeOct, 0.02, 2.0);
+    m_fuller = p.fuller;
     m_on = p.on;
 }
 
@@ -151,6 +161,7 @@ Params IsolateFilter::params() const
     p.panHi = m_panHi;
     p.useStem = m_useStem;
     p.edgeOct = m_edgeOct;
+    p.fuller = m_fuller;
     return p;
 }
 
@@ -275,6 +286,7 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
     t.pan = m_panOn.load() ? 1.0 : 0.0;
     t.stem = (m_useStem.load() && m_stem.load() && !m_applyTo) ? 1.0 : 0.0;
     t.mix = m_on.load() ? 1.0 : 0.0;
+    t.fuller = m_fuller.load() ? 1.0 : 0.0;
     const bool hold = k < m_rampStartK;          // covers the switch-on point: stays dry
     if (m_snap.exchange(false) || m_lastK == INT64_MIN) {
         const double mix = m_g.mix;
@@ -292,6 +304,7 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         go(m_g.panHi, t.panHi);
         go(m_g.pan, t.pan);
         go(m_g.stem, t.stem);
+        go(m_g.fuller, t.fuller);
         if (!hold) go(m_g.mix, t.mix);
     }
     if (hold) m_g.mix = 0.0;
@@ -337,10 +350,10 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
             const double al = std::sqrt(double(l2)), ar = std::sqrt(double(r2));
             const double pan = (al + ar) > 1e-20 ? (ar - al) / (ar + al) : 0.0;
             const double pw = PanWeight(pan, g.panLo, g.panHi);
-            m_keep[size_t(b)] = float(BandWeight(b * sr / kN, lowHz, highHz, edge) * (1.0 + g.pan * (pw - 1.0)));
+            m_keep[size_t(b)] = float(KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller) * (1.0 + g.pan * (pw - 1.0)));
         }
     } else {
-        for (int b = 0; b < kBins; ++b) m_keep[size_t(b)] = float(BandWeight(b * sr / kN, lowHz, highHz, edge));
+        for (int b = 0; b < kBins; ++b) m_keep[size_t(b)] = float(KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller));
     }
     for (int b = 0; b < kBins; ++b) {
         const double gain = g.gain + (1.0 - g.gain) * m_keep[size_t(b)];

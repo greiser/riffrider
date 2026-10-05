@@ -14,7 +14,7 @@ Methods
   (b) ours, frequency handles tuned per track by a grid search over handle positions (what a user can
       reach with the two handles; pan window off)
   (b2) ours, handles + the optional stereo window, tuned per track the same way (user-reachable box)
-  (c) baseline: fixed 200 Hz - 5 kHz band-pass EQ like Transcribe! (4th-order Butterworth)
+  (c) baseline: fixed 200 Hz - 5 kHz band-pass EQ (4th-order Butterworth)
   (d) oracle frequency + stereo box: the best box per track by a fine grid search with the true stems
       (python model of the same mask; the ceiling of a frequency + stereo-position box)
 
@@ -309,7 +309,7 @@ def main():
 
 def write_table(rows, out):
     keys = [("a", "(a) ours, Lead guitar solo preset"), ("b", "(b) ours, handles tuned (frequency only)"),
-            ("b2", "(b2) ours, handles + stereo window tuned"), ("c", "(c) 200 Hz-5 kHz band-pass EQ (Transcribe!-like)"),
+            ("b2", "(b2) ours, handles + stereo window tuned"), ("c", "(c) 200 Hz-5 kHz band-pass EQ"),
             ("d", "(d) oracle frequency + stereo box (ceiling)")]
     L = ["# Isolate solo: guitar eval set (13 excerpts, true stems)", "",
          "GRR gain = guitar-to-rest energy ratio of the output minus the plain mix's (dB, higher = the guitar stands out more). "

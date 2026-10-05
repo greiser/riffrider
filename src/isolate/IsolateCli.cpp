@@ -12,6 +12,11 @@
 //   --isolate-apply <list>    measurement: the mask computed from the loaded song applied to other
 //                             files on the same timeline, written as float WAV: "in.wav=out.wav,..."
 //   --isolate-batch <file>    many settings in one run, one per line: "<spec> | in=out ; in=out"
+//   --isolate-fit [auto|A:B]  "Fit to the solo" (waits for it): the loop / selection / playhead, or seconds A:B
+//   --isolate-fit-background  with --isolate-fit: do not wait (the fit runs on its worker, e.g. during --rt-bench)
+//   --isolate-finder on|off   off: the fit never runs the guitar finder (spectrum-only guess without a stem)
+//   --isolate-snap on|off     snap handles to notes (default on in scripted runs)
+//   --isolate-keys <list>     keys to the spectrum's handler: "low,right,right,high,shift+left,up,tab"
 //   --isolate-report <json>   settings + state as JSON
 //   --isolate-selftest        numeric + UI checks, PASS/FAIL, exit 3 on failure
 #include "app/AppContext.h"
@@ -29,6 +34,8 @@
 #include <wx/utils.h>
 #include <wx/textctrl.h>
 
+#include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -79,7 +86,7 @@ bool ParseBand(const std::string& s, double& lo, double& hi)
 {
     const auto d = s.find('-');
     if (d == std::string::npos) return false;
-    return ParseHz(s.substr(0, d), lo) && ParseHz(s.substr(d + 1), hi) && lo < hi;
+    return ParseHz(s.substr(0, d), lo) && ParseHz(s.substr(d + 1), hi) && lo <= hi;   // equal: one note (raised-cosine bump)
 }
 
 bool ParsePanRange(const std::string& s, double& lo, double& hi)
@@ -118,6 +125,8 @@ bool ParseSpec(const std::string& spec, Params& p, std::string& err)
             p.panOn = true;
         } else if (k == "stem") {
             p.useStem = v == "on" || v == "1" || v == "true";
+        } else if (k == "fuller" || k == "tone") {
+            p.fuller = v.empty() || v == "on" || v == "1" || v == "true" || v == "fuller";
         } else if (k == "preset") {
             const Preset* pr = FindPreset(v);
             if (!pr) { err = "unknown preset '" + v + "'"; return false; }
@@ -132,7 +141,7 @@ bool ParseSpec(const std::string& spec, Params& p, std::string& err)
             return false;
         }
     }
-    if (p.lowHz >= p.highHz) { err = "low must be below high"; return false; }
+    if (p.lowHz > p.highHz) { err = "low must not be above high"; return false; }
     return true;
 }
 
@@ -141,9 +150,9 @@ std::string ParamsJson(const Params& p)
     char b[512];
     std::snprintf(b, sizeof b,
                   "{\"on\": %s, \"lowHz\": %.3f, \"highHz\": %.3f, \"amountDb\": %.2f, \"mute\": %s, \"panOn\": %s, \"panLo\": %.3f, "
-                  "\"panHi\": %.3f, \"useStem\": %s, \"edgeOct\": %.4f}",
+                  "\"panHi\": %.3f, \"useStem\": %s, \"edgeOct\": %.4f, \"fuller\": %s}",
                   p.on ? "true" : "false", p.lowHz, p.highHz, p.amountDb, p.mute ? "true" : "false", p.panOn ? "true" : "false",
-                  p.panLo, p.panHi, p.useStem ? "true" : "false", p.edgeOct);
+                  p.panLo, p.panHi, p.useStem ? "true" : "false", p.edgeOct, p.fuller ? "true" : "false");
     return b;
 }
 
@@ -358,7 +367,102 @@ void SelfTest(CliContext& c)
         t.check(d2max < 1.5 * sineD2, "no clicks or zipper noise while the handles move and Isolate toggles", buf);
     }
 
-    // 6. UI: drive the panel's real handlers.
+    // 6. Fit to the solo, from a known guitar part (the "guitar stem" path, no network): a lead playing
+    //    A4 / C5 / E5 (harmonic tones, 8 partials) over a band (bass 55-110 Hz, a pad 200-500 Hz, noise
+    //    from 3 kHz up). The fit must put the handles where the guitar outweighs the rest, its estimate
+    //    must match the mask measured on the parts, and it must list the notes it heard.
+    {
+        const int64_t n = int64_t(sr * 8);
+        std::mt19937 rng(11);
+        std::normal_distribution<double> nd(0.0, 1.0);
+        std::vector<float> hiss(static_cast<size_t>(n));
+        double hp = 0, prev = 0;
+        for (int64_t i = 0; i < n; ++i) { const double x = nd(rng); hp = 0.6 * (hp + x - prev); prev = x; hiss[size_t(i)] = float(0.05 * hp); }
+        const double notesHz[3] = {440.0, 523.25, 659.26};
+        auto lead = MakeAudio(n, [&](int64_t i, float& l, float& r) {
+            const double f0 = notesHz[(i / int64_t(sr / 2)) % 3];
+            double v = 0;
+            for (int k = 1; k <= 8; ++k) v += std::sin(2 * kPi * f0 * k * i / sr) / k;
+            l = r = float(0.12 * v);
+        });
+        auto rest = MakeAudio(n, [&](int64_t i, float& l, float& r) {
+            double v = 0.3 * std::sin(2 * kPi * 55 * i / sr) + 0.2 * std::sin(2 * kPi * 110 * i / sr);
+            for (double f : {220.0, 277.0, 330.0, 415.0}) v += 0.08 * std::sin(2 * kPi * f * i / sr + f);
+            l = float(v + hiss[size_t(i)]);
+            r = float(v - hiss[size_t(i)]);
+        });
+        auto mix = MakeAudio(n, [&](int64_t i, float& l, float& r) {
+            l = lead->samples[size_t(2 * i)] + rest->samples[size_t(2 * i)];
+            r = lead->samples[size_t(2 * i + 1)] + rest->samples[size_t(2 * i + 1)];
+        });
+        FitRequest rq;
+        rq.mix = mix;
+        rq.a = 0;
+        rq.b = n;
+        rq.guitar = lead;
+        rq.params = Params{};
+        std::atomic<double> prog{0};
+        std::atomic<bool> cancel{false};
+        const FitResult r = RunFit(rq, prog, cancel, [](const std::string&) {});
+        // measured: the fitted mask applied to the two parts
+        Params q;
+        q.lowHz = r.lowHz;
+        q.highHz = r.highHz;
+        auto gOut = ApplyMaskOffline(q, mix, lead), rOut = ApplyMaskOffline(q, mix, rest);
+        auto energy = [&](const std::vector<float>& v, const AudioDataPtr& a) {
+            double e = 0;
+            const float* x = a ? a->samples.data() : v.data();
+            for (int64_t i = int64_t(sr); i < n - int64_t(sr); ++i) e += double(x[2 * i]) * x[2 * i] + double(x[2 * i + 1]) * x[2 * i + 1];
+            return e;
+        };
+        const double grrIn = 10 * std::log10(energy({}, lead) / energy({}, rest));
+        const double grrOut = 10 * std::log10(energy(gOut, nullptr) / energy(rOut, nullptr));
+        std::vector<int> in, over;
+        NotesInBand(r.notes, 400, 700, in, over);
+        std::string ns;
+        for (const auto& x : r.notes) ns += NoteLabel(x.midi) + " ";
+        std::snprintf(buf, sizeof buf, "band %.0f-%.0f Hz (%s), estimated %+.1f dB, measured %+.1f dB; notes heard: %s", r.lowHz, r.highHz,
+                      r.source.c_str(), r.estGainDb, grrOut - grrIn, ns.c_str());
+        bool notesOk = std::find(in.begin(), in.end(), 69) != in.end() && std::find(in.begin(), in.end(), 72) != in.end() &&
+                       std::find(in.begin(), in.end(), 76) != in.end();
+        for (const auto& x : r.notes) notesOk &= x.midi == 69 || x.midi == 72 || x.midi == 76;
+        t.check(r.ok && r.source == "guitar stem" && grrOut - grrIn > 15.0 && std::abs((grrOut - grrIn) - r.estGainDb) < 1.5 && r.lowHz > 300 &&
+                    r.highHz < 4000,
+                "Fit to the solo: handles where the guitar outweighs the rest, estimate = measured", buf);
+        t.check(notesOk, "Fit lists the loop's notes (A4 C5 E5, no octave errors)", buf);
+        // handles are on the note grid
+        const double cl = std::abs(MidiOf(r.lowHz) - std::round(MidiOf(r.lowHz))), ch = std::abs(MidiOf(r.highHz) - std::round(MidiOf(r.highHz)));
+        t.check(cl < 1e-6 && ch < 1e-6, "Fit puts both handles on notes");
+    }
+    // 7. Fuller tone: a tone half an octave below the band comes up from the rest level (-40 dB) to the
+    //    skirt (-24 dB, plus the rest: -22.8 dB);
+    //    inside the band nothing changes.
+    {
+        AudioDataPtr a = MakeAudio(int64_t(sr * 2), [&](int64_t i, float& l, float& r) {
+            l = r = float(0.25 * (std::sin(2 * kPi * 707 * i / sr) + std::sin(2 * kPi * 1400 * i / sr)));
+        });
+        double below[2], inside[2];
+        for (int fu = 0; fu < 2; ++fu) {
+            IsolateFilter f;
+            Params p;
+            p.on = true;
+            p.lowHz = 1000;
+            p.highHz = 2000;
+            p.amountDb = -40;
+            p.fuller = fu != 0;
+            f.setParams(p);
+            f.snap();
+            auto y = RunFilter(f, a);
+            const double ref = 20 * std::log10(0.25);
+            below[fu] = ToneDb(y, 0, 707, int64_t(sr / 2), int64_t(sr * 3 / 2)) - ref;
+            inside[fu] = ToneDb(y, 0, 1400, int64_t(sr / 2), int64_t(sr * 3 / 2)) - ref;
+        }
+        std::snprintf(buf, sizeof buf, "707 Hz (half an octave below 1-2 kHz): %+.1f dB -> %+.1f dB; 1.4 kHz %+.2f -> %+.2f dB", below[0], below[1], inside[0], inside[1]);
+        t.check(below[0] < -38 && below[1] > -24.5 && below[1] < -21.5 && std::abs(inside[1]) < 0.3 && std::abs(inside[0]) < 0.3,
+                "Fuller tone keeps the octave either side of the band at -24 dB", buf);
+    }
+
+    // 8. UI: drive the panel's real handlers.
     PracticePanel* pp = c.frame.practice();
     IsolatePanel* ip = pp ? pp->isolate() : nullptr;
     if (ip && c.app.track()) {
@@ -438,6 +542,43 @@ void SelfTest(CliContext& c)
         const bool offOk = !ip->filter().params().on;
         ip->setOn(true);
         t.check(offOk && ip->filter().params().on, "On switch: A/B against the untouched song");
+        // Snap + arrow keys (the spectrum's key handler), fine steps, the band, the readouts.
+        {
+            const bool snapWas = ip->snap();
+            ip->setSnap(true);
+            Params p = ip->params();
+            p.lowHz = 1000;
+            p.highHz = 2000;
+            ip->setParams(p, false);
+            ip->selectHandle(1);
+            ip->sendSpectrumKey(WXK_RIGHT, false, false);      // 2000 Hz (between B6 and C7) -> C7
+            const double h1 = ip->params().highHz;
+            ip->sendSpectrumKey(WXK_RIGHT, false, false);      // -> C#7
+            const double h2 = ip->params().highHz;
+            ip->sendSpectrumKey(WXK_LEFT, true, false);        // -5 cents
+            const double h3 = ip->params().highHz;
+            ip->sendSpectrumKey(WXK_LEFT, true, true);         // -1 cent
+            const double h4 = ip->params().highHz;
+            ip->sendSpectrumKey(WXK_RIGHT, false, false);      // snapped: back to C#7
+            const double h5 = ip->params().highHz;
+            ip->selectHandle(0);
+            ip->sendSpectrumKey(WXK_LEFT, false, false);       // 1000 Hz (between B5 and C6) -> B5
+            const double l1 = ip->params().lowHz;
+            ip->sendSpectrumKey(WXK_UP, false, false);         // the band up a semitone: C6 .. D7
+            const Params b = ip->params();
+            std::snprintf(buf, sizeof buf, "high %.1f (C7 2093.0) -> %.1f (C#7 2217.5) -> %.2f (-5c) -> %.2f (-6c) -> %.1f; low %.1f (B5 987.8); band up %.1f-%.1f; %s",
+                          h1, h2, h3, h4, h5, l1, b.lowHz, b.highHz, ip->bandSummary().c_str());
+            const auto close = [](double a, double b) { return std::abs(1200 * std::log2(a / b)) < 0.01; };
+            t.check(close(h1, NoteHz(96)) && close(h2, NoteHz(97)) && close(h3, NoteHz(96.95)) && close(h4, NoteHz(96.94)) && close(h5, NoteHz(97)) &&
+                        close(l1, NoteHz(83)) && close(b.lowHz, NoteHz(84)) && close(b.highHz, NoteHz(98)) &&
+                        ip->bandSummary() == "Band C6 to D7, 14 semitones" && ip->filter().params().highHz == b.highHz,
+                    "Snap to notes: arrow keys move the selected handle a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down the band", buf);
+            // a drag with Snap lands on a note
+            ip->simulateSpectrumDrag(b.highHz, 3000.0);
+            std::snprintf(buf, sizeof buf, "high dragged to 3000 Hz -> %.1f Hz (%s)", ip->params().highHz, NoteName(ip->params().highHz).c_str());
+            t.check(std::abs(MidiOf(ip->params().highHz) - std::round(MidiOf(ip->params().highHz))) < 1e-6, "Snap: a dragged handle lands on a note", buf);
+            ip->setSnap(snapWas);
+        }
         pp->showIsolate(false);
         t.check(!pp->isolateShown() && !ip->filter().params().on, "closing the panel switches Isolate off");
         ip->setParams(saved, false);
@@ -461,6 +602,11 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-sweep", "Isolate handle automation for renders: \"sec=LO-HI[@PANLO..PANHI],...\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-apply", "apply the mask computed from the loaded song to other files: \"in.wav=out.wav,...\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-batch", "file with one \"<spec> | in=out ; in=out\" per line (measurements)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-fit", "Fit to the solo (waits): auto (loop / selection / playhead) or seconds A:B", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("isolate-fit-background", "with --isolate-fit: start the fit and go on (e.g. --rt-bench while it runs)");
+    p.AddLongOption("isolate-finder", "Fit to the solo may run the guitar finder: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-snap", "Isolate: snap handles to notes: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-keys", "keys to the Isolate spectrum: \"low,right,right,high,shift+left,ctrl+shift+right,up,down,tab\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-report", "write the Isolate settings and state as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-selftest", "Isolate numeric + UI self-test (exit 3 on failure)");
 }
@@ -472,7 +618,7 @@ void Apply(CliContext& c)
     if (!ip) return;
     const bool automated = c.has("screenshot") || c.has("render-wav") || c.has("exit-after");
     const bool any = c.has("isolate") || c.has("isolate-preset") || c.has("isolate-pan") || c.has("isolate-stem") || c.has("isolate-sweep") ||
-                     c.has("isolate-apply") || c.has("isolate-batch") || c.has("isolate-off");
+                     c.has("isolate-apply") || c.has("isolate-batch") || c.has("isolate-off") || c.has("isolate-fit") || c.has("isolate-keys");
     if (automated) ip->useDefaults();   // scripted runs never use or overwrite the user's saved settings
     ip->refreshStems();
 
@@ -538,12 +684,78 @@ void Apply(CliContext& c)
         ip->setParams(keep, false);   // opening switches it on; --isolate-off keeps it off
         ip->filter().snap();
     } else if (panel == "closed") {
-        const Params keep = ip->params();
+        // Closing the panel switches Isolate off, exactly like its close button / the I key.
         pp->showIsolate(false);
+        Params keep = ip->params();
+        keep.on = false;
         ip->setParams(keep, false);
     } else if (!panel.empty()) {
         c.fail("--isolate-panel: open | closed");
         return;
+    }
+
+    if (auto s = c.str("isolate-snap")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-snap: on | off"); return; }
+        ip->setSnap(*s == "on");
+    }
+    if (auto s = c.str("isolate-finder")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-finder: on | off"); return; }
+        ip->setFinderAllowed(*s == "on");
+    }
+    // Lead guitar solo with a loop / selection fits to it, as the preset chip does.
+    bool fit = c.has("isolate-fit");
+    if (auto s = c.str("isolate-preset"); s && FindPreset(*s) == &Presets()[0] && ip->hasLoopOrSelection()) fit = true;
+    if (auto s = c.str("isolate"); s && s->find("preset=lead") != std::string::npos && ip->hasLoopOrSelection()) fit = true;
+    if (fit) {
+        const std::string v = c.str("isolate-fit").value_or("auto");
+        if (v != "auto") {
+            double a = 0, b = 0;
+            const auto colon = v.find(':');
+            if (colon == std::string::npos || !ParseNum(v.substr(0, colon), a) || !ParseNum(v.substr(colon + 1), b) || b <= a || a < 0) {
+                c.fail("--isolate-fit: auto or seconds A:B (e.g. 1:24)");
+                return;
+            }
+            ip->setFitRangeOverride(SecondsToFrames(a), SecondsToFrames(b));
+        }
+        if (!pp->isolateShown()) {
+            const Params keep = ip->params();
+            pp->showIsolate(true);
+            ip->setParams(keep, false);
+        }
+        if (c.has("isolate-fit-background")) {
+            ip->fitToSolo(false);
+            Log("isolate-fit: started in the background (%s)", ip->fitting() ? "running" : "done at once");
+        } else {
+            ip->fitToSolo(true);
+            const FitResult& r = ip->lastFit();
+            if (!r.ok) { c.fail("--isolate-fit: " + (r.detail.empty() ? std::string("no result") : r.detail)); return; }
+            ip->filter().snap();
+            std::string notes;
+            for (const auto& n : r.notes) notes += (notes.empty() ? "" : " ") + NoteLabel(n.midi);
+            Log("isolate-fit: %s - %s (%s), %s; source %s%s%s, range %.2f-%.2f s (analyzed %.2f-%.2f s), estimated guitar-to-rest %+.1f dB, "
+                "guitar kept %.1f dB, %.1f s; loop notes: %s; %s",
+                FormatHz(r.lowHz).c_str(), FormatHz(r.highHz).c_str(), NoteName(r.lowHz).c_str(), NoteName(r.highHz).c_str(), r.source.c_str(),
+                r.detail.empty() ? "" : " - ", r.detail.c_str(), FramesToSeconds(r.a), FramesToSeconds(r.b), FramesToSeconds(r.wa),
+                FramesToSeconds(r.wb), r.estGainDb, r.estKeepDb, r.seconds, notes.c_str(), ip->bandSummary().c_str());
+        }
+    }
+    if (auto s = c.str("isolate-keys")) {
+        for (const auto& key : Split(*s, ",")) {
+            std::string k = key;
+            bool shift = false, ctrl = false;
+            for (;;) {
+                if (k.rfind("shift+", 0) == 0) { shift = true; k = k.substr(6); }
+                else if (k.rfind("ctrl+", 0) == 0) { ctrl = true; k = k.substr(5); }
+                else break;
+            }
+            if (k == "low" || k == "high") { ip->selectHandle(k == "high" ? 1 : 0); continue; }
+            const int code = k == "left" ? WXK_LEFT : k == "right" ? WXK_RIGHT : k == "up" ? WXK_UP : k == "down" ? WXK_DOWN : k == "tab" ? WXK_TAB : 0;
+            if (!code) { c.fail("--isolate-keys: unknown key '" + key + "' (low, high, left, right, up, down, tab, shift+, ctrl+)"); return; }
+            if (!ip->sendSpectrumKey(code, shift, ctrl)) { c.fail("--isolate-keys: '" + key + "' is not a spectrum key"); return; }
+        }
+        ip->focusSpectrum();
+        ip->filter().snap();
+        Log("isolate-keys: %s - %s, %s", FormatHz(ip->params().lowHz).c_str(), FormatHz(ip->params().highHz).c_str(), ip->bandSummary().c_str());
     }
 
     if (auto s = c.str("isolate-apply")) {
@@ -574,7 +786,23 @@ void Apply(CliContext& c)
         std::ofstream o(std::filesystem::u8path(*s));
         o << "{\n  \"params\": " << ParamsJson(ip->params()) << ",\n  \"panelOpen\": " << (pp->isolateShown() ? "true" : "false")
           << ",\n  \"guitarStemAvailable\": " << (ip->stemAvailable() ? "true" : "false") << ",\n  \"matchingPreset\": \"" << ip->matchingPreset()
-          << "\",\n  \"addedLatencyMs\": 0,\n  \"stftWindow\": " << IsolateFilter::kN << ",\n  \"stftHop\": " << IsolateFilter::kHop << "\n}\n";
+          << "\",\n  \"addedLatencyMs\": 0,\n  \"stftWindow\": " << IsolateFilter::kN << ",\n  \"stftHop\": " << IsolateFilter::kHop
+          << ",\n  \"snap\": " << (ip->snap() ? "true" : "false") << ",\n  \"band\": \"" << ip->bandSummary() << "\",\n  \"notesInBand\": \""
+          << ip->notesSummary() << "\"";
+        const FitResult& r = ip->lastFit();
+        if (r.ok) {
+            char fb[512];
+            std::snprintf(fb, sizeof fb,
+                          ",\n  \"fit\": {\"lowHz\": %.4f, \"highHz\": %.4f, \"source\": \"%s\", \"rangeSec\": [%.3f, %.3f], \"analyzedSec\": [%.3f, %.3f], "
+                          "\"estGainDb\": %.2f, \"estKeepDb\": %.2f, \"seconds\": %.2f, \"notes\": [",
+                          r.lowHz, r.highHz, r.source.c_str(), FramesToSeconds(r.a), FramesToSeconds(r.b), FramesToSeconds(r.wa), FramesToSeconds(r.wb),
+                          r.estGainDb, r.estKeepDb, r.seconds);
+            o << fb;
+            for (size_t i = 0; i < r.notes.size(); ++i)
+                o << (i ? ", " : "") << "{\"note\": \"" << NoteLabel(r.notes[i].midi) << "\", \"share\": " << r.notes[i].share << "}";
+            o << "]}";
+        }
+        o << "\n}\n";
         Log("isolate-report: %s", s->c_str());
     }
 }

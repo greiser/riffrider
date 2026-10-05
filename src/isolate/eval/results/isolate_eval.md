@@ -7,7 +7,7 @@ GRR gain = guitar-to-rest energy ratio of the output minus the plain mix's (dB, 
 | (a) ours, Lead guitar solo preset | +1.5 | -6.4 | +5.8 | -3.6 | 0.10 | -43.7 |
 | (b) ours, handles tuned (frequency only) | +6.3 | +0.9 | +11.2 | -6.9 | 0.14 | -44.8 |
 | (b2) ours, handles + stereo window tuned | +11.5 | +2.6 | +19.6 | -10.5 | 1.41 | -37.1 |
-| (c) 200 Hz-5 kHz band-pass EQ (Transcribe!-like) | +1.8 | -4.3 | +4.6 | -2.1 | 0.45 | -42.8 |
+| (c) 200 Hz-5 kHz band-pass EQ | +1.8 | -4.3 | +4.6 | -2.1 | 0.45 | -42.8 |
 | (d) oracle frequency + stereo box (ceiling) | +13.0 | +4.7 | +20.6 | -11.6 | - | - |
 
 Same settings rendered through the app's playback path and scored from the processed mix (per-bin gain estimator):
