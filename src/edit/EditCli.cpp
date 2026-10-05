@@ -20,7 +20,7 @@
 //   --edit-report <json>  document state: length, history, selection, loop, sections, stems stale flag, peaks
 //   --edit-selftest       numeric checks of every operation + undo on the loaded song (PASS/FAIL, exit 3)
 //   --edit-keytest        (with --edit-selftest) the shortcuts typed as key messages through the message loop
-//   --edit-show <what>    UI state for screenshots: menu | amplify[:dB] | normalize | fade | history | save-as | export | hud[:dB]
+//   --edit-show <what>    UI state for screenshots: menu | amplify[:dB[/rightdB]] | normalize | fade | history | save-as | export | level[:dB]
 #include "app/AppContext.h"
 #include "app/Cli.h"
 #include "app/Log.h"
@@ -36,6 +36,7 @@
 #include <wx/utils.h>
 #include <wx/filename.h>
 #include <wx/menu.h>
+#include <wx/textctrl.h>
 
 #ifdef __WXMSW__
 #include <wx/msw/wrapwin.h>
@@ -65,7 +66,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("edit-report", "write the edit document state as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("edit-selftest", "numeric self-test of every edit operation and undo");
     p.AddLongSwitch("edit-keytest", "with --edit-selftest: drive the shortcuts with real key messages (Windows)");
-    p.AddLongOption("edit-show", "edit UI for screenshots: menu | amplify[:dB] | normalize | fade | history | save-as | export | hud[:dB]", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("edit-show", "edit UI for screenshots: menu | amplify[:dB[/rightdB]] | normalize | fade | history | save-as | export | level[:dB]", wxCMD_LINE_VAL_STRING);
 }
 
 std::vector<std::string> Split(const std::string& s, char sep)
@@ -546,6 +547,243 @@ void RunUiSelfTest(MainFrame& frame, Editor& ed, LoopControls* lc, SelfTest& T)
     ed.setLinkedToLoop(savedLink);
 }
 
+// The Level control in the status strip under the waveform: where it is (never over the waveform,
+// labels not cut) at 1280x720 and 1600x900, a knob drag and a typed value through its own event
+// handlers (numeric check of the gain on the samples, one undo step, bit-identical undo), and that it
+// shows the Amplify dialog's preview value (and its clip warning).
+void RunLevelSelfTest(MainFrame& frame, Editor& ed, SelfTest& T)
+{
+    char d[512];
+    EditController* ui = frame.editUi();
+    LevelControl* lv = ui ? ui->level() : nullptr;
+    WaveformPanel* wave = frame.practice()->waveform();
+    const int sr = kEngineSampleRate;
+    const int baseIndex = ed.historyIndex();
+    if (!lv) { T.check("level_control_exists", false, "no Level control"); return; }
+    auto pump = [](int ms) {
+        const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+        while (std::chrono::steady_clock::now() < until) {
+            wxTheApp->Yield(true);
+            wxMilliSleep(2);
+        }
+    };
+
+    // 1. placement and labels at the two window sizes (selection and no selection, value with a sign)
+    const wxSize savedClient = frame.GetClientSize();
+    for (const wxSize want : {wxSize(1280, 720), wxSize(1600, 900)}) {
+        frame.SetClientSize(want);
+        frame.Layout();
+        pump(120);
+        lv->place();
+        for (int pass = 0; pass < 2; ++pass) {
+            if (pass == 0) ed.setSelection(0, 0);
+            else ed.setSelection(20 * sr, 35 * sr);
+            lv->place();
+            const wxRect r = lv->GetRect(), area = wave->waveArea(), slot = wave->statusSlotRect();
+            const wxSize cs = wave->GetClientSize();
+            const bool placed = lv->IsShown() && !slot.IsEmpty() && r == slot && r.y > area.GetBottom() && !r.Intersects(area) &&
+                                r.GetBottom() < cs.y && r.GetRight() < cs.x;
+            std::snprintf(d, sizeof d, "%dx%d %s: control %d,%d %dx%d, waveform area %d,%d %dx%d, panel %dx%d", want.x, want.y,
+                          pass ? "selection" : "no selection", r.x, r.y, r.width, r.height, area.x, area.y, area.width, area.height, cs.x, cs.y);
+            T.check(pass ? "level_in_strip_under_waveform_sel" : "level_in_strip_under_waveform", placed, d);
+            wxString why;
+            const bool fit = lv->labelsFit(&why);
+            T.check("level_labels_fit", fit, std::string(wxString::Format("%dx%d: ", want.x, want.y).utf8_string()) + why.utf8_string());
+        }
+        // the strip keeps all of its own content whole beside the Level control: Split view, pointer
+        // over the spectrum (the fullest readouts: zoom samples/px, cursor sample #, note, Spectrum range)
+        // and the "Zoom to" button with its text
+        {
+            const WaveView savedMode = wave->viewMode();
+            wave->setViewMode(WaveView::Split);
+            wave->setViewExact(10.0 * sr, 50.0 * sr, false);
+            pump(60);
+            wave->setHover(27.3 * sr, 440.0);
+            wave->Refresh(false);
+            wave->Update();
+            pump(60);
+            const int dropped = wave->statusReadoutsDropped();
+            bool zoomTo = false;
+            for (int i = 0; i < 32; ++i)
+                if (wave->statusButtonLabel(i).StartsWith("Zoom to")) zoomTo = true;
+            std::snprintf(d, sizeof d, "%dx%d split, pointer at 27.3 s / 440 Hz: strip %s, readout tokens left out %d, \"Zoom to\" label %s", want.x,
+                          want.y, wave->statusTwoTier() ? "two-tier (readouts on their own row)" : "one-tier", dropped, zoomTo ? "whole" : "MISSING");
+            T.check("strip_content_complete_beside_level", dropped == 0 && zoomTo, d);
+            wave->setViewMode(savedMode);
+            pump(30);
+        }
+        // nothing of the edit piece floats over the waveform
+        bool over = false;
+        for (wxWindow* c : wave->GetChildren())
+            if (c->IsShown() && c != lv && c->GetRect().Intersects(wave->waveArea()) && !wxDynamicCast(c, wxTextCtrl)) over = true;
+        T.check("nothing_over_waveform", !over, "no shown child window of the waveform panel covers the waveform area");
+    }
+    frame.SetClientSize(savedClient);
+    frame.Layout();
+    pump(60);
+    lv->place();
+
+    // 2. knob drag on a selection: preview while held, applied on release, gain exact on the samples
+    ed.setSelection(20 * sr, 35 * sr);
+    const AudioDataPtr before = ed.audio();
+    const int64_t len = before->frames();
+    const wxRect k = lv->knobRect();
+    auto ev = [&](wxEventType t, int x, int y) {
+        wxMouseEvent e(t);
+        e.SetPosition(wxPoint(x, y));
+        e.SetEventObject(lv);
+        e.m_leftDown = t != wxEVT_LEFT_UP;
+        lv->GetEventHandler()->ProcessEvent(e);
+    };
+    const int kx = k.x + k.width / 2, ky = k.y + k.height / 2;
+    ev(wxEVT_LEFT_DOWN, kx, ky);
+    for (int i = 1; i <= 6; ++i) ev(wxEVT_MOTION, kx, ky - 10 * i);
+    const double wantDb = std::round(60 * 0.1 / lv->GetContentScaleFactor() * 10) / 10;
+    const bool previewing = ed.previewing();
+    const double shown = lv->value();
+    const float drawn = wave->peaks().displayGain(0, 25 * sr);
+    ev(wxEVT_LEFT_UP, kx, ky - 60);
+    const AudioDataPtr after = ed.audio();
+    const double g = DbToGain(wantDb);
+    double maxErr = 0;
+    for (int64_t f = 20 * sr; f < 35 * sr; ++f)
+        for (int c = 0; c < kChannels; ++c) {
+            const double x0 = before->samples[size_t(f * kChannels + c)], x1 = after->samples[size_t(f * kChannels + c)];
+            maxErr = std::max(maxErr, std::fabs(x1 - x0 * g));
+        }
+    const bool outside = after->frames() == len && SameSamples(before->samples.data(), after->samples.data(), 20 * sr) &&
+                         SameSamples(before->samples.data() + 35 * sr * kChannels, after->samples.data() + 35 * sr * kChannels, len - 35 * sr);
+    const std::string top = ed.state(ed.historyIndex()).name;
+    const bool oneStep = ed.historyIndex() == baseIndex + 1;
+    std::snprintf(d, sizeof d, "drag up 60 px: preview %s, control shows %+.1f dB, waveform drawn x%.4f (want %+.1f dB = x%.4f); release: \"%s\", "
+                  "one undo step %s, max |y - x*g| in the selection %.2e, outside untouched %s, control back to %+.1f",
+                  previewing ? "on" : "OFF", shown, drawn, wantDb, g, top.c_str(), oneStep ? "yes" : "NO", maxErr, outside ? "yes" : "NO", lv->value());
+    const bool dragOk = previewing && std::fabs(shown - wantDb) < 1e-9 && std::fabs(drawn - g) < 1e-3 &&
+                        top == "Amplify " + std::string(wxString::Format("%+.1f dB", wantDb).utf8_string()) && oneStep && maxErr <= 1e-6 && outside &&
+                        std::fabs(lv->value()) < 1e-9 && !ed.previewing();
+    T.check("level_knob_drag_applies_gain", dragOk, d);
+    ed.undo();
+    const bool undoExact = ed.audio()->frames() == len && SameSamples(ed.audio()->samples.data(), before->samples.data(), len);
+    T.check("level_knob_undo", undoExact && ed.historyIndex() == baseIndex, "Undo restores the song bit for bit");
+
+    // 3. typed value on the whole song: previews while typing, Enter applies
+    ed.setSelection(0, 0);
+    lv->beginType();
+    wxTextCtrl* field = lv->typeField();
+    bool typedOk = false;
+    if (field) {
+        field->SetValue("-6 dB");   // wxEVT_TEXT: live preview
+        const bool pv = ed.previewing();
+        const double sv = lv->value();
+        int64_t pa = -1, pb = -1;
+        ed.previewRange(pa, pb);
+        wxCommandEvent enter(wxEVT_TEXT_ENTER, field->GetId());
+        enter.SetEventObject(field);
+        field->GetEventHandler()->ProcessEvent(enter);
+        const AudioDataPtr t = ed.audio();
+        const double gt = DbToGain(-6.0);
+        double err = 0;
+        for (int64_t f = 0; f < len; f += 7)
+            for (int c = 0; c < kChannels; ++c)
+                err = std::max(err, std::fabs(double(t->samples[size_t(f * kChannels + c)]) - double(before->samples[size_t(f * kChannels + c)]) * gt));
+        const std::string nm = ed.state(ed.historyIndex()).name;
+        std::snprintf(d, sizeof d, "typed \"-6 dB\": preview %s over %lld..%lld (whole song %lld), control %+.1f; Enter: \"%s\", max error %.2e",
+                      pv ? "on" : "OFF", static_cast<long long>(pa), static_cast<long long>(pb), static_cast<long long>(len), sv, nm.c_str(), err);
+        typedOk = pv && pa == 0 && pb == len && std::fabs(sv + 6.0) < 1e-9 && nm == "Amplify -6.0 dB" && err <= 1e-6 && ed.historyIndex() == baseIndex + 1;
+        T.check("level_typed_value_applies", typedOk, d);
+        ed.undo();
+        T.check("level_typed_undo", ed.historyIndex() == baseIndex && SameSamples(ed.audio()->samples.data(), before->samples.data(), len),
+                "Undo restores the song bit for bit");
+    } else {
+        T.check("level_typed_value_applies", false, "no type field");
+    }
+
+    // 4. the Amplify dialog's preview shows in the control (no contradiction), also its clip warning
+    ed.setSelection(20 * sr, 35 * sr);
+    ui->amplifyDialog(-6.0, true);
+    pump(30);
+    const double mirrored = lv->value();
+    const wxString mirroredText = lv->valueText();
+    ui->finishModeless(false);
+    pump(30);
+    const bool back = std::fabs(lv->value()) < 1e-9 && !ed.previewing() && ed.historyIndex() == baseIndex;
+    std::snprintf(d, sizeof d, "Amplify dialog previewing -6 dB: control shows \"%s\"; after Cancel: %+.1f dB, preview %s, history unchanged %s",
+                  mirroredText.utf8_string().c_str(), lv->value(), ed.previewing() ? "ON" : "off", ed.historyIndex() == baseIndex ? "yes" : "NO");
+    T.check("level_mirrors_amplify_dialog", std::fabs(mirrored + 6.0) < 1e-9 && mirroredText == "-6.0 dB" && back, d);
+    ed.setSelection(0, 0);
+    float pl = 0, pr = 0;
+    MeasurePeak(before->samples.data(), len, pl, pr);
+    const double hot = std::ceil(-GainToDb(std::max(pl, pr))) + 3.0;   // 3 dB over full scale
+    ui->amplifyDialog(hot, true);
+    pump(30);
+    const bool clipShown = lv->clipping() && std::fabs(lv->value() - std::round(hot * 10) / 10) < 1e-9;
+    wxString why;
+    const bool fitClip = lv->labelsFit(&why);
+    ui->finishModeless(false);
+    pump(30);
+    std::snprintf(d, sizeof d, "Amplify dialog %+.1f dB on the whole song (peak %.3f): control warns \"over 0 dBFS\" %s, labels fit %s",
+                  hot, double(std::max(pl, pr)), clipShown ? "yes" : "NO", fitClip ? "yes" : "NO");
+    T.check("level_clip_warning", clipShown && fitClip && !lv->clipping(), d);
+
+    // 5. unlinked previews (the Amplify dialog with Link off) at both window sizes: the two-value
+    // text fits inside the value field (also the widest, -40.0/+40.0 dB, and while the clip warning
+    // shows), and the scope label keeps saying what the level acts on while it clips
+    for (const wxSize want : {wxSize(1280, 720), wxSize(1600, 900)}) {
+        frame.SetClientSize(want);
+        frame.Layout();
+        pump(120);
+        lv->place();
+        struct Case {
+            double l, r;
+            bool sel;
+        };
+        for (const Case c : {Case{-12.5, 10.5, true}, Case{-40.0, 40.0, true}, Case{40.0, -40.0, false}, Case{-12.5, 10.5, false}}) {
+            if (c.sel) ed.setSelection(20 * sr, 35 * sr);
+            else ed.setSelection(0, 0);
+            ed.beginPreview();
+            ed.setPreviewGain(c.l, c.r);
+            lv->Refresh(false);
+            lv->Update();
+            pump(30);
+            wxString why2;
+            const bool fit = lv->labelsFit(&why2);
+            const wxString scope = lv->scopeText();
+            const bool clipNow = lv->clipping();
+            const bool mirroredLR = std::fabs(lv->value() - c.l) < 1e-9 && std::fabs(lv->valueR() - c.r) < 1e-9;
+            const bool scopeOk = scope == (c.sel ? "selection" : "whole song");
+            ed.endPreview(false);
+            pump(20);
+            std::snprintf(d, sizeof d, "%dx%d unlinked L %+.1f / R %+.1f (%s): mirrored %s, scope \"%s\", clip warning %s; %s", want.x, want.y, c.l,
+                          c.r, c.sel ? "selection" : "whole song", mirroredLR ? "yes" : "NO", scope.utf8_string().c_str(), clipNow ? "on" : "off",
+                          why2.utf8_string().c_str());
+            T.check("level_unlinked_labels_fit", fit && mirroredLR && scopeOk && ed.historyIndex() == baseIndex, d);
+        }
+        // the real Amplify dialog with Link off (L -12.5, R +10.5 on a selection)
+        ed.setSelection(20 * sr, 35 * sr);
+        const double rDb = 10.5;
+        ui->amplifyDialog(-12.5, true, &rDb);
+        pump(30);
+        lv->Refresh(false);
+        lv->Update();
+        wxString why3;
+        const bool fitDlg = lv->labelsFit(&why3);
+        const wxString shownLR = lv->valueText(), shownScope = lv->scopeText();
+        const bool dlgMirror = std::fabs(lv->value() + 12.5) < 1e-9 && std::fabs(lv->valueR() - 10.5) < 1e-9 && shownLR == "-12.5/+10.5 dB" &&
+                               shownScope == "selection";
+        ui->finishModeless(false);
+        pump(30);
+        std::snprintf(d, sizeof d, "%dx%d Amplify dialog, Link off, L -12.5 / R +10.5 dB: control \"%s\" / \"%s\"; %s", want.x, want.y,
+                      shownLR.utf8_string().c_str(), shownScope.utf8_string().c_str(), why3.utf8_string().c_str());
+        T.check("level_mirrors_unlinked_amplify_dialog", fitDlg && dlgMirror && !ed.previewing() && ed.historyIndex() == baseIndex, d);
+    }
+    frame.SetClientSize(savedClient);
+    frame.Layout();
+    pump(60);
+    lv->place();
+    ed.goTo(baseIndex);
+    ed.setSelection(0, 0);
+}
+
 // Real keystrokes through the app's own message loop: WM_KEYDOWN / WM_KEYUP are posted to the
 // waveform window and the modifier state is set for this thread only (SetKeyboardState), so the
 // keys go through the same accelerator translation as typing does - and reach no other window.
@@ -628,12 +866,12 @@ void RunKeyTest(MainFrame& frame, Editor& ed, LoopControls* lc, SelfTest& T)
     // The level knob, dragged with real mouse messages: up 45 px = +4.5 dB, previewed on the waveform
     // while held, applied as Amplify on release.
     ed.goTo(baseIndex);
-    if (LevelHud* hud = frame.editUi() ? frame.editUi()->hud() : nullptr) {
+    if (LevelControl* hud = frame.editUi() ? frame.editUi()->level() : nullptr) {
         ed.setSelection(20 * sr, 35 * sr);
         hud->place();
         pump(30);
         HWND h = HWND(hud->GetHWND());
-        const wxRect k(hud->FromDIP(30), hud->FromDIP(5), hud->FromDIP(28), hud->FromDIP(28));
+        const wxRect k = hud->knobRect();
         const int x = k.x + k.width / 2, y0 = k.y + k.height / 2;
         const float x0 = ed.audio()->samples[size_t(25 * sr) * 2];
         PostMessageW(h, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(x, y0));
@@ -681,6 +919,7 @@ const CliModule kEditCli = {
             SelfTest T;
             RunSelfTest(*ed, lc, T);
             RunUiSelfTest(c.frame, *ed, lc, T);
+            RunLevelSelfTest(c.frame, *ed, T);
             if (c.has("edit-keytest")) RunKeyTest(c.frame, *ed, lc, T);
             for (const auto& l : T.lines) Log("%s", l.c_str());
             Log("edit-selftest: %s", T.ok ? "ALL PASS" : "FAILURES");

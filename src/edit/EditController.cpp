@@ -169,6 +169,12 @@ public:
         set(initialDb, initialDb);
         done();
     }
+    // Link off with different left / right gains (screenshots, self-test)
+    void setUnlinked(double l, double r)
+    {
+        m_link->SetValue(false);
+        set(l, r);
+    }
     void finish(bool ok) override
     {
         if (m_finished) return;
@@ -557,12 +563,15 @@ EditController::EditController(MainFrame* frame, Editor* ed) : m_frame(frame), m
     m_history->onClose = [this] { toggleHistory(); };
     WaveformPanel* wave = pp->waveform();
     wave->SetWindowStyleFlag(wave->GetWindowStyleFlag() | wxCLIP_CHILDREN);
-    m_hud = new LevelHud(wave, ed);
-    m_hud->Hide();
-    wave->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); m_frame->CallAfter([this] { m_hud->place(); placeHistory(); }); });
+    // The Level control lives in the status strip under the waveform (a slot the waveform reserves), never over it.
+    wave->setStatusSlot(wave->FromDIP(118));
+    m_level = new LevelControl(wave, ed);
+    m_level->Hide();
+    m_level->onApplied = [this](const wxString& msg) { report(true, msg); };
+    wave->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); m_frame->CallAfter([this] { m_level->place(); placeHistory(); }); });
     pp->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); m_frame->CallAfter([this] { placeHistory(); }); });
     ed->addListener([this] { onChanged(); });
-    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { m_hud->place(); }, "hud");
+    AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { m_level->place(); }, "level");
 
     m_frame->Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent& e) {
         if (e.CanVeto() && !confirmDiscard("closing")) { e.Veto(); return; }
@@ -697,8 +706,8 @@ void EditController::onChanged()
     m_bar->refresh();
     if (m_history->IsShown()) m_history->refresh();
     updateMenus();
-    if (m_ed->hasAudio()) m_hud->place();
-    else m_hud->Hide();
+    if (m_ed->hasAudio()) m_level->place();
+    else m_level->Hide();
     m_frame->refreshSongInfo();
 }
 
@@ -797,10 +806,11 @@ void EditController::redo()
     report(m_ed->redo());
 }
 
-void EditController::amplifyDialog(double initialDb, bool modeless)
+void EditController::amplifyDialog(double initialDb, bool modeless, const double* rightDb)
 {
     if (!m_ed->hasAudio()) return;
     auto* dlg = new AmplifyDialog(m_frame, m_ed, initialDb);
+    if (rightDb) dlg->setUnlinked(initialDb, *rightDb);
     if (modeless) { m_modeless = dlg; placeForScreenshot(dlg); dlg->Show(); return; }
     dlg->ShowModal();
     dlg->Destroy();
@@ -897,6 +907,15 @@ bool EditController::confirmDiscard(const wxString& action)
     return !m_ed->modified();
 }
 
+bool EditController::finishModeless(bool apply)
+{
+    auto* d = dynamic_cast<DarkDialog*>(m_modeless);
+    m_modeless = nullptr;
+    if (!d) return false;
+    d->finish(apply);
+    return true;
+}
+
 bool EditController::showForScreenshot(const std::string& whatIn)
 {
     std::string what = whatIn, arg;
@@ -916,6 +935,12 @@ bool EditController::showForScreenshot(const std::string& whatIn)
         return false;
 #endif
     }
+    if (what == "amplify" && arg.find('/') != std::string::npos) {
+        const double r = std::atof(arg.c_str() + arg.find('/') + 1);
+        amplifyDialog(v, true, &r);
+        Log("edit-show: Amplify dialog, Link off (L %+.1f / R %+.1f dB preview)", v, r);
+        return true;
+    }
     if (what == "amplify") { amplifyDialog(arg.empty() ? 3.0 : v, true); Log("edit-show: Amplify dialog (%+.1f dB preview)", arg.empty() ? 3.0 : v); return true; }
     if (what == "normalize") { normalizeDialog(true); return true; }
     if (what == "history") { toggleHistory(true); return true; }
@@ -926,10 +951,10 @@ bool EditController::showForScreenshot(const std::string& whatIn)
         saveAsDialog(what == "export", true, have ? &f : nullptr);
         return true;
     }
-    if (what == "hud") {
-        m_hud->place();
+    if (what == "level" || what == "hud") {   // "hud": its old name
+        m_level->place();
         m_ed->beginPreview();
-        m_hud->setValue(arg.empty() ? 4.5 : v, true);
+        m_level->setValue(arg.empty() ? 4.5 : v, true);
         return true;
     }
     return false;

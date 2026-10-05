@@ -117,6 +117,11 @@ public:
     void setPreviewGain(double dbL, double dbR);
     void endPreview(bool commit);
     bool previewing() const { return m_preview != nullptr; }
+    // Gain being previewed (0 dB when none) and its range; the Level control mirrors whatever is
+    // previewed (its own drag or the Amplify dialog), so the two never disagree.
+    void previewDb(double& dbL, double& dbR) const;
+    void previewRange(int64_t& a, int64_t& b) const;
+    void addPreviewListener(std::function<void()> fn) { m_previewListeners.push_back(std::move(fn)); }
 
     // ---- files
     // Save over the current file in its own format. needsSaveAs = true when that is impossible
@@ -169,6 +174,8 @@ private:
     std::string m_error;
     edit::WriteResult m_lastWrite;
     std::vector<std::function<void()>> m_listeners;
+    std::vector<std::function<void()>> m_previewListeners;
+    void notifyPreview();
     bool m_applying = false;
     std::string m_persist;            // where LoopControls currently saves the markers
     double m_lastApplyMs = 0;

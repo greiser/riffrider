@@ -662,6 +662,7 @@ void Editor::setPreviewGain(double dbL, double dbR)
     // The waveform draws the range with the gain (its peaks scale exactly); no audio is copied,
     // so the preview follows the knob / slider on every move, whatever the song's length.
     waveform()->setDisplayGain(m_preview->a, m_preview->b, gl, gr);
+    notifyPreview();
 }
 
 void Editor::endPreview(bool commitIt)
@@ -678,6 +679,24 @@ void Editor::endPreview(bool commitIt)
         waveform()->setDisplayGain(0, 0, 1.0, 1.0);
         notify();
     }
+    notifyPreview();
+}
+
+void Editor::previewDb(double& dbL, double& dbR) const
+{
+    dbL = m_preview ? m_preview->dbL : 0.0;
+    dbR = m_preview ? m_preview->dbR : 0.0;
+}
+
+void Editor::previewRange(int64_t& a, int64_t& b) const
+{
+    if (m_preview) { a = m_preview->a; b = m_preview->b; }
+    else targetRange(a, b);
+}
+
+void Editor::notifyPreview()
+{
+    for (auto& fn : m_previewListeners) fn();
 }
 // ---------------------------------------------------------------- files
 
