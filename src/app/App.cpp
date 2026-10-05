@@ -93,7 +93,9 @@ bool RiffMasterApp::OnInit()
     if (m_cli->Found("log", &v)) SetLogFile(v.utf8_string());
 
     // Any scripted run (it exits on its own) must never block on a modal dialog.
-    const bool automated = m_cli->Found("screenshot") || m_cli->Found("render-wav") || m_cli->Found("exit-after");
+    bool scripted = false;   // also catches a mangled command line, e.g. all options quoted as one argument
+    for (int i = 1; i < argc; ++i) if (wxString(argv[i]).Contains("--exit-after")) scripted = true;
+    const bool automated = scripted || m_cli->Found("screenshot") || m_cli->Found("render-wav") || m_cli->Found("exit-after");
     if (automated) {
         // Never block a headless run on a modal dialog: wx log messages and
         // failed asserts go to stderr instead of message boxes.
