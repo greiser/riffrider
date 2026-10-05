@@ -707,7 +707,7 @@ ExportFormat Editor::defaultFormat() const
         f.container = m_fileFmt.container;
         f.sample = m_fileFmt.sample;
         f.sampleRate = m_fileFmt.ok ? m_fileFmt.sampleRate : kEngineSampleRate;
-        // An MP3 is written back as it was encoded (its bit rate, or VBR quality), as Audition does.
+        // An MP3 is written back as it was encoded (its bit rate, or VBR quality), as desktop audio editors do.
         if (f.container == Container::Mp3 && m_fileFmt.mp3Kbps > 0) {
             f.mp3Kbps = m_fileFmt.mp3Kbps;
             f.mp3VbrQuality = m_fileFmt.mp3VbrQuality;

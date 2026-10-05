@@ -1,6 +1,6 @@
-# Edit piece evidence: 1600x900 screenshots of the editing UI, the Audition bar images on the other side,
-# the numeric check (edit_eval.py) and the self-test log. Ours is side A when the PROJECT round is even
-# (r4 -> A), B when it is odd; the folder is named after the builder iteration (i1, i2, ...).
+# Edit piece evidence: 1600x900 screenshots of the editing UI (our side of a blind review; the reference side is
+# not part of this repository), the numeric check (edit_eval.py) and the self-test log. Ours is side A when the
+# PROJECT round is even (r4 -> A), B when it is odd; the folder is named after the builder iteration (i1, i2, ...).
 #   powershell -File src\edit\eval\edit-evidence.ps1 -Iteration 2 [-Round 4] [-Out C:\dev\git\riffmaster-judge\r4\edit]
 # Uses a private RIFFRIDER_CACHE (junctions to the shared stems/models, so cached stems are reused and
 # no stored loop from another branch shows up). App logo/name are painted over (blind comparison).
@@ -15,12 +15,10 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 $exe = Join-Path $root 'build\riffrider.exe'
 $shared = & (Join-Path $root 'tools\shared-cache.ps1')
 $py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
-$bar = 'C:\dev\deps\riffmaster\bar\audition-edit'
 $dir = Join-Path $Out "i$Iteration"
 if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
 New-Item -ItemType Directory -Force $dir | Out-Null
 $ours = if ($Round % 2 -eq 0) { 'A' } else { 'B' }
-$theirs = if ($ours -eq 'A') { 'B' } else { 'A' }
 
 $cache = Join-Path $env:TEMP "rm_edit_evidence_cache"
 if (Test-Path $cache) { cmd /c rmdir /s /q "$cache" | Out-Null }   # rmdir does not follow junctions
@@ -62,35 +60,6 @@ Shot '11_effects_menu' @('--window', "1600x$(900 - $mb)", '--screenshot-menubar'
     '--screenshot-delay', '1500') $mb 70
 Shot '12_stems_out_of_date_after_edit' @('--window', '1600x900', '--stems-wait', '--edit', 'cut 10 12.5', '--tab', 'stems', '--screenshot-delay', '900')
 
-# the other side: Audition (bar) images, renamed by topic
-$map = [ordered]@{
-    '01_edit_menu_undo_cut_copy_paste' = 'nerdyprof-edit-menu-undo-cut-copy-paste.png'
-    '01_edit_menu_delete'              = 'nerdyprof-edit-menu-full-delete-ripple.png'
-    '01_edit_menu_crop_select_all'     = 'nerdyprof-edit-menu-crop-select-all.png'
-    '01_time_selection_ruler'          = 'nerdyprof-time-selection-ruler-band-1.8-4.2s.png'
-    '02_amplify_dialog'                = 'helpx-amplify-dialog-gain-link.png'
-    '02_amplify_left_right'            = 'uwmadison-amplify-left-right-gain.png'
-    '03_normalize_dialog'              = 'helpx-normalize-dialog.png'
-    '04_hud_knob_on_waveform'          = 'helpx-cc-stereo-wave-hud-knob-fade-squares-transport.png'
-    '04_hud_drag_volume_change'        = 'helpx-cs-hud-volume-change.png'
-    '04_hud_typed_value'               = 'nerdyprof-hud-knob-typed-minus5db.png'
-    '05_history_panel'                 = 'uwmadison-history-panel-undos.png'
-    '05_undo_names_the_action'         = 'nerdyprof-edit-menu-undo-paste-audio.png'
-    '06_save_as_dialog'                = 'slugfilm-save-as-dialog-format-sampletype.jpg'
-    '07_export_dialog'                 = 'nerdyprof-export-mixdown-dialog-format-sampletype.png'
-    '07_export_format_list'            = 'nerdyprof-export-format-list.png'
-    '08_file_menu_save_as'             = 'slugfilm-file-menu-save-as.jpg'
-    '09_after_paste_selection'         = 'nerdyprof-after-paste-longer-file-selection.png'
-    '09_selection_before_crop'         = 'nerdyprof-select-all-but-tail-before-crop.png'
-    '10_fade_curves'                   = 'helpx-cs-fade-curves.png'
-    '10_fade_handles'                  = 'helpx-cs-fade-and-gain-handles-on-clip.png'
-    '11_effects_menu_amplify'          = 'nerdyprof-effects-amplitude-compression-amplify-menu.png'
-}
-foreach ($k in $map.Keys) {
-    $src = Join-Path $bar $map[$k]
-    Copy-Item $src (Join-Path $dir ("${theirs}_$k" + [IO.Path]::GetExtension($src)))
-}
-
 # numbers: edit_eval.py (headless edits checked sample by sample) + the in-app self-test
 $evalDir = Join-Path $env:TEMP 'rm_edit_eval'
 if (Test-Path $evalDir) { cmd /c rmdir /s /q "$evalDir" | Out-Null }
@@ -113,19 +82,6 @@ EDIT PIECE: waveform editing on the practice screen, in the style of a professio
 iteration $Iteration. Focus: a guitar player selects part of the song, cuts / copies / pastes it, changes its level
 (amplify with live preview, normalize, fades, an on-waveform level knob), steps back through the edit history,
 and saves the result in a chosen format - without losing the practice loop and sections.
-
-Side ${theirs} (images only; no audio, files or numbers available for this side)
-  ${theirs}_01  Edit menu: Undo <action>, Cut/Copy/Paste/Paste to New; Delete; Crop / Select All; a time selection on the ruler
-  ${theirs}_02  Amplify dialog (gain slider, link sliders, preview button) and the left/right gain version
-  ${theirs}_03  Normalize dialog (level in % or dB, all channels equally, DC adjust)
-  ${theirs}_04  On-waveform level knob (HUD): floating over the waveform, dragged on a selection, a typed value
-  ${theirs}_05  History panel (states, undo count, trash) and an Undo menu item naming the action
-  ${theirs}_06  Save As dialog (file name, location, format, sample type, format settings, estimated size)
-  ${theirs}_07  Export dialog with format / sample type, and the format list
-  ${theirs}_08  File menu with Save As
-  ${theirs}_09  After a paste (pasted span selected); a selection before Crop
-  ${theirs}_10  Fade curves and fade/gain handles
-  ${theirs}_11  Effects menu > Amplitude > Amplify
 
 Side ${ours} (screenshots from the build at 1600x900; song: 232 s full-length rock song, 44.1 kHz; hot master that
 peaks at 0 dBFS, so +dB previews reach the top of the scale)

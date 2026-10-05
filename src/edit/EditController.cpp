@@ -631,7 +631,7 @@ void EditController::populateMenus(wxMenuBar* bar)
     bar->Insert(1, m_editMenu, "&Edit");
     bar->Insert(2, fx, "Effe&cts");
 
-    // Second Redo shortcut (as in Audition and most editors): a menu item shows one accelerator,
+    // Second Redo shortcut (as in most editors): a menu item shows one accelerator,
     // so Ctrl+Shift+Z goes through the frame's accelerator table to the same command.
     {
         wxAcceleratorEntry acc[1];

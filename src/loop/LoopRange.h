@@ -1,6 +1,6 @@
 #pragma once
 // Exact loop ranges: formatting and parsing of positions and lengths in the
-// three units a musician types (Audition Selection/View style), plus the
+// three units a musician types (audio-editor Selection/View style), plus the
 // musical-grid arithmetic behind "bars.beats.ticks". Pure code, no wx, so the
 // UI fields, the sections list and the CLI all share one code path.
 // Owned by: loop/region piece.

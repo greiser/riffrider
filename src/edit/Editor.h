@@ -1,5 +1,5 @@
 #pragma once
-// Editor: Audition-style waveform editing of the loaded song, on the Practice tab.
+// Editor: audio-editor-style waveform editing of the loaded song, on the Practice tab.
 // Owned by: edit piece.
 //
 // The document is the song's audio as a Timeline (piece table, see EditCore.h) plus a

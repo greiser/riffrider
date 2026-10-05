@@ -191,7 +191,7 @@ double FadeInGain(int64_t i, int64_t n, FadeCurve c)
     const double t = std::clamp(double(i) / double(n - 1), 0.0, 1.0);
     switch (c) {
     case FadeCurve::Linear: return t;
-    // Audition-style "logarithmic" fade in: slow start, fast finish (-40 dB .. 0 dB on a dB scale,
+    // Audio-editor-style "logarithmic" fade in: slow start, fast finish (-40 dB .. 0 dB on a dB scale,
     // pinned to exactly 0 at the first sample).
     case FadeCurve::Logarithmic: return t <= 0 ? 0.0 : (std::pow(10.0, 2.0 * t) - 1.0) / 99.0;
     case FadeCurve::Cosine: return 0.5 - 0.5 * std::cos(3.14159265358979323846 * t);

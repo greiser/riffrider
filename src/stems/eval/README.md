@@ -12,7 +12,7 @@ The critic measured -14.50 dB "bleed in" on our guitar stem (Standard = the bar'
 cleanup or a bass-aware second pass. **We tried both, and ten other approaches. None of them reduces the
 bleed without costing more guitar than it removes.** The measurements also show why -20 dB is out of reach
 for any post-processing of the separator output. So the separator is unchanged this iteration. It is still
-the best public guitar model; MVSep's guitar leaderboard, checked 2026-10-02, has BS-RoFormer SW at the top.
+the best public guitar model; a public guitar-separation leaderboard, checked 2026-10-02, has BS-RoFormer SW at the top.
 
 Where the bass bleed is: `bleed_lab.py` decomposes the guitar stem the way `score.py` does, per frequency band.
 On every AlbumDB excerpt the bass in the guitar stem is spread over **100 Hz to 2 kHz** (about -19 to -30 dB per
@@ -63,7 +63,7 @@ How far any mask-based cleanup could go. Command: `python bleed_bounds.py C:\dev
 
 A time-frequency mask that knows the true stems still scores 3.4 dB **worse** than SW on this metric. An EQ that
 knows the true bleed in every bin gains 0.1 dB. The bleed in SW's guitar stem is the model's limit, and no
-filter on its output removes it. -20 dB needs a better separation model. We would ship one if it existed: MVSep's
+filter on its output removes it. -20 dB needs a better separation model. We would ship one if it existed: that public
 leaderboard puts the closest public alternatives (`bs_6stem_guitar0920`, `bs_gtr_xlancer`) at or below SW.
 
 What *does* help a guitarist hear the part is now in the mixer (see below): **Guitar up (band quiet)**, which
@@ -72,7 +72,7 @@ keeps the guitar at 100 % and drops the band to 25 %. Bleed then sits under a qu
 
 ### Lead / rhythm
 
-There is still no public lead/rhythm (or acoustic/electric) guitar model; Moises' is proprietary. We measured a
+There is still no public lead/rhythm (or acoustic/electric) guitar model; the ones in commercial apps are proprietary. We measured a
 spatial split instead: center versus sides of the guitar stem, by inter-channel coherence. Double-tracked rhythm
 guitars are often panned hard. On this set the side part had **worse** bleed than the whole stem (median -7.7 dB vs -14.5),
 because most excerpts' guitars are not hard-panned (median L/R correlation of the true guitar 0.69). We kept one guitar stem.
@@ -274,17 +274,17 @@ alone on 16 threads. Same machine, same excerpts.
 
 ### Screenshots (1600x900, `shots/`; regenerate with `src\stems\eval\stems-shots.ps1`)
 
-| Ours | Moises reference (`C:\dev\deps\riffmaster\bar\moises\`) |
+| Screenshot | What it shows |
 |---|---|
-| `1-not-separated.png`: guitar-first placeholder lanes, what will happen, the time estimate as a range before the first run ("about 12-20 minutes (until it has timed one run on this computer)"), one button | `help-web-change-track-separation-dialog.png`, `blog-web-separate-tracks-upload-custom-stems.jpg` |
-| `1b-estimate-measured.png`: the same card once this computer has timed a separation ("about 12-18 minutes (measured on this computer)"; the full song took 12:35) | (Moises shows no estimate) |
-| `2-separating.png`: progress card over the lanes-to-be (a 25 s excerpt), device and threads, percent, elapsed / remaining, Cancel | `help-web-separation-processing-state.png` |
-| `3-ready-full-mix.png`: 6 stems, guitar first and tallest, M/S/volume/pan per stem, presets, the loop row (exact A / B) and the loop band on every lane | `msstore-desktop-stems-mixer-multitrack-waveforms.png`, `help-web-loop-02-loop-button-on.png` (Moises: a shaded range, no times) |
-| `4-guitar-only.png` / `5-play-along.png`: the header toggle (also `G`): guitar soloed / everything but guitar | `newsroom-guitar-lead-rhythm-stems-mixer.png` (Moises mutes the band to hear the guitars) |
-| `7-guitar-up.png`: "Guitar up, band quiet": guitar 100 %, every other stem 25 % | `appletv-mixer-stem-volumes.jpg` (per-stem volumes, set by hand) |
-| `6-guitar-only-loop-zoom-1600.png`: guitar only at 75 % speed, loop 0:58.250-1:04.125 typed exactly, lanes zoomed to the loop (`Z`): individual pick attacks visible | `help-web-loop-01-drag-select-region.png`, `msstore-desktop-loop-sections-panel.png` |
+| `1-not-separated.png` | guitar-first placeholder lanes, what will happen, the time estimate as a range before the first run ("about 12-20 minutes (until it has timed one run on this computer)"), one button |
+| `1b-estimate-measured.png` | the same card once this computer has timed a separation ("about 12-18 minutes (measured on this computer)"; the full song took 12:35) |
+| `2-separating.png` | progress card over the lanes-to-be (a 25 s excerpt), device and threads, percent, elapsed / remaining, Cancel |
+| `3-ready-full-mix.png` | 6 stems, guitar first and tallest, M/S/volume/pan per stem, presets, the loop row (exact A / B) and the loop band on every lane |
+| `4-guitar-only.png` / `5-play-along.png` | the header toggle (also `G`): guitar soloed / everything but guitar |
+| `7-guitar-up.png` | "Guitar up, band quiet": guitar 100 %, every other stem 25 % |
+| `6-guitar-only-loop-zoom-1600.png` | guitar only at 75 % speed, loop 0:58.250-1:04.125 typed exactly, lanes zoomed to the loop (`Z`): individual pick attacks visible |
 
-Not matched: Moises can split guitar into lead / rhythm or acoustic / electric. No public model does that, and a
+Not offered: splitting guitar into lead / rhythm or acoustic / electric. No public model does that, and a
 spatial stand-in measured worse (see "Lead / rhythm" above), so RiffRider ships one guitar stem; per-stem pan
 helps with hard-panned double-tracked guitars.
 

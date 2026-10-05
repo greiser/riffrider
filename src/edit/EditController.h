@@ -4,10 +4,10 @@
 //   EditBar        toolbar above the loop lane + waveform: Cut Copy Paste Delete Crop |
 //                  Undo Redo History | Amplify Normalize Fade in / out | the selection
 //                  (and "Loop it" / "Select loop" / link switch) | modified marker, Save
-//   HistoryPanel   Audition's History panel: one row per state, click to go back/forward,
+//   HistoryPanel   a History panel, as in desktop audio editors: one row per state, click to go back/forward,
 //                  undo count and Clear; floats over the top right of the waveform
-//   LevelControl   the level knob + dB value in the status strip under the waveform (Audition's
-//                  HUD, never over the waveform): drag for live gain of the selection (or the
+//   LevelControl   the level knob + dB value in the status strip under the waveform (a level
+//                  knob, never over the waveform): drag for live gain of the selection (or the
 //                  whole song), release to apply, click the value to type dB
 //   EditController menus (Edit menu, File > Save / Save As / Export), shortcuts, dialogs
 //                  (Amplify with live preview, Normalize, Save As / Export, overwrite
@@ -86,8 +86,8 @@ private:
     int m_scroll = 0;
 };
 
-// The Level control in the status strip under the waveform (Audition's level HUD, moved so it
-// never covers the waveform): "Level" + what it acts on (selection / whole song), a knob (drag
+// The Level control in the status strip under the waveform (an audio editor's level knob,
+// moved so it never covers the waveform): "Level" + what it acts on (selection / whole song), a knob (drag
 // up or right = louder, live preview, release applies Amplify as one undo step; Shift = fine) and
 // the dB value (click to type: previews while typing, Enter applies, Esc cancels). It shows any
 // level preview in progress, the Amplify dialog's included, and warns when peaks go over 0 dBFS.

@@ -195,7 +195,7 @@ def main():
     except Exception as e:  # ffmpeg missing: the app reports it
         C.add("save as MP3 (ffmpeg)", False, str(e)[:200])
 
-    # Save over an MP3 keeps its encoding (bit rate), as Audition does
+    # Save over an MP3 keeps its encoding (bit rate), as desktop audio editors do
     src_mp3 = W("save_over.mp3")
     try:
         shutil.copyfile(a.song, src_mp3)

@@ -51,8 +51,8 @@ const std::vector<ModelSpec>& Models()
         vx.id = "bs_roformer_viperx1297";
         vx.title = "BS-RoFormer viperx 1297 (vocals)";
         vx.author = "viperx (Roman Solovyev's MSST training code); BS-RoFormer architecture: Lu et al. 2023";
-        vx.license = "No license file published with the weights; distributed publicly for free use in the UVR "
-                     "model repository. Downloaded by the user from the public URL, never redistributed by RiffRider.";
+        vx.license = "No license file published with the weights; distributed publicly for free use in the "
+                     "UVR model repository. Downloaded by the user from the public URL, never redistributed by RiffRider.";
         vx.url = "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/model_bs_roformer_ep_317_sdr_12.9755.ckpt";
         vx.fileName = "model_bs_roformer_ep_317_sdr_12.9755.ckpt";
         vx.bytes = 639331213ull;

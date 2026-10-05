@@ -83,7 +83,7 @@ wxString NoteName(int midi) { return wxString::Format("%s%d", kNoteNames[((midi 
 const int kOpenStrings[6] = {40, 45, 50, 55, 59, 64};
 bool IsOpenString(int m) { return std::find(std::begin(kOpenStrings), std::end(kOpenStrings), m) != std::end(kOpenStrings); }
 
-const wxColour kField(86, 176, 255);         // Selection/View values (Audition-style blue)
+const wxColour kField(86, 176, 255);         // Selection/View values (audio-editor-style blue)
 const wxColour kSelBand(120, 170, 240);
 const wxString kCent = wxString::FromUTF8("¢");
 
@@ -274,7 +274,7 @@ void WaveformPanel::setPlayhead(int64_t frame)
     const int64_t prev = m_playhead;
     m_playhead = frame;
     if (m_follow && m_audio && m_drag == Drag::None && AppContext::Get().engine().isPlaying()) {
-        // Page-style follow (as in Audition): when the playhead runs off the
+        // Page-style follow (as in desktop audio editors): when the playhead runs off the
         // visible window, flip to the next page. Only when it was on screen
         // before, so a user who scrolled away is not dragged back.
         const double s = m_animating ? m_ts : m_vs, e = m_animating ? m_te : m_ve;
@@ -1207,14 +1207,14 @@ void WaveformPanel::drawButtons(wxDC& dc, const Layout& L)
     dc.Blit(x0, L.status.y, sz.x - x0, h, &src, x0, 0);
 }
 
-// ---- Selection / View table (Audition's Selection/View panel, inline)
+// ---- Selection / View table (an audio editor's Selection/View panel, inline)
 
 void WaveformPanel::selectionShown(int64_t& a, int64_t& b, bool& isLoop, bool& isPoint) const
 {
     isLoop = isPoint = false;
     // The loop range has exactly one editable home (the LOOP RANGE card), so this table never
     // shows the loop: it shows the edit selection, or with none the playhead as a zero-length
-    // point (as Audition's Selection/View panel does).
+    // point (as an audio editor's Selection/View panel does).
     if (m_hasSel) { a = m_selA; b = m_selB; return; }
     a = b = m_playhead;
     isPoint = true;
@@ -1842,7 +1842,7 @@ void WaveformPanel::OnMouseDown(wxMouseEvent& e)
         m_drag = Drag::Select;
         if (e.ShiftDown()) {
             // Shift+click / Shift+drag extends the selection (from the playhead when there is none),
-            // keeping the edge farther from the pointer as the anchor, as in Audition.
+            // keeping the edge farther from the pointer as the anchor, as in desktop audio editors.
             const int64_t f = std::clamp<int64_t>(xToFrame(p.x), 0, m_audio->frames());
             const int64_t a0 = m_hasSel ? m_selA : m_playhead, b0 = m_hasSel ? m_selB : m_playhead;
             const int64_t anchor = std::llabs(f - a0) > std::llabs(f - b0) ? a0 : b0;
@@ -1985,7 +1985,7 @@ void WaveformPanel::OnMouseUp(wxMouseEvent& e)
             if (m_linkLoop) {
                 if (onRangeSelected) onRangeSelected(m_selA, m_selB);
             } else if (!AppContext::Get().engine().isPlaying() && onSeek) {
-                onSeek(m_selA);   // the cursor goes to the selection start (Audition), so Space plays it
+                onSeek(m_selA);   // the cursor goes to the selection start (as in audio editors), so Space plays it
             }
         }
     } else if (d == Drag::RulerPan && !moved) {

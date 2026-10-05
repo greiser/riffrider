@@ -285,7 +285,7 @@ void MainFrame::updateSongInfo()
     }
     if (lc && lc->analysisReady()) m_metaHasTempo = true;
     if (!fn.GetExt().empty()) meta += wxString::FromUTF8("  \xC2\xB7  ") + fn.GetExt().Upper();
-    // Unsaved waveform edits (edit piece): "*" on the name (as Audition's file tab) and in the title bar.
+    // Unsaved waveform edits (edit piece): "*" on the name (as desktop audio editors mark a modified file) and in the title bar.
     const bool edited = m_editor && m_editor->modified();
     const wxString name = app.trackPath().empty() ? wxString("Untitled") : fn.GetName();
     if (edited) meta += wxString::FromUTF8("  \xC2\xB7  EDITED, NOT SAVED");

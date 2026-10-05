@@ -1,7 +1,7 @@
 # Level control evidence (edit piece, dev-only): Practice screenshots at 1600x900 and 1280x720 with no selection,
 # with an edit selection (+4.5 dB live preview) and while the Amplify dialog previews -6 dB, plus 2x crops of the
-# status strip under the waveform; the Audition bar images (level HUD knob, Amplify, waveform editor bottom bar,
-# Selection/View panel) on the other side; the in-app self-test log. Logos / product names are painted over.
+# status strip under the waveform (our side of a blind review; the reference side is not part of this repository);
+# the in-app self-test log. The app logo / name is painted over.
 #   powershell -File src\edit\eval\level-evidence.ps1 [-Iteration 2] [-Ours A] [-Out C:\dev\git\riffmaster-judge]
 # Writes <Out>\r5\level\i<Iteration>. Uses a private RIFFRIDER_CACHE (junctions to the shared stems/models).
 param(
@@ -15,12 +15,9 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 $exe = Join-Path $root 'build\riffrider.exe'
 $shared = & (Join-Path $root 'tools\shared-cache.ps1')
 $py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
-$barEdit = 'C:\dev\deps\riffmaster\bar\audition-edit'
-$bar = 'C:\dev\deps\riffmaster\bar\audition'
 $dir = Join-Path $Out "r5\level\i$Iteration"
 if (Test-Path $dir) { Get-ChildItem $dir -File | Remove-Item -Force }
 New-Item -ItemType Directory -Force $dir | Out-Null
-$theirs = if ($Ours -eq 'A') { 'B' } else { 'A' }
 
 # private cache: stems / models are junctions to the shared folders (never deleted here)
 $cache = Join-Path $env:TEMP 'rm_level_evidence_cache'
@@ -56,24 +53,6 @@ foreach ($size in '1600x900', '1280x720') {
     Shot "${size}_5_split_pointer_on_spectrum_note_readout" $size @('--zoom', '10:50', '--wave-view', 'split', '--wave-hover', '27.3@440', '--edit', 'select 20 35')
 }
 
-# the other side: Audition (bar) images
-$map = [ordered]@{
-    '1_level_hud_knob_on_waveform'       = Join-Path $barEdit 'helpx-cc-stereo-wave-hud-knob-fade-squares-transport.png'
-    '2_level_hud_dragged_on_selection'   = Join-Path $barEdit 'helpx-cs-hud-volume-change.png'
-    '3_level_hud_typed_value'            = Join-Path $barEdit 'nerdyprof-hud-knob-typed-minus5db.png'
-    '4_amplify_dialog'                   = Join-Path $barEdit 'helpx-amplify-dialog-gain-link.png'
-    '5_amplify_left_right'               = Join-Path $barEdit 'uwmadison-amplify-left-right-gain.png'
-    '6_waveform_editor_full_ui'          = Join-Path $bar 'helpx-waveform-editor-full-ui-zoomed-2.8-3.5s.png'
-    '7_editor_bottom_bar_zoom_buttons'   = Join-Path $bar 'nerdyprof-zoom-buttons-row.png'
-    '8_selection_view_panel'             = Join-Path $bar 'nerdyprof-selection-view-panel-start-end-duration.png'
-}
-foreach ($k in $map.Keys) {
-    $src = $map[$k]
-    $dst = Join-Path $dir ("${theirs}_$k" + [IO.Path]::GetExtension($src))
-    Copy-Item $src $dst
-    & $py $tool bar $dst
-}
-
 # the in-app self-test (placement at both sizes, labels, knob drag / typed value with the gain checked on the samples,
 # undo, mirroring the Amplify dialog, clip warning) + the keystroke test
 $st = (& (Join-Path $root 'tools\run-headless.ps1') --load $Song --no-audio --edit-selftest --edit-keytest --exit-after 0.1) -split "`r?`n"
@@ -84,15 +63,6 @@ LEVEL CONTROL: changing the level of part of a song (or the whole song) while pr
 professional audio editor's level knob. Blind comparison, iteration $Iteration. Question: is the level control
 easy to find, clearly labeled and out of the way of the waveform (it must never cover it), and does it agree
 with the Amplify dialog while that dialog previews?
-
-Side ${theirs} (images only)
-  ${theirs}_1  Level knob floating over the waveform (+0 dB)
-  ${theirs}_2  The knob dragged over a selection (live level change)
-  ${theirs}_3  A value typed into the knob (-5)
-  ${theirs}_4/5  Amplify dialog (gain, link sliders), left/right gain version
-  ${theirs}_6  The whole waveform editor (knob over the waveform, bottom bar with time and zoom buttons, Selection/View panel)
-  ${theirs}_7  The bottom bar's zoom buttons
-  ${theirs}_8  Selection/View panel
 
 Side ${Ours} (screenshots of the build; full-length rock song, 3:52; hot master peaking at 0 dBFS)
   ${Ours}_<size>_1  Practice screen, no selection: the Level control (knob + "+0.0 dB" field, "whole song") sits in

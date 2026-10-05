@@ -1,4 +1,4 @@
-# Waveform/zoom evidence for the round-2 bar (Adobe Audition waveform editor).
+# Waveform/zoom evidence for round 2 (waveform editor zoom).
 # Owned by: waveform piece.
 #
 # Produces, at 1600x900 via the app's own CLI, on the guitar break of the test

@@ -103,8 +103,8 @@ inline RGBf Scale(RGBf a, float k) { return {a.r * k, a.g * k, a.b * k}; }
 inline RGBf FromWx(const wxColour& c) { return {float(c.Red()), float(c.Green()), float(c.Blue())}; }
 
 // Waveform palette: one saturated, high-contrast color for the peak (min/max)
-// fill on a near-black lane, a flat lighter core for RMS. Like Audition's solid
-// single-color fill, pick attacks read as hard vertical edges.
+// fill on a near-black lane, a flat lighter core for RMS. Like a desktop audio editor's
+// solid single-color fill, pick attacks read as hard vertical edges.
 const RGBf kPeak{38, 200, 236};
 const RGBf kWhite{255, 255, 255};
 // Optional "band tint": the band gradient below is only blended in lightly
@@ -366,7 +366,7 @@ void ParallelFor(int n, const std::function<void(int)>& fn) { Pool::Get().run(n,
 
 namespace {
 
-// Heat map close to Audition's spectral display / matplotlib "inferno":
+// Heat map close to an audio editor's spectral display / matplotlib "inferno":
 // black -> indigo -> purple -> red -> orange -> yellow -> pale yellow.
 const Stop kHeat[] = {
     {0.00f, {6, 6, 12}},

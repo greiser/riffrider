@@ -1,6 +1,6 @@
 #pragma once
 // "LOOP RANGE" card at the top of the loop side panel: the exact loop range
-// as editable fields, like Audition's Selection/View panel but with every unit
+// as editable fields, like an audio editor's Selection/View panel but with every unit
 // at once. Owned by: loop/region piece. This card is the ONE place on the
 // Practice screen that shows and edits the loop range (polish, round 4): the
 // loop on/off button, Snap, the Loop tools menu and the one "Save as section"

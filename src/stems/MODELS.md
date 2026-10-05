@@ -17,7 +17,7 @@ checkpoint is then deleted. RiffRider never redistributes weights.
 | URL | https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/BS-Roformer-SW.ckpt |
 | Size / SHA-256 | 699,412,152 bytes / `24e7d35ee9c64415673d3fd33e06a67cac2c103c5df6267ba1576459c775916e` |
 | Rebuilt weights | 698,626,944 bytes / `3192885620566539cb064b403e74e4640ed8d830ff467f0553ad5e865b9ed6ed` (recipe in `bs_roformer_sw.tensors.tsv`) |
-| License | **No license is published with these weights.** They are distributed publicly, free of charge, by the UVR / python-audio-separator community (MIT-licensed tooling) and by MVSep, for free use in separation tools. RiffRider does not bundle or rehost them: the user's copy of the app downloads them from the public URL on first use. Anyone shipping RiffRider commercially should obtain explicit permission from the checkpoint author first. |
+| License | **No license is published with these weights.** They are distributed publicly, free of charge, by the python-audio-separator / UVR community (MIT-licensed tooling) and on public model-sharing sites, for free use in separation tools. RiffRider does not bundle or rehost them: the user's copy of the app downloads them from the public URL on first use. Anyone shipping RiffRider commercially should obtain explicit permission from the checkpoint author first. |
 | Why this model | Best guitar stem of every public model measured on the guitar eval set (`C:\dev\deps\riffmaster\bar\stems\LEADERBOARD.md`): 10.5 dB SDR vs 6.7 (becruily Mel-RoFormer guitar) and 6.2 (htdemucs_6s); also best or within 0.3 dB of the best on vocals, drums and bass. |
 
 ## bs_roformer_viperx1297 (Max quality only: vocals blended 50/50 with SW's vocals)

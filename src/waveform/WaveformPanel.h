@@ -12,7 +12,7 @@
 // The spectral display is a log-frequency heat map (A0..20 kHz, multi-
 // resolution STFT, see WaveformSpectrum.h) with a piano-key / note-name scale
 // in the gutter (the guitar's open strings E2 A2 D3 G3 B3 E4 are marked).
-// The status strip holds an Audition-style Selection/View table (Start, End,
+// The status strip holds an audio-editor-style Selection/View table (Start, End,
 // Duration; click a value to type an exact time), zoom/cursor readouts and the
 // zoom buttons (amplitude -/+, time -/+, full, to selection, zoom-to-time menu).
 //
