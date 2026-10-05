@@ -3,7 +3,7 @@
 //
 // miniaudio decodes WAV/MP3/FLAC natively. Anything else (OGG, M4A/AAC, OPUS,
 // AIFF, WMA, video containers...) is transcoded by the `ffmpeg` executable on
-// PATH (or $RIFFMASTER_FFMPEG) into a temp WAV, then decoded.
+// PATH (or $RIFFRIDER_FFMPEG) into a temp WAV, then decoded.
 #include "audio/AudioTypes.h"
 
 #include <string>

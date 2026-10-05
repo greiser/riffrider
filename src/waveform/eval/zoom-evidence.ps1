@@ -30,8 +30,8 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 $common = @('--load', $Song, '--window', '1600x900', '--no-audio', '--loop-off', '--wave-follow', 'off')
 # Private cache: no loop or sections stored by other runs (or other worktrees) leak into the shots.
-$env:RIFFMASTER_CACHE = Join-Path $Out "cache"
-if (Test-Path $env:RIFFMASTER_CACHE) { Remove-Item -Recurse -Force $env:RIFFMASTER_CACHE }
+$env:RIFFRIDER_CACHE = Join-Path $Out "cache"
+if (Test-Path $env:RIFFRIDER_CACHE) { Remove-Item -Recurse -Force $env:RIFFRIDER_CACHE }
 
 function Shot([string]$name, [string[]]$extra) {
     $png = Join-Path $Out $name

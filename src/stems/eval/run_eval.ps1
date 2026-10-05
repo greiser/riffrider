@@ -1,12 +1,12 @@
-# Reproduces the round-2 stems evaluation: RiffMaster's native separator (the app, headless) on the
+# Reproduces the round-2 stems evaluation: RiffRider's native separator (the app, headless) on the
 # guitar set and MUSDB20, scored by the bar's own scorer, then the A/B table against the bar.
 #   .\src\stems\eval\run_eval.ps1 [-Out C:\dev\deps\riffmaster\_eval\native] [-Shifts 1] [-Device auto] [-NoMuseval]
-# Needs: build\riffmaster.exe (Release), C:\dev\deps\riffmaster\evalvenv (scorer only; the app has no Python).
+# Needs: build\riffrider.exe (Release), C:\dev\deps\riffmaster\evalvenv (scorer only; the app has no Python).
 param(
     [string]$Out = 'C:\dev\deps\riffmaster\_eval\native',
     [int]$Shifts = 1,
     [string]$Device = 'auto',
-    [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffmaster.exe'),
+    [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffrider.exe'),
     [switch]$NoMuseval
 )
 # 'Continue': the app logs to stderr, which Windows PowerShell 5.1 would turn into a terminating error
@@ -24,7 +24,7 @@ foreach ($set in 'guitar', 'musdb20') {
     if ($LASTEXITCODE -ne 0) { throw "separation failed ($LASTEXITCODE)" }
     Write-Host "== scoring $set"
     $extra = @(); if ($NoMuseval) { $extra += '--no-museval' }
-    & $py $score --ref (Join-Path $media $set) --est $dst --name "riffmaster native / $set" @extra 2>&1 | Out-String | Write-Host
+    & $py $score --ref (Join-Path $media $set) --est $dst --name "riffrider native / $set" @extra 2>&1 | Out-String | Write-Host
     if ($LASTEXITCODE -ne 0) { throw "scoring failed ($LASTEXITCODE)" }
 }
 & $py (Join-Path $PSScriptRoot 'compare.py') $Out --out (Join-Path $Out 'AB.md')

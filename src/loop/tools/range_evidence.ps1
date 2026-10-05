@@ -1,6 +1,6 @@
 # Round 2 "exact loop ranges" evidence, through the app CLI only (no Python).
 #
-#   powershell -ExecutionPolicy Bypass -File src\loop\tools\range_evidence.ps1 [-Out <dir>] [-Exe <riffmaster.exe>]
+#   powershell -ExecutionPolicy Bypass -File src\loop\tools\range_evidence.ps1 [-Out <dir>] [-Exe <riffrider.exe>]
 #
 # Produces in -Out (default renders\range-evidence):
 #   shot_range_typed.png     loop typed as 1:04.700 -> 1:15.200 in the Loop range fields
@@ -20,7 +20,7 @@
 #                            --render-wav, then --loop-analyze on that file in a second run
 param(
     [string]$Out = (Join-Path $PSScriptRoot '..\..\..\renders\range-evidence'),
-    [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffmaster.exe'),
+    [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffrider.exe'),
     [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav'
 )
 $ErrorActionPreference = 'Stop'
@@ -32,13 +32,13 @@ $env:RM_EXE = (Resolve-Path $Exe).Path
 $env:RM_TIMEOUT = '900'
 $caches = Join-Path $Out 'cache'
 if (Test-Path $caches) { Remove-Item -Recurse -Force $caches }
-function UseCache($name) { $env:RIFFMASTER_CACHE = Join-Path $caches $name }
+function UseCache($name) { $env:RIFFRIDER_CACHE = Join-Path $caches $name }
 function App([string[]]$a) {
     $o = & $run @a
     $code = $LASTEXITCODE
     $o | Out-Host
     $script:log = $o
-    if ($code -ne 0) { throw "riffmaster failed ($code): $($a -join ' ')" }
+    if ($code -ne 0) { throw "riffrider failed ($code): $($a -join ' ')" }
 }
 $W = @('--load', $Song, '--window', '1400x820')
 

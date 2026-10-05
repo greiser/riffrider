@@ -731,7 +731,7 @@ bool Editor::save(bool backup, bool* needsSaveAs)
     if (m_path.empty() || !m_fileFmt.writable) {
         if (needsSaveAs) *needsSaveAs = true;
         m_error = m_path.empty() ? "this audio has no file yet: use Save As"
-                                 : "RiffMaster can't write this file type: use Save As (WAV, FLAC or MP3)";
+                                 : "RiffRider can't write this file type: use Save As (WAV, FLAC or MP3)";
         return false;
     }
     const ExportFormat fmt = defaultFormat();

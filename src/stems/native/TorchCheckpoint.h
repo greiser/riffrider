@@ -2,7 +2,7 @@
 // TorchCheckpoint: reads the tensors of a PyTorch checkpoint (.ckpt / .pt / .pth written by
 // torch.save in the zip format) WITHOUT Python. Owned by: stems piece.
 //
-// The model authors publish their weights only as PyTorch checkpoints. RiffMaster downloads the
+// The model authors publish their weights only as PyTorch checkpoints. RiffRider downloads the
 // original file (verified by SHA-256) and rebuilds the ONNX external-weights file from it with
 // this reader, so no converted weights have to be hosted anywhere.
 //

@@ -846,7 +846,7 @@ bool EditController::saveTo(const std::string& path, const ExportFormat& f, bool
         report(true, msg);
     } else {
         report(false);
-        if (!m_quiet) wxMessageBox("Could not write the file:\n" + W(m_ed->lastError()), "RiffMaster", wxOK | wxICON_ERROR, m_frame);
+        if (!m_quiet) wxMessageBox("Could not write the file:\n" + W(m_ed->lastError()), "RiffRider", wxOK | wxICON_ERROR, m_frame);
     }
     return ok;
 }
@@ -882,7 +882,7 @@ void EditController::save()
         saveAsDialog(false);
     } else {
         report(false);
-        if (!m_quiet) wxMessageBox("Could not save:\n" + W(m_ed->lastError()), "RiffMaster", wxOK | wxICON_ERROR, m_frame);
+        if (!m_quiet) wxMessageBox("Could not save:\n" + W(m_ed->lastError()), "RiffRider", wxOK | wxICON_ERROR, m_frame);
     }
 }
 
@@ -899,7 +899,7 @@ void EditController::saveAsDialog(bool exportCopy, bool modeless, const ExportFo
 bool EditController::confirmDiscard(const wxString& action)
 {
     if (!m_ed->modified() || m_quiet) return true;
-    wxMessageDialog q(m_frame, "Save your edits to " + W(m_ed->displayName()) + " before " + action + "?", "RiffMaster",
+    wxMessageDialog q(m_frame, "Save your edits to " + W(m_ed->displayName()) + " before " + action + "?", "RiffRider",
                       wxYES_NO | wxCANCEL | wxYES_DEFAULT | wxICON_QUESTION);
     q.SetExtendedMessage("Your edits are only in memory until you save them.");
     q.SetYesNoCancelLabels("Save", "Don't Save", "Cancel");

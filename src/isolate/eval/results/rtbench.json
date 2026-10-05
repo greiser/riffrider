@@ -2,21 +2,21 @@
     {
         "case":  "lead-50",
         "exit":  0,
-        "summary":  "[riffmaster] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 12.4 us, p50 6.9, p99 72.6, p99.9 583.7 (5.8% of budget), max 1231.0 us (12.3% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffmaster] rt-bench: render thread: 6009 blocks of 10000 us audio: mean 1804 us, p99 6739, p99.9 9801, max 12194 us, 6 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 12.4 us, p50 6.9, p99 72.6, p99.9 583.7 (5.8% of budget), max 1231.0 us (12.3% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6009 blocks of 10000 us audio: mean 1804 us, p99 6739, p99.9 9801, max 12194 us, 6 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
     },
     {
         "case":  "box-125-loop",
         "exit":  0,
-        "summary":  "[riffmaster] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 15.1 us, p50 11.2, p99 78.7, p99.9 437.7 (4.4% of budget), max 1389.5 us (13.9% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffmaster] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 2453 us, p99 8692, p99.9 11730, max 13202 us, 26 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 15.1 us, p50 11.2, p99 78.7, p99.9 437.7 (4.4% of budget), max 1389.5 us (13.9% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 2453 us, p99 8692, p99.9 11730, max 13202 us, 26 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
     },
     {
         "case":  "guitar-stem-75",
         "exit":  0,
-        "summary":  "[riffmaster] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 10.9 us, p50 6.1, p99 63.9, p99.9 495.1 (5.0% of budget), max 1092.2 us (10.9% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffmaster] rt-bench: render thread: 6008 blocks of 10000 us audio: mean 2085 us, p99 7508, p99.9 11480, max 12850 us, 11 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 10.9 us, p50 6.1, p99 63.9, p99.9 495.1 (5.0% of budget), max 1092.2 us (10.9% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6008 blocks of 10000 us audio: mean 2085 us, p99 7508, p99.9 11480, max 12850 us, 11 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
     },
     {
         "case":  "live-ui-changes",
         "exit":  0,
-        "summary":  "[riffmaster] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 12.7 us, p50 10.2, p99 71.9, p99.9 376.0 (3.8% of budget), max 1609.3 us (16.1% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffmaster] rt-bench: render thread: 6037 blocks of 10000 us audio: mean 1939 us, p99 7365, p99.9 10061, max 12610 us, 7 over one period (absorbed by the FIFO); min FIFO ahead while playing 30.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 12.7 us, p50 10.2, p99 71.9, p99.9 376.0 (3.8% of budget), max 1609.3 us (16.1% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6037 blocks of 10000 us audio: mean 1939 us, p99 7365, p99.9 10061, max 12610 us, 7 over one period (absorbed by the FIFO); min FIFO ahead while playing 30.0 ms"
     }
 ]

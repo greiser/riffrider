@@ -1,4 +1,4 @@
-# riffmaster external weights v1. Lines: offset, bytes, shape, recipe. A recipe is '|'-joined parts
+# riffrider external weights v1. Lines: offset, bytes, shape, recipe. A recipe is '|'-joined parts
 # N:key (checkpoint tensor as is), T:key (2-D transpose), S<factor>:key (times factor), concatenated.
 weights_bytes	698626944
 weights_sha256	3192885620566539cb064b403e74e4640ed8d830ff467f0553ad5e865b9ed6ed

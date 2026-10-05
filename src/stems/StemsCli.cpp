@@ -381,7 +381,7 @@ void RunBatch(CliContext& ctx, const std::string& setDir, const std::string& out
     }
     if (audio <= 0) { failStems("no <track>/mixture.wav found under " + setDir); return; }
     const std::string json = wxString::Format(
-        "{\n  \"model\": \"%s\",\n  \"engine\": \"riffmaster native (%s)\",\n  \"devices\": \"%s\",\n"
+        "{\n  \"model\": \"%s\",\n  \"engine\": \"riffrider native (%s)\",\n  \"devices\": \"%s\",\n"
         "  \"quality\": %d,\n  \"model_load_s\": %.2f,\n  \"wall_s\": %.2f,\n  \"audio_s\": %.2f,\n"
         "  \"x_realtime\": %.3f,\n  \"wall_s_per_audio_minute\": %.2f,\n  \"chunks_gpu\": %d,\n  \"chunks_cpu\": %d,\n"
         "  \"tracks\": [\n%s\n  ]\n}\n",

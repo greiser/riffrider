@@ -1,4 +1,5 @@
 #include "audio/AudioDecoder.h"
+#include "app/Env.h"
 #include "app/Log.h"
 
 #include <miniaudio.h>
@@ -48,14 +49,13 @@ bool DecodeWithMiniaudio(const std::string& path, AudioData& out, std::string& e
 
 wxString FfmpegExe()
 {
-    wxString env;
-    if (wxGetEnv("RIFFMASTER_FFMPEG", &env) && !env.empty()) return env;
+    if (wxString env = AppEnv("FFMPEG"); !env.empty()) return env;
     return "ffmpeg";
 }
 
 bool DecodeWithFfmpeg(const std::string& path, AudioData& out, std::string& err)
 {
-    wxString tmp = wxFileName::CreateTempFileName("riffmaster_dec");
+    wxString tmp = wxFileName::CreateTempFileName("riffrider_dec");
     if (tmp.empty()) { err = "cannot create temp file"; return false; }
     wxRemoveFile(tmp);
     tmp += ".wav";

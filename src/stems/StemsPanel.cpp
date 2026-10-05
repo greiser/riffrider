@@ -485,7 +485,7 @@ void StemsPanel::onAudioEdited(const AudioDataPtr& audio, bool matchesFile)
         for (int i = 0; i < 40 && !cancel->load(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
         if (cancel->load()) return;
         Sha256Stream sha;
-        static const char kTag[] = "riffmaster-edited-audio-v1";
+        static const char kTag[] = "riffmaster-edited-audio-v1";   // names-check: legacy (stem cache key: kept so cached splits of edited audio stay valid)
         sha.update(kTag, sizeof kTag);
         const float* p = audio->samples.data();
         const size_t n = audio->samples.size();
@@ -804,7 +804,7 @@ void StemsPanel::updateUi()
     case Phase::NoTrack:
         m_subtitle->SetLabel("No song loaded");
         m_view->showMessage("Learn the guitar part on its own",
-                            "Open a song and RiffMaster splits it - once, on this computer - into guitar, vocals, drums, "
+                            "Open a song and RiffRider splits it - once, on this computer - into guitar, vocals, drums, "
                             "bass, keys and other. Then solo the guitar to hear every note, or mute it and play along "
                             "with the band. Your loop and speed carry over from the Practice tab.\nDrop a file anywhere on "
                             "the window, or open one (Ctrl+O).",
@@ -819,7 +819,7 @@ void StemsPanel::updateUi()
         m_subtitle->SetLabel(wxString::Format("%s - not separated yet", Duration(m_track->durationSeconds())));
         // (The model check below reads files: skipped for the out-of-date text, shown right after an edit.)
         wxString body = m_stale ? wxString() : wxString::Format(
-            "RiffMaster splits this song into %s with %s, right here on this computer - "
+            "RiffRider splits this song into %s with %s, right here on this computer - "
             "%s for this %s song. The stems are cached by the file's content, so reopening the song (even "
             "renamed or moved) never re-splits.%s\nThen pick Guitar only to hear the part you are learning, or Play "
             "along to mute the guitar and play it yourself. Speed and loops apply to your mix.",

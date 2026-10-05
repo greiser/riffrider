@@ -1,4 +1,5 @@
 #include "app/AppContext.h"
+#include "app/Env.h"
 #include "audio/AudioSource.h"
 
 #include <wx/filename.h>
@@ -47,13 +48,12 @@ void AppContext::replaceTrackAudio(AudioDataPtr audio, int64_t playhead, const T
 
 std::string AppContext::cacheDir() const
 {
-    wxString env;
-    wxString dir;
-    if (wxGetEnv("RIFFMASTER_CACHE", &env) && !env.empty()) dir = env;
-    else {
-        wxStandardPaths& sp = wxStandardPaths::Get();
-        sp.SetFileLayout(wxStandardPaths::FileLayout_XDG);
-        dir = sp.GetUserDir(wxStandardPaths::Dir_Cache) + wxFILE_SEP_PATH + "RiffMaster";
+    // $RIFFRIDER_CACHE (or its legacy name) overrides; otherwise the per-user default, which moves an
+    // existing folder from before the rename on first use (see app/Env.h; computed once per run).
+    wxString dir = AppEnv("CACHE");
+    if (dir.empty()) {
+        static const wxString def = DefaultCacheDir();
+        dir = def;
     }
     wxFileName::Mkdir(dir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
     return dir.utf8_string();
@@ -61,9 +61,9 @@ std::string AppContext::cacheDir() const
 
 std::string AppContext::depsDir() const
 {
-    wxString env;
-    if (wxGetEnv("RIFFMASTER_DEPS", &env) && !env.empty()) return env.utf8_string();
-    return RIFFMASTER_DEPS_DIR;
+    const wxString env = AppEnv("DEPS");
+    if (!env.empty()) return env.utf8_string();
+    return RIFFRIDER_DEPS_DIR;
 }
 
 } // namespace rm

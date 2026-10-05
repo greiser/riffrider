@@ -1,4 +1,5 @@
 #include "loop/SongAnalysis.h"
+#include "app/Env.h"
 
 #include <algorithm>
 #include <chrono>
@@ -535,7 +536,8 @@ SongAnalysis AnalyzeSong(const AudioData& audio)
             if (int(cuts.size()) >= maxSections - 1) break;
         }
         std::sort(cuts.begin(), cuts.end());
-        if (const char* dbg = std::getenv("RIFFMASTER_LOOP_DEBUG")) {
+        if (const std::string dbgDir = AppEnvUtf8("LOOP_DEBUG"); !dbgDir.empty()) {
+            const char* dbg = dbgDir.c_str();
             // Debug dump for tuning: novelty per bar and the bar SSM (CSV).
             if (FILE* f = std::fopen((std::string(dbg) + "/novelty.csv").c_str(), "wb")) {
                 for (int i = 0; i < NB; ++i) std::fprintf(f, "%d,%lld,%.5f,%.5f\n", i, static_cast<long long>(R.beats[barIdx[size_t(i)]]), nov[size_t(i)], nv[size_t(i)]);

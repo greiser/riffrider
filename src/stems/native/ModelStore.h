@@ -1,5 +1,5 @@
 #pragma once
-// ModelStore: the separation models RiffMaster can run natively, and their per-user files.
+// ModelStore: the separation models RiffRider can run natively, and their per-user files.
 // Owned by: stems piece.
 //
 // For every model the app ships only its *graph* (<exe>/models/<id>.onnx, no learned weights) and
@@ -42,7 +42,7 @@ std::string CpuModelPath(const ModelSpec& m);     // CPU-tuned graph (contrib at
 bool Ready(const ModelSpec& m);                   // prepared and verified
 std::string DownloadPath(const ModelSpec& m);     // where a download is stored: Dir()/<fileName>
 // A local copy of the original checkpoint that can be used instead of downloading (an earlier
-// download, $RIFFMASTER_MODEL_DIR/<fileName>, or <deps>/models/sep/<id>/<fileName>). Empty if none.
+// download, $RIFFRIDER_MODEL_DIR/<fileName>, or <deps>/models/sep/<id>/<fileName>). Empty if none.
 std::string FindLocalCheckpoint(const ModelSpec& m);
 
 using Progress = std::function<void(double fraction, const std::string& stage)>;

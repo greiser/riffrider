@@ -1,4 +1,4 @@
-"""Numeric verification of RiffMaster's waveform editing (dev-only; never shipped).
+"""Numeric verification of RiffRider's waveform editing (dev-only; never shipped).
 
 Runs the real app headless (--edit / --save-as / --export / --edit-report) on a song and checks
 every operation sample by sample against the app's own unedited decode:
@@ -11,7 +11,7 @@ every operation sample by sample against the app's own unedited decode:
   UI-thread cost of an edit on the full song.
 
 Usage (eval venv):  C:\\dev\\deps\\riffmaster\\evalvenv\\Scripts\\python.exe src\\edit\\eval\\edit_eval.py
-                    [--exe build\\riffmaster.exe] [--song <file>] [--out <dir>] [--stems]
+                    [--exe build\\riffrider.exe] [--song <file>] [--out <dir>] [--stems]
 Exit code 0 when every check passes.
 """
 import argparse
@@ -29,7 +29,7 @@ SR = 44100
 
 
 def run(exe, args, cache, timeout=600):
-    env = dict(os.environ, RIFFMASTER_CACHE=cache)
+    env = dict(os.environ, RIFFRIDER_CACHE=cache)
     p = subprocess.run([exe, "--no-audio", *args, "--exit-after", "0.1"], capture_output=True, text=True,
                        env=env, timeout=timeout)
     log = (p.stdout or "") + (p.stderr or "")
@@ -58,7 +58,7 @@ class Checks:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--exe", default=os.path.join(os.path.dirname(__file__), "..", "..", "..", "build", "riffmaster.exe"))
+    ap.add_argument("--exe", default=os.path.join(os.path.dirname(__file__), "..", "..", "..", "build", "riffrider.exe"))
     ap.add_argument("--song", default=r"C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3")
     ap.add_argument("--out", default=None)
     ap.add_argument("--stems", action="store_true", help="also check the stale-stems flag (needs cached stems)")
@@ -69,7 +69,8 @@ def main():
     cache = os.path.join(out, "cache")
     os.makedirs(cache, exist_ok=True)
     if a.stems:
-        shared = os.path.join(os.environ["LOCALAPPDATA"], "RiffMaster")
+        shared = next((p for p in (os.path.join(os.environ["LOCALAPPDATA"], n) for n in ("RiffRider", "RiffMaster"))  # names-check: legacy (pre-rename folder)
+                       if os.path.isdir(p)), os.path.join(os.environ["LOCALAPPDATA"], "RiffRider"))
         for d in ("stems", "models"):
             if not os.path.exists(os.path.join(cache, d)):
                 subprocess.run(["cmd", "/c", "mklink", "/J", os.path.join(cache, d), os.path.join(shared, d)], capture_output=True)

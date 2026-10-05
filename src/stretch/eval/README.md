@@ -20,16 +20,16 @@ test song = 66-86 s):
 ```powershell
 $song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav'
 # OURS: the real playback path (same renderBlock() the audio device uses)
-.\build\riffmaster.exe --load $song --no-audio --seek 66 --speed 0.5  --render-wav C:\tmp\ours_50.wav --render-seconds 40
-.\build\riffmaster.exe --load $song --no-audio --seek 66 --speed 0.75 --render-wav C:\tmp\ours_75.wav --render-seconds 26.667
+.\build\riffrider.exe --load $song --no-audio --seek 66 --speed 0.5  --render-wav C:\tmp\ours_50.wav --render-seconds 40
+.\build\riffrider.exe --load $song --no-audio --seek 66 --speed 0.75 --render-wav C:\tmp\ours_75.wav --render-seconds 26.667
 # ablation: same path, transient restoration off
-.\build\riffmaster.exe --load $song --no-audio --seek 66 --speed 0.5 --stretch-config transients=off --render-wav C:\tmp\nr_50.wav --render-seconds 40
+.\build\riffrider.exe --load $song --no-audio --seek 66 --speed 0.5 --stretch-config transients=off --render-wav C:\tmp\nr_50.wav --render-seconds 40
 # live speed changes during one render (glitch check)
-.\build\riffmaster.exe --load $song --no-audio --seek 66 --speed-schedule "0=1.0,2=0.5,4=0.75,6=1.25,8=0.33,10=2.0,12=0.6,14=1.0" --render-wav C:\tmp\sched.wav --render-seconds 16
+.\build\riffrider.exe --load $song --no-audio --seek 66 --speed-schedule "0=1.0,2=0.5,4=0.75,6=1.25,8=0.33,10=2.0,12=0.6,14=1.0" --render-wav C:\tmp\sched.wav --render-seconds 16
 # independent pitch
-.\build\riffmaster.exe --load $song --no-audio --seek 66 --speed 0.75 --pitch -1 --cents -50 --render-wav C:\tmp\p.wav --render-seconds 26.667
+.\build\riffrider.exe --load $song --no-audio --seek 66 --speed 0.75 --pitch -1 --cents -50 --render-wav C:\tmp\p.wav --render-seconds 26.667
 # real-time safety (per-callback CPU in 10 ms blocks, incl. a live seek)
-.\build\riffmaster.exe --load $song --no-audio --stretch-bench --exit-after 0.1
+.\build\riffrider.exe --load $song --no-audio --stretch-bench --exit-after 0.1
 # BAR: Rubber Band CLI R3 (finer) + formant preservation (+ center focus), ffmpeg filters
 ffmpeg -ss 66 -t 20 -i $song -c:a pcm_f32le C:\tmp\orig.wav
 C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F -T 0.5 C:\tmp\orig.wav C:\tmp\rb_50.wav
@@ -38,7 +38,7 @@ ffmpeg -i C:\tmp\orig.wav -af "rubberband=tempo=0.5:formant=preserved:pitchq=qua
 ffmpeg -i C:\tmp\orig.wav -af "atempo=0.5" C:\tmp\atempo_50.wav
 ```
 
-Paths passed to `riffmaster.exe` should be absolute when it is launched from a
+Paths passed to `riffrider.exe` should be absolute when it is launched from a
 tool whose process working directory differs from the PowerShell location.
 
 `results/` holds the last published run: `report.md` (tables), `report.json`
@@ -48,13 +48,13 @@ tool whose process working directory differs from the PowerShell location.
 ## Round 3: full-mix kit (`kit_eval.py`)
 
 ```powershell
-C:\dev\deps\riffmaster\venv-eval\Scripts\python.exe src\stretch\eval\kit_eval.py --exe build\riffmaster.exe --out C:\tmp\kit --jobs 12 [--blind] [--clean] [--variants "legacy=limiter=clip,transients=legacy"]
+C:\dev\deps\riffmaster\venv-eval\Scripts\python.exe src\stretch\eval\kit_eval.py --exe build\riffrider.exe --out C:\tmp\kit --jobs 12 [--blind] [--clean] [--variants "legacy=limiter=clip,transients=legacy"]
 ```
 
 Excerpts E1 (Bad Sign 66-84 s, hot master), E2 (Harkee 6-24 s, fast picking), E3 (It Ain't Easy 2-20 s, sustained
 chords + strings), E4 (Bad Sign 150-168 s, fresh hot section), E5 (Liz Nelson - Rainfall 4-22 s, clean guitar +
 voice), G1 (E1's guitar stem; OURS through the stem mixer, `--stem-solo guitar`), each at 50 % and 75 %.
-OURS = `riffmaster --render-wav --render-float` (real playback path); bar = `rubberband -3 -F --tempo`. Renders are
+OURS = `riffrider --render-wav --render-float` (real playback path); bar = `rubberband -3 -F --tempo`. Renders are
 aligned by onset-envelope cross-correlation, loudness-matched (BS.1770), and every metric runs the same code on both
 sides; one table per metric with A/B labels (`key.json` says which is which; `--blind` shuffles it per excerpt),
 plus `spectrogram_E3_50_{A,B}.png`. Last run: `results-r3/`. Known weakness: pYIN on full mixes quantizes to its

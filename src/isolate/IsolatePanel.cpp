@@ -776,7 +776,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     amt->Add(m_mute, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
 
     m_panSw = new ui::Switch(col, wxID_ANY, "Narrow by stereo position");
-    m_panSw->SetToolTip("Also keep only the part of the band that sits in the stereo window below (like the reference app's Isolate). Off by default.");
+    m_panSw->SetToolTip("Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.");
     m_panText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
     m_stemSw = new ui::Switch(col, wxID_ANY, "Use the guitar stem");
     m_stemSw->SetToolTip("Inside the band, play the separated guitar stem instead of the full mix (needs the song's stems)");

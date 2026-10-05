@@ -17,8 +17,8 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 $env:RM_TIMEOUT = '600'
 # Private cache (no loop saved by another run shows up) with junctions to the shared stems / models.
-$shared = Join-Path $env:LOCALAPPDATA 'RiffMaster'
-$cache = Join-Path $env:TEMP 'riffmaster-export-cache'
+$shared = & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1')
+$cache = Join-Path $env:TEMP 'riffrider-export-cache'
 function Remove-Cache {
     foreach ($d in 'stems', 'models') { $j = Join-Path $cache $d; if (Test-Path $j) { cmd /c rmdir "$j" | Out-Null } }
     if (Test-Path $cache) { cmd /c rmdir /s /q "$cache" | Out-Null }
@@ -26,7 +26,7 @@ function Remove-Cache {
 Remove-Cache
 New-Item -ItemType Directory -Force $cache | Out-Null
 foreach ($d in 'stems', 'models') { cmd /c mklink /J (Join-Path $cache $d) (Join-Path $shared $d) | Out-Null }
-$env:RIFFMASTER_CACHE = $cache
+$env:RIFFRIDER_CACHE = $cache
 
 function Export([string]$name, [string[]]$extra) {
     $dir = Join-Path $Out $name

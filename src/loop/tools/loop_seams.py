@@ -1,4 +1,4 @@
-"""Loop seam analysis for RiffMaster's loop piece.
+"""Loop seam analysis for RiffRider's loop piece.
 
 Measures, on a rendered loop (N passes of [A, B) starting at A):
   * loop-length accuracy: where each pass really starts (cross-correlation
@@ -239,7 +239,7 @@ def plot(ours, ref, out_png, zoom=260):
     img = mp.canvas(W, H)
     s = ours["seams"][0]["frame"]
     panels = [(yr, ref["label"] + " - seam 1 (ffmpeg sample-exact concat)", (255, 110, 110), 60),
-              (yo, ours["label"] + " - seam 1 (RiffMaster render)", (90, 200, 250), 350)]
+              (yo, ours["label"] + " - seam 1 (RiffRider render)", (90, 200, 250), 350)]
     for y, title, col, top in panels:
         mp.text(img, 20, top - 36, title, scale=2)
         ph = 230
@@ -309,7 +309,7 @@ def table(ours, ref):
         return f"{v:.1f}" if isinstance(v, float) else str(v)
 
     w = 40
-    out = [f"{'metric':<{w}} {'reference (ffmpeg)':>20} {'RiffMaster':>14}", "-" * (w + 36)]
+    out = [f"{'metric':<{w}} {'reference (ffmpeg)':>20} {'RiffRider':>14}", "-" * (w + 36)]
     for name, key in rows:
         out.append(f"{name:<{w}} {cell(ref, key, name):>20} {cell(ours, key, name):>14}")
     return "\n".join(out)
@@ -387,7 +387,7 @@ def main():
         print(s)
     else:
         os.makedirs(args.out_dir, exist_ok=True)
-        ours = analyze(args.ours, args.src, args.a, args.b, "RiffMaster")
+        ours = analyze(args.ours, args.src, args.a, args.b, "RiffRider")
         ref = analyze(args.ref, args.src, args.a, args.b, "Reference")
         t = table(ours, ref)
         print(t)

@@ -1,6 +1,6 @@
 """Guitar-bleed lab (round 2, iteration 2; dev / evaluation only - the app has no Python).
 
-Tries post-processing of RiffMaster's guitar stem aimed at the bleed the critic measured (bar/stems/score.py
+Tries post-processing of RiffRider's guitar stem aimed at the bleed the critic measured (bar/stems/score.py
 "bleed in", -14.50 dB for BS-RoFormer SW, bass the largest part) and scores each variant with the scorer's own
 decomposition. Results and conclusions: README.md, "Guitar bleed".
 

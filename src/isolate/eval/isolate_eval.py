@@ -1,11 +1,11 @@
-"""Isolate solo: objective evaluation against the bar (dev-only; never shipped).
+"""Isolate solo: objective evaluation (dev-only; never shipped).
 
 For every excerpt of the guitar eval set (true isolated guitar stems) it measures, with the TRUE stems
 pushed through the same processing (guitar = guitar.wav, rest = mixture - guitar):
   GRR gain   guitar-to-rest energy ratio of the output minus that of the plain mix (dB)
   retention  guitar energy out / in (dB): how much of the guitar itself is kept
   flutter    artifact measure: how much the per-bin gain jumps from one 11.6 ms frame to the next
-             (dB, power weighted, estimated from the processed MIX like the the reference app bar measured it;
+             (dB, power weighted, estimated from the processed MIX with a per-bin gain estimator;
              0 for a static EQ; musical noise / warbling grows with it)
   fit err    how much of the processed mix a per-bin gain does NOT explain (dB; added noise/distortion)
 
@@ -16,15 +16,16 @@ Methods
   (b2) ours, handles + the optional stereo window, tuned per track the same way (user-reachable box)
   (c) baseline: fixed 200 Hz - 5 kHz band-pass EQ like Transcribe! (4th-order Butterworth)
   (d) oracle frequency + stereo box: the best box per track by a fine grid search with the true stems
-      (python model of the same mask; the ceiling of the the reference app method)
-  (e) the reference app Isolate (bar/the reference app/audio/<track>/isolated_export.wav, its best of
-      ~26 settings found with the true stems), scored with the bar's own estimator (metric.py)
+      (python model of the same mask; the ceiling of a frequency + stereo-position box)
 
 Ours is measured two ways: exactly (the app applies the mask computed from the mix to the stems:
 --isolate-batch / --isolate-apply) and, for (a)/(b)/(b2), also from the app's real playback-path render
-of the mix (--render-wav) with the same estimator as the reference app (columns *_est).
+of the mix (--render-wav) with the per-bin gain estimator (columns *_est).
 
-Usage:  evalvenv\\Scripts\\python.exe src\\isolate\\eval\\isolate_eval.py --exe build\\riffmaster.exe --out <dir>
+Tuned settings keep at least a minimum of the guitar (retention floor, dB): -12 dB, or per track from
+--floors <json> ({"<track>": dB, ...}; results/retention_floors.json holds the floors of the committed results).
+
+Usage:  evalvenv\\Scripts\\python.exe src\\isolate\\eval\\isolate_eval.py --exe build\\riffrider.exe --out <dir>
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile, time
 import numpy as np
@@ -32,35 +33,37 @@ import soundfile as sf
 import scipy.signal as ss
 
 SET = r"C:/dev/deps/riffmaster/media/stemseval/guitar"
-RS = r"C:/dev/deps/riffmaster/bar/the reference app/audio"
-sys.path.insert(0, r"C:/dev/deps/riffmaster/bar/the reference app/tools")
-import metric  # noqa: E402  (the bar's estimator, same as used for the reference app)
 
 SR = 44100
-SKIP = SR  # first and last second skipped, as the bar did
+SKIP = SR  # first and last second skipped
 LOWS = [80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600]
 HIGHS = [1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 16000]
-MIN_KEEP = -12.0   # tuned settings keep at least as much guitar as the reference app did on that track (comparable
-                   # retention; its own best setting keeps -10 .. -22 dB), and never less than -12 dB without a bar
+MIN_KEEP = -12.0   # default retention floor of the tuned settings (dB of guitar kept); --floors sets it per track
 TUNED_AMOUNT = "amount=-60"   # tuned settings use the deepest slider position (user-reachable)
 db = lambda v: 10 * np.log10(max(v, 1e-30))
 
 
-def rs_folder(track):
-    return os.path.join(RS, track.replace(" - ", "_").replace(" ", "_").replace("(", "").replace(")", ""))
+def stft(x, n=2048, hop=512):
+    """STFT (periodic Hann, n / hop) of a (frames,) or (frames, channels) signal -> (bins, channels, frames)."""
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim == 1:
+        x = x[:, None]
+    w = ss.get_window("hann", n)
+    _, _, Z = ss.stft(x.T, window=w, nperseg=n, noverlap=n - hop, boundary=None, padded=False)
+    return Z.transpose(1, 0, 2)
 
 
 class App:
     def __init__(self, exe, work):
         self.exe = os.path.abspath(exe)
-        self.env = dict(os.environ, RIFFMASTER_CACHE=os.path.join(work, "cache"))
+        self.env = dict(os.environ, RIFFRIDER_CACHE=os.path.join(work, "cache"))
         self.calls = 0
 
     def run(self, args, timeout=600):
         self.calls += 1
         p = subprocess.run([self.exe] + args, capture_output=True, text=True, env=self.env, timeout=timeout)
         if p.returncode != 0:
-            raise RuntimeError("riffmaster %s -> %d\n%s" % (" ".join(args), p.returncode, p.stderr[-3000:]))
+            raise RuntimeError("riffrider %s -> %d\n%s" % (" ".join(args), p.returncode, p.stderr[-3000:]))
         return p.stderr
 
 
@@ -127,16 +130,22 @@ def spec(lo, hi, pan=None, extra=TUNED_AMOUNT):
     return s
 
 
-def flutter_and_fit(y, tr):
-    """Estimator from the processed MIX (as the the reference app bar was scored): per-bin mask M = Y X*/|X|^2."""
+def mask_from_mix(y, tr):
+    """Per-bin gain estimated from the processed MIX: M = Y X*/|X|^2 (clamped to 2). Returns Y, X, M, (s, e)."""
     n = min(len(y), len(tr.m))
     y, m = y[:n], tr.m[:n]
     s, e = SKIP, n - SKIP
-    Y, X = metric.stft(y[s:e]), metric.stft(m[s:e])
+    Y, X = stft(y[s:e]), stft(m[s:e])
     P = np.abs(X) ** 2
     Mk = Y * X.conj() / (P + 1e-3 * P.mean() + 1e-20)
     mag = np.abs(Mk)
     Mk = np.where(mag > 2, Mk * 2 / np.maximum(mag, 1e-20), Mk)
+    return Y, X, Mk, (s, e)
+
+
+def flutter_and_fit(y, tr):
+    """Artifact measures of a processed mix from its estimated per-bin gain."""
+    Y, X, Mk, _ = mask_from_mix(y, tr)
     ldb = 20 * np.log10(np.maximum(np.abs(Mk), 1e-3))  # floor -60 dB
     w = (np.abs(Y) ** 2)[..., 1:] + (np.abs(Y) ** 2)[..., :-1]
     fl = float((np.abs(np.diff(ldb, axis=-1)) * w).sum() / w.sum())
@@ -146,10 +155,14 @@ def flutter_and_fit(y, tr):
 
 
 def est_scores(y, tr):
-    """The bar's estimator (metric.scores) on a processed mix aligned to the mixture."""
-    d = metric.scores(y, tr.m.astype(np.float64), tr.g.astype(np.float64))
-    return dict(grr_gain=d["grr_mask"] - d["grr_in"], keep=d["guitar_keep_db"], rest_keep=d["rest_keep_db"],
-                fit_err=d["mask_fit_err_db"])
+    """Scores of a processed mix (aligned to the mixture): its estimated per-bin gain applied to the true stems."""
+    Y, X, Mk, (s, e) = mask_from_mix(y, tr)
+    G, R = stft(tr.g[s:e]), stft(tr.r[s:e])
+    eg, er = float((np.abs(G) ** 2).sum()), float((np.abs(R) ** 2).sum())
+    ego, ero = float((np.abs(Mk * G) ** 2).sum()), float((np.abs(Mk * R) ** 2).sum())
+    resid = float((np.abs(Y - Mk * X) ** 2).sum())
+    return dict(grr_gain=db(ego / ero) - db(eg / er), keep=db(ego / eg), rest_keep=db(ero / er),
+                fit_err=db(resid / float((np.abs(Y) ** 2).sum())))
 
 
 def render_mix(app, tr, args, name):
@@ -167,7 +180,7 @@ def render_mix(app, tr, args, name):
 class Model:
     def __init__(self, tr, edge=1 / 6, g=0.001):
         from scipy.ndimage import uniform_filter
-        G, R, X = metric.stft(tr.g[SKIP:-SKIP]), metric.stft(tr.r[SKIP:-SKIP]), metric.stft(tr.m[SKIP:-SKIP])
+        G, R, X = stft(tr.g[SKIP:-SKIP]), stft(tr.r[SKIP:-SKIP]), stft(tr.m[SKIP:-SKIP])
         self.PG = (np.abs(G) ** 2).sum(1)
         self.PR = (np.abs(R) ** 2).sum(1)  # (F, T)
         L2, R2 = np.abs(X[:, 0]) ** 2, np.abs(X[:, 1]) ** 2
@@ -239,10 +252,12 @@ def eq_baseline(tr):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--exe", default="build/riffmaster.exe")
+    ap.add_argument("--exe", default="build/riffrider.exe")
     ap.add_argument("--out", required=True)
     ap.add_argument("--tracks", default="")
+    ap.add_argument("--floors", default="", help="JSON {track: retention floor dB} for the tuned settings")
     a = ap.parse_args()
+    floors = json.load(open(a.floors, encoding="utf-8")) if a.floors else {}
     os.makedirs(a.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix="isoeval_")
     app = App(a.exe, work)
@@ -253,19 +268,7 @@ def main():
         for name in tracks:
             tr = Track(name, work)
             row = dict(track=name, grr_mix=tr.grr_in)
-            # (e) the reference app first: its retention sets the tuned settings' retention floor
-            rf = os.path.join(rs_folder(name), "isolated_export.wav")
-            mk = MIN_KEEP
-            if os.path.exists(rf):
-                d, ya = metric.evaluate(rf, name)
-                row["e"] = dict(grr_gain=d["grr_mask"] - d["grr_in"], keep=d["guitar_keep_db"], rest_keep=d["rest_keep_db"],
-                                fit_err=d["mask_fit_err_db"])
-                row["e"]["flutter"], _ = flutter_and_fit(ya, tr)
-                try:
-                    row["e"]["setting"] = json.load(open(os.path.join(rs_folder(name), "settings.json")))["the reference app"]
-                except Exception:
-                    pass
-                mk = row["e"]["keep"]
+            mk = float(floors.get(name, MIN_KEEP))
             row["min_keep"] = mk
             # (a) preset
             pa = "preset=lead,amount=-40"
@@ -290,7 +293,7 @@ def main():
             row["d"] = batch(app, tr, [dspec])[dspec]
             row["d"]["spec"] = dspec
             row["d"]["model"] = dc[0]
-            # the same settings through the REAL playback path (mix render), scored like the reference app
+            # the same settings through the REAL playback path (mix render), scored from the processed mix
             for key, sp in (("a", pa), ("b", row["b"]["spec"]), ("b2", row["b2"]["spec"])):
                 y = render_mix(app, tr, ["--isolate", sp], key)
                 row[key]["flutter"], row[key]["fit_err"] = flutter_and_fit(y, tr)
@@ -298,9 +301,9 @@ def main():
             # (c) EQ baseline, (d) oracle box
             row["c"] = eq_baseline(tr)
             rows.append(row)
-            print("%-42s a %+5.1f  b %+5.1f  b2 %+5.1f  c %+5.1f  d %+5.1f  e %s   (%.0f s)" % (
+            print("%-42s a %+5.1f  b %+5.1f  b2 %+5.1f  c %+5.1f  d %+5.1f   (%.0f s)" % (
                 name, row["a"]["grr_gain"], row["b"]["grr_gain"], row["b2"]["grr_gain"], row["c"]["grr_gain"],
-                row["d"]["grr_gain"], ("%+5.1f" % row["e"]["grr_gain"]) if "e" in row else "  -", time.time() - t0), flush=True)
+                row["d"]["grr_gain"], time.time() - t0), flush=True)
             json.dump(rows, open(os.path.join(a.out, "isolate_eval.json"), "w"), indent=1)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -310,14 +313,14 @@ def main():
 def write_table(rows, out):
     keys = [("a", "(a) ours, Lead guitar solo preset"), ("b", "(b) ours, handles tuned (frequency only)"),
             ("b2", "(b2) ours, handles + stereo window tuned"), ("c", "(c) 200 Hz-5 kHz band-pass EQ (Transcribe!-like)"),
-            ("d", "(d) oracle frequency + stereo box (ceiling)"), ("e", "(e) the reference app Isolate")]
+            ("d", "(d) oracle frequency + stereo box (ceiling)")]
     L = ["# Isolate solo: guitar eval set (13 excerpts, true stems)", "",
          "GRR gain = guitar-to-rest energy ratio of the output minus the plain mix's (dB, higher = the guitar stands out more). "
          "Retention = guitar energy kept (dB, 0 = all of it). Flutter = mean frame-to-frame jump of the per-bin gain (dB, "
          "artifact measure; 0 = static EQ). Fit err = part of the output a per-bin gain does not explain (dB, lower = cleaner). "
-         "Tuned settings (b, b2, d) keep at least as much guitar as the reference app's own best setting did on that track (column 'floor'), and use the deepest Rest level (-60 dB).", "",
-         "| method | mean GRR gain | min | max | mean retention | mean flutter | mean fit err | beats (e) on |",
-         "|---|---|---|---|---|---|---|---|"]
+         "Tuned settings (b, b2, d) keep at least the per-track retention floor of guitar (column 'floor'), and use the deepest Rest level (-60 dB).", "",
+         "| method | mean GRR gain | min | max | mean retention | mean flutter | mean fit err |",
+         "|---|---|---|---|---|---|---|"]
     for k, label in keys:
         v = [r[k] for r in rows if k in r]
         if not v:
@@ -326,26 +329,27 @@ def write_table(rows, out):
         keep = np.mean([x["keep"] for x in v])
         fl = np.mean([x["flutter"] for x in v if "flutter" in x]) if any("flutter" in x for x in v) else float("nan")
         fe = np.mean([x["fit_err"] for x in v if "fit_err" in x]) if any("fit_err" in x for x in v) else float("nan")
-        beats = sum(1 for r in rows if k in r and "e" in r and r[k]["grr_gain"] > r["e"]["grr_gain"]) if k != "e" else ""
-        L.append("| %s | %+.1f | %+.1f | %+.1f | %.1f | %s | %s | %s |" % (label, g.mean(), g.min(), g.max(), keep,
-                 "-" if np.isnan(fl) else "%.2f" % fl, "-" if np.isnan(fe) else "%.1f" % fe,
-                 ("%d / %d" % (beats, len(v))) if beats != "" else ""))
-    L += ["", "Same settings rendered through the app's playback path and scored with the bar's estimator (as the reference app was):", "",
+        L.append("| %s | %+.1f | %+.1f | %+.1f | %.1f | %s | %s |" % (label, g.mean(), g.min(), g.max(), keep,
+                 "-" if np.isnan(fl) else "%.2f" % fl, "-" if np.isnan(fe) else "%.1f" % fe))
+    L += ["", "Same settings rendered through the app's playback path and scored from the processed mix (per-bin gain estimator):", "",
           "| method | mean GRR gain (estimated) | mean retention (estimated) |", "|---|---|---|"]
     for k, label in (("a_est", "(a)"), ("b_est", "(b)"), ("b2_est", "(b2)")):
         v = [r[k] for r in rows if k in r]
         if v:
             L.append("| %s | %+.1f | %.1f |" % (label, np.mean([x["grr_gain"] for x in v]), np.mean([x["keep"] for x in v])))
     L += ["", "## Per track (GRR gain dB / retention dB)", "",
-          "| track | mix GRR | floor | (a) | (b) | (b) handles | (b2) | (b2) box | (c) | (d) | (e) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| track | mix GRR | floor | (a) | (b) | (b) handles | (b2) | (b2) box | (c) | (d) |", "|---|---|---|---|---|---|---|---|---|---|"]
     f = lambda x: "%+.1f / %.1f" % (x["grr_gain"], x["keep"])
     for r in rows:
-        L.append("| %s | %.1f | %.1f | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+        L.append("| %s | %.1f | %.1f | %s | %s | %s | %s | %s | %s | %s |" % (
             r["track"], r["grr_mix"], r.get("min_keep", MIN_KEEP), f(r["a"]), f(r["b"]), r["b"]["spec"].split(",")[0][2:], f(r["b2"]),
-            r["b2"]["spec"].replace("," + TUNED_AMOUNT, "").replace("f=", ""), f(r["c"]), f(r["d"]), f(r["e"]) if "e" in r else "-"))
+            r["b2"]["spec"].replace("," + TUNED_AMOUNT, "").replace("f=", ""), f(r["c"]), f(r["d"])))
     open(os.path.join(out, "isolate_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--table-only":   # rebuild isolate_eval.md next to an existing isolate_eval.json
+        write_table(json.load(open(sys.argv[2], encoding="utf-8")), os.path.dirname(os.path.abspath(sys.argv[2])))
+    else:
+        main()

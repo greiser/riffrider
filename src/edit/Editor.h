@@ -125,7 +125,7 @@ public:
 
     // ---- files
     // Save over the current file in its own format. needsSaveAs = true when that is impossible
-    // (untitled, or a format RiffMaster cannot write such as OGG / M4A).
+    // (untitled, or a format RiffRider cannot write such as OGG / M4A).
     bool save(bool backup, bool* needsSaveAs = nullptr);
     // Write the document; changeDocument = Save As (the document now is that file), false = Export a copy.
     // selectionOnly writes just the selection (Export only).

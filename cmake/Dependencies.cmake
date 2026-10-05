@@ -1,17 +1,17 @@
-# Locates the shared prebuilt dependencies under ${RIFFMASTER_DEPS}:
+# Locates the shared prebuilt dependencies under ${RIFFRIDER_DEPS}:
 #   wx/          wxWidgets 3.3.x static libs (Debug+Release), CMake config package
 #   rubberband/  Rubber Band Library 4.x static (include/, lib/rubberband[-d].lib)
 #   miniaudio/   miniaudio.h (single header, compiled in src/audio/miniaudio_impl.c)
 
 # --- wxWidgets --------------------------------------------------------------
-list(PREPEND CMAKE_PREFIX_PATH "${RIFFMASTER_DEPS}/wx")
+list(PREPEND CMAKE_PREFIX_PATH "${RIFFRIDER_DEPS}/wx")
 set(wxWidgets_USE_STATIC ON)
 find_package(wxWidgets 3.3 CONFIG REQUIRED COMPONENTS core net base)
 message(STATUS "wxWidgets ${wxWidgets_VERSION}")
 
 # --- miniaudio (header-only) -------------------------------------------------
 find_path(MINIAUDIO_INCLUDE_DIR miniaudio.h
-  PATHS "${RIFFMASTER_DEPS}/miniaudio" NO_DEFAULT_PATH REQUIRED)
+  PATHS "${RIFFRIDER_DEPS}/miniaudio" NO_DEFAULT_PATH REQUIRED)
 add_library(rm_miniaudio INTERFACE)
 target_include_directories(rm_miniaudio INTERFACE "${MINIAUDIO_INCLUDE_DIR}")
 if(UNIX AND NOT APPLE)
@@ -22,7 +22,7 @@ endif()
 add_library(rm::miniaudio ALIAS rm_miniaudio)
 
 # --- Rubber Band -------------------------------------------------------------
-set(RB_ROOT "${RIFFMASTER_DEPS}/rubberband")
+set(RB_ROOT "${RIFFRIDER_DEPS}/rubberband")
 find_path(RUBBERBAND_INCLUDE_DIR rubberband/RubberBandStretcher.h
   PATHS "${RB_ROOT}/include" NO_DEFAULT_PATH REQUIRED)
 find_library(RUBBERBAND_LIB_RELEASE NAMES rubberband PATHS "${RB_ROOT}/lib" NO_DEFAULT_PATH REQUIRED)
@@ -41,7 +41,7 @@ set_target_properties(rm::rubberband PROPERTIES
 #   Windows: Microsoft.ML.OnnxRuntime.DirectML + Microsoft.AI.DirectML NuGet packages.
 #   macOS / Linux: the official onnxruntime-osx-* / onnxruntime-linux-* release archives
 #   (lib/libonnxruntime.dylib|so). Without it the app builds, but cannot separate stems.
-set(ORT_ROOT "${RIFFMASTER_DEPS}/onnxruntime")
+set(ORT_ROOT "${RIFFRIDER_DEPS}/onnxruntime")
 find_path(ONNXRUNTIME_INCLUDE_DIR onnxruntime_cxx_api.h
   PATHS "${ORT_ROOT}/include" "${ORT_ROOT}/include/onnxruntime" NO_DEFAULT_PATH)
 find_library(ONNXRUNTIME_LIB NAMES onnxruntime PATHS "${ORT_ROOT}/lib" NO_DEFAULT_PATH)

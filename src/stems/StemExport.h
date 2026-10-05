@@ -45,7 +45,7 @@ const std::vector<ExportFormatInfo>& ExportFormats();
 const ExportFormatInfo& FormatInfo(ExportFormat f);
 bool ParseExportFormat(const std::string& id, ExportFormat& out);
 
-// ffmpeg for MP3 (RIFFMASTER_FFMPEG or ffmpeg on PATH). Empty = not installed.
+// ffmpeg for MP3 (RIFFRIDER_FFMPEG or ffmpeg on PATH). Empty = not installed.
 std::string FindFfmpeg();
 
 // What the mixer looked like when the export started (UI thread snapshot; the export runs on

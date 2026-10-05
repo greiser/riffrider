@@ -2,6 +2,7 @@
 // Owned by: app shell. See Cli.h for the flag reference.
 #include "app/AppContext.h"
 #include "app/Cli.h"
+#include "app/Env.h"
 #include "app/Log.h"
 #include "app/MainFrame.h"
 #include "app/PracticePanel.h"
@@ -27,7 +28,7 @@ namespace rm {
 
 static const CliModule* const kModules[] = {&kStretchCli, &kCountInCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kIsolateCli, &kEditCli, &kRtCli};
 
-class RiffMasterApp : public wxApp {
+class RiffRiderApp : public wxApp {
 public:
     bool OnInit() override;
     int OnRun() override
@@ -52,7 +53,7 @@ private:
     int m_exitCode = 0;
 };
 
-void RiffMasterApp::registerOptions(wxCmdLineParser& p)
+void RiffRiderApp::registerOptions(wxCmdLineParser& p)
 {
     p.SetSwitchChars("-");
     p.AddSwitch("h", "help", "show this help", wxCMD_LINE_OPTION_HELP);
@@ -75,12 +76,12 @@ void RiffMasterApp::registerOptions(wxCmdLineParser& p)
     p.AddParam("file", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL);
 }
 
-bool RiffMasterApp::OnInit()
+bool RiffRiderApp::OnInit()
 {
     InitLogConsole();
     wxInitAllImageHandlers();
-    SetAppName("RiffMaster");
-    SetVendorName("RiffMaster");
+    SetAppName("RiffRider");
+    SetVendorName("RiffRider");
 
     // Usage text / parse errors go to stderr, never to a message box.
     delete wxMessageOutput::Set(new wxMessageOutputStderr);
@@ -93,7 +94,15 @@ bool RiffMasterApp::OnInit()
     if (m_cli->Found("log", &v)) SetLogFile(v.utf8_string());
 
     // Any scripted run (it exits on its own) must never block on a modal dialog.
-    const bool automated = m_cli->Found("screenshot") || m_cli->Found("render-wav") || m_cli->Found("exit-after");
+    bool scripted = false;   // also catches a mangled command line, e.g. all options quoted as one argument
+    for (int i = 1; i < argc; ++i) if (wxString(argv[i]).Contains("--exit-after")) scripted = true;
+    const bool automated = scripted || m_cli->Found("screenshot") || m_cli->Found("render-wav") || m_cli->Found("exit-after");
+    // First interactive run after the rename: carry the settings over from the app's old name (scripted
+    // runs leave that to the user's first real start, so they never snapshot settings early).
+    if (!automated) MigrateLegacySettings();
+    // Resolve the per-user data folder now (moves the pre-rename one on the first run, see app/Env.h),
+    // so the move happens once at startup, never in the middle of loading a song.
+    Log("cache: %s", AppContext::Get().cacheDir().c_str());
     if (automated) {
         // Never block a headless run on a modal dialog: wx log messages and
         // failed asserts go to stderr instead of message boxes.
@@ -131,7 +140,7 @@ bool RiffMasterApp::OnInit()
     return true;
 }
 
-void RiffMasterApp::finish(int code)
+void RiffRiderApp::finish(int code)
 {
     m_exitCode = code;
     const auto& e = AppContext::Get().engine();
@@ -139,7 +148,7 @@ void RiffMasterApp::finish(int code)
     if (m_frame) m_frame->Close(true);
 }
 
-void RiffMasterApp::runAutomation()
+void RiffRiderApp::runAutomation()
 {
     auto& app = AppContext::Get();
     auto& engine = app.engine();
@@ -207,4 +216,4 @@ void RiffMasterApp::runAutomation()
 
 } // namespace rm
 
-wxIMPLEMENT_APP(rm::RiffMasterApp);
+wxIMPLEMENT_APP(rm::RiffRiderApp);

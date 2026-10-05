@@ -91,7 +91,7 @@ The practice A-B loop is now shown and edited on the Stems tab:
 * **Zoom to loop** (`Z`): the lanes show just the loop plus 1/8 of its length either side. At about 5 ms per
   pixel, single pick attacks are visible and an edge can be placed on one.
 
-Self-test of the real handlers: `riffmaster --load song.mp3 --stems-selftest --no-audio --exit-after 0.5`
+Self-test of the real handlers: `riffrider --load song.mp3 --stems-selftest --no-audio --exit-after 0.5`
 (11 checks: ruler drag, B-edge drag on a lane, A-over-B swap, click-to-seek on ruler and lane, Shift+drag,
 typed times, plain seconds, invalid input rejected, zoom fills the lanes, zoomed edge drag precision).
 
@@ -125,12 +125,12 @@ therefore stand unchanged for both qualities; `_eval\native_std_i2\AB.md` is the
 Each run does, for `guitar` (13 x 25 s, ground-truth guitar stem) and `musdb20` (20 x 7 s):
 
 1. **Separation by the app itself, headless:**
-   `build\riffmaster.exe --stems-batch <media>\stemseval\<set> --stems-batch-out <out>\<set> --stems-shifts N --no-audio --exit-after 0.1`
+   `build\riffrider.exe --stems-batch <media>\stemseval\<set> --stems-batch-out <out>\<set> --stems-shifts N --no-audio --exit-after 0.1`
    (one model load, then every `<track>\mixture.wav`; writes `<track>\<stem>.wav` and `runtime.json` with the
    separation wall time per track and per minute of audio). The same code path as the Stems tab
    (`sep::RecipeRunner`); the cache-and-UI path is `--load song --stems-separate --stems-wait --stems-export dir`.
 2. **Scoring with the bar's scorer**, unchanged: `bar\stems\score.py --ref <media>\stemseval\<set> --est <out>\<set>`.
-3. **A/B table** `compare.py <out>`: A = RiffMaster, B = for every stem the single best reference model on
+3. **A/B table** `compare.py <out>`: A = RiffRider, B = for every stem the single best reference model on
    `bar\stems\leaderboard.json` (precomputed separations, same scorer, same tracks), plus how many tracks A wins.
 
 ## What the app runs
@@ -175,7 +175,7 @@ within 0.03 dB) with recall slightly better (-0.66 vs -0.68).
 
 #### Guitar set (13 x 25 s)
 
-A = RiffMaster native, Max; B = the bar: best reference model for that stem (precomputed, same scorer, same tracks).
+A = RiffRider native, Max; B = the bar: best reference model for that stem (precomputed, same scorer, same tracks).
 
 | Stem | A SDR (dB) | B SDR (dB) | B model | A - B | tracks A > B | A uSDR | B uSDR | A bleed in | B bleed in | A recall | B recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -190,14 +190,14 @@ Separation wall time per minute of audio (this machine; B = each bar model used 
 
 | Side | Device | wall (s) | audio (s) | s per audio minute | x real time |
 |---|---|---|---|---|---|
-| A RiffMaster native, Max (all six stems) | CPU (16 threads), max quality | 6340 | 325 | **1171** | 19.51 |
+| A RiffRider native, Max (all six stems) | CPU (16 threads), max quality | 6340 | 325 | **1171** | 19.51 |
 | B BS-RoFormer SW | CPU (16 logical cores, shared with one other job), torch, 8 threads | 3851 | 325 | **711** | 11.85 |
 | B BS-RoFormer viperx 1297 | CPU (16 logical cores, shared with one other job), torch, 8 threads | 4453 | 325 | **822** | 13.70 |
 | B all of the above (to get every B stem) | | | | **1533** | |
 
 #### MUSDB18 test, 20 x 7 s
 
-A = RiffMaster native, Max; B = the bar: best reference model for that stem (precomputed, same scorer, same tracks).
+A = RiffRider native, Max; B = the bar: best reference model for that stem (precomputed, same scorer, same tracks).
 
 | Stem | A SDR (dB) | B SDR (dB) | B model | A - B | tracks A > B | A uSDR | B uSDR | A bleed in | B bleed in | A recall | B recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -210,7 +210,7 @@ Separation wall time per minute of audio (this machine; B = each bar model used 
 
 | Side | Device | wall (s) | audio (s) | s per audio minute | x real time |
 |---|---|---|---|---|---|
-| A RiffMaster native, Max (all six stems) | CPU (16 threads), max quality | 2865 | 136 | **1263** | 21.05 |
+| A RiffRider native, Max (all six stems) | CPU (16 threads), max quality | 2865 | 136 | **1263** | 21.05 |
 | B BS-RoFormer viperx 1297 | CPU (16 logical cores, shared with one other job), torch, 8 threads | 2099 | 136 | **925** | 15.43 |
 | B BS-RoFormer SW | CPU (16 logical cores, shared with one other job), torch, 8 threads | 2095 | 136 | **924** | 15.40 |
 | B HT Demucs FT | CPU (16 logical cores, shared with one other job), torch, 8 threads | 637 | 136 | **281** | 4.68 |
@@ -227,7 +227,7 @@ the normal Stems tab path (`--stems-separate --stems-wait`).
 
 #### Guitar set (13 x 25 s)
 
-A = RiffMaster native, Standard; B = the bar: best reference model for that stem (precomputed, same scorer, same tracks).
+A = RiffRider native, Standard; B = the bar: best reference model for that stem (precomputed, same scorer, same tracks).
 
 | Stem | A SDR (dB) | B SDR (dB) | B model | A - B | tracks A > B | A uSDR | B uSDR | A bleed in | B bleed in | A recall | B recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -242,14 +242,14 @@ Separation wall time per minute of audio (this machine; B = each bar model used 
 
 | Side | Device | wall (s) | audio (s) | s per audio minute | x real time |
 |---|---|---|---|---|---|
-| A RiffMaster native, Standard (all six stems) | CPU (16 threads), standard | 1575 | 325 | **291** | 4.84 |
+| A RiffRider native, Standard (all six stems) | CPU (16 threads), standard | 1575 | 325 | **291** | 4.84 |
 | B BS-RoFormer SW | CPU (16 logical cores, shared with one other job), torch, 8 threads | 3851 | 325 | **711** | 11.85 |
 | B BS-RoFormer viperx 1297 | CPU (16 logical cores, shared with one other job), torch, 8 threads | 4453 | 325 | **822** | 13.70 |
 | B all of the above (to get every B stem) | | | | **1533** | |
 
 #### MUSDB18 test, 20 x 7 s
 
-A = RiffMaster native, Standard; B = the bar: best reference model for that stem (precomputed, same scorer, same tracks).
+A = RiffRider native, Standard; B = the bar: best reference model for that stem (precomputed, same scorer, same tracks).
 
 | Stem | A SDR (dB) | B SDR (dB) | B model | A - B | tracks A > B | A uSDR | B uSDR | A bleed in | B bleed in | A recall | B recall |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -262,7 +262,7 @@ Separation wall time per minute of audio (this machine; B = each bar model used 
 
 | Side | Device | wall (s) | audio (s) | s per audio minute | x real time |
 |---|---|---|---|---|---|
-| A RiffMaster native, Standard (all six stems) | CPU (16 threads), standard | 800 | 136 | **353** | 5.88 |
+| A RiffRider native, Standard (all six stems) | CPU (16 threads), standard | 800 | 136 | **353** | 5.88 |
 | B BS-RoFormer viperx 1297 | CPU (16 logical cores, shared with one other job), torch, 8 threads | 2099 | 136 | **925** | 15.43 |
 | B BS-RoFormer SW | CPU (16 logical cores, shared with one other job), torch, 8 threads | 2095 | 136 | **924** | 15.40 |
 | B HT Demucs FT | CPU (16 logical cores, shared with one other job), torch, 8 threads | 637 | 136 | **281** | 4.68 |
@@ -285,12 +285,12 @@ alone on 16 threads. Same machine, same excerpts.
 | `6-guitar-only-loop-zoom-1600.png`: guitar only at 75 % speed, loop 0:58.250-1:04.125 typed exactly, lanes zoomed to the loop (`Z`): individual pick attacks visible (1600x900) | `help-web-loop-01-drag-select-region.png`, `msstore-desktop-loop-sections-panel.png` |
 
 Not matched: Moises can split guitar into lead / rhythm or acoustic / electric. No public model does that, and a
-spatial stand-in measured worse (see "Lead / rhythm" above), so RiffMaster ships one guitar stem; per-stem pan
+spatial stand-in measured worse (see "Lead / rhythm" above), so RiffRider ships one guitar stem; per-stem pan
 helps with hard-panned double-tracked guitars.
 
 ### Reproduce one row by hand
 
 ```powershell
-.\build\riffmaster.exe --stems-batch C:\dev\deps\riffmaster\media\stemseval\guitar --stems-batch-out $env:TEMP\rm\guitar --stems-shifts 2 --no-audio --exit-after 0.1
+.\build\riffrider.exe --stems-batch C:\dev\deps\riffmaster\media\stemseval\guitar --stems-batch-out $env:TEMP\rm\guitar --stems-shifts 2 --no-audio --exit-after 0.1
 C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe C:\dev\deps\riffmaster\bar\stems\score.py --ref C:\dev\deps\riffmaster\media\stemseval\guitar --est $env:TEMP\rm\guitar
 ```

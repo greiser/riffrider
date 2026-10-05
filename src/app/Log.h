@@ -1,6 +1,6 @@
 #pragma once
 // Minimal thread-safe logging to stderr (+ optional --log file). Owned by: app shell.
-// Lines are prefixed "[riffmaster] " so critics can grep them.
+// Lines are prefixed "[riffrider] " so critics can grep them.
 #include <string>
 
 namespace rm {

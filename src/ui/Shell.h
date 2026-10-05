@@ -1,5 +1,5 @@
 #pragma once
-// App chrome in the RiffMaster style: top bar (brand, tab switcher, song
+// App chrome in the RiffRider style: top bar (brand, tab switcher, song
 // badge, actions), bottom transport bar (clock, transport buttons, scrubber,
 // speed/pitch slot), the "no song yet" empty state and the keyboard
 // shortcuts sheet. Presentation only: everything talks to the app through

@@ -1,7 +1,0 @@
-// Windows resources: wx standard resources + per-monitor-v2 DPI aware manifest.
-// wx.rc only embeds a manifest when wxUSE_RC_MANIFEST is 1. Without it (and with
-// the linker's /MANIFEST:NO below) the exe has no Common Controls v6 dependency
-// and wx shows a warning at startup.
-#define wxUSE_RC_MANIFEST 1
-#define wxUSE_DPI_AWARE_MANIFEST 2
-#include "wx/msw/wx.rc"

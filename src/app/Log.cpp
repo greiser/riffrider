@@ -48,9 +48,9 @@ void Log(const char* fmt, ...)
     vsnprintf(buf, sizeof(buf), fmt, ap);
     va_end(ap);
     std::lock_guard lock(g_mutex);
-    fprintf(stderr, "[riffmaster] %s\n", buf);
+    fprintf(stderr, "[riffrider] %s\n", buf);
     fflush(stderr);
-    if (g_file) { fprintf(g_file, "[riffmaster] %s\n", buf); fflush(g_file); }
+    if (g_file) { fprintf(g_file, "[riffrider] %s\n", buf); fflush(g_file); }
 }
 
 } // namespace rm

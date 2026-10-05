@@ -1,5 +1,6 @@
 #include "stems/native/ModelStore.h"
 #include "app/AppContext.h"
+#include "app/Env.h"
 #include "app/Log.h"
 #include "stems/StemCache.h"
 #include "stems/native/TorchCheckpoint.h"
@@ -35,7 +36,7 @@ const std::vector<ModelSpec>& Models()
         sw.author = "jarredou et al. (BS-RoFormer architecture: Lu et al., ByteDance 2023; code: lucidrains, ZFTurbo MSST)";
         sw.license = "No license file published with the weights; distributed publicly for free use by the "
                      "python-audio-separator / UVR community. Downloaded by the user from the public URL, never "
-                     "redistributed by RiffMaster.";
+                     "redistributed by RiffRider.";
         sw.url = "https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/BS-Roformer-SW.ckpt";
         sw.fileName = "BS-Roformer-SW.ckpt";
         sw.bytes = 699412152ull;
@@ -51,7 +52,7 @@ const std::vector<ModelSpec>& Models()
         vx.title = "BS-RoFormer viperx 1297 (vocals)";
         vx.author = "viperx (Roman Solovyev's MSST training code); BS-RoFormer architecture: Lu et al. 2023";
         vx.license = "No license file published with the weights; distributed publicly for free use in the UVR "
-                     "model repository. Downloaded by the user from the public URL, never redistributed by RiffMaster.";
+                     "model repository. Downloaded by the user from the public URL, never redistributed by RiffRider.";
         vx.url = "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/model_bs_roformer_ep_317_sdr_12.9755.ckpt";
         vx.fileName = "model_bs_roformer_ep_317_sdr_12.9755.ckpt";
         vx.bytes = 639331213ull;
@@ -88,7 +89,7 @@ static std::string Shipped(const std::string& file)
     const wxString res = wxStandardPaths::Get().GetResourcesDir() + "/models/" + W(file);
     if (wxFileExists(res)) return res.utf8_string();
 #endif
-    wxFileName src(W(RIFFMASTER_SOURCE_DIR "/src/stems/models/") + W(file));
+    wxFileName src(W(RIFFRIDER_SOURCE_DIR "/src/stems/models/") + W(file));
     src.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE);
     return src.GetFullPath().utf8_string();
 }
@@ -203,7 +204,7 @@ std::string FindLocalCheckpoint(const ModelSpec& m)
 {
     std::vector<wxString> cands = {W(DownloadPath(m))};
     wxString env;
-    if (wxGetEnv("RIFFMASTER_MODEL_DIR", &env) && !env.empty()) {
+    if (env = AppEnv("MODEL_DIR"); !env.empty()) {
         cands.push_back(env + wxFILE_SEP_PATH + W(m.fileName));
         cands.push_back(env + wxFILE_SEP_PATH + W(m.id) + wxFILE_SEP_PATH + W(m.fileName));
     }

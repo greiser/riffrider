@@ -297,7 +297,7 @@ void SeparationJob::launchWorker()
             for (size_t i : order) srcs += (srcs.empty() ? "\"" : ", \"") + res.stems[i] + "\"";
             const double total = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
             const std::string json = wxString::Format(
-                "{\n  \"model\": \"%s\",\n  \"model_title\": \"%s\",\n  \"engine\": \"riffmaster-native (%s)\",\n"
+                "{\n  \"model\": \"%s\",\n  \"model_title\": \"%s\",\n  \"engine\": \"riffrider-native (%s)\",\n"
                 "  \"devices\": \"%s\",\n  \"chunks_gpu\": %d,\n  \"chunks_cpu\": %d,\n  \"overlap\": 2,\n"
                 "  \"shifts\": %d,\n  \"sources\": [%s],\n  \"frames\": %lld,\n  \"sample_rate\": %d,\n"
                 "  \"seconds\": %.2f,\n  \"separation_seconds\": %.2f,\n  \"audio_seconds\": %.3f,\n"

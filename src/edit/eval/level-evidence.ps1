@@ -3,7 +3,7 @@
 # status strip under the waveform; the Audition bar images (level HUD knob, Amplify, waveform editor bottom bar,
 # Selection/View panel) on the other side; the in-app self-test log. Logos / product names are painted over.
 #   powershell -File src\edit\eval\level-evidence.ps1 [-Iteration 2] [-Ours A] [-Out C:\dev\git\riffmaster-judge]
-# Writes <Out>\r5\level\i<Iteration>. Uses a private RIFFMASTER_CACHE (junctions to the shared stems/models).
+# Writes <Out>\r5\level\i<Iteration>. Uses a private RIFFRIDER_CACHE (junctions to the shared stems/models).
 param(
     [int]$Iteration = 1,
     [ValidateSet('A', 'B')][string]$Ours = 'B',
@@ -12,7 +12,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
-$exe = Join-Path $root 'build\riffmaster.exe'
+$exe = Join-Path $root 'build\riffrider.exe'
+$shared = & (Join-Path $root 'tools\shared-cache.ps1')
 $py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
 $barEdit = 'C:\dev\deps\riffmaster\bar\audition-edit'
 $bar = 'C:\dev\deps\riffmaster\bar\audition'
@@ -26,11 +27,11 @@ $cache = Join-Path $env:TEMP 'rm_level_evidence_cache'
 New-Item -ItemType Directory -Force $cache | Out-Null
 foreach ($d in 'stems', 'models') {
     $j = Join-Path $cache $d
-    if (-not (Test-Path $j)) { New-Item -ItemType Junction -Path $j -Target (Join-Path $env:LOCALAPPDATA "RiffMaster\$d") | Out-Null }
+    if (-not (Test-Path $j)) { New-Item -ItemType Junction -Path $j -Target (Join-Path $shared $d) | Out-Null }
 }
 $loops = Join-Path $cache 'loops'
 if (Test-Path $loops) { Get-ChildItem $loops -File | Remove-Item -Force }
-$env:RIFFMASTER_CACHE = $cache
+$env:RIFFRIDER_CACHE = $cache
 $env:RM_EXE = $exe
 $env:RM_TIMEOUT = '180'
 

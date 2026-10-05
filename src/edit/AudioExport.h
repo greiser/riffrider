@@ -57,7 +57,7 @@ struct ProbeResult {
     SampleType sample = SampleType::S16;
     int sampleRate = kEngineSampleRate;
     int channels = 2;
-    bool writable = false;        // a container RiffMaster can write
+    bool writable = false;        // a container RiffRider can write
     // MP3: how it was encoded, so Save writes it back the same way (not silently at another rate).
     int mp3Kbps = 0;              // constant bit rate, or the average of a VBR file (0 = unknown)
     int mp3VbrQuality = -1;       // VBR: LAME quality 0..9 (from its header, else from the average); -1 = CBR

@@ -1,46 +1,46 @@
 ﻿
-[riffmaster] loaded C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav: 232.16 s, 10238187 frames, decode 128 ms
-[riffmaster] stretch: rubberband-r3 speed 1.000 pitch +0.00 st 
+[riffrider] loaded C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav: 232.16 s, 10238187 frames, decode 128 ms
+[riffrider] stretch: rubberband-r3 speed 1.000 pitch +0.00 st 
 (engine=rb3,channels=together,formant=on,window=standard,limiter=clip,transients=restore,bypass=on), latency 93.8 ms
-[riffmaster] loop: analysis 0.48 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
-[riffmaster] range-check: case            typed                           speed stateErrA stateErrB wrapErr  startE    
+[riffrider] loop: analysis 0.48 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
+[riffrider] range-check: case            typed                           speed stateErrA stateErrB wrapErr  startE    
 endE  periodE clicks  maxHFdB  maxStep verdict
-[riffmaster] range-check: time            start.time=1:04.700 end.time=1   1.00         0         0       0       0    
+[riffrider] range-check: time            start.time=1:04.700 end.time=1   1.00         0         0       0       0    
    0        0      0    -0.00    0.305 PASS
-[riffmaster] range-check: bars            start.bars=33 end.bars=37        1.00         0         0       0       0    
+[riffrider] range-check: bars            start.bars=33 end.bars=37        1.00         0         0       0       0    
    0        0      0     0.04    0.087 PASS
-[riffmaster] range-check: bars_ticks_075  start.bars=41.2.480 length.bar   0.75         0         0       0       0    
+[riffrider] range-check: bars_ticks_075  start.bars=41.2.480 length.bar   0.75         0         0       0       0    
    0       80      0     0.66        - PASS
-[riffmaster] range-check: samples_050     start.samples=1817640 end.samp   0.50         0         0       0       0    
+[riffrider] range-check: samples_050     start.samples=1817640 end.samp   0.50         0         0       0       0    
    0      272      0    -3.91        - PASS
-[riffmaster] range-check: time_length     start.time=2:01.150 length.tim   1.00         0         0       0       0    
+[riffrider] range-check: time_length     start.time=2:01.150 length.tim   1.00         0         0       0       0    
    0        0      0    -0.03    0.367 PASS
-[riffmaster] range-check: section_edit    start=1:30.250 end=b52.3         1.00         0         0       0       0    
+[riffrider] range-check: section_edit    start=1:30.250 end=b52.3         1.00         0         0       0       0    
    0        0      0    -9.32    0.025 PASS
-[riffmaster] range-check: zero_cross      start.time=1:04.700 end.time=1   1.00         0        40       0       0    
+[riffrider] range-check: zero_cross      start.time=1:04.700 end.time=1   1.00         0        40       0       0    
    0        0      0    -0.02    0.312 PASS
-[riffmaster] range-check: hardsplice      start.time=1:04.700 end.time=1   1.00         0         0       0       0    
+[riffrider] range-check: hardsplice      start.time=1:04.700 end.time=1   1.00         0         0       0       0    
    0        0      4     8.90    4.328 PASS (detector fires on hard splice)
-[riffmaster] range-check: time_050        start.time=1:12.000 end.time=1   0.50         0         0       0       0    
+[riffrider] range-check: time_050        start.time=1:12.000 end.time=1   0.50         0         0       0       0    
    0      352      0    -0.20        - PASS
-[riffmaster] range-check: hardsplice_050  start.time=1:12.000 end.time=1   0.50         0         0       0       0    
+[riffrider] range-check: hardsplice_050  start.time=1:12.000 end.time=1   0.50         0         0       0       0    
    0      240      4    22.61        - PASS (detector fires on hard splice)
-[riffmaster] range-check: bars_125        start.bars=57 end.bars=59        1.25         0         0       0       0    
+[riffrider] range-check: bars_125        start.bars=57 end.bars=59        1.25         0         0       0       0    
    0       80      0     0.11        - PASS
-[riffmaster] range-check: nudge Up in Start (step 1 ms): 1:04.700 -> 1:04.701    got 2853314 want 2853314 PASS
-[riffmaster] range-check: nudge Down in Start (step 10 ms): -> 1:04.691          got 2852873 want 2852873 PASS
-[riffmaster] range-check: nudge Alt+Up in Start: +1 sample                       got 2852874 want 2852874 PASS
-[riffmaster] range-check: nudge Up in End (step beat): 35.1 -> 35.2              got 3345750 want 3345750 PASS
-[riffmaster] range-check: nudge Shift+Up in End: +1 bar -> 36.2                  got 3442066 want 3442066 PASS
-[riffmaster] range-check: nudge PgDn in Length: -1 bar -> 35.2                   got 3345750 want 3345750 PASS
-[riffmaster] range-check: drag end +25 px -> B=3356144, fields show 1:16.103 / 3356144 PASS
-[riffmaster] range-check: drag end +60 px -> B=3369814, fields show 1:16.413 / 3369814 PASS
-[riffmaster] range-check: drag end +95 px -> B=3384961, fields show 1:16.756 / 3384961 PASS
-[riffmaster] range-check: invalid text '1:6x.2' rejected (cannot read '1:6x.2' as a time (m:ss.mmm)), loop unchanged: 
+[riffrider] range-check: nudge Up in Start (step 1 ms): 1:04.700 -> 1:04.701    got 2853314 want 2853314 PASS
+[riffrider] range-check: nudge Down in Start (step 10 ms): -> 1:04.691          got 2852873 want 2852873 PASS
+[riffrider] range-check: nudge Alt+Up in Start: +1 sample                       got 2852874 want 2852874 PASS
+[riffrider] range-check: nudge Up in End (step beat): 35.1 -> 35.2              got 3345750 want 3345750 PASS
+[riffrider] range-check: nudge Shift+Up in End: +1 bar -> 36.2                  got 3442066 want 3442066 PASS
+[riffrider] range-check: nudge PgDn in Length: -1 bar -> 35.2                   got 3345750 want 3345750 PASS
+[riffrider] range-check: drag end +25 px -> B=3356144, fields show 1:16.103 / 3356144 PASS
+[riffrider] range-check: drag end +60 px -> B=3369814, fields show 1:16.413 / 3369814 PASS
+[riffrider] range-check: drag end +95 px -> B=3384961, fields show 1:16.756 / 3384961 PASS
+[riffrider] range-check: invalid text '1:6x.2' rejected (cannot read '1:6x.2' as a time (m:ss.mmm)), loop unchanged: 
 PASS
-[riffmaster] range-check: ALL PASS -> C:\dev\git\riffmaster-wt\loop\renders\range-evidence/range_check.json
-[riffmaster] stems: sha256 8f131d3d19ab97e1ee5649765642d391f217bfa15026b940ba6df9cca9ce340e (173 ms)
-[riffmaster] stems: no cached stems for 8f131d3d19ab97e1ee5649765642d391f217bfa15026b940ba6df9cca9ce340e
-[riffmaster] exit 0 (playhead 70.962 s, stopped)
+[riffrider] range-check: ALL PASS -> C:\dev\git\riffmaster-wt\loop\renders\range-evidence/range_check.json
+[riffrider] stems: sha256 8f131d3d19ab97e1ee5649765642d391f217bfa15026b940ba6df9cca9ce340e (173 ms)
+[riffrider] stems: no cached stems for 8f131d3d19ab97e1ee5649765642d391f217bfa15026b940ba6df9cca9ce340e
+[riffrider] exit 0 (playhead 70.962 s, stopped)
 
 

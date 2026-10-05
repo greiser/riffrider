@@ -16,7 +16,7 @@
 namespace rm {
 namespace {
 
-// Shared RiffMaster palette (ui/Theme.h).
+// Shared RiffRider palette (ui/Theme.h).
 const wxColour kBg = ui::C(ui::pal::bg0);
 const wxColour kStrip = ui::C(ui::pal::bg1);
 const wxColour kStripDim = ui::C(ui::pal::bg1);

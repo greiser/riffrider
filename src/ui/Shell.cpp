@@ -230,7 +230,7 @@ TopBar::TopBar(wxWindow* parent) : wxPanel(parent)
 
     wxClientDC dc(this);
     dc.SetFont(Font(Type::Title));
-    const int brandW = FromDIP(18) + FromDIP(30) + FromDIP(10) + dc.GetTextExtent("RiffMaster").x + FromDIP(28);
+    const int brandW = FromDIP(18) + FromDIP(30) + FromDIP(10) + dc.GetTextExtent("RiffRider").x + FromDIP(28);
 
     auto* s = new wxBoxSizer(wxHORIZONTAL);
     s->AddSpacer(brandW);
@@ -267,8 +267,8 @@ void TopBar::onPaint(wxPaintEvent&)
     DrawLogo(gc.get(), FromDIP(18), (sz.y - logo) / 2, logo);
     gc->SetFont(Font(Type::Title), C(pal::text));
     double tw = 0, th = 0;
-    gc->GetTextExtent("RiffMaster", &tw, &th);
-    gc->DrawText("RiffMaster", FromDIP(18) + logo + FromDIP(10), (sz.y - th) / 2);
+    gc->GetTextExtent("RiffRider", &tw, &th);
+    gc->DrawText("RiffRider", FromDIP(18) + logo + FromDIP(10), (sz.y - th) / 2);
     gc->SetPen(wxPen(C(pal::line)));
     gc->StrokeLine(0, sz.y - 0.5, sz.x, sz.y - 0.5);
     // separator between the tab switcher and the song

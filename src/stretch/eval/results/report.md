@@ -1,6 +1,6 @@
 # Stretch evaluation
 
-Song `bradsucks_bad_sign.wav`, excerpt 66-86 s (busiest 20 s). OURS = `riffmaster --render-wav` (real playback path). B = best-ranked bar candidate per speed.
+Song `bradsucks_bad_sign.wav`, excerpt 66-86 s (busiest 20 s). OURS = `riffrider --render-wav` (real playback path). B = best-ranked bar candidate per speed.
 
 ## 50 % speed: OURS vs B = rb-cli-r3-cf
 
@@ -73,7 +73,7 @@ Max |difference| vs original: 0 LSB, 0 differing samples (after the 64-frame pos
 
 OURS real-time latency (speed change to ear, excluding the device buffer): 94 ms. Seeks land on the exact frame (primed); a seek during playback re-primes within a per-callback CPU budget (at most ~1 block of silence at the jump).
 
-Real-time benchmark (`riffmaster --stretch-bench`): 3000 callbacks of 441 frames (budget 10000 us): mean 1497 us (15.0% CPU), p99 4129 us, p99.9 6465 us, max while playing 6870 us (incl. a live seek, speed and pitch changes), blocks over budget while playing: 0; cold start (first block, nothing playing yet) 7219 us; live seek block 123 us + 1 silent block(s) while re-priming
+Real-time benchmark (`riffrider --stretch-bench`): 3000 callbacks of 441 frames (budget 10000 us): mean 1497 us (15.0% CPU), p99 4129 us, p99.9 6465 us, max while playing 6870 us (incl. a live seek, speed and pitch changes), blocks over budget while playing: 0; cold start (first block, nothing playing yet) 7219 us; live seek block 123 us + 1 silent block(s) while re-priming
 
 ## Wall-clock real-time factor (render incl. app start/decode for OURS)
 

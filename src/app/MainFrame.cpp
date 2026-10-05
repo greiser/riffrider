@@ -67,7 +67,7 @@ wxString Duration(double s)
 } // namespace
 
 MainFrame::MainFrame()
-    : wxFrame(nullptr, wxID_ANY, "RiffMaster", wxDefaultPosition, wxDefaultSize), m_timer(this)
+    : wxFrame(nullptr, wxID_ANY, "RiffRider", wxDefaultPosition, wxDefaultSize), m_timer(this)
 {
     SetMinSize(FromDIP(wxSize(1040, 600)));
     ui::StyleTopLevel(this);
@@ -177,7 +177,7 @@ void MainFrame::buildMenu()
     view->Append(ID_TabStems, "&Stems\tCtrl+2");
     auto* help = new wxMenu;
     help->Append(ID_Shortcuts, "&Keyboard shortcuts\tF1");
-    help->Append(wxID_ABOUT, "&About RiffMaster");
+    help->Append(wxID_ABOUT, "&About RiffRider");
     auto* bar = new wxMenuBar;
     bar->Append(file, "&File");
     bar->Append(play, "&Playback");
@@ -205,8 +205,8 @@ void MainFrame::buildMenu()
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { showShortcuts(); }, ID_Shortcuts);
     Bind(wxEVT_MENU, [](wxCommandEvent&) {
         wxAboutDialogInfo info;
-        info.SetName("RiffMaster");
-        info.SetVersion(RIFFMASTER_VERSION);
+        info.SetName("RiffRider");
+        info.SetVersion(RIFFRIDER_VERSION);
         info.SetDescription("Learn songs by ear: waveform, loops, slow-down, stems.");
         wxAboutBox(info);
     }, wxID_ABOUT);
@@ -257,14 +257,14 @@ bool MainFrame::loadFile(const wxString& path)
     if (!r.audio) {
         Log("load failed: %s: %s", path.utf8_str().data(), r.error.c_str());
         updateSongInfo();
-        if (!m_quiet) wxMessageBox("Could not load\n" + path + "\n\n" + wxString::FromUTF8(r.error), "RiffMaster", wxOK | wxICON_ERROR, this);
+        if (!m_quiet) wxMessageBox("Could not load\n" + path + "\n\n" + wxString::FromUTF8(r.error), "RiffRider", wxOK | wxICON_ERROR, this);
         return false;
     }
     AppContext::Get().setTrack(r.audio, path.utf8_string());
     const double secs = r.audio->durationSeconds();
     Log("loaded %s: %.2f s, %lld frames%s, decode %ld ms", path.utf8_str().data(), secs,
         static_cast<long long>(r.audio->frames()), r.usedFfmpeg ? " (ffmpeg)" : "", sw.Time());
-    SetTitle(wxFileName(path).GetFullName() + " - RiffMaster");
+    SetTitle(wxFileName(path).GetFullName() + " - RiffRider");
     return true;
 }
 
@@ -290,7 +290,7 @@ void MainFrame::updateSongInfo()
     const wxString name = app.trackPath().empty() ? wxString("Untitled") : fn.GetName();
     if (edited) meta += wxString::FromUTF8("  \xC2\xB7  EDITED, NOT SAVED");
     m_top->setSong(edited ? name + " *" : name, meta);
-    const wxString title = (edited ? "*" : "") + (app.trackPath().empty() ? wxString("Untitled") : fn.GetFullName()) + " - RiffMaster";
+    const wxString title = (edited ? "*" : "") + (app.trackPath().empty() ? wxString("Untitled") : fn.GetFullName()) + " - RiffRider";
     if (GetTitle() != title) SetTitle(title);
 }
 

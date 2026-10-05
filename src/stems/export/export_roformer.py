@@ -1,4 +1,4 @@
-"""Export a (BS/Mel-Band) RoFormer separator's network core to ONNX for RiffMaster's native separator.
+"""Export a (BS/Mel-Band) RoFormer separator's network core to ONNX for RiffRider's native separator.
 
 DEV TOOL ONLY: never shipped, never run by the app. The app runs the exported graph with ONNX Runtime
 (C++), and computes the STFT, the complex masking and the iSTFT itself (src/stems/native/).
@@ -374,7 +374,7 @@ def main():
     sh = hashlib.sha256(bytes(blob)).hexdigest()
     nl, tab = chr(10), chr(9)
     with open(out / f"{a.name}.tensors.tsv", "w", newline=nl) as f:
-        f.write("# riffmaster external weights v1. Lines: offset, bytes, shape, recipe. A recipe is '|'-joined parts" + nl)
+        f.write("# riffrider external weights v1. Lines: offset, bytes, shape, recipe. A recipe is '|'-joined parts" + nl)
         f.write("# N:key (checkpoint tensor as is), T:key (2-D transpose), S<factor>:key (times factor), concatenated." + nl)
         f.write(f"weights_bytes{tab}{len(blob)}{nl}weights_sha256{tab}{sh}{nl}")
         f.write(f"frames{tab}{a.frames}{nl}stems{tab}{len(model.mask_estimators)}{nl}")

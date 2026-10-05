@@ -33,7 +33,7 @@ namespace {
 
 Ort::Env& Env()
 {
-    static Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "riffmaster");
+    static Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "riffrider");
     return env;
 }
 

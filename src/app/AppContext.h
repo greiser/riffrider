@@ -52,9 +52,10 @@ public:
     // After Save As: the track now lives at another path (no reload, no listeners).
     void setTrackPath(const std::string& pathUtf8) { m_trackPath = pathUtf8; }
 
-    // Directory for per-user caches (stems cache lives under here). Created on demand.
+    // Directory for per-user caches (stems, loops, models). $RIFFRIDER_CACHE, else %LOCALAPPDATA%\RiffRider
+    // (moved from the folder of the app's old name on first use, see app/Env.h). Created on demand.
     std::string cacheDir() const;
-    // Shared deps root (venv, models, media). $RIFFMASTER_DEPS or the build-time default.
+    // Shared deps root (venv, models, media). $RIFFRIDER_DEPS or the build-time default.
     std::string depsDir() const;
 
 private:

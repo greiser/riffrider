@@ -1,6 +1,6 @@
 # Real-time safety check of the playback path (the rt piece's evidence), repeatable.
 #
-#   .\src\rt\eval\rt-check.ps1 [-Exe build\riffmaster.exe] [-RefExe <riffmaster.exe of a reference build>]
+#   .\src\rt\eval\rt-check.ps1 [-Exe build\riffrider.exe] [-RefExe <riffrider.exe of a reference build>]
 #                              [-Runs 5] [-Seconds 30] [-SkipBench] [-SkipRenders]
 #
 # 1. Deadline benchmark (--rt-bench, see src/rt/RtBench.h) in six scenarios, each -Runs runs of
@@ -12,17 +12,17 @@
 #    the reference build, full song at 50 / 75 / 100 / 125 % and the guitar stem soloed at the same
 #    speeds; byte-for-byte (SHA-256 of the float WAVs). Any difference fails.
 #
-# Uses a private RIFFMASTER_CACHE (no loops saved by other runs; nothing written to the shared
-# per-song store) whose stems/ and models/ are junctions to the shared %LOCALAPPDATA%\RiffMaster
+# Uses a private RIFFRIDER_CACHE (no loops saved by other runs; nothing written to the shared
+# per-song store) whose stems/ and models/ are junctions to the shared %LOCALAPPDATA%\RiffRider
 # ones, so the cached stems are reused and nothing is re-separated. Exit code 0 = all passed.
 param(
-    [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffmaster.exe'),
+    [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffrider.exe'),
     [string]$RefExe = '',
     [int]$Runs = 5,
     [double]$Seconds = 30,
     [switch]$SkipBench,
     [switch]$SkipRenders,
-    [string]$Out = (Join-Path $env:TEMP 'riffmaster-rt-check')
+    [string]$Out = (Join-Path $env:TEMP 'riffrider-rt-check')
 )
 $ErrorActionPreference = 'Stop'
 $song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
@@ -30,8 +30,8 @@ $Exe = (Resolve-Path $Exe).Path
 if ($RefExe) { $RefExe = (Resolve-Path $RefExe).Path }
 New-Item -ItemType Directory -Force $Out | Out-Null
 
-$shared = Join-Path $env:LOCALAPPDATA 'RiffMaster'
-$cache = Join-Path $env:TEMP 'riffmaster-rt-cache'
+$shared = & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1')
+$cache = Join-Path $env:TEMP 'riffrider-rt-cache'
 function Remove-Cache {
     foreach ($d in 'stems', 'models') { $j = Join-Path $cache $d; if (Test-Path $j) { cmd /c rmdir "$j" | Out-Null } }
     if (Test-Path $cache) { cmd /c rmdir /s /q "$cache" | Out-Null }
@@ -42,7 +42,8 @@ foreach ($d in 'stems', 'models') {
     New-Item -ItemType Directory -Force (Join-Path $shared $d) | Out-Null
     cmd /c mklink /J (Join-Path $cache $d) (Join-Path $shared $d) | Out-Null
 }
-$env:RIFFMASTER_CACHE = $cache
+$env:RIFFRIDER_CACHE = $cache
+$env:RIFFMASTER_CACHE = $cache   # names-check: legacy (a reference build from before the rename reads this name)
 
 function Start-App([string]$exe, [string[]]$argv) {
     $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -84,7 +85,7 @@ if (-not $SkipBench) {
         $lines | ForEach-Object { "   $_" }
         $ok = $r.code -eq 0 -and ($r.log -match 'rt-bench: RESULT PASS')
         if (-not $ok) { $failures += "bench '$name' (exit $($r.code))" }
-        $res = ($lines | Where-Object { $_ -match 'RESULT' }) -replace '^\[riffmaster\] rt-bench: ', ''
+        $res = ($lines | Where-Object { $_ -match 'RESULT' }) -replace '^\[riffrider\] rt-bench: ', ''
         $summary += ('{0,-46} {1}' -f $name, $res)
     }
 }

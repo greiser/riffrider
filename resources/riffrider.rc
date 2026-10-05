@@ -1,0 +1,44 @@
+// Windows resources: wx standard resources + per-monitor-v2 DPI aware manifest + version info.
+// wx.rc only embeds a manifest when wxUSE_RC_MANIFEST is 1. Without it (and with
+// the linker's /MANIFEST:NO below) the exe has no Common Controls v6 dependency
+// and wx shows a warning at startup.
+#define wxUSE_RC_MANIFEST 1
+#define wxUSE_DPI_AWARE_MANIFEST 2
+#include "wx/msw/wx.rc"
+
+// Version info (Explorer > Properties > Details). The numbers come from project(VERSION) in CMakeLists.txt.
+#include <winver.h>
+#ifndef RIFFRIDER_VERSION
+#define RIFFRIDER_VERSION "0.0.0"
+#define RIFFRIDER_VERSION_MAJOR 0
+#define RIFFRIDER_VERSION_MINOR 0
+#define RIFFRIDER_VERSION_PATCH 0
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION RIFFRIDER_VERSION_MAJOR, RIFFRIDER_VERSION_MINOR, RIFFRIDER_VERSION_PATCH, 0
+ PRODUCTVERSION RIFFRIDER_VERSION_MAJOR, RIFFRIDER_VERSION_MINOR, RIFFRIDER_VERSION_PATCH, 0
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "RiffRider"
+            VALUE "FileDescription", "RiffRider - learn songs by ear"
+            VALUE "FileVersion", RIFFRIDER_VERSION
+            VALUE "InternalName", "riffrider"
+            VALUE "OriginalFilename", "riffrider.exe"
+            VALUE "ProductName", "RiffRider"
+            VALUE "ProductVersion", RIFFRIDER_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

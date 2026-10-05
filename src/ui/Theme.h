@@ -1,5 +1,5 @@
 #pragma once
-// RiffMaster visual system: one dark palette, type scale and spacing used by
+// RiffRider visual system: one dark palette, type scale and spacing used by
 // every module's custom-drawn UI, plus the per-OS "native dark" setup.
 // Owned by: polish piece.
 //

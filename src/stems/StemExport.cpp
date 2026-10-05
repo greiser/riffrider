@@ -1,4 +1,5 @@
 #include "stems/StemExport.h"
+#include "app/Env.h"
 
 #include "audio/AudioSource.h"
 #include "audio/PlaybackEngine.h"
@@ -139,7 +140,7 @@ bool WriteMp3(const std::string& path, const float* x, int64_t frames, int sr, i
         if (std::fabs(x[i]) > 1.f && clipped) ++*clipped;
     std::error_code ec;
     const fs::path tmp = fs::temp_directory_path(ec) /
-                         ("riffmaster_export_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".wav");
+                         ("riffrider_export_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".wav");
     const std::string tmpU8 = PathU8(tmp);
     if (!WriteWav(tmpU8, x, frames, sr, 32, true, nullptr, err)) return false;
     bool ok = false;
@@ -267,7 +268,8 @@ bool ParseExportFormat(const std::string& id, ExportFormat& out)
 
 std::string FindFfmpeg()
 {
-    if (const char* e = std::getenv("RIFFMASTER_FFMPEG"); e && *e) {
+    if (const std::string ffEnv = AppEnvUtf8("FFMPEG"); !ffEnv.empty()) {
+        const char* e = ffEnv.c_str();
         std::error_code ec;
         if (fs::exists(U8Path(e), ec)) return e;
     }
@@ -427,7 +429,7 @@ StemExportResult StemExportJob::Run(const StemExportOptions& oIn, const StemMixS
         if (i < 0 || size_t(i) >= s.stems.size() || !s.stems[size_t(i)]) { res.error = "invalid stem"; return res; }
     if (o.end <= o.start) { res.error = "empty range"; return res; }
     if (o.format == ExportFormat::Mp3 && FindFfmpeg().empty()) {
-        res.error = "MP3 export needs ffmpeg (install it or set RIFFMASTER_FFMPEG); choose WAV or FLAC instead";
+        res.error = "MP3 export needs ffmpeg (install it or set RIFFRIDER_FFMPEG); choose WAV or FLAC instead";
         return res;
     }
     std::error_code ec;

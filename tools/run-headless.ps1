@@ -1,9 +1,9 @@
-# Runs riffmaster.exe with the given arguments, waits with a timeout, prints its
+# Runs riffrider.exe with the given arguments, waits with a timeout, prints its
 # log (stderr) and exit code, and kills it if it hangs. Exit code is the app's
 # (124 on timeout).
 #   .\tools\run-headless.ps1 --load song.mp3 --screenshot out.png
-# Env: RM_EXE (default build\riffmaster.exe), RM_TIMEOUT seconds (default 120).
-$exe = if ($env:RM_EXE) { $env:RM_EXE } else { Join-Path $PSScriptRoot '..\build\riffmaster.exe' }
+# Env: RM_EXE (default build\riffrider.exe), RM_TIMEOUT seconds (default 120).
+$exe = if ($env:RM_EXE) { $env:RM_EXE } else { Join-Path $PSScriptRoot '..\build\riffrider.exe' }
 $timeout = if ($env:RM_TIMEOUT) { [int]$env:RM_TIMEOUT } else { 120 }
 $quoted = ($args | ForEach-Object { $s = "$_"; if ($s -match '\s') { '"' + $s + '"' } else { $s } }) -join ' '
 $psi = New-Object System.Diagnostics.ProcessStartInfo

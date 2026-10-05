@@ -3,7 +3,7 @@
 # Output: C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe (+ libsndfile DLL).
 #   . C:\dev\git\riffmaster\tools\devenv.ps1; .\src\stretch\eval\rbcli\build.ps1
 $ErrorActionPreference = 'Stop'
-$deps = if ($env:RIFFMASTER_DEPS) { $env:RIFFMASTER_DEPS } else { 'C:\dev\deps\riffmaster' }
+$deps = if ($env:RIFFRIDER_DEPS) { $env:RIFFRIDER_DEPS } else { 'C:\dev\deps\riffmaster' }
 $rb = "$deps\src\rubberband-4.0.0"
 $bin = "$deps\rubberband\bin"
 $dll = "$deps\venv\Lib\site-packages\_soundfile_data\libsndfile_x64.dll"

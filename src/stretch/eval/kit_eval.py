@@ -1,13 +1,13 @@
 """Full-mix / stem stretch evaluation: OURS (app playback path) vs the bar (Rubber Band CLI 4.0.0 offline).
 
 Dev-only tooling (never built or shipped). Everything for OURS goes through the app CLI
-(`riffmaster.exe --render-wav`, i.e. PlaybackEngine::renderOffline -> the same renderBlock() the
+(`riffrider.exe --render-wav`, i.e. PlaybackEngine::renderOffline -> the same renderBlock() the
 audio device runs). The bar is `rubberband -3 -F --tempo <speed>` (R3 finer, formant preserved,
 default clipping handling = restart with reduced gain).
 
 Usage (worktree root, eval venv):
   C:\\dev\\deps\\riffmaster\\venv-eval\\Scripts\\python.exe src\\stretch\\eval\\kit_eval.py ^
-      --exe build\\riffmaster.exe --out <dir> [--speeds 0.5,0.75] [--only E1,E3] [--blind]
+      --exe build\\riffrider.exe --out <dir> [--speeds 0.5,0.75] [--only E1,E3] [--blind]
 
 Output in <dir>: report.md (one table per metric, A/B labels), report.json (all numbers),
 key.json (which label is which; shuffled per excerpt with --blind), spectrogram_E3_50_{A,B}.png,
@@ -34,7 +34,9 @@ import scipy.signal as ss
 
 MEDIA = r'C:/dev/deps/riffmaster/media'
 RBCLI = r'C:/dev/deps/riffmaster/rubberband/bin/rubberband.exe'
-STEMS = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'RiffMaster', 'stems',
+_SHARED = next((p for p in (os.path.join(os.environ.get('LOCALAPPDATA', ''), n) for n in ('RiffRider', 'RiffMaster'))  # names-check: legacy (pre-rename folder)
+                if os.path.isdir(p)), os.path.join(os.environ.get('LOCALAPPDATA', ''), 'RiffRider'))
+STEMS = os.path.join(_SHARED, 'stems',
                      '7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b', 'bs_roformer_sw', 'guitar.wav')
 SR = 44100
 
@@ -73,7 +75,7 @@ def render_ours(exe, e, orig, speed, out, cache, cfg=None):
     args = e.get('app_args') or ['--load', orig]
     env = dict(os.environ)
     if e.get('private_cache', True):
-        env['RIFFMASTER_CACHE'] = cache
+        env['RIFFRIDER_CACHE'] = cache
     extra = ['--stretch-config', cfg] if cfg else []
     log = run([exe, '--no-audio', *args, *extra, '--speed', str(speed), '--render-float',
                '--render-seconds', f'{e["len"] / speed:.6f}', '--render-wav', out], env=env)

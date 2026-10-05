@@ -74,7 +74,7 @@ struct Last {
 wxString DefaultFolder()
 {
     wxFileName d(wxStandardPaths::Get().GetDocumentsDir(), "");
-    d.AppendDir("RiffMaster exports");
+    d.AppendDir("RiffRider exports");
     return d.GetPath();
 }
 

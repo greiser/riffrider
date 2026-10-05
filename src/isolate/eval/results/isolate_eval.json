@@ -2,29 +2,6 @@
  {
   "track": "AlbumDB - An Evening To Myself",
   "grr_mix": -6.09889079202326,
-  "e": {
-   "grr_gain": 10.152549790462787,
-   "keep": -18.03120441842455,
-   "rest_keep": -28.183754208887336,
-   "fit_err": -25.868350840185656,
-   "flutter": 2.5595685187097867,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 99,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 25,
-    "separation": 99,
-    "filter": 65,
-    "filter_type": "Hi (high-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -18.03120441842455,
   "a": {
    "grr_gain": 0.9047337156199076,
@@ -757,29 +734,6 @@
  {
   "track": "AlbumDB - Diva",
   "grr_mix": -7.395766417000056,
-  "e": {
-   "grr_gain": 9.736131306115123,
-   "keep": -14.644123167825136,
-   "rest_keep": -24.38025447394026,
-   "fit_err": -32.267110125170596,
-   "flutter": 2.981146792734026,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 7,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 15,
-    "separation": 99,
-    "filter": 45,
-    "filter_type": "Lo (low-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -14.644123167825136,
   "a": {
    "grr_gain": 2.906768930395482,
@@ -1512,29 +1466,6 @@
  {
   "track": "AlbumDB - Extraordinary",
   "grr_mix": -9.135612176258785,
-  "e": {
-   "grr_gain": 12.383582564265994,
-   "keep": -18.353098215175237,
-   "rest_keep": -30.736680779441233,
-   "fit_err": -24.20932695074033,
-   "flutter": 2.8761923672643204,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 99,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 25,
-    "separation": 99,
-    "filter": 65,
-    "filter_type": "Hi (high-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -18.353098215175237,
   "a": {
    "grr_gain": 1.6596092142613816,
@@ -2267,29 +2198,6 @@
  {
   "track": "AlbumDB - Great British Summer",
   "grr_mix": -10.178189656872867,
-  "e": {
-   "grr_gain": 13.640789601386487,
-   "keep": -13.11967249680388,
-   "rest_keep": -26.760462098190366,
-   "fit_err": -32.31819161418482,
-   "flutter": 2.7817483348994276,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 1,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 25,
-    "separation": 99,
-    "filter": 65,
-    "filter_type": "Lo (low-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -13.11967249680388,
   "a": {
    "grr_gain": 4.2612984275632115,
@@ -3022,29 +2930,6 @@
  {
   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
   "grr_mix": -3.3724163197639156,
-  "e": {
-   "grr_gain": 8.07704063957082,
-   "keep": -14.24225114716534,
-   "rest_keep": -22.31929178673616,
-   "fit_err": -35.85073305471126,
-   "flutter": 2.2250064028336447,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 99,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 5,
-    "separation": 99,
-    "filter": 45,
-    "filter_type": "Lo (low-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -14.24225114716534,
   "a": {
    "grr_gain": -4.1971397237643195,
@@ -3777,29 +3662,6 @@
  {
   "track": "AlbumDB - Karma",
   "grr_mix": -6.853561637628296,
-  "e": {
-   "grr_gain": 6.163496705479463,
-   "keep": -20.565342721281695,
-   "rest_keep": -26.728839426761155,
-   "fit_err": -36.2435385367401,
-   "flutter": 3.8292751097899385,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 76,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 5,
-    "separation": 99,
-    "filter": 45,
-    "filter_type": "Lo (low-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -20.565342721281695,
   "a": {
    "grr_gain": -2.155457033417104,
@@ -4532,29 +4394,6 @@
  {
   "track": "AlbumDB - Let The Light In",
   "grr_mix": -9.463019919561194,
-  "e": {
-   "grr_gain": 11.91153569409298,
-   "keep": -21.539524391067726,
-   "rest_keep": -33.451060085160705,
-   "fit_err": -28.455847733683544,
-   "flutter": 3.6578616349238966,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 1,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 5,
-    "separation": 99,
-    "filter": 45,
-    "filter_type": "Lo (low-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -21.539524391067726,
   "a": {
    "grr_gain": -1.0298833495866404,
@@ -5287,29 +5126,6 @@
  {
   "track": "AlbumDB - Magistrates",
   "grr_mix": -9.043507894630595,
-  "e": {
-   "grr_gain": 12.897377953796873,
-   "keep": -10.470935428328492,
-   "rest_keep": -23.368313382125365,
-   "fit_err": -30.679340012112792,
-   "flutter": 2.189681874895271,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 83,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 15,
-    "separation": 99,
-    "filter": 25,
-    "filter_type": "Hi (high-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -10.470935428328492,
   "a": {
    "grr_gain": 3.1898903746856337,
@@ -6042,29 +5858,6 @@
  {
   "track": "AlbumDB - No More Mr Nice Guy",
   "grr_mix": -11.183299606713781,
-  "e": {
-   "grr_gain": 13.108822448624073,
-   "keep": -13.665062604037937,
-   "rest_keep": -26.77388505266201,
-   "fit_err": -30.666512260381765,
-   "flutter": 3.2918412626487368,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 83,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 25,
-    "separation": 99,
-    "filter": 45,
-    "filter_type": "Lo (low-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -13.665062604037937,
   "a": {
    "grr_gain": 3.858774144596846,
@@ -6797,29 +6590,6 @@
  {
   "track": "AlbumDB - Take On The Seas",
   "grr_mix": -6.545855981319329,
-  "e": {
-   "grr_gain": 12.880807428471591,
-   "keep": -16.916204091641703,
-   "rest_keep": -29.797011520113294,
-   "fit_err": -40.4675900402643,
-   "flutter": 2.740948494795619,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 17,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 5,
-    "separation": 99,
-    "filter": 45,
-    "filter_type": "Lo (low-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -16.916204091641703,
   "a": {
    "grr_gain": 4.635733691446048,
@@ -7552,29 +7322,6 @@
  {
   "track": "MedleyDB - Liz Nelson - Rainfall",
   "grr_mix": 1.6248314366197703,
-  "e": {
-   "grr_gain": 6.541310300457211,
-   "keep": -11.785370838196872,
-   "rest_keep": -18.32668113865408,
-   "fit_err": -41.94042254650284,
-   "flutter": 0.9034560293113412,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 17,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 15,
-    "separation": 80,
-    "filter": 65,
-    "filter_type": "Lo (low-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -11.785370838196872,
   "a": {
    "grr_gain": -6.421776540974141,
@@ -8307,29 +8054,6 @@
  {
   "track": "Surplus Stems - Harkee",
   "grr_mix": 4.952198498423274,
-  "e": {
-   "grr_gain": 7.04055163268362,
-   "keep": -10.351478162829446,
-   "rest_keep": -17.392029795513064,
-   "fit_err": -34.212622833142916,
-   "flutter": 1.1396596712706464,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 66,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 37,
-    "separation": 99,
-    "filter": 65,
-    "filter_type": "Hi (high-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -10.351478162829446,
   "a": {
    "grr_gain": 5.589522910770875,
@@ -9062,29 +8786,6 @@
  {
   "track": "Surplus Stems - Lunar Yank",
   "grr_mix": 6.234568286464427,
-  "e": {
-   "grr_gain": 8.063319871980609,
-   "keep": -13.704084989706743,
-   "rest_keep": -21.767404861687357,
-   "fit_err": -34.70293857815654,
-   "flutter": 1.7253462524894998,
-   "setting": {
-    "exe": "C:\\guitar\\the reference app\\the reference app.exe",
-    "tab": "Jam Master",
-    "isolate_power": "on",
-    "mode": "Solo",
-    "position_slider": 99,
-    "position_slider_note": "0 = hard left, 50 = center, 99/100 = hard right (accessibility value of the slider)",
-    "width": 25,
-    "separation": 99,
-    "filter": 25,
-    "filter_type": "Hi (high-pass)",
-    "knob_scale": "accessibility value 0-99 read back from the knob after setting it with the mouse wheel (3 per notch)",
-    "tempo": "normal (1x)",
-    "pitch": "0 semitones",
-    "volume_knob_during_capture": 50
-   }
-  },
   "min_keep": -13.704084989706743,
   "a": {
    "grr_gain": 5.801784056821447,

@@ -2,7 +2,7 @@
 # the numeric check (edit_eval.py) and the self-test log. Ours is side A when the PROJECT round is even
 # (r4 -> A), B when it is odd; the folder is named after the builder iteration (i1, i2, ...).
 #   powershell -File src\edit\eval\edit-evidence.ps1 -Iteration 2 [-Round 4] [-Out C:\dev\git\riffmaster-judge\r4\edit]
-# Uses a private RIFFMASTER_CACHE (junctions to the shared stems/models, so cached stems are reused and
+# Uses a private RIFFRIDER_CACHE (junctions to the shared stems/models, so cached stems are reused and
 # no stored loop from another branch shows up). App logo/name are painted over (blind comparison).
 param(
     [int]$Iteration = 1,
@@ -12,7 +12,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
-$exe = Join-Path $root 'build\riffmaster.exe'
+$exe = Join-Path $root 'build\riffrider.exe'
+$shared = & (Join-Path $root 'tools\shared-cache.ps1')
 $py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
 $bar = 'C:\dev\deps\riffmaster\bar\audition-edit'
 $dir = Join-Path $Out "i$Iteration"
@@ -24,8 +25,8 @@ $theirs = if ($ours -eq 'A') { 'B' } else { 'A' }
 $cache = Join-Path $env:TEMP "rm_edit_evidence_cache"
 if (Test-Path $cache) { cmd /c rmdir /s /q "$cache" | Out-Null }   # rmdir does not follow junctions
 New-Item -ItemType Directory -Force $cache | Out-Null
-foreach ($d in 'stems', 'models') { cmd /c mklink /J "$cache\$d" "$env:LOCALAPPDATA\RiffMaster\$d" | Out-Null }
-$env:RIFFMASTER_CACHE = $cache
+foreach ($d in 'stems', 'models') { cmd /c mklink /J "$cache\$d" (Join-Path $shared $d) | Out-Null }
+$env:RIFFRIDER_CACHE = $cache
 $env:RM_EXE = $exe
 $env:RM_TIMEOUT = '180'
 

@@ -1,4 +1,4 @@
-"""Per-stem A/B table: RiffMaster's native separator (A) vs the bar (B) = the single best reference model
+"""Per-stem A/B table: RiffRider's native separator (A) vs the bar (B) = the single best reference model
 per stem in bar/stems/leaderboard.json, scored identically by bar/stems/score.py on the same tracks.
 Dev / evaluation tooling only (never shipped).
 
@@ -47,7 +47,7 @@ def per_track(scores_path, key):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ours")
-    ap.add_argument("--label", default="RiffMaster native")
+    ap.add_argument("--label", default="RiffRider native")
     ap.add_argument("--out")
     a = ap.parse_args()
     lb = json.loads((BAR / "leaderboard.json").read_text())

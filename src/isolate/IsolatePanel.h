@@ -5,8 +5,8 @@
 // a live spectrum of what is playing with two handles (Low / High) the user
 // drags or types exact Hz into; the band between them is kept and everything
 // outside it is turned down by an adjustable amount (0 to -60 dB, or muted).
-// Secondary, off by default: a stereo-position window (like the reference app's
-// Isolate) that narrows the box further. Presets only set the handles.
+// Secondary, off by default: a stereo-position window that narrows
+// the box further, to where the part sits between left and right. Presets only set the handles.
 // "Use the guitar stem" (when the song's stems exist) plays the guitar stem
 // inside the box. Nothing is ever removed from inside the box: there is no
 // remove / karaoke mode.

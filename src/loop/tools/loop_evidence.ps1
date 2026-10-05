@@ -11,10 +11,10 @@
 #   * count-in render (4 clicks at the detected tempo) with a timing check, and
 #     an auto speed-up render (speed after 4 seams is in the log)
 #
-#   powershell -ExecutionPolicy Bypass -File src\loop\tools\loop_evidence.ps1 [-Out <dir>] [-Exe <riffmaster.exe>]
+#   powershell -ExecutionPolicy Bypass -File src\loop\tools\loop_evidence.ps1 [-Out <dir>] [-Exe <riffrider.exe>]
 param(
     [string]$Out = (Join-Path $PSScriptRoot '..\..\..\renders\loop-evidence'),
-    [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffmaster.exe'),
+    [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffrider.exe'),
     [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav',
     [string]$Py = 'C:\dev\deps\riffmaster\venv\Scripts\python.exe'
 )
@@ -29,13 +29,13 @@ $caches = Join-Path $Out 'cache'
 if (Test-Path $caches) { Remove-Item -Recurse -Force $caches }
 
 # Each scenario gets its own per-song store (sections + loop + trainer persist per song).
-function UseCache($name) { $env:RIFFMASTER_CACHE = Join-Path $caches $name }
+function UseCache($name) { $env:RIFFRIDER_CACHE = Join-Path $caches $name }
 function App([string[]]$a) {
     $o = & $run @a
     $code = $LASTEXITCODE
     $o | Out-Host
     $script:log = $o
-    if ($code -ne 0) { throw "riffmaster failed ($code): $($a -join ' ')" }
+    if ($code -ne 0) { throw "riffrider failed ($code): $($a -join ' ')" }
 }
 function Report($name) { Get-Content (Join-Path $Out "$name.json") -Raw | ConvertFrom-Json }
 $Q = @('--no-audio', '--exit-after', '0.1')     # report-only runs

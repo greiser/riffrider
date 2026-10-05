@@ -1,7 +1,7 @@
-"""Objective evaluation of RiffMaster's time-stretch against the bar.
+"""Objective evaluation of RiffRider's time-stretch against the bar.
 
 OURS : the test song's busiest 20 s rendered through the app's REAL playback
-       path (riffmaster.exe --seek --speed --render-wav; Rubber Band R3 finer,
+       path (riffrider.exe --seek --speed --render-wav; Rubber Band R3 finer,
        real-time mode, exactly what the audio device hears).
 BAR  : the same excerpt (float WAV) rendered offline with
          * Rubber Band's own CLI, R3 finer, formant preserved      (rb-cli-r3)
@@ -36,7 +36,7 @@ real-time CPU factor.
 
 Usage (from the worktree root, eval venv):
   C:\\dev\\deps\\riffmaster\\venv-eval\\Scripts\\python.exe src\\stretch\\eval\\stretch_eval.py
-      [--exe build\\riffmaster.exe] [--song <wav>] [--out build\\stretch-eval] [--start <sec>]
+      [--exe build\\riffrider.exe] [--song <wav>] [--out build\\stretch-eval] [--start <sec>]
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-DEPS = Path(os.environ.get("RIFFMASTER_DEPS", r"C:\dev\deps\riffmaster"))
+DEPS = Path(os.environ.get("RIFFRIDER_DEPS", r"C:\dev\deps\riffmaster"))
 SR = 44100
 EXCERPT = 20.0
 SPEEDS = (0.5, 0.75)
@@ -495,11 +495,11 @@ def spectrogram_png(items, path, speed, title):
 def main():
     ap = argparse.ArgumentParser()
     root = Path(__file__).resolve().parents[3]
-    ap.add_argument("--exe", default=str(root / "build" / "riffmaster.exe"))
+    ap.add_argument("--exe", default=str(root / "build" / "riffrider.exe"))
     ap.add_argument("--song", default=str(DEPS / "media" / "bradsucks_bad_sign.wav"))
     ap.add_argument("--out", default=str(root / "build" / "stretch-eval"))
     ap.add_argument("--start", type=float, default=None)
-    ap.add_argument("--extra", default="", help="extra riffmaster flags for OUR renders (A/B tests)")
+    ap.add_argument("--extra", default="", help="extra riffrider flags for OUR renders (A/B tests)")
     ap.add_argument("--no-pitch", action="store_true", help="skip pYIN (fast iteration)")
     ap.add_argument("--publish", default=None,
                     help="also copy report.md/json and the 50%% spectrograms to this directory")
@@ -691,7 +691,7 @@ def main():
 def write_markdown(rep, path):
     L = []
     L.append(f"# Stretch evaluation\n\nSong `{Path(rep['song']).name}`, excerpt {rep['start']:.0f}-"
-             f"{rep['start'] + rep['excerpt_s']:.0f} s (busiest 20 s). OURS = `riffmaster --render-wav` "
+             f"{rep['start'] + rep['excerpt_s']:.0f} s (busiest 20 s). OURS = `riffrider --render-wav` "
              f"(real playback path). B = best-ranked bar candidate per speed.\n")
     for sp, s in rep["summary"].items():
         r = rep["results"][sp]
@@ -737,7 +737,7 @@ def write_markdown(rep, path):
         L.append(f"OURS real-time latency (speed change to ear, excluding the device buffer): "
                  f"{rep['ours_latency_ms']:.0f} ms. Seeks land on the exact frame (primed); a seek during playback re-primes within a per-callback CPU budget (at most ~1 block of silence at the jump).\n")
     if rep.get("realtime_bench"):
-        L.append(f"Real-time benchmark (`riffmaster --stretch-bench`): {rep['realtime_bench']}\n")
+        L.append(f"Real-time benchmark (`riffrider --stretch-bench`): {rep['realtime_bench']}\n")
     L.append("## Wall-clock real-time factor (render incl. app start/decode for OURS)\n")
     L.append(", ".join(f"{k} {v:.1f}x" for k, v in rep["realtime_factor_wallclock"].items()) + "\n")
     Path(path).write_text("\n".join(L))

@@ -1,27 +1,27 @@
-﻿[riffmaster] loaded C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 306 ms
-[riffmaster] stretch: rubberband-r3 speed 1.000 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
-[riffmaster] loop: analysis 0.64 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
-[riffmaster] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.249)
-[riffmaster] isolate-selftest: PASS off: output is the source, bit for bit (200 random reads)
-[riffmaster] isolate-selftest: PASS on at 0 dB: perfect reconstruction, deterministic random access  max error 2.38e-07 sequential, 0.00e+00 random access
-[riffmaster] isolate-selftest: PASS band keeps inside, turns outside down  band 500-2000 Hz, rest -40 dB: 1 kHz -0.00 dB, 100 Hz -40.0 dB, 8 kHz -40.0 dB
-[riffmaster] isolate-selftest: PASS band keeps inside, turns outside down  band 500-2000 Hz, rest -20 dB: 1 kHz -0.00 dB, 100 Hz -20.0 dB, 8 kHz -20.0 dB
-[riffmaster] isolate-selftest: PASS mute silences outside the band  1 kHz -0.00 dB, 100 Hz -123.8 dB, 8 kHz -181.3 dB
-[riffmaster] isolate-selftest: PASS stereo window keeps its side only  window R 30%..R 100%: right tone -0.00 dB, left tone -40.0 dB
-[riffmaster] isolate-selftest: PASS no clicks or zipper noise while the handles move and Isolate toggles  max 2nd difference 0.00197 (pure sine 0.00196; a click would be > 0.0039)
-[riffmaster] isolate-selftest: PASS Isolate solo opens the panel and switches it on
-[riffmaster] isolate-selftest: PASS drag the Low handle  low handle dragged to 398 Hz (want ~400), filter 398 Hz
-[riffmaster] isolate-selftest: PASS drag the band moves both handles (an octave up)  398-3150 Hz -> 794-6278 Hz
-[riffmaster] isolate-selftest: PASS type an exact High frequency  typed 2.5k -> 2500.0 Hz
-[riffmaster] isolate-selftest: PASS type an exact Low frequency  typed 640 Hz -> 640.0 Hz
-[riffmaster] isolate-selftest: PASS preset chip sets the handles  Bass chip -> 40-400 Hz
-[riffmaster] isolate-selftest: PASS Mute toggles
-[riffmaster] isolate-selftest: PASS drag the stereo window (switches it on)  pan window L 20% .. R 100%, on=1
-[riffmaster] isolate-selftest: PASS On switch: A/B against the untouched song
-[riffmaster] isolate-selftest: PASS closing the panel switches Isolate off
-[riffmaster] isolate-selftest: 17 passed, 0 failed -> PASS
-[riffmaster] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (56 ms)
-[riffmaster] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffmaster-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw (bs_roformer_sw, 6 stems)
-[riffmaster] stems: loaded 6 stems from C:\Users\greiser\AppData\Local\Temp\riffmaster-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw in 439 ms (timeline offset 0 frames)
-[riffmaster] exit 0 (playhead 0.000 s, stopped)
+﻿[riffrider] loaded C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 306 ms
+[riffrider] stretch: rubberband-r3 speed 1.000 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
+[riffrider] loop: analysis 0.64 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
+[riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.249)
+[riffrider] isolate-selftest: PASS off: output is the source, bit for bit (200 random reads)
+[riffrider] isolate-selftest: PASS on at 0 dB: perfect reconstruction, deterministic random access  max error 2.38e-07 sequential, 0.00e+00 random access
+[riffrider] isolate-selftest: PASS band keeps inside, turns outside down  band 500-2000 Hz, rest -40 dB: 1 kHz -0.00 dB, 100 Hz -40.0 dB, 8 kHz -40.0 dB
+[riffrider] isolate-selftest: PASS band keeps inside, turns outside down  band 500-2000 Hz, rest -20 dB: 1 kHz -0.00 dB, 100 Hz -20.0 dB, 8 kHz -20.0 dB
+[riffrider] isolate-selftest: PASS mute silences outside the band  1 kHz -0.00 dB, 100 Hz -123.8 dB, 8 kHz -181.3 dB
+[riffrider] isolate-selftest: PASS stereo window keeps its side only  window R 30%..R 100%: right tone -0.00 dB, left tone -40.0 dB
+[riffrider] isolate-selftest: PASS no clicks or zipper noise while the handles move and Isolate toggles  max 2nd difference 0.00197 (pure sine 0.00196; a click would be > 0.0039)
+[riffrider] isolate-selftest: PASS Isolate solo opens the panel and switches it on
+[riffrider] isolate-selftest: PASS drag the Low handle  low handle dragged to 398 Hz (want ~400), filter 398 Hz
+[riffrider] isolate-selftest: PASS drag the band moves both handles (an octave up)  398-3150 Hz -> 794-6278 Hz
+[riffrider] isolate-selftest: PASS type an exact High frequency  typed 2.5k -> 2500.0 Hz
+[riffrider] isolate-selftest: PASS type an exact Low frequency  typed 640 Hz -> 640.0 Hz
+[riffrider] isolate-selftest: PASS preset chip sets the handles  Bass chip -> 40-400 Hz
+[riffrider] isolate-selftest: PASS Mute toggles
+[riffrider] isolate-selftest: PASS drag the stereo window (switches it on)  pan window L 20% .. R 100%, on=1
+[riffrider] isolate-selftest: PASS On switch: A/B against the untouched song
+[riffrider] isolate-selftest: PASS closing the panel switches Isolate off
+[riffrider] isolate-selftest: 17 passed, 0 failed -> PASS
+[riffrider] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (56 ms)
+[riffrider] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw (bs_roformer_sw, 6 stems)
+[riffrider] stems: loaded 6 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw in 439 ms (timeline offset 0 frames)
+[riffrider] exit 0 (playhead 0.000 s, stopped)
 

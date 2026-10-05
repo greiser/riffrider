@@ -80,7 +80,9 @@ def ffmpeg_clean(path):
 
 # --- the cached stems this song was exported from --------------------------------------------
 h = hashlib.sha256(open(song, "rb").read()).hexdigest()
-cache = os.environ.get("RIFFMASTER_CACHE") or os.path.join(os.environ["LOCALAPPDATA"], "RiffMaster")
+cache = os.environ.get("RIFFRIDER_CACHE") or next(
+    (p for p in (os.path.join(os.environ["LOCALAPPDATA"], n) for n in ("RiffRider", "RiffMaster")) if os.path.isdir(p)),  # names-check: legacy (pre-rename folder)
+    os.path.join(os.environ["LOCALAPPDATA"], "RiffRider"))
 cands = sorted(glob.glob(os.path.join(cache, "stems", h, "*", "guitar.wav")))
 check(bool(cands), "cached stems found", cands[0] if cands else cache)
 cdir = os.path.dirname(cands[0])

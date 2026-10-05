@@ -1,4 +1,5 @@
 #include "edit/AudioExport.h"
+#include "app/Env.h"
 #include "app/Log.h"
 
 #include <miniaudio.h>
@@ -37,8 +38,7 @@ FILE* OpenWrite(const std::string& path)
 
 wxString FfmpegExe()
 {
-    wxString env;
-    if (wxGetEnv("RIFFMASTER_FFMPEG", &env) && !env.empty()) return env;
+    if (wxString env = AppEnv("FFMPEG"); !env.empty()) return env;
     return "ffmpeg";
 }
 
@@ -522,7 +522,7 @@ WriteResult WriteAudioFile(const std::string& pathUtf8, const AudioData& audio, 
         return res;
     }
     if (fmt.container == Container::Mp3 && !FfmpegAvailable()) {
-        res.error = "MP3 needs ffmpeg (install it and put it on PATH, or set RIFFMASTER_FFMPEG)";
+        res.error = "MP3 needs ffmpeg (install it and put it on PATH, or set RIFFRIDER_FFMPEG)";
         return res;
     }
     if (fmt.container == Container::Mp3 && fmt.sampleRate > 48000) fmt.sampleRate = 48000;   // MPEG-1 layer III limit

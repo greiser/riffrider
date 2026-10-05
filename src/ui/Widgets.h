@@ -1,5 +1,5 @@
 #pragma once
-// Custom-drawn controls in the RiffMaster style. They look identical on every
+// Custom-drawn controls in the RiffRider style. They look identical on every
 // OS (the dark practice surface is the product), emit the standard wx events,
 // and never take keyboard focus, so Space and the app's single-key shortcuts
 // keep working wherever the user clicked. Owned by: polish piece.

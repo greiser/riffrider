@@ -1,7 +1,7 @@
 # Blind A/B evidence for the polish piece: our 1600x900 screenshots (logo blanked) on side A, the bar
 # (Audition / Moises reference images, names and logos cropped) on side B, one numbered pair per screen.
 #   .\tools\polish-judge-evidence.ps1 -Out C:\dev\git\riffmaster-judge\r4\polish\i2
-# Needs the build (build\riffmaster.exe) and the dev-only eval venv (Pillow) for cropping.
+# Needs the build (build\riffrider.exe) and the dev-only eval venv (Pillow) for cropping.
 param([Parameter(Mandatory)][string]$Out)
 $ErrorActionPreference = 'Stop'
 $py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'

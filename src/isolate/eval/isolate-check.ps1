@@ -1,5 +1,5 @@
 # Isolate solo: repeatable checks (dev-only).
-#   .\src\isolate\eval\isolate-check.ps1 -RefExe <riffmaster.exe built from bb9f614> [-Out <dir>] [-SkipBench]
+#   .\src\isolate\eval\isolate-check.ps1 -RefExe <riffrider.exe built from bb9f614> [-Out <dir>] [-SkipBench]
 # 1. --isolate-selftest (numeric: bypass bit-exact, reconstruction, band/mute/stereo levels, no clicks on a
 #    sine while toggling and jumping; UI: handle/band drags, typed Hz, presets, mute, stereo window, on/off).
 # 2. Bit-identical renders with Isolate OFF vs the reference build: never switched on, and with settings
@@ -9,17 +9,17 @@
 #    checked against the dry render (click_check.py); the detector is proven on injected clicks.
 # 4. --rt-bench with Isolate on (zero over-budget callbacks, no underruns): 50 %, 125 % in a loop with the
 #    stereo window, guitar stem inside the band, and live UI changes.
-# Private RIFFMASTER_CACHE with junctions to the shared stems/models (cached stems reused, never re-split).
+# Private RIFFRIDER_CACHE with junctions to the shared stems/models (cached stems reused, never re-split).
 param([Parameter(Mandatory = $true)][string]$RefExe, [string]$Out = '', [switch]$SkipBench)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 if (-not $Out) { $Out = Join-Path $root 'build\isolate-check' }
 New-Item -ItemType Directory -Force $Out | Out-Null
-$exe = Join-Path $root 'build\riffmaster.exe'
+$exe = Join-Path $root 'build\riffrider.exe'
 $py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
 $song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
-$shared = Join-Path $env:LOCALAPPDATA 'RiffMaster'
-$cache = Join-Path $env:TEMP 'riffmaster-isolate-check-cache'
+$shared = & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1')
+$cache = Join-Path $env:TEMP 'riffrider-isolate-check-cache'
 function Remove-Cache {
     foreach ($d in 'stems', 'models') { $j = Join-Path $cache $d; if (Test-Path $j) { cmd /c rmdir "$j" | Out-Null } }
     if (Test-Path $cache) { cmd /c rmdir /s /q "$cache" | Out-Null }
@@ -27,7 +27,8 @@ function Remove-Cache {
 Remove-Cache
 New-Item -ItemType Directory -Force $cache | Out-Null
 foreach ($d in 'stems', 'models') { cmd /c mklink /J (Join-Path $cache $d) (Join-Path $shared $d) | Out-Null }
-$env:RIFFMASTER_CACHE = $cache
+$env:RIFFRIDER_CACHE = $cache
+$env:RIFFMASTER_CACHE = $cache   # names-check: legacy (a reference build from before the rename reads this name)
 $fails = @()
 
 function Run([string]$exePath, [string[]]$argv) {

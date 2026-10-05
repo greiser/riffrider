@@ -124,7 +124,7 @@ EditBar::EditBar(wxWindow* parent, EditController* ctl, Editor* ed)
     add(FadeOut, "fade-out", "", "Fade Out over the selection (Edit menu: curve shapes)", 2);
     add(LoopSel, "loop", "Loop it", "Loop the selection (Ctrl+L)", 3);
     add(SelLoop, "select-loop", "", "Select the loop (Ctrl+Shift+L)", 3);
-    add(Link, "link", "Link", "Link: dragging on the waveform also sets the loop (the classic RiffMaster behavior)", 3);
+    add(Link, "link", "Link", "Link: dragging on the waveform also sets the loop (the classic RiffRider behavior)", 3);
     add(Status, "", "", "", 4);
     add(Save, "save", "Save audio", "Save the edited audio file (Ctrl+S). File menu: Save As / Export for other formats", 4);
     m_toastTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) { m_toast.clear(); Refresh(false); });
