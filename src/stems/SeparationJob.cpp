@@ -1,4 +1,5 @@
 #include "stems/SeparationJob.h"
+#include "app/FileOps.h"
 #include "app/AppContext.h"
 #include "app/Log.h"
 #include "audio/AudioDecoder.h"
@@ -183,14 +184,13 @@ void SeparationJob::onDownloadState(wxWebRequestEvent& e)
         const int status = e.GetResponse().IsOk() ? e.GetResponse().GetStatus() : 0;
         const bool ok = m_dlFile && m_dlFile->Close() && status >= 200 && status < 300;
         m_dlFile.reset();
-        if (m_state != State::Running) { wxRemoveFile(W(m_dlPath + ".part")); return; }
+        if (m_state != State::Running) { RemoveFileIfExists(W(m_dlPath + ".part")); return; }
         if (!ok) {
-            wxRemoveFile(W(m_dlPath + ".part"));
+            RemoveFileIfExists(W(m_dlPath + ".part"));
             finish(State::Failed, wxString::Format("model download failed (HTTP %d)", status).utf8_string());
             return;
         }
-        wxRemoveFile(W(m_dlPath));
-        if (!wxRenameFile(W(m_dlPath + ".part"), W(m_dlPath))) { finish(State::Failed, "cannot store the downloaded model"); return; }
+        if (!MoveFileOver(W(m_dlPath + ".part"), W(m_dlPath))) { finish(State::Failed, "cannot store the downloaded model"); return; }
         Log("stems: model downloaded (%.0f MB in %.0f s)", double(m_dlBytes) / 1e6, elapsedSeconds());
         m_checkpoints[m_dlSpec->id] = m_dlPath;
         nextDownloadOrLaunch();
@@ -203,7 +203,7 @@ void SeparationJob::onDownloadState(wxWebRequestEvent& e)
         m_downloading = false;
         if (m_dlFile) m_dlFile->Close();
         m_dlFile.reset();
-        wxRemoveFile(W(m_dlPath + ".part"));
+        RemoveFileIfExists(W(m_dlPath + ".part"));
         if (canceled) finish(State::Canceled);
         else finish(State::Failed, "model download failed: " + e.GetErrorDescription().utf8_string() +
                                    " - check the internet connection and try again");

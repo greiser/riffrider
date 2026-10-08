@@ -355,6 +355,44 @@ void SelfTest(CliContext& c)
         std::snprintf(buf, sizeof buf, "1 kHz %+.2f dB, 100 Hz %+.1f dB, 8 kHz %+.1f dB", in, lo, hi);
         t.check(std::abs(in) < 0.3 && lo < -80 && hi < -80, "mute silences outside the band", buf);
     }
+    // 3b. Switched on the way the UI does it (no snap) while playing, then a seek BACK to before the
+    //     switch-on point, and a loop jump back: the earlier passage must be isolated too, not held dry
+    //     until playback reaches the switch-on point again (beta report).
+    {
+        AudioDataPtr a = MakeAudio(int64_t(sr * 4), [&](int64_t i, float& l, float& r) {
+            l = r = float(0.25 * (std::sin(2 * kPi * 1000 * i / sr) + std::sin(2 * kPi * 8000 * i / sr)));
+        });
+        const double ref = 20 * std::log10(0.25);
+        auto read = [&](IsolateFilter& f, BufferSource& src, std::vector<float>& y, int64_t from, int64_t to) {
+            for (int64_t pos = from; pos < to;) {
+                const size_t n = size_t(std::min<int64_t>(441, to - pos));
+                pos += int64_t(f.read(src, pos, y.data() + pos * 2, n));
+            }
+        };
+        for (const char* how : {"seek back", "loop jump back"}) {
+            IsolateFilter f;
+            Params p;
+            p.on = false;
+            p.lowHz = 500;
+            p.highHz = 2000;
+            p.amountDb = -40;
+            f.setParams(p);
+            BufferSource src(a);
+            std::vector<float> y(a->samples.size());
+            const int64_t onAt = int64_t(sr * 3);                  // the solo has passed: switch on at 3.0 s
+            read(f, src, y, 0, onAt);
+            p.on = true;
+            f.setParams(p);                                        // no snap(): like the panel's switch
+            read(f, src, y, onAt, onAt + int64_t(sr * 0.25));
+            const int64_t back = std::strcmp(how, "seek back") == 0 ? int64_t(sr * 0.5) : int64_t(sr * 1.0);
+            read(f, src, y, back, back + int64_t(sr * 0.75));      // played again from before the switch-on point
+            const int64_t m0 = back + int64_t(sr * 0.25), m1 = back + int64_t(sr * 0.75);   // after the glide
+            const double in = ToneDb(y, 0, 1000, m0, m1) - ref, out = ToneDb(y, 0, 8000, m0, m1) - ref;
+            std::snprintf(buf, sizeof buf, "%s to %.1f s after switching on at 3.0 s: 1 kHz %+.2f dB, 8 kHz %+.1f dB",
+                          how, double(back) / sr, in, out);
+            t.check(std::abs(in) < 0.5 && out < -30.0, "isolates audio before the switch-on point after going back", buf);
+        }
+    }
     // 4. Stereo window: a right-panned tone kept, a left-panned tone in the same band turned down.
     {
         AudioDataPtr a = MakeAudio(int64_t(sr * 2), [&](int64_t i, float& l, float& r) {

@@ -1,4 +1,5 @@
 #include "edit/AudioExport.h"
+#include "app/FileOps.h"
 #include "app/Env.h"
 #include "app/Log.h"
 
@@ -563,7 +564,7 @@ WriteResult WriteAudioFile(const std::string& pathUtf8, const AudioData& audio, 
         } else {
             res.error = "cannot write " + wav;
         }
-        wxRemoveFile(W(wav));
+        RemoveFileIfExists(W(wav));
     } else {
         FILE* f = OpenWrite(tmp);
         if (!f) { res.error = "cannot write " + pathUtf8 + " (folder read-only or file in use?)"; return res; }
@@ -576,7 +577,7 @@ WriteResult WriteAudioFile(const std::string& pathUtf8, const AudioData& audio, 
         ok = wxRenameFile(W(tmp), W(pathUtf8), true);
         if (!ok) res.error = "could not replace " + pathUtf8 + " (is it open in another program?)";
     }
-    if (!ok) wxRemoveFile(W(tmp));
+    if (!ok) RemoveFileIfExists(W(tmp));
     res.ok = ok;
     res.framesWritten = frames;
     res.ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();

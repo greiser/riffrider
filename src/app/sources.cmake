@@ -6,6 +6,8 @@ list(APPEND RM_SOURCES
   src/app/AppContext.cpp
   src/app/Env.h
   src/app/Env.cpp
+  src/app/FileOps.h
+  src/app/FileOps.cpp
   src/app/Cli.h
   src/app/Cli.cpp
   src/app/Log.h

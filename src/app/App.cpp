@@ -3,6 +3,7 @@
 #include "app/AppContext.h"
 #include "app/Cli.h"
 #include "app/Env.h"
+#include "app/FileOps.h"
 #include "app/Log.h"
 #include "app/MainFrame.h"
 #include "app/PracticePanel.h"
@@ -73,6 +74,7 @@ void RiffRiderApp::registerOptions(wxCmdLineParser& p)
     p.AddLongOption("log", "also write log lines to this file", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("zoom-loop", "zoom the Practice waveform and the stem lanes to the loop (what Z does)");
     p.AddLongSwitch("settings-migration-selftest", "check the settings merge from the pre-rename name on scratch registry keys, then exit");
+    p.AddLongSwitch("file-ops-selftest", "check that deleting/replacing files never logs an error (a message box), then exit");
     for (auto* m : kModules) m->registerOptions(p);
     p.AddParam("file", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL);
 }
@@ -94,6 +96,7 @@ bool RiffRiderApp::OnInit()
     wxString v;
     if (m_cli->Found("log", &v)) SetLogFile(v.utf8_string());
     if (m_cli->Found("settings-migration-selftest")) { SetErrorExitCode(SettingsMigrationSelfTest() ? 0 : 1); return false; }
+    if (m_cli->Found("file-ops-selftest")) { SetErrorExitCode(FileOpsSelfTest() ? 0 : 1); return false; }
 
     // Any scripted run (it exits on its own) must never block on a modal dialog.
     bool scripted = false;   // also catches a mangled command line, e.g. all options quoted as one argument

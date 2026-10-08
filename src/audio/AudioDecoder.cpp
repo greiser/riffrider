@@ -1,4 +1,5 @@
 #include "audio/AudioDecoder.h"
+#include "app/FileOps.h"
 #include "app/Env.h"
 #include "app/Log.h"
 
@@ -57,7 +58,7 @@ bool DecodeWithFfmpeg(const std::string& path, AudioData& out, std::string& err)
 {
     wxString tmp = wxFileName::CreateTempFileName("riffrider_dec");
     if (tmp.empty()) { err = "cannot create temp file"; return false; }
-    wxRemoveFile(tmp);
+    RemoveFileIfExists(tmp);
     tmp += ".wav";
     wxString cmd = wxString::Format("\"%s\" -hide_banner -loglevel error -nostdin -y -i \"%s\" -vn -ac 2 -ar %d -c:a pcm_f32le \"%s\"",
                                     FfmpegExe(), wxString::FromUTF8(path), kEngineSampleRate, tmp);
@@ -69,7 +70,7 @@ bool DecodeWithFfmpeg(const std::string& path, AudioData& out, std::string& err)
         err = "ffmpeg failed (rc=" + std::to_string(rc) + ")";
         if (!errLines.empty()) err += ": " + errLines[0].utf8_string();
     }
-    wxRemoveFile(tmp);
+    RemoveFileIfExists(tmp);
     return ok;
 }
 

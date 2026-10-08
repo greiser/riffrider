@@ -324,6 +324,11 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
     t.stem = (m_useStem.load() && m_stem.load() && !m_applyTo) ? 1.0 : 0.0;
     t.mix = m_on.load() ? 1.0 : 0.0;
     t.fuller = m_fuller.load() ? 1.0 : 0.0;
+    // The switch-on hold covers only the frames played right after switching on. A seek or loop jump
+    // (a frame that does not follow the last one) or passing the switch-on point ends it; otherwise
+    // going back to before that point would keep the earlier audio dry until playback got there again.
+    if (m_rampStartK != INT64_MIN && (k >= m_rampStartK || (m_lastK != INT64_MIN && k != m_lastK + 1)))
+        m_rampStartK = INT64_MIN;
     const bool hold = k < m_rampStartK;          // covers the switch-on point: stays dry
     if (m_snap.exchange(false) || m_lastK == INT64_MIN) {
         const double mix = m_g.mix;

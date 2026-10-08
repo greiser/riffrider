@@ -50,6 +50,7 @@
 // Mixer flags (and --stems-export) wait for the stems implicitly.
 // Exit code 6: separation / stem loading failed or timed out.
 #include "app/AppContext.h"
+#include "app/FileOps.h"
 #include "app/Cli.h"
 #include "app/Log.h"
 #include "app/MainFrame.h"
@@ -482,8 +483,8 @@ bool SaveDialogShot(wxWindow* frame, wxDialog* dlg, const wxString& png)
         else Log("stems-export-shot: native frame capture failed, showing the client area only");
     }
 #endif
-    wxRemoveFile(t1);
-    if (wxFileExists(t2)) wxRemoveFile(t2);
+    RemoveFileIfExists(t1);
+    RemoveFileIfExists(t2);
     if (!ok) return false;
     unsigned char* d = base.GetData();
     const size_t n = size_t(base.GetWidth()) * base.GetHeight() * 3;

@@ -1,4 +1,5 @@
 #include "stems/native/ModelStore.h"
+#include "app/FileOps.h"
 #include "app/AppContext.h"
 #include "app/Env.h"
 #include "app/Log.h"
@@ -247,7 +248,7 @@ bool Prepare(const ModelSpec& m, const std::string& checkpoint, const Progress& 
     if (sha != m.sha256) {
         error = "model file checksum mismatch (" + checkpoint + "): expected " + m.sha256 + ", got " +
                 (sha.empty() ? std::string("unreadable") : sha);
-        if (W(checkpoint).StartsWith(dir)) wxRemoveFile(W(checkpoint));   // corrupt download: fetch again next time
+        if (W(checkpoint).StartsWith(dir)) RemoveFileIfExists(W(checkpoint));   // corrupt download: fetch again next time
         return false;
     }
     Log("stems: model checkpoint %s verified (sha256 %s)", checkpoint.c_str(), sha.c_str());
@@ -265,15 +266,15 @@ bool Prepare(const ModelSpec& m, const std::string& checkpoint, const Progress& 
         const std::vector<uint8_t> zeros(4096, 0);
         size_t done = 0;
         for (const auto& e : recipe.entries) {
-            if (cancel) { out.Close(); wxRemoveFile(tmp); error = "canceled"; return false; }
+            if (cancel) { out.Close(); RemoveFileIfExists(tmp); error = "canceled"; return false; }
             buf.clear();
             for (const auto& p : e.parts) {
                 auto it = ck.tensors().find(p.key);
-                if (it == ck.tensors().end()) { out.Close(); wxRemoveFile(tmp); error = "checkpoint has no tensor " + p.key; return false; }
-                if (!ck.readFloat32(it->second, part)) { out.Close(); wxRemoveFile(tmp); error = ck.error(); return false; }
+                if (it == ck.tensors().end()) { out.Close(); RemoveFileIfExists(tmp); error = "checkpoint has no tensor " + p.key; return false; }
+                if (!ck.readFloat32(it->second, part)) { out.Close(); RemoveFileIfExists(tmp); error = ck.error(); return false; }
                 if (p.kind == 'T') {
                     const auto& sh = it->second.shape;
-                    if (sh.size() != 2) { out.Close(); wxRemoveFile(tmp); error = "transpose of non-2-D " + p.key; return false; }
+                    if (sh.size() != 2) { out.Close(); RemoveFileIfExists(tmp); error = "transpose of non-2-D " + p.key; return false; }
                     const size_t rows = size_t(sh[0]), cols = size_t(sh[1]);
                     const size_t base = buf.size();
                     buf.resize(base + rows * cols);
@@ -287,7 +288,7 @@ bool Prepare(const ModelSpec& m, const std::string& checkpoint, const Progress& 
                 }
             }
             if (buf.size() * 4 != e.length) {
-                out.Close(); wxRemoveFile(tmp);
+                out.Close(); RemoveFileIfExists(tmp);
                 error = "recipe size mismatch at offset " + std::to_string(e.offset);
                 return false;
             }
@@ -308,16 +309,16 @@ bool Prepare(const ModelSpec& m, const std::string& checkpoint, const Progress& 
             hash.update(zeros.data(), n);
             pos += n;
         }
-        if (!out.Close() || out.Error()) { wxRemoveFile(tmp); error = "write error " + tmp.utf8_string(); return false; }
+        // Error() before Close(): asking a closed wxFFile asserts (a dialog in Debug builds).
+        if (out.Error() || !out.Close()) { RemoveFileIfExists(tmp); error = "write error " + tmp.utf8_string(); return false; }
         const std::string got = hash.hex();
         if (got != recipe.sha256) {
-            wxRemoveFile(tmp);
+            RemoveFileIfExists(tmp);
             error = "rebuilt weights do not match the recipe checksum (expected " + recipe.sha256 + ", got " + got + ")";
             return false;
         }
     }
-    wxRemoveFile(WeightsPath(m));
-    if (!wxRenameFile(tmp, WeightsPath(m))) { error = "cannot rename " + tmp.utf8_string(); return false; }
+    if (!MoveFileOver(tmp, WeightsPath(m))) { error = "cannot rename " + tmp.utf8_string(); return false; }
     if (!wxCopyFile(W(GraphSource(m)), W(ModelPath(m)), true)) {
         error = "cannot copy the model graph " + GraphSource(m);
         return false;
@@ -330,7 +331,7 @@ bool Prepare(const ModelSpec& m, const std::string& checkpoint, const Progress& 
     }
     Log("stems: model %s prepared in %s (weights sha256 %s verified)", m.id.c_str(), dir.utf8_str().data(),
         recipe.sha256.c_str());
-    if (W(checkpoint).StartsWith(dir)) wxRemoveFile(W(checkpoint));   // the download is no longer needed
+    if (W(checkpoint).StartsWith(dir)) RemoveFileIfExists(W(checkpoint));   // the download is no longer needed
     return true;
 }
 
