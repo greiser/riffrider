@@ -16,7 +16,6 @@ namespace rm::isolate {
 namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr int kLowMidi = 31;          // G1 (49 Hz): lowest handle the fit uses
-constexpr int kHighMidi = 119;        // B8 (7.9 kHz)
 constexpr int kMaxWidth = 36;         // semitones (three octaves)
 constexpr int kNoteLo = 40, kNoteHi = 96;   // E2 .. C7: notes listed for the loop
 
@@ -109,7 +108,7 @@ void AddSpectra(FitSpectra& acc, const FitSpectra& s)
     acc.hasGuitar = acc.hasGuitar || s.hasGuitar;
 }
 
-FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight)
+FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight, double slackDb, int highMidi)
 {
     FitResult r;
     constexpr int B = IsolateFilter::kBins, N = IsolateFilter::kN;
@@ -127,8 +126,8 @@ FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight
     std::vector<Cand> cands;
     cands.reserve(size_t(kHighMidi - kLowMidi + 1) * (kMaxWidth + 1));
     double bestGain = -1e18;
-    for (int lo = kLowMidi; lo <= kHighMidi; ++lo) {
-        for (int hi = lo; hi <= std::min(kHighMidi, lo + kMaxWidth); ++hi) {
+    for (int lo = kLowMidi; lo <= highMidi; ++lo) {
+        for (int hi = lo; hi <= std::min(highMidi, lo + kMaxWidth); ++hi) {
             const double lHz = NoteHz(lo), hHz = NoteHz(hi);
             const double fa = lHz * std::exp2(-reach), fb = hHz * std::exp2(reach);
             const int b0 = std::max(1, int(std::floor(fa * N / s.sampleRate))), b1 = std::min(B - 1, int(std::ceil(fb * N / s.sampleRate)));
@@ -155,7 +154,7 @@ FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight
     const Cand* pick = nullptr;
     double bestScore = -1e18;
     for (const auto& c : cands) {
-        if (c.gain < bestGain - kGainSlackDb) continue;
+        if (c.gain < bestGain - slackDb) continue;
         const double score = c.gain + keepWeight * c.keep + kSdrWeight * c.sdr;
         if (score > bestScore) { bestScore = score; pick = &c; }
     }
@@ -216,9 +215,16 @@ FitResult SteadiestNoteBand(const AudioData& mix, int64_t a, int64_t b)
 
 FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Params& p)
 {
-    // Guitar proxy from the stereo image: per STFT bin and frame, the stereo position
-    // pan = (|R| - |L|) / (|R| + |L|); a bin counts as guitar by min(1, |pan| / 0.4), the rest as rest.
+    // Guitar proxy from the stereo image: per STFT bin and frame, how little the two channels agree.
+    // The inter-channel coherence |sum L conj(R)| / sqrt(sum |L|^2 sum |R|^2) over kCohFrames frames
+    // (~0.2 s) and 3 neighboring bins is 1 for a source mixed to one position (lead voice, bass, kick,
+    // snare, a single panned keyboard) and drops where two takes or a stereo spread share the bin
+    // (double-tracked or widened guitars). The bin's power counts as guitar by 1 - coherence or by its
+    // distance from the center (min(1, |pan| / 0.4): one part panned to a side), whichever is larger,
+    // the rest as rest. Measured on the guitar eval set (src/isolate/eval/results/fit_eval.md) it finds the
+    // guitar's band better than the stereo position alone (the previous proxy).
     constexpr int N = IsolateFilter::kN, H = IsolateFilter::kHop, B = IsolateFilter::kBins;
+    constexpr int kCohFrames = 9, kHalf = kCohFrames / 2;
     const int64_t len = mix.frames();
     a = std::clamp<int64_t>(a, 0, len);
     b = std::clamp<int64_t>(b, a, len);
@@ -231,28 +237,74 @@ FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Param
     s.guitar.assign(B, 0.0);
     s.rest.assign(B, 0.0);
     s.hasGuitar = true;
-    double side = 0, all = 0;
-    for (int64_t st = a; st + N <= b; st += 2 * H) {
+    struct Frame { std::vector<float> xr, xi, l2, r2; };
+    std::vector<Frame> ring(kCohFrames);
+    for (auto& f : ring) { f.xr.assign(B, 0.f); f.xi.assign(B, 0.f); f.l2.assign(B, 0.f); f.r2.assign(B, 0.f); }
+    int64_t frames = 0;
+    for (int64_t st = a; st + N <= b; st += 2 * H) ++frames;
+    auto analyze = [&](int64_t f) {
+        const int64_t st = a + f * 2 * H;
         for (int j = 0; j < N; ++j) {
             const int64_t q = st + j;
             z[size_t(j)] = {win[size_t(j)] * mix.samples[size_t(2 * q)], win[size_t(j)] * mix.samples[size_t(2 * q + 1)]};
         }
         fft.forward(z.data());
-        for (int bb = 1; bb < B; ++bb) {
+        Frame& fr = ring[size_t(f % kCohFrames)];
+        for (int bb = 0; bb < B; ++bb) {
             const std::complex<float> zb = z[size_t(bb)], zm = std::conj(z[size_t((N - bb) % N)]);
-            const double l2 = std::norm(0.5f * (zb + zm)), r2 = std::norm(std::complex<float>(0.f, -0.5f) * (zb - zm));
-            const double al = std::sqrt(l2), ar = std::sqrt(r2), pw = l2 + r2;
-            const double pan = al + ar > 1e-20 ? (ar - al) / (ar + al) : 0.0;
-            const double w = std::min(1.0, std::abs(pan) / 0.4);
+            const std::complex<float> l = 0.5f * (zb + zm), r = std::complex<float>(0.f, -0.5f) * (zb - zm);
+            const std::complex<float> x = l * std::conj(r);
+            fr.xr[size_t(bb)] = x.real();
+            fr.xi[size_t(bb)] = x.imag();
+            fr.l2[size_t(bb)] = std::norm(l);
+            fr.r2[size_t(bb)] = std::norm(r);
+        }
+    };
+    std::vector<double> sxr(B), sxi(B), sl(B), sr(B);
+    double wide = 0, all = 0;
+    for (int64_t f = 0; f < frames + kHalf; ++f) {
+        if (f < frames) analyze(f);
+        const int64_t c = f - kHalf;
+        if (c < 0) continue;
+        const int64_t f0 = std::max<int64_t>(0, c - kHalf), f1 = std::min<int64_t>(frames - 1, c + kHalf);
+        std::fill(sxr.begin(), sxr.end(), 0.0);
+        std::fill(sxi.begin(), sxi.end(), 0.0);
+        std::fill(sl.begin(), sl.end(), 0.0);
+        std::fill(sr.begin(), sr.end(), 0.0);
+        for (int64_t k = f0; k <= f1; ++k) {
+            const Frame& fr = ring[size_t(k % kCohFrames)];
+            for (int bb = 0; bb < B; ++bb) {
+                sxr[size_t(bb)] += fr.xr[size_t(bb)];
+                sxi[size_t(bb)] += fr.xi[size_t(bb)];
+                sl[size_t(bb)] += fr.l2[size_t(bb)];
+                sr[size_t(bb)] += fr.r2[size_t(bb)];
+            }
+        }
+        const Frame& cf = ring[size_t(c % kCohFrames)];
+        for (int bb = 1; bb < B; ++bb) {
+            double xr = 0, xi = 0, el = 0, er = 0;
+            for (int d = std::max(0, bb - 1); d <= std::min(B - 1, bb + 1); ++d) {
+                xr += sxr[size_t(d)];
+                xi += sxi[size_t(d)];
+                el += sl[size_t(d)];
+                er += sr[size_t(d)];
+            }
+            const double den = std::sqrt(el * er);
+            const double coh = den > 1e-30 ? std::min(1.0, std::sqrt(xr * xr + xi * xi) / den) : 1.0;
+            // a single part panned to one side is coherent too: its stereo position counts as well
+            const double al = std::sqrt(double(cf.l2[size_t(bb)])), ar = std::sqrt(double(cf.r2[size_t(bb)]));
+            const double pan = al + ar > 1e-20 ? std::abs(ar - al) / (ar + al) : 0.0;
+            const double w = std::max(1.0 - coh, std::min(1.0, pan / 0.4));
+            const double pw = double(cf.l2[size_t(bb)]) + double(cf.r2[size_t(bb)]);
             s.mix[size_t(bb)] += pw;
             s.guitar[size_t(bb)] += w * pw;
             s.rest[size_t(bb)] += (1.0 - w) * pw;
-            side += w * pw;
+            wide += (1.0 - coh) * pw;
             all += pw;
         }
     }
     FitResult r;
-    if (all > 0 && side / all > 0.03) r = FitFromSpectra(s, p);
+    if (all > 0 && wide / all > kMinWideShare) r = FitFromSpectra(s, p, kKeepWeight, kMixOnlySlackDb, kMixOnlyHighMidi);
     if (!r.ok) r = SteadiestNoteBand(mix, a, b);
     return r;
 }

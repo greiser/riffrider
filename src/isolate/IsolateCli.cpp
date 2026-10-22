@@ -594,6 +594,22 @@ void SelfTest(CliContext& c)
         const FitResult r = FitFromMixOnly(*mix, 0, n, Params{});
         std::snprintf(buf, sizeof buf, "band %.0f-%.0f Hz", r.lowHz, r.highHz);
         t.check(r.ok && r.lowHz > 350 && r.highHz < 4000, "Spectrum-only guess finds the panned part (A4 and its partials to 2.6 kHz)", buf);
+        // a double-tracked part (two takes of D5 + partials, one per side, slightly detuned) over a louder
+        // centered voice + bass: equal level on both sides, only the coherence tells them apart
+        auto dbl = MakeAudio(n, [&](int64_t i, float& l, float& r) {
+            double g1 = 0, g2 = 0;
+            for (int k = 1; k <= 5; ++k) {
+                g1 += std::sin(2 * kPi * 587.3 * k * i / sr) / k;
+                g2 += std::sin(2 * kPi * 589.1 * k * i / sr + 1.3 * k) / k;
+            }
+            const double c = 0.3 * std::sin(2 * kPi * 82.4 * i / sr) + 0.2 * std::sin(2 * kPi * 220 * i / sr) + 0.1 * std::sin(2 * kPi * 3700 * i / sr);
+            l = float(0.08 * g1 + c);
+            r = float(0.08 * g2 + c);
+        });
+        const FitResult r2 = FitFromMixOnly(*dbl, 0, n, Params{});
+        std::snprintf(buf, sizeof buf, "band %.0f-%.0f Hz", r2.lowHz, r2.highHz);
+        t.check(r2.ok && r2.lowHz > 400 && r2.highHz < 3600,
+                "Spectrum-only guess finds a double-tracked part by its stereo coherence (the D5 takes' partials, not the centered parts)", buf);
     }
 
     // 8. UI: drive the panel's real handlers.

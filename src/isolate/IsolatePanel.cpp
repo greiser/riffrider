@@ -1233,7 +1233,7 @@ wxString IsolatePanel::fitStatus() const
     };
     const wxString where = m_fitWhat == "playhead" ? wxString("the playhead")
                                                    : wxString::FromUTF8(m_fitWhat) + " " + mmss(m_fit.a) + "-" + mmss(m_fit.b);
-    if (m_fit.source == "spectrum") return "Fitted to " + where + " (spectrum only: no guitar listener here)";
+    if (m_fit.source == "spectrum") return "Fitted to " + where + " (from the mix alone)";
     if (m_fit.source == "guitar stem") return "Fitted to " + where + " (guitar stem)";
     return "Fitted to " + where + wxString::Format(" (listened to %.0f s)", FramesToSeconds(int64_t(m_fit.pieces) * 88064));
 }

@@ -53,7 +53,12 @@ Shot '05_stems-loaded_fit-from-guitar-stem_toolbar-labels' '1600x900' @('--load'
 Shot '06_lead-preset-fits_1280x720' '1280x720' @('--load', $song, '--stems-wait', '--loop', '150:163', '--seek', '156', '--isolate-preset', 'lead')
 # 7. Note range after the fit: the handles on the loop's own notes (wider, fuller, less isolation)
 Shot '07_note-range' '1600x900' @('--load', $solo, '--loop', '4:16', '--seek', '9', '--isolate-fit', 'auto', '--isolate-line')
-# 8. The instant first guess (spectrum only, what a computer without the separation model gets)
-Shot '08_first-guess_spectrum-only' '1600x900' @('--load', $solo, '--loop', '4:16', '--seek', '9', '--isolate-finder', 'off', '--isolate-fit', 'auto')
+# 8. Fit to the solo with no model (what a fresh install gets before any song was split): the stereo-coherence
+#    guess from the mix alone, Snap on, the notes readout
+Shot '08_no-model-fit_lead-solo-loop' '1600x900' @('--load', $solo, '--loop', '4:16', '--seek', '9', '--isolate-finder', 'off', '--isolate-fit', 'auto')
+# 9. The same, then fine adjustment: Low handle selected, a semitone down, then 5 cents up (arrow keys)
+Shot '09_no-model-fit_fine-adjust' '1600x900' @('--load', $solo, '--loop', '4:16', '--seek', '9', '--isolate-finder', 'off', '--isolate-fit', 'auto', '--isolate-keys', 'low,left,shift+right')
+# 10. The same no-model fit with Keep harmonics (the tone-keeping option)
+Shot '10_no-model-fit_keep-harmonics' '1600x900' @('--load', $solo, '--loop', '4:16', '--seek', '9', '--isolate', 'harm=on', '--isolate-finder', 'off', '--isolate-fit', 'auto')
 Remove-Cache
 Write-Output "screenshots in $Out"

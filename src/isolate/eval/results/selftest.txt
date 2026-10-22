@@ -1,13 +1,15 @@
 ﻿[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
-[riffrider] loaded C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 270 ms
+[riffrider] loaded C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 393 ms
 [riffrider] stretch: rubberband-r3 speed 1.000 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
-[riffrider] loop: analysis 0.57 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
+[riffrider] loop: analysis 0.80 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
 [riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.249)
 [riffrider] isolate-selftest: PASS off: output is the source, bit for bit (200 random reads)
 [riffrider] isolate-selftest: PASS on at 0 dB: perfect reconstruction, deterministic random access  max error 2.38e-07 sequential, 0.00e+00 random access
 [riffrider] isolate-selftest: PASS band keeps inside, turns outside down  band 500-2000 Hz, rest -40 dB: 1 kHz -0.00 dB, 100 Hz -40.0 dB, 8 kHz -40.0 dB
 [riffrider] isolate-selftest: PASS band keeps inside, turns outside down  band 500-2000 Hz, rest -20 dB: 1 kHz -0.00 dB, 100 Hz -20.0 dB, 8 kHz -20.0 dB
 [riffrider] isolate-selftest: PASS mute silences outside the band  1 kHz -0.00 dB, 100 Hz -123.8 dB, 8 kHz -181.3 dB
+[riffrider] isolate-selftest: PASS isolates audio before the switch-on point after going back  seek back to 0.5 s after switching on at 3.0 s: 1 kHz -0.00 dB, 8 kHz -40.0 dB
+[riffrider] isolate-selftest: PASS isolates audio before the switch-on point after going back  loop jump back to 1.0 s after switching on at 3.0 s: 1 kHz -0.00 dB, 8 kHz -40.0 dB
 [riffrider] isolate-selftest: PASS stereo window keeps its side only  window R 30%..R 100%: right tone -0.00 dB, left tone -40.0 dB
 [riffrider] isolate-selftest: PASS no clicks or zipper noise while the handles move and Isolate toggles  max 2nd difference 0.00197 (pure sine 0.00196; a click would be > 0.0039)
 [riffrider] isolate-selftest: PASS Fit to the solo: handles where the guitar outweighs the rest, estimate = measured  band 466-1397 Hz (guitar stem), estimated +35.9 dB, measured +36.2 dB; notes heard: A4 C5 E5 
@@ -16,11 +18,12 @@
 [riffrider] isolate-selftest: PASS Fuller tone keeps the octave either side of the band at -24 dB  707 Hz (half an octave below 1-2 kHz): -40.0 dB -> -22.8 dB; 1.4 kHz -0.00 -> -0.00 dB
 [riffrider] isolate-selftest: PASS Keep harmonics keeps the kept notes' other harmonics at -18 dB, nothing else  660 Hz (3rd harmonic of A3): -40.0 -> -17.5 dB; 600 Hz: -39.9 -> -39.6 dB; 440 Hz in the band -0.00 -> -0.00 dB
 [riffrider] isolate-selftest: PASS Note range spans the loop's common notes  notes E4 A4 E5 (+ a rare E2): 329.6-659.3 Hz
-[riffrider] isolate-selftest: PASS Spectrum-only guess finds the panned part (A4 and its partials to 2.6 kHz)  band 392-3136 Hz
+[riffrider] isolate-selftest: PASS Spectrum-only guess finds the panned part (A4 and its partials to 2.6 kHz)  band 392-2489 Hz
+[riffrider] isolate-selftest: PASS Spectrum-only guess finds a double-tracked part by its stereo coherence (the D5 takes' partials, not the centered parts)  band 1245-2489 Hz
 [riffrider] isolate-selftest: PASS Isolate solo opens the panel and switches it on
-[riffrider] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (49 ms)
+[riffrider] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (58 ms)
 [riffrider] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw (bs_roformer_sw, 6 stems)
-[riffrider] stems: loaded 6 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw in 417 ms (timeline offset 0 frames)
+[riffrider] stems: loaded 6 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw in 405 ms (timeline offset 0 frames)
 [riffrider] isolate-selftest: PASS Isolate panel and Level control share the Practice column without covering the waveform  1280x720: waveform area 822x97 (want >= 80 px high), waveform panel y 104..356, Isolate y 365..551, compact 1, level slot 118x57
 [riffrider] isolate-selftest: PASS Isolate panel and Level control share the Practice column without covering the waveform  1600x900: waveform area 1142x121 (want >= 80 px high), waveform panel y 104..362, Isolate y 371..731, compact 0, level slot 118x57
 [riffrider] isolate-selftest: PASS drag the Low handle  low handle dragged to 392 Hz (want ~400), filter 392 Hz
@@ -34,6 +37,6 @@
 [riffrider] isolate-selftest: PASS Snap to notes: arrow keys move the selected handle a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down the band  high 2093.0 (C7 2093.0) -> 2217.5 (C#7 2217.5) -> 2211.07 (-5c) -> 2209.79 (-6c) -> 2217.5; low 987.8 (B5 987.8); band up 1046.5-2349.3; Band C6 to D7, 14 semitones
 [riffrider] isolate-selftest: PASS Snap: a dragged handle lands on a note  high dragged to 3000 Hz -> 2960.0 Hz (F#7)
 [riffrider] isolate-selftest: PASS closing the panel switches Isolate off
-[riffrider] isolate-selftest: 28 passed, 0 failed -> PASS
+[riffrider] isolate-selftest: 31 passed, 0 failed -> PASS
 [riffrider] exit 0 (playhead 0.000 s, stopped)
 

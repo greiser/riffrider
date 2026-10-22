@@ -44,6 +44,15 @@ inline constexpr double kGainSlackDb = 2.0;
 inline constexpr double kKeepWeight = 0.5;
 inline constexpr double kSdrWeight = 0.5;
 inline constexpr int kMaxListen = 6;          // 2 s pieces the quick listener analyzes per fit
+// Spectrum-only fit: the band choice slack (a rougher guitar estimate than the listener's) and the
+// smallest share of the loop's power that must look "wide" (two takes / a stereo spread) before the
+// stereo proxy is trusted; below it (a mono mix) the steadiest note band is used.
+inline constexpr int kHighMidi = 119;                  // B8 (7.9 kHz): highest handle a fit uses
+inline constexpr double kMixOnlySlackDb = 1.0;
+// Above ~2.5 kHz the stereo proxy mostly finds cymbals and reverb tails (wide, incoherent), not the
+// guitar: the spectrum-only fit keeps its high handle at or below D#7 (2489 Hz).
+inline constexpr int kMixOnlyHighMidi = 99;
+inline constexpr double kMinWideShare = 0.015;
 
 double NoteHz(double midi);                        // A4 = 440 Hz
 double MidiOf(double hz);                          // fractional MIDI note number
@@ -82,10 +91,12 @@ struct FitResult {
 // Building blocks (also used by the self-test).
 FitSpectra MeasureSpectra(const AudioData& mix, const float* guitar, int64_t guitarFrames, int64_t guitarOffset, int64_t a, int64_t b);
 void AddSpectra(FitSpectra& acc, const FitSpectra& s);
-FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight = kKeepWeight);
-// Spectrum only (no guitar estimate): bins far from the center of the stereo image count as guitar
-// (guitars are usually panned, voice / bass / kick / snare centered); a mono mix falls back to the
-// note band whose level is steadiest over the range.
+FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight = kKeepWeight, double slackDb = kGainSlackDb,
+                         int highMidi = kHighMidi);
+// Spectrum only (no guitar estimate): a bin's power counts as guitar by how little the two channels
+// agree there (1 - inter-channel coherence over ~0.2 s: double-tracked or widened guitars; voice, bass,
+// kick and snare sit at one position); a mono mix falls back to the note band whose level is steadiest
+// over the range.
 FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Params& p);
 // Notes per analyzed frame, added up over several pieces.
 struct NoteCounter {
