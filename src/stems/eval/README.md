@@ -20,7 +20,7 @@ band). Below 60 Hz it is -48 to -70 dB. The bass in the guitar stem is the bass 
 in the same bins as the guitar. It is not low end that a filter can cut.
 
 Guitar set, 13 x 25 s, our Standard guitar stem. Medians over tracks except uSDR (mean). Command:
-`python bleed_lab.py C:\dev\deps\riffmaster\_eval\native_std\guitar <variant>...`
+`python bleed_lab.py C:\dev\deps\riffrider\_eval\native_std\guitar <variant>...`
 
 | Variant (applied to our guitar stem) | uSDR | bleed in | recall | from bass | from drums | from vocals |
 |---|---|---|---|---|---|---|
@@ -36,7 +36,7 @@ Guitar set, 13 x 25 s, our Standard guitar stem. Medians over tracks except uSDR
 | becruily guitar model run on our guitar stem (chain), 100 % / 30 % blend | 11.43 / 12.29 | -14.27 / -14.46 | -0.82 / -0.69 | -17.47 / -17.59 | -21.97 / -21.96 | -22.21 / -22.20 |
 | SW run again on its own guitar stem (iteration 1) | 12.48 | -14.50 | | | | |
 
-(The becruily row needs `C:\dev\deps\riffmaster\_lab\becchain\out`: the becruily Mel-RoFormer guitar checkpoint run
+(The becruily row needs `C:\dev\deps\riffrider\_lab\becchain\out`: the becruily Mel-RoFormer guitar checkpoint run
 iffmaster_labbecchainout`: the becruily Mel-RoFormer guitar checkpoint run
 with MSST's `inference.py` on our 13 guitar stems, dev only. The spatial split in "Lead / rhythm" is
 `guitar_split_lab.py`.)
@@ -51,7 +51,7 @@ After residual redistribution the stems sum to the mix, so the bass in the guita
 bass stem missed, and the model classifies it as guitar again (iteration 1: SW chained on its own guitar, bleed
 unchanged).
 
-How far any mask-based cleanup could go. Command: `python bleed_bounds.py C:\dev\deps\riffmaster\_eval\native_std\guitar`
+How far any mask-based cleanup could go. Command: `python bleed_bounds.py C:\dev\deps\riffrider\_eval\native_std\guitar`
 
 | Estimate | guitar bleed in (median) |
 |---|---|
@@ -110,7 +110,7 @@ because the machine was busy. Now:
 
 ### Iteration 2 re-run of the A/B evaluation (this build, Standard)
 
-`run_eval.ps1 -Out C:\dev\deps\riffmaster\_eval\native_std_i2 -Shifts 1` with this iteration's build: all 78
+`run_eval.ps1 -Out C:\dev\deps\riffrider\_eval\native_std_i2 -Shifts 1` with this iteration's build: all 78
 guitar-set stem files are **bit-identical** to iteration 1's (max abs difference 0), the guitar set took 1573 s
 (290 s per audio minute, 4.84x real time) and MUSDB20 801 s (353 s per minute). The tables under "Results" below
 therefore stand unchanged for both qualities; `_eval\native_std_i2\AB.md` is the fresh copy.
@@ -118,8 +118,8 @@ therefore stand unchanged for both qualities; `_eval\native_std_i2\AB.md` is the
 ## Reproduce (from the worktree root, Release build)
 
 ```powershell
-.\src\stems\eval\run_eval.ps1 -Out C:\dev\deps\riffmaster\_eval\native_max -Shifts 2   # Max quality
-.\src\stems\eval\run_eval.ps1 -Out C:\dev\deps\riffmaster\_eval\native_std -Shifts 1   # Standard (the default)
+.\src\stems\eval\run_eval.ps1 -Out C:\dev\deps\riffrider\_eval\native_max -Shifts 2   # Max quality
+.\src\stems\eval\run_eval.ps1 -Out C:\dev\deps\riffrider\_eval\native_std -Shifts 1   # Standard (the default)
 ```
 
 Each run does, for `guitar` (13 x 25 s, ground-truth guitar stem) and `musdb20` (20 x 7 s):
@@ -164,7 +164,7 @@ TTA x4 costs 2x TTA x2 for +0.02 dB: not worth it. Chaining and Wiener filtering
 
 Machine: Ryzen 7 6800U (8 cores / 16 threads, Radeon 680M iGPU -> the app runs on the CPU, see ARCHITECTURE.md),
 28 GB RAM, Windows 11. Runs of 2026-10-01; raw outputs, `scores.json/md`, `runtime.json` and logs are in
-`C:\dev\deps\riffmaster\_eval\native_max` and `C:\dev\deps\riffmaster\_eval\native_std`.
+`C:\dev\deps\riffrider\_eval\native_max` and `C:\dev\deps\riffrider\_eval\native_std`.
 
 ### Max quality (`--stems-shifts 2`): beats the bar on every stem of both sets
 
@@ -291,6 +291,6 @@ helps with hard-panned double-tracked guitars.
 ### Reproduce one row by hand
 
 ```powershell
-.\build\riffrider.exe --stems-batch C:\dev\deps\riffmaster\media\stemseval\guitar --stems-batch-out $env:TEMP\rm\guitar --stems-shifts 2 --no-audio --exit-after 0.1
-C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe C:\dev\deps\riffmaster\bar\stems\score.py --ref C:\dev\deps\riffmaster\media\stemseval\guitar --est $env:TEMP\rm\guitar
+.\build\riffrider.exe --stems-batch C:\dev\deps\riffrider\media\stemseval\guitar --stems-batch-out $env:TEMP\rm\guitar --stems-shifts 2 --no-audio --exit-after 0.1
+C:\dev\deps\riffrider\evalvenv\Scripts\python.exe C:\dev\deps\riffrider\bar\stems\score.py --ref C:\dev\deps\riffrider\media\stemseval\guitar --est $env:TEMP\rm\guitar
 ```

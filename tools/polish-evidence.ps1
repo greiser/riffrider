@@ -8,8 +8,8 @@ param([string]$Out = (Join-Path $PSScriptRoot '..\build\polish-shots'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $run = Join-Path $PSScriptRoot 'run-headless.ps1'
-$song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
-$short = 'C:\dev\deps\riffmaster\media\stemseval\guitar\AlbumDB - Diva\mixture.wav'
+$song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3'
+$short = 'C:\dev\deps\riffrider\media\stemseval\guitar\AlbumDB - Diva\mixture.wav'
 New-Item -ItemType Directory -Force $Out | Out-Null
 $shared = & (Join-Path $PSScriptRoot 'shared-cache.ps1')
 $cache = Join-Path $env:TEMP 'riffrider-polish-cache'
@@ -39,6 +39,6 @@ Shot '2b-practice-guitar-only' @('--load', $song, '--loop-type', $loop, '--speed
 Shot '3-stems-guitar-solo' @('--load', $song, '--tab', 'stems', '--loop-type', $loop, '--speed', '0.7', '--zoom-loop', '--stem-solo', 'guitar')
 Shot '4-separating' @('--load', $short, '--tab', 'stems', '--stems-separate', '--stems-force', '--screenshot-delay', '15000')
 Shot '5-stems-empty' @('--tab', 'stems')
-Shot '6-stems-not-separated' @('--load', 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.ogg', '--tab', 'stems')
+Shot '6-stems-not-separated' @('--load', 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.ogg', '--tab', 'stems')
 Remove-Cache
 Write-Output "shots in $Out"

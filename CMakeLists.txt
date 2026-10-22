@@ -19,9 +19,9 @@ if(NOT RIFFRIDER_DEPS)
   elseif(DEFINED ENV{RIFFMASTER_DEPS})       # names-check: legacy (pre-rename environment)
     set(RIFFRIDER_DEPS "$ENV{RIFFMASTER_DEPS}")   # names-check: legacy
   elseif(WIN32)
-    set(RIFFRIDER_DEPS "C:/dev/deps/riffmaster")
+    set(RIFFRIDER_DEPS "C:/dev/deps/riffrider")
   else()
-    set(RIFFRIDER_DEPS "$ENV{HOME}/.local/share/riffmaster-deps")
+    set(RIFFRIDER_DEPS "$ENV{HOME}/.local/share/riffrider-deps")
   endif()
 endif()
 file(TO_CMAKE_PATH "${RIFFRIDER_DEPS}" RIFFRIDER_DEPS)
@@ -49,6 +49,9 @@ include(src/isolate/sources.cmake)
 
 if(WIN32)
   list(APPEND RM_SOURCES resources/riffrider.rc)
+  # the .rc's ICON line is not a tracked #include: rebuild the resources when the icon changes
+  set_source_files_properties(resources/riffrider.rc PROPERTIES
+    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/resources/riffrider.ico")
 endif()
 
 add_executable(riffrider WIN32 MACOSX_BUNDLE ${RM_SOURCES})

@@ -1,4 +1,9 @@
-// Windows resources: wx standard resources + per-monitor-v2 DPI aware manifest + version info.
+// Windows resources: app icon + wx standard resources + per-monitor-v2 DPI aware manifest + version info.
+
+// App icon (tools\make-icon.ps1 regenerates it). Explorer uses the first icon in alphabetical order, so its
+// name must sort before wx.rc's "wxICON_AAA" (the wx default icon); MainFrame loads it by the same name.
+riffrider ICON "riffrider.ico"
+
 // wx.rc only embeds a manifest when wxUSE_RC_MANIFEST is 1. Without it (and with
 // the linker's /MANIFEST:NO below) the exe has no Common Controls v6 dependency
 // and wx shows a warning at startup.

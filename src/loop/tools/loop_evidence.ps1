@@ -15,8 +15,8 @@
 param(
     [string]$Out = (Join-Path $PSScriptRoot '..\..\..\renders\loop-evidence'),
     [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffrider.exe'),
-    [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav',
-    [string]$Py = 'C:\dev\deps\riffmaster\venv\Scripts\python.exe'
+    [string]$Song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.wav',
+    [string]$Py = 'C:\dev\deps\riffrider\venv\Scripts\python.exe'
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')

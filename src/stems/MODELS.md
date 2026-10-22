@@ -18,7 +18,7 @@ checkpoint is then deleted. RiffRider never redistributes weights.
 | Size / SHA-256 | 699,412,152 bytes / `24e7d35ee9c64415673d3fd33e06a67cac2c103c5df6267ba1576459c775916e` |
 | Rebuilt weights | 698,626,944 bytes / `3192885620566539cb064b403e74e4640ed8d830ff467f0553ad5e865b9ed6ed` (recipe in `bs_roformer_sw.tensors.tsv`) |
 | License | **No license is published with these weights.** They are distributed publicly, free of charge, by the python-audio-separator / UVR community (MIT-licensed tooling) and on public model-sharing sites, for free use in separation tools. RiffRider does not bundle or rehost them: the user's copy of the app downloads them from the public URL on first use. Anyone shipping RiffRider commercially should obtain explicit permission from the checkpoint author first. |
-| Why this model | Best guitar stem of every public model measured on the guitar eval set (`C:\dev\deps\riffmaster\bar\stems\LEADERBOARD.md`): 10.5 dB SDR vs 6.7 (becruily Mel-RoFormer guitar) and 6.2 (htdemucs_6s); also best or within 0.3 dB of the best on vocals, drums and bass. |
+| Why this model | Best guitar stem of every public model measured on the guitar eval set (`C:\dev\deps\riffrider\bar\stems\LEADERBOARD.md`): 10.5 dB SDR vs 6.7 (becruily Mel-RoFormer guitar) and 6.2 (htdemucs_6s); also best or within 0.3 dB of the best on vocals, drums and bass. |
 
 ## bs_roformer_viperx1297 (Max quality only: vocals blended 50/50 with SW's vocals)
 
@@ -45,8 +45,8 @@ checkpoint is then deleted. RiffRider never redistributes weights.
 Regenerate (dev machine, Python is never needed by the app):
 
 ```powershell
-$py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'   # torch + onnx + onnxruntime + MSST checkout
-$sep = 'C:\dev\deps\riffmaster\models\sep\bs_roformer_sw'
+$py = 'C:\dev\deps\riffrider\evalvenv\Scripts\python.exe'   # torch + onnx + onnxruntime + MSST checkout
+$sep = 'C:\dev\deps\riffrider\models\sep\bs_roformer_sw'
 & $py src\stems\export\export_roformer.py --type bs_roformer --config $sep\BS-Roformer-SW.yaml --ckpt $sep\BS-Roformer-SW.ckpt `
       --name bs_roformer_sw --frames 1151 --out out --verify
 & $py src\stems\export\export_roformer.py --type bs_roformer --config $sep\BS-Roformer-SW.yaml --ckpt $sep\BS-Roformer-SW.ckpt `

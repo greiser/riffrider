@@ -6,7 +6,7 @@ audio device runs). The bar is `rubberband -3 -F --tempo <speed>` (R3 finer, for
 default clipping handling = restart with reduced gain).
 
 Usage (worktree root, eval venv):
-  C:\\dev\\deps\\riffmaster\\venv-eval\\Scripts\\python.exe src\\stretch\\eval\\kit_eval.py ^
+  C:\\dev\\deps\\riffrider\\venv-eval\\Scripts\\python.exe src\\stretch\\eval\\kit_eval.py ^
       --exe build\\riffrider.exe --out <dir> [--speeds 0.5,0.75] [--only E1,E3] [--blind]
 
 Output in <dir>: report.md (one table per metric, A/B labels), report.json (all numbers),
@@ -32,8 +32,8 @@ import numpy as np
 import soundfile as sf
 import scipy.signal as ss
 
-MEDIA = r'C:/dev/deps/riffmaster/media'
-RBCLI = r'C:/dev/deps/riffmaster/rubberband/bin/rubberband.exe'
+MEDIA = r'C:/dev/deps/riffrider/media'
+RBCLI = r'C:/dev/deps/riffrider/rubberband/bin/rubberband.exe'
 _SHARED = next((p for p in (os.path.join(os.environ.get('LOCALAPPDATA', ''), n) for n in ('RiffRider', 'RiffMaster'))  # names-check: legacy (pre-rename folder)
                 if os.path.isdir(p)), os.path.join(os.environ.get('LOCALAPPDATA', ''), 'RiffRider'))
 STEMS = os.path.join(_SHARED, 'stems',

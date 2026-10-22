@@ -18,9 +18,9 @@ Variants are comma-separated key=value lists (or "base"), e.g.
 import sys, pathlib, json, math
 import numpy as np, soundfile as sf, torch
 from concurrent.futures import ProcessPoolExecutor
-BAR = pathlib.Path(r"C:\dev\deps\riffmaster\bar\stems"); sys.path.insert(0, str(BAR))
+BAR = pathlib.Path(r"C:\dev\deps\riffrider\bar\stems"); sys.path.insert(0, str(BAR))
 import score
-MEDIA = pathlib.Path(r"C:\dev\deps\riffmaster\media\stemseval\guitar")
+MEDIA = pathlib.Path(r"C:\dev\deps\riffrider\media\stemseval\guitar")
 STEMS = ["vocals", "drums", "bass", "guitar", "piano", "other"]
 SR = 44100
 
@@ -68,7 +68,7 @@ def process(v, est, mix):
         m = np.maximum(m, v.get("floor", 0.0))
         w = w * m
     if "bc" in v:  # becruily guitar model run on our guitar stem (chain), blended / min-mag
-        bg = rd(pathlib.Path("C:/dev/deps/riffmaster/_lab/becchain/out") / est["_track"] / "Guitar.wav")[:n]
+        bg = rd(pathlib.Path("C:/dev/deps/riffrider/_lab/becchain/out") / est["_track"] / "Guitar.wav")[:n]
         if bg.shape[0] < n: bg = np.pad(bg, ((0, n - bg.shape[0]), (0, 0)))
         mode = v.get("mode", 0); w_ = v["bc"]
         if mode == 0: return (1 - w_) * est["guitar"] + w_ * bg

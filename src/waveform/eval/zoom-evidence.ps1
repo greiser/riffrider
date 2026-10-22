@@ -21,7 +21,7 @@
 #   powershell -ExecutionPolicy Bypass -File src\waveform\eval\zoom-evidence.ps1 [-Out <dir>] [-Song <file>]
 param(
     [string]$Out = "$PSScriptRoot\..\..\..\build\zoom-evidence",
-    [string]$Song = "C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav"
+    [string]$Song = "C:\dev\deps\riffrider\media\bradsucks_bad_sign.wav"
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path "$PSScriptRoot\..\..\.."

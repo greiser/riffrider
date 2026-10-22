@@ -8,8 +8,8 @@ score.py (uSDR + bleed by default; --museval for BSSEval SDR). Prints a compact 
 import argparse, json, pathlib, shutil, sys, tempfile
 import numpy as np, soundfile as sf
 
-BAR = pathlib.Path(r"C:\dev\deps\riffmaster\bar\stems")
-MEDIA = pathlib.Path(r"C:\dev\deps\riffmaster\media\stemseval")
+BAR = pathlib.Path(r"C:\dev\deps\riffrider\bar\stems")
+MEDIA = pathlib.Path(r"C:\dev\deps\riffrider\media\stemseval")
 LAB = BAR.parent.parent / "_lab"
 sys.path.insert(0, str(BAR))
 import score  # noqa

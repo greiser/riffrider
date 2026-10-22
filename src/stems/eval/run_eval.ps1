@@ -1,9 +1,9 @@
 # Reproduces the round-2 stems evaluation: RiffRider's native separator (the app, headless) on the
 # guitar set and MUSDB20, scored by the bar's own scorer, then the A/B table against the bar.
-#   .\src\stems\eval\run_eval.ps1 [-Out C:\dev\deps\riffmaster\_eval\native] [-Shifts 1] [-Device auto] [-NoMuseval]
-# Needs: build\riffrider.exe (Release), C:\dev\deps\riffmaster\evalvenv (scorer only; the app has no Python).
+#   .\src\stems\eval\run_eval.ps1 [-Out C:\dev\deps\riffrider\_eval\native] [-Shifts 1] [-Device auto] [-NoMuseval]
+# Needs: build\riffrider.exe (Release), C:\dev\deps\riffrider\evalvenv (scorer only; the app has no Python).
 param(
-    [string]$Out = 'C:\dev\deps\riffmaster\_eval\native',
+    [string]$Out = 'C:\dev\deps\riffrider\_eval\native',
     [int]$Shifts = 1,
     [string]$Device = 'auto',
     [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffrider.exe'),
@@ -12,9 +12,9 @@ param(
 # 'Continue': the app logs to stderr, which Windows PowerShell 5.1 would turn into a terminating error
 # under 'Stop' when the output is redirected; exit codes are checked explicitly instead.
 $ErrorActionPreference = 'Continue'
-$media = 'C:\dev\deps\riffmaster\media\stemseval'
-$py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
-$score = 'C:\dev\deps\riffmaster\bar\stems\score.py'
+$media = 'C:\dev\deps\riffrider\media\stemseval'
+$py = 'C:\dev\deps\riffrider\evalvenv\Scripts\python.exe'
+$score = 'C:\dev\deps\riffrider\bar\stems\score.py'
 foreach ($set in 'guitar', 'musdb20') {
     $dst = Join-Path $Out $set
     New-Item -ItemType Directory -Force $dst | Out-Null

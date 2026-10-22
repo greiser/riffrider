@@ -32,7 +32,7 @@ import numpy as np
 import soundfile as sf
 import scipy.signal as ss
 
-SET = r"C:/dev/deps/riffmaster/media/stemseval/guitar"
+SET = r"C:/dev/deps/riffrider/media/stemseval/guitar"
 
 SR = 44100
 SKIP = SR  # first and last second skipped

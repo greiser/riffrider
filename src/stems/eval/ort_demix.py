@@ -9,7 +9,7 @@ import argparse, pathlib, time
 import numpy as np, soundfile as sf, torch
 import onnxruntime as ort
 
-BAR = pathlib.Path(r"C:\dev\deps\riffmaster\bar\stems")
+BAR = pathlib.Path(r"C:\dev\deps\riffrider\bar\stems")
 NFFT, HOP, CHUNK = 2048, 512, 588800
 
 def window_arr(n, fade):

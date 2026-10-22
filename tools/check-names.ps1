@@ -18,15 +18,11 @@
 # URL path, and the license notes "<acronym> community" / "<acronym> model repository" in
 # src/stems/native/ModelStore.cpp and src/stems/MODELS.md). Those exact phrases (encoded in $creditPhrases)
 # are removed from a line before it is matched; any other use of the acronym fails.
-# Allowed for the old name only:
-#   - folder paths that keep their name on purpose: the repo folder (C:\dev\git\<old>, its -wt worktrees
-#     and the -judge evidence folder next to it) and the shared deps folder (C:\dev\deps\<old>, or
-#     ~/.local/share/<old>-deps); with -Path only the part of a file's path below -Path (or below the
-#     repo) is checked as a file name;
-#   - lines marked "names-check: legacy": the migration code that moves the per-user data and settings
-#     from the old name, the fallbacks for the old environment variable names, the stem cache key of
-#     edited audio (changing it would make every cached split of edited audio look new), and the one
-#     note in ARCHITECTURE.md about that migration.
+# Allowed for the old name only: lines marked "names-check: legacy": the migration code that moves the
+# per-user data and settings from the old name, the fallbacks for the old environment variable names, the stem
+# cache key of edited audio (changing it would make every cached split of edited audio look new), and the one
+# note in ARCHITECTURE.md about that migration. Folder paths are no exception: the repo, deps, worktree and
+# evidence folders carry the new name too.
 param([string]$Path = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -58,10 +54,6 @@ $rules = @(
 # The allowlist (see the header): exact credit phrases removed before matching a rule marked 'credits'.
 $creditPhrases = '(?i)(' + ((@('YWxsX3B1YmxpY191dnJfbW9kZWxz', 'VVZSIGNvbW11bml0eQ==', 'VVZSIG1vZGVsIHJlcG9zaXRvcnk=') |
     ForEach-Object { [regex]::Escape((Decode $_)) }) -join '|') + ')'
-# Folder paths that keep the old name (removed from a line before matching the old name).
-$o = [regex]::Escape($oldName)
-# ('-' also stands for the separator: tools name per-repo temp folders after the path, e.g. C--dev-git-<old>.)
-$allowedPaths = '(?i)(\b(deps|git)[\\/-]+' + $o + '(?=$|[\\/"''`\s;:,)\]-])|\b' + $o + '-(wt|judge|deps)\b)'
 $marker = 'names-check: legacy'
 $binary = '\.(png|jpg|jpeg|gif|ico|wav|mp3|flac|ogg|onnx|bin|zip|exe|dll|lib|pdb)$'
 
@@ -85,7 +77,7 @@ foreach ($f in $files) {
            else { [IO.Path]::GetFileName($f) }
     $rel = $rel.TrimStart('\', '/').Replace('\', '/')
     foreach ($r in $rules) {
-        $name = if ($r.allowLegacy) { [regex]::Replace($rel, $allowedPaths, '') } else { $rel }
+        $name = $rel
         if ($r.credits) { $name = [regex]::Replace($name, $creditPhrases, '') }
         if ([regex]::IsMatch($name, $r.re)) { Write-Output ("{0}: file name: {1}" -f $rel, $r.what); $hits++ }
     }
@@ -95,10 +87,7 @@ foreach ($f in $files) {
         $n++
         foreach ($r in $rules) {
             $text = $line
-            if ($r.allowLegacy) {
-                if ($line.Contains($marker)) { continue }
-                $text = [regex]::Replace($line, $allowedPaths, '')
-            }
+            if ($r.allowLegacy -and $line.Contains($marker)) { continue }
             if ($r.credits) { $text = [regex]::Replace($text, $creditPhrases, '') }
             if ([regex]::IsMatch($text, $r.re)) {
                 $t = $line.Trim(); if ($t.Length -gt 160) { $t = $t.Substring(0, 160) + ' ...' }

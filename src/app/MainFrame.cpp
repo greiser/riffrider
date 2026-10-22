@@ -17,6 +17,7 @@
 #include <wx/dnd.h>
 #include <wx/filedlg.h>
 #include <wx/filename.h>
+#include <wx/iconbndl.h>
 #include <wx/menu.h>
 #include <wx/msgdlg.h>
 #include <wx/panel.h>
@@ -70,6 +71,9 @@ MainFrame::MainFrame()
     : wxFrame(nullptr, wxID_ANY, "RiffRider", wxDefaultPosition, wxDefaultSize), m_timer(this)
 {
     SetMinSize(FromDIP(wxSize(1040, 600)));
+#ifdef __WXMSW__
+    SetIcons(wxIconBundle("riffrider", nullptr));   // every size of the icon in resources/riffrider.rc
+#endif
     ui::StyleTopLevel(this);
     buildMenu();
 

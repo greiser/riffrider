@@ -23,8 +23,8 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 if (-not $Out) { $Out = Join-Path $root 'build\isolate-check' }
 New-Item -ItemType Directory -Force $Out | Out-Null
 $exe = Join-Path $root 'build\riffrider.exe'
-$py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
-$song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
+$py = 'C:\dev\deps\riffrider\evalvenv\Scripts\python.exe'
+$song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3'
 $shared = & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1')
 $cache = Join-Path $env:TEMP 'riffrider-isolate-check-cache'
 function Remove-Cache {
@@ -182,7 +182,7 @@ if (-not $SkipBench) {
         'fuller-fit-running'  = @('--loop', '2:20', '--speed', '0.75', '--isolate', 'fuller=on', '--isolate-fit', 'auto', '--isolate-fit-background')
         'harm-listen-ahead'   = @('--loop', '2:20', '--speed', '1', '--isolate', 'harm=on,notes=E3+A3+E4', '--isolate-prefetch', 'on')
     }
-    $excerpt = 'C:\dev\deps\riffmaster\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
+    $excerpt = 'C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
     $rows = @()
     foreach ($k in $bench.Keys) {
         $file = if ($k -eq 'fuller-fit-running' -or $k -eq 'harm-listen-ahead') { $excerpt } else { $song }

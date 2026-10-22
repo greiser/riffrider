@@ -10,8 +10,8 @@ if (-not $Out) { $Out = Join-Path $root 'build\isolate-shots' }
 New-Item -ItemType Directory -Force $Out | Out-Null
 Get-ChildItem $Out -Filter *.png | Remove-Item
 $run = Join-Path $root 'tools\run-headless.ps1'
-$song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
-$set = 'C:\dev\deps\riffmaster\media\stemseval\guitar'
+$song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3'
+$set = 'C:\dev\deps\riffrider\media\stemseval\guitar'
 $shared = & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1')
 $cache = Join-Path $env:TEMP 'riffrider-isolate-shots-cache'
 function Remove-Cache {

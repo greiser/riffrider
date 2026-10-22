@@ -2,19 +2,19 @@
 # with an edit selection (+4.5 dB live preview) and while the Amplify dialog previews -6 dB, plus 2x crops of the
 # status strip under the waveform (our side of a blind review; the reference side is not part of this repository);
 # the in-app self-test log. The app logo / name is painted over.
-#   powershell -File src\edit\eval\level-evidence.ps1 [-Iteration 2] [-Ours A] [-Out C:\dev\git\riffmaster-judge]
+#   powershell -File src\edit\eval\level-evidence.ps1 [-Iteration 2] [-Ours A] [-Out C:\dev\git\riffrider-judge]
 # Writes <Out>\r5\level\i<Iteration>. Uses a private RIFFRIDER_CACHE (junctions to the shared stems/models).
 param(
     [int]$Iteration = 1,
     [ValidateSet('A', 'B')][string]$Ours = 'B',
-    [string]$Out = 'C:\dev\git\riffmaster-judge',
-    [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
+    [string]$Out = 'C:\dev\git\riffrider-judge',
+    [string]$Song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3'
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 $exe = Join-Path $root 'build\riffrider.exe'
 $shared = & (Join-Path $root 'tools\shared-cache.ps1')
-$py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
+$py = 'C:\dev\deps\riffrider\evalvenv\Scripts\python.exe'
 $dir = Join-Path $Out "r5\level\i$Iteration"
 if (Test-Path $dir) { Get-ChildItem $dir -File | Remove-Item -Force }
 New-Item -ItemType Directory -Force $dir | Out-Null

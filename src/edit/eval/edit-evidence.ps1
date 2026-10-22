@@ -1,20 +1,20 @@
 # Edit piece evidence: 1600x900 screenshots of the editing UI (our side of a blind review; the reference side is
 # not part of this repository), the numeric check (edit_eval.py) and the self-test log. Ours is side A when the
 # PROJECT round is even (r4 -> A), B when it is odd; the folder is named after the builder iteration (i1, i2, ...).
-#   powershell -File src\edit\eval\edit-evidence.ps1 -Iteration 2 [-Round 4] [-Out C:\dev\git\riffmaster-judge\r4\edit]
+#   powershell -File src\edit\eval\edit-evidence.ps1 -Iteration 2 [-Round 4] [-Out C:\dev\git\riffrider-judge\r4\edit]
 # Uses a private RIFFRIDER_CACHE (junctions to the shared stems/models, so cached stems are reused and
 # no stored loop from another branch shows up). App logo/name are painted over (blind comparison).
 param(
     [int]$Iteration = 1,
     [int]$Round = 4,
-    [string]$Out = 'C:\dev\git\riffmaster-judge\r4\edit',
-    [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
+    [string]$Out = 'C:\dev\git\riffrider-judge\r4\edit',
+    [string]$Song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3'
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 $exe = Join-Path $root 'build\riffrider.exe'
 $shared = & (Join-Path $root 'tools\shared-cache.ps1')
-$py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
+$py = 'C:\dev\deps\riffrider\evalvenv\Scripts\python.exe'
 $dir = Join-Path $Out "i$Iteration"
 if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
 New-Item -ItemType Directory -Force $dir | Out-Null

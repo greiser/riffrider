@@ -21,7 +21,7 @@
 param(
     [string]$Out = (Join-Path $PSScriptRoot '..\..\..\renders\range-evidence'),
     [string]$Exe = (Join-Path $PSScriptRoot '..\..\..\build\riffrider.exe'),
-    [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav'
+    [string]$Song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.wav'
 )
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')

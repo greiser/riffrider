@@ -35,7 +35,7 @@ render (--speed-schedule) checked for clicks, the 100 % null test and the
 real-time CPU factor.
 
 Usage (from the worktree root, eval venv):
-  C:\\dev\\deps\\riffmaster\\venv-eval\\Scripts\\python.exe src\\stretch\\eval\\stretch_eval.py
+  C:\\dev\\deps\\riffrider\\venv-eval\\Scripts\\python.exe src\\stretch\\eval\\stretch_eval.py
       [--exe build\\riffrider.exe] [--song <wav>] [--out build\\stretch-eval] [--start <sec>]
 """
 from __future__ import annotations
@@ -54,7 +54,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-DEPS = Path(os.environ.get("RIFFRIDER_DEPS", r"C:\dev\deps\riffmaster"))
+DEPS = Path(os.environ.get("RIFFRIDER_DEPS", r"C:\dev\deps\riffrider"))
 SR = 44100
 EXCERPT = 20.0
 SPEEDS = (0.5, 0.75)

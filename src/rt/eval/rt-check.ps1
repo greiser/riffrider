@@ -25,7 +25,7 @@ param(
     [string]$Out = (Join-Path $env:TEMP 'riffrider-rt-check')
 )
 $ErrorActionPreference = 'Stop'
-$song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3'
+$song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3'
 $Exe = (Resolve-Path $Exe).Path
 if ($RefExe) { $RefExe = (Resolve-Path $RefExe).Path }
 New-Item -ItemType Directory -Force $Out | Out-Null

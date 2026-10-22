@@ -27,7 +27,7 @@ Subcommands
   analyze    metrics for one render
   compare    analyze ours + reference, print a table, write JSON + PNG
 
-Usage (shared venv: C:\\dev\\deps\\riffmaster\\venv\\Scripts\\python.exe):
+Usage (shared venv: C:\\dev\\deps\\riffrider\\venv\\Scripts\\python.exe):
   loop_seams.py reference --src song.wav --a 1590222 --b 1782658 --passes 8 --out ref.wav
   loop_seams.py compare --ours ours.wav --ref ref.wav --src song.wav --a A --b B --out-dir dir
 """

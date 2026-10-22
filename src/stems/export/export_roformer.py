@@ -27,7 +27,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-MSST = pathlib.Path(r"C:\dev\deps\riffmaster\src\msst")
+MSST = pathlib.Path(r"C:\dev\deps\riffrider\src\msst")
 sys.path.insert(0, str(MSST))
 
 

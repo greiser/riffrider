@@ -1,6 +1,6 @@
 ﻿
-[riffrider] cache: C:\dev\git\riffmaster-wt\rename\build\range-evidence\cache
-[riffrider] loaded C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav: 232.16 s, 10238187 frames, decode 160 ms
+[riffrider] cache: C:\dev\git\riffrider-wt\rename\build\range-evidence\cache
+[riffrider] loaded C:\dev\deps\riffrider\media\bradsucks_bad_sign.wav: 232.16 s, 10238187 frames, decode 160 ms
 [riffrider] stretch: rubberband-r3 speed 1.000 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,
 limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
 [riffrider] loop: analysis 0.70 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
@@ -40,7 +40,7 @@ endE  periodE clicks  maxHFdB  maxStep verdict
 [riffrider] range-check: drag end +95 px -> B=3385171, fields show 1:16.761 / 3385171 PASS
 [riffrider] range-check: invalid text '1:6x.2' rejected (cannot read '1:6x.2' as a time (m:ss.mmm)), loop unchanged: 
 PASS
-[riffrider] range-check: ALL PASS -> C:\dev\git\riffmaster-wt\rename\build\range-evidence/range_check.json
+[riffrider] range-check: ALL PASS -> C:\dev\git\riffrider-wt\rename\build\range-evidence/range_check.json
 [riffrider] stems: sha256 8f131d3d19ab97e1ee5649765642d391f217bfa15026b940ba6df9cca9ce340e (341 ms)
 [riffrider] stems: no cached stems for 8f131d3d19ab97e1ee5649765642d391f217bfa15026b940ba6df9cca9ce340e
 [riffrider] exit 0 (playhead 70.962 s, stopped)

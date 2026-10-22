@@ -9,7 +9,7 @@ for set in guitar, musdb20.
 """
 import argparse, json, pathlib
 
-BAR = pathlib.Path(r"C:\dev\deps\riffmaster\bar\stems")
+BAR = pathlib.Path(r"C:\dev\deps\riffrider\bar\stems")
 NAMES = {
     "bs_roformer_sw": "BS-RoFormer SW", "bs_roformer_viperx1297": "BS-RoFormer viperx 1297",
     "melroformer_kim_vocals": "Mel-RoFormer Kim", "scnet_xl_ihf": "SCNet XL IHF", "htdemucs_ft": "HT Demucs FT",

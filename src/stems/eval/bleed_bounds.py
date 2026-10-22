@@ -7,10 +7,10 @@
 3. Metric calibration: the true guitar stem through random per-bin gain jitter (no bleed at all).
 """
 import sys, pathlib, numpy as np
-sys.path.insert(0, r"C:\dev\deps\riffmaster\bar\stems"); import score
+sys.path.insert(0, r"C:\dev\deps\riffrider\bar\stems"); import score
 from bleed_lab import rd, STEMS, MEDIA, stft, istft
 from concurrent.futures import ProcessPoolExecutor
-EST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(r"C:\dev\deps\riffmaster\_eval\native_std\guitar")
+EST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(r"C:\dev\deps\riffrider\_eval\native_std\guitar")
 
 
 def decomp_spectrum(g, refs):

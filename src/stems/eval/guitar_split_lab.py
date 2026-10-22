@@ -5,10 +5,10 @@ C<k>/S<k>: bleed / recall (dB) of the center and side parts for coherence expone
     python guitar_split_lab.py [our guitar-set output dir]
 """
 import sys, pathlib, numpy as np
-sys.path.insert(0, r"C:\dev\deps\riffmaster\bar\stems"); import score
+sys.path.insert(0, r"C:\dev\deps\riffrider\bar\stems"); import score
 from bleed_lab import rd, STEMS, MEDIA, stft, istft
 from concurrent.futures import ProcessPoolExecutor
-EST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("C:/dev/deps/riffmaster/_eval/native_std/guitar")
+EST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("C:/dev/deps/riffrider/_eval/native_std/guitar")
 def split(g, k):
     n=g.shape[0]; G=stft(g,4096,1024); L,R=G[0],G[1]
     psi=2*np.abs(L*R.conj())/(np.abs(L)**2+np.abs(R)**2+1e-12)   # 1 = identical (center)

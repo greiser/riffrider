@@ -5,20 +5,20 @@ Everything is produced through the app CLI; nothing here is part of the build.
 ```powershell
 # 1. build the app (worktree root)
 . .\tools\devenv.ps1; cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release; cmake --build build
-# 2. the bar: Rubber Band's own CLI (once per machine, into C:\dev\deps\riffmaster\rubberband\bin)
+# 2. the bar: Rubber Band's own CLI (once per machine, into C:\dev\deps\riffrider\rubberband\bin)
 .\src\stretch\eval\rbcli\build.ps1
 # 3. full evaluation (~15 min, CPU): renders, metrics, spectrograms, report
-C:\dev\deps\riffmaster\venv-eval\Scripts\python.exe src\stretch\eval\stretch_eval.py --publish src\stretch\eval\results
+C:\dev\deps\riffrider\venv-eval\Scripts\python.exe src\stretch\eval\stretch_eval.py --publish src\stretch\eval\results
 ```
 
-The eval venv is `python -m venv C:\dev\deps\riffmaster\venv-eval` plus
+The eval venv is `python -m venv C:\dev\deps\riffrider\venv-eval` plus
 `pip install librosa scipy matplotlib pyloudnorm soundfile`.
 
 The individual pieces, if you want to reproduce one by hand (busiest 20 s of the
 test song = 66-86 s):
 
 ```powershell
-$song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav'
+$song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.wav'
 # OURS: the real playback path (same renderBlock() the audio device uses)
 .\build\riffrider.exe --load $song --no-audio --seek 66 --speed 0.5  --render-wav C:\tmp\ours_50.wav --render-seconds 40
 .\build\riffrider.exe --load $song --no-audio --seek 66 --speed 0.75 --render-wav C:\tmp\ours_75.wav --render-seconds 26.667
@@ -32,8 +32,8 @@ $song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.wav'
 .\build\riffrider.exe --load $song --no-audio --stretch-bench --exit-after 0.1
 # BAR: Rubber Band CLI R3 (finer) + formant preservation (+ center focus), ffmpeg filters
 ffmpeg -ss 66 -t 20 -i $song -c:a pcm_f32le C:\tmp\orig.wav
-C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F -T 0.5 C:\tmp\orig.wav C:\tmp\rb_50.wav
-C:\dev\deps\riffmaster\rubberband\bin\rubberband.exe -3 -F --centre-focus -T 0.5 C:\tmp\orig.wav C:\tmp\rbcf_50.wav
+C:\dev\deps\riffrider\rubberband\bin\rubberband.exe -3 -F -T 0.5 C:\tmp\orig.wav C:\tmp\rb_50.wav
+C:\dev\deps\riffrider\rubberband\bin\rubberband.exe -3 -F --centre-focus -T 0.5 C:\tmp\orig.wav C:\tmp\rbcf_50.wav
 ffmpeg -i C:\tmp\orig.wav -af "rubberband=tempo=0.5:formant=preserved:pitchq=quality" C:\tmp\ffrb_50.wav
 ffmpeg -i C:\tmp\orig.wav -af "atempo=0.5" C:\tmp\atempo_50.wav
 ```
@@ -48,7 +48,7 @@ tool whose process working directory differs from the PowerShell location.
 ## Round 3: full-mix kit (`kit_eval.py`)
 
 ```powershell
-C:\dev\deps\riffmaster\venv-eval\Scripts\python.exe src\stretch\eval\kit_eval.py --exe build\riffrider.exe --out C:\tmp\kit --jobs 12 [--blind] [--clean] [--variants "legacy=limiter=clip,transients=legacy"]
+C:\dev\deps\riffrider\venv-eval\Scripts\python.exe src\stretch\eval\kit_eval.py --exe build\riffrider.exe --out C:\tmp\kit --jobs 12 [--blind] [--clean] [--variants "legacy=limiter=clip,transients=legacy"]
 ```
 
 Excerpts E1 (Bad Sign 66-84 s, hot master), E2 (Harkee 6-24 s, fast picking), E3 (It Ain't Easy 2-20 s, sustained

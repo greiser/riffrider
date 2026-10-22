@@ -4,7 +4,7 @@
 # Needs the song's stems in the cache (separate once with --stems-separate --stems-wait).
 param(
     [string]$Out = (Join-Path $PSScriptRoot '..\..\..\build\export-evidence'),
-    [string]$Song = 'C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3',
+    [string]$Song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3',
     [string]$Window = '1600x900',
     [string]$LoopA = '58.25',
     [string]$LoopB = '64.125'
@@ -93,7 +93,7 @@ foreach ($t in '0.5', '5.0') {
     if ((Test-Path $cdir) -and (Get-ChildItem $cdir).Count -gt 0) { throw "cancel after $t s left files" }
 }
 
-$py = 'C:\dev\deps\riffmaster\evalvenv\Scripts\python.exe'
+$py = 'C:\dev\deps\riffrider\evalvenv\Scripts\python.exe'
 $ErrorActionPreference = 'Continue'
 & $py (Join-Path $PSScriptRoot 'export_check.py') $Out $Song 2>&1 | ForEach-Object { "$_" }
 $code = $LASTEXITCODE

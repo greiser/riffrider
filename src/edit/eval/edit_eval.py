@@ -10,7 +10,7 @@ every operation sample by sample against the app's own unedited decode:
   sections shifting after a cut, the stale-stems flag, Save over an MP3 keeping its bit rate, and the
   UI-thread cost of an edit on the full song.
 
-Usage (eval venv):  C:\\dev\\deps\\riffmaster\\evalvenv\\Scripts\\python.exe src\\edit\\eval\\edit_eval.py
+Usage (eval venv):  C:\\dev\\deps\\riffrider\\evalvenv\\Scripts\\python.exe src\\edit\\eval\\edit_eval.py
                     [--exe build\\riffrider.exe] [--song <file>] [--out <dir>] [--stems]
 Exit code 0 when every check passes.
 """
@@ -59,7 +59,7 @@ class Checks:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default=os.path.join(os.path.dirname(__file__), "..", "..", "..", "build", "riffrider.exe"))
-    ap.add_argument("--song", default=r"C:\dev\deps\riffmaster\media\bradsucks_bad_sign.mp3")
+    ap.add_argument("--song", default=r"C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3")
     ap.add_argument("--out", default=None)
     ap.add_argument("--stems", action="store_true", help="also check the stale-stems flag (needs cached stems)")
     a = ap.parse_args()
