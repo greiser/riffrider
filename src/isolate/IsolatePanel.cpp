@@ -862,10 +862,16 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_lineBtn = new ui::Button(col, wxID_ANY, "Note range", ui::Icon::None, ui::Button::Kind::Chip);
     m_lineBtn->SetToolTip("Set the handles from the lowest to the highest note the loop's guitar plays often (the lead line's "
                           "notes themselves, after a fit). Wider and fuller than Fit to the solo; less isolation.");
+    m_playedBtn = new ui::Button(col, wxID_ANY, "Played notes", ui::Icon::None, ui::Button::Kind::Chip);
+    m_playedBtn->SetToolTip("Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, "
+                            "named under the handles) and keeps the guitar best against the rest there, after a fit. "
+                            "Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the "
+                            "notes' overtones.");
     m_fitText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
     m_fitText->SetMinSize(wxSize(FromDIP(250), -1));
     fitRow->Add(m_fitBtn, 0, wxALIGN_CENTER_VERTICAL);
     fitRow->Add(m_lineBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
+    fitRow->Add(m_playedBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
     fitRow->Add(m_fitText, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(10));
 
     auto* presets = new wxBoxSizer(wxHORIZONTAL);
@@ -976,6 +982,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_fullerSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.fuller = e.GetInt() != 0; setParams(p); });
     m_harmSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.harmonics = e.GetInt() != 0; setParams(p); });
     m_lineBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { leadLineRange(); });
+    m_playedBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { playedNotes(); });
     m_snapSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { setSnap(e.GetInt() != 0); });
     m_fitBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         if (m_finder.running() && !m_finder.prefetching()) { m_finder.stop(); return; }
@@ -1183,6 +1190,17 @@ bool IsolatePanel::leadLineRange()
     return true;
 }
 
+bool IsolatePanel::playedNotes()
+{
+    if (!(m_fit.ok && m_fit.playedLowHz > 0 && m_fit.playedHighHz >= m_fit.playedLowHz)) return false;
+    Params p = m_p;
+    p.lowHz = m_fit.playedLowHz;
+    p.highHz = m_fit.playedHighHz;
+    p.on = m_fitKeepsOff ? m_p.on : true;
+    setParams(p);
+    return true;
+}
+
 void IsolatePanel::applyFit(const FitResult& in)
 {
     FitResult r = in;
@@ -1195,6 +1213,8 @@ void IsolatePanel::applyFit(const FitResult& in)
             r.estGainDb = f.estGainDb;
             r.estKeepDb = f.estKeepDb;
         }
+        r.playedLowHz = r.playedHighHz = 0;
+        PlayedNotesBand(*r.spectra, r.notes, m_p, r.playedLowHz, r.playedHighHz);
     }
     m_aheadReady = false;
     if (m_clickAt && !r.interim) {
@@ -1247,6 +1267,7 @@ void IsolatePanel::syncFitText()
     m_fitText->setColor(m_finder.running() ? ui::pal::accentHi : m_fit.ok ? ui::pal::text2 : ui::pal::text3);
     m_fitBtn->SetLabel(m_finder.running() && !m_finder.prefetching() ? "Stop fit" : "Fit to the solo");
     m_lineBtn->Enable(!m_fit.notes.empty());
+    m_playedBtn->Enable(m_fit.ok && m_fit.playedLowHz > 0);
     m_fitBtn->GetParent()->Layout();
 }
 
@@ -1416,6 +1437,7 @@ void IsolatePanel::syncControls()
     m_fullerSw->SetValue(m_p.fuller);
     m_harmSw->SetValue(m_p.harmonics);
     m_lineBtn->Enable(!m_fit.notes.empty());
+    m_playedBtn->Enable(m_fit.ok && m_fit.playedLowHz > 0);
     m_snapSw->SetValue(m_snap);
     m_bandText->SetLabel(wxString::FromUTF8(bandSummary()));
     m_notesText->SetLabel(wxString::FromUTF8(notesSummary()));

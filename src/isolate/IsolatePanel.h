@@ -84,6 +84,7 @@ public:
     bool listenAheadNow();                            // automation: start listening ahead at once (loop / selection set)
     // "Lead line range": the handles from the lowest to the highest note the loop plays often.
     bool leadLineRange();
+    bool playedNotes();                               // "Played notes": the fit's best band on the loop's notes
 
     // Fine adjustment. Snap: handles land on note frequencies (drags, wheel, arrow keys; typed Hz stay exact).
     bool snap() const { return m_snap; }
@@ -180,6 +181,7 @@ private:
     ui::Switch* m_fullerSw = nullptr;
     ui::Switch* m_harmSw = nullptr;
     ui::Button* m_lineBtn = nullptr;
+    ui::Button* m_playedBtn = nullptr;
     ui::Caption* m_bandText = nullptr;
     ui::Caption* m_notesText = nullptr;
     SoloFinder m_finder;

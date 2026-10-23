@@ -1,6 +1,7 @@
 #include "isolate/SoloFit.h"
 
 #include "app/Log.h"
+#include "isolate/GuitarShare.h"
 #include "stems/native/ModelStore.h"
 #include "stems/native/Separator.h"
 
@@ -108,50 +109,67 @@ void AddSpectra(FitSpectra& acc, const FitSpectra& s)
     acc.hasGuitar = acc.hasGuitar || s.hasGuitar;
 }
 
-FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight, double slackDb, int highMidi)
+namespace {
+struct BandCand { int lo, hi; double gain, keep, sdr; };
+
+// Every note-to-note band (kLowMidi .. highMidi, up to kMaxWidth semitones) scored with the panel's own
+// mask from per-bin guitar and rest power: guitar-to-rest over the plain mix, guitar kept, SI-SDR.
+std::vector<BandCand> ScoreBands(const std::vector<double>& guitar, const std::vector<double>& rest, double sampleRate, const Params& p,
+                                 int highMidi)
 {
-    FitResult r;
+    std::vector<BandCand> cands;
     constexpr int B = IsolateFilter::kBins, N = IsolateFilter::kN;
+    if (guitar.size() < size_t(B) || rest.size() < size_t(B)) return cands;
     double gTot = 0, rTot = 0;
-    if (s.guitar.size() < size_t(B) || s.rest.size() < size_t(B)) return r;
-    for (int b = 1; b < B; ++b) { gTot += s.guitar[size_t(b)]; rTot += s.rest[size_t(b)]; }
-    if (!s.hasGuitar || gTot <= 1e-12 || rTot <= 1e-12) return r;
+    for (int b = 1; b < B; ++b) { gTot += guitar[size_t(b)]; rTot += rest[size_t(b)]; }
+    if (gTot <= 1e-12 || rTot <= 1e-12) return cands;
     const double g = OutsideGain(p.amountDb, p.mute), g2 = g * g;
     const double grrIn = Db(gTot / rTot);
     // reach of the mask beyond the handles (octaves): half an edge, plus the Fuller tone skirt
     const double reach = p.edgeOct / 2.0 + (p.fuller ? kFullerOct + kFullerEdgeOct / 2.0 : 0.0) + 0.01;
     std::vector<double> hz(B);
-    for (int b = 0; b < B; ++b) hz[size_t(b)] = b * s.sampleRate / N;
-    struct Cand { int lo, hi; double gain, keep, sdr; };
-    std::vector<Cand> cands;
+    for (int b = 0; b < B; ++b) hz[size_t(b)] = b * sampleRate / N;
     cands.reserve(size_t(kHighMidi - kLowMidi + 1) * (kMaxWidth + 1));
-    double bestGain = -1e18;
     for (int lo = kLowMidi; lo <= highMidi; ++lo) {
         for (int hi = lo; hi <= std::min(highMidi, lo + kMaxWidth); ++hi) {
             const double lHz = NoteHz(lo), hHz = NoteHz(hi);
             const double fa = lHz * std::exp2(-reach), fb = hHz * std::exp2(reach);
-            const int b0 = std::max(1, int(std::floor(fa * N / s.sampleRate))), b1 = std::min(B - 1, int(std::ceil(fb * N / s.sampleRate)));
+            const int b0 = std::max(1, int(std::floor(fa * N / sampleRate))), b1 = std::min(B - 1, int(std::ceil(fb * N / sampleRate)));
             double sg = g2 * gTot, sr = g2 * rTot, s1 = g * gTot;   // sum H^2 Pg, sum H^2 Pr, sum H Pg
             for (int b = b0; b <= b1; ++b) {
                 const double h = g + (1.0 - g) * KeepWeight(hz[size_t(b)], lHz, hHz, p.edgeOct, p.fuller ? 1.0 : 0.0);
                 const double d = h * h - g2;
-                sg += d * s.guitar[size_t(b)];
-                sr += d * s.rest[size_t(b)];
-                s1 += (h - g) * s.guitar[size_t(b)];
+                sg += d * guitar[size_t(b)];
+                sr += d * rest[size_t(b)];
+                s1 += (h - g) * guitar[size_t(b)];
             }
             // SI-SDR of the masked mix against the guitar (static mask, guitar and rest uncorrelated):
             // target = a * guitar with a = sum H Pg / sum Pg; error = (H - a) guitar + H rest.
             const double al = s1 / gTot;
             const double err = std::max(sg - 2.0 * al * s1 + al * al * gTot + sr, 1e-30);
-            Cand c{lo, hi, Db(sg / std::max(sr, 1e-30)) - grrIn, Db(sg / gTot), Db(al * al * gTot / err)};
-            bestGain = std::max(bestGain, c.gain);
-            cands.push_back(c);
+            cands.push_back({lo, hi, Db(sg / std::max(sr, 1e-30)) - grrIn, Db(sg / gTot), Db(al * al * gTot / err)});
         }
     }
+    return cands;
+}
+} // namespace
+
+FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight, double slackDb, int highMidi)
+{
+    FitResult r;
+    if (!s.hasGuitar) return r;
+    if (s.mixOnly) {   // the learned estimate is rougher than the listener's: less slack, no bands above D#7
+        slackDb = kMixOnlySlackDb;
+        highMidi = kMixOnlyHighMidi;
+    }
+    const std::vector<BandCand> cands = ScoreBands(s.guitar, s.rest, s.sampleRate, p, highMidi);
+    if (cands.empty()) return r;
+    double bestGain = -1e18;
+    for (const auto& c : cands) bestGain = std::max(bestGain, c.gain);
     // Among the bands within kGainSlackDb of the most isolating one, the best mix of isolation, guitar
     // kept and SI-SDR (a band that keeps more of the guitar's tone wins over a slightly more isolating
     // sliver).
-    const Cand* pick = nullptr;
+    const BandCand* pick = nullptr;
     double bestScore = -1e18;
     for (const auto& c : cands) {
         if (c.gain < bestGain - slackDb) continue;
@@ -166,6 +184,35 @@ FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight
     r.estKeepDb = pick->keep;
     r.estSdrDb = pick->sdr;
     return r;
+}
+
+bool PlayedNotesBand(const FitSpectra& s, const std::vector<LoopNote>& notes, const Params& p, double& lowHz, double& highHz)
+{
+    if (!s.hasGuitar) return false;
+    std::vector<double> f0;
+    for (const auto& n : notes)
+        if (n.share >= kPlayedMinShare) f0.push_back(NoteHz(n.midi));
+    if (f0.empty()) return false;
+    const double slack = s.mixOnly ? kMixOnlySlackDb : kGainSlackDb;
+    const std::vector<BandCand> cands = ScoreBands(s.guitar, s.rest, s.sampleRate, p, s.mixOnly ? kMixOnlyHighMidi : kHighMidi);
+    std::vector<char> holds(cands.size(), 0);
+    double bestGain = -1e18;
+    for (size_t i = 0; i < cands.size(); ++i) {
+        const double lo = NoteHz(cands[i].lo - 0.5), hi = NoteHz(cands[i].hi + 0.5);
+        for (double f : f0) holds[i] |= f >= lo && f <= hi;
+        if (holds[i]) bestGain = std::max(bestGain, cands[i].gain);
+    }
+    const BandCand* pick = nullptr;
+    double bestScore = -1e18;
+    for (size_t i = 0; i < cands.size(); ++i) {
+        if (!holds[i] || cands[i].gain < bestGain - slack) continue;
+        const double score = cands[i].gain + kKeepWeight * cands[i].keep + kSdrWeight * cands[i].sdr;
+        if (score > bestScore) { bestScore = score; pick = &cands[i]; }
+    }
+    if (!pick) return false;
+    lowHz = NoteHz(pick->lo);
+    highHz = NoteHz(pick->hi);
+    return true;
 }
 
 namespace {
@@ -213,7 +260,7 @@ FitResult SteadiestNoteBand(const AudioData& mix, int64_t a, int64_t b)
 }
 } // namespace
 
-FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Params& p)
+FitResult FitFromStereoProxy(const AudioData& mix, int64_t a, int64_t b, const Params& p)
 {
     // Guitar proxy from the stereo image: per STFT bin and frame, how little the two channels agree.
     // The inter-channel coherence |sum L conj(R)| / sqrt(sum |L|^2 sum |R|^2) over kCohFrames frames
@@ -304,8 +351,44 @@ FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Param
         }
     }
     FitResult r;
-    if (all > 0 && wide / all > kMinWideShare) r = FitFromSpectra(s, p, kKeepWeight, kMixOnlySlackDb, kMixOnlyHighMidi);
+    if (all > 0 && wide / all > kMinWideShare) r = FitFromSpectra(s, p, kKeepWeight, kProxySlackDb, kMixOnlyHighMidi);
     if (!r.ok) r = SteadiestNoteBand(mix, a, b);
+    return r;
+}
+
+FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Params& p)
+{
+    // The learned guitar share of every cell of the loop's spectrum (GuitarShare.h) as the guitar
+    // estimate, the band by FitFromSpectra's mix-only rule; the loop's notes from the mix masked by it.
+    const int64_t len = mix.frames();
+    a = std::clamp<int64_t>(a, 0, len);
+    b = std::clamp<int64_t>(b, a, len);
+    ShareMap m;
+    if (!EstimateGuitarShare(mix, a, b, m)) return FitFromStereoProxy(mix, a, b, p);
+    constexpr int B = IsolateFilter::kBins, SB = kShareBins;
+    static_assert(IsolateFilter::kN == kShareN, "the share analysis must use the filter's bins");
+    auto s = std::make_shared<FitSpectra>();
+    s->sampleRate = mix.sampleRate > 0 ? mix.sampleRate : kEngineSampleRate;
+    s->mix.assign(B, 0.0);
+    s->guitar.assign(B, 0.0);
+    s->rest.assign(B, 0.0);
+    s->hasGuitar = true;
+    s->mixOnly = true;
+    for (int f = 0; f < m.frames; ++f) {
+        const float* pw = m.power.data() + size_t(f) * B;
+        for (int k = 1; k < B; ++k) {
+            const double e = pw[k], sh = k < SB ? double(m.share[size_t(f) * SB + k]) : 0.0;
+            s->mix[size_t(k)] += e;
+            s->guitar[size_t(k)] += sh * e;
+            s->rest[size_t(k)] += (1.0 - sh) * e;
+        }
+    }
+    FitResult r = FitFromSpectra(*s, p);
+    if (!r.ok) return SteadiestNoteBand(mix, a, b);
+    r.spectra = s;
+    const std::vector<float> g = MaskedGuitar(mix, m, a, b);
+    r.notes = FindLoopNotes(g.data(), b - a, 0, b - a);
+    PlayedNotesBand(*s, r.notes, p, r.playedLowHz, r.playedHighHz);
     return r;
 }
 
@@ -601,19 +684,36 @@ FitResult RunFit(const FitRequest& rq, std::atomic<double>& progress, const std:
         r = FitFromSpectra(*spectra, rq.params);
         r.spectra = spectra;
         r.notes = FindLoopNotes(rq.guitar->samples.data(), rq.guitar->frames(), a - rq.guitarOffset, b - rq.guitarOffset);
+        PlayedNotesBand(*spectra, r.notes, rq.params, r.playedLowHz, r.playedHighHz);
         r.source = "guitar stem";
         r.wa = a;
         r.wb = b;
         if (r.ok) { finish(r); progress = 1.0; return r; }
     }
-    // Instant first guess from the spectrum (also the result when the listener cannot run).
+    // Instant first guess from the stereo image (~0.1 s for a 13 s loop), then the learned guitar share
+    // (~0.5 s): the mix-only result, also the result when the listener cannot run.
     stage("Reading the spectrum");
+    double quickSeconds = 0;
+    if (step) {
+        FitResult quick = FitFromStereoProxy(mix, a, b, rq.params);
+        if (quick.ok) {
+            quick.source = "spectrum";
+            quick.interim = true;
+            quick.wa = a;
+            quick.wb = b;
+            finish(quick);
+            quickSeconds = quick.firstSeconds = quick.seconds;
+            step(quick);
+        }
+    }
+    if (cancel) { r = {}; r.detail = "canceled"; return r; }
     FitResult guess = FitFromMixOnly(mix, a, b, rq.params);
-    guess.notes = FindLoopNotes(mix.samples.data(), len, a, b);
+    if (guess.notes.empty()) guess.notes = FindLoopNotes(mix.samples.data(), len, a, b);
     guess.source = "spectrum";
     guess.wa = a;
     guess.wb = b;
     finish(guess);
+    guess.firstSeconds = quickSeconds > 0 ? quickSeconds : guess.seconds;
     std::string detail;
     if (rq.allowFinder) {
         std::string err;
@@ -652,6 +752,7 @@ FitResult RunFit(const FitRequest& rq, std::atomic<double>& progress, const std:
                 if (!x.ok) continue;
                 x.spectra = std::make_shared<FitSpectra>(*spectra);
                 x.notes = notes.notes();
+                PlayedNotesBand(*spectra, x.notes, rq.params, x.playedLowHz, x.playedHighHz);
                 x.source = "guitar listener";
                 x.pieces = int(i + 1);
                 x.piecesTotal = int(starts.size());
@@ -740,6 +841,8 @@ bool SoloFinder::fromCache(const FitRequest& r, FitResult& out) const
         out.estGainDb = f.estGainDb;
         out.estKeepDb = f.estKeepDb;
         out.estSdrDb = f.estSdrDb;
+        out.playedLowHz = out.playedHighHz = 0;
+        PlayedNotesBand(*m_cache.spectra, m_cache.notes, r.params, out.playedLowHz, out.playedHighHz);
     } else {
         out = m_cache;
     }

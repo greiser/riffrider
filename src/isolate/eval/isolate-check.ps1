@@ -17,15 +17,18 @@
 #    guitar finder runs on all cores (an excerpt with no stems).
 # Private RIFFRIDER_CACHE: a junction to the shared stems (cached stems reused, never re-split) and a private
 # models folder (weights hard-linked, graphs copied), so nothing is written into the shared folders.
-param([Parameter(Mandatory = $true)][string]$RefExe, [string]$Out = '', [switch]$SkipBench)
+# -Exe: our build (default build\riffrider.exe); -Shared: the folder whose models\ (and stems\) are linked
+# (default the user's shared folder, tools\shared-cache.ps1).
+param([Parameter(Mandatory = $true)][string]$RefExe, [string]$Exe = '', [string]$Shared = '', [string]$Out = '', [switch]$SkipBench)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 if (-not $Out) { $Out = Join-Path $root 'build\isolate-check' }
 New-Item -ItemType Directory -Force $Out | Out-Null
-$exe = Join-Path $root 'build\riffrider.exe'
+$exe = if ($Exe) { (Resolve-Path $Exe).Path } else { Join-Path $root 'build\riffrider.exe' }
 $py = 'C:\dev\deps\riffrider\evalvenv\Scripts\python.exe'
 $song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3'
-$shared = & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1')
+$shared = if ($Shared) { $Shared } else { & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1') }
+if ($Shared) { New-Item -ItemType Directory -Force (Join-Path $shared 'stems') | Out-Null }   # never in the user's folder
 $cache = Join-Path $env:TEMP 'riffrider-isolate-check-cache'
 function Remove-Cache {
     $j = Join-Path $cache 'stems'; if (Test-Path $j) { cmd /c rmdir "$j" | Out-Null }

@@ -31,6 +31,7 @@
 #include "app/MainFrame.h"
 #include "app/PracticePanel.h"
 #include "audio/AudioDecoder.h"
+#include "isolate/GuitarShare.h"
 #include "isolate/IsolatePanel.h"
 #include "waveform/WaveformPanel.h"
 #include "ui/Widgets.h"
@@ -591,7 +592,7 @@ void SelfTest(CliContext& c)
             l = float(0.1 * g + c);
             r = float(c);
         });
-        const FitResult r = FitFromMixOnly(*mix, 0, n, Params{});
+        const FitResult r = FitFromStereoProxy(*mix, 0, n, Params{});
         std::snprintf(buf, sizeof buf, "band %.0f-%.0f Hz", r.lowHz, r.highHz);
         t.check(r.ok && r.lowHz > 350 && r.highHz < 4000, "Spectrum-only guess finds the panned part (A4 and its partials to 2.6 kHz)", buf);
         // a double-tracked part (two takes of D5 + partials, one per side, slightly detuned) over a louder
@@ -606,10 +607,43 @@ void SelfTest(CliContext& c)
             l = float(0.08 * g1 + c);
             r = float(0.08 * g2 + c);
         });
-        const FitResult r2 = FitFromMixOnly(*dbl, 0, n, Params{});
+        const FitResult r2 = FitFromStereoProxy(*dbl, 0, n, Params{});
         std::snprintf(buf, sizeof buf, "band %.0f-%.0f Hz", r2.lowHz, r2.highHz);
         t.check(r2.ok && r2.lowHz > 400 && r2.highHz < 3600,
                 "Spectrum-only guess finds a double-tracked part by its stereo coherence (the D5 takes' partials, not the centered parts)", buf);
+    }
+
+    // 7d. The learned guitar share (Fit to the solo without a model): the compiled-in trees give the
+    // values the training script's model gives (share_export.py), and a 13 s loop is analyzed quickly.
+    {
+        struct Ref { float x[kShareFeatures]; double p; };
+        static const Ref refs[] = {
+            {{9.78604317f,0.886723697f,0.982661128f,0.192369089f,0.994295776f,-13.7078133f,16.7410603f,18.162487f,0.342248559f,0.0855181068f,2.06171894f,0.968884349f}, 0.147480},
+            {{11.2229071f,0.671339631f,0.841455579f,0.0950149894f,0.540759504f,-27.4421673f,4.44697428f,0.164846107f,-1.06989837f,0.0770332366f,-4.93177605f,0.385453343f}, 0.316002},
+            {{12.6621103f,0.895692468f,0.719926298f,0.176281676f,0.534825027f,-46.7664452f,-3.25477934f,1.81295455f,1.87060809f,0.0368223712f,-12.2908163f,0.757686555f}, 0.000000},
+            {{8.82080841f,0.930262566f,0.959453046f,0.0819737986f,0.228661075f,-26.1133518f,-1.44935799f,-1.5520215f,13.1276827f,0.00965783931f,-10.9188442f,0.949163735f}, 0.235837},
+        };
+        double worst = 0;
+        for (const auto& r : refs) worst = std::max(worst, std::abs(double(PredictShare(r.x)) - r.p));
+        std::snprintf(buf, sizeof buf, "largest difference to the training script's model %.6f on 4 cells", worst);
+        t.check(worst < 1e-4, "Learned guitar share: the compiled-in trees match the trained model", buf);
+        const int64_t n = int64_t(sr * 13);
+        std::mt19937 rng(7);
+        std::normal_distribution<float> nd(0.f, 0.05f);
+        auto mix = MakeAudio(n, [&](int64_t i, float& l, float& r) {
+            double g = 0;
+            for (int k = 1; k <= 6; ++k) g += std::sin(2 * kPi * 196 * k * i / sr) / k;
+            l = float(0.1 * g) + nd(rng);
+            r = float(0.08 * g) + nd(rng);
+        });
+        ShareMap m;
+        const auto t0 = std::chrono::steady_clock::now();
+        const bool ok = EstimateGuitarShare(*mix, 0, n, m);
+        const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        bool inRange = ok && !m.share.empty();
+        for (float v : m.share) inRange = inRange && v >= 0.f && v <= 1.f;
+        std::snprintf(buf, sizeof buf, "13 s: %d frames in %.2f s", m.frames, sec);
+        t.check(inRange && m.frames == int((n - kShareN) / kShareHop + 1) && sec < 2.0, "Learned guitar share of a 13 s loop: shares 0..1, under 2 s", buf);
     }
 
     // 8. UI: drive the panel's real handlers.
@@ -759,10 +793,13 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-prefetch", "listen ahead while a loop / selection is set: on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-click-fit", "click Fit to the solo after this many seconds of the run (with --exit-after)", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-line", "Note range: handles from the lowest to the highest note the loop plays often (after a fit)");
+    p.AddLongSwitch("isolate-played", "Played notes: the fit's best band that holds the loop's notes (after a fit)");
     p.AddLongOption("isolate-snap", "Isolate: snap handles to notes: on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-keys", "keys to the Isolate spectrum: \"low,right,right,high,shift+left,ctrl+shift+right,up,down,tab\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-report", "write the Isolate settings and state as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-selftest", "Isolate numeric + UI self-test (exit 3 on failure)");
+    p.AddLongOption("isolate-share-dump", "dev: write the learned guitar share (and its features) of seconds A:B as raw float32: \"A:B=file\"",
+                    wxCMD_LINE_VAL_STRING);
 }
 
 void Apply(CliContext& c)
@@ -906,6 +943,29 @@ void Apply(CliContext& c)
                 FramesToSeconds(r.wb), r.pieces, r.estGainDb, r.estKeepDb, r.firstSeconds, r.seconds, notes.c_str(), ip->bandSummary().c_str());
         }
     }
+    if (auto s = c.str("isolate-share-dump")) {
+        // dev parity check against src/isolate/eval/share_train.py: int32 frames, bins, features, then
+        // features (frames x bins x features) and share (frames x bins), float32
+        const auto eq = s->find('='), colon = s->find(':');
+        double a = 0, b = 0;
+        if (eq == std::string::npos || colon == std::string::npos || colon > eq || !ParseNum(s->substr(0, colon), a) ||
+            !ParseNum(s->substr(colon + 1, eq - colon - 1), b) || b <= a || !c.app.track()) {
+            c.fail("--isolate-share-dump: A:B=file (seconds), with a song loaded");
+            return;
+        }
+        ShareMap m;
+        const auto t0 = std::chrono::steady_clock::now();
+        if (!EstimateGuitarShare(*c.app.track(), SecondsToFrames(a), SecondsToFrames(b), m, nullptr, true)) { c.fail("--isolate-share-dump: range too short"); return; }
+        const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        if (FILE* f = std::fopen(s->substr(eq + 1).c_str(), "wb")) {
+            const int32_t hdr[3] = {m.frames, kShareBins, kShareFeatures};
+            std::fwrite(hdr, sizeof hdr, 1, f);
+            std::fwrite(m.features.data(), sizeof(float), m.features.size(), f);
+            std::fwrite(m.share.data(), sizeof(float), m.share.size(), f);
+            std::fclose(f);
+        }
+        Log("isolate-share-dump: %d frames x %d bins in %.2f s", m.frames, kShareBins, sec);
+    }
     if (c.has("isolate-click-fit")) {
         const double sec = c.number("isolate-click-fit").value_or(-1);
         if (sec < 0) { c.fail("--isolate-click-fit: seconds"); return; }
@@ -915,6 +975,11 @@ void Apply(CliContext& c)
         if (!ip->leadLineRange()) { c.fail("--isolate-line: no loop notes (fit first: --isolate-fit)"); return; }
         ip->filter().snap();
         Log("isolate-line: %s - %s, %s", FormatHz(ip->params().lowHz).c_str(), FormatHz(ip->params().highHz).c_str(), ip->bandSummary().c_str());
+    }
+    if (c.has("isolate-played")) {
+        if (!ip->playedNotes()) { c.fail("--isolate-played: no band on the loop's notes (fit first: --isolate-fit)"); return; }
+        ip->filter().snap();
+        Log("isolate-played: %s - %s, %s", FormatHz(ip->params().lowHz).c_str(), FormatHz(ip->params().highHz).c_str(), ip->bandSummary().c_str());
     }
     // A fit (or the Lead preset's fit) must not undo --isolate-panel closed / --isolate-off.
     if (keepOff) {
@@ -980,9 +1045,10 @@ void Apply(CliContext& c)
             char fb[512];
             std::snprintf(fb, sizeof fb,
                           ",\n  \"fit\": {\"lowHz\": %.4f, \"highHz\": %.4f, \"source\": \"%s\", \"rangeSec\": [%.3f, %.3f], \"analyzedSec\": [%.3f, %.3f], "
-                          "\"estGainDb\": %.2f, \"estKeepDb\": %.2f, \"seconds\": %.2f, \"firstSeconds\": %.2f, \"pieces\": %d, \"notes\": [",
+                          "\"estGainDb\": %.2f, \"estKeepDb\": %.2f, \"seconds\": %.2f, \"firstSeconds\": %.2f, \"pieces\": %d, "
+                          "\"playedLowHz\": %.4f, \"playedHighHz\": %.4f, \"notes\": [",
                           r.lowHz, r.highHz, r.source.c_str(), FramesToSeconds(r.a), FramesToSeconds(r.b), FramesToSeconds(r.wa), FramesToSeconds(r.wb),
-                          r.estGainDb, r.estKeepDb, r.seconds, r.firstSeconds, r.pieces);
+                          r.estGainDb, r.estKeepDb, r.seconds, r.firstSeconds, r.pieces, r.playedLowHz, r.playedHighHz);
             o << fb;
             for (size_t i = 0; i < r.notes.size(); ++i)
                 o << (i ? ", " : "") << "{\"note\": \"" << NoteLabel(r.notes[i].midi) << "\", \"share\": " << r.notes[i].share << "}";

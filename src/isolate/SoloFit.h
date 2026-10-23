@@ -48,11 +48,17 @@ inline constexpr int kMaxListen = 6;          // 2 s pieces the quick listener a
 // smallest share of the loop's power that must look "wide" (two takes / a stereo spread) before the
 // stereo proxy is trusted; below it (a mono mix) the steadiest note band is used.
 inline constexpr int kHighMidi = 119;                  // B8 (7.9 kHz): highest handle a fit uses
-inline constexpr double kMixOnlySlackDb = 1.0;
+inline constexpr double kMixOnlySlackDb = 0.5;
+inline constexpr double kProxySlackDb = 1.0;           // the stereo-coherence proxy (FitFromStereoProxy)
 // Above ~2.5 kHz the stereo proxy mostly finds cymbals and reverb tails (wide, incoherent), not the
 // guitar: the spectrum-only fit keeps its high handle at or below D#7 (2489 Hz).
 inline constexpr int kMixOnlyHighMidi = 99;
 inline constexpr double kMinWideShare = 0.015;
+// The mix-only fit's guess is the learned guitar share (GuitarShare.h); its slack (kMixOnlySlackDb) and
+// the stereo proxy's weight (none) were chosen on 147 dev windows of the eval songs OUTSIDE the eval
+// excerpts (src/isolate/eval/results/share_train.md), not on the eval excerpts.
+// "Played notes": the band holding a loop note (share >= kPlayedMinShare) that isolates best.
+inline constexpr double kPlayedMinShare = 0.10;
 
 double NoteHz(double midi);                        // A4 = 440 Hz
 double MidiOf(double hz);                          // fractional MIDI note number
@@ -68,6 +74,9 @@ struct FitSpectra {
     std::vector<double> guitar, rest, mix;
     bool hasGuitar = false;
     double sampleRate = 44100.0;
+    // From the mix alone (no stem, no model): guitar / rest are the learned guitar share's estimate
+    // (GuitarShare.h); FitFromSpectra then uses the mix-only band choice (kMixOnlySlackDb, kMixOnlyHighMidi).
+    bool mixOnly = false;
 };
 
 struct FitResult {
@@ -85,6 +94,7 @@ struct FitResult {
     int64_t wa = 0, wb = 0;        // audio the separation analyzed
     double seconds = 0;            // wall time
     std::vector<LoopNote> notes;   // notes of the loop (strongest first)
+    double playedLowHz = 0, playedHighHz = 0;   // "Played notes": best band on the loop notes (0 = none)
     std::shared_ptr<const FitSpectra> spectra;
 };
 
@@ -97,7 +107,17 @@ FitResult FitFromSpectra(const FitSpectra& s, const Params& p, double keepWeight
 // agree there (1 - inter-channel coherence over ~0.2 s: double-tracked or widened guitars; voice, bass,
 // kick and snare sit at one position); a mono mix falls back to the note band whose level is steadiest
 // over the range.
+// Since round 6 iteration 5 the guitar estimate is the learned guitar share of each spectrum cell
+// (GuitarShare.h: small decision trees over mix features, compiled in, no model download) instead of
+// the coherence proxy; the fit also lists the loop's notes from the mix masked by that share (`notes`)
+// and the "Played notes" band (playedLowHz / playedHighHz).
 FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Params& p);
+// "Played notes": among the bands holding the fundamental of a loop note heard in at least
+// kPlayedMinShare of the frames, the one the fit's own rule likes best (same estimate, same slack and
+// weights). False when no note qualifies.
+bool PlayedNotesBand(const FitSpectra& s, const std::vector<LoopNote>& notes, const Params& p, double& lowHz, double& highHz);
+// The previous spectrum-only guess (stereo-coherence proxy alone; self-test and comparison).
+FitResult FitFromStereoProxy(const AudioData& mix, int64_t a, int64_t b, const Params& p);
 // Notes per analyzed frame, added up over several pieces.
 struct NoteCounter {
     std::vector<int> count;

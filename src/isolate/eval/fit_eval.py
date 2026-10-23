@@ -15,8 +15,10 @@ Rows
        listener (2 s pieces of the loop, no stem, no stereo window); its wall time to the first and the final result
   (a1) ours: the listener's first result (one 2 s piece, --isolate-pieces 1): what the handles show after ~3 s
   (a0) ours: Fit to the solo with NO model (--isolate-finder off: what a fresh install gets before any song was split;
-       the stereo-coherence guess from the mix alone); (a0e) the same run with an EMPTY private models folder (must
-       give the same band); (a0h) (a0) with its tone-keeping option, Keep harmonics (the kept notes' other partials)
+       the learned guitar share of the mix, GuitarShare.cpp); (a0e) the same run with an EMPTY private models folder
+       (must give the same band); (a0h) (a0) with its tone-keeping option, Keep harmonics (the kept notes' other partials)
+  (a0n) ours: "Played notes" after the no-model fit (--isolate-played: the fit's best band that holds the loop's notes)
+  (a0p) the previous no-model fit (--prev-exe, e.g. 1c91529: the stereo-coherence proxy of round 6 iteration 3)
   (ah) ours: the fit with "Keep harmonics" on (the kept notes' other harmonics at -18 dB)
   (a+) ours: the fit with "Fuller tone" on (the fit then optimizes for that mask)
   (l)  ours: "Note range" after the fit (lowest to highest note the loop's guitar plays often)
@@ -258,6 +260,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default="build/riffrider.exe")
     ap.add_argument("--ref-exe", required=True)
+    ap.add_argument("--prev-exe", default="", help="the previous build for row (a0p) (its no-model fit)")
     ap.add_argument("--cache", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--tracks", default="")
@@ -267,6 +270,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix="fiteval_")
     app, ref = App(a.exe, a.cache), App(a.ref_exe, a.cache)
+    prev = App(a.prev_exe, a.cache) if a.prev_exe else None
     empty = tempfile.mkdtemp(prefix="fiteval_empty_")    # a private cache with NO models folder content
     os.makedirs(os.path.join(empty, "models"), exist_ok=True)
     app_empty = App(a.exe, empty)
@@ -292,7 +296,17 @@ def main():
             fj0 = fit(app, tr, "", ["--isolate-finder", "off"])
             l0, h0 = fj0["fit"]["lowHz"], fj0["fit"]["highHz"]
             fje = fit(app_empty, tr, "")
-            row["fit_spectrum"] = dict(lowHz=l0, highHz=h0, seconds=fj0["fit"]["seconds"], wall=fj0["fit"]["wall"], source=fj0["fit"]["source"],
+            fjn = fit(app, tr, "", ["--isolate-finder", "off", "--isolate-played"])
+            lpn, hpn = fjn["params"]["lowHz"], fjn["params"]["highHz"]
+            row["played"] = dict(lowHz=lpn, highHz=hpn, band=fjn["band"], notesInBand=fjn["notesInBand"])
+            innp = [m for m, _ in tn if lpn <= note_hz(m) <= hpn]
+            namedp = named_notes(fjn["notesInBand"])
+            row["fund_played"] = dict(in_band=innp, named=[librosa.midi_to_note(m, unicode=False) for m in innp if librosa.midi_to_note(m, unicode=False) in namedp])
+            if prev:
+                fjp = fit(prev, tr, "", ["--isolate-finder", "off"])
+                row["fit_prev"] = dict(lowHz=fjp["fit"]["lowHz"], highHz=fjp["fit"]["highHz"])
+            row["fit_spectrum"] = dict(lowHz=l0, highHz=h0, seconds=fj0["fit"]["seconds"], firstSeconds=fj0["fit"].get("firstSeconds", fj0["fit"]["seconds"]),
+                                       wall=fj0["fit"]["wall"], source=fj0["fit"]["source"],
                                        band=fj0["band"], notesInBand=fj0["notesInBand"], harmNotes=fj0["params"]["harmNotes"])
             row["fit_empty"] = dict(lowHz=fje["fit"]["lowHz"], highHz=fje["fit"]["highHz"], source=fje["fit"]["source"], seconds=fje["fit"]["seconds"])
             inb = [m for m, _ in tn if l0 <= note_hz(m) <= h0]
@@ -302,7 +316,9 @@ def main():
             h0spec = spec(l0, h0, ",harm=on" + (",notes=" + "+".join(str(n) for n in hn0) if hn0 else ""))
             oc = oracle_cands(tr)
             fc = fund_oracle_cands(tr, tn) if tn else []
-            specs = [spec(l0, h0), spec(fje["fit"]["lowHz"], fje["fit"]["highHz"]), h0spec, "preset=lead,amount=%g" % AMOUNT]
+            specs = [spec(l0, h0), spec(fje["fit"]["lowHz"], fje["fit"]["highHz"]), h0spec, "preset=lead,amount=%g" % AMOUNT, spec(lpn, hpn)]
+            if prev:
+                specs.append(spec(row["fit_prev"]["lowHz"], row["fit_prev"]["highHz"]))
             specs += [spec(c[1], c[2]) for c in oc] + [spec(c[1], c[2]) for c in fc]
             if not a.fast:
                 fj = fit(app, tr, "")
@@ -331,6 +347,9 @@ def main():
             row["a0"] = sc[spec(l0, h0)]
             row["a0e"] = sc[spec(fje["fit"]["lowHz"], fje["fit"]["highHz"])]
             row["a0h"] = sc[h0spec]
+            row["a0n"] = sc[spec(lpn, hpn)]
+            if prev:
+                row["a0p"] = sc[spec(row["fit_prev"]["lowHz"], row["fit_prev"]["highHz"])]
             row["b0"] = sc["preset=lead,amount=%g" % AMOUNT]
             ko = max((spec(c[1], c[2]) for c in oc), key=lambda k: sc[k]["grr_gain"])
             row["d"] = dict(sc[ko], spec=ko)
@@ -367,6 +386,8 @@ def main():
 ROWS = [("a0", "(a0) ours: Fit to the solo, NO model (listener off; a fresh install)"),
         ("a0e", "(a0e) ours: the same, models folder EMPTY"),
         ("a0h", "(a0h) ours: (a0) with its tone-keeping option (Keep harmonics)"),
+        ("a0n", "(a0n) ours: Played notes after the no-model fit"),
+        ("a0p", "(a0p) the previous no-model fit (stereo-coherence proxy, 1c91529)"),
         ("a", "(a) ours: Fit to the solo, one click, with the guitar listener"), ("a1", "(a1) ours: its first result (one 2 s piece)"),
         ("a_harm", "(ah) ours: (a) with Keep harmonics"), ("a_fuller", "(a+) ours: Fit to the solo with Fuller tone"),
         ("l", "(l) ours: Note range after the fit"),
@@ -389,6 +410,9 @@ def write_table(rows, out):
     same_empty = sum(1 for r in rows if abs(r["fit_empty"]["lowHz"] - r["fit_spectrum"]["lowHz"]) < 1e-6
                      and abs(r["fit_empty"]["highHz"] - r["fit_spectrum"]["highHz"]) < 1e-6)
     tmax = max(r["fit_spectrum"]["seconds"] for r in rows)
+    t1max = max(r["fit_spectrum"].get("firstSeconds", r["fit_spectrum"]["seconds"]) for r in rows)
+    fundn = sum(1 for r in rows if r.get("fund_played", {}).get("in_band"))
+    namedn = sum(1 for r in rows if r.get("fund_played", {}).get("named"))
     checks = [
         ("(a0) mean within 3 dB of (d)", d - a0 <= 3.0, "%+.2f vs %+.2f dB" % (a0, d)),
         ("(a0) mean at least +10 dB", a0 >= 10.0, "%+.2f dB" % a0),
@@ -401,7 +425,15 @@ def write_table(rows, out):
         ("(a0h) mean SI-SDR >= (d)'s", m("a0h", "sisdr") >= m("d", "sisdr"), "%.2f vs %.2f dB" % (m("a0h", "sisdr"), m("d", "sisdr"))),
         ("(a0h) mean gain at least +8 dB", m("a0h", "grr_gain") >= 8.0, "%+.2f dB" % m("a0h", "grr_gain")),
         ("no-model fit final under 3 s per excerpt", tmax < 3.0, "max %.2f s" % tmax),
+        ("no-model fit first handles under 0.5 s per excerpt", t1max < 0.5, "max %.2f s" % t1max),
     ]
+    info = []
+    if have("a0n"):
+        info = [("(a0n) Played notes: band holds a true played fundamental", "%d of %d" % (fundn, n)),
+                ("(a0n) Played notes: readout names a true fundamental in the band", "%d of %d" % (namedn, n)),
+                ("(a0n) Played notes: mean gain / retention / SI-SDR", "%+.2f / %.2f / %.2f dB" % (m("a0n", "grr_gain"), m("a0n", "keep"), m("a0n", "sisdr")))]
+    if have("a0p"):
+        info.append(("(a0) vs the previous no-model fit (a0p), mean gain", "%+.2f vs %+.2f dB" % (a0, m("a0p", "grr_gain"))))
     if have("a"):
         checks.append(("(a) mean at least +13.0 dB", m("a", "grr_gain") >= 13.0, "%+.2f dB" % m("a", "grr_gain")))
     L = ["# Isolate solo, frequency handles only: guitar eval set (%d excerpts, true stems)" % n, "",
@@ -416,6 +448,7 @@ def write_table(rows, out):
         L.append("| %s | %+.1f | %+.1f | %+.1f | %.1f | %.1f |" % (label, g.mean(), g.min(), g.max(), m(k, "keep"), m(k, "sisdr")))
     L += ["", "| check | result | value |", "|---|---|---|"]
     L += ["| %s | %s | %s |" % (c, "PASS" if ok else "FAIL", v) for c, ok, v in checks]
+    L += ["| %s | info | %s |" % (c, v) for c, v in info]
     f3 = lambda x: "%+.1f / %.1f / %.1f" % (x["grr_gain"], x["keep"], x["sisdr"])
     band = lambda sp: "%.0f-%.0f Hz" % tuple(float(v) for v in sp.split(",")[0][2:].split("-"))
     nm = lambda ms: " ".join(librosa.midi_to_note(x, unicode=False) for x in ms) or "none"
@@ -433,8 +466,16 @@ def write_table(rows, out):
         fs = r["fit_spectrum"]
         tn = " ".join("%s %.0f%%" % (librosa.midi_to_note(x, unicode=False), 100 * s) for x, s in r["true_notes"])
         L.append("| %s | %s | %s | %s | %s | %.2f / %.2f | %s |" % (r["track"], tn, nm(r["fund"]["in_band"]), " ".join(r["fund"]["named"]) or "none",
-                                                                fs["notesInBand"], fs["seconds"], fs["seconds"], r["fit_empty"]["source"]))
-    L += ["", "The no-model fit is one step (the spectrum analysis of the loop), so its first and final result are the same."]
+                                                                fs["notesInBand"], fs.get("firstSeconds", fs["seconds"]), fs["seconds"], r["fit_empty"]["source"]))
+    L += ["", "The no-model fit is progressive: the handles first jump to the stereo-coherence guess, then to the learned guitar "
+          "share's band (first / final result, wall time of the analysis in the app)."]
+    if have("a0n"):
+        L += ["", "## Played notes after the no-model fit (the band on the loop's notes)", "",
+              "| track | band | (a0n) | true fundamentals in the band | named by the readout | readout |", "|---|---|---|---|---|---|"]
+        for r in rows:
+            p = r["played"]
+            L.append("| %s | %.0f-%.0f Hz | %s | %s | %s | %s |" % (r["track"], p["lowHz"], p["highHz"], f3(r["a0n"]), nm(r["fund_played"]["in_band"]),
+                                                              " ".join(r["fund_played"]["named"]) or "none", p["notesInBand"]))
     if have("a"):
         L += ["", "## With the guitar listener per track (GRR gain dB / retention dB / SI-SDR dB)", "",
               "| track | fit band | (a) | (a1) | (ah) | (c) | first / final (s) | pieces | notes in the band |", "|---|---|---|---|---|---|---|---|---|"]

@@ -5,6 +5,9 @@ list(APPEND RM_SOURCES
   src/isolate/IsolateFilter.cpp
   src/isolate/SoloFit.h
   src/isolate/SoloFit.cpp
+  src/isolate/GuitarShare.h
+  src/isolate/GuitarShare.cpp
+  src/isolate/GuitarShareTrees.inc
   src/isolate/IsolatePanel.h
   src/isolate/IsolatePanel.cpp
   src/isolate/IsolateCli.cpp
