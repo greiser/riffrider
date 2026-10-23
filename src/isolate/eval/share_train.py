@@ -30,8 +30,11 @@ SET = r"C:/dev/deps/riffrider/media/stemseval/guitar"
 SR = 44100
 
 
+NF = 12          # features (share_features.features(Z, NF)); set from --nf
+
+
 def rows(mix, guitar, rng, keep=0.5):
-    X, pm = sfx.features(sfx.stft(mix))
+    X, pm = sfx.features(sfx.stft(mix), NF)
     pg = (np.abs(sfx.stft(guitar)) ** 2).sum(0)[1:]
     fr = rng.choice(X.shape[1], max(1, int(X.shape[1] * keep)), replace=False)
     return (X[:, fr].reshape(-1, X.shape[-1]), np.clip(pg[:, fr] / pm[:, fr], 0, 1).ravel().astype(np.float32),
@@ -60,13 +63,18 @@ def teacher_rows(a):
                 a0, b0 = off + SR // 2, off + ln - SR // 2      # 0.5 s inside each join (1 s around it)
                 if b0 - a0 > 2 * SR:
                     out.append(rows(m[a0:b0], g[a0:b0], rng))
+    if a.synth:      # share_synth.py: windows with the TRUE guitar (features of all 35 columns, float16)
+        for f in sorted(glob.glob(os.path.join(a.synth, "*.npz"))):
+            z = np.load(f)
+            out.append((z["X"][:, :NF].astype(np.float32), z["y"].astype(np.float32), z["w"] * a.synth_weight))
     X = np.concatenate([r[0] for r in out])
     return X, np.concatenate([r[1] for r in out]), np.concatenate([r[2] for r in out]), len(out)
 
 
-def fit(X, y, w):
+def fit(X, y, w, iters=300, leaves=31):
     from sklearn.ensemble import HistGradientBoostingRegressor
-    return HistGradientBoostingRegressor(max_iter=300, learning_rate=0.1, max_leaf_nodes=31, min_samples_leaf=200, random_state=0).fit(X, y, sample_weight=w)
+    return HistGradientBoostingRegressor(max_iter=iters, learning_rate=0.1, max_leaf_nodes=leaves, min_samples_leaf=200,
+                                         random_state=0).fit(X, y, sample_weight=w)
 
 
 # ---- dev windows (the eval songs OUTSIDE the eval excerpts, true stems) ----
@@ -103,7 +111,7 @@ def dev_windows(model):
             pg, pr = (np.abs(Zg) ** 2).sum((0, 2)), (np.abs(Zm - Zg) ** 2).sum((0, 2))
             if pg.sum() < 0.02 * (pg.sum() + pr.sum()) or pr.sum() < 0.05 * (pg.sum() + pr.sum()):
                 continue        # (almost) no guitar or nothing else: nothing to isolate
-            X, pm = sfx.features(Zm)
+            X, pm = sfx.features(Zm, NF)
             sh = np.clip(model.predict(X.reshape(-1, X.shape[-1])), 0, 1).reshape(pm.shape)
             i3 = np.maximum(1 - X[:, :, 1], np.minimum(1, X[:, :, 3] / 0.4))
             def lt(w):
@@ -183,14 +191,21 @@ def main():
     ap.add_argument("--cat-json", default="")
     ap.add_argument("--model", required=True)
     ap.add_argument("--dev", default="")
+    ap.add_argument("--nf", type=int, default=12, help="features: 12 (iteration 5), 23 or 35 (iteration 6)")
+    ap.add_argument("--synth", default="", help="share_synth.py output: windows with the true guitar")
+    ap.add_argument("--synth-weight", type=float, default=1.0)
+    ap.add_argument("--iters", type=int, default=300)
+    ap.add_argument("--leaves", type=int, default=31)
     a = ap.parse_args()
+    global NF
+    NF = a.nf
     if os.path.exists(a.model):
         m = pickle.load(open(a.model, "rb"))
         print("model", a.model, "(existing)")
     else:
         X, y, w, n = teacher_rows(a)
         print("training rows", len(y), "from", n, "pieces", flush=True)
-        m = fit(X, y, w)
+        m = fit(X, y, w, a.iters, a.leaves)
         pickle.dump(m, open(a.model, "wb"))
         print("trees", m.n_iter_)
     if a.dev:

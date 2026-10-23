@@ -3,6 +3,7 @@
 #include "isolate/IsolateFilter.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <complex>
 #include <thread>
@@ -18,6 +19,7 @@ struct ShareNode {
     int left, right;    // node indices (global)
 };
 #include "isolate/GuitarShareTrees.inc"   // kShareBaseline, kShareTreeCount, kShareRoots[], kShareNodes[]
+static_assert(kShareTreeFeatures == kShareFeatures, "GuitarShareTrees.inc was trained on another feature set");
 
 // out[i] = mean of x[clamp(i + k)] for k = -h..h (scipy.ndimage uniform_filter, mode "nearest").
 void BoxClamp(const double* x, int n, int stride, int h, double* out, std::vector<double>& tmp)
@@ -54,13 +56,43 @@ std::vector<float> Hann(int n)
 
 float PredictShare(const float* x) noexcept
 {
-    double s = kShareBaseline;
-    for (int t = 0; t < kShareTreeCount; ++t) {
-        int i = kShareRoots[t];
-        while (kShareNodes[i].feature >= 0) i = x[kShareNodes[i].feature] <= kShareNodes[i].value ? kShareNodes[i].left : kShareNodes[i].right;
-        s += kShareNodes[i].value;
+    float out = 0.f;
+    PredictShares(x, 1, &out);
+    return out;
+}
+
+void PredictShares(const float* x, int n, float* out) noexcept
+{
+    // Tree-major over the block (each tree's nodes stay in cache for all n cells); per model the same
+    // summation order as one cell at a time, so the result does not depend on the block size.
+    constexpr int kBlock = 256;
+    double s[kBlock], acc[kBlock];
+    for (int b0 = 0; b0 < n; b0 += kBlock) {
+        const int nb = std::min(kBlock, n - b0);
+        const float* xb = x + size_t(b0) * kShareFeatures;
+        std::fill(acc, acc + nb, 0.0);
+        for (int m = 0; m < kShareModelCount; ++m) {
+            std::fill(s, s + nb, kShareBaselines[m]);
+            for (int t = kShareModelFirstTree[m]; t < kShareModelFirstTree[m + 1]; ++t) {
+                const int root = kShareRoots[t];
+                for (int c = 0; c < nb; ++c) {
+                    const float* xc = xb + size_t(c) * kShareFeatures;
+                    int i = root;
+                    while (kShareNodes[i].feature >= 0) i = xc[kShareNodes[i].feature] <= kShareNodes[i].value ? kShareNodes[i].left : kShareNodes[i].right;
+                    s[c] += kShareNodes[i].value;
+                }
+            }
+            for (int c = 0; c < nb; ++c) acc[c] += std::clamp(s[c], 0.0, 1.0);
+        }
+        for (int c = 0; c < nb; ++c) out[b0 + c] = float(acc[c] / kShareModelCount);
     }
-    return float(std::clamp(s, 0.0, 1.0));
+}
+
+double ShareTreesSelfCheck() noexcept
+{
+    double worst = 0.0;
+    for (int r = 0; r < kShareRefCount; ++r) worst = std::max(worst, std::abs(double(PredictShare(kShareRefX[r])) - kShareRefP[r]));
+    return worst;
 }
 
 bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const std::atomic<bool>* cancel, bool keepFeatures)
@@ -163,6 +195,107 @@ bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& o
     }
     for (int t = 0; t < F; ++t)
         for (int k = 1; k < B; ++k) frameMax[size_t(t)] = std::max(frameMax[size_t(t)], ld[size_t(t) * B + k]);
+    // ---- loop context (round 6, iteration 6): what usually lives in this bin over the loop, how the cell
+    // stands against the bins an octave / a twelfth below and an octave above (is it a partial of a lower
+    // note?), how long it lasts, how much bass the loop has, how wide the whole mix is, the frame's level
+    // and timbre. Bins 1..B-1 only (bin 0 is never guitar), as in share_features / s8 in the eval.
+    std::vector<double> binCoh(B, 0.0), binHarm(B, 0.0), binPan(B, 0.0), binSide(B, 0.0), binStd(B, 0.0), binFlux(B, 0.0);
+    double lowDb = 0.0, wideAll = 0.0;
+    std::vector<double> frameRel(F, 0.0), frameCen(F, 0.0);
+    std::vector<std::array<double, 6>> timbre(static_cast<size_t>(F));
+    std::vector<double> sustain(cells, 0.0), rel3(cells, 0.0), rel33(cells, 0.0), env(cells, 0.0), lmax(cells, 0.0);
+    if (NF > 12) {
+        double tot = 0.0, low = 0.0, cohw = 0.0;
+        for (int k = 1; k < B; ++k) {
+            double sw = 0, c = 0, h = 0, pa = 0, si = 0, m1 = 0, m2 = 0, fl = 0;
+            for (int t = 0; t < F; ++t) {
+                const size_t i = size_t(t) * B + k;
+                sw += pm[i];
+                c += c9[i] * pm[i];
+                h += harm[i] * pm[i];
+                pa += apan[i] * pm[i];
+                si += side[i] * pm[i];
+                m1 += ld[i];
+                m2 += ld[i] * ld[i];
+                fl += t > 0 ? std::abs(ld[i] - ld[i - B]) : 0.0;
+            }
+            binCoh[size_t(k)] = c / sw;
+            binHarm[size_t(k)] = h / sw;
+            binPan[size_t(k)] = pa / sw;
+            binSide[size_t(k)] = si / sw;
+            const double mean = m1 / F;
+            binStd[size_t(k)] = std::sqrt(std::max(0.0, m2 / F - mean * mean));
+            binFlux[size_t(k)] = fl / F;
+            tot += sw;
+            cohw += c;
+            if (k * double(kEngineSampleRate) / N < 80.0) low += sw;
+        }
+        lowDb = 10.0 * std::log10(low / tot + 1e-9);
+        wideAll = cohw / tot;
+        // per frame: level against the loop's mean frame level, spectral centroid (log2 Hz), timbre
+        static const double kPiD = 3.14159265358979323846;
+        std::vector<int> band(size_t(B), 0);
+        {
+            double edges[25];
+            for (int j = 0; j < 25; ++j) edges[j] = 40.0 * std::pow(12000.0 / 40.0, j / 24.0);
+            for (int k = 1; k < B; ++k) {
+                const double f = k * double(kEngineSampleRate) / N;
+                int j = int(std::lower_bound(edges, edges + 25, f) - edges) - 1;   // numpy searchsorted (left) - 1
+                band[size_t(k)] = std::clamp(j, 0, 23);
+            }
+        }
+        double meanLev = 0.0;
+        for (int t = 0; t < F; ++t) {
+            double s = 0, cw = 0, bp[24] = {};
+            for (int k = 1; k < B; ++k) {
+                const double e = pm[size_t(t) * B + k];
+                s += e;
+                cw += e * std::log2(k * double(kEngineSampleRate) / N);
+                bp[band[size_t(k)]] += e;
+            }
+            frameRel[size_t(t)] = 10.0 * std::log10(s);
+            meanLev += frameRel[size_t(t)];
+            frameCen[size_t(t)] = cw / s;
+            double lb[24];
+            for (int j = 0; j < 24; ++j) lb[j] = 10.0 * std::log10(bp[j] + 1e-12);
+            for (int c = 1; c <= 6; ++c) {   // DCT-II, orthonormal (scipy norm="ortho"), coefficients 1..6
+                double v = 0;
+                for (int j = 0; j < 24; ++j) v += lb[j] * std::cos(kPiD * c * (2 * j + 1) / 48.0);
+                timbre[size_t(t)][size_t(c - 1)] = v * std::sqrt(2.0 / 24.0);
+            }
+        }
+        meanLev /= F;
+        for (int t = 0; t < F; ++t) frameRel[size_t(t)] -= meanLev;
+        // time context of the level: min over +-3 frames (how long it lasts), means over 3 and 33 frames
+        std::vector<double> m3(cells), m33(cells), e33(cells);
+        for (int k = 0; k < B; ++k) {
+            BoxClamp(ld.data() + k, F, B, 1, m3.data() + k, tmp);
+            BoxClamp(ld.data() + k, F, B, 16, m33.data() + k, tmp);
+        }
+        for (int t = 0; t < F; ++t) BoxClamp(ld.data() + size_t(t) * B, B, 1, 16, e33.data() + size_t(t) * B, tmp);
+        for (int t = 0; t < F; ++t)
+            for (int k = 1; k < B; ++k) {
+                const size_t i = size_t(t) * B + k;
+                double mn = ld[i];
+                for (int d = -3; d <= 3; ++d) mn = std::min(mn, ld[size_t(std::clamp(t + d, 0, F - 1)) * B + k]);
+                sustain[i] = mn - ld[i];
+                rel3[i] = ld[i] - m3[i];
+                rel33[i] = ld[i] - m33[i];
+                lmax[i] = std::max({ld[i], ld[size_t(t) * B + std::max(k - 1, 1)], ld[size_t(t) * B + std::min(k + 1, B - 1)]});
+            }
+        // the envelope (mean over 33 neighboring bins) uses bins 1..B-1 only, clamped at both ends
+        for (int t = 0; t < F; ++t) {
+            std::vector<double> row(ld.begin() + std::ptrdiff_t(size_t(t) * B + 1), ld.begin() + std::ptrdiff_t(size_t(t) * B + B));
+            std::vector<double> sm(row.size());
+            BoxClamp(row.data(), int(row.size()), 1, 16, sm.data(), tmp);
+            for (int k = 1; k < B; ++k) env[size_t(t) * B + k] = ld[size_t(t) * B + k] - sm[size_t(k - 1)];
+        }
+    }
+    // level of the bin nearest ratio x k (max over its neighbors), bins 1..B-1
+    auto relAt = [&](int t, int k, double ratio) {
+        const int j = std::clamp(int(std::nearbyint(k * ratio)), 1, B - 1);   // half to even, like numpy's round
+        return ld[size_t(t) * B + k] - lmax[size_t(t) * B + j];
+    };
     // features -> trees, spread over worker threads (rows of frames)
     out.share.assign(cells, 0.f);
     if (keepFeatures) out.features.assign(cells * NF, 0.f);
@@ -180,23 +313,71 @@ bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& o
         x[9] = float(side[i]);
         x[10] = float(ld[i] - longDb[size_t(k)]);
         x[11] = float(c3[i]);
+        if (NF <= 12) return;
+        x[12] = float(binCoh[size_t(k)]);
+        x[13] = float(binHarm[size_t(k)]);
+        x[14] = float(binPan[size_t(k)]);
+        x[15] = float(binSide[size_t(k)]);
+        x[16] = float(relAt(t, k, 0.5));
+        x[17] = float(relAt(t, k, 1.0 / 3.0));
+        x[18] = float(relAt(t, k, 2.0));
+        x[19] = float(sustain[i]);
+        x[20] = float(lowDb);
+        x[21] = float(wideAll);
+        x[22] = float(frameRel[size_t(t)]);
+        if (NF <= 23) return;
+        x[23] = float(binStd[size_t(k)]);
+        x[24] = float(binFlux[size_t(k)]);
+        x[25] = float(rel3[i]);
+        x[26] = float(rel33[i]);
+        x[27] = float(env[i]);
+        x[28] = float(std::log2(double(k) * kEngineSampleRate / N) - frameCen[size_t(t)]);
+        for (int c = 0; c < 6; ++c) x[29 + c] = float(timbre[size_t(t)][size_t(c)]);
     };
-    const int threads = std::clamp(int(std::thread::hardware_concurrency()) - 1, 1, 8);
+    const int threads = std::clamp(int(std::thread::hardware_concurrency()) - 1, 1, 15);
+    // Loops longer than kShareFullFrames frames (~15 s): the trees run on every stride-th frame and the
+    // frames between take their left neighbor's shares (the dev-set fit time stays under 3 s for 25 s;
+    // shorter loops are analyzed frame by frame). Features with a time context still see every frame.
+    const int stride = keepFeatures ? 1 : (F + kShareFullFrames - 1) / kShareFullFrames;
     std::vector<std::thread> pool;
     for (int w = 0; w < threads; ++w)
         pool.emplace_back([&, w] {
-            float x[NF];
-            for (int t = w; t < F; t += threads) {
+            std::vector<float> xs(size_t(B - 1) * NF);   // one frame of cells (bins 1..B-1)
+            for (int t = w * stride; t < F; t += threads * stride) {
                 if (cancel && *cancel) return;
-                for (int k = 1; k < B; ++k) {
-                    feat(t, k, x);
-                    out.share[size_t(t) * B + k] = PredictShare(x);
-                    if (keepFeatures) std::copy(x, x + NF, out.features.begin() + std::ptrdiff_t((size_t(t) * B + k) * NF));
-                }
+                for (int k = 1; k < B; ++k) feat(t, k, xs.data() + size_t(k - 1) * NF);
+                PredictShares(xs.data(), B - 1, out.share.data() + size_t(t) * B + 1);
+                if (keepFeatures) std::copy(xs.begin(), xs.end(), out.features.begin() + std::ptrdiff_t((size_t(t) * B + 1) * NF));
             }
         });
     for (auto& th : pool) th.join();
+    for (int t = 0; t < F; ++t)
+        if (t % stride) std::copy_n(out.share.begin() + std::ptrdiff_t(size_t(t - t % stride) * B), B, out.share.begin() + std::ptrdiff_t(size_t(t) * B));
     return !(cancel && *cancel);
+}
+
+std::shared_ptr<const HarmShareGrid> MakeHarmShareGrid(const ShareMap& m)
+{
+    constexpr int B = kShareBins, NB = kShareN / 2 + 1;
+    if (m.frames <= 0 || m.share.size() < size_t(m.frames) * B || m.power.size() < size_t(m.frames) * NB) return nullptr;
+    auto g = std::make_shared<HarmShareGrid>();
+    g->start = m.start;
+    g->hop = kShareHop;
+    g->window = kShareN;
+    g->frames = m.frames;
+    g->bins = B;
+    g->share = m.share;
+    g->mean.assign(size_t(B), 0.f);
+    for (int k = 1; k < B; ++k) {
+        double sw = 0, ss = 0;
+        for (int f = 0; f < m.frames; ++f) {
+            const double e = m.power[size_t(f) * NB + k];
+            sw += e;
+            ss += e * m.share[size_t(f) * B + k];
+        }
+        g->mean[size_t(k)] = sw > 0 ? float(ss / sw) : 0.f;
+    }
+    return g;
 }
 
 std::vector<float> MaskedGuitar(const AudioData& mix, const ShareMap& m, int64_t a, int64_t b)

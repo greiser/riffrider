@@ -95,6 +95,9 @@ struct FitResult {
     double seconds = 0;            // wall time
     std::vector<LoopNote> notes;   // notes of the loop (strongest first)
     double playedLowHz = 0, playedHighHz = 0;   // "Played notes": best band on the loop notes (0 = none)
+    // Fit without a model: the learned guitar share per cell of the range, so "Keep harmonics" keeps the
+    // kept notes' partials only where and when the guitar plays there (null otherwise: the plain comb).
+    std::shared_ptr<const HarmShareGrid> harmShare;
     std::shared_ptr<const FitSpectra> spectra;
 };
 

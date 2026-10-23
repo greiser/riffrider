@@ -213,6 +213,16 @@ void IsolateFilter::setGuitarStem(AudioDataPtr stem, int64_t offset)
     m_stem = m_stemHold[0].get();
 }
 
+void IsolateFilter::setHarmShare(std::shared_ptr<const HarmShareGrid> grid)
+{
+    if (grid.get() == m_harmGrid.load()) return;
+    // Like the guitar stem: the previous grid stays alive until the next change, so a hop the audio
+    // thread is computing right now never reads a freed table.
+    m_harmGridHold[1] = std::move(m_harmGridHold[0]);
+    m_harmGridHold[0] = std::move(grid);
+    m_harmGrid = m_harmGridHold[0].get();
+}
+
 void IsolateFilter::snap() { m_snap = true; }
 
 void IsolateFilter::setSweep(std::vector<SweepPoint> pts)
@@ -353,9 +363,21 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
     {
         const bool jump = m_g.mix == 0.0 || m_lastK == INT64_MIN;
         if (m_harmAny.load(std::memory_order_acquire) || m_g.harm) {
+            // Following the guitar: the share row of the analysis frame centered nearest this hop's
+            // window (centered on k x kHop), else the range's share per bin.
+            const HarmShareGrid* hg = m_harmGrid.load(std::memory_order_acquire);
+            const float* row = nullptr;
+            int rowBins = 0;
+            if (hg && hg->frames > 0 && hg->bins > 0) {
+                const double fpos = double(k * kHop - hg->start - hg->window / 2) / double(hg->hop);
+                const int64_t f = int64_t(std::floor(fpos + 0.5));
+                row = f >= 0 && f < hg->frames ? hg->share.data() + size_t(f) * size_t(hg->bins) : hg->mean.data();
+                rowBins = hg->bins;
+            }
             bool any = false;
             for (int b = 0; b < kBins; ++b) {
-                const float tv = m_harmTarget[b].load(std::memory_order_relaxed);
+                float tv = m_harmTarget[b].load(std::memory_order_relaxed);
+                if (row) tv *= b < rowBins ? row[b] : 0.f;
                 float& v = m_harmG[size_t(b)];
                 v = jump ? tv : v + (tv - v) * float(kGlide);
                 if (std::abs(tv - v) < 1e-5f) v = tv;
@@ -449,7 +471,8 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
 }
 
 // ---------------------------------------------------------------------------
-std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other)
+std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other,
+                                    std::shared_ptr<const HarmShareGrid> harmShare)
 {
     std::vector<float> out;
     if (!mix || !other) return out;
@@ -458,6 +481,7 @@ std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, co
     q.on = true;
     q.useStem = false;
     f->setParams(q);
+    f->setHarmShare(std::move(harmShare));
     f->snap();
     BufferSource mixSrc(mix), otherSrc(other);
     f->setApplyTo(&otherSrc);

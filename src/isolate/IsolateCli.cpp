@@ -47,6 +47,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -126,8 +127,10 @@ bool ParseNote(const std::string& s, int& midi)
     return midi >= 0 && midi <= 127;
 }
 
-// "f=700-5000,amount=-40,pan=-0.2..0.4,edge=0.17,stem=on,off"
-bool ParseSpec(const std::string& spec, Params& p, std::string& err)
+// "f=700-5000,amount=-40,pan=-0.2..0.4,edge=0.17,stem=on,off". shareA / shareB (--isolate-batch only):
+// "harmshare=A:B" = Keep harmonics weighted by the learned guitar share of seconds A:B of the loaded song,
+// what the panel uses after Fit to the solo from the mix alone over A:B.
+bool ParseSpec(const std::string& spec, Params& p, std::string& err, double* shareA = nullptr, double* shareB = nullptr)
 {
     p.on = true;
     for (const auto& item : Split(spec, ",")) {
@@ -169,6 +172,15 @@ bool ParseSpec(const std::string& spec, Params& p, std::string& err)
                 if (!ParseNote(Trim(n), m)) { err = "bad note '" + n + "' (MIDI number or name like F#4)"; return false; }
                 p.harmNotes.push_back(m);
             }
+        } else if (k == "harmshare") {
+            const auto colon = v.find(':');
+            double a = 0, b = 0;
+            if (!shareA || colon == std::string::npos || !ParseNum(v.substr(0, colon), a) || !ParseNum(v.substr(colon + 1), b) || b <= a) {
+                err = shareA ? "bad harmshare '" + v + "' (seconds A:B)" : "harmshare=A:B is for --isolate-batch";
+                return false;
+            }
+            *shareA = a;
+            *shareB = b;
         } else if (k == "preset") {
             const Preset* pr = FindPreset(v);
             if (!pr) { err = "unknown preset '" + v + "'"; return false; }
@@ -203,7 +215,8 @@ std::string ParamsJson(const Params& p)
     return s + "]}";
 }
 
-bool ApplyFiles(const Params& p, const AudioDataPtr& mix, const std::string& list, std::string& err)
+bool ApplyFiles(const Params& p, const AudioDataPtr& mix, const std::string& list, std::string& err,
+                std::shared_ptr<const HarmShareGrid> harmShare = nullptr)
 {
     for (const auto& pair : Split(list, ",;")) {
         const auto eq = pair.find('=');
@@ -211,7 +224,7 @@ bool ApplyFiles(const Params& p, const AudioDataPtr& mix, const std::string& lis
         const std::string in = Trim(pair.substr(0, eq)), out = Trim(pair.substr(eq + 1));
         DecodeResult r = DecodeAudioFile(in);
         if (!r.audio) { err = "cannot read " + in + ": " + r.error; return false; }
-        std::vector<float> y = ApplyMaskOffline(p, mix, r.audio);
+        std::vector<float> y = ApplyMaskOffline(p, mix, r.audio, harmShare);
         // Same timeline as the song: an input longer than the song is cut, a shorter one padded.
         if (!WriteWavFile(out, y.data(), int64_t(y.size() / kChannels), kEngineSampleRate, kChannels, true)) {
             err = "cannot write " + out;
@@ -576,6 +589,39 @@ void SelfTest(CliContext& c)
                       h3[0], h3[1], other[0], other[1], in[0], in[1]);
         t.check(h3[0] < -35 && h3[1] > -20 && h3[1] < -15 && other[1] < -35 && std::abs(in[1]) < 0.3,
                 "Keep harmonics keeps the kept notes' other harmonics at -18 dB, nothing else", buf);
+        // 7b'. Following the guitar (a fit from the mix alone hands its share per cell to the filter): the
+        //      same 660 Hz partial comes up only while the grid says guitar there (share 1 in the first
+        //      second, 0 in the second), and the switch between the two glides (no step).
+        {
+            auto g = std::make_shared<HarmShareGrid>();
+            g->start = 0;
+            g->frames = int(2 * sr / g->hop);
+            g->bins = 600;
+            g->share.assign(size_t(g->frames) * g->bins, 0.f);
+            for (int fr = 0; fr < g->frames; ++fr)
+                if ((fr * g->hop + g->window / 2) < sr) std::fill_n(g->share.begin() + std::ptrdiff_t(size_t(fr) * g->bins), g->bins, 1.f);
+            g->mean.assign(size_t(g->bins), 0.5f);
+            IsolateFilter f;
+            Params p;
+            p.on = true;
+            p.lowHz = 400;
+            p.highHz = 500;
+            p.amountDb = -40;
+            p.harmonics = true;
+            p.harmNotes = KeptNotes({{57, 0.5}}, p.lowHz, p.highHz);
+            f.setParams(p);
+            f.setHarmShare(g);
+            f.snap();
+            auto y = RunFilter(f, a);
+            const double ref = 20 * std::log10(0.2);
+            const double on1 = ToneDb(y, 0, 660, int64_t(sr * 0.2), int64_t(sr * 0.8)) - ref;
+            const double off1 = ToneDb(y, 0, 660, int64_t(sr * 1.2), int64_t(sr * 1.8)) - ref;
+            const double in1 = ToneDb(y, 0, 440, int64_t(sr * 1.2), int64_t(sr * 1.8)) - ref;
+            std::snprintf(buf, sizeof buf, "660 Hz while the share says guitar %+.1f dB, while it says not %+.1f dB; 440 Hz in the band %+.2f dB",
+                          on1, off1, in1);
+            t.check(on1 > -20 && on1 < -15 && off1 < -35 && std::abs(in1) < 0.3 && f.hasHarmShare(),
+                    "Keep harmonics follows the guitar: a kept partial only where and while the fit's share says guitar", buf);
+        }
     }
     // 7c. Note range and the spectrum-only first guess.
     {
@@ -616,15 +662,7 @@ void SelfTest(CliContext& c)
     // 7d. The learned guitar share (Fit to the solo without a model): the compiled-in trees give the
     // values the training script's model gives (share_export.py), and a 13 s loop is analyzed quickly.
     {
-        struct Ref { float x[kShareFeatures]; double p; };
-        static const Ref refs[] = {
-            {{9.78604317f,0.886723697f,0.982661128f,0.192369089f,0.994295776f,-13.7078133f,16.7410603f,18.162487f,0.342248559f,0.0855181068f,2.06171894f,0.968884349f}, 0.147480},
-            {{11.2229071f,0.671339631f,0.841455579f,0.0950149894f,0.540759504f,-27.4421673f,4.44697428f,0.164846107f,-1.06989837f,0.0770332366f,-4.93177605f,0.385453343f}, 0.316002},
-            {{12.6621103f,0.895692468f,0.719926298f,0.176281676f,0.534825027f,-46.7664452f,-3.25477934f,1.81295455f,1.87060809f,0.0368223712f,-12.2908163f,0.757686555f}, 0.000000},
-            {{8.82080841f,0.930262566f,0.959453046f,0.0819737986f,0.228661075f,-26.1133518f,-1.44935799f,-1.5520215f,13.1276827f,0.00965783931f,-10.9188442f,0.949163735f}, 0.235837},
-        };
-        double worst = 0;
-        for (const auto& r : refs) worst = std::max(worst, std::abs(double(PredictShare(r.x)) - r.p));
+        const double worst = ShareTreesSelfCheck();
         std::snprintf(buf, sizeof buf, "largest difference to the training script's model %.6f on 4 cells", worst);
         t.check(worst < 1e-4, "Learned guitar share: the compiled-in trees match the trained model", buf);
         const int64_t n = int64_t(sr * 13);
@@ -1020,14 +1058,26 @@ void Apply(CliContext& c)
         if (!f) { c.fail("--isolate-batch: cannot read " + *s); return; }
         std::string line;
         int n = 0;
+        std::map<std::pair<int64_t, int64_t>, std::shared_ptr<const HarmShareGrid>> grids;   // per harmshare range
         while (std::getline(f, line)) {
             line = Trim(line);
             if (line.empty() || line[0] == '#') continue;
             const auto bar = line.find('|');
             if (bar == std::string::npos) { c.fail("--isolate-batch: line without '|': " + line); return; }
             Params q;
-            if (!ParseSpec(Trim(line.substr(0, bar)), q, err)) { c.fail("--isolate-batch: " + err + " in: " + line); return; }
-            if (!ApplyFiles(q, c.app.track(), line.substr(bar + 1), err)) { c.fail("--isolate-batch: " + err); return; }
+            double sa = -1, sb = -1;
+            if (!ParseSpec(Trim(line.substr(0, bar)), q, err, &sa, &sb)) { c.fail("--isolate-batch: " + err + " in: " + line); return; }
+            std::shared_ptr<const HarmShareGrid> grid;
+            if (sb > sa) {
+                const auto key = std::make_pair(SecondsToFrames(sa), SecondsToFrames(sb));
+                if (!grids.count(key)) {
+                    ShareMap m;
+                    if (!EstimateGuitarShare(*c.app.track(), key.first, key.second, m)) { c.fail("--isolate-batch: harmshare range too short"); return; }
+                    grids[key] = MakeHarmShareGrid(m);
+                }
+                grid = grids[key];
+            }
+            if (!ApplyFiles(q, c.app.track(), line.substr(bar + 1), err, grid)) { c.fail("--isolate-batch: " + err); return; }
             ++n;
         }
         Log("isolate-batch: %d settings applied", n);
@@ -1038,6 +1088,7 @@ void Apply(CliContext& c)
         o << "{\n  \"params\": " << ParamsJson(ip->params()) << ",\n  \"panelOpen\": " << (pp->isolateShown() ? "true" : "false")
           << ",\n  \"guitarStemAvailable\": " << (ip->stemAvailable() ? "true" : "false") << ",\n  \"matchingPreset\": \"" << ip->matchingPreset()
           << "\",\n  \"addedLatencyMs\": 0,\n  \"stftWindow\": " << IsolateFilter::kN << ",\n  \"stftHop\": " << IsolateFilter::kHop
+          << ",\n  \"harmFollowsGuitar\": " << (ip->filter().hasHarmShare() ? "true" : "false")
           << ",\n  \"snap\": " << (ip->snap() ? "true" : "false") << ",\n  \"band\": \"" << ip->bandSummary() << "\",\n  \"notesInBand\": \""
           << ip->notesSummary() << "\"";
         const FitResult& r = ip->lastFit();

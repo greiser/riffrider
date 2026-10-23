@@ -473,7 +473,7 @@ void StemsPanel::onAudioEdited(const AudioDataPtr& audio, bool matchesFile)
         if (checkFile) {
             const std::string fileHash = HashFileSha256(path);
             const bool fileHadStems = !fileHash.empty() && !StemCache::Find(fileHash, model).empty();
-            wxTheApp->CallAfter([this, alive, gen, fileHash, fileHadStems] {
+            if (wxTheApp) wxTheApp->CallAfter([this, alive, gen, fileHash, fileHadStems] {
                 if (alive.expired()) return;
                 if (!fileHash.empty() && m_fileHash.empty()) m_fileHash = fileHash;
                 if (gen != m_gen || !fileHadStems || m_stale) return;
@@ -495,7 +495,7 @@ void StemsPanel::onAudioEdited(const AudioDataPtr& audio, bool matchesFile)
             sha.update(p + at, std::min(kChunk, n - at) * sizeof(float));
         }
         std::string hash = sha.hex();
-        wxTheApp->CallAfter([this, alive, gen, hash] {
+        if (wxTheApp) wxTheApp->CallAfter([this, alive, gen, hash] {
             if (alive.expired() || gen != m_gen) return;
             Log("stems: edited audio sha256 %s", hash.c_str());
             onHashed(gen, hash);
@@ -531,7 +531,7 @@ void StemsPanel::onTrack(const AudioDataPtr& audio, const std::string& path)
         const auto t0 = std::chrono::steady_clock::now();
         std::string hash = HashFileSha256(path);
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-        wxTheApp->CallAfter([this, alive, gen, hash, ms] {
+        if (wxTheApp) wxTheApp->CallAfter([this, alive, gen, hash, ms] {
             if (alive.expired()) return;
             Log("stems: sha256 %s (%.0f ms)", hash.c_str(), ms);
             if (gen == m_gen) m_fileHash = hash;
@@ -543,6 +543,11 @@ void StemsPanel::onTrack(const AudioDataPtr& audio, const std::string& path)
 void StemsPanel::onHashed(unsigned gen, const std::string& hash)
 {
     if (gen != m_gen) return;
+    // A busy automated run delivers the hash only while the window is already closing: start no loader
+    // thread then (it would post its result to an app that no longer exists: a crash at exit).
+    if (wxWindow* top = wxGetTopLevelParent(this);
+        IsBeingDeleted() || (top && (top->IsBeingDeleted() || (wxTheApp && wxTheApp->IsScheduledForDestruction(top)))))
+        return;
     if (hash.empty()) {
         m_phase = Phase::Failed;
         m_error = "Could not read the file to identify it.";
@@ -613,7 +618,7 @@ void StemsPanel::loadStemSet(const StemSet& set)
         int64_t offset = 0;
         if (err.empty() && track) offset = FindOffset(*track, *mix);
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-        wxTheApp->CallAfter([=, this, stems = std::move(stems), peaks = std::move(peaks)]() mutable {
+        if (wxTheApp) wxTheApp->CallAfter([=, this, stems = std::move(stems), peaks = std::move(peaks)]() mutable {
             if (alive.expired() || gen != m_gen) return;
             if (!err.empty()) {
                 Log("stems: load failed: %s", err.c_str());

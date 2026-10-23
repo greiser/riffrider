@@ -120,6 +120,14 @@ bool WriteWavFile(const std::string& pathUtf8, const float* interleaved, int64_t
         }
     }
     ma_encoder_uninit(&enc);
+    // A full disk can fail only when the file is closed (buffered writes report success), which the
+    // encoder does not pass on: check the length, so no caller takes a header-only file for audio.
+    if (ok) {
+        const wxULongLong want = wxULongLong(uint64_t(frames) * uint64_t(channels) * (asFloat ? 4u : 2u));
+        const wxULongLong got = wxFileName::GetSize(wxString::FromUTF8(pathUtf8));
+        ok = got != wxInvalidSize && got >= want;
+    }
+    if (!ok) RemoveFileIfExists(wxString::FromUTF8(pathUtf8));
     return ok;
 }
 

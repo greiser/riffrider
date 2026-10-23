@@ -2,31 +2,36 @@
     {
         "case":  "lead-50",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.3 us, p50 2.7, p99 7.3, p99.9 14.9 (0.1% of budget), max 122.7 us (1.2% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6008 blocks of 10000 us audio: mean 1490 us, p99 2632, p99.9 2945, max 11498 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.3 us, p50 2.7, p99 7.3, p99.9 14.6 (0.1% of budget), max 37.2 us (0.4% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6008 blocks of 10000 us audio: mean 1488 us, p99 2618, p99.9 3091, max 10905 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
     },
     {
         "case":  "box-125-loop",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.1 us, p50 2.6, p99 6.9, p99.9 15.3 (0.2% of budget), max 29.1 us (0.3% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6005 blocks of 10000 us audio: mean 2049 us, p99 2804, p99.9 5053, max 15923 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.2 us, p50 2.8, p99 6.7, p99.9 13.1 (0.1% of budget), max 18.7 us (0.2% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6005 blocks of 10000 us audio: mean 2048 us, p99 2817, p99.9 4916, max 15194 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
     },
     {
         "case":  "guitar-stem-75",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.2 us, p50 2.7, p99 6.7, p99.9 16.1 (0.2% of budget), max 95.4 us (1.0% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 1807 us, p99 2732, p99.9 4131, max 13429 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.4 us, p50 2.8, p99 7.4, p99.9 15.8 (0.2% of budget), max 121.4 us (1.2% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 1813 us, p99 2819, p99.9 4070, max 13681 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
     },
     {
         "case":  "live-ui-changes",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.2 us, p50 2.7, p99 7.4, p99.9 14.3 (0.1% of budget), max 117.7 us (1.2% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6031 blocks of 10000 us audio: mean 1683 us, p99 3106, p99.9 6038, max 13370 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 30.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.3 us, p50 2.8, p99 7.7, p99.9 14.9 (0.1% of budget), max 25.0 us (0.2% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6031 blocks of 10000 us audio: mean 1686 us, p99 3059, p99.9 5739, max 13503 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 30.0 ms"
     },
     {
         "case":  "fuller-fit-running",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 10.0 us, p50 6.2, p99 108.6, p99.9 178.2 (1.8% of budget), max 323.1 us (3.2% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 2227 us, p99 4426, p99.9 5878, max 13970 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 8.4 us, p50 3.4, p99 112.4, p99.9 172.3 (1.7% of budget), max 209.3 us (2.1% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 2057 us, p99 4438, p99.9 5818, max 13855 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
     },
     {
         "case":  "harm-listen-ahead",
         "exit":  0,
-        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 8.3 us, p50 3.0, p99 122.2, p99.9 178.8 (1.8% of budget), max 195.1 us (2.0% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 1935 us, p99 4198, p99.9 5702, max 12795 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 40.0 ms"
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 8.3 us, p50 3.4, p99 116.8, p99.9 175.8 (1.8% of budget), max 185.0 us (1.9% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 1908 us, p99 3949, p99.9 5612, max 13090 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms"
+    },
+    {
+        "case":  "harm-follows-guitar",
+        "exit":  0,
+        "summary":  "[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 3.3 us, p50 2.7, p99 6.6, p99.9 13.9 (0.1% of budget), max 90.1 us (0.9% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 1768 us, p99 2673, p99.9 3939, max 13318 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms"
     }
 ]

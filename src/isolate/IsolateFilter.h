@@ -78,6 +78,20 @@ inline constexpr int kHarmPartials = 10;
 // Weight 0..1 of the harmonic comb of `notes` at `hz` (max over the notes' partials up to 10 kHz).
 double HarmonicWeight(double hz, const std::vector<int>& notes) noexcept;
 
+// "Keep harmonics" that follows the guitar (round 6, iteration 6): the guitar share per cell of the range
+// Fit to the solo analyzed without a model (the learned share, GuitarShare.h), on the source timeline. A kept
+// partial then sounds at harmDb x the share of its bin at that moment, so whatever else plays at the
+// guitar's partials (voices, keys, cymbals) stays turned down with the rest, and the comb opens only while
+// the guitar plays there. Outside the analyzed range each bin uses the range's share. Built off the audio
+// thread; the filter only reads it.
+struct HarmShareGrid {
+    int64_t start = 0;            // source frame where the first analysis window starts
+    int hop = 1024, window = 2048;
+    int frames = 0, bins = 0;     // bin b = b x sample rate / window (the filter's own bins)
+    std::vector<float> share;     // frames x bins, 0..1
+    std::vector<float> mean;      // bins: the range's guitar share (power weighted)
+};
+
 struct Preset {
     const char* id;
     const char* label;
@@ -130,6 +144,9 @@ public:
     // Guitar stem for "Use the guitar stem" (null = none). stemFrame = pos - offset.
     void setGuitarStem(AudioDataPtr stem, int64_t offset);
     bool hasGuitarStem() const { return m_stem.load() != nullptr; }
+    // Keep harmonics weighted by the guitar share over time (null = the plain comb at harmDb).
+    void setHarmShare(std::shared_ptr<const HarmShareGrid> grid);
+    bool hasHarmShare() const { return m_harmGrid.load() != nullptr; }
     // Non-RT, nothing playing: jump the glides to the targets (a render starts fully engaged).
     void snap();
     // Testing aid: handle automation on the source timeline (empty = off). Not while playing.
@@ -190,6 +207,8 @@ private:
     bool m_harmOn = false;
     double m_harmDb = -18.0;
     std::atomic<bool> m_harmAny{false};       // any target > 0 (else the glided table is skipped once at 0)
+    std::atomic<const HarmShareGrid*> m_harmGrid{nullptr};
+    std::shared_ptr<const HarmShareGrid> m_harmGridHold[2];   // the current and the previous grid stay alive
 
     // audio-thread state
     Glide m_g;
@@ -204,6 +223,7 @@ private:
 
 // Offline measurement helper: the mask computed from `mix` applied to `other` (both on
 // the same timeline), whole file, glides snapped. Returns interleaved stereo.
-std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other);
+std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other,
+                                    std::shared_ptr<const HarmShareGrid> harmShare = nullptr);
 
 } // namespace rm::isolate

@@ -435,6 +435,22 @@ private:
         const double xl = xOf(p.lowHz), xh = xOf(p.highHz);
         const double gOut = OutsideGain(p.amountDb, p.mute);
         const double harmLvl = std::pow(10.0, p.harmDb / 20.0);
+        // Keep harmonics as the filter applies it: after a fit from the mix alone each kept partial is
+        // weighted by the fit's guitar share at the playhead (the same lookup as IsolateFilter).
+        const HarmShareGrid* hg = p.harmonics ? m_owner->lastFit().harmShare.get() : nullptr;
+        const float* hrow = nullptr;
+        if (hg && hg->frames > 0 && hg->bins > 0) {
+            const int64_t f = int64_t(std::floor(double(L.pos - hg->start - hg->window / 2) / hg->hop + 0.5));
+            hrow = f >= 0 && f < hg->frames ? hg->share.data() + size_t(f) * size_t(hg->bins) : hg->mean.data();
+        }
+        auto harmKeep = [&](double hz) {
+            double w = harmLvl * HarmonicWeight(hz, p.harmNotes);
+            if (hrow && w > 0) {
+                const int b = int(std::lround(hz * hg->window / L.sampleRate));
+                w *= b >= 0 && b < hg->bins ? hrow[b] : 0.0;
+            }
+            return w;
+        };
 
         // live spectrum: input (gray) and what you hear (accent)
         if (L.valid) {
@@ -454,14 +470,14 @@ private:
                     vin = L.db[size_t(b0)] * (1 - t) + L.db[size_t(b0 + 1)] * t;
                     const double pan = L.pan[size_t(b0)] * (1 - t) + L.pan[size_t(b0 + 1)] * t;
                     double keep = KeepWeight(hzOf(x), p.lowHz, p.highHz, p.edgeOct, p.fuller ? 1.0 : 0.0);
-                    if (p.harmonics) keep = std::max(keep, harmLvl * HarmonicWeight(hzOf(x), p.harmNotes));
+                    if (p.harmonics) keep = std::max(keep, harmKeep(hzOf(x)));
                     if (p.panOn) keep *= PanWeight(pan, p.panLo, p.panHi);
                     vout = vin + 20.0 * std::log10(std::max(1e-6, gOut + (1 - gOut) * keep));
                 } else {
                     for (int b = ba; b <= bb; ++b) {
                         vin = std::max(vin, double(L.db[size_t(b)]));
                         double keep = KeepWeight(b * binHz, p.lowHz, p.highHz, p.edgeOct, p.fuller ? 1.0 : 0.0);
-                        if (p.harmonics) keep = std::max(keep, harmLvl * HarmonicWeight(b * binHz, p.harmNotes));
+                        if (p.harmonics) keep = std::max(keep, harmKeep(b * binHz));
                         if (p.panOn) keep *= PanWeight(L.pan[size_t(b)], p.panLo, p.panHi);
                         vout = std::max(vout, L.db[size_t(b)] + 20.0 * std::log10(std::max(1e-6, gOut + (1 - gOut) * keep)));
                     }
@@ -529,9 +545,25 @@ private:
             gc->SetBrush(wxBrush(A(kGuitarColor, 150)));
             gc->DrawRoundedRectangle(ga, y, gb - ga, FromDIP(3), FromDIP(1.5));
             gc->SetFont(ui::Font(ui::Type::Small), A(kGuitarColor, 220));
-            double w, h;
-            gc->GetTextExtent("GUITAR NOTES E2-E6", &w, &h);
-            gc->DrawText("GUITAR NOTES E2-E6", ga + FromDIP(4), y - h - FromDIP(1));
+            // The caption goes on a free stretch of the line: never across the band (its handle lines and
+            // the labels of the loop notes in it), so the two never overprint. Left of the band first, then
+            // right of it; shortened, or left out, when neither stretch is wide enough.
+            const double pad = FromDIP(16);
+            const double bandA = std::max(xl - pad, double(pr.x)), bandB = std::min(xh + pad, double(pr.GetRight()));
+            const std::pair<double, double> spans[] = {{ga + FromDIP(4), std::min(gb, bandA)}, {std::max(ga, bandB), gb - FromDIP(4)}};
+            const wxString captions[] = {"GUITAR NOTES E2-E6", "GUITAR E2-E6"};
+            bool drawn = false;
+            for (const wxString& t : captions) {
+                double w, h;
+                gc->GetTextExtent(t, &w, &h);
+                for (int i = 0; i < 2 && !drawn; ++i) {
+                    const auto [a, b] = spans[i];
+                    if (b - a < w) continue;
+                    gc->DrawText(t, i == 1 ? b - w : a, y - h - FromDIP(1));
+                    drawn = true;
+                }
+                if (drawn) break;
+            }
         }
 
         // notes the loop plays (after a fit): bright inside the band, labeled; dim outside
@@ -856,9 +888,10 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_fitBtn = new ui::Button(col, wxID_ANY, "Fit to the solo", ui::Icon::Wand, ui::Button::Kind::Primary);
     m_fitBtn->SetToolTip("Set the handles from the loop (or the selection; without either, the 13 s around the playhead): "
                          "finds the band where the guitar is strongest against the rest, keeping as much of the guitar's tone as "
-                         "it can. The handles move at once (a first guess from the spectrum) and again as the guitar listener "
-                         "hears more of the loop (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the "
-                         "click is usually instant). Uses the guitar stem when the song is split. Click again to stop.");
+                         "it can. The handles move at once (a first guess from the stereo image), then to the band the analysis "
+                         "of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears "
+                         "more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel "
+                         "is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.");
     m_lineBtn = new ui::Button(col, wxID_ANY, "Note range", ui::Icon::None, ui::Button::Kind::Chip);
     m_lineBtn->SetToolTip("Set the handles from the lowest to the highest note the loop's guitar plays often (the lead line's "
                           "notes themselves, after a fit). Wider and fuller than Fit to the solo; less isolation.");
@@ -920,7 +953,9 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_harmSw = new ui::Switch(col, wxID_ANY, "Keep harmonics");
     m_harmSw->SetToolTip("The notes the band keeps (their fundamental or an overtone is inside it) also keep their other "
                          "harmonics, outside the band too, at -18 dB: a narrow band keeps the notes' body and does not sound "
-                         "thin. Uses the loop's notes from Fit to the solo.");
+                         "thin. Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up "
+                         "only where and while that analysis hears the guitar there, so voices and keys on the same notes stay "
+                         "down.");
     m_fullerSw = new ui::Switch(col, wxID_ANY, "Fuller tone");
     m_fullerSw->SetToolTip("Keeps an octave either side of the band at -24 dB, so a narrow band keeps the notes' body and overtones "
                            "and does not sound thin (a little less isolation)");
@@ -1024,6 +1059,8 @@ void IsolatePanel::setParams(const Params& in, bool persist)
     // Keep harmonics: the notes the band keeps, from the fit's loop notes (they follow the handles).
     if (!m_fit.notes.empty()) p.harmNotes = KeptNotes(m_fit.notes, p.lowHz, p.highHz);
     m_p = p;
+    // ... and, after a fit from the mix alone, only where and when its analysis hears the guitar
+    m_filter->setHarmShare(m_fit.ok ? m_fit.harmShare : nullptr);
     m_filter->setParams(p);
     if (persist) save();
     if (IsShownOnScreen()) analyzeNow();   // the stereo histogram follows the band
@@ -1526,6 +1563,7 @@ void IsolatePanel::analyzeNow()
     const AudioDataPtr track = app.track();
     if (!track || track->frames() <= 0) { m_live.valid = false; return; }
     const int64_t pos = app.engine().position();
+    m_live.pos = pos;
     const bool moving = pos != m_lastPos;
     m_lastPos = pos;
     const int N = LiveSpectrum::kN;

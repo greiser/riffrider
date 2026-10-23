@@ -386,6 +386,7 @@ FitResult FitFromMixOnly(const AudioData& mix, int64_t a, int64_t b, const Param
     FitResult r = FitFromSpectra(*s, p);
     if (!r.ok) return SteadiestNoteBand(mix, a, b);
     r.spectra = s;
+    r.harmShare = MakeHarmShareGrid(m);
     const std::vector<float> g = MaskedGuitar(mix, m, a, b);
     r.notes = FindLoopNotes(g.data(), b - a, 0, b - a);
     PlayedNotesBand(*s, r.notes, p, r.playedLowHz, r.playedHighHz);

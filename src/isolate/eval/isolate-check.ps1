@@ -10,8 +10,8 @@
 # 3. No clicks while the box moves during playback: renders with a scripted sweep (jumps every 0.5 s,
 #    continuous drags, stereo window moving, on/off), at 100 %, at 75 % in a loop and at 50 % with a count-in,
 #    checked against the dry render (click_check.py), also with Fuller tone on and with the semitone steps of
-#    Snap (a handle stepping a semitone every 0.25 s, what holding an arrow key does); the detector is proven
-#    on injected clicks.
+#    Snap (a handle stepping a semitone every 0.25 s, what holding an arrow key does) and with Keep harmonics,
+#    plain and following the guitar (after a fit from the mix alone); the detector is proven on injected clicks.
 # 4. --rt-bench with Isolate on (zero over-budget callbacks, no underruns): 50 %, 125 % in a loop with the
 #    stereo window, guitar stem inside the band, live UI changes, and Fuller tone while Fit to the solo's
 #    guitar finder runs on all cores (an excerpt with no stems).
@@ -138,6 +138,9 @@ $clickCases = [ordered]@{
     'sweep-100'        = @('--seek', '150', '--render-seconds', '16')
     'sweep-100-fuller' = @('--seek', '150', '--render-seconds', '16')
     'sweep-100-harmonics' = @('--seek', '150', '--render-seconds', '16')
+    # Keep harmonics following the guitar: a fit from the mix alone over the swept seconds hands its share per
+    # cell to the filter (the comb opens and closes over time), then the same sweep
+    'sweep-100-harm-follows' = @('--seek', '150', '--render-seconds', '16')
     'semitone-steps'   = @('--seek', '150', '--render-seconds', '7')
     'jumps-100'        = @('--seek', '150', '--render-seconds', '9')
     # limiter off at other speeds: its level-dependent gain would make the louder dry render the odd one out
@@ -154,8 +157,9 @@ foreach ($k in $clickCases.Keys) {
     # wrap B -> A is not also a jump of the handles (a user's handle moves are continuous in time, also across
     # a loop seam; instant jumps are covered by the jumps every 0.5 s and by the self-test).
     $sw = if ($k -eq 'sweep-75-loop') { $sweep + ',165.9=700-5000' } elseif ($k -eq 'jumps-100') { $jumps } elseif ($k -eq 'semitone-steps') { $steps } else { $sweep }
-    $spec = if ($k -eq 'sweep-100-fuller') { 'f=700-5000,amount=-40,fuller=on' } elseif ($k -eq 'sweep-100-harmonics') { 'f=700-5000,amount=-40,harm=on,notes=E3+A3+B3+E4+G4' } else { 'f=700-5000,amount=-40' }
-    $null = Run $exe (@('--load', $song) + $a + @('--isolate', $spec, '--isolate-sweep', $sw, '--render-wav', $wet, '--render-float'))
+    $spec = if ($k -eq 'sweep-100-fuller') { 'f=700-5000,amount=-40,fuller=on' } elseif ($k -eq 'sweep-100-harmonics') { 'f=700-5000,amount=-40,harm=on,notes=E3+A3+B3+E4+G4' } elseif ($k -eq 'sweep-100-harm-follows') { 'amount=-40,harm=on' } else { 'f=700-5000,amount=-40' }
+    $fit = if ($k -eq 'sweep-100-harm-follows') { @('--isolate-finder', 'off', '--isolate-fit', '150:166') } else { @() }
+    $null = Run $exe (@('--load', $song) + $a + @('--isolate', $spec) + $fit + @('--isolate-sweep', $sw, '--render-wav', $wet, '--render-float'))
     $j = Join-Path $Out "click-$k.json"
     & $py (Join-Path $PSScriptRoot 'click_check.py') $dry $wet --json $j | Out-Null
     $c = Get-Content $j | ConvertFrom-Json
@@ -184,11 +188,13 @@ if (-not $SkipBench) {
         'live-ui-changes'     = @('--loop', '150:166', '--speed', '0.75', '--isolate', 'f=700-5000,pan=-1..0.5', '--rt-bench-live')
         'fuller-fit-running'  = @('--loop', '2:20', '--speed', '0.75', '--isolate', 'fuller=on', '--isolate-fit', 'auto', '--isolate-fit-background')
         'harm-listen-ahead'   = @('--loop', '2:20', '--speed', '1', '--isolate', 'harm=on,notes=E3+A3+E4', '--isolate-prefetch', 'on')
+        # Keep harmonics following the guitar (the no-model fit's share per cell, read every hop)
+        'harm-follows-guitar' = @('--loop', '2:20', '--speed', '0.75', '--isolate', 'harm=on', '--isolate-finder', 'off', '--isolate-fit', 'auto')
     }
     $excerpt = 'C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
     $rows = @()
     foreach ($k in $bench.Keys) {
-        $file = if ($k -eq 'fuller-fit-running' -or $k -eq 'harm-listen-ahead') { $excerpt } else { $song }
+        $file = if ($k -eq 'fuller-fit-running' -or $k -eq 'harm-listen-ahead' -or $k -eq 'harm-follows-guitar') { $excerpt } else { $song }
         $r = Run $exe (@('--load', $file) + $bench[$k] + @('--rt-bench', '--rt-bench-runs', '3', '--rt-bench-seconds', '20', '--exit-after', '0.1'))
         $r.log | Out-File (Join-Path $Out "rtbench-$k.txt") -Encoding utf8
         $res = ($r.log -split "`n" | Select-String 'rt-bench: (RESULT|render thread)' | ForEach-Object { "$_".Trim() }) -join ' | '

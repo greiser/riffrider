@@ -16,9 +16,11 @@ Rows
   (a1) ours: the listener's first result (one 2 s piece, --isolate-pieces 1): what the handles show after ~3 s
   (a0) ours: Fit to the solo with NO model (--isolate-finder off: what a fresh install gets before any song was split;
        the learned guitar share of the mix, GuitarShare.cpp); (a0e) the same run with an EMPTY private models folder
-       (must give the same band); (a0h) (a0) with its tone-keeping option, Keep harmonics (the kept notes' other partials)
+       (must give the same band); (a0h) (a0) with its tone-keeping option, Keep harmonics (the kept notes' other partials,
+       since round 6 iteration 6 weighted by that fit's guitar share per cell over time: harmshare=0:25, what the panel
+       does after the fit)
   (a0n) ours: "Played notes" after the no-model fit (--isolate-played: the fit's best band that holds the loop's notes)
-  (a0p) the previous no-model fit (--prev-exe, e.g. 1c91529: the stereo-coherence proxy of round 6 iteration 3)
+  (a0p) the previous no-model fit (--prev-exe, e.g. 3a106cc: the single learned share of round 6 iteration 5)
   (ah) ours: the fit with "Keep harmonics" on (the kept notes' other harmonics at -18 dB)
   (a+) ours: the fit with "Fuller tone" on (the fit then optimizes for that mask)
   (l)  ours: "Note range" after the fit (lowest to highest note the loop's guitar plays often)
@@ -269,6 +271,12 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix="fiteval_")
+    # A full drive once left header-only WAVs behind (the app now fails such a write and exits non-zero):
+    # refuse to start without room for a batch of float WAVs (24 specs x 2 files x ~9 MB per track).
+    free = shutil.disk_usage(work).free
+    if free < 1 << 30:
+        shutil.rmtree(work, ignore_errors=True)
+        raise SystemExit("fit_eval: only %.0f MB free on the drive of %s; need at least 1 GB" % (free / 2 ** 20, work))
     app, ref = App(a.exe, a.cache), App(a.ref_exe, a.cache)
     prev = App(a.prev_exe, a.cache) if a.prev_exe else None
     empty = tempfile.mkdtemp(prefix="fiteval_empty_")    # a private cache with NO models folder content
@@ -307,13 +315,16 @@ def main():
                 row["fit_prev"] = dict(lowHz=fjp["fit"]["lowHz"], highHz=fjp["fit"]["highHz"])
             row["fit_spectrum"] = dict(lowHz=l0, highHz=h0, seconds=fj0["fit"]["seconds"], firstSeconds=fj0["fit"].get("firstSeconds", fj0["fit"]["seconds"]),
                                        wall=fj0["fit"]["wall"], source=fj0["fit"]["source"],
-                                       band=fj0["band"], notesInBand=fj0["notesInBand"], harmNotes=fj0["params"]["harmNotes"])
+                                       band=fj0["band"], notesInBand=fj0["notesInBand"], harmNotes=fj0["params"]["harmNotes"],
+                                       harmFollowsGuitar=bool(fj0.get("harmFollowsGuitar")))
             row["fit_empty"] = dict(lowHz=fje["fit"]["lowHz"], highHz=fje["fit"]["highHz"], source=fje["fit"]["source"], seconds=fje["fit"]["seconds"])
             inb = [m for m, _ in tn if l0 <= note_hz(m) <= h0]
             named = named_notes(fj0["notesInBand"])
             row["fund"] = dict(in_band=inb, named=[librosa.midi_to_note(m, unicode=False) for m in inb if librosa.midi_to_note(m, unicode=False) in named])
             hn0 = fj0["params"]["harmNotes"]
-            h0spec = spec(l0, h0, ",harm=on" + (",notes=" + "+".join(str(n) for n in hn0) if hn0 else ""))
+            # the panel after a no-model fit of 0:25: Keep harmonics weighted by that fit's guitar share over time
+            h0spec = spec(l0, h0, ",harm=on" + (",notes=" + "+".join(str(n) for n in hn0) if hn0 else "") +
+                          (",harmshare=0:25" if fj0.get("harmFollowsGuitar") else ""))
             oc = oracle_cands(tr)
             fc = fund_oracle_cands(tr, tn) if tn else []
             specs = [spec(l0, h0), spec(fje["fit"]["lowHz"], fje["fit"]["highHz"]), h0spec, "preset=lead,amount=%g" % AMOUNT, spec(lpn, hpn)]
@@ -387,7 +398,7 @@ ROWS = [("a0", "(a0) ours: Fit to the solo, NO model (listener off; a fresh inst
         ("a0e", "(a0e) ours: the same, models folder EMPTY"),
         ("a0h", "(a0h) ours: (a0) with its tone-keeping option (Keep harmonics)"),
         ("a0n", "(a0n) ours: Played notes after the no-model fit"),
-        ("a0p", "(a0p) the previous no-model fit (stereo-coherence proxy, 1c91529)"),
+        ("a0p", "(a0p) the previous no-model fit (one learned share, 3a106cc)"),
         ("a", "(a) ours: Fit to the solo, one click, with the guitar listener"), ("a1", "(a1) ours: its first result (one 2 s piece)"),
         ("a_harm", "(ah) ours: (a) with Keep harmonics"), ("a_fuller", "(a+) ours: Fit to the solo with Fuller tone"),
         ("l", "(l) ours: Note range after the fit"),

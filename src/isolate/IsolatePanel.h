@@ -48,6 +48,7 @@ struct LiveSpectrum {
     std::vector<float> rawDb;   // this tick's level per bin
     std::vector<float> panHist; // energy per stereo position inside the band (41 bins, smoothed, 0..1)
     double sampleRate = 44100.0;
+    int64_t pos = 0;            // source frame the spectrum was taken at (the playhead)
     bool valid = false;
 };
 

@@ -61,61 +61,65 @@
    ]
   ],
   "played": {
-   "lowHz": 174.614,
-   "highHz": 220.0,
-   "band": "Band F3 to A3, 4 semitones",
-   "notesInBand": "Loop notes in the band: F3 G3 A3; overtones of F2 F#2 G2 A2"
+   "lowHz": 184.997,
+   "highHz": 293.665,
+   "band": "Band F#3 to D4, 8 semitones",
+   "notesInBand": "Loop notes in the band: G3 A3 A#3 C4 D4; overtones of E2 F2 F#2 G2 ..."
   },
   "fund_played": {
    "in_band": [
-    53,
     54,
     55,
     56
    ],
    "named": [
-    "F3",
     "G3"
    ]
   },
   "fit_prev": {
-   "lowHz": 932.3275,
-   "highHz": 1046.5023
+   "lowHz": 174.6141,
+   "highHz": 220.0
   },
   "fit_spectrum": {
-   "lowHz": 174.6141,
-   "highHz": 220.0,
-   "seconds": 1.19,
+   "lowHz": 184.9972,
+   "highHz": 293.6648,
+   "seconds": 1.63,
    "firstSeconds": 0.09,
-   "wall": 2.547698974609375,
+   "wall": 2.9270451068878174,
    "source": "spectrum",
-   "band": "Band F3 to A3, 4 semitones",
-   "notesInBand": "Loop notes in the band: F3 G3 A3; overtones of F2 F#2 G2 A2",
+   "band": "Band F#3 to D4, 8 semitones",
+   "notesInBand": "Loop notes in the band: G3 A3 A#3 C4 D4; overtones of E2 F2 F#2 G2 ...",
    "harmNotes": [
+    40,
     41,
     42,
     43,
     45,
-    53,
+    46,
+    48,
+    49,
+    50,
     55,
-    57
-   ]
+    57,
+    58,
+    60,
+    62
+   ],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
-   "lowHz": 174.6141,
-   "highHz": 220.0,
+   "lowHz": 184.9972,
+   "highHz": 293.6648,
    "source": "spectrum",
-   "seconds": 1.17
+   "seconds": 1.63
   },
   "fund": {
    "in_band": [
-    53,
     54,
     55,
     56
    ],
    "named": [
-    "F3",
     "G3"
    ]
   },
@@ -125,10 +129,10 @@
    "band": "Band F3 to G#3, 3 semitones",
    "notesInBand": "Loop notes in the band: F3 G3; overtones of G2",
    "source": "guitar listener",
-   "seconds": 12.14,
-   "firstSeconds": 4.84,
+   "seconds": 12.73,
+   "firstSeconds": 5.42,
    "pieces": 4,
-   "wall": 13.628170013427734,
+   "wall": 14.22131872177124,
    "estGainDb": 12.15,
    "notes": [
     "G3",
@@ -142,7 +146,7 @@
   "fit_first": {
    "lowHz": 155.5635,
    "highHz": 184.9972,
-   "seconds": 4.84
+   "seconds": 5.36
   },
   "fit_harm": {
    "notes": [
@@ -156,29 +160,29 @@
    "highHz": 220.0
   },
   "a0": {
-   "grr_gain": 9.003016292815008,
-   "keep": -5.463495415388616,
-   "sisdr": -4.067708506872813
+   "grr_gain": 6.564850502344209,
+   "keep": -4.217345217835545,
+   "sisdr": -4.701283874384923
   },
   "a0e": {
+   "grr_gain": 6.564850502344209,
+   "keep": -4.217345217835545,
+   "sisdr": -4.701283874384923
+  },
+  "a0h": {
+   "grr_gain": 6.537563354211984,
+   "keep": -4.169180601441688,
+   "sisdr": -4.088764103177277
+  },
+  "a0n": {
+   "grr_gain": 6.564862510160965,
+   "keep": -4.21732144575048,
+   "sisdr": -4.701274806920159
+  },
+  "a0p": {
    "grr_gain": 9.003016292815008,
    "keep": -5.463495415388616,
    "sisdr": -4.067708506872813
-  },
-  "a0h": {
-   "grr_gain": 7.802428221594316,
-   "keep": -5.297031395641617,
-   "sisdr": -2.8285978951018533
-  },
-  "a0n": {
-   "grr_gain": 9.003014769706578,
-   "keep": -5.463485301019889,
-   "sisdr": -4.067700325642553
-  },
-  "a0p": {
-   "grr_gain": 6.649781432874505,
-   "keep": -15.476966348231123,
-   "sisdr": -13.250031891372025
   },
   "b0": {
    "grr_gain": 0.9047337156199076,
@@ -315,72 +319,54 @@
    ]
   ],
   "played": {
-   "lowHz": 174.614,
-   "highHz": 233.082,
-   "band": "Band F3 to A#3, 5 semitones",
-   "notesInBand": "Loop notes in the band: F3 F#3 G3 G#3 A3; overtones of G#2 A2 A#2"
+   "lowHz": 195.998,
+   "highHz": 369.994,
+   "band": "Band G3 to F#4, 11 semitones",
+   "notesInBand": "Loop notes in the band: G#3 A3; overtones of E2 F2 F#2 G2 ..."
   },
   "fund_played": {
    "in_band": [
-    53,
-    54,
-    55,
     56,
-    57
+    57,
+    59
    ],
    "named": [
-    "F3",
-    "F#3",
-    "G3",
     "G#3",
     "A3"
    ]
   },
   "fit_prev": {
-   "lowHz": 1567.9817,
-   "highHz": 2349.3181
+   "lowHz": 174.6141,
+   "highHz": 233.0819
   },
   "fit_spectrum": {
-   "lowHz": 174.6141,
-   "highHz": 233.0819,
-   "seconds": 1.16,
+   "lowHz": 329.6276,
+   "highHz": 349.2282,
+   "seconds": 1.63,
    "firstSeconds": 0.09,
-   "wall": 2.4395828247070312,
+   "wall": 2.9279444217681885,
    "source": "spectrum",
-   "band": "Band F3 to A#3, 5 semitones",
-   "notesInBand": "Loop notes in the band: F3 F#3 G3 G#3 A3; overtones of G#2 A2 A#2",
+   "band": "Band E4 to F4, 1 semitone",
+   "notesInBand": "Band on the overtones of E2 F2 A2 A#2 E3 F3",
    "harmNotes": [
-    44,
+    40,
+    41,
     45,
     46,
-    53,
-    54,
-    55,
-    56,
-    57
-   ]
+    52,
+    53
+   ],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
-   "lowHz": 174.6141,
-   "highHz": 233.0819,
+   "lowHz": 329.6276,
+   "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 1.16
+   "seconds": 1.63
   },
   "fund": {
-   "in_band": [
-    53,
-    54,
-    55,
-    56,
-    57
-   ],
-   "named": [
-    "F3",
-    "F#3",
-    "G3",
-    "G#3",
-    "A3"
-   ]
+   "in_band": [],
+   "named": []
   },
   "fit": {
    "lowHz": 1174.6591,
@@ -388,10 +374,10 @@
    "band": "Band D6 to D#6, 1 semitone",
    "notesInBand": "Band on the overtones of B3 G#4",
    "source": "guitar listener",
-   "seconds": 12.41,
-   "firstSeconds": 4.85,
+   "seconds": 12.71,
+   "firstSeconds": 5.31,
    "pieces": 4,
-   "wall": 13.917628049850464,
+   "wall": 14.184365510940552,
    "estGainDb": 10.85,
    "notes": [
     "E3",
@@ -409,7 +395,7 @@
   "fit_first": {
    "lowHz": 246.9417,
    "highHz": 293.6648,
-   "seconds": 4.9
+   "seconds": 5.31
   },
   "fit_harm": {
    "notes": [
@@ -422,29 +408,29 @@
    "highHz": 1244.5079
   },
   "a0": {
-   "grr_gain": 0.7891510610274368,
-   "keep": -9.619498539656444,
-   "sisdr": -13.141072720767088
+   "grr_gain": 5.402287314015069,
+   "keep": -17.621225315758345,
+   "sisdr": -12.28849731382487
   },
   "a0e": {
+   "grr_gain": 5.402287314015069,
+   "keep": -17.621225315758345,
+   "sisdr": -12.28849731382487
+  },
+  "a0h": {
+   "grr_gain": 4.955392196966793,
+   "keep": -17.16888233163197,
+   "sisdr": -9.006582546902855
+  },
+  "a0n": {
+   "grr_gain": 3.2464663243195515,
+   "keep": -5.9292591766901035,
+   "sisdr": -9.78033046082885
+  },
+  "a0p": {
    "grr_gain": 0.7891510610274368,
    "keep": -9.619498539656444,
    "sisdr": -13.141072720767088
-  },
-  "a0h": {
-   "grr_gain": 0.7447355637812381,
-   "keep": -9.20481717936218,
-   "sisdr": -10.329005669963102
-  },
-  "a0n": {
-   "grr_gain": 0.7891514648471896,
-   "keep": -9.619473449159985,
-   "sisdr": -13.141045750808683
-  },
-  "a0p": {
-   "grr_gain": 7.476248984564575,
-   "keep": -12.173191420854614,
-   "sisdr": -12.991714022605489
   },
   "b0": {
    "grr_gain": 2.906768930395482,
@@ -581,42 +567,48 @@
    ]
   ],
   "played": {
-   "lowHz": 246.942,
+   "lowHz": 220.0,
    "highHz": 311.127,
-   "band": "Band B3 to D#4, 4 semitones",
-   "notesInBand": "Loop notes in the band: B3 C#4 D4; overtones of E2 F2 B2 C3 ..."
+   "band": "Band A3 to D#4, 6 semitones",
+   "notesInBand": "Loop notes in the band: A3 B3 C#4 D4; overtones of E2 F2 F#2 A2 ..."
   },
   "fund_played": {
    "in_band": [
+    57,
+    58,
+    59,
     60,
     61,
     62
    ],
    "named": [
+    "A3",
+    "B3",
     "C#4",
     "D4"
    ]
   },
   "fit_prev": {
-   "lowHz": 2349.3181,
+   "lowHz": 2093.0045,
    "highHz": 2489.0159
   },
   "fit_spectrum": {
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
-   "seconds": 1.16,
+   "seconds": 1.6,
    "firstSeconds": 0.09,
-   "wall": 2.5325212478637695,
+   "wall": 2.8862152099609375,
    "source": "spectrum",
    "band": "Band C7 to D#7, 3 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
-   "harmNotes": []
+   "harmNotes": [],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 1.17
+   "seconds": 1.6
   },
   "fund": {
    "in_band": [],
@@ -628,10 +620,10 @@
    "band": "Band C7 to F7, 5 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
    "source": "guitar listener",
-   "seconds": 14.83,
-   "firstSeconds": 4.91,
+   "seconds": 15.25,
+   "firstSeconds": 5.24,
    "pieces": 5,
-   "wall": 16.325828552246094,
+   "wall": 16.73586130142212,
    "estGainDb": 12.62,
    "notes": [
     "B3",
@@ -647,7 +639,7 @@
   "fit_first": {
    "lowHz": 261.6256,
    "highHz": 293.6648,
-   "seconds": 4.85
+   "seconds": 5.31
   },
   "fit_harm": {
    "notes": []
@@ -672,14 +664,14 @@
    "sisdr": -14.254225423681142
   },
   "a0n": {
-   "grr_gain": 9.517034575501768,
-   "keep": -7.568105866149923,
-   "sisdr": -7.659709410258074
+   "grr_gain": 7.673449404444939,
+   "keep": -5.130456094019962,
+   "sisdr": -7.424751312597634
   },
   "a0p": {
-   "grr_gain": 11.240692022413974,
-   "keep": -22.268149585882007,
-   "sisdr": -13.252370449196151
+   "grr_gain": 10.98812339598284,
+   "keep": -15.913727364036683,
+   "sisdr": -14.254225423681142
   },
   "b0": {
    "grr_gain": 1.6596092142613816,
@@ -824,25 +816,22 @@
    ]
   ],
   "played": {
-   "lowHz": 174.614,
-   "highHz": 391.995,
-   "band": "Band F3 to G4, 14 semitones",
-   "notesInBand": "Loop notes in the band: F#3 G#3 A3 B3 C#4; overtones of E2 F#2 G2 G#2 ..."
+   "lowHz": 195.998,
+   "highHz": 523.251,
+   "band": "Band G3 to C5, 17 semitones",
+   "notesInBand": "Loop notes in the band: G#3 A3 B3 C#4; overtones of E2 F#2 G2 G#2 ..."
   },
   "fund_played": {
    "in_band": [
-    53,
-    54,
-    55,
     56,
     57,
     59,
     61,
     63,
-    64
+    64,
+    68
    ],
    "named": [
-    "F#3",
     "G#3",
     "A3",
     "B3",
@@ -856,19 +845,20 @@
   "fit_spectrum": {
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
-   "seconds": 1.16,
+   "seconds": 1.58,
    "firstSeconds": 0.09,
-   "wall": 2.4878199100494385,
+   "wall": 2.926391363143921,
    "source": "spectrum",
    "band": "Band B6 to D#7, 4 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
-   "harmNotes": []
+   "harmNotes": [],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 1.17
+   "seconds": 1.59
   },
   "fund": {
    "in_band": [],
@@ -880,10 +870,10 @@
    "band": "Band B6 to D#7, 4 semitones",
    "notesInBand": "Band on the overtones of E4 G#4 B4",
    "source": "guitar listener",
-   "seconds": 14.71,
-   "firstSeconds": 4.83,
+   "seconds": 15.07,
+   "firstSeconds": 5.23,
    "pieces": 5,
-   "wall": 16.223459005355835,
+   "wall": 16.558695316314697,
    "estGainDb": 12.09,
    "notes": [
     "B2",
@@ -904,7 +894,7 @@
   "fit_first": {
    "lowHz": 830.6094,
    "highHz": 880.0,
-   "seconds": 4.91
+   "seconds": 5.33
   },
   "fit_harm": {
    "notes": [
@@ -933,9 +923,9 @@
    "sisdr": -13.546321360878554
   },
   "a0n": {
-   "grr_gain": 5.2140717472660985,
-   "keep": -3.424977323487155,
-   "sisdr": -8.483870163572334
+   "grr_gain": 5.700601746539303,
+   "keep": -2.801015489180834,
+   "sisdr": -7.014689595274176
   },
   "a0p": {
    "grr_gain": 11.9693219875956,
@@ -1089,9 +1079,9 @@
    ]
   ],
   "played": {
-   "lowHz": 146.832,
+   "lowHz": 130.813,
    "highHz": 220.0,
-   "band": "Band D3 to A3, 7 semitones",
+   "band": "Band C3 to A3, 9 semitones",
    "notesInBand": "Loop notes in the band: D3 E3 F#3 G#3 A3; overtones of E2 F#2 G2 G#2 ..."
   },
   "fund_played": {
@@ -1112,17 +1102,17 @@
    ]
   },
   "fit_prev": {
-   "lowHz": 246.9417,
-   "highHz": 311.127
+   "lowHz": 146.8324,
+   "highHz": 220.0
   },
   "fit_spectrum": {
-   "lowHz": 146.8324,
+   "lowHz": 130.8128,
    "highHz": 220.0,
-   "seconds": 1.16,
+   "seconds": 1.64,
    "firstSeconds": 0.09,
-   "wall": 2.4809751510620117,
+   "wall": 2.9489552974700928,
    "source": "spectrum",
-   "band": "Band D3 to A3, 7 semitones",
+   "band": "Band C3 to A3, 9 semitones",
    "notesInBand": "Loop notes in the band: D3 E3 F#3 G#3 A3; overtones of E2 F#2 G2 G#2 ...",
    "harmNotes": [
     40,
@@ -1135,13 +1125,14 @@
     54,
     56,
     57
-   ]
+   ],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
-   "lowHz": 146.8324,
+   "lowHz": 130.8128,
    "highHz": 220.0,
    "source": "spectrum",
-   "seconds": 1.17
+   "seconds": 1.64
   },
   "fund": {
    "in_band": [
@@ -1166,10 +1157,10 @@
    "band": "Band D#3 to A#3, 7 semitones",
    "notesInBand": "Loop notes in the band: E3 F#3 G3 A3; overtones of G2 G#2 A2 A#2",
    "source": "guitar listener",
-   "seconds": 16.99,
-   "firstSeconds": 4.81,
+   "seconds": 17.54,
+   "firstSeconds": 5.28,
    "pieces": 6,
-   "wall": 18.49660086631775,
+   "wall": 19.015208959579468,
    "estGainDb": 8.76,
    "notes": [
     "F#3",
@@ -1190,7 +1181,7 @@
   "fit_first": {
    "lowHz": 195.9977,
    "highHz": 233.0819,
-   "seconds": 4.85
+   "seconds": 5.33
   },
   "fit_harm": {
    "notes": [
@@ -1209,29 +1200,29 @@
    "highHz": 233.0819
   },
   "a0": {
-   "grr_gain": 7.59970179903959,
-   "keep": -3.298142129741688,
-   "sisdr": -1.3721597840568542
+   "grr_gain": 6.908351904945043,
+   "keep": -3.099009206170557,
+   "sisdr": -0.9998723639574149
   },
   "a0e": {
+   "grr_gain": 6.908351904945043,
+   "keep": -3.099009206170557,
+   "sisdr": -0.9998723639574149
+  },
+  "a0h": {
+   "grr_gain": 6.855804451257368,
+   "keep": -3.0586976416972753,
+   "sisdr": -0.532358543452663
+  },
+  "a0n": {
+   "grr_gain": 6.908369916587279,
+   "keep": -3.099016226600214,
+   "sisdr": -0.9998983274131847
+  },
+  "a0p": {
    "grr_gain": 7.59970179903959,
    "keep": -3.298142129741688,
    "sisdr": -1.3721597840568542
-  },
-  "a0h": {
-   "grr_gain": 6.861442144994194,
-   "keep": -3.185069187739714,
-   "sisdr": -0.3110599661256488
-  },
-  "a0n": {
-   "grr_gain": 7.5996410360032325,
-   "keep": -3.2981212793547203,
-   "sisdr": -1.3721876083394084
-  },
-  "a0p": {
-   "grr_gain": 1.2942118047298359,
-   "keep": -8.90940987108743,
-   "sisdr": -11.130072119384497
   },
   "b0": {
    "grr_gain": -4.1971397237643195,
@@ -1389,9 +1380,9 @@
   ],
   "played": {
    "lowHz": 220.0,
-   "highHz": 349.228,
-   "band": "Band A3 to F4, 8 semitones",
-   "notesInBand": "Loop notes in the band: A3 B3 C4 D4; overtones of G2 A#2 B2 C3 ..."
+   "highHz": 369.994,
+   "band": "Band A3 to F#4, 9 semitones",
+   "notesInBand": "Loop notes in the band: A3 B3 C4 D4; overtones of E2 F2 G2 A2 ..."
   },
   "fund_played": {
    "in_band": [
@@ -1411,52 +1402,41 @@
    ]
   },
   "fit_prev": {
-   "lowHz": 1108.7305,
-   "highHz": 1244.5079
+   "lowHz": 220.0,
+   "highHz": 349.2282
   },
   "fit_spectrum": {
-   "lowHz": 220.0,
-   "highHz": 349.2282,
-   "seconds": 1.17,
-   "firstSeconds": 0.1,
-   "wall": 2.4731638431549072,
+   "lowHz": 261.6256,
+   "highHz": 311.127,
+   "seconds": 1.65,
+   "firstSeconds": 0.09,
+   "wall": 2.9395713806152344,
    "source": "spectrum",
-   "band": "Band A3 to F4, 8 semitones",
-   "notesInBand": "Loop notes in the band: A3 B3 C4 D4; overtones of G2 A#2 B2 C3 ...",
+   "band": "Band C4 to D#4, 3 semitones",
+   "notesInBand": "Loop notes in the band: C4 D4; overtones of F2 G2 C3 D3",
    "harmNotes": [
+    41,
     43,
-    46,
-    47,
     48,
     50,
-    52,
-    53,
-    57,
-    59,
     60,
     62
-   ]
+   ],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
-   "lowHz": 220.0,
-   "highHz": 349.2282,
+   "lowHz": 261.6256,
+   "highHz": 311.127,
    "source": "spectrum",
-   "seconds": 1.16
+   "seconds": 1.61
   },
   "fund": {
    "in_band": [
-    57,
-    58,
-    59,
-    60,
     61,
     62,
     63
    ],
    "named": [
-    "A3",
-    "B3",
-    "C4",
     "D4"
    ]
   },
@@ -1466,10 +1446,10 @@
    "band": "Band D#4 to F4, 2 semitones",
    "notesInBand": "Loop notes in the band: E4; overtones of A2 E3 F3",
    "source": "guitar listener",
-   "seconds": 12.22,
-   "firstSeconds": 4.9,
+   "seconds": 12.67,
+   "firstSeconds": 5.33,
    "pieces": 4,
-   "wall": 13.6999192237854,
+   "wall": 14.174896478652954,
    "estGainDb": 10.75,
    "notes": [
     "C3",
@@ -1489,7 +1469,7 @@
   "fit_first": {
    "lowHz": 277.1826,
    "highHz": 329.6276,
-   "seconds": 4.85
+   "seconds": 5.26
   },
   "fit_harm": {
    "notes": [
@@ -1504,29 +1484,29 @@
    "highHz": 369.9944
   },
   "a0": {
-   "grr_gain": 6.115188549234619,
-   "keep": -5.845106138305422,
-   "sisdr": -7.076517910065273
+   "grr_gain": 8.2786143417406,
+   "keep": -10.506597912035735,
+   "sisdr": -9.001378036438688
   },
   "a0e": {
+   "grr_gain": 8.2786143417406,
+   "keep": -10.506597912035735,
+   "sisdr": -9.001378036438688
+  },
+  "a0h": {
+   "grr_gain": 8.09193300851113,
+   "keep": -10.427755366894544,
+   "sisdr": -7.746019236191898
+  },
+  "a0n": {
+   "grr_gain": 6.265562972922547,
+   "keep": -5.575054497824353,
+   "sisdr": -6.894399232166589
+  },
+  "a0p": {
    "grr_gain": 6.115188549234619,
    "keep": -5.845106138305422,
    "sisdr": -7.076517910065273
-  },
-  "a0h": {
-   "grr_gain": 5.5367519589572165,
-   "keep": -5.640329281969246,
-   "sisdr": -5.565530180956033
-  },
-  "a0n": {
-   "grr_gain": 6.115186398496958,
-   "keep": -5.845109151391109,
-   "sisdr": -7.076521335553573
-  },
-  "a0p": {
-   "grr_gain": -7.638122207634655,
-   "keep": -29.724617202182664,
-   "sisdr": -24.37307754123791
   },
   "b0": {
    "grr_gain": -2.155457033417104,
@@ -1651,18 +1631,23 @@
    ]
   ],
   "played": {
-   "lowHz": 174.614,
-   "highHz": 311.127,
-   "band": "Band F3 to D#4, 10 semitones",
-   "notesInBand": "Loop notes in the band: F#3 G3 A3 B3 C#4; overtones of E2 F2 F#2 G2 ..."
+   "lowHz": 146.832,
+   "highHz": 293.665,
+   "band": "Band D3 to D4, 12 semitones",
+   "notesInBand": "Loop notes in the band: D3 E3 F#3 G3 A3 C#4; overtones of E2 F2 F#2 G2 ..."
   },
   "fund_played": {
    "in_band": [
+    50,
+    51,
+    52,
     53,
     54,
     55
    ],
    "named": [
+    "D3",
+    "E3",
     "F#3",
     "G3"
    ]
@@ -1674,19 +1659,20 @@
   "fit_spectrum": {
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
-   "seconds": 1.16,
+   "seconds": 1.61,
    "firstSeconds": 0.09,
-   "wall": 2.468984365463257,
+   "wall": 2.9124603271484375,
    "source": "spectrum",
    "band": "Band C7 to D#7, 3 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
-   "harmNotes": []
+   "harmNotes": [],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 1.17
+   "seconds": 1.6
   },
   "fund": {
    "in_band": [],
@@ -1698,10 +1684,10 @@
    "band": "Band C#7 to F7, 4 semitones",
    "notesInBand": "Band on the overtones of F#4 B4 F#5",
    "source": "guitar listener",
-   "seconds": 12.25,
-   "firstSeconds": 4.89,
+   "seconds": 12.57,
+   "firstSeconds": 5.24,
    "pieces": 4,
-   "wall": 13.739795684814453,
+   "wall": 14.060298204421997,
    "estGainDb": 17.59,
    "notes": [
     "E3",
@@ -1721,7 +1707,7 @@
   "fit_first": {
    "lowHz": 2489.0159,
    "highHz": 2637.0205,
-   "seconds": 4.84
+   "seconds": 5.26
   },
   "fit_harm": {
    "notes": [
@@ -1750,9 +1736,9 @@
    "sisdr": -13.261851665695731
   },
   "a0n": {
-   "grr_gain": 2.568915318595031,
-   "keep": -6.263682950416245,
-   "sisdr": -12.400950305021997
+   "grr_gain": 2.849753347365418,
+   "keep": -4.130607058755736,
+   "sisdr": -9.474315035123645
   },
   "a0p": {
    "grr_gain": 12.523627359781097,
@@ -1898,10 +1884,10 @@
    ]
   ],
   "played": {
-   "lowHz": 220.0,
+   "lowHz": 195.998,
    "highHz": 349.228,
-   "band": "Band A3 to F4, 8 semitones",
-   "notesInBand": "Loop notes in the band: A3 B3 C4 D4; overtones of A2 B2 C3 D3 ..."
+   "band": "Band G3 to F4, 10 semitones",
+   "notesInBand": "Loop notes in the band: G3 A3 B3 C4 D4; overtones of E2 G2 G#2 A2 ..."
   },
   "fund_played": {
    "in_band": [
@@ -1920,32 +1906,37 @@
    ]
   },
   "fit_prev": {
-   "lowHz": 932.3275,
-   "highHz": 1046.5023
+   "lowHz": 2217.461,
+   "highHz": 2489.0159
   },
   "fit_spectrum": {
-   "lowHz": 2217.461,
-   "highHz": 2489.0159,
-   "seconds": 1.15,
+   "lowHz": 311.127,
+   "highHz": 349.2282,
+   "seconds": 1.58,
    "firstSeconds": 0.09,
-   "wall": 2.444134473800659,
+   "wall": 2.9286067485809326,
    "source": "spectrum",
-   "band": "Band C#7 to D#7, 2 semitones",
-   "notesInBand": "Band on the overtones of F#4 G4 D5",
+   "band": "Band D#4 to F4, 2 semitones",
+   "notesInBand": "Band on the overtones of E2 G#2 A2 A#2 E3",
    "harmNotes": [
-    66,
-    67,
-    74
-   ]
+    40,
+    44,
+    45,
+    46,
+    52
+   ],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
-   "lowHz": 2217.461,
-   "highHz": 2489.0159,
+   "lowHz": 311.127,
+   "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 1.15
+   "seconds": 1.59
   },
   "fund": {
-   "in_band": [],
+   "in_band": [
+    64
+   ],
    "named": []
   },
   "fit": {
@@ -1954,10 +1945,10 @@
    "band": "Band B3 to F4, 6 semitones",
    "notesInBand": "Loop notes in the band: B3 C4 D4 E4; overtones of C3 D3 E3 F3",
    "source": "guitar listener",
-   "seconds": 12.25,
-   "firstSeconds": 4.87,
+   "seconds": 12.77,
+   "firstSeconds": 5.37,
    "pieces": 4,
-   "wall": 13.733221292495728,
+   "wall": 14.22709584236145,
    "estGainDb": 10.85,
    "notes": [
     "C4",
@@ -1981,7 +1972,7 @@
   "fit_first": {
    "lowHz": 311.127,
    "highHz": 349.2282,
-   "seconds": 4.88
+   "seconds": 5.34
   },
   "fit_harm": {
    "notes": [
@@ -2000,29 +1991,29 @@
    "highHz": 349.2282
   },
   "a0": {
-   "grr_gain": 7.128327826705193,
-   "keep": -18.53146519948022,
-   "sisdr": -17.581377502918436
+   "grr_gain": 8.21477023608335,
+   "keep": -13.641405148820704,
+   "sisdr": -13.10680964343774
   },
   "a0e": {
+   "grr_gain": 8.21477023608335,
+   "keep": -13.641405148820704,
+   "sisdr": -13.10680964343774
+  },
+  "a0h": {
+   "grr_gain": 7.956915534485317,
+   "keep": -13.534058500982269,
+   "sisdr": -10.935850684352804
+  },
+  "a0n": {
+   "grr_gain": 4.415241757198965,
+   "keep": -5.461879934726532,
+   "sisdr": -10.642458209136452
+  },
+  "a0p": {
    "grr_gain": 7.128327826705193,
    "keep": -18.53146519948022,
    "sisdr": -17.581377502918436
-  },
-  "a0h": {
-   "grr_gain": 4.821259807844721,
-   "keep": -16.976490174462537,
-   "sisdr": -11.804332185181924
-  },
-  "a0n": {
-   "grr_gain": 6.7145681519604885,
-   "keep": -5.751440360993549,
-   "sisdr": -9.009225101344724
-  },
-  "a0p": {
-   "grr_gain": 8.088789324390891,
-   "keep": -11.926484181556615,
-   "sisdr": -13.874741515327392
   },
   "b0": {
    "grr_gain": 3.1898903746856337,
@@ -2171,55 +2162,49 @@
    ]
   ],
   "played": {
-   "lowHz": 277.183,
-   "highHz": 311.127,
-   "band": "Band C#4 to D#4, 2 semitones",
-   "notesInBand": "Loop notes in the band: D4; overtones of F#2 G2 G#2 C#3 ..."
+   "lowHz": 220.0,
+   "highHz": 349.228,
+   "band": "Band A3 to F4, 8 semitones",
+   "notesInBand": "Loop notes in the band: A3 B3 E4; overtones of E2 F2 F#2 G2 ..."
   },
   "fund_played": {
    "in_band": [
-    62
-   ],
-   "named": [
-    "D4"
-   ]
-  },
-  "fit_prev": {
-   "lowHz": 1975.5332,
-   "highHz": 2489.0159
-  },
-  "fit_spectrum": {
-   "lowHz": 277.1826,
-   "highHz": 311.127,
-   "seconds": 1.16,
-   "firstSeconds": 0.1,
-   "wall": 2.469648838043213,
-   "source": "spectrum",
-   "band": "Band C#4 to D#4, 2 semitones",
-   "notesInBand": "Loop notes in the band: D4; overtones of F#2 G2 G#2 C#3 ...",
-   "harmNotes": [
-    42,
-    43,
-    44,
-    49,
-    50,
-    62
-   ]
-  },
-  "fit_empty": {
-   "lowHz": 277.1826,
-   "highHz": 311.127,
-   "source": "spectrum",
-   "seconds": 1.17
-  },
-  "fund": {
-   "in_band": [
+    57,
+    58,
     61,
     62
    ],
    "named": [
-    "D4"
+    "A3"
    ]
+  },
+  "fit_prev": {
+   "lowHz": 277.1826,
+   "highHz": 311.127
+  },
+  "fit_spectrum": {
+   "lowHz": 1975.5332,
+   "highHz": 2489.0159,
+   "seconds": 1.58,
+   "firstSeconds": 0.09,
+   "wall": 2.886319398880005,
+   "source": "spectrum",
+   "band": "Band B6 to D#7, 4 semitones",
+   "notesInBand": "Band on the overtones of E4",
+   "harmNotes": [
+    64
+   ],
+   "harmFollowsGuitar": true
+  },
+  "fit_empty": {
+   "lowHz": 1975.5332,
+   "highHz": 2489.0159,
+   "source": "spectrum",
+   "seconds": 1.58
+  },
+  "fund": {
+   "in_band": [],
+   "named": []
   },
   "fit": {
    "lowHz": 2093.0045,
@@ -2227,10 +2212,10 @@
    "band": "Band C7 to E7, 4 semitones",
    "notesInBand": "Band on the overtones of G4 A4 B4 D5",
    "source": "guitar listener",
-   "seconds": 14.74,
-   "firstSeconds": 4.8,
+   "seconds": 15.04,
+   "firstSeconds": 5.24,
    "pieces": 5,
-   "wall": 16.24975323677063,
+   "wall": 16.51277804374695,
    "estGainDb": 16.12,
    "notes": [
     "A3",
@@ -2254,7 +2239,7 @@
   "fit_first": {
    "lowHz": 2093.0045,
    "highHz": 2793.8259,
-   "seconds": 4.83
+   "seconds": 5.32
   },
   "fit_harm": {
    "notes": [
@@ -2269,29 +2254,29 @@
    "highHz": 2637.0205
   },
   "a0": {
-   "grr_gain": 8.976810357665665,
-   "keep": -13.80532171005874,
-   "sisdr": -14.177847139998853
-  },
-  "a0e": {
-   "grr_gain": 8.976810357665665,
-   "keep": -13.80532171005874,
-   "sisdr": -14.177847139998853
-  },
-  "a0h": {
-   "grr_gain": 5.137659618332795,
-   "keep": -12.8278074271172,
-   "sisdr": -10.834332865011486
-  },
-  "a0n": {
-   "grr_gain": 8.976836581435009,
-   "keep": -13.805411192880735,
-   "sisdr": -14.17782118030215
-  },
-  "a0p": {
    "grr_gain": 13.487225556721313,
    "keep": -10.293997736108205,
    "sisdr": -10.432878980187043
+  },
+  "a0e": {
+   "grr_gain": 13.487225556721313,
+   "keep": -10.293997736108205,
+   "sisdr": -10.432878980187043
+  },
+  "a0h": {
+   "grr_gain": 13.395135442507359,
+   "keep": -10.281423217931774,
+   "sisdr": -10.097172037976467
+  },
+  "a0n": {
+   "grr_gain": 3.3281258815028174,
+   "keep": -9.008089186558749,
+   "sisdr": -15.842933701319726
+  },
+  "a0p": {
+   "grr_gain": 8.976810357665665,
+   "keep": -13.80532171005874,
+   "sisdr": -14.177847139998853
   },
   "b0": {
    "grr_gain": 3.858774144596846,
@@ -2432,58 +2417,63 @@
    ]
   ],
   "played": {
-   "lowHz": 233.082,
-   "highHz": 311.127,
-   "band": "Band A#3 to D#4, 5 semitones",
-   "notesInBand": "Loop notes in the band: C4 C#4; overtones of F#2 G#2 A#2 C#3 ..."
+   "lowHz": 246.942,
+   "highHz": 349.228,
+   "band": "Band B3 to F4, 6 semitones",
+   "notesInBand": "Loop notes in the band: C#4 F4; overtones of E2 F2 F#2 G#2 ..."
   },
   "fund_played": {
    "in_band": [
     60,
     61,
-    62
+    62,
+    64
    ],
    "named": [
-    "C4",
     "C#4"
    ]
   },
   "fit_prev": {
-   "lowHz": 220.0,
-   "highHz": 391.9954
+   "lowHz": 246.9417,
+   "highHz": 311.127
   },
   "fit_spectrum": {
    "lowHz": 246.9417,
-   "highHz": 311.127,
-   "seconds": 1.16,
+   "highHz": 349.2282,
+   "seconds": 1.56,
    "firstSeconds": 0.09,
-   "wall": 2.4835355281829834,
+   "wall": 2.903780460357666,
    "source": "spectrum",
-   "band": "Band B3 to D#4, 4 semitones",
-   "notesInBand": "Loop notes in the band: C4 C#4; overtones of F#2 G#2 C#3 D#3",
+   "band": "Band B3 to F4, 6 semitones",
+   "notesInBand": "Loop notes in the band: C#4 F4; overtones of E2 F2 F#2 G#2 ...",
    "harmNotes": [
+    40,
+    41,
     42,
     44,
+    46,
     49,
     51,
-    60,
-    61
-   ]
+    53,
+    61,
+    65
+   ],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
    "lowHz": 246.9417,
-   "highHz": 311.127,
+   "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 1.16
+   "seconds": 1.58
   },
   "fund": {
    "in_band": [
     60,
     61,
-    62
+    62,
+    64
    ],
    "named": [
-    "C4",
     "C#4"
    ]
   },
@@ -2493,10 +2483,10 @@
    "band": "Band B3 to D4, 3 semitones",
    "notesInBand": "Loop notes in the band: C#4; overtones of C#3",
    "source": "guitar listener",
-   "seconds": 12.2,
-   "firstSeconds": 4.89,
+   "seconds": 12.61,
+   "firstSeconds": 5.23,
    "pieces": 4,
-   "wall": 13.699796438217163,
+   "wall": 14.083759307861328,
    "estGainDb": 19.48,
    "notes": [
     "C#4",
@@ -2509,7 +2499,7 @@
   "fit_first": {
    "lowHz": 329.6276,
    "highHz": 369.9944,
-   "seconds": 4.83
+   "seconds": 5.24
   },
   "fit_harm": {
    "notes": [
@@ -2522,29 +2512,29 @@
    "highHz": 293.6648
   },
   "a0": {
-   "grr_gain": 16.822311152347915,
-   "keep": -3.1798410270024675,
-   "sisdr": -0.35653400338111196
+   "grr_gain": 14.031629567778598,
+   "keep": -2.701495985986249,
+   "sisdr": 0.39983983382351435
   },
   "a0e": {
+   "grr_gain": 14.031629567778598,
+   "keep": -2.701495985986249,
+   "sisdr": 0.39983983382351435
+  },
+  "a0h": {
+   "grr_gain": 13.952728652734397,
+   "keep": -2.693819432727934,
+   "sisdr": 0.6451296138489513
+  },
+  "a0n": {
+   "grr_gain": 14.031639489310177,
+   "keep": -2.7015094418185583,
+   "sisdr": 0.3998311514038637
+  },
+  "a0p": {
    "grr_gain": 16.822311152347915,
    "keep": -3.1798410270024675,
    "sisdr": -0.35653400338111196
-  },
-  "a0h": {
-   "grr_gain": 13.815915683751193,
-   "keep": -3.1098280657297988,
-   "sisdr": 0.4593597067257163
-  },
-  "a0n": {
-   "grr_gain": 16.408174175659887,
-   "keep": -3.056703093167955,
-   "sisdr": -0.20125760028756656
-  },
-  "a0p": {
-   "grr_gain": 12.256014515233652,
-   "keep": -1.8682936941082988,
-   "sisdr": 0.9712124677526264
   },
   "b0": {
    "grr_gain": 4.635733691446048,
@@ -2681,45 +2671,65 @@
    ]
   ],
   "played": {
-   "lowHz": 220.0,
-   "highHz": 261.626,
-   "band": "Band A3 to C4, 3 semitones",
-   "notesInBand": "Loop notes in the band: A3 B3 C4; overtones of A2 C3"
+   "lowHz": 87.307,
+   "highHz": 123.471,
+   "band": "Band F2 to B2, 6 semitones",
+   "notesInBand": "Loop notes in the band: F2 G2 A2 B2"
   },
   "fund_played": {
-   "in_band": [],
-   "named": []
-  },
-  "fit_prev": {
-   "lowHz": 466.1638,
-   "highHz": 493.8833
-  },
-  "fit_spectrum": {
-   "lowHz": 220.0,
-   "highHz": 261.6256,
-   "seconds": 1.15,
-   "firstSeconds": 0.09,
-   "wall": 2.4410452842712402,
-   "source": "spectrum",
-   "band": "Band A3 to C4, 3 semitones",
-   "notesInBand": "Loop notes in the band: A3 B3 C4; overtones of A2 C3",
-   "harmNotes": [
+   "in_band": [
+    42,
+    43,
+    44,
     45,
-    48,
-    57,
-    59,
-    60
+    46,
+    47
+   ],
+   "named": [
+    "G2",
+    "A2",
+    "B2"
    ]
   },
-  "fit_empty": {
+  "fit_prev": {
    "lowHz": 220.0,
-   "highHz": 261.6256,
+   "highHz": 261.6256
+  },
+  "fit_spectrum": {
+   "lowHz": 87.3071,
+   "highHz": 123.4708,
+   "seconds": 1.54,
+   "firstSeconds": 0.09,
+   "wall": 2.860365867614746,
    "source": "spectrum",
-   "seconds": 1.17
+   "band": "Band F2 to B2, 6 semitones",
+   "notesInBand": "Loop notes in the band: F2 G2 A2 B2",
+   "harmNotes": [
+    41,
+    43,
+    45,
+    47
+   ],
+   "harmFollowsGuitar": true
+  },
+  "fit_empty": {
+   "lowHz": 87.3071,
+   "highHz": 123.4708,
+   "source": "spectrum",
+   "seconds": 1.53
   },
   "fund": {
-   "in_band": [],
-   "named": []
+   "in_band": [
+    42,
+    43,
+    44,
+    45,
+    46
+   ],
+   "named": [
+    "G2",
+    "A2"
+   ]
   },
   "fit": {
    "lowHz": 87.3071,
@@ -2727,10 +2737,10 @@
    "band": "Band F2 to E3, 11 semitones",
    "notesInBand": "Loop notes in the band: F2 G2 A2 C3 D3 E3",
    "source": "guitar listener",
-   "seconds": 14.7,
-   "firstSeconds": 4.87,
+   "seconds": 14.99,
+   "firstSeconds": 5.17,
    "pieces": 5,
-   "wall": 16.199695348739624,
+   "wall": 16.482303619384766,
    "estGainDb": 24.04,
    "notes": [
     "G2",
@@ -2746,7 +2756,7 @@
   "fit_first": {
    "lowHz": 48.9994,
    "highHz": 184.9972,
-   "seconds": 4.89
+   "seconds": 5.19
   },
   "fit_harm": {
    "notes": [
@@ -2763,29 +2773,29 @@
    "highHz": 164.8138
   },
   "a0": {
-   "grr_gain": -6.7547324660423325,
-   "keep": -19.59187141102938,
-   "sisdr": -14.836406423217909
+   "grr_gain": 30.97850333625766,
+   "keep": -7.827708145687079,
+   "sisdr": -2.4907840245192565
   },
   "a0e": {
+   "grr_gain": 30.97850333625766,
+   "keep": -7.827708145687079,
+   "sisdr": -2.4907840245192565
+  },
+  "a0h": {
+   "grr_gain": 20.417651682627636,
+   "keep": -7.672321540321302,
+   "sisdr": -0.23384842005802167
+  },
+  "a0n": {
+   "grr_gain": 30.978548470396262,
+   "keep": -7.827637382371914,
+   "sisdr": -2.4907674862029845
+  },
+  "a0p": {
    "grr_gain": -6.7547324660423325,
    "keep": -19.59187141102938,
    "sisdr": -14.836406423217909
-  },
-  "a0h": {
-   "grr_gain": -4.823712534940771,
-   "keep": -16.819531175945045,
-   "sisdr": -5.951960561614227
-  },
-  "a0n": {
-   "grr_gain": -6.754735113432115,
-   "keep": -19.591779221915743,
-   "sisdr": -14.836456930412158
-  },
-  "a0p": {
-   "grr_gain": 4.471506220454483,
-   "keep": -18.585013586370213,
-   "sisdr": -10.383402368357867
   },
   "b0": {
    "grr_gain": -6.421776540974141,
@@ -2922,45 +2932,54 @@
    ]
   ],
   "played": {
-   "lowHz": 261.626,
-   "highHz": 349.228,
-   "band": "Band C4 to F4, 5 semitones",
-   "notesInBand": "Loop notes in the band: C4 D4 E4; overtones of F2 G2 A2 A#2 ..."
+   "lowHz": 174.614,
+   "highHz": 1396.913,
+   "band": "Band F3 to F6, 36 semitones",
+   "notesInBand": "Loop notes in the band: F#3 G3 A3 B3 D4; overtones of F2 F#2 G2 G#2 ..."
   },
   "fund_played": {
-   "in_band": [],
-   "named": []
-  },
-  "fit_prev": {
-   "lowHz": 174.6141,
-   "highHz": 220.0
-  },
-  "fit_spectrum": {
-   "lowHz": 261.6256,
-   "highHz": 349.2282,
-   "seconds": 1.22,
-   "firstSeconds": 0.14,
-   "wall": 2.585653305053711,
-   "source": "spectrum",
-   "band": "Band C4 to F4, 5 semitones",
-   "notesInBand": "Loop notes in the band: C4 D4 E4; overtones of F2 G2 A2 A#2 ...",
-   "harmNotes": [
-    41,
-    43,
-    45,
-    46,
-    49,
-    50,
-    60,
-    62,
-    64
+   "in_band": [
+    53,
+    54,
+    55,
+    56
+   ],
+   "named": [
+    "F#3",
+    "G3"
    ]
   },
-  "fit_empty": {
+  "fit_prev": {
    "lowHz": 261.6256,
-   "highHz": 349.2282,
+   "highHz": 349.2282
+  },
+  "fit_spectrum": {
+   "lowHz": 698.4565,
+   "highHz": 783.9909,
+   "seconds": 1.65,
+   "firstSeconds": 0.14,
+   "wall": 2.9302074909210205,
    "source": "spectrum",
-   "seconds": 1.23
+   "band": "Band F5 to G5, 2 semitones",
+   "notesInBand": "Band on the overtones of A#2 B2 C3 C#3 D3 D#3 F#3 ...",
+   "harmNotes": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    54,
+    55,
+    59
+   ],
+   "harmFollowsGuitar": true
+  },
+  "fit_empty": {
+   "lowHz": 698.4565,
+   "highHz": 783.9909,
+   "source": "spectrum",
+   "seconds": 1.64
   },
   "fund": {
    "in_band": [],
@@ -2972,10 +2991,10 @@
    "band": "Band G#5 to A#5, 2 semitones",
    "notesInBand": "Band on the overtones of C#3 D3 D#3 F#3 A3",
    "source": "guitar listener",
-   "seconds": 17.25,
-   "firstSeconds": 4.93,
+   "seconds": 17.51,
+   "firstSeconds": 5.29,
    "pieces": 6,
-   "wall": 18.731717348098755,
+   "wall": 18.96705198287964,
    "estGainDb": 11.71,
    "notes": [
     "D3",
@@ -2999,7 +3018,7 @@
   "fit_first": {
    "lowHz": 739.9888,
    "highHz": 2489.0159,
-   "seconds": 4.92
+   "seconds": 5.34
   },
   "fit_harm": {
    "notes": [
@@ -3015,29 +3034,29 @@
    "highHz": 932.3275
   },
   "a0": {
-   "grr_gain": 2.420454476396457,
-   "keep": -11.225629476110424,
-   "sisdr": -9.04957946970917
+   "grr_gain": 11.92324317607829,
+   "keep": -16.08091166688751,
+   "sisdr": -11.626015338952655
   },
   "a0e": {
+   "grr_gain": 11.92324317607829,
+   "keep": -16.08091166688751,
+   "sisdr": -11.626015338952655
+  },
+  "a0h": {
+   "grr_gain": 7.3646333196311575,
+   "keep": -14.645297682051641,
+   "sisdr": -1.403624747426683
+  },
+  "a0n": {
+   "grr_gain": 4.793772537753978,
+   "keep": -2.120128369454348,
+   "sisdr": 1.7261506958951522
+  },
+  "a0p": {
    "grr_gain": 2.420454476396457,
    "keep": -11.225629476110424,
    "sisdr": -9.04957946970917
-  },
-  "a0h": {
-   "grr_gain": 2.007881781713695,
-   "keep": -10.40709587191736,
-   "sisdr": -2.2373723996328323
-  },
-  "a0n": {
-   "grr_gain": 2.4204610633558508,
-   "keep": -11.22566346774086,
-   "sisdr": -9.049611920486184
-  },
-  "a0p": {
-   "grr_gain": 5.043983164796425,
-   "keep": -7.455147701794961,
-   "sisdr": -5.02131800701843
   },
   "b0": {
    "grr_gain": 5.589522910770875,
@@ -3178,55 +3197,54 @@
    ]
   ],
   "played": {
-   "lowHz": 138.591,
-   "highHz": 195.998,
-   "band": "Band C#3 to G3, 6 semitones",
-   "notesInBand": "Loop notes in the band: C#3 D3 D#3 E3 F#3; overtones of E2 F2 F#2 G2"
+   "lowHz": 293.665,
+   "highHz": 311.127,
+   "band": "Band D4 to D#4, 1 semitone",
+   "notesInBand": "Loop notes in the band: D#4; overtones of G2 G#2 D3 D#3"
   },
   "fund_played": {
    "in_band": [
-    49,
-    50,
-    51,
-    52,
-    53,
-    54,
-    55
+    63
    ],
    "named": [
-    "C#3",
-    "D3",
-    "D#3",
-    "E3",
-    "F#3"
+    "D#4"
    ]
   },
   "fit_prev": {
-   "lowHz": 932.3275,
+   "lowHz": 1864.655,
    "highHz": 2489.0159
   },
   "fit_spectrum": {
-   "lowHz": 1864.655,
-   "highHz": 2489.0159,
-   "seconds": 1.18,
+   "lowHz": 293.6648,
+   "highHz": 311.127,
+   "seconds": 1.62,
    "firstSeconds": 0.09,
-   "wall": 2.4843766689300537,
+   "wall": 2.9110145568847656,
    "source": "spectrum",
-   "band": "Band A#6 to D#7, 5 semitones",
-   "notesInBand": "Band on the overtones of D#4",
+   "band": "Band D4 to D#4, 1 semitone",
+   "notesInBand": "Loop notes in the band: D#4; overtones of G2 G#2 D3 D#3",
    "harmNotes": [
+    43,
+    44,
+    50,
+    51,
     63
-   ]
+   ],
+   "harmFollowsGuitar": true
   },
   "fit_empty": {
-   "lowHz": 1864.655,
-   "highHz": 2489.0159,
+   "lowHz": 293.6648,
+   "highHz": 311.127,
    "source": "spectrum",
-   "seconds": 1.2
+   "seconds": 1.61
   },
   "fund": {
-   "in_band": [],
-   "named": []
+   "in_band": [
+    63
+   ],
+   "named": [
+    "D#4"
+   ]
   },
   "fit": {
    "lowHz": 698.4565,
@@ -3234,10 +3252,10 @@
    "band": "Band F5 to C#6, 8 semitones",
    "notesInBand": "Band on the overtones of B2 C#3 D3 E3 F#3 G3 A3 ...",
    "source": "guitar listener",
-   "seconds": 17.21,
-   "firstSeconds": 4.93,
+   "seconds": 17.47,
+   "firstSeconds": 5.26,
    "pieces": 6,
-   "wall": 18.74986433982849,
+   "wall": 18.91846752166748,
    "estGainDb": 13.66,
    "notes": [
     "E2",
@@ -3256,7 +3274,7 @@
   "fit_first": {
    "lowHz": 830.6094,
    "highHz": 932.3275,
-   "seconds": 4.94
+   "seconds": 5.31
   },
   "fit_harm": {
    "notes": [
@@ -3275,29 +3293,29 @@
    "highHz": 1108.7305
   },
   "a0": {
-   "grr_gain": 9.330992895278492,
-   "keep": -15.76454332729271,
-   "sisdr": -12.655080471731823
+   "grr_gain": 6.024719197597566,
+   "keep": -16.73716009782153,
+   "sisdr": -9.48243533917156
   },
   "a0e": {
+   "grr_gain": 6.024719197597566,
+   "keep": -16.73716009782153,
+   "sisdr": -9.48243533917156
+  },
+  "a0h": {
+   "grr_gain": 4.039764517663315,
+   "keep": -15.021984852477367,
+   "sisdr": -0.9067434632860192
+  },
+  "a0n": {
+   "grr_gain": 6.024724970024801,
+   "keep": -16.73723202192187,
+   "sisdr": -9.482421832091473
+  },
+  "a0p": {
    "grr_gain": 9.330992895278492,
    "keep": -15.76454332729271,
    "sisdr": -12.655080471731823
-  },
-  "a0h": {
-   "grr_gain": 9.097917180835983,
-   "keep": -15.52424305200642,
-   "sisdr": -10.318249220663239
-  },
-  "a0n": {
-   "grr_gain": -0.2842697829233316,
-   "keep": -4.819420736194468,
-   "sisdr": -3.03205776834809
-  },
-  "a0p": {
-   "grr_gain": 9.122884210299476,
-   "keep": -10.339678980545823,
-   "sisdr": -8.968257365086316
   },
   "b0": {
    "grr_gain": 5.801784056821447,
