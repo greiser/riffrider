@@ -1,4 +1,5 @@
 #include "loop/LoopControls.h"
+#include <wx/msgdlg.h>
 #include "app/AppContext.h"
 #include "app/Log.h"
 #include "app/PracticePanel.h"
@@ -38,7 +39,7 @@ struct LoopControls::Job {
 namespace {
 enum {
     ID_Toggle = wxID_HIGHEST + 400, ID_SetA, ID_SetB, ID_Bar, ID_Bars2, ID_Bars4, ID_Section, ID_NudgeAL, ID_NudgeAR,
-    ID_NudgeBL, ID_NudgeBR, ID_Double, ID_Halve, ID_Prev, ID_Next, ID_AddSection, ID_Detect, ID_BarOne, ID_ClearLoop,
+    ID_NudgeBL, ID_NudgeBR, ID_Double, ID_Halve, ID_Prev, ID_Next, ID_AddSection, ID_Detect, ID_DetectAll, ID_BarOne, ID_ClearLoop,
 };
 constexpr int64_t kMinLoop = kEngineSampleRate / 20;   // 50 ms
 } // namespace
@@ -479,6 +480,15 @@ int LoopControls::addSection(const std::string& name, int64_t a, int64_t b)
     return idx;
 }
 
+void LoopControls::setSections(std::vector<Section> secs)
+{
+    std::stable_sort(secs.begin(), secs.end(), [](const Section& x, const Section& y) { return x.a < y.a; });
+    m_state.sections = std::move(secs);
+    m_lastEdited = -1;
+    scheduleSave();
+    sync();
+}
+
 int LoopControls::addLoopAsSection()
 {
     if (!hasRegion()) return -1;
@@ -491,6 +501,7 @@ void LoopControls::renameSection(int i, const std::string& name)
 {
     if (i < 0 || i >= int(m_state.sections.size()) || name.empty()) return;
     m_state.sections[size_t(i)].name = name;
+    m_state.sections[size_t(i)].detected = false;
     scheduleSave();
     sync();
 }
@@ -548,16 +559,35 @@ void LoopControls::splitSectionAt(int64_t f)
     if (cut - s.a < kMinLoop || s.b - cut < kMinLoop) return;
     Section second{s.name + "'", cut, s.b};
     s.b = cut;
+    s.detected = false;
     m_state.sections.insert(m_state.sections.begin() + i + 1, second);
     scheduleSave();
     sync();
 }
 
-void LoopControls::detectSections(bool replace)
+void LoopControls::detectSections(bool replaceAll)
 {
     if (!m_analysisReady) return;
-    if (replace) m_state.sections.clear();
-    for (const auto& s : m_analysis.sections) m_state.sections.push_back({s.label, s.a, s.b});
+    auto& secs = m_state.sections;
+    if (replaceAll) secs.clear();
+    else secs.erase(std::remove_if(secs.begin(), secs.end(), [](const Section& s) { return s.detected; }), secs.end());
+    // Yours stay exactly as they are: detected sections only fill the time no section of yours covers.
+    std::vector<std::pair<int64_t, int64_t>> mine;
+    for (const auto& s : secs) mine.push_back({s.a, s.b});
+    std::sort(mine.begin(), mine.end());
+    const int64_t minLen = 2 * int64_t(kEngineSampleRate);     // drop slivers shorter than 2 s
+    std::vector<Section> add;
+    for (const auto& s : m_analysis.sections) {
+        int64_t a = s.a;
+        for (const auto& [ma, mb] : mine) {
+            if (mb <= a || ma >= s.b) continue;
+            if (ma > a && std::min(ma, s.b) - a >= minLen) add.push_back({s.label, a, std::min(ma, s.b), true});
+            a = std::max(a, mb);
+            if (a >= s.b) break;
+        }
+        if (s.b - a >= minLen) add.push_back({s.label, a, s.b, true});
+    }
+    secs.insert(secs.end(), add.begin(), add.end());
     std::sort(m_state.sections.begin(), m_state.sections.end(), [](const Section& x, const Section& y) { return x.a < y.a; });
     m_state.analyzed = true;
     scheduleSave();
@@ -770,6 +800,7 @@ int LoopControls::setSectionRange(int i, int64_t a, int64_t b)
     Section s = m_state.sections[size_t(i)];
     s.a = a;
     s.b = b;
+    s.detected = false;
     m_state.sections.erase(m_state.sections.begin() + i);
     auto it = std::upper_bound(m_state.sections.begin(), m_state.sections.end(), s,
                                [](const Section& x, const Section& y) { return x.a < y.a; });
@@ -1106,7 +1137,8 @@ void LoopControls::showMenu(wxWindow* anchor)
     m.AppendSeparator();
     // Song grid and sections (saving the loop as a section is the card's "Save as section" button, M).
     m.Append(ID_BarOne, "Bar 1 starts at playhead");
-    m.Append(ID_Detect, "Re-detect sections");
+    m.Append(ID_Detect, "Re-detect sections (keeps yours)");
+    m.Append(ID_DetectAll, "Replace all sections with detected ones...");
     m.Bind(wxEVT_MENU, [this](wxCommandEvent& ev) {
         switch (ev.GetId()) {
         case ID_Toggle: setEnabled(!enabled()); break;
@@ -1125,7 +1157,12 @@ void LoopControls::showMenu(wxWindow* anchor)
         case ID_Halve: scaleLength(false); break;
         case ID_Prev: shiftLoop(-1); break;
         case ID_Next: shiftLoop(1); break;
-        case ID_Detect: detectSections(true); break;
+        case ID_Detect: detectSections(); break;
+        case ID_DetectAll:
+            if (wxMessageBox("Replace every section of this song, also the ones you saved or edited, with detected sections?",
+                             "Replace all sections", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) == wxYES)
+                detectSections(true);
+            break;
         case ID_BarOne: setBarOneAt(playhead()); break;
         }
     });

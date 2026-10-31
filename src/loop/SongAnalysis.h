@@ -40,6 +40,14 @@ struct SongAnalysis {
     double beatFrames() const;      // median beat length in frames
 };
 
-SongAnalysis AnalyzeSong(const AudioData& audio);
+// Beat-synchronous features behind the sections (one row per beat of SongAnalysis::beats).
+// Filled on request for the dev tools (--sections-batch); the app never asks for them.
+struct SongFeatures {
+    std::vector<std::vector<double>> chroma;   // 12 pitch classes, unit length
+    std::vector<std::vector<double>> mfcc;     // 20 MFCC (40 log-mel bands 40 Hz .. 10 kHz)
+    std::vector<std::vector<double>> pitch;    // 60 semitone bands MIDI 36 .. 95, dB
+};
+
+SongAnalysis AnalyzeSong(const AudioData& audio, SongFeatures* features = nullptr);
 
 } // namespace rm

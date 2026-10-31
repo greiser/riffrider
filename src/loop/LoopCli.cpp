@@ -21,7 +21,10 @@
 //   --loop-range-check <dir>  typed ranges (time, bars.beats.ticks, samples, section editor)
 //                             -> render 4 passes -> start/end error in samples + seam clicks
 //   --loop-analyze <wav>      analyze a --render-wav output of the current loop (writes <wav>.json)
+//   --sections-batch <list>   dev: analyze many songs (no --load): each line "<audio><TAB><out.json>"; the JSON holds
+//                             the beat grid and the auto sections (+ beat features with --sections-batch-features)
 #include "app/AppContext.h"
+#include "audio/AudioDecoder.h"
 #include "app/Cli.h"
 #include "app/Log.h"
 #include "app/MainFrame.h"
@@ -35,8 +38,11 @@
 #include <wx/cmdline.h>
 #include <wx/tokenzr.h>
 
+#include <atomic>
 #include <cstdio>
+#include <fstream>
 #include <sstream>
+#include <thread>
 
 namespace rm {
 
@@ -68,6 +74,90 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("loop-analyze", "analyze a rendered WAV of the current loop", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("loop-report", "write loop/grid/sections facts to a JSON file", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("loop-selftest", "drive the loop UI with synthesized events and check the results");
+    p.AddLongOption("sections-batch", "dev: analyze songs listed as '<audio>\t<out.json>' lines", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("sections-batch-features", "dev: include the beat features in the --sections-batch JSON");
+}
+
+bool WriteText(const std::string& path, const std::string& s)
+{
+    FILE* f = nullptr;
+#ifdef _WIN32
+    f = _wfopen(wxString::FromUTF8(path).wc_str(), L"wb");
+#else
+    f = std::fopen(path.c_str(), "wb");
+#endif
+    if (!f) return false;
+    const bool ok = std::fwrite(s.data(), 1, s.size(), f) == s.size();
+    std::fclose(f);
+    return ok;
+}
+
+std::string JsonEscape(const std::string& s);
+
+// One song of --sections-batch: decode, analyze, write JSON. Thread-safe (no wx, no UI).
+bool BatchOne(const std::string& in, const std::string& out, bool withFeatures, std::string& err)
+{
+    const DecodeResult d = DecodeAudioFile(in);
+    if (!d.audio) { err = d.error; return false; }
+    SongFeatures feats;
+    const SongAnalysis an = AnalyzeSong(*d.audio, withFeatures ? &feats : nullptr);
+    std::ostringstream j;
+    j.precision(6);
+    j << std::fixed;
+    j << "{\"sampleRate\": " << kEngineSampleRate << ", \"trackFrames\": " << d.audio->frames() << ", \"bpm\": " << an.bpm
+      << ", \"beatsPerBar\": " << an.beatsPerBar << ", \"downbeat\": " << an.downbeat << ", \"analysisSeconds\": " << an.seconds;
+    j << ",\n \"beats\": [";
+    for (size_t i = 0; i < an.beats.size(); ++i) j << (i ? "," : "") << an.beats[i];
+    j << "],\n \"bars\": [";
+    const auto bars = an.bars(d.audio->frames());
+    for (size_t i = 0; i < bars.size(); ++i) j << (i ? "," : "") << bars[i];
+    j << "],\n \"sections\": [";
+    for (size_t i = 0; i < an.sections.size(); ++i)
+        j << (i ? "," : "") << "{\"a\": " << an.sections[i].a << ", \"b\": " << an.sections[i].b << ", \"label\": \""
+          << JsonEscape(an.sections[i].label) << "\"}";
+    j << "]";
+    if (withFeatures) {
+        auto mat = [&](const char* name, const std::vector<std::vector<double>>& m) {
+            j << ",\n \"" << name << "\": [";
+            for (size_t i = 0; i < m.size(); ++i) {
+                j << (i ? ",[" : "[");
+                for (size_t k = 0; k < m[i].size(); ++k) j << (k ? "," : "") << m[i][k];
+                j << "]";
+            }
+            j << "]";
+        };
+        mat("chroma", feats.chroma);
+        mat("mfcc", feats.mfcc);
+        mat("pitch", feats.pitch);
+    }
+    j << "}\n";
+    if (!WriteText(out, j.str())) { err = "cannot write " + out; return false; }
+    return true;
+}
+
+int RunSectionsBatch(const std::string& listPath, bool withFeatures)
+{
+    std::vector<std::pair<std::string, std::string>> jobs;
+    std::ifstream in(wxString::FromUTF8(listPath).fn_str());
+    for (std::string line; std::getline(in, line);) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        const size_t tab = line.find('\t');
+        if (tab != std::string::npos) jobs.push_back({line.substr(0, tab), line.substr(tab + 1)});
+    }
+    std::atomic<size_t> next{0};
+    std::atomic<int> failed{0};
+    const unsigned n = std::max(1u, std::min(6u, std::thread::hardware_concurrency() / 2));
+    std::vector<std::thread> pool;
+    for (unsigned t = 0; t < n; ++t)
+        pool.emplace_back([&] {
+            for (size_t i; (i = next++) < jobs.size();) {
+                std::string err;
+                if (!BatchOne(jobs[i].first, jobs[i].second, withFeatures, err)) { ++failed; std::fprintf(stderr, "sections-batch: %s: %s\n", jobs[i].first.c_str(), err.c_str()); }
+            }
+        });
+    for (auto& t : pool) t.join();
+    Log("sections-batch: %zu songs, %d failed", jobs.size(), failed.load());
+    return failed.load() ? 3 : 0;
 }
 
 std::string JsonEscape(const std::string& s)
@@ -105,7 +195,8 @@ bool WriteReport(const std::string& path, LoopControls& L)
     for (size_t i = 0; i < secs.size(); ++i) {
         j << "    {\"name\": \"" << JsonEscape(secs[i].name) << "\", \"label\": \"" << JsonEscape(L.sectionLabel(int(i)))
           << "\", \"bars\": \"" << L.barsText(secs[i].a, secs[i].b) << "\", \"a\": " << secs[i].a << ", \"b\": " << secs[i].b
-          << ", \"aSec\": " << FramesToSeconds(secs[i].a) << ", \"bSec\": " << FramesToSeconds(secs[i].b) << "}"
+          << ", \"aSec\": " << FramesToSeconds(secs[i].a) << ", \"bSec\": " << FramesToSeconds(secs[i].b)
+          << ", \"detected\": " << (secs[i].detected ? "true" : "false") << "}"
           << (i + 1 < secs.size() ? ",\n" : "\n");
     }
     j << "  ]\n}\n";
@@ -124,6 +215,10 @@ bool WriteReport(const std::string& path, LoopControls& L)
 
 void Apply(CliContext& c)
 {
+    if (auto b = c.str("sections-batch")) {
+        if (RunSectionsBatch(*b, c.has("sections-batch-features")) != 0) c.fail("--sections-batch: some songs failed");
+        return;
+    }
     LoopControls* L = c.frame.practice()->loopControls();
     auto& engine = c.app.engine();
     if (!c.app.track()) {
@@ -150,7 +245,7 @@ void Apply(CliContext& c)
             L->addSection(item.substr(0, at), SecondsToFrames(r->first), SecondsToFrames(r->second));
         }
     }
-    if (c.has("detect-sections")) L->detectSections(true);
+    if (c.has("detect-sections")) L->detectSections();
 
     if (auto l = c.str("loop")) {
         auto r = ParseSecondsRange(*l);

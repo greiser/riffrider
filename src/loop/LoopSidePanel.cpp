@@ -404,7 +404,7 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     auto* detect = new ui::Button(this, wxID_ANY, "Detect", ui::Icon::Wand, ui::Button::Kind::Ghost);
     detect->setHeight(FromDIP(28));
     detect->setIconSize(FromDIP(14));
-    detect->SetToolTip("Re-detect song sections automatically (replaces the list)");
+    detect->SetToolTip("Re-detect song sections automatically (sections you saved or edited stay as they are)");
     head->Add(detect, 0, wxALIGN_CENTER_VERTICAL);
     s->Add(head, 0, wxEXPAND | wxLEFT | wxRIGHT, pad);
     s->AddSpacer(FromDIP(2));
@@ -502,7 +502,7 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     SetSizer(s);
     SetMinSize(wxSize(FromDIP(360), -1));
 
-    detect->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->detectSections(true); });
+    detect->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->detectSections(); });
     m_meter->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) {
         if (m_updating || !m_loop->analysisReady()) return;
         const int n = m_meter->GetSelection() + 2;

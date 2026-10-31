@@ -12,6 +12,10 @@ namespace rm {
 struct Section {
     std::string name;
     int64_t a = 0, b = 0;   // frames
+    // Made by the automatic detection and not touched since. Re-detecting replaces only these; a
+    // section you saved, typed, renamed, split or resized is yours and is never replaced or cut.
+    // Sections stored before this flag existed load as yours.
+    bool detected = false;
 };
 
 struct SongLoopState {

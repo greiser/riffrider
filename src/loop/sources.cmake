@@ -12,6 +12,8 @@ list(APPEND RM_SOURCES
   src/loop/LoopStore.cpp
   src/loop/SongAnalysis.h
   src/loop/SongAnalysis.cpp
+  src/loop/SongSections.h
+  src/loop/SongSections.cpp
   src/loop/LoopSelfTest.cpp
   src/loop/LoopCli.cpp
   src/loop/LoopRange.h
