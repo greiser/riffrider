@@ -63,6 +63,10 @@ struct Params {
     bool harmonics = false;
     std::vector<int> harmNotes;   // MIDI notes (set by the panel from the fit's loop notes)
     double harmDb = -18.0;
+    // "Hear what's removed" (round 7, a listening check while choosing the region, never saved): the
+    // complement for a moment, i.e. everything outside the region at full level and the region itself
+    // turned down by the rest level, so the player hears whether any of the solo is still outside it.
+    bool removed = false;
 };
 
 // "Fuller tone": a narrow band sounds thin because the notes' body and overtones outside it are
@@ -156,6 +160,14 @@ public:
     void setApplyTo(IAudioSource* other) { m_applyTo = other; }
     // True while the filter is processing (on, or still fading out).
     bool engaged() const noexcept { return m_engagedPub.load(std::memory_order_relaxed); }
+    // Measurement (round 7): how long a setParams() took to reach the audio thread. Every setParams() gets a
+    // sequence number; the audio thread notes the newest one it has picked up (at the next hop it computes)
+    // and the time from that setParams() call to the pickup.
+    uint64_t paramSeq() const noexcept { return m_setSeq.load(std::memory_order_relaxed); }
+    uint64_t pickedSeq() const noexcept { return m_pickSeq.load(std::memory_order_acquire); }
+    double pickupMs() const noexcept { return m_pickNs.load(std::memory_order_relaxed) * 1e-6; }
+    int64_t pickupFrame() const noexcept { return m_pickFrame.load(std::memory_order_relaxed); }
+    int64_t lastSetNs() const noexcept { return m_setNs.load(std::memory_order_relaxed); }   // steady_clock ns
 
     // ---- ISourceFilter (audio thread) ----
     size_t read(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept override;
@@ -171,7 +183,7 @@ private:
         float y[kN * kChannels];
     };
     struct Glide {
-        double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0;
+        double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0, inv = 0;
         bool harm = false;   // the glided harmonic table is non-zero somewhere
     };
     static constexpr int kSpecRing = 8, kOutRing = 16;
@@ -193,7 +205,10 @@ private:
     std::vector<float> m_gain, m_keep;        // per bin
 
     // targets (UI thread)
-    std::atomic<bool> m_on{false}, m_mute{false}, m_panOn{false}, m_useStem{false}, m_fuller{false};
+    std::atomic<bool> m_on{false}, m_mute{false}, m_panOn{false}, m_useStem{false}, m_fuller{false}, m_removed{false};
+    std::atomic<uint64_t> m_setSeq{0}, m_pickSeq{0};
+    std::atomic<int64_t> m_setNs{0}, m_pickNs{0}, m_pickFrame{0};
+    uint64_t m_seenSeq = 0;                   // audio thread
     std::atomic<double> m_lowHz{250}, m_highHz{3150}, m_amountDb{-40}, m_panLo{-1}, m_panHi{1}, m_edgeOct{1.0 / 6.0};
     std::atomic<const AudioData*> m_stem{nullptr};
     std::atomic<int64_t> m_stemOffset{0};

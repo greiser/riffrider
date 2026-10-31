@@ -1,0 +1,580 @@
+#include "isolate/IsolateMapView.h"
+
+#include "app/AppContext.h"
+#include "isolate/IsolatePanel.h"
+#include "isolate/SoloFit.h"
+#include "isolate/SoloMap.h"
+#include "ui/Theme.h"
+#include "ui/Widgets.h"
+
+#include <wx/dcbuffer.h>
+#include <wx/graphics.h>
+#include <wx/dcmemory.h>
+#include <wx/image.h>
+
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+namespace rm::isolate {
+
+namespace {
+const ui::Rgb kLikely{255, 178, 72};       // "likely guitar" on the map (amber: stands apart from the accent)
+constexpr double kMinPanW = 0.08;          // the region is at least one map row high
+constexpr double kSpotSt = 1.0;        // listening spot: +-1 semitone ...
+constexpr double kSpotPan = 0.12;      // ... and +-0.12 in stereo position around the pointer
+wxColour A(ui::Rgb c, int alpha) { return ui::C(c, alpha); }
+} // namespace
+
+MapView::MapView(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_ANY), m_owner(owner)
+{
+    SetBackgroundStyle(wxBG_STYLE_PAINT);
+    SetMinSize(wxSize(FromDIP(420), FromDIP(170)));
+    Bind(wxEVT_PAINT, &MapView::onPaint, this);
+    Bind(wxEVT_LEFT_DOWN, &MapView::onDown, this);
+    Bind(wxEVT_RIGHT_DOWN, &MapView::onRightDown, this);
+    Bind(wxEVT_MOTION, &MapView::onMotion, this);
+    Bind(wxEVT_LEFT_UP, &MapView::onUp, this);
+    Bind(wxEVT_RIGHT_UP, &MapView::onUp, this);
+    Bind(wxEVT_MOUSE_CAPTURE_LOST, [this](wxMouseCaptureLostEvent&) { endDrag(); });
+    Bind(wxEVT_LEAVE_WINDOW, [this](wxMouseEvent&) { m_hoverX = m_hoverY = -1; Refresh(false); });
+    Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { Refresh(false); e.Skip(); });
+    Bind(wxEVT_CHAR_HOOK, [this](wxKeyEvent& e) {
+        if (!m_owner->sendMapKey(e.GetKeyCode(), e.ShiftDown(), e.ControlDown())) e.Skip();
+    });
+    Bind(wxEVT_SET_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
+    Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
+    SetToolTip("Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud; "
+               "amber = likely guitar. Drag a box around the bright amber spot of the solo to keep just that; drag its edges "
+               "or drag inside it to move it (Ctrl+drag: a new box) to fine-tune (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then "
+               "Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge "
+               "(Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot.");
+}
+
+wxRect MapView::plot() const
+{
+    const wxSize s = size();
+    const int l = FromDIP(30), r = FromDIP(44), t = FromDIP(42), b = FromDIP(34);
+    return wxRect(l, t, std::max(10, s.x - l - r), std::max(10, s.y - t - b));
+}
+double MapView::xOf(double hz) const
+{
+    const wxRect p = plot();
+    return p.x + std::log(std::clamp(hz, kMapLoHz * 0.5, kMapHiHz * 2) / kMapLoHz) / std::log(kMapHiHz / kMapLoHz) * p.width;
+}
+double MapView::hzOf(double x) const
+{
+    const wxRect p = plot();
+    return std::clamp(kMapLoHz * std::exp((x - p.x) / p.width * std::log(kMapHiHz / kMapLoHz)), kMinHz, kMaxHz);
+}
+double MapView::yOf(double pan) const
+{
+    const wxRect p = plot();
+    return p.y + (std::clamp(pan, -1.0, 1.0) + 1.0) / 2.0 * p.height;
+}
+double MapView::panOf(double y) const
+{
+    const wxRect p = plot();
+    return std::clamp((y - p.y) / p.height * 2.0 - 1.0, -1.0, 1.0);
+}
+
+void MapView::region(double& lo, double& hi, double& pl, double& ph) const
+{
+    const Params& p = m_owner->params();
+    lo = p.lowHz;
+    hi = p.highHz;
+    pl = p.panOn ? p.panLo : -1.0;
+    ph = p.panOn ? p.panHi : 1.0;
+}
+
+MapView::Drag MapView::hit(int x, int y) const
+{
+    double lo, hi, pl, ph;
+    region(lo, hi, pl, ph);
+    const wxRect pr = plot();
+    const double xl = std::clamp(xOf(lo), double(pr.x), double(pr.GetRight())), xh = std::clamp(xOf(hi), double(pr.x), double(pr.GetRight()));
+    const double yt = yOf(pl), yb = yOf(ph), tol = FromDIP(7);
+    const bool inX = x >= xl - tol && x <= xh + tol, inY = y >= yt - tol && y <= yb + tol;
+    if (!inX || !inY) return Drag::None;
+    const bool nl = std::abs(x - xl) <= tol, nh = std::abs(x - xh) <= tol, nt = std::abs(y - yt) <= tol, nb = std::abs(y - yb) <= tol;
+    const bool low = nl && (!nh || std::abs(x - xl) <= std::abs(x - xh));
+    const bool high = nh && !low;
+    const bool top = nt && (!nb || std::abs(y - yt) <= std::abs(y - yb));
+    const bool bot = nb && !top;
+    if (low && top) return Drag::LowPanLo;
+    if (low && bot) return Drag::LowPanHi;
+    if (high && top) return Drag::HighPanLo;
+    if (high && bot) return Drag::HighPanHi;
+    if (low) return Drag::Low;
+    if (high) return Drag::High;
+    if (top) return Drag::PanLo;
+    if (bot) return Drag::PanHi;
+    return Drag::Move;
+}
+
+void MapView::onDown(wxMouseEvent& e)
+{
+    if (!HasFocus()) SetFocus();
+    if (e.AltDown()) { onRightDown(e); return; }
+    const int x = e.GetX(), y = e.GetY();
+    m_drag = hit(x, y);
+    // Inside a region that spans the whole stereo width (a plain band, e.g. a preset or a fit), or with
+    // Ctrl held, a drag draws a new region; inside a narrower one it moves it.
+    {
+        const Params& p = m_owner->params();
+        const bool fullWidth = !p.panOn || (p.panLo <= -1.0 && p.panHi >= 1.0);
+        if (m_drag == Drag::None || (m_drag == Drag::Move && (fullWidth || e.ControlDown()))) m_drag = Drag::New;
+    }
+    m_lastDrag = m_drag;
+    region(m_downLo, m_downHi, m_downPl, m_downPh);
+    m_downX = x;
+    m_downY = y;
+    switch (m_drag) {
+    case Drag::Low: case Drag::LowPanLo: case Drag::LowPanHi: m_owner->selectEdge(0); break;
+    case Drag::High: case Drag::HighPanLo: case Drag::HighPanHi: m_owner->selectEdge(1); break;
+    case Drag::PanLo: m_owner->selectEdge(2); break;
+    case Drag::PanHi: m_owner->selectEdge(3); break;
+    default: break;
+    }
+    m_owner->setLiveDrag(true);
+    if (!HasCapture()) CaptureMouse();
+    Refresh(false);
+}
+
+void MapView::onRightDown(wxMouseEvent& e)
+{
+    if (!HasFocus()) SetFocus();
+    m_drag = m_lastDrag = Drag::SpotListen;
+    m_owner->startSpotListen(hzOf(e.GetX()), panOf(e.GetY()));
+    if (!HasCapture()) CaptureMouse();
+    Refresh(false);
+}
+
+void MapView::onMotion(wxMouseEvent& e)
+{
+    m_hoverX = e.GetX();
+    m_hoverY = e.GetY();
+    if (m_drag == Drag::None || !(e.LeftIsDown() || e.RightIsDown())) {
+        const Drag h = hit(e.GetX(), e.GetY());
+        wxStockCursor c = wxCURSOR_CROSS;
+        if (h == Drag::Low || h == Drag::High) c = wxCURSOR_SIZEWE;
+        else if (h == Drag::PanLo || h == Drag::PanHi) c = wxCURSOR_SIZENS;
+        else if (h == Drag::LowPanLo || h == Drag::HighPanHi) c = wxCURSOR_SIZENWSE;
+        else if (h == Drag::LowPanHi || h == Drag::HighPanLo) c = wxCURSOR_SIZENESW;
+        else if (h == Drag::Move) c = wxCURSOR_HAND;
+        SetCursor(wxCursor(c));
+        Refresh(false);
+        return;
+    }
+    if (m_drag == Drag::SpotListen) {
+        m_owner->moveSpotListen(hzOf(e.GetX()), panOf(e.GetY()));
+        Refresh(false);
+        return;
+    }
+    const bool snap = m_owner->snap() && !e.ShiftDown();
+    auto at = [&](double hz) { return snap ? SnapToNote(hz) : hz; };
+    const double minRatio = std::exp2(1.0 / 12.0) / (snap ? 1.0001 : 1.0);
+    double lo = m_downLo, hi = m_downHi, pl = m_downPl, ph = m_downPh;
+    const double hz = hzOf(e.GetX()), pan = panOf(e.GetY());
+    switch (m_drag) {
+    case Drag::New: {
+        const double h0 = hzOf(m_downX), p0 = panOf(m_downY);
+        lo = at(std::min(h0, hz));
+        hi = at(std::max(h0, hz));
+        if (hi / lo < minRatio) hi = lo * std::exp2(1.0 / 12.0);
+        pl = std::min(p0, pan);
+        ph = std::max(p0, pan);
+        if (ph - pl < kMinPanW) { const double c = 0.5 * (pl + ph); pl = std::max(-1.0, c - kMinPanW / 2); ph = std::min(1.0, pl + kMinPanW); }
+        break;
+    }
+    case Drag::Move: {
+        double ratio = hz / hzOf(m_downX);
+        if (snap) ratio = std::exp2(std::round(12.0 * std::log2(ratio)) / 12.0);
+        lo = m_downLo * ratio;
+        hi = m_downHi * ratio;
+        if (lo < kMinHz) { hi *= kMinHz / lo; lo = kMinHz; }
+        if (hi > kMaxHz) { lo *= kMaxHz / hi; hi = kMaxHz; }
+        const double d = std::clamp(pan - panOf(m_downY), -1.0 - m_downPl, 1.0 - m_downPh);
+        pl = m_downPl + d;
+        ph = m_downPh + d;
+        break;
+    }
+    default: break;
+    }
+    if (m_drag == Drag::Low || m_drag == Drag::LowPanLo || m_drag == Drag::LowPanHi) lo = std::min(at(hz), hi / minRatio);
+    if (m_drag == Drag::High || m_drag == Drag::HighPanLo || m_drag == Drag::HighPanHi) hi = std::max(at(hz), lo * minRatio);
+    if (m_drag == Drag::PanLo || m_drag == Drag::LowPanLo || m_drag == Drag::HighPanLo) pl = std::min(pan, ph - kMinPanW);
+    if (m_drag == Drag::PanHi || m_drag == Drag::LowPanHi || m_drag == Drag::HighPanHi) ph = std::max(pan, pl + kMinPanW);
+    // An edge dragged to the map's border goes all the way (the whole stereo field / no limit there).
+    const wxRect pr = plot();
+    if (e.GetY() <= pr.y + 1) pl = -1.0;
+    if (e.GetY() >= pr.GetBottom() - 1) ph = 1.0;
+    m_owner->setRegion(lo, hi, pl, ph, false);
+}
+
+void MapView::onUp(wxMouseEvent&) { endDrag(); }
+
+void MapView::endDrag()
+{
+    if (HasCapture()) ReleaseMouse();
+    if (m_drag == Drag::SpotListen) m_owner->stopSpotListen();
+    else if (m_drag != Drag::None) {
+        m_owner->setLiveDrag(false);
+        m_owner->setParams(m_owner->params(), true);   // remember the result
+    }
+    m_drag = Drag::None;
+    Refresh(false);
+}
+
+void MapView::simulatePress(double hz, double pan, bool shift, bool right)
+{
+    wxMouseEvent d(right ? wxEVT_RIGHT_DOWN : wxEVT_LEFT_DOWN);
+    d.SetPosition(wxPoint(int(std::lround(xOf(hz))), int(std::lround(yOf(pan)))));
+    d.m_leftDown = !right;
+    d.m_rightDown = right;
+    d.m_shiftDown = shift;
+    if (right) onRightDown(d);
+    else onDown(d);
+}
+
+void MapView::simulateMove(double hz, double pan, bool shift)
+{
+    wxMouseEvent m(wxEVT_MOTION);
+    m.SetPosition(wxPoint(int(std::lround(xOf(hz))), int(std::lround(yOf(pan)))));
+    m.m_leftDown = m_drag != Drag::SpotListen;
+    m.m_rightDown = m_drag == Drag::SpotListen;
+    m.m_shiftDown = shift;
+    onMotion(m);
+}
+
+void MapView::simulateRelease()
+{
+    endDrag();
+    m_hoverX = m_hoverY = -1;   // a synthetic gesture leaves no pointer behind
+}
+
+// The picture: per pixel, bilinear in the map's cells (frequency columns without an STFT bin, at the low
+// end, take their neighbors' values), brightness from the cell's level (kMapVisibleDb range) and color
+// from gray to amber by the guitar highlight.
+void MapView::buildImage(const SoloMap& m, const wxRect& pr)
+{
+    const int W = std::max(1, pr.width), H = std::max(1, pr.height);
+    const int C = m.cols, R = m.rows;
+    std::vector<float> lev(size_t(R) * C, 0.f), hl(size_t(R) * C, 0.f);
+    // columns that hold an STFT bin
+    std::vector<char> has(size_t(C), 0);
+    for (int k = 1; k < 600; ++k) {
+        const int c = int(std::floor(m.colOf(k * double(kEngineSampleRate) / m.window)));
+        if (c >= 0 && c < C) has[size_t(c)] = 1;
+    }
+    const bool withH = m.highlight.size() == size_t(R) * C;
+    for (int r = 0; r < R; ++r)
+        for (int c = 0; c < C; ++c) {
+            const size_t i = size_t(r) * C + c;
+            const double db = 10.0 * std::log10(std::max(1e-30, double(m.energy[i])));
+            lev[i] = float(std::clamp((db - (m.maxDb - kMapVisibleDb)) / kMapVisibleDb, 0.0, 1.0));
+            hl[i] = withH ? m.highlight[i] : 0.f;
+        }
+    // fill bin-less columns by interpolating between the nearest columns that have bins
+    for (int c = 0; c < C; ++c) {
+        if (has[size_t(c)]) continue;
+        int l = c - 1, h = c + 1;
+        while (l >= 0 && !has[size_t(l)]) --l;
+        while (h < C && !has[size_t(h)]) ++h;
+        for (int r = 0; r < R; ++r) {
+            const size_t i = size_t(r) * C + c;
+            if (l >= 0 && h < C) {
+                const float u = float(c - l) / float(h - l);
+                lev[i] = lev[size_t(r) * C + l] * (1 - u) + lev[size_t(r) * C + h] * u;
+                hl[i] = hl[size_t(r) * C + l] * (1 - u) + hl[size_t(r) * C + h] * u;
+            } else if (h < C) { lev[i] = lev[size_t(r) * C + h]; hl[i] = hl[size_t(r) * C + h]; }
+            else if (l >= 0) { lev[i] = lev[size_t(r) * C + l]; hl[i] = hl[size_t(r) * C + l]; }
+        }
+    }
+    wxImage img(W, H);
+    unsigned char* px = img.GetData();
+    const ui::Rgb g0{150, 160, 178};
+    for (int y = 0; y < H; ++y) {
+        const double fr = std::clamp((y + 0.5) / H * R - 0.5, 0.0, R - 1.0);
+        const int r0 = int(std::floor(fr)), r1 = std::min(R - 1, r0 + 1);
+        const float v = float(fr - r0);
+        for (int x = 0; x < W; ++x) {
+            const double fc = std::clamp((x + 0.5) / W * C - 0.5, 0.0, C - 1.0);
+            const int c0 = int(std::floor(fc)), c1 = std::min(C - 1, c0 + 1);
+            const float u = float(fc - c0);
+            auto bl = [&](const std::vector<float>& a) {
+                return (a[size_t(r0) * C + c0] * (1 - u) + a[size_t(r0) * C + c1] * u) * (1 - v) +
+                       (a[size_t(r1) * C + c0] * (1 - u) + a[size_t(r1) * C + c1] * u) * v;
+            };
+            const float L = std::pow(std::clamp(bl(lev), 0.f, 1.f), 1.3f);
+            const float h = std::clamp((bl(hl) - 0.15f) / 0.45f, 0.f, 1.f);
+            const float hh = h * h * (3 - 2 * h);
+            // gray for the rest, amber for likely guitar; likely guitar also a little brighter
+            const float bright = std::min(1.f, L * (0.62f + 0.62f * hh));
+            const float cr = (g0.r + (kLikely.r - g0.r) * hh) * bright, cg = (g0.g + (kLikely.g - g0.g) * hh) * bright,
+                        cb = (g0.b + (kLikely.b - g0.b) * hh) * bright;
+            unsigned char* o = px + 3 * (size_t(y) * W + x);
+            o[0] = (unsigned char)std::clamp(10.f + cr, 0.f, 255.f);
+            o[1] = (unsigned char)std::clamp(12.f + cg, 0.f, 255.f);
+            o[2] = (unsigned char)std::clamp(16.f + cb, 0.f, 255.f);
+        }
+    }
+    m_img = wxBitmap(img);
+    m_imgSize = wxSize(W, H);
+}
+
+wxSize MapView::size() const { return m_forced.x > 0 ? m_forced : GetClientSize(); }
+
+bool MapView::saveImage(const wxString& path, wxSize sz)
+{
+    wxBitmap bmp(sz.x, sz.y, 24);
+    {
+        wxMemoryDC dc(bmp);
+        m_forced = sz;
+        m_imgSerial = ~0ull;
+        paint(dc);
+        m_forced = wxSize();
+        m_imgSerial = ~0ull;
+    }
+    return bmp.ConvertToImage().SaveFile(path, wxBITMAP_TYPE_PNG);
+}
+
+void MapView::onPaint(wxPaintEvent&)
+{
+    wxAutoBufferedPaintDC dc(this);
+    paint(dc);
+}
+
+void MapView::paint(wxDC& dc)
+{
+    dc.SetBackground(wxBrush(ui::C(ui::pal::bg1)));
+    dc.Clear();
+    const wxRect pr = plot();
+    const auto map = m_owner->soloMap();
+    m_stage = !map ? 0 : map->highlight.empty() ? 1 : 2;
+    if (map) {
+        const uint64_t serial = m_owner->mapSerial();
+        if (serial != m_imgSerial || m_imgSize != pr.GetSize()) {
+            buildImage(*map, pr);
+            m_imgSerial = serial;
+        }
+        dc.DrawBitmap(m_img, pr.x, pr.y, false);
+    }
+    std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
+    if (!gc) return;
+    gc->SetAntialiasMode(wxANTIALIAS_DEFAULT);
+    const Params& p = m_owner->params();
+    const bool on = p.on;
+    if (!map) {
+        ui::FillRoundRect(gc.get(), wxRect(pr.x - 1, pr.y - 1, pr.width + 2, pr.height + 2), FromDIP(4), wxColour(10, 12, 16), ui::C(ui::pal::line));
+        gc->SetFont(ui::Font(ui::Type::Body), ui::C(ui::pal::text3));
+        ui::DrawTextCentered(gc.get(), AppContext::Get().track() ? "Reading the loop..." : "Load a song to see where its sound sits", pr);
+    }
+    // grid: octaves (C notes) and the center line
+    const wxFont small = ui::Font(ui::Type::Small);
+    gc->SetFont(small, ui::C(ui::pal::text3));
+    static const double hzGrid[] = {50, 100, 200, 500, 1000, 2000, 5000, 10000};
+    static const char* hzLabel[] = {"50", "100", "200", "500", "1k", "2k", "5k", "10k"};
+    for (int i = 0; i < 8; ++i) {
+        const double x = xOf(hzGrid[i]);
+        double w, h;
+        gc->GetTextExtent(hzLabel[i], &w, &h);
+        gc->DrawText(hzLabel[i], x - w / 2, pr.GetBottom() + FromDIP(17));
+    }
+    {
+        double w, h;
+        gc->GetTextExtent("Hz", &w, &h);
+        gc->DrawText("Hz", pr.GetRight() + FromDIP(6), pr.GetBottom() + FromDIP(17));
+    }
+    gc->SetFont(small, ui::C(ui::pal::text2));
+    for (int oct = 1; oct <= 9; ++oct) {
+        const double hz = NoteHz(12.0 * (oct + 1));   // C1 = MIDI 24
+        if (hz < kMapLoHz || hz > kMapHiHz) continue;
+        const double x = xOf(hz);
+        gc->SetPen(wxPen(wxColour(255, 255, 255, 34), 1));
+        gc->StrokeLine(x, pr.y, x, pr.GetBottom());
+        const wxString t = wxString::Format("C%d", oct);
+        double w, h;
+        gc->GetTextExtent(t, &w, &h);
+        gc->DrawText(t, x - w / 2, pr.GetBottom() + FromDIP(3));
+    }
+    // guitar's note range under the axis (low E 82 Hz .. 24th fret high E 1319 Hz)
+    {
+        const double ga = xOf(82.41), gb = xOf(1318.5);
+        gc->SetPen(*wxTRANSPARENT_PEN);
+        gc->SetBrush(wxBrush(A(ui::Rgb{64, 200, 255}, 120)));
+        gc->DrawRoundedRectangle(ga, pr.GetBottom() + FromDIP(1), gb - ga, FromDIP(2), FromDIP(1));
+    }
+    gc->SetPen(wxPen(wxColour(255, 255, 255, 40), 1, wxPENSTYLE_DOT));
+    gc->StrokeLine(pr.x, yOf(0), pr.GetRight(), yOf(0));
+    gc->SetFont(small, ui::C(ui::pal::text3));
+    for (auto [v, s] : {std::pair{-1.0, "L"}, {-0.5, ""}, {0.0, "C"}, {0.5, ""}, {1.0, "R"}}) {
+        const double y = yOf(v);
+        gc->SetPen(wxPen(A(ui::pal::text3, 160), 1));
+        gc->StrokeLine(pr.x - FromDIP(4), y, pr.x, y);
+        if (!*s) continue;
+        double w, h;
+        gc->GetTextExtent(s, &w, &h);
+        gc->DrawText(s, pr.x - w - FromDIP(7), std::clamp(y - h / 2, double(pr.y) - h / 2, double(pr.GetBottom()) - h / 2));
+    }
+    // title + legend
+    {
+        gc->SetFont(small, ui::C(ui::pal::text3));
+        const wxString title = "FREQUENCY  x  STEREO POSITION";
+        double w, h;
+        gc->GetTextExtent(title, &w, &h);
+        gc->DrawText(title, pr.x, FromDIP(4));
+        wxString leg;
+        if (map && !map->highlight.empty()) leg = map->source == "guitar stem" ? "likely guitar (guitar stem)" : "likely guitar (built-in analysis)";
+        else if (map) leg = "finding the guitar...";
+        if (!leg.empty()) {
+            double lw, lh;
+            gc->GetTextExtent(leg, &lw, &lh);
+            const double lx = pr.x + w + FromDIP(18);
+            gc->SetPen(*wxTRANSPARENT_PEN);
+            gc->SetBrush(wxBrush(ui::C(kLikely)));
+            gc->DrawRoundedRectangle(lx, FromDIP(4) + lh / 2 - FromDIP(4), FromDIP(8), FromDIP(8), FromDIP(2));
+            gc->SetFont(small, ui::C(ui::pal::text2));
+            gc->DrawText(leg, lx + FromDIP(12), FromDIP(4));
+        }
+    }
+    // time slice: the cells sounding at the playhead, outlined
+    if (map && m_slice && map->done && AppContext::Get().engine().isPlaying()) {
+        const int64_t pos = AppContext::Get().engine().position();
+        const std::vector<float> e = map->sliceAt(pos);
+        if (!e.empty()) {
+            float mx = 0;
+            for (float v : e) mx = std::max(mx, v);
+            gc->SetBrush(*wxTRANSPARENT_BRUSH);
+            gc->SetPen(wxPen(wxColour(255, 255, 255, 150), 1));
+            const double cw = double(pr.width) / map->cols, ch = double(pr.height) / map->rows;
+            for (int r = 0; r < map->rows; ++r)
+                for (int c = 0; c < map->cols; ++c) {
+                    const float v = e[size_t(map->cell(r, c))];
+                    if (mx <= 0 || v < mx * 0.05f) continue;   // within 13 dB of the loudest cell right now
+                    const double x0 = pr.x + c * cw, y0 = pr.y + r * ch;
+                    gc->DrawRectangle(x0 + 0.5, y0 + 0.5, std::max(1.0, cw - 1), std::max(1.0, ch - 1));
+                }
+        }
+    }
+    // region: darken outside, outline, edges
+    double lo, hi, pl, ph;
+    region(lo, hi, pl, ph);
+    const double xl = std::clamp(xOf(lo), double(pr.x), double(pr.GetRight())), xh = std::clamp(xOf(hi), double(pr.x), double(pr.GetRight()));
+    const double yt = yOf(pl), yb = yOf(ph);
+    const bool full = xl <= pr.x && xh >= pr.GetRight() && pl <= -1.0 && ph >= 1.0;
+    if (!full) {
+        gc->SetPen(*wxTRANSPARENT_PEN);
+        gc->SetBrush(wxBrush(wxColour(4, 5, 8, on ? 150 : 100)));
+        if (xl > pr.x) gc->DrawRectangle(pr.x, pr.y, xl - pr.x, pr.height);
+        if (xh < pr.GetRight()) gc->DrawRectangle(xh, pr.y, pr.GetRight() - xh, pr.height);
+        if (yt > pr.y) gc->DrawRectangle(xl, pr.y, xh - xl, yt - pr.y);
+        if (yb < pr.GetBottom()) gc->DrawRectangle(xl, yb, xh - xl, pr.GetBottom() - yb);
+    }
+    // Fit to the solo's band (a starting point): dashed, full stereo width
+    const FitResult& fit = m_owner->lastFit();
+    if (fit.ok && !fit.interim) {
+        gc->SetBrush(*wxTRANSPARENT_BRUSH);
+        gc->SetPen(wxPen(A(ui::pal::text2, 170), 1, wxPENSTYLE_SHORT_DASH));
+        const double a = xOf(fit.lowHz), b = xOf(fit.highHz);
+        gc->DrawRectangle(a, pr.y, b - a, pr.height);
+    }
+    const bool focus = HasFocus() || m_showFocus;
+    const int sel = focus ? m_owner->selectedEdge() : -1;
+    const wxColour edgeC = on ? ui::C(ui::pal::accentHi) : ui::C(ui::pal::text2);
+    auto edgePen = [&](int edge, bool hot) { return wxPen(sel == edge || hot ? ui::C(ui::pal::text) : edgeC, FromDIP(sel == edge || hot ? 3 : 2)); };
+    const Drag hov = m_drag == Drag::None && m_hoverX >= 0 ? hit(m_hoverX, m_hoverY) : m_drag;
+    auto hot = [&](std::initializer_list<Drag> ds) { return std::find(ds.begin(), ds.end(), hov) != ds.end(); };
+    gc->SetBrush(*wxTRANSPARENT_BRUSH);
+    gc->SetPen(edgePen(0, hot({Drag::Low, Drag::LowPanLo, Drag::LowPanHi})));
+    gc->StrokeLine(xl, yt, xl, yb);
+    gc->SetPen(edgePen(1, hot({Drag::High, Drag::HighPanLo, Drag::HighPanHi})));
+    gc->StrokeLine(xh, yt, xh, yb);
+    gc->SetPen(edgePen(2, hot({Drag::PanLo, Drag::LowPanLo, Drag::HighPanLo})));
+    gc->StrokeLine(xl, yt, xh, yt);
+    gc->SetPen(edgePen(3, hot({Drag::PanHi, Drag::LowPanHi, Drag::HighPanHi})));
+    gc->StrokeLine(xl, yb, xh, yb);
+    if (!full) {
+        // knobs in the middle of each edge
+        gc->SetPen(wxPen(ui::C(ui::pal::bg0), FromDIP(1)));
+        gc->SetBrush(wxBrush(edgeC));
+        const double my = 0.5 * (yt + yb), mx = 0.5 * (xl + xh);
+        gc->DrawRoundedRectangle(xl - FromDIP(3.5), my - FromDIP(10), FromDIP(7), FromDIP(20), FromDIP(3));
+        gc->DrawRoundedRectangle(xh - FromDIP(3.5), my - FromDIP(10), FromDIP(7), FromDIP(20), FromDIP(3));
+        gc->DrawRoundedRectangle(mx - FromDIP(10), yt - FromDIP(3.5), FromDIP(20), FromDIP(7), FromDIP(3));
+        gc->DrawRoundedRectangle(mx - FromDIP(10), yb - FromDIP(3.5), FromDIP(20), FromDIP(7), FromDIP(3));
+    }
+    // tags: the frequency edges (Hz + note) above, the stereo edges at the right
+    if (!full) {
+        gc->SetFont(ui::Font(ui::Type::Small), ui::C(on ? ui::pal::onAccent : ui::pal::text));
+        auto tag = [&](const wxString& t, double x, double y, bool right) {
+            double w, h;
+            gc->GetTextExtent(t, &w, &h);
+            const double padX = FromDIP(5);
+            double tx = right ? x : x - w - 2 * padX;
+            tx = std::clamp(tx, 0.0, size().x - w - 2 * padX);
+            const wxRect r(int(tx), int(y), int(w + 2 * padX), int(h + FromDIP(4)));
+            ui::FillRoundRect(gc.get(), r, FromDIP(3), on ? edgeC : ui::C(ui::pal::bg3));
+            gc->DrawText(t, r.x + padX, r.y + FromDIP(2));
+        };
+        const double ty = pr.y - FromDIP(19);
+        tag(wxString::FromUTF8(FormatHz(lo) + " " + NoteName(lo)), xl + FromDIP(1), ty, false);
+        tag(wxString::FromUTF8(FormatHz(hi) + " " + NoteName(hi)), xh - FromDIP(1), ty, true);
+        gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text));
+        auto ptag = [&](double v, double y) {
+            const wxString t = wxString::FromUTF8(FormatPan(v));
+            double w, h;
+            gc->GetTextExtent(t, &w, &h);
+            gc->DrawText(t, pr.GetRight() + FromDIP(5), std::clamp(y - h / 2, 0.0, size().y - h));
+        };
+        if (pl > -1.0 || ph < 1.0) {
+            ptag(pl, yt);
+            if (yb - yt > FromDIP(12)) ptag(ph, yb);
+        }
+    }
+    // listening spot
+    if (m_owner->spotListening()) {
+        const double hz = m_owner->spotHz(), pan = m_owner->spotPan();
+        const double a = xOf(hz * std::exp2(-kSpotSt / 12)), b = xOf(hz * std::exp2(kSpotSt / 12));
+        const double t = yOf(pan - kSpotPan), u = yOf(pan + kSpotPan);
+        gc->SetBrush(wxBrush(wxColour(255, 255, 255, 40)));
+        gc->SetPen(wxPen(ui::C(ui::pal::text), FromDIP(1.5)));
+        gc->DrawEllipse(a - FromDIP(3), t - FromDIP(3), b - a + FromDIP(6), u - t + FromDIP(6));
+        gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text));
+        const wxString s = wxString::FromUTF8("Hearing " + NoteName(hz) + "  " + FormatPan(pan));
+        double w, h;
+        gc->GetTextExtent(s, &w, &h);
+        gc->DrawText(s, std::clamp(b + FromDIP(6), double(pr.x), pr.GetRight() - w), std::clamp(0.5 * (t + u) - h / 2, double(pr.y), pr.GetBottom() - h));
+    }
+    // pointer readout
+    if (m_hoverX >= pr.x && m_hoverX <= pr.GetRight() && m_hoverY >= pr.y && m_hoverY <= pr.GetBottom() && m_drag == Drag::None) {
+        const double hz = hzOf(m_hoverX), pan = panOf(m_hoverY);
+        wxString t = wxString::FromUTF8(FormatHz(hz) + "  " + NoteName(hz) + "  " + FormatPan(pan));
+        gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text));
+        double w, h;
+        gc->GetTextExtent(t, &w, &h);
+        double tx = m_hoverX + FromDIP(10);
+        if (tx + w > pr.GetRight()) tx = m_hoverX - w - FromDIP(10);
+        ui::FillRoundRect(gc.get(), wxRect(int(tx) - FromDIP(4), m_hoverY - int(h) - FromDIP(10), int(w) + FromDIP(8), int(h) + FromDIP(4)), FromDIP(3),
+                          wxColour(6, 7, 10, 200));
+        gc->DrawText(t, tx, m_hoverY - h - FromDIP(8));
+    }
+    // fine-adjust hint while the map has the focus
+    if (focus && sel >= 0) {
+        static const char* names[] = {"Low edge", "High edge", "L-side edge", "R-side edge"};
+        const wxString t = sel < 2 ? wxString::Format("%s:  Left/Right a semitone%s,  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge", names[sel],
+                                                      m_owner->snap() ? " (snapped)" : "")
+                                   : wxString::Format("%s:  Up/Down 4%%,  Shift 1%%,  Tab next edge", names[sel]);
+        gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text2));
+        double w, h;
+        gc->GetTextExtent(t, &w, &h);
+        if (w < pr.width - FromDIP(16)) {
+            const double hx = pr.GetRight() - w - FromDIP(8), hy = pr.GetBottom() - h - FromDIP(8);
+            ui::FillRoundRect(gc.get(), wxRect(int(hx) - FromDIP(6), int(hy) - FromDIP(3), int(w) + FromDIP(12), int(h) + FromDIP(6)), FromDIP(4),
+                              wxColour(6, 7, 10, 220), ui::C(ui::pal::line));
+            gc->DrawText(t, hx, hy);
+        }
+    }
+}
+
+} // namespace rm::isolate

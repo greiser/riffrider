@@ -15,6 +15,13 @@
 # 4. --rt-bench with Isolate on (zero over-budget callbacks, no underruns): 50 %, 125 % in a loop with the
 #    stereo window, guitar stem inside the band, live UI changes, and Fuller tone while Fit to the solo's
 #    guitar finder runs on all cores (an excerpt with no stems).
+# Round 7 (the solo map): 2b. a region of the whole stereo width (--isolate-region LO-HI@-1..1) renders exactly
+#    like the reference build's band alone (Isolate ON, same band), at 100 % and at 75 % in a loop; 3b. no clicks
+#    while a region sweeps (band and stereo window moving together) and while only the stereo range sweeps;
+#    3c. live map drags during playback (--isolate-drag-test region / stereo): every move reaches the audio
+#    thread in under 50 ms, and what the paced callbacks played is click-free against a dry render
+#    (drag_check.py); 4. --rt-bench also while the map builds (all cores), with Hear what's removed, and a narrow
+#    region.
 # Private RIFFRIDER_CACHE: a junction to the shared stems (cached stems reused, never re-split) and a private
 # models folder (weights hard-linked, graphs copied), so nothing is written into the shared folders.
 # -Exe: our build (default build\riffrider.exe); -Shared: the folder whose models\ (and stems\) are linked
@@ -121,6 +128,27 @@ foreach ($k in $fitOff.Keys) {
 }
 $ident | ConvertTo-Json | Out-File (Join-Path $Out 'bit-identical.json') -Encoding utf8
 
+# ---- 2b. round 7: a region of the whole stereo width = the band alone, bit for bit (Isolate ON)
+Write-Output '== 2b. full-width region renders exactly like the reference build''s band (Isolate on)'
+$full = [ordered]@{
+    'full-width-100'     = @(@('--seek', '60', '--render-seconds', '20'), '400-2500')
+    'full-width-75-loop' = @(@('--loop', '150:166', '--speed', '0.75', '--render-seconds', '25'), '700-5000')
+}
+foreach ($k in $full.Keys) {
+    $base, $band = $full[$k]
+    $refWav = Join-Path $Out "ident-$k-ref.wav"
+    $ourWav = Join-Path $Out "ident-$k-ours.wav"
+    $r1 = Run $RefExe (@('--load', $song) + $base + @('--isolate', "f=$band,amount=-40", '--render-wav', $refWav, '--render-float'))
+    $r2 = Run $exe (@('--load', $song) + $base + @("--isolate-region=$band@-1..1", '--isolate-map-background', '--render-wav', $ourWav, '--render-float'))
+    $h1 = (Get-FileHash $refWav).Hash; $h2 = (Get-FileHash $ourWav).Hash
+    $ok = ($r1.code -eq 0) -and ($r2.code -eq 0) -and ($h1 -eq $h2)
+    $ident += [pscustomobject]@{ case = $k; ref = $h1.Substring(0, 16); never_on = $h2.Substring(0, 16); settings_but_off = "Isolate ON, band $band, ours as a full-width region"; bytes = (Get-Item $refWav).Length; identical = $ok }
+    Write-Output ("   {0,-19} {1}  ref band {2}  ours region {3}" -f $k, $(if ($ok) { 'IDENTICAL' } else { 'DIFFERENT' }), $h1.Substring(0, 12), $h2.Substring(0, 12))
+    if (-not $ok) { $fails += "ident-$k" }
+    Remove-Item $refWav, $ourWav -ErrorAction SilentlyContinue
+}
+$ident | ConvertTo-Json | Out-File (Join-Path $Out 'bit-identical.json') -Encoding utf8
+
 # ---- 3. clicks while the box moves
 Write-Output '== 3. no clicks while the box moves during playback'
 # song seconds: jumps every 0.5 s (outside <-> inside the main guitar register), continuous drags,
@@ -146,7 +174,21 @@ $clickCases = [ordered]@{
     # limiter off at other speeds: its level-dependent gain would make the louder dry render the odd one out
     'sweep-75-loop'    = @('--loop', '150:166', '--speed', '0.75', '--stretch-config', 'limiter=off', '--render-seconds', '30')
     'sweep-50-countin' = @('--seek', '150', '--speed', '0.5', '--stretch-config', 'limiter=off', '--count-in', '1bar', '--render-seconds', '34')
+    # round 7: a region on the map dragged around (band and stereo window together), and the stereo range alone
+    'region-sweep'     = @('--seek', '150', '--render-seconds', '16')
+    'stereo-sweep'     = @('--seek', '150', '--render-seconds', '16')
 }
+# region sweep: a 7-semitone box of 0.5 stereo width traveling across the map and back, plus a few grabs
+$regionSweep = (0..32 | ForEach-Object {
+    $t = 150 + 0.45 * $_; $u = 0.5 - 0.5 * [math]::Cos([math]::PI * $_ / 16)
+    $lo = 200 * [math]::Pow(15, $u); $pl = -1 + 1.5 * $u
+    '{0:F3}={1:F2}-{2:F2}@{3:F3}..{4:F3}' -f $t, $lo, ($lo * 1.498), $pl, ($pl + 0.5) }) -join ','
+# stereo sweep: band fixed at 400-2500 Hz, a 0.3 wide stereo window sliding L -> R -> L, then widening to the full width
+$stereoSweep = (0..30 | ForEach-Object {
+    $t = 150 + 0.45 * $_; $u = 0.5 - 0.5 * [math]::Cos([math]::PI * $_ / 15)
+    $pl = -1 + 1.7 * $u
+    '{0:F3}=400-2500@{1:F3}..{2:F3}' -f $t, $pl, ($pl + 0.3) }) -join ','
+$stereoSweep += ',164.5=400-2500@-0.2..0.4,165.5=400-2500@-1..1'
 $clicks = @()
 foreach ($k in $clickCases.Keys) {
     $a = $clickCases[$k]
@@ -156,7 +198,7 @@ foreach ($k in $clickCases.Keys) {
     # The sweep is keyed on the SONG timeline; in the loop it returns to its first setting before B, so the
     # wrap B -> A is not also a jump of the handles (a user's handle moves are continuous in time, also across
     # a loop seam; instant jumps are covered by the jumps every 0.5 s and by the self-test).
-    $sw = if ($k -eq 'sweep-75-loop') { $sweep + ',165.9=700-5000' } elseif ($k -eq 'jumps-100') { $jumps } elseif ($k -eq 'semitone-steps') { $steps } else { $sweep }
+    $sw = if ($k -eq 'sweep-75-loop') { $sweep + ',165.9=700-5000' } elseif ($k -eq 'jumps-100') { $jumps } elseif ($k -eq 'semitone-steps') { $steps } elseif ($k -eq 'region-sweep') { $regionSweep } elseif ($k -eq 'stereo-sweep') { $stereoSweep } else { $sweep }
     $spec = if ($k -eq 'sweep-100-fuller') { 'f=700-5000,amount=-40,fuller=on' } elseif ($k -eq 'sweep-100-harmonics') { 'f=700-5000,amount=-40,harm=on,notes=E3+A3+B3+E4+G4' } elseif ($k -eq 'sweep-100-harm-follows') { 'amount=-40,harm=on' } else { 'f=700-5000,amount=-40' }
     $fit = if ($k -eq 'sweep-100-harm-follows') { @('--isolate-finder', 'off', '--isolate-fit', '150:166') } else { @() }
     $null = Run $exe (@('--load', $song) + $a + @('--isolate', $spec) + $fit + @('--isolate-sweep', $sw, '--render-wav', $wet, '--render-float'))
@@ -176,6 +218,27 @@ foreach ($k in $clickCases.Keys) {
     $clicks += [pscustomobject]@{ case = $k; edge_clicks = $c.edge_clicks; hf_bursts = $c.hf_bursts; worst_edge_ratio = $c.edge_worst_ratio; clean = $ok }
     if ($k -ne 'sweep-100') { Remove-Item $dry, $wet -ErrorAction SilentlyContinue }
 }
+# ---- 3c. round 7: live map drags during playback (render-ahead thread paced like a device)
+Write-Output '== 3c. live map drags: input to the audio thread under 50 ms, click-free'
+$dragDry = Join-Path $Out 'drag-dry.wav'
+$null = Run $exe @('--load', $song, '--seek', '150', '--render-seconds', '9', '--render-wav', $dragDry, '--render-float')
+$drags = @()
+foreach ($k in @('region', 'stereo')) {
+    $wav = Join-Path $Out "drag-$k.wav"
+    $r = Run $exe @('--load', $song, '--loop', '150:166', '--isolate-drag-test', $k, '--isolate-drag-wav', $wav, '--exit-after', '0.1')
+    $line = ($r.log -split "`n" | Select-String 'isolate-drag-test: .*RESULT' | Select-Object -First 1) -as [string]
+    $j = Join-Path $Out "drag-$k.json"
+    & $py (Join-Path $PSScriptRoot 'drag_check.py') $dragDry $wav --json $j | Out-Null
+    $c = Get-Content $j | ConvertFrom-Json
+    $m = [regex]::Match($line, 'mean ([\d.]+) ms, p95 ([\d.]+) ms, max ([\d.]+) ms')
+    $ok = ($r.code -eq 0) -and ($c.clicks -eq 0)
+    Write-Output ("   {0,-7} {1}  {2}; clicks: edge {3}, HF {4}" -f $k, $(if ($ok) { 'PASS' } else { 'FAIL' }), $line.Trim(), $c.edge_clicks, $c.hf_bursts)
+    if (-not $ok) { $fails += "drag-$k" }
+    $drags += [pscustomobject]@{ kind = $k; exit = $r.code; mean_ms = $m.Groups[1].Value; p95_ms = $m.Groups[2].Value; max_ms = $m.Groups[3].Value; edge_clicks = $c.edge_clicks; hf_bursts = $c.hf_bursts; clean = ($c.clicks -eq 0); log = $line.Trim() }
+    Remove-Item $wav -ErrorAction SilentlyContinue
+}
+Remove-Item $dragDry -ErrorAction SilentlyContinue
+$drags | ConvertTo-Json | Out-File (Join-Path $Out 'drag-latency.json') -Encoding utf8
 $clicks | ConvertTo-Json | Out-File (Join-Path $Out 'clicks.json') -Encoding utf8
 
 # ---- 4. real-time benchmark with Isolate on
@@ -190,11 +253,15 @@ if (-not $SkipBench) {
         'harm-listen-ahead'   = @('--loop', '2:20', '--speed', '1', '--isolate', 'harm=on,notes=E3+A3+E4', '--isolate-prefetch', 'on')
         # Keep harmonics following the guitar (the no-model fit's share per cell, read every hop)
         'harm-follows-guitar' = @('--loop', '2:20', '--speed', '0.75', '--isolate', 'harm=on', '--isolate-finder', 'off', '--isolate-fit', 'auto')
+        # round 7: the solo map building on all cores while playing; Hear what's removed; a narrow region
+        'map-building'        = @('--loop', '2:20', '--speed', '0.75', '--isolate', 'f=400-2500', '--isolate-map-background')
+        'region-removed'      = @('--loop', '150:166', '--speed', '1', '--isolate', 'f=1000-2600,pan=-0.6..0.1,removed=on')
+        'narrow-region-125'   = @('--loop', '150:166', '--speed', '1.25', '--isolate-region=1500-2000@0.2..0.5', '--isolate-map-background')
     }
     $excerpt = 'C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
     $rows = @()
     foreach ($k in $bench.Keys) {
-        $file = if ($k -eq 'fuller-fit-running' -or $k -eq 'harm-listen-ahead' -or $k -eq 'harm-follows-guitar') { $excerpt } else { $song }
+        $file = if ($k -eq 'fuller-fit-running' -or $k -eq 'harm-listen-ahead' -or $k -eq 'harm-follows-guitar' -or $k -eq 'map-building') { $excerpt } else { $song }
         $r = Run $exe (@('--load', $file) + $bench[$k] + @('--rt-bench', '--rt-bench-runs', '3', '--rt-bench-seconds', '20', '--exit-after', '0.1'))
         $r.log | Out-File (Join-Path $Out "rtbench-$k.txt") -Encoding utf8
         $res = ($r.log -split "`n" | Select-String 'rt-bench: (RESULT|render thread)' | ForEach-Object { "$_".Trim() }) -join ' | '

@@ -1,0 +1,115 @@
+#pragma once
+// The solo map (round 7): where the loop's sound sits by frequency AND stereo position, and where the guitar
+// likely is. Owned by: isolate piece.
+//
+// Automatic isolation cannot find every solo, so the player tunes the region by hand; the map lets them
+// see where to put it instead of guessing. For the loop (or selection, else the 13 s around the playhead)
+// it accumulates the mix's spectrum (2048-point Hann STFT, hop 1024, the learned guitar share's own
+// analysis) into cells of
+//   frequency: kMapCols columns, log-spaced from kMapLoHz to kMapHiHz (one semitone each), and
+//   stereo position: kMapRows rows from -1 (left) to +1 (right), each cell's position from its 3 frames x
+//   3 bins of channel power (as the filter's stereo window measures it),
+// and per cell:
+//   energy     the mix's power (the map's brightness),
+//   highlight  0..1, how much of the cell's power is likely guitar:
+//                - the song's guitar stem when it has been split (stem power / mix power per cell),
+//                - else the built-in learned guitar share (GuitarShare.h; compiled-in trees, no model, what
+//                  a fresh install has; the trees run on at most kMapTreeFrames frames, the frames in
+//                  between interpolated, so a 25 s loop is ready in well under a second),
+//              then weighed by the contrast against the rest of the song outside the loop: a cell that is
+//              louder in the loop than in the rest of the song (a solo that starts here) is raised a little
+//              (at most x1.26), one that is as loud everywhere (a part that plays all song long) is left as it is.
+//   contrast   dB, the cell's power per second in the loop against the rest of the song (0 = no outside).
+// Progressive: the energy map first (tens of ms), then the highlight.
+//
+// Also kept per analysis frame: each bin's cell and power, for the time slice at the playhead (the cells
+// sounding right now).
+#include "audio/AudioTypes.h"
+
+#include <atomic>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+namespace rm::isolate {
+
+inline constexpr int kMapCols = 100;           // one semitone each
+inline constexpr double kMapLoHz = 40.0;       // ~E1 .. G9: the learned share's analyzed range ends at 12.9 kHz
+inline constexpr double kMapHiHz = 12901.59;     // 40 Hz x 2^(100/12)
+inline constexpr int kMapRows = 25;            // stereo position steps of 0.08
+inline constexpr int kMapTreeFrames = 280;     // the learned share runs its trees on at most this many frames
+inline constexpr double kMapVisibleDb = 50.0;  // the map shows cells within this of its loudest cell
+
+struct SoloMap {
+    int cols = kMapCols, rows = kMapRows;
+    double loHz = kMapLoHz, hiHz = kMapHiHz;
+    int64_t a = 0, b = 0;                 // analyzed range (source frames)
+    int64_t start = 0;                    // first analysis window's start
+    int frames = 0, hop = 1024, window = 2048;
+    std::vector<float> energy;            // rows x cols (row 0 = left), mix power
+    std::vector<float> highlight;         // rows x cols, 0..1 (empty until the second stage)
+    std::vector<float> guitarFrac;        // rows x cols, the highlight before the loop contrast
+    std::vector<float> contrast;          // rows x cols, dB (empty = no outside)
+    std::vector<float> readyHighlight;    // the first (quick) highlight, as shown at readySeconds
+    std::vector<uint16_t> cellOf;         // frames x bins (bins 0..kShareBins-1): cell index, 0xFFFF = none
+    std::vector<float> power;             // frames x bins
+    std::string source;                   // "energy", "learned share", "guitar stem"
+    bool done = false;
+    double firstSeconds = 0, readySeconds = 0, seconds = 0;   // wall time to the energy map / the first highlight / finished
+    double maxDb = -200.0;                // loudest cell (dB)
+
+    int cell(int row, int col) const { return row * cols + col; }
+    double colHz(double c) const;          // frequency at fractional column c (0 = loHz, cols = hiHz)
+    double colOf(double hz) const;         // fractional column of hz
+    static double rowPan(double r, int rows = kMapRows);   // stereo position at fractional row r (0 = -1, rows = +1)
+    static double rowOf(double pan, int rows = kMapRows);
+    // The cells sounding at source frame `pos` (energy of the analysis frames within +-1 of it), or empty.
+    std::vector<float> sliceAt(int64_t pos) const;
+};
+
+struct MapRequest {
+    AudioDataPtr mix;
+    int64_t a = 0, b = 0;
+    AudioDataPtr guitar;                  // the song's guitar stem (null = none)
+    int64_t guitarOffset = 0;             // stem frame = song frame - offset
+    bool contrast = true;                 // weigh by the rest of the song outside [a, b)
+};
+
+// Blocking (the builder's worker, the CLI). `stage` gets the energy map first; may be empty.
+bool BuildSoloMap(const MapRequest& r, SoloMap& out, const std::atomic<bool>* cancel = nullptr,
+                  const std::function<void(const SoloMap&)>* stage = nullptr);
+
+// UI-thread front end: one worker; a new request cancels the running one. latest() is the newest
+// published (partial or finished) map.
+class MapBuilder {
+public:
+    MapBuilder() = default;
+    ~MapBuilder();
+    void start(const MapRequest& r);
+    void cancel();
+    bool running() const;
+    bool sameRequest(const MapRequest& r) const;
+    const AudioData* latestMix() const { return m_mix; }
+    std::shared_ptr<const SoloMap> latest() const;
+    uint64_t serial() const { return m_serial.load(); }   // bumps on every publish
+    SoloMap waitBlocking(const MapRequest& r);           // automation
+
+private:
+    struct Run { std::atomic<bool> cancel{false}, done{false}; };
+    void publish(std::shared_ptr<const SoloMap> m);
+    void reap(bool all);
+    mutable std::mutex m_mutex;
+    std::shared_ptr<const SoloMap> m_latest;
+    std::atomic<uint64_t> m_serial{0};
+    std::shared_ptr<Run> m_run;
+    std::vector<std::pair<std::thread, std::shared_ptr<Run>>> m_threads;
+    const AudioData* m_mix = nullptr;
+    const AudioData* m_stem = nullptr;
+    int64_t m_a = -1, m_b = -1;
+};
+
+} // namespace rm::isolate

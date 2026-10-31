@@ -25,6 +25,22 @@
 //   --isolate-keys <list>     keys to the spectrum's handler: "low,right,right,high,shift+left,up,tab"
 //   --isolate-report <json>   settings + state as JSON
 //   --isolate-selftest        numeric + UI checks, PASS/FAIL, exit 3 on failure
+// Round 7 (the solo map):
+//   --isolate-view map|spectrum   the panel's left view (default map)
+//   --isolate-region <LO-HI@PL..PR>   the kept region: band LO-HI Hz and stereo position PL..PR (-1..1)
+//   --isolate-map                 build the map for the loop / selection / playhead window now and wait
+//   --isolate-map-shot <png>      the map alone as a PNG (--isolate-map-shot-size WxH, default 1600x900)
+//   --isolate-map-background      start building the map and go on (--rt-bench while it builds)
+//   --isolate-map-stem <wav>      dev: the map's guitar highlight from this file (a split song's guitar stem)
+//   --isolate-map-contrast on|off weigh the highlight by the rest of the song outside the loop (default on)
+//   --isolate-map-dump <json>     the map's cells (energy, highlight, ...) and timing as JSON
+//   --isolate-map-drag <list>     drags on the map: "HZ@PAN>HZ@PAN[:steps][!],..." (through the mouse handlers)
+//   --isolate-map-keys <list>     keys to the map: "tab,left,right,up,down,shift+up,ctrl+shift+right"
+//   --isolate-removed on|off      "Hear what's removed"
+//   --isolate-listen-spot <HZ@PAN>   hold the right button on the map at this spot (screenshots)
+//   --isolate-drag-test <kind>    latency: region | stereo drags on the map during playback (render-ahead thread
+//                                 paced like a device), each move timed until the audio thread picks it up;
+//                                 --isolate-drag-wav <wav> writes what the paced callbacks played
 #include "app/AppContext.h"
 #include "app/Cli.h"
 #include "app/Log.h"
@@ -32,7 +48,10 @@
 #include "app/PracticePanel.h"
 #include "audio/AudioDecoder.h"
 #include "isolate/GuitarShare.h"
+#include "isolate/IsolateMapView.h"
 #include "isolate/IsolatePanel.h"
+#include "isolate/SoloMap.h"
+#include "rt/RtThread.h"
 #include "waveform/WaveformPanel.h"
 #include "ui/Widgets.h"
 
@@ -53,6 +72,7 @@
 #include <functional>
 #include <random>
 #include <sstream>
+#include <thread>
 
 namespace rm {
 namespace {
@@ -159,6 +179,8 @@ bool ParseSpec(const std::string& spec, Params& p, std::string& err, double* sha
             p.useStem = v == "on" || v == "1" || v == "true";
         } else if (k == "fuller" || k == "tone") {
             p.fuller = v.empty() || v == "on" || v == "1" || v == "true" || v == "fuller";
+        } else if (k == "removed") {
+            p.removed = v.empty() || v == "on" || v == "1" || v == "true";
         } else if (k == "harm" || k == "harmonics") {
             p.harmonics = v.empty() || v == "on" || v == "1" || v == "true";
         } else if (k == "harmdb") {
@@ -684,6 +706,102 @@ void SelfTest(CliContext& c)
         t.check(inRange && m.frames == int((n - kShareN) / kShareHop + 1) && sec < 2.0, "Learned guitar share of a 13 s loop: shares 0..1, under 2 s", buf);
     }
 
+
+    // 9. Round 7: the solo map, the region (band x stereo window), Hear what's removed, the pickup timing.
+    {
+        // a part panned 70 % left (A4 and its partials) over a centered 200 Hz tone: the map puts it in the left
+        // rows at its frequencies, and with its stem the highlight says guitar there and not at 200 Hz
+        const int64_t n = SecondsToFrames(6.0);
+        auto part = [](int64_t i) {
+            double v = 0;
+            for (int k = 1; k <= 4; ++k) v += 0.12 / k * std::sin(2 * 3.14159265358979 * 440.0 * k * double(i) / kEngineSampleRate);
+            return v;
+        };
+        const double gl = std::cos(0.15 * 3.14159265358979), gr = std::sin(0.15 * 3.14159265358979);   // ~70 % left
+        AudioDataPtr gtr = MakeAudio(n, [&](int64_t i, float& l, float& r) { l = float(part(i) * gl); r = float(part(i) * gr); });
+        AudioDataPtr mix = MakeAudio(n, [&](int64_t i, float& l, float& r) {
+            const double o = 0.3 * std::sin(2 * 3.14159265358979 * 200.0 * double(i) / kEngineSampleRate);
+            l = float(part(i) * gl + o);
+            r = float(part(i) * gr + o);
+        });
+        MapRequest q;
+        q.mix = mix;
+        q.a = 0;
+        q.b = n;
+        q.guitar = gtr;
+        SoloMap m;
+        const bool ok = BuildSoloMap(q, m);
+        auto at = [&](const std::vector<float>& v, double hz, double pan) {
+            const int c = std::clamp(int(std::floor(m.colOf(hz))), 0, m.cols - 1), r = std::clamp(int(std::floor(SoloMap::rowOf(pan, m.rows))), 0, m.rows - 1);
+            return v.empty() ? -1.f : v[size_t(m.cell(r, c))];
+        };
+        // the row holding most of the 440 Hz column's energy, as a stereo position
+        int best = 0;
+        const int c440 = int(std::floor(m.colOf(440.0)));
+        for (int r = 0; r < m.rows; ++r)
+            if (ok && m.energy[size_t(m.cell(r, c440))] > m.energy[size_t(m.cell(best, c440))]) best = r;
+        const double pan440 = SoloMap::rowPan(best + 0.5, m.rows), expect = (gr - gl) / (gr + gl);
+        std::snprintf(buf, sizeof buf, "440 Hz sits at %s (the part is at %s), highlight there %.2f, at 200 Hz center %.2f; %d frames, %.3f s",
+                      FormatPan(pan440).c_str(), FormatPan(expect).c_str(), at(m.highlight, 440.0, pan440), at(m.highlight, 200.0, 0.0), m.frames, m.seconds);
+        t.check(ok && m.done && std::abs(pan440 - expect) < 0.1 && at(m.highlight, 440.0, pan440) > 0.9 && at(m.highlight, 200.0, 0.0) < 0.1,
+                "solo map: a part panned left sits in the left rows at its notes; with its stem it is highlighted, the rest not", buf);
+        // without a stem: the built-in learned share (no model), values 0..1, ready under 1 s for 6 s
+        q.guitar = nullptr;
+        SoloMap m2;
+        const bool ok2 = BuildSoloMap(q, m2);
+        bool inRange = ok2 && m2.highlight.size() == size_t(m2.cols) * m2.rows && m2.readyHighlight.size() == m2.highlight.size();
+        for (float v : m2.highlight) inRange = inRange && v >= 0.f && v <= 1.f;
+        std::snprintf(buf, sizeof buf, "source %s, energy %.3f s, first highlight %.3f s, finished %.3f s", m2.source.c_str(), m2.firstSeconds, m2.readySeconds, m2.seconds);
+        t.check(inRange && m2.source == "learned share" && m2.readySeconds < 1.0, "solo map without a model: the built-in guitar share, shown progressively", buf);
+    }
+    {
+        // the whole stereo width = no stereo window, bit for bit; a narrower region keeps its side only
+        const int64_t n = SecondsToFrames(1.5);
+        std::mt19937 rng(7);
+        std::normal_distribution<float> nd(0.f, 0.1f);
+        AudioDataPtr a = MakeAudio(n, [&](int64_t, float& l, float& r) { l = nd(rng); r = nd(rng); });
+        Params p;
+        p.on = true;
+        p.lowHz = 400;
+        p.highHz = 2500;
+        IsolateFilter f1, f2;
+        f1.setParams(p);
+        f1.snap();
+        Params pw = p;
+        pw.panOn = true;
+        pw.panLo = -1.0;
+        pw.panHi = 1.0;
+        f2.setParams(pw);
+        f2.snap();
+        const std::vector<float> y1 = RunFilter(f1, a), y2 = RunFilter(f2, a);
+        const bool same = y1.size() == y2.size() && std::memcmp(y1.data(), y2.data(), y1.size() * sizeof(float)) == 0;
+        t.check(same, "region of the whole stereo width renders exactly like the band alone (bit for bit)");
+    }
+    {
+        // Hear what's removed: the region turned down by the rest level, everything outside it at full level
+        const int64_t n = SecondsToFrames(2.0);
+        AudioDataPtr a = MakeAudio(n, [](int64_t i, float& l, float& r) {
+            const double t0 = double(i) / kEngineSampleRate;
+            l = r = float(0.2 * std::sin(2 * 3.14159265358979 * 1000.0 * t0) + 0.2 * std::sin(2 * 3.14159265358979 * 8000.0 * t0));
+        });
+        Params p;
+        p.on = true;
+        p.lowHz = 500;
+        p.highHz = 2000;
+        p.removed = true;
+        IsolateFilter f;
+        f.setParams(p);
+        f.snap();
+        const std::vector<float> y = RunFilter(f, a);
+        const double in = ToneDb(y, 0, 1000, n / 4, 3 * n / 4) - ToneDb(a->samples, 0, 1000, n / 4, 3 * n / 4);
+        const double out = ToneDb(y, 0, 8000, n / 4, 3 * n / 4) - ToneDb(a->samples, 0, 8000, n / 4, 3 * n / 4);
+        const uint64_t seq = f.paramSeq();
+        std::snprintf(buf, sizeof buf, "1 kHz (in the region) %.1f dB, 8 kHz (outside) %.2f dB", in, out);
+        t.check(std::abs(in + 40.0) < 1.5 && std::abs(out) < 0.3, "Hear what's removed: the region down by the rest level, the rest at full level", buf);
+        std::snprintf(buf, sizeof buf, "set %llu, picked up %llu, %.3f ms", (unsigned long long)seq, (unsigned long long)f.pickedSeq(), f.pickupMs());
+        t.check(seq > 0 && f.pickedSeq() == seq, "the audio thread notes the newest setParams() it picked up", buf);
+    }
+
     // 8. UI: drive the panel's real handlers.
     PracticePanel* pp = c.frame.practice();
     IsolatePanel* ip = pp ? pp->isolate() : nullptr;
@@ -723,6 +841,10 @@ void SelfTest(CliContext& c)
             c.frame.Layout();
             pump(100);
         }
+        // the spectrum's handles (the spectrum view: the map is the default view since round 7)
+        ip->setView(IsolatePanel::View::Spectrum);
+        pp->Layout();
+        wxTheApp->Yield(true);
         ip->applyPreset("lead");
         const Params lp = ip->params();
         ip->simulateSpectrumDrag(lp.lowHz, 400.0);
@@ -801,6 +923,76 @@ void SelfTest(CliContext& c)
             t.check(std::abs(MidiOf(ip->params().highHz) - std::round(MidiOf(ip->params().highHz))) < 1e-6, "Snap: a dragged handle lands on a note", buf);
             ip->setSnap(snapWas);
         }
+
+        // Round 7: the solo map. A region drawn on the map, moved, its stereo edge nudged by keys, a spot listened to on its own.
+        {
+            const bool snapWas = ip->snap();
+            ip->setSnap(true);
+            ip->setView(IsolatePanel::View::Map);
+            pp->Layout();
+            wxTheApp->Yield(true);
+            Params p = ip->params();
+            p.lowHz = 250;
+            p.highHz = 3150;
+            p.panOn = false;
+            ip->setParams(p, false);
+            ip->simulateMapDrag(500.0, -0.8, 2000.0, -0.2, 6);    // inside a full-width band: draws a new region
+            const Params r1 = ip->params();
+            std::snprintf(buf, sizeof buf, "drawn %s - %s, %s .. %s, filter %s - %s %s .. %s", FormatHz(r1.lowHz).c_str(), FormatHz(r1.highHz).c_str(),
+                          FormatPan(r1.panLo).c_str(), FormatPan(r1.panHi).c_str(), FormatHz(ip->filter().params().lowHz).c_str(),
+                          FormatHz(ip->filter().params().highHz).c_str(), FormatPan(ip->filter().params().panLo).c_str(), FormatPan(ip->filter().params().panHi).c_str());
+            const auto onNote = [](double hz) { return std::abs(MidiOf(hz) - std::round(MidiOf(hz))) < 1e-6; };
+            t.check(r1.panOn && std::abs(std::log2(r1.lowHz / 500.0)) < 0.05 && std::abs(std::log2(r1.highHz / 2000.0)) < 0.05 && onNote(r1.lowHz) &&
+                        onNote(r1.highHz) && std::abs(r1.panLo + 0.8) < 0.05 && std::abs(r1.panHi + 0.2) < 0.05 && ip->filter().params().panOn &&
+                        ip->filter().params().lowHz == r1.lowHz && ip->filter().params().panHi == r1.panHi && ip->mapView()->lastDrag() == MapView::Drag::New,
+                    "solo map: a region drawn on the map sets the band (snapped to notes) and the stereo window", buf);
+            const double mhz = std::sqrt(r1.lowHz * r1.highHz), pm = 0.5 * (r1.panLo + r1.panHi);
+            ip->simulateMapDrag(mhz, pm, mhz * 2.0, pm + 0.4, 4);   // inside a narrower region: moves it
+            const Params r2 = ip->params();
+            std::snprintf(buf, sizeof buf, "%s - %s %s .. %s", FormatHz(r2.lowHz).c_str(), FormatHz(r2.highHz).c_str(), FormatPan(r2.panLo).c_str(), FormatPan(r2.panHi).c_str());
+            t.check(ip->mapView()->lastDrag() == MapView::Drag::Move && std::abs(std::log2(r2.lowHz / (r1.lowHz * 2))) < 0.02 &&
+                        std::abs(std::log2(r2.highHz / (r1.highHz * 2))) < 0.02 && std::abs(r2.panLo - (r1.panLo + 0.4)) < 0.04 &&
+                        std::abs((r2.panHi - r2.panLo) - (r1.panHi - r1.panLo)) < 1e-9,
+                    "solo map: dragging inside the region moves it (band an octave up, stereo window 0.4 to the right)", buf);
+            ip->selectEdge(3);
+            ip->sendMapKey(WXK_DOWN, false, false);   // R-side edge 0.04 toward R
+            const double e1 = ip->params().panHi;
+            ip->sendMapKey(WXK_UP, true, false);      // Shift: 0.01 back
+            const double e2 = ip->params().panHi;
+            ip->sendMapKey(WXK_TAB, false, false);    // Tab: from the R-side edge to the Low edge
+            const int selAfter = ip->selectedEdge();
+            ip->sendMapKey(WXK_RIGHT, false, false);  // the Low edge a semitone up
+            const double lo3 = ip->params().lowHz;
+            std::snprintf(buf, sizeof buf, "R-side edge %.3f -> %.3f -> %.3f; Tab -> edge %d; low %.1f -> %.1f", r2.panHi, e1, e2, selAfter, r2.lowHz, lo3);
+            t.check(std::abs(e1 - (r2.panHi + 0.04)) < 1.5e-3 && std::abs(e2 - (e1 - 0.01)) < 1e-6 && selAfter == 0 &&
+                        std::abs(MidiOf(lo3) - (std::round(MidiOf(r2.lowHz)) + 1)) < 1e-6,
+                    "solo map keys: Up/Down a stereo edge (0.04, Shift 0.01), Tab the next edge, Left/Right a semitone", buf);
+            const Params before = ip->params();
+            ip->mapView()->simulatePress(1000.0, 0.3, false, true);   // right button held: hear just that spot
+            const Params ap = ip->filter().params();
+            const bool aud = ip->spotListening() && ap.mute && ap.panOn && std::abs(ap.panLo - (ip->spotPan() - 0.12)) < 1e-9 && std::abs(ap.panHi - (ip->spotPan() + 0.12)) < 1e-9 && std::abs(ip->spotPan() - 0.3) < 0.02 &&
+                             std::abs(12 * std::log2(ap.highHz / ap.lowHz) - 2.0) < 1e-6 && ip->params().lowHz == before.lowHz;
+            ip->mapView()->simulateMove(1500.0, 0.3);
+            const double moved = std::sqrt(ip->filter().params().lowHz * ip->filter().params().highHz);
+            ip->mapView()->simulateRelease();
+            AppContext::Get().engine().pause();
+            const Params back = ip->filter().params();
+            std::snprintf(buf, sizeof buf, "spot %s - %s %s .. %s muted around (%d), follows to %.0f Hz; after release %s - %s %s .. %s mute %d (was %s - %s %s .. %s mute %d)",
+                          FormatHz(ap.lowHz).c_str(), FormatHz(ap.highHz).c_str(), FormatPan(ap.panLo).c_str(), FormatPan(ap.panHi).c_str(), int(aud), moved,
+                          FormatHz(back.lowHz).c_str(), FormatHz(back.highHz).c_str(), FormatPan(back.panLo).c_str(), FormatPan(back.panHi).c_str(), int(back.mute),
+                          FormatHz(before.lowHz).c_str(), FormatHz(before.highHz).c_str(), FormatPan(before.panLo).c_str(), FormatPan(before.panHi).c_str(), int(before.mute));
+            t.check(aud && std::abs(std::log2(moved / 1500.0)) < 0.03 && !ip->spotListening() && back.lowHz == before.lowHz && back.panLo == before.panLo &&
+                        back.mute == before.mute,
+                    "solo map: holding the right button plays just that spot (following the pointer); releasing restores the region", buf);
+            ip->setRemoved(true);
+            const bool rem = ip->filter().params().removed;
+            ip->setRemoved(false);
+            t.check(rem && !ip->filter().params().removed && !ip->removed(), "Hear what's removed toggles (the filter follows)");
+            // the map draws Fit / preset regions: a preset sets a full-width region
+            ip->applyPreset("rhythm");
+            t.check(!ip->params().panOn && ip->matchingPreset() == "rhythm", "a preset on the map: the whole stereo width, the preset's band");
+            ip->setSnap(snapWas);
+        }
         pp->showIsolate(false);
         t.check(!pp->isolateShown() && !ip->filter().params().on, "closing the panel switches Isolate off");
         ip->setParams(saved, false);
@@ -811,6 +1003,117 @@ void SelfTest(CliContext& c)
 
     Log("isolate-selftest: %d passed, %d failed -> %s", t.passes, t.fails, t.fails ? "FAIL" : "PASS");
     if (t.fails) c.exitCode = 3;
+}
+
+// ---------------------------------------------------------------------------
+// --isolate-drag-test (round 7): map drags during playback, each move timed from the input event to the
+// audio thread picking the new region up (the filter notes the setParams() sequence number it took at
+// the next hop it computed). The render-ahead thread runs as with a device, its consumer paced like a
+// device's 10 ms callbacks (the device itself is closed for the test), so it works without speakers.
+// ---------------------------------------------------------------------------
+bool DragLatencyTest(CliContext& c, IsolatePanel* ip, bool stereo)
+{
+    using Clock = std::chrono::steady_clock;
+    auto& eng = c.app.engine();
+    if (eng.length() <= 0) { c.fail("--isolate-drag-test: load a song"); return false; }
+    IsolateFilter& f = ip->filter();
+    const bool hadDevice = eng.hasDevice();
+    if (hadDevice) eng.closeDevice();
+    const bool hadAhead = eng.renderAheadRunning();
+    eng.startRenderAhead();
+    eng.pause();
+    const int sr = eng.sampleRate();
+    constexpr uint32_t kBlock = 441;
+    constexpr int kMoves = 150, kMoveMs = 30;   // 4.5 s of dragging, a pointer event every 30 ms
+    const int calls = 3000;   // at most 30 s of callbacks (the test stops them when the drag is done)
+    const std::string wav = c.str("isolate-drag-wav").value_or("");
+    std::vector<float> cap(wav.empty() ? 0 : size_t(calls) * kBlock * kChannels);
+    const int64_t start = eng.position();
+    // the region before the drag, then the press inside it
+    if (stereo) ip->setRegion(400.0, 2500.0, -0.9, -0.3, false);
+    else ip->setRegion(250.0, 750.0, -0.5, 0.5, false);
+    f.snap();
+    std::atomic<bool> stop{false};
+    std::atomic<int> done{0};
+    eng.seek(start);
+    std::thread audio([&] {
+        rt::AudioThreadScope prio;
+        eng.play();
+        const auto t0 = Clock::now();
+        std::vector<float> out(size_t(kBlock) * kChannels);
+        for (int i = 0; i < calls && !stop.load(); ++i) {
+            std::this_thread::sleep_until(t0 + std::chrono::microseconds(int64_t(i) * 10000));
+            eng.renderBlock(out.data(), kBlock);
+            if (!cap.empty()) std::copy(out.begin(), out.end(), cap.begin() + std::ptrdiff_t(size_t(i) * kBlock * kChannels));
+            done = i + 1;
+        }
+        eng.pause();
+    });
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));   // playing, the FIFO primed
+    MapView* mv = ip->mapView();
+    const double hz0 = stereo ? 1000.0 : std::sqrt(250.0 * 750.0), pan0 = stereo ? -0.6 : 0.0;   // inside the region: a move
+    mv->simulatePress(hz0, pan0, true);   // Shift: free, so every move changes the region
+    std::vector<double> lat;
+    std::string sweep;
+    int missed = 0;
+    for (int i = 1; i <= kMoves; ++i) {
+        const double u = 0.5 - 0.5 * std::cos(2.0 * 3.14159265358979 * i / kMoves);   // there and back
+        const double hz = stereo ? hz0 : hz0 * std::pow(3000.0 / 500.0, u), pan = stereo ? pan0 + 1.2 * u : pan0;
+        const auto tIn = Clock::now();
+        const int64_t tInNs = std::chrono::duration_cast<std::chrono::nanoseconds>(tIn.time_since_epoch()).count();
+        mv->simulateMove(hz, pan, true);
+        const double handlerMs = std::chrono::duration<double, std::milli>(Clock::now() - tIn).count();
+        if (handlerMs > 20) Log("isolate-drag-test: move %d: the UI handler took %.1f ms", i, handlerMs);
+        const uint64_t seq = f.paramSeq();
+        bool got = false;
+        const auto tWait = Clock::now();
+        while (Clock::now() - tWait < std::chrono::milliseconds(500)) {
+            if (f.pickedSeq() >= seq) { got = true; break; }
+            std::this_thread::sleep_for(std::chrono::microseconds(200));
+        }
+        if (!got) {
+            ++missed;
+            Log("isolate-drag-test: move %d not picked up within 500 ms (set %llu, picked %llu, FIFO %lld frames, %d callbacks)", i, (unsigned long long)seq,
+                (unsigned long long)f.pickedSeq(), (long long)eng.aheadFrames(), done.load());
+            continue;
+        }
+        lat.push_back(double(f.lastSetNs() - tInNs) * 1e-6 + f.pickupMs());
+        const Params q = ip->params();
+        char b[96];
+        std::snprintf(b, sizeof b, "%s%.4f=%.2f-%.2f@%.3f..%.3f", sweep.empty() ? "" : ",", FramesToSeconds(f.pickupFrame()), q.lowHz, q.highHz,
+                      q.panOn ? q.panLo : -1.0, q.panOn ? q.panHi : 1.0);
+        sweep += b;
+        // the next pointer event 30 ms after this one (sleep, then spin: the system timer is coarse)
+        const auto next = tIn + std::chrono::milliseconds(kMoveMs);
+        if (next - Clock::now() > std::chrono::milliseconds(3)) std::this_thread::sleep_until(next - std::chrono::milliseconds(2));
+        while (Clock::now() < next) std::this_thread::yield();
+    }
+    mv->simulateRelease();
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    stop = true;
+    audio.join();
+    eng.pause();
+    if (!hadAhead) eng.stopRenderAhead();
+    if (hadDevice) eng.openDevice();
+    if (!wav.empty()) {
+        const bool ok = WriteWavFile(wav, cap.data(), int64_t(done.load()) * kBlock, sr, kChannels, true);
+        Log("isolate-drag-test: what the paced callbacks played (from %.3f s) %s %s", FramesToSeconds(start), ok ? "written to" : "NOT written to", wav.c_str());
+    }
+    std::vector<double> sorted = lat;
+    std::sort(sorted.begin(), sorted.end());
+    double mean = 0;
+    for (double v : lat) mean += v;
+    mean = lat.empty() ? 0 : mean / double(lat.size());
+    const double p95 = sorted.empty() ? 0 : sorted[std::min(sorted.size() - 1, size_t(0.95 * double(sorted.size())))];
+    const double mx = sorted.empty() ? 0 : sorted.back();
+    const int over = int(std::count_if(lat.begin(), lat.end(), [](double v) { return v >= 50.0; }));
+    const bool pass = missed == 0 && over == 0 && !lat.empty();
+    Log("isolate-drag-test: %s drag, %zu moves picked up by the audio thread (%d missed): input to audio thread mean %.2f ms, p95 %.2f ms, "
+        "max %.2f ms, %d at or over 50 ms; render-ahead FIFO %.0f ms after that; RESULT %s",
+        stereo ? "stereo-range" : "region", lat.size(), missed, mean, p95, mx, over, eng.renderAheadMs(), pass ? "PASS" : "FAIL");
+    Log("isolate-drag-test: sweep %s", sweep.c_str());
+    if (!pass) { c.fail("--isolate-drag-test: a move took 50 ms or more to reach the audio thread, or never did"); return false; }
+    return true;
 }
 
 void Register(wxCmdLineParser& p)
@@ -836,6 +1139,21 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-keys", "keys to the Isolate spectrum: \"low,right,right,high,shift+left,ctrl+shift+right,up,down,tab\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-report", "write the Isolate settings and state as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-selftest", "Isolate numeric + UI self-test (exit 3 on failure)");
+    p.AddLongOption("isolate-view", "Isolate panel view: map | spectrum", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-region", "Isolate region \"LO-HI@PL..PR\" (Hz, stereo position -1..1)", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("isolate-map", "build the solo map for the loop / selection / playhead window and wait");
+    p.AddLongOption("isolate-map-shot", "write the solo map alone as a PNG (WxH with --isolate-map-shot-size, default 1600x900)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-shot-size", "size of --isolate-map-shot, e.g. 1600x900", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("isolate-map-background", "start building the solo map and go on (e.g. --rt-bench while it builds)");
+    p.AddLongOption("isolate-map-stem", "dev: the solo map's guitar highlight from this WAV (a split song's guitar stem)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-contrast", "solo map: weigh by the rest of the song outside the loop: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-dump", "write the solo map's cells and timing as JSON", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-drag", "drags on the solo map: \"HZ@PAN>HZ@PAN[:steps][!],...\"", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-keys", "keys to the solo map: \"tab,left,right,up,down,shift+up\"", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-removed", "Hear what's removed: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-listen-spot", "hear just the spot HZ@PAN of the map (as the right button held there)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-drag-test", "latency of map drags during playback: region | stereo", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-drag-wav", "with --isolate-drag-test: write what the paced callbacks played (float WAV)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-share-dump", "dev: write the learned guitar share (and its features) of seconds A:B as raw float32: \"A:B=file\"",
                     wxCMD_LINE_VAL_STRING);
 }
@@ -847,7 +1165,8 @@ void Apply(CliContext& c)
     if (!ip) return;
     const bool automated = c.has("screenshot") || c.has("render-wav") || c.has("exit-after");
     const bool any = c.has("isolate") || c.has("isolate-preset") || c.has("isolate-pan") || c.has("isolate-stem") || c.has("isolate-sweep") ||
-                     c.has("isolate-apply") || c.has("isolate-batch") || c.has("isolate-off") || c.has("isolate-fit") || c.has("isolate-keys");
+                     c.has("isolate-apply") || c.has("isolate-batch") || c.has("isolate-off") || c.has("isolate-fit") || c.has("isolate-keys") ||
+                     c.has("isolate-region") || c.has("isolate-map") || c.has("isolate-map-drag") || c.has("isolate-drag-test");
     if (automated) ip->useDefaults();   // scripted runs never use or overwrite the user's saved settings
     ip->refreshStems();
 
@@ -872,6 +1191,19 @@ void Apply(CliContext& c)
         p.useStem = *s == "on";
         if (p.useStem && !ip->stemAvailable()) { c.fail("--isolate-stem on: this song has no guitar stem loaded (separate it, add --stems-wait)"); return; }
         if (p.useStem) p.on = true;
+    }
+    if (auto s = c.str("isolate-region")) {
+        const auto at = s->find('@');
+        double pl = -1, ph = 1;
+        if (!ParseBand(at == std::string::npos ? *s : s->substr(0, at), p.lowHz, p.highHz) ||
+            (at != std::string::npos && !ParsePanRange(s->substr(at + 1), pl, ph))) {
+            c.fail("--isolate-region: want LO-HI@PL..PR, e.g. 1500-2600@-0.2..0.4 (write --isolate-region=... when it starts with a minus)");
+            return;
+        }
+        p.panOn = !(pl <= -1.0 && ph >= 1.0);
+        p.panLo = p.panOn ? pl : -1.0;
+        p.panHi = p.panOn ? ph : 1.0;
+        p.on = true;
     }
     if (c.has("isolate-sweep")) p.on = true;
     if (c.has("isolate-off")) p.on = false;
@@ -1047,6 +1379,139 @@ void Apply(CliContext& c)
         Log("isolate-keys: %s - %s, %s", FormatHz(ip->params().lowHz).c_str(), FormatHz(ip->params().highHz).c_str(), ip->bandSummary().c_str());
     }
 
+    if (auto s = c.str("isolate-view")) {
+        if (*s != "map" && *s != "spectrum") { c.fail("--isolate-view: map | spectrum"); return; }
+        ip->setView(*s == "map" ? IsolatePanel::View::Map : IsolatePanel::View::Spectrum);
+    }
+    if (auto s = c.str("isolate-map-contrast")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-map-contrast: on | off"); return; }
+        ip->setMapContrast(*s == "on");
+    }
+    if (auto s = c.str("isolate-map-stem")) {
+        DecodeResult r = DecodeAudioFile(*s);
+        if (!r.audio) { c.fail("--isolate-map-stem: cannot read " + *s + ": " + r.error); return; }
+        ip->setMapStemOverride(r.audio, 0);
+    }
+    if (c.has("isolate-map") || c.has("isolate-map-dump") || c.has("isolate-map-drag") || c.has("isolate-drag-test") || c.has("isolate-listen-spot") ||
+        c.has("isolate-map-shot")) {
+        if (!pp->isolateShown()) { const Params keep = ip->params(); pp->showIsolate(true); ip->setParams(keep, false); ip->filter().snap(); }
+        if (!c.has("isolate-view")) ip->setView(IsolatePanel::View::Map);
+        pp->Layout();
+        wxTheApp->Yield(true);
+        const SoloMap m = ip->buildMapNow();
+        if (m.frames <= 0) { c.fail("--isolate-map: no map (load a song; the range must be longer than 50 ms)"); return; }
+        Log("isolate-map: %.2f-%.2f s, %d x %d cells, %d frames, highlight from the %s; energy map %.3f s, guitar highlight %.3f s, finished %.3f s",
+            FramesToSeconds(m.a), FramesToSeconds(m.b), m.cols, m.rows, m.frames, m.source.c_str(), m.firstSeconds, m.readySeconds, m.seconds);
+        if (auto out = c.str("isolate-map-dump")) {
+            std::ofstream o(std::filesystem::u8path(*out));
+            auto arr = [&](const char* name, const std::vector<float>& v) {
+                o << ",\n  \"" << name << "\": [";
+                for (size_t i = 0; i < v.size(); ++i) { char b[32]; std::snprintf(b, sizeof b, "%s%.6g", i ? "," : "", v[i]); o << b; }
+                o << "]";
+            };
+            char hdr[640];
+            std::snprintf(hdr, sizeof hdr,
+                          "{\n  \"rangeSec\": [%.4f, %.4f], \"start\": %lld, \"frames\": %d, \"hop\": %d, \"window\": %d, \"cols\": %d, \"rows\": %d, "
+                          "\"loHz\": %.4f, \"hiHz\": %.4f, \"visibleDb\": %.1f, \"source\": \"%s\", \"firstSeconds\": %.4f, \"readySeconds\": %.4f, \"seconds\": %.4f, \"maxDb\": %.3f",
+                          FramesToSeconds(m.a), FramesToSeconds(m.b), (long long)m.start, m.frames, m.hop, m.window, m.cols, m.rows, m.loHz, m.hiHz,
+                          kMapVisibleDb, m.source.c_str(), m.firstSeconds, m.readySeconds, m.seconds, m.maxDb);
+            o << hdr;
+            arr("energy", m.energy);
+            arr("highlight", m.highlight);
+            arr("guitarFrac", m.guitarFrac);
+            arr("contrast", m.contrast);
+            arr("readyHighlight", m.readyHighlight);
+            o << "\n}\n";
+            Log("isolate-map-dump: %s", out->c_str());
+        }
+    }
+    if (c.has("isolate-map-background")) {
+        if (!pp->isolateShown()) { const Params keep = ip->params(); pp->showIsolate(true); ip->setParams(keep, false); ip->filter().snap(); }
+        ip->setView(IsolatePanel::View::Map);
+        ip->requestMap(true);
+        Log("isolate-map: building in the background");
+    }
+    if (auto s = c.str("isolate-map-drag")) {
+        for (const auto& item : Split(*s, ",")) {
+            std::string it = Trim(item);
+            bool shift = false;
+            if (!it.empty() && it.back() == '!') { shift = true; it.pop_back(); }   // "!": Shift held (no snap)
+            int steps = 8;
+            const auto colon = it.rfind(':');
+            if (colon != std::string::npos) {
+                double n = 0;
+                if (!ParseNum(it.substr(colon + 1), n) || n < 1) { c.fail("--isolate-map-drag: bad steps in '" + item + "'"); return; }
+                steps = int(n);
+                it = it.substr(0, colon);
+            }
+            const auto gt = it.find('>');
+            double h0 = 0, p0 = 0, h1 = 0, p1 = 0;
+            auto pt = [&](const std::string& t, double& hz, double& pan) {
+                const auto at = t.find('@');
+                return at != std::string::npos && ParseHz(Trim(t.substr(0, at)), hz) && ParseNum(Trim(t.substr(at + 1)), pan);
+            };
+            if (gt == std::string::npos || !pt(it.substr(0, gt), h0, p0) || !pt(it.substr(gt + 1), h1, p1)) {
+                c.fail("--isolate-map-drag: want HZ@PAN>HZ@PAN[:steps][!], got '" + item + "'");
+                return;
+            }
+            ip->simulateMapDrag(h0, p0, h1, p1, steps, shift);
+        }
+        ip->filter().snap();
+        const Params q = ip->params();
+        Log("isolate-map-drag: region %s - %s, stereo %s (last gesture %d)", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
+            q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width", int(ip->mapView()->lastDrag()));
+    }
+    if (auto s = c.str("isolate-map-keys")) {
+        for (const auto& key : Split(*s, ",")) {
+            std::string k = Trim(key);
+            bool shift = false, ctrl = false;
+            for (;;) {
+                if (k.rfind("shift+", 0) == 0) { shift = true; k = k.substr(6); }
+                else if (k.rfind("ctrl+", 0) == 0) { ctrl = true; k = k.substr(5); }
+                else break;
+            }
+            if (k == "low" || k == "high" || k == "left-edge" || k == "right-edge") {
+                ip->selectEdge(k == "low" ? 0 : k == "high" ? 1 : k == "left-edge" ? 2 : 3);
+                continue;
+            }
+            const int code = k == "left" ? WXK_LEFT : k == "right" ? WXK_RIGHT : k == "up" ? WXK_UP : k == "down" ? WXK_DOWN : k == "tab" ? WXK_TAB : 0;
+            if (!code || !ip->sendMapKey(code, shift, ctrl)) { c.fail("--isolate-map-keys: unknown key '" + key + "'"); return; }
+        }
+        ip->focusMap();
+        ip->filter().snap();
+        const Params q = ip->params();
+        Log("isolate-map-keys: region %s - %s, stereo %s, edge %d selected", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
+            q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width", ip->selectedEdge());
+    }
+    if (auto s = c.str("isolate-removed")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-removed: on | off"); return; }
+        ip->setRemoved(*s == "on");
+        ip->filter().snap();
+    }
+    if (auto s = c.str("isolate-listen-spot")) {
+        const auto at = s->find('@');
+        double hz = 0, pan = 0;
+        if (at == std::string::npos || !ParseHz(s->substr(0, at), hz) || !ParseNum(s->substr(at + 1), pan)) { c.fail("--isolate-listen-spot: HZ@PAN"); return; }
+        ip->mapView()->simulatePress(hz, pan, false, true);
+        if (!c.has("play")) AppContext::Get().engine().pause();   // scripted: no sound unless --play
+        ip->filter().snap();
+        Log("isolate-listen-spot: hearing %s %s", FormatHz(hz).c_str(), FormatPan(pan).c_str());
+    }
+    if (auto s = c.str("isolate-map-shot")) {
+        int w = 1600, h = 900;
+        if (auto z = c.str("isolate-map-shot-size")) {
+            if (std::sscanf(z->c_str(), "%dx%d", &w, &h) != 2 || w < 200 || h < 120) { c.fail("--isolate-map-shot-size: WxH, e.g. 1600x900"); return; }
+        }
+        if (!ip->soloMap()) ip->buildMapNow();
+        if (c.has("isolate-map-keys")) ip->mapView()->setShowFocus(true);   // the fine-adjust hint as the user sees it
+        if (!ip->mapView()->saveImage(wxString::FromUTF8(*s), wxSize(w, h))) { c.fail("--isolate-map-shot: cannot write " + *s); return; }
+        Log("isolate-map-shot: %dx%d -> %s", w, h, s->c_str());
+    }
+    if (auto s = c.str("isolate-drag-test")) {
+        if (*s != "region" && *s != "stereo") { c.fail("--isolate-drag-test: region | stereo"); return; }
+        if (!DragLatencyTest(c, ip, *s == "stereo")) return;
+    }
+
     if (auto s = c.str("isolate-apply")) {
         if (!c.app.track()) { c.fail("--isolate-apply needs --load"); return; }
         if (!ApplyFiles(ip->params(), c.app.track(), *s, err)) { c.fail("--isolate-apply: " + err); return; }
@@ -1089,6 +1554,9 @@ void Apply(CliContext& c)
           << ",\n  \"guitarStemAvailable\": " << (ip->stemAvailable() ? "true" : "false") << ",\n  \"matchingPreset\": \"" << ip->matchingPreset()
           << "\",\n  \"addedLatencyMs\": 0,\n  \"stftWindow\": " << IsolateFilter::kN << ",\n  \"stftHop\": " << IsolateFilter::kHop
           << ",\n  \"harmFollowsGuitar\": " << (ip->filter().hasHarmShare() ? "true" : "false")
+          << ",\n  \"view\": \"" << (ip->view() == IsolatePanel::View::Map ? "map" : "spectrum") << "\""
+          << ",\n  \"removed\": " << (ip->removed() ? "true" : "false") << ",\n  \"spotListening\": " << (ip->spotListening() ? "true" : "false")
+          << ",\n  \"mapStage\": " << ip->mapView()->shownStage()
           << ",\n  \"snap\": " << (ip->snap() ? "true" : "false") << ",\n  \"band\": \"" << ip->bandSummary() << "\",\n  \"notesInBand\": \""
           << ip->notesSummary() << "\"";
         const FitResult& r = ip->lastFit();

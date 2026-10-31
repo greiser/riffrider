@@ -6,6 +6,7 @@
 #include <array>
 #include <cmath>
 #include <complex>
+#include <functional>
 #include <thread>
 
 namespace rm::isolate {
@@ -46,6 +47,18 @@ void Box2(const std::vector<double>& x, int F, int B, int h, std::vector<double>
     for (int b = 0; b < B; ++b) BoxClamp(mid.data() + b, F, B, h, out.data() + b, tmp);
 }
 
+// Runs fn(begin, end) over [0, n) in contiguous pieces on up to 15 threads (the results do not depend on
+// the split: every element is computed exactly as on one thread).
+void ParallelRanges(int n, const std::function<void(int, int)>& fn)
+{
+    const int threads = std::clamp(int(std::thread::hardware_concurrency()) - 1, 1, 15);
+    const int pieces = std::clamp(n / 16, 1, threads);
+    if (pieces <= 1) { fn(0, n); return; }
+    std::vector<std::thread> pool;
+    for (int w = 0; w < pieces; ++w) pool.emplace_back([&, w] { fn(int(int64_t(n) * w / pieces), int(int64_t(n) * (w + 1) / pieces)); });
+    for (auto& t : pool) t.join();
+}
+
 std::vector<float> Hann(int n)
 {
     std::vector<float> w(static_cast<size_t>(n));
@@ -53,6 +66,9 @@ std::vector<float> Hann(int n)
     return w;
 }
 } // namespace
+
+bool EstimateShareImpl(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const std::atomic<bool>* cancel, bool keepFeatures,
+                       const ShareOptions& opt);
 
 float PredictShare(const float* x) noexcept
 {
@@ -97,6 +113,17 @@ double ShareTreesSelfCheck() noexcept
 
 bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const std::atomic<bool>* cancel, bool keepFeatures)
 {
+    return EstimateShareImpl(mix, a, b, out, cancel, keepFeatures, ShareOptions{});
+}
+
+bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const ShareOptions& opt, const std::atomic<bool>* cancel)
+{
+    return EstimateShareImpl(mix, a, b, out, cancel, false, opt);
+}
+
+bool EstimateShareImpl(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const std::atomic<bool>* cancel, bool keepFeatures,
+                       const ShareOptions& opt)
+{
     constexpr int N = kShareN, H = kShareHop, B = kShareBins, NB = N / 2 + 1, NF = kShareFeatures;
     out = {};
     const int64_t len = mix.frames();
@@ -113,8 +140,9 @@ bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& o
     {
         const Fft fft(N);
         const std::vector<float> win = Hann(N);
+        ParallelRanges(F, [&](int f0, int f1) {
         std::vector<std::complex<float>> z(N);
-        for (int f = 0; f < F; ++f) {
+        for (int f = f0; f < f1; ++f) {
             const int64_t st = a + int64_t(f) * H;
             for (int j = 0; j < N; ++j)
                 z[size_t(j)] = {win[size_t(j)] * mix.samples[size_t(2 * (st + j))], win[size_t(j)] * mix.samples[size_t(2 * (st + j) + 1)]};
@@ -129,11 +157,13 @@ bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& o
                 }
             }
         }
+        });
     }
     if (cancel && *cancel) return false;
     // per-cell measurements (row = frame, column = bin)
     std::vector<double> pm(cells), mag(cells), ld(cells), xr(cells), xi(cells), l2(cells), r2(cells), apan(cells), side(cells);
-    for (size_t i = 0; i < cells; ++i) {
+    ParallelRanges(F, [&](int f0, int f1) {
+    for (size_t i = size_t(f0) * B; i < size_t(f1) * B; ++i) {
         const std::complex<double> l = L[i], r = R[i];
         const double al = std::abs(l), ar = std::abs(r);
         l2[i] = al * al;
@@ -148,31 +178,35 @@ bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& o
         const double d = std::norm(l - r), s = std::norm(l + r);
         side[i] = d / (d + s + 1e-14);
     }
+    });
     L.clear();
     L.shrink_to_fit();
     R.clear();
     R.shrink_to_fit();
     std::vector<double> tmp;
     auto coherence = [&](int kf, std::vector<double>& c) {
-        std::vector<double> cr, ci, el, er;
-        Box2(xr, F, B, kf / 2, cr, tmp);
-        Box2(xi, F, B, kf / 2, ci, tmp);
-        Box2(l2, F, B, kf / 2, el, tmp);
-        Box2(r2, F, B, kf / 2, er, tmp);
+        std::vector<double> cr, ci, el, er, tc;
+        Box2(xr, F, B, kf / 2, cr, tc);
+        Box2(xi, F, B, kf / 2, ci, tc);
+        Box2(l2, F, B, kf / 2, el, tc);
+        Box2(r2, F, B, kf / 2, er, tc);
         c.resize(cells);
         for (size_t i = 0; i < cells; ++i)
             c[i] = std::min(1.0, std::sqrt(cr[i] * cr[i] + ci[i] * ci[i]) / std::sqrt(std::max(el[i], 0.0) * std::max(er[i], 0.0) + 1e-30));
     };
     std::vector<double> c3, c9, c41;
-    coherence(3, c3);
-    coherence(9, c9);
-    coherence(41, c41);
+    {
+        std::thread t3([&] { coherence(3, c3); }), t9([&] { coherence(9, c9); });
+        coherence(41, c41);
+        t3.join();
+        t9.join();
+    }
     if (cancel && *cancel) return false;
     // harmonic share: median over 9 frames (Hm) vs over 17 bins (Pm) of the magnitude
     std::vector<double> harm(cells);
-    {
+    ParallelRanges(F, [&](int f0, int f1) {
         double v[17];
-        for (int t = 0; t < F; ++t)
+        for (int t = f0; t < f1; ++t)
             for (int k = 0; k < B; ++k) {
                 for (int d = -4; d <= 4; ++d) v[d + 4] = mag[size_t(std::clamp(t + d, 0, F - 1)) * B + k];
                 std::nth_element(v, v + 4, v + 9);
@@ -182,7 +216,7 @@ bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& o
                 const double pp = v[8];
                 harm[size_t(t) * B + k] = hm * hm / (hm * hm + pp * pp + 1e-20);
             }
-    }
+    });
     // level relative to its frame (max over bins 1..), its own bin over 129 frames, 9 neighbor bins, the loop
     std::vector<double> relTime(cells), peak(cells);
     for (int k = 0; k < B; ++k) BoxClamp(ld.data() + k, F, B, 64, relTime.data() + k, tmp);
@@ -338,21 +372,54 @@ bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& o
     // Loops longer than kShareFullFrames frames (~15 s): the trees run on every stride-th frame and the
     // frames between take their left neighbor's shares (the dev-set fit time stays under 3 s for 25 s;
     // shorter loops are analyzed frame by frame). Features with a time context still see every frame.
-    const int stride = keepFeatures ? 1 : (F + kShareFullFrames - 1) / kShareFullFrames;
-    std::vector<std::thread> pool;
-    for (int w = 0; w < threads; ++w)
-        pool.emplace_back([&, w] {
-            std::vector<float> xs(size_t(B - 1) * NF);   // one frame of cells (bins 1..B-1)
-            for (int t = w * stride; t < F; t += threads * stride) {
-                if (cancel && *cancel) return;
-                for (int k = 1; k < B; ++k) feat(t, k, xs.data() + size_t(k - 1) * NF);
-                PredictShares(xs.data(), B - 1, out.share.data() + size_t(t) * B + 1);
-                if (keepFeatures) std::copy(xs.begin(), xs.end(), out.features.begin() + std::ptrdiff_t((size_t(t) * B + 1) * NF));
+    // Two passes when asked (the solo map): a first one on every (3 x stride)-th frame for a quick
+    // picture (opt.onFirst), then the frames in between down to the stride.
+    const int maxTree = std::max(1, opt.maxTreeFrames);
+    const int stride = keepFeatures ? 1 : (F + maxTree - 1) / maxTree;
+    auto pass = [&](int step, int skip) {
+        std::vector<std::thread> pool;
+        for (int w = 0; w < threads; ++w)
+            pool.emplace_back([&, w] {
+                std::vector<float> xs(size_t(B - 1) * NF);   // one frame of cells (bins 1..B-1)
+                for (int t = w * step; t < F; t += threads * step) {
+                    if (cancel && *cancel) return;
+                    if (skip > 0 && t % skip == 0) continue;
+                    for (int k = 1; k < B; ++k) feat(t, k, xs.data() + size_t(k - 1) * NF);
+                    PredictShares(xs.data(), B - 1, out.share.data() + size_t(t) * B + 1);
+                    if (keepFeatures) std::copy(xs.begin(), xs.end(), out.features.begin() + std::ptrdiff_t((size_t(t) * B + 1) * NF));
+                }
+            });
+        for (auto& th : pool) th.join();
+    };
+    auto fill = [&](int step) {
+        for (int t = 0; t < F; ++t) {
+            if (!(t % step)) continue;
+            const int t0 = t - t % step, t1 = t0 + step;
+            if (opt.interpolate && t1 < F) {
+                const float u = float(t - t0) / float(step);
+                const float* s0 = out.share.data() + size_t(t0) * B;
+                const float* s1 = out.share.data() + size_t(t1) * B;
+                float* d = out.share.data() + size_t(t) * B;
+                for (int k = 0; k < B; ++k) d[k] = s0[k] + u * (s1[k] - s0[k]);
+            } else {
+                std::copy_n(out.share.begin() + std::ptrdiff_t(size_t(t0) * B), B, out.share.begin() + std::ptrdiff_t(size_t(t) * B));
             }
-        });
-    for (auto& th : pool) th.join();
-    for (int t = 0; t < F; ++t)
-        if (t % stride) std::copy_n(out.share.begin() + std::ptrdiff_t(size_t(t - t % stride) * B), B, out.share.begin() + std::ptrdiff_t(size_t(t) * B));
+        }
+    };
+    if (opt.onFirst && !keepFeatures) {
+        const int coarse = 3 * stride;
+        pass(coarse, 0);
+        if (cancel && *cancel) return false;
+        fill(coarse);
+        opt.onFirst(out);
+        if (stride < coarse) {
+            pass(stride, coarse);
+            fill(stride);
+        }
+    } else {
+        pass(stride, 0);
+        fill(stride);
+    }
     return !(cancel && *cancel);
 }
 

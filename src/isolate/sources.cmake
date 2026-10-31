@@ -8,6 +8,10 @@ list(APPEND RM_SOURCES
   src/isolate/GuitarShare.h
   src/isolate/GuitarShare.cpp
   src/isolate/GuitarShareTrees.inc
+  src/isolate/SoloMap.h
+  src/isolate/SoloMap.cpp
+  src/isolate/IsolateMapView.h
+  src/isolate/IsolateMapView.cpp
   src/isolate/IsolatePanel.h
   src/isolate/IsolatePanel.cpp
   src/isolate/IsolateCli.cpp

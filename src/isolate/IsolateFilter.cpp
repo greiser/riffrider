@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <string>
 #include <cstring>
@@ -179,7 +180,11 @@ void IsolateFilter::setParams(const Params& p)
         }
         m_harmAny.store(any, std::memory_order_release);
     }
+    m_removed = p.removed;
     m_on = p.on;
+    m_setNs.store(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(),
+                  std::memory_order_relaxed);
+    m_setSeq.fetch_add(1, std::memory_order_release);
 }
 
 Params IsolateFilter::params() const
@@ -199,6 +204,7 @@ Params IsolateFilter::params() const
     p.harmonics = m_harmOn;
     p.harmNotes = m_harmNotes;
     p.harmDb = m_harmDb;
+    p.removed = m_removed;
     return p;
 }
 
@@ -311,6 +317,14 @@ void IsolateFilter::stemSpectrum(int64_t k, std::complex<float>* z) noexcept
 
 void IsolateFilter::advanceGlide(int64_t k) noexcept
 {
+    // Measurement: the newest setParams() this hop picks up, and how long it took to get here.
+    if (const uint64_t seq = m_setSeq.load(std::memory_order_acquire); seq != m_seenSeq) {
+        m_seenSeq = seq;
+        const int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        m_pickNs.store(now - m_setNs.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        m_pickFrame.store(k * kHop, std::memory_order_relaxed);
+        m_pickSeq.store(seq, std::memory_order_release);
+    }
     double lowHz = m_lowHz.load(), highHz = m_highHz.load(), panLo = m_panLo.load(), panHi = m_panHi.load();
     if (!m_sweep.empty()) {
         const int64_t t = k * kHop;
@@ -331,7 +345,8 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
     t.panLo = std::min(panLo, panHi);
     t.panHi = std::max(panLo, panHi);
     t.pan = m_panOn.load() ? 1.0 : 0.0;
-    t.stem = (m_useStem.load() && m_stem.load() && !m_applyTo) ? 1.0 : 0.0;
+    t.inv = m_removed.load() ? 1.0 : 0.0;
+    t.stem = (m_useStem.load() && m_stem.load() && !m_applyTo && t.inv == 0.0) ? 1.0 : 0.0;
     t.mix = m_on.load() ? 1.0 : 0.0;
     t.fuller = m_fuller.load() ? 1.0 : 0.0;
     // The switch-on hold covers only the frames played right after switching on. A seek or loop jump
@@ -357,6 +372,7 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         go(m_g.pan, t.pan);
         go(m_g.stem, t.stem);
         go(m_g.fuller, t.fuller);
+        go(m_g.inv, t.inv);
         if (!hold) go(m_g.mix, t.mix);
     }
     // Keep harmonics: glide every bin toward its target (snap: jump). Skipped while all are 0.
@@ -437,9 +453,18 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
         if (g.harm)
             for (int b = 0; b < kBins; ++b) m_keep[size_t(b)] = std::max(m_keep[size_t(b)], m_harmG[size_t(b)]);
     }
-    for (int b = 0; b < kBins; ++b) {
-        const double gain = g.gain + (1.0 - g.gain) * m_keep[size_t(b)];
-        m_gain[size_t(b)] = float(1.0 + g.mix * (gain - 1.0));
+    if (g.inv > 0.0) {
+        // "Hear what's removed": blend toward the complement (the region down by the rest level, the rest at 0 dB)
+        for (int b = 0; b < kBins; ++b) {
+            const double keep = m_keep[size_t(b)];
+            const double gain = g.gain + (1.0 - g.gain) * keep, removed = 1.0 - (1.0 - g.gain) * keep;
+            m_gain[size_t(b)] = float(1.0 + g.mix * ((gain + g.inv * (removed - gain)) - 1.0));
+        }
+    } else {
+        for (int b = 0; b < kBins; ++b) {
+            const double gain = g.gain + (1.0 - g.gain) * m_keep[size_t(b)];
+            m_gain[size_t(b)] = float(1.0 + g.mix * (gain - 1.0));
+        }
     }
 
     // Apply. Both channels share the gain, so one complex FFT carries L (real) + R (imag).

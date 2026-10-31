@@ -1,5 +1,7 @@
 #include "isolate/IsolatePanel.h"
 
+#include "isolate/IsolateMapView.h"
+
 #include "app/AppContext.h"
 #include "app/Log.h"
 #include "app/PracticePanel.h"
@@ -860,7 +862,8 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_live.panHist.assign(size_t(kPanBins), 0.f);
     load();
 
-    // left: spectrum + stereo strip
+    // left: the solo map, or the live spectrum + stereo strip
+    m_map = new MapView(this, this);
     m_spec = new SpectrumView(this, this);
     m_pan = new PanView(this, this);
 
@@ -875,6 +878,10 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_onSw->SetToolTip("Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  "
                        "No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.");
     head->Add(m_onSw, 0, wxALIGN_CENTER_VERTICAL);
+    m_viewSeg = new ui::Segmented(col, wxID_ANY, {{"Map", ui::Icon::None}, {"Spectrum", ui::Icon::None}});
+    m_viewSeg->SetToolTip("Map: where the loop's sound sits by frequency and stereo position, the likely guitar in amber; "
+                          "drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.");
+    head->Add(m_viewSeg, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     head->AddStretchSpacer();
     m_close = new ui::Button(col, wxID_ANY, "", ui::Icon::Close, ui::Button::Kind::Ghost);
     m_close->SetToolTip("Close Isolate (the song plays untouched again)");
@@ -949,6 +956,10 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_mute = new ui::Button(col, wxID_ANY, "Mute", ui::Icon::None, ui::Button::Kind::Chip);
     m_mute->SetToolTip("Silence everything outside the band completely");
     amt->Add(m_mute, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    m_removedBtn = new ui::Button(col, wxID_ANY, "Hear removed", ui::Icon::None, ui::Button::Kind::Chip);
+    m_removedBtn->SetToolTip("Listening check while you choose the region: hear only what the region turns down (everything "
+                             "outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.");
+    amt->Add(m_removedBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
 
     m_harmSw = new ui::Switch(col, wxID_ANY, "Keep harmonics");
     m_harmSw->SetToolTip("The notes the band keeps (their fundamental or an overtone is inside it) also keep their other "
@@ -996,8 +1007,9 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_col = col;
 
     auto* left = new wxBoxSizer(wxVERTICAL);
-    left->Add(m_spec, 1, wxEXPAND);
-    left->Add(m_pan, 0, wxEXPAND | wxTOP, FromDIP(4));
+    m_mapItem = left->Add(m_map, 1, wxEXPAND);
+    m_specItem = left->Add(m_spec, 1, wxEXPAND);
+    m_panViewItem = left->Add(m_pan, 0, wxEXPAND | wxTOP, FromDIP(4));
     auto* s = new wxBoxSizer(wxHORIZONTAL);
     m_leftItem = s->Add(left, 1, wxEXPAND | wxTOP | wxBOTTOM, FromDIP(8));
     s->AddSpacer(FromDIP(16));
@@ -1013,6 +1025,8 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
         setParams(p);
     });
     m_mute->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Params p = m_p; p.mute = !p.mute; setParams(p); });
+    m_removedBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setRemoved(!m_p.removed); });
+    m_viewSeg->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent& e) { setView(e.GetInt() == 1 ? View::Spectrum : View::Map); });
     m_panSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.panOn = e.GetInt() != 0; setParams(p); });
     m_fullerSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.fuller = e.GetInt() != 0; setParams(p); });
     m_harmSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.harmonics = e.GetInt() != 0; setParams(p); });
@@ -1027,6 +1041,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
 
     m_filter->setParams(m_p);
     AppContext::Get().engine().setSourceFilter(m_filter);
+    setView(m_view);
     syncControls();
     m_timer.Bind(wxEVT_TIMER, &IsolatePanel::onTimer, this);
     m_timer.Start(33);
@@ -1061,11 +1076,19 @@ void IsolatePanel::setParams(const Params& in, bool persist)
     m_p = p;
     // ... and, after a fit from the mix alone, only where and when its analysis hears the guitar
     m_filter->setHarmShare(m_fit.ok ? m_fit.harmShare : nullptr);
-    m_filter->setParams(p);
+    if (!m_spotListen) m_filter->setParams(p);   // while a spot is heard on its own the filter plays the spot
     if (persist) save();
     if (IsShownOnScreen()) analyzeNow();   // the stereo histogram follows the band
     syncControls();
     if (onChanged) onChanged();
+}
+
+void IsolatePanel::setLiveDrag(bool on)
+{
+    // While the region is dragged on the map the text readouts (each change re-lays out the column, ~5 ms)
+    // wait for the end of the drag; the map and the filter follow every move.
+    m_liveDrag = on;
+    if (!on) syncControls();
 }
 
 void IsolatePanel::setOn(bool on)
@@ -1083,6 +1106,9 @@ bool IsolatePanel::applyPreset(const std::string& id)
     Params p = m_p;
     p.lowHz = pr->lowHz;
     p.highHz = pr->highHz;
+    p.panOn = false;   // a preset is a band: the whole stereo width (its region on the map)
+    p.panLo = -1.0;
+    p.panHi = 1.0;
     p.on = true;
     setParams(p);
     // Lead guitar solo with a loop or selection: fit the handles to the solo there (the preset's
@@ -1265,6 +1291,10 @@ void IsolatePanel::applyFit(const FitResult& in)
         Params p = m_p;
         p.lowHz = r.lowHz;
         p.highHz = r.highHz;
+        // the fit chooses a band for the whole stereo width: its region on the map spans it
+        p.panOn = false;
+        p.panLo = -1.0;
+        p.panHi = 1.0;
         p.on = m_fitKeepsOff ? m_p.on : true;
         setParams(p);
     } else if (r.detail != "canceled") {
@@ -1349,7 +1379,9 @@ void IsolatePanel::setSnap(bool on)
 void IsolatePanel::selectHandle(int h)
 {
     m_selHandle = h ? 1 : 0;
+    m_selEdge = m_selHandle;
     m_spec->Refresh(false);
+    m_map->Refresh(false);
 }
 
 void IsolatePanel::nudgeHandle(bool high, int steps, int fine)
@@ -1476,9 +1508,11 @@ void IsolatePanel::syncControls()
     m_lineBtn->Enable(!m_fit.notes.empty());
     m_playedBtn->Enable(m_fit.ok && m_fit.playedLowHz > 0);
     m_snapSw->SetValue(m_snap);
-    m_bandText->SetLabel(wxString::FromUTF8(bandSummary()));
-    m_notesText->SetLabel(wxString::FromUTF8(notesSummary()));
-    m_panText->SetLabel(m_p.panOn ? wxString::FromUTF8(FormatPan(m_p.panLo) + " to " + FormatPan(m_p.panHi)) : wxString());
+    if (!m_liveDrag) {
+        m_bandText->SetLabel(wxString::FromUTF8(bandSummary()));
+        m_notesText->SetLabel(wxString::FromUTF8(notesSummary()));
+        m_panText->SetLabel(m_p.panOn ? wxString::FromUTF8(FormatPan(m_p.panLo) + " to " + FormatPan(m_p.panHi)) : wxString());
+    }
     m_stemSw->SetValue(m_p.useStem && m_stemReady);
     m_stemSw->Enable(m_stemReady);
     m_stemText->SetLabel(m_stemReady ? wxString("stems ready") : wxString("needs the song's stems (Stems tab)"));
@@ -1486,8 +1520,10 @@ void IsolatePanel::syncControls()
                          (m_stemReady ? wxString(" (stems ready)") : wxString(" (needs the song's stems: split it on the Stems tab)")));
     const std::string match = matchingPreset();
     for (size_t i = 0; i < m_presets.size(); ++i) m_presets[i]->setChecked(match == Presets()[i].id);
+    m_removedBtn->setChecked(m_p.removed);
     m_spec->Refresh(false);
     m_pan->Refresh(false);
+    m_map->Refresh(false);
 }
 
 void IsolatePanel::save() const
@@ -1524,6 +1560,9 @@ void IsolatePanel::load()
     c->Read("/isolate/fuller", &p.fuller, p.fuller);
     c->Read("/isolate/harmonics", &p.harmonics, p.harmonics);
     c->Read("/isolate/snap", &m_snap, m_snap);
+    long view = 0;
+    c->Read("/isolate/view", &view, 0L);
+    m_view = view == 1 ? View::Spectrum : View::Map;
     p.on = false;   // Isolate always starts off
     m_p = p;
 }
@@ -1533,6 +1572,7 @@ void IsolatePanel::useDefaults()
     m_persist = false;
     m_prefetchAllowed = false;   // scripted runs: no background listening unless asked (--isolate-prefetch on)
     m_snap = true;
+    setView(View::Map);
     Params p;
     p.on = m_p.on;
     setParams(p, false);
@@ -1646,7 +1686,16 @@ void IsolatePanel::tick()
         maybePrefetch();
     }
     ReleaseIdleListener(120.0);
-    if (!IsShownOnScreen()) return;
+    if (!IsShownOnScreen()) {
+        if (m_p.removed) setRemoved(false);   // the listening check ends with the panel
+        if (m_spotListen) stopSpotListen();
+        return;
+    }
+    if (m_view == View::Map) {
+        requestMap();
+        if (m_mapBuilder.serial() != m_mapSeen) { m_mapSeen = m_mapBuilder.serial(); m_map->Refresh(false); }
+        else if (AppContext::Get().engine().isPlaying()) m_map->Refresh(false);   // the time slice follows the playhead
+    }
     const int64_t pos = AppContext::Get().engine().position();
     if (pos != m_lastPos || !m_live.valid) {
         analyzeNow();
@@ -1659,5 +1708,192 @@ void IsolatePanel::onTimer(wxTimerEvent&) { tick(); }
 
 void IsolatePanel::simulateSpectrumDrag(double fromHz, double toHz) { m_spec->simulateDrag(fromHz, toHz); }
 void IsolatePanel::simulatePanDrag(double from, double to) { m_pan->simulateDrag(from, to); }
+
+// ---------------------------------------------------------------------------
+// The solo map (round 7)
+// ---------------------------------------------------------------------------
+void IsolatePanel::setView(View v)
+{
+    m_view = v;
+    if (m_viewSeg) m_viewSeg->SetSelection(int(v));
+    if (m_mapItem) {
+        m_mapItem->Show(v == View::Map);
+        m_specItem->Show(v == View::Spectrum);
+        m_panViewItem->Show(v == View::Spectrum);
+        Layout();
+    }
+    if (m_persist)
+        if (wxConfigBase* c = wxConfigBase::Get()) c->Write("/isolate/view", long(v));
+    if (v == View::Map && IsShownOnScreen()) requestMap();
+    Refresh(false);
+}
+
+bool IsolatePanel::mapRequest(MapRequest& r)
+{
+    r = {};
+    r.mix = AppContext::Get().track();
+    std::string what;
+    if (!r.mix || !fitRange(r.a, r.b, what)) return false;
+    if (m_mapStem) {
+        r.guitar = m_mapStem;
+        r.guitarOffset = m_mapStemOffset;
+    } else if (m_stemReady && m_stems) {
+        if (auto mx = m_stems->mixer())
+            for (int i = 0; i < mx->stemCount(); ++i)
+                if (mx->name(i) == "guitar" && mx->stem(i)) { r.guitar = mx->stem(i); r.guitarOffset = mx->stemOffset(); }
+    }
+    r.contrast = m_mapContrast;
+    // Without a loop or selection the map follows the playhead's 13 s window, but only rebuilds once the
+    // playhead has left the window the current map covers.
+    if (what == "playhead") {
+        if (auto m = m_mapBuilder.latest()) {
+            const int64_t pos = AppContext::Get().engine().position();
+            if (pos >= m->a && pos < m->b && r.mix.get() == m_mapBuilder.latestMix()) { r.a = m->a; r.b = m->b; }
+        }
+    }
+    return true;
+}
+
+void IsolatePanel::requestMap(bool force)
+{
+    MapRequest r;
+    if (!mapRequest(r)) return;
+    if (!force && m_mapBuilder.sameRequest(r)) return;
+    m_mapBuilder.start(r);
+    m_map->mapChanged();
+}
+
+SoloMap IsolatePanel::buildMapNow()
+{
+    MapRequest r;
+    if (!mapRequest(r)) return {};
+    SoloMap m = m_mapBuilder.waitBlocking(r);
+    m_mapSeen = m_mapBuilder.serial();
+    m_map->mapChanged();
+    return m;
+}
+
+void IsolatePanel::setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist)
+{
+    Params p = m_p;
+    p.lowHz = std::min(lowHz, highHz);
+    p.highHz = std::max(lowHz, highHz);
+    p.panLo = std::clamp(std::min(panLo, panHi), -1.0, 1.0);
+    p.panHi = std::clamp(std::max(panLo, panHi), -1.0, 1.0);
+    // The whole stereo width is no stereo window at all (renders exactly like the band alone).
+    p.panOn = !(p.panLo <= -1.0 && p.panHi >= 1.0);
+    if (!p.panOn) { p.panLo = -1.0; p.panHi = 1.0; }
+    p.on = m_fitKeepsOff ? m_p.on : true;
+    setParams(p, persist);
+}
+
+void IsolatePanel::selectEdge(int e)
+{
+    m_selEdge = std::clamp(e, 0, 3);
+    if (m_selEdge < 2) m_selHandle = m_selEdge;
+    m_map->Refresh(false);
+    m_spec->Refresh(false);
+}
+
+void IsolatePanel::nudgePanEdge(bool right, double delta)
+{
+    double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
+    constexpr double minW = 0.08;
+    if (right) ph = std::clamp(ph + delta, pl + minW, 1.0);
+    else pl = std::clamp(pl + delta, -1.0, ph - minW);
+    pl = std::round(pl * 1000.0) / 1000.0;   // steps of 0.04 / 0.01 land on round positions
+    ph = std::round(ph * 1000.0) / 1000.0;
+    setRegion(m_p.lowHz, m_p.highHz, pl, ph);
+}
+
+bool IsolatePanel::sendMapKey(int k, bool shift, bool ctrl)
+{
+    const bool left = k == WXK_LEFT || k == WXK_NUMPAD_LEFT, right = k == WXK_RIGHT || k == WXK_NUMPAD_RIGHT;
+    const bool up = k == WXK_UP || k == WXK_NUMPAD_UP, down = k == WXK_DOWN || k == WXK_NUMPAD_DOWN;
+    if (k == WXK_TAB && !ctrl) {   // Tab: the next edge (Shift+Tab: the previous)
+        selectEdge((m_selEdge + (shift ? 3 : 1)) % 4);
+        return true;
+    }
+    if (left || right) {
+        if (ctrl && !shift) return false;   // Ctrl+arrows stay the loop's keys
+        if (m_selEdge < 2) nudgeHandle(m_selEdge == 1, right ? 1 : -1, shift ? (ctrl ? 2 : 1) : 0);
+        else {   // a stereo edge selected: Left/Right move the whole stereo window
+            const double d = (right ? 1 : -1) * (shift ? 0.01 : 0.04);
+            double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
+            const double dd = std::clamp(d, -1.0 - pl, 1.0 - ph);
+            setRegion(m_p.lowHz, m_p.highHz, pl + dd, ph + dd);
+        }
+        return true;
+    }
+    if (up || down) {
+        if (ctrl) return false;
+        const double d = (down ? 1 : -1) * (shift ? 0.01 : 0.04);   // down = toward the right channel
+        if (m_selEdge >= 2) nudgePanEdge(m_selEdge == 3, d);
+        else moveBand(up ? 1 : -1);
+        return true;
+    }
+    return false;
+}
+
+void IsolatePanel::focusMap() { m_map->SetFocus(); m_map->Refresh(false); }
+
+void IsolatePanel::startSpotListen(double hz, double pan)
+{
+    m_spotListen = true;
+    auto& eng = AppContext::Get().engine();
+    m_audStartedPlay = !eng.isPlaying();
+    moveSpotListen(hz, pan);
+    if (m_audStartedPlay) eng.play();
+}
+
+void IsolatePanel::moveSpotListen(double hz, double pan)
+{
+    if (!m_spotListen) return;
+    m_audHz = std::clamp(hz, kMinHz, kMaxHz);
+    m_audPan = std::clamp(pan, -1.0, 1.0);
+    Params q = m_p;
+    q.on = true;
+    q.lowHz = m_audHz * std::exp2(-1.0 / 12.0);
+    q.highHz = m_audHz * std::exp2(1.0 / 12.0);
+    q.panOn = true;
+    q.panLo = std::max(-1.0, m_audPan - 0.12);
+    q.panHi = std::min(1.0, m_audPan + 0.12);
+    q.mute = true;
+    q.removed = false;
+    q.fuller = false;
+    q.harmonics = false;
+    q.useStem = false;
+    m_filter->setParams(q);
+    m_map->Refresh(false);
+}
+
+void IsolatePanel::stopSpotListen()
+{
+    if (!m_spotListen) return;
+    m_spotListen = false;
+    m_filter->setParams(m_p);
+    if (m_audStartedPlay) AppContext::Get().engine().pause();
+    m_audStartedPlay = false;
+    m_map->Refresh(false);
+}
+
+void IsolatePanel::setRemoved(bool on)
+{
+    Params p = m_p;
+    p.removed = on;
+    if (on) p.on = true;
+    setParams(p, false);
+}
+
+void IsolatePanel::simulateMapDrag(double hz0, double pan0, double hz1, double pan1, int steps, bool shift)
+{
+    steps = std::max(1, steps);
+    m_map->simulatePress(hz0, pan0, shift);
+    for (int i = 1; i <= steps; ++i) {
+        const double u = double(i) / steps;
+        m_map->simulateMove(hz0 * std::pow(hz1 / hz0, u), pan0 + (pan1 - pan0) * u, shift);
+    }
+    m_map->simulateRelease();
+}
 
 } // namespace rm::isolate

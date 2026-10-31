@@ -27,6 +27,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -51,6 +52,18 @@ struct ShareMap {
 // than one window or `cancel` was set. keepFeatures: also fill `features` (parity checks).
 bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const std::atomic<bool>* cancel = nullptr,
                          bool keepFeatures = false);
+// How many frames the trees run on (round 7, the solo map): the trees run on every stride-th frame with
+// stride = ceil(frames / maxTreeFrames); interpolate = the frames between get the linear blend of their two
+// analyzed neighbors (else the left neighbor's shares, what Fit to the solo has always used).
+struct ShareOptions {
+    int maxTreeFrames = kShareFullFrames;
+    bool interpolate = false;
+    // Progressive (the solo map): first the trees on every (3 x stride)-th frame, this is called with that
+    // (interpolated) map, then the frames in between down to the stride.
+    std::function<void(const ShareMap&)> onFirst;
+};
+bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const ShareOptions& opt,
+                         const std::atomic<bool>* cancel = nullptr);
 
 // The trees' prediction for one feature vector (kShareFeatures floats): the mean over the bag's models of
 // each model's prediction clipped to 0..1.

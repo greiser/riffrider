@@ -31,8 +31,24 @@ Rows
        three octaves wide) ranked with the true stems by the model, the 6 best measured exactly by the app
   (df) the oracle restricted to bands that contain at least one of the guitar's TRUE played fundamentals (below):
        the ceiling for a band "on the played notes"
-  (e)  the previous build (--ref-exe, 943ec2c) with its Lead guitar solo preset (250 Hz - 3.15 kHz)
+  (e)  the reference build (--ref-exe) with its Lead guitar solo preset (250 Hz - 3.15 kHz; the preset has not changed
+       since 943ec2c, so any reference build since then gives the same numbers)
   (f)  plain 200 Hz - 5 kHz band-pass (4th-order Butterworth, zero phase)
+  (p)  frequency x stereo-position ORACLE (round 7): the best rectangle per track (band and stereo window, what a region
+       on the solo map applies), ranked with the true stems by a model of the mask that includes the filter's own stereo
+       position per bin (3 frames x 3 bins of the mix, sqrt-Hann 2048 / 512, the stereo window's soft edge), coarse grid
+       (1/4 semitone, stereo edges every 0.05) then fine around the 20 best (1/16 semitone, 0.0125), the 6 best and (d)'s
+       band measured exactly by the app; (p) >= (d) by construction (the whole width is one of the rectangles)
+
+Solo map legibility (round 7, rows "map"): the app's own map of the loop (--isolate-map-dump: frequency x stereo
+position cells, the displayed guitar highlight), the loop = the whole excerpt (0:25). Per cell the truth is "the TRUE
+guitar stem is louder than the rest there" (the cells recomputed here from the mix independently of the app: 2048 Hann /
+1024, each bin's stereo position from 3 frames x 3 bins, one semitone x 0.08 per cell); cells within 50 dB of the
+loudest (what the map shows) count. ROC AUC of the highlight against that truth, with NO model (an EMPTY models folder:
+the built-in learned guitar share) and with the song split (the guitar stem the app's own separation made for this
+excerpt, --stems-batch output in C:/dev/deps/riffrider/_eval/native_std/guitar, given by --isolate-map-stem); "ready" =
+the first highlight the map shows (readySeconds), "final" = after the second pass. Also (info) a 13 s loop 6:19 of each
+excerpt, where the contrast against the rest of the song outside the loop applies, with and without that contrast.
 
 True played notes: multi-pitch analysis of the TRUE guitar stem (CQT, 8 harmonics, up to 5 notes per frame by
 iterative harmonic subtraction); a note counts when it is one of the frame's notes in at least 8 % of the active
@@ -258,6 +274,185 @@ def fit(app, tr, extra, more=()):
     return j
 
 
+SEP = r"C:/dev/deps/riffrider/_eval/native_std/guitar"
+PAN_EDGE = 0.12
+
+
+def pan_w(p, lo, hi):
+    """The filter's stereo window weight (IsolateFilter.cpp PanWeight), p any shape, lo / hi scalars."""
+    a = np.ones_like(p) if lo <= -1 else np.clip((p - (lo - PAN_EDGE / 2)) / PAN_EDGE, 0, 1)
+    b = np.ones_like(p) if hi >= 1 else np.clip(((hi + PAN_EDGE / 2) - p) / PAN_EDGE, 0, 1)
+    return 0.5 - 0.5 * np.cos(np.pi * np.minimum(a, b))
+
+
+def filt_stft(x):
+    """The filter's analysis: sqrt-Hann 2048, frame k centered on sample k x 512 (frames with k x 512 inside the scored part)."""
+    N, H = 2048, 512
+    w = np.sqrt(0.5 - 0.5 * np.cos(2 * np.pi * np.arange(N) / N))
+    xp = np.concatenate([np.zeros((N, 2)), x.astype(np.float64), np.zeros((N, 2))])
+    ks = np.arange((SKIP + H - 1) // H, (len(x) - SKIP) // H + 1)
+    idx = (ks * H - N // 2 + N)[:, None] + np.arange(N)[None, :]
+    return np.fft.rfft(xp[idx] * w[None, :, None], axis=1)        # K x 1025 x 2
+
+
+def mix_pan(Zm):
+    """Stereo position per bin and frame as the filter measures it: 3 frames x 3 bins of channel power."""
+    from scipy.ndimage import uniform_filter
+    pl, pr = np.abs(Zm[..., 0]) ** 2, np.abs(Zm[..., 1]) ** 2
+    sl, sr = uniform_filter(pl, size=(3, 3), mode="nearest"), uniform_filter(pr, size=(3, 3), mode="nearest")
+    al, ar = np.sqrt(sl), np.sqrt(sr)
+    return np.where(al + ar > 1e-20, (ar - al) / np.maximum(al + ar, 1e-30), 0.0)
+
+
+def rect_spec(lo, hi, pl, ph):
+    if pl <= -1 and ph >= 1:
+        return spec(lo, hi)
+    return spec(lo, hi, ",pan=%.4f..%.4f" % (pl, ph))
+
+
+def rect_oracle_cands(tr, top=6, Q=100):
+    """Best rectangles (band x stereo window) by the static-mask model with the filter's own stereo position per bin."""
+    Zm, Zg, Zr = filt_stft(tr.m), filt_stft(tr.g), filt_stft(tr.r)
+    pan = mix_pan(Zm)
+    q = np.clip(np.floor((pan + 1) / 2 * Q).astype(int), 0, Q - 1)
+    pq = -1 + (np.arange(Q) + 0.5) * 2 / Q
+    nb = Zm.shape[1]
+    f = np.arange(nb) * SR / 2048
+    use = f <= 11000
+    fb = f[use]
+    pg_t, pr_t = (np.abs(Zg) ** 2).sum(-1), (np.abs(Zr) ** 2).sum(-1)       # K x bins
+    Pg = np.zeros((nb, Q)); Pr = np.zeros((nb, Q))
+    for b in range(nb):
+        Pg[b] = np.bincount(q[:, b], weights=pg_t[:, b], minlength=Q)
+        Pr[b] = np.bincount(q[:, b], weights=pr_t[:, b], minlength=Q)
+    Pg_tot, Pr_tot = Pg.sum(), Pr.sum()
+    grr0 = db(Pg_tot / Pr_tot)
+    Pgu, Pru = Pg[use], Pr[use]
+    Pg_hi, Pr_hi = Pg[~use].sum(), Pr[~use].sum()   # above 11 kHz: always outside every band
+
+    def scores(BW, PW):
+        """BW: bands x used bins, PW: pairs x Q -> gain (bands x pairs)."""
+        g1, g2 = 2 * G * (1 - G), (1 - G) ** 2
+        A1g, A2g = Pgu @ PW.T, Pgu @ (PW ** 2).T
+        A1r, A2r = Pru @ PW.T, Pru @ (PW ** 2).T
+        Sg = G * G * Pg_tot + g1 * (BW @ A1g) + g2 * ((BW * BW) @ A2g)
+        Sr = G * G * Pr_tot + g1 * (BW @ A1r) + g2 * ((BW * BW) @ A2r)
+        return 10 * np.log10(Sg / Sr) - grr0
+
+    # coarse: 1/4 semitone bands (up to three octaves) x stereo windows on a 0.05 grid
+    grid = 40.0 * 2 ** (np.arange(0, int(48 * np.log2(10000 / 40)) + 1) / 48)
+    bl, bh = [], []
+    for i in range(len(grid) - 1):
+        for j in range(i + 1, min(len(grid), i + 4 * 36 + 1)):
+            bl.append(grid[i]); bh.append(grid[j])
+    bl, bh = np.array(bl), np.array(bh)
+    BW = band_w(fb, bl, bh).astype(np.float32)
+    v = np.round(np.arange(-1, 1.0001, 0.05), 4)
+    pairs = [(x, y) for x in v for y in v if y - x >= 0.1 - 1e-9]
+    PW = np.array([pan_w(pq, x, y) for x, y in pairs], dtype=np.float32)
+    cands = []
+    for c0 in range(0, len(pairs), 64):
+        S = scores(BW, PW[c0:c0 + 64])
+        flat = np.argsort(-S, axis=None)[:40]
+        for fi in flat:
+            bi, pi = np.unravel_index(fi, S.shape)
+            cands.append((float(S[bi, pi]), bl[bi], bh[bi]) + pairs[c0 + pi])
+    cands.sort(key=lambda c: -c[0])
+    # fine: around the 20 best, 1/16 semitone and 0.0125 stereo steps
+    fine = []
+    seen = set()
+    for c in cands[:20]:
+        _, lo, hi, x, y = c
+        dl = 2 ** (np.arange(-8, 9) / (12 * 16))
+        fl, fh = [], []
+        for a_ in lo * dl:
+            for b_ in hi * dl:
+                if b_ > a_ * 2 ** (1 / 96):
+                    fl.append(a_); fh.append(b_)
+        fl, fh = np.array(fl), np.array(fh)
+        BWf = band_w(fb, fl, fh)
+        dv = np.arange(-4, 5) * 0.0125
+        fp = sorted({(round(max(-1.0, x + d1), 4), round(min(1.0, y + d2), 4)) for d1 in dv for d2 in dv if (y + d2) - (x + d1) >= 0.08})
+        PWf = np.array([pan_w(pq, a_, b_) for a_, b_ in fp])
+        S = scores(BWf, PWf)
+        bi, pi = np.unravel_index(int(np.argmax(S)), S.shape)
+        key = (round(fl[bi], 2), round(fh[bi], 2)) + fp[pi]
+        if key not in seen:
+            seen.add(key)
+            fine.append((float(S[bi, pi]), float(fl[bi]), float(fh[bi])) + fp[pi])
+    fine.sort(key=lambda c: -c[0])
+    return fine[:top]
+
+
+def map_cells(tr, mp):
+    """The map's cells recomputed from the mix (independent of the app): per cell mix / true guitar / true rest power."""
+    N, H, B = 2048, 1024, 600
+    win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(N) / N)
+    F, st, C, R = mp["frames"], mp["start"], mp["cols"], mp["rows"]
+    idx = st + np.arange(N)[None, :] + H * np.arange(F)[:, None]
+
+    def stft(x):
+        return np.fft.rfft(x[idx].astype(np.float64) * win[None, :, None], axis=1)[:, :B, :]
+    Zm = stft(tr.m)
+    pl, pr = np.abs(Zm[..., 0]) ** 2, np.abs(Zm[..., 1]) ** 2
+    from scipy.ndimage import uniform_filter
+    sl = uniform_filter(pl[:, 1:], size=(3, 3), mode="nearest")
+    sr = uniform_filter(pr[:, 1:], size=(3, 3), mode="nearest")
+    al, ar = np.sqrt(sl), np.sqrt(sr)
+    pan = np.where(al + ar > 1e-20, (ar - al) / np.maximum(al + ar, 1e-30), 0.0)
+    f = np.arange(1, B) * SR / N
+    col = np.floor(np.log(f / mp["loHz"]) / np.log(mp["hiHz"] / mp["loHz"]) * C).astype(int)
+    row = np.clip(np.floor((pan + 1) / 2 * R).astype(int), 0, R - 1)
+    ok = np.broadcast_to(((col >= 0) & (col < C))[None, :], pan.shape)
+    cell = np.where(ok, row * C + np.clip(col, 0, C - 1)[None, :], -1)
+    m = cell >= 0
+    acc = lambda v: np.bincount(cell[m], weights=v[m], minlength=C * R)
+    pg = (np.abs(stft(tr.g)) ** 2).sum(-1)[:, 1:]
+    prr = (np.abs(stft(tr.r)) ** 2).sum(-1)[:, 1:]
+    return acc(pl[:, 1:] + pr[:, 1:]), acc(pg), acc(prr)
+
+
+def map_dump(app, tr, loop, extra=()):
+    j = os.path.join(tr.dir, "map.json")
+    if os.path.exists(j):
+        os.remove(j)
+    app.run(["--load", tr.mix_path, "--no-audio", "--loop", loop, "--isolate-map-dump", j] + list(extra) + ["--exit-after", "0.1"])
+    return json.load(open(j, encoding="utf-8"))
+
+
+def map_auc(tr, mp, key="highlight"):
+    from sklearn.metrics import roc_auc_score
+    E, EG, ER = map_cells(tr, mp)
+    vis = E > E.max() * 10 ** (-mp["visibleDb"] / 10)
+    y = (EG > ER)[vis]
+    h = np.array(mp[key], dtype=np.float64)[vis]
+    ea = np.array(mp["energy"], dtype=np.float64)
+    agree = float(np.max(np.abs(ea - E)) / max(E.max(), 1e-30))   # the app's cells against ours (relative to the loudest)
+    auc = float(roc_auc_score(y, h)) if 0 < y.sum() < len(y) else float("nan")
+    return auc, int(vis.sum()), int(y.sum()), agree
+
+
+def map_rows(app_empty, app, tr, stems_dir):
+    out = {}
+    m0 = map_dump(app_empty, tr, "0:25")
+    out["auc_nomodel"], out["cells"], out["guitar_cells"], out["cell_agree"] = map_auc(tr, m0)
+    out["auc_nomodel_ready"] = map_auc(tr, m0, "readyHighlight")[0]
+    out["source_nomodel"] = m0["source"]
+    out["energy_s"], out["ready_s"], out["final_s"] = m0["firstSeconds"], m0["readySeconds"], m0["seconds"]
+    stem = os.path.join(stems_dir, tr.name, "guitar.wav")
+    m1 = map_dump(app, tr, "0:25", ["--isolate-map-stem", stem])
+    out["auc_stem"] = map_auc(tr, m1)[0]
+    out["source_stem"] = m1["source"]
+    out["stem_s"] = m1["seconds"]
+    # info: a 13 s loop inside the excerpt (the rest of the excerpt is "outside the loop"), contrast on / off
+    tr13 = tr   # the same files: the map's cells come from the dump's own start and frames
+    m2 = map_dump(app_empty, tr13, "6:19")
+    m3 = map_dump(app_empty, tr13, "6:19", ["--isolate-map-contrast", "off"])
+    out["auc_13s"], out["auc_13s_nocontrast"] = map_auc(tr13, m2)[0], map_auc(tr13, m3)[0]
+    out["ready_13s"], out["final_13s"] = m2["readySeconds"], m2["seconds"]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default="build/riffrider.exe")
@@ -267,7 +462,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--tracks", default="")
     ap.add_argument("--resume", action="store_true", help="keep the tracks already in <out>/fit_eval.json")
-    ap.add_argument("--fast", action="store_true", help="only the no-model rows (a0, a0e, a0h), (d), (df), (e), (f)")
+    ap.add_argument("--fast", action="store_true", help="only the no-model rows (a0, a0e, a0h), (d), (df), (e), (f), (p), map")
+    ap.add_argument("--carry", default="", help="with --fast: copy the listener rows (a, a1, ah, a+, l, b, c, a0p) of each track from "
+                    "this earlier fit_eval.json (their code path did not change); the table marks them as carried")
+    ap.add_argument("--stems-dir", default=SEP, help="the app's own guitar stems of the excerpts (<dir>/<track>/guitar.wav)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix="fiteval_")
@@ -379,10 +577,29 @@ def main():
                 kn = max([spec(c[1], c[2]) for c in nc] + [spec(lo, hi)], key=lambda k: sc[k]["grr_gain"])
                 nn = next((c[3] for c in nc if spec(c[1], c[2]) == kn), 0)
                 row["c"] = dict(sc[kn], spec=kn, nudges=nn)
+            # (p) frequency x stereo-position oracle: model candidates + (d)'s band, measured exactly
+            pc = rect_oracle_cands(tr)
+            pspecs = [rect_spec(*c[1:]) for c in pc]
+            psc = batch(app, tr, pspecs)
+            psc[row["d"]["spec"]] = {k: row["d"][k] for k in ("grr_gain", "keep", "sisdr")}
+            kp = max(psc, key=lambda k: psc[k]["grr_gain"])
+            row["p"] = dict(psc[kp], spec=kp)
+            # the solo map: AUC of the highlight against true guitar dominance per cell
+            row["map"] = map_rows(app_empty, app, tr, a.stems_dir)
             row["e"] = batch(ref, tr, ["preset=lead,amount=%g" % AMOUNT])["preset=lead,amount=%g" % AMOUNT]
             row["f"] = eq_baseline(tr)
+            if a.carry and a.fast:
+                old = next((r for r in json.load(open(a.carry, encoding="utf-8")) if r["track"] == name), None)
+                if old:
+                    for k in ("a", "a1", "a_harm", "a_fuller", "l", "b", "c", "a0p", "fit", "fit_first", "fit_harm", "fit_fuller", "fit_prev"):
+                        if k in old:
+                            row[k] = old[k]
+                    row["carried"] = os.path.basename(os.path.dirname(os.path.abspath(a.carry))) + "/" + os.path.basename(a.carry)
             rows.append(row)
             rows.sort(key=lambda r: names.index(r["track"]))
+            mp = row["map"]
+            print("%-40s map AUC no model %.3f (ready %.3f, %.2f s), stems %.3f; (p) %+5.1f %s" % (
+                name, mp["auc_nomodel"], mp["auc_nomodel_ready"], mp["ready_s"], mp["auc_stem"], row["p"]["grr_gain"], row["p"]["spec"]), flush=True)
             print("%-40s a0 %+5.1f (%s, %.2f s; empty models %s) a0h %+5.1f  a %s  d %+5.1f  df %+5.1f  e %+5.1f  f %+5.1f  true in band %s" % (
                 name, row["a0"]["grr_gain"], fj0["band"], fj0["fit"]["seconds"], fje["fit"]["source"], row["a0h"]["grr_gain"],
                 "%+5.1f" % row["a"]["grr_gain"] if "a" in row else "-", row["d"]["grr_gain"], row["df"]["grr_gain"],
@@ -405,7 +622,8 @@ ROWS = [("a0", "(a0) ours: Fit to the solo, NO model (listener off; a fresh inst
         ("b", "(b) ours: Lead guitar solo preset, excerpt looped"), ("b0", "(b0) ours: Lead guitar solo preset, no loop"),
         ("c", "(c) snap user, <= 10 semitone nudges from the fit"), ("d", "(d) frequency-only oracle (reference)"),
         ("df", "(df) frequency-only oracle, band must hold a true played fundamental"),
-        ("e", "(e) previous build, Lead guitar solo preset"), ("f", "(f) plain 200 Hz - 5 kHz band-pass")]
+        ("e", "(e) reference build, Lead guitar solo preset"), ("f", "(f) plain 200 Hz - 5 kHz band-pass"),
+        ("p", "(p) frequency x stereo-position oracle (best rectangle)")]
 
 
 def write_table(rows, out):
@@ -447,6 +665,27 @@ def write_table(rows, out):
         info.append(("(a0) vs the previous no-model fit (a0p), mean gain", "%+.2f vs %+.2f dB" % (a0, m("a0p", "grr_gain"))))
     if have("a"):
         checks.append(("(a) mean at least +13.0 dB", m("a", "grr_gain") >= 13.0, "%+.2f dB" % m("a", "grr_gain")))
+    if have("map"):
+        am = np.array([r["map"]["auc_nomodel"] for r in rows])
+        amr = np.array([r["map"]["auc_nomodel_ready"] for r in rows])
+        ast = np.array([r["map"]["auc_stem"] for r in rows])
+        rmax = max(r["map"]["ready_s"] for r in rows)
+        checks += [("map: no-model mean AUC at least 0.80 (final highlight)", am.mean() >= 0.80, "%.3f" % am.mean()),
+                   ("map: no-model AUC at least 0.75 on >= 11 of %d (final)" % n, (am >= 0.75).sum() >= 11, "%d of %d (min %.3f)" % ((am >= 0.75).sum(), n, am.min())),
+                   ("map: no-model mean AUC at least 0.80 (first highlight, as shown when ready)", amr.mean() >= 0.80, "%.3f" % amr.mean()),
+                   ("map: no-model AUC at least 0.75 on >= 11 of %d (first highlight)" % n, (amr >= 0.75).sum() >= 11, "%d of %d (min %.3f)" % ((amr >= 0.75).sum(), n, amr.min())),
+                   ("map: with stems mean AUC at least 0.90", ast.mean() >= 0.90, "%.3f (min %.3f)" % (ast.mean(), ast.min())),
+                   ("map: guitar highlight ready under 1 s per excerpt (25 s loop)", rmax < 1.0, "max %.2f s" % rmax)]
+        info.append(("map: finished (second pass) per excerpt, max", "%.2f s" % max(r["map"]["final_s"] for r in rows)))
+        info.append(("map: 13 s loop 6:19, no model, mean AUC with / without the contrast against the rest of the excerpt",
+                     "%.3f / %.3f" % (np.mean([r["map"]["auc_13s"] for r in rows]), np.mean([r["map"]["auc_13s_nocontrast"] for r in rows]))))
+        info.append(("map: 13 s loop, highlight ready / finished, max", "%.2f / %.2f s" % (max(r["map"]["ready_13s"] for r in rows), max(r["map"]["final_13s"] for r in rows))))
+    if have("p"):
+        info.append(("(p) frequency x stereo oracle vs (d) frequency-only oracle vs (a0), mean gain",
+                     "%+.2f vs %+.2f vs %+.2f dB" % (m("p", "grr_gain"), d, a0)))
+    if any("carried" in r for r in rows):
+        info.append(("listener rows (a, a1, ah, a+, l, b, c, a0p)", "carried from " + next(r["carried"] for r in rows if "carried" in r) +
+                     " (code path unchanged; run without --fast to re-measure)"))
     L = ["# Isolate solo, frequency handles only: guitar eval set (%d excerpts, true stems)" % n, "",
          "The true guitar and rest (mixture - guitar) through the app's own mask; stereo window off, guitar stem off, "
          "rest -40 dB. GRR gain = guitar-to-rest over the plain mix (dB). Retention = guitar energy kept (dB). SI-SDR = "
@@ -487,6 +726,19 @@ def write_table(rows, out):
             p = r["played"]
             L.append("| %s | %.0f-%.0f Hz | %s | %s | %s | %s |" % (r["track"], p["lowHz"], p["highHz"], f3(r["a0n"]), nm(r["fund_played"]["in_band"]),
                                                               " ".join(r["fund_played"]["named"]) or "none", p["notesInBand"]))
+    if have("map"):
+        L += ["", "## Solo map legibility per track (ROC AUC of the displayed guitar highlight vs true guitar dominance per cell)", "",
+              "| track | cells shown | guitar-dominant | no model: final / first (ready s) | with stems | 13 s loop: contrast on / off | (p) rectangle | (p) | (d) |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for r in rows:
+            mp = r["map"]
+            ps = r["p"]["spec"]
+            pan = ps.split("pan=")[1] if "pan=" in ps else "full width"
+            L.append("| %s | %d | %d | %.3f / %.3f (%.2f s) | %.3f | %.3f / %.3f | %s, %s | %s | %s |" % (
+                r["track"], mp["cells"], mp["guitar_cells"], mp["auc_nomodel"], mp["auc_nomodel_ready"], mp["ready_s"], mp["auc_stem"],
+                mp["auc_13s"], mp["auc_13s_nocontrast"], band(ps), pan, f3(r["p"]), f3(r["d"])))
+        L += ["", "The app's cells agree with the ones recomputed here to within %.1e of the loudest cell (largest difference over all tracks)."
+              % max(r["map"]["cell_agree"] for r in rows)]
     if have("a"):
         L += ["", "## With the guitar listener per track (GRR gain dB / retention dB / SI-SDR dB)", "",
               "| track | fit band | (a) | (a1) | (ah) | (c) | first / final (s) | pieces | notes in the band |", "|---|---|---|---|---|---|---|---|---|"]

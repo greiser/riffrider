@@ -54,5 +54,19 @@
         "hf_bursts":  0,
         "worst_edge_ratio":  0.8681016631841504,
         "clean":  true
+    },
+    {
+        "case":  "region-sweep",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.4714004209570304,
+        "clean":  true
+    },
+    {
+        "case":  "stereo-sweep",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.288378388196732,
+        "clean":  true
     }
 ]

@@ -15,6 +15,7 @@
 // filter (see IsolateFilter.h for the signal path and why it adds no latency).
 #include "isolate/IsolateFilter.h"
 #include "isolate/SoloFit.h"
+#include "isolate/SoloMap.h"
 
 #include <wx/panel.h>
 #include <wx/timer.h>
@@ -31,12 +32,13 @@ class wxSizerItem;
 namespace rm {
 
 class StemsPanel;
-namespace ui { class Button; class Caption; class Slider; class Switch; }
+namespace ui { class Button; class Caption; class Segmented; class Slider; class Switch; }
 
 namespace isolate {
 
 class SpectrumView;
 class PanView;
+class MapView;
 class HzField;
 
 // UI-thread analysis of the audio at the playhead: 4096-point spectrum with a
@@ -111,6 +113,43 @@ public:
     // above keeps its lanes. PracticePanel decides from its height.
     void setCompact(bool compact);
     bool compact() const { return m_compact; }
+
+    // ---- The solo map (round 7, SoloMap.h / IsolateMapView.h): frequency x stereo position of the loop,
+    // the likely guitar highlighted; the kept region is a rectangle on it (band x stereo window).
+    enum class View { Map = 0, Spectrum = 1 };
+    View view() const { return m_view; }
+    void setView(View v);
+    std::shared_ptr<const SoloMap> soloMap() const { return m_mapBuilder.latest(); }
+    uint64_t mapSerial() const { return m_mapBuilder.serial(); }
+    // (Re)build the map when the range (loop / selection / playhead window) or the guitar stem changed.
+    void requestMap(bool force = false);
+    bool mapRequest(MapRequest& r);
+    // Automation: build the map for the current range now and wait (returns the finished map).
+    SoloMap buildMapNow();
+    void setMapStemOverride(AudioDataPtr stem, int64_t offset) { m_mapStem = std::move(stem); m_mapStemOffset = offset; }
+    void setMapContrast(bool on) { m_mapContrast = on; }
+    // The region: band lowHz..highHz and stereo panLo..panHi (the whole width = no stereo window).
+    void setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist = true);
+    int selectedEdge() const { return m_selEdge; }   // 0 = low, 1 = high, 2 = left (top), 3 = right (bottom)
+    void selectEdge(int e);
+    void nudgePanEdge(bool right, double delta);       // a stereo edge (the region narrower / wider)
+    bool sendMapKey(int key, bool shift, bool ctrl);   // the map's key handler
+    void focusMap();
+    // Hear a small spot of the loop (while the right button is held on the map): only that spot plays.
+    void startSpotListen(double hz, double pan);
+    void moveSpotListen(double hz, double pan);
+    void stopSpotListen();
+    bool spotListening() const { return m_spotListen; }
+    double spotHz() const { return m_audHz; }
+    double spotPan() const { return m_audPan; }
+    // "Hear what's removed": a listening check (not saved; off when the panel closes).
+    void setRemoved(bool on);
+    void setLiveDrag(bool on);                        // a region drag on the map is under way
+    bool removed() const { return m_p.removed; }
+    MapView* mapView() const { return m_map; }
+    ui::Button* removedChip() const { return m_removedBtn; }
+    // Synthetic map drags through the real handlers: from (hz, pan) to (hz, pan) in `steps` moves.
+    void simulateMapDrag(double hz0, double pan0, double hz1, double pan1, int steps = 1, bool shift = false);
 
     std::function<void()> onClose;                    // the panel's close button
     std::function<void()> onChanged;                  // any setting changed (top-row button state)
@@ -210,6 +249,22 @@ private:
     wxSizerItem* m_gaps[4] = {};
     wxSizerItem* m_leftItem = nullptr;
     wxSizerItem* m_colItem = nullptr;
+
+    MapView* m_map = nullptr;
+    ui::Segmented* m_viewSeg = nullptr;
+    ui::Button* m_removedBtn = nullptr;
+    wxSizerItem* m_specItem = nullptr;
+    wxSizerItem* m_panViewItem = nullptr;
+    wxSizerItem* m_mapItem = nullptr;
+    View m_view = View::Map;
+    MapBuilder m_mapBuilder;
+    uint64_t m_mapSeen = 0;
+    AudioDataPtr m_mapStem;
+    int64_t m_mapStemOffset = 0;
+    bool m_mapContrast = true;
+    int m_selEdge = 1;
+    bool m_spotListen = false, m_audStartedPlay = false, m_liveDrag = false;
+    double m_audHz = 0, m_audPan = 0;
 
     LiveSpectrum m_live;
     std::unique_ptr<Fft> m_fft;

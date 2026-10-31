@@ -1,0 +1,80 @@
+#pragma once
+// The solo map view of the Isolate panel (round 7). Owned by: isolate piece.
+//
+// Frequency (log axis, labeled with notes and Hz) across, stereo position (left at the top, center,
+// right at the bottom) down. Brightness = where the loop's sound sits; amber = likely guitar (the guitar
+// stem when the song is split, else the built-in analysis; SoloMap.h). The kept region is a rectangle:
+//   - drag on the map to draw a new region; drag its edges (or corners) to resize, inside it to move it (inside a
+//     region of the whole stereo width, or with Ctrl, a drag draws a new one);
+//     with Snap the frequency edges land on notes (Shift: free)
+//   - click an edge to select it; Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift
+//     1 cent), Up/Down move a stereo edge 0.04 (Shift 0.01); Tab selects the next edge
+//   - right button held (or Alt + left button): hear just that small spot of the loop (a semitone and a
+//     half around the pointer, +-0.12 in stereo position), following the pointer, until released
+//   - the cells sounding at the playhead are outlined (a time slice that follows playback)
+#include <wx/bitmap.h>
+#include <wx/dc.h>
+#include <wx/window.h>
+
+#include <cstdint>
+#include <memory>
+
+namespace rm::isolate {
+
+class IsolatePanel;
+struct SoloMap;
+
+class MapView : public wxWindow {
+public:
+    enum class Drag { None, New, Move, Low, High, PanLo, PanHi, LowPanLo, LowPanHi, HighPanLo, HighPanHi, SpotListen };
+
+    MapView(IsolatePanel* owner, wxWindow* parent);
+    bool AcceptsFocus() const override { return true; }
+
+    wxRect plot() const;
+    double xOf(double hz) const;
+    double hzOf(double x) const;
+    double yOf(double pan) const;
+    double panOf(double y) const;
+
+    // Synthetic gestures for the self-test / CLI (the same code as the mouse handlers).
+    void simulatePress(double hz, double pan, bool shift = false, bool right = false);
+    void simulateMove(double hz, double pan, bool shift = false);
+    void simulateRelease();
+    Drag lastDrag() const { return m_lastDrag; }
+    void mapChanged() { m_imgSerial = ~0ull; Refresh(false); }   // rebuild the picture
+    void setSliceOn(bool on) { m_slice = on; Refresh(false); }
+    // What the map shows (for the CLI report): 0 = no map yet, 1 = energy only, 2 = with the guitar highlight.
+    int shownStage() const { return m_stage; }
+    // The map alone at a given size as a PNG (the window's own drawing code; screenshots of the map).
+    bool saveImage(const wxString& path, wxSize size);
+    void setShowFocus(bool on) { m_showFocus = on; Refresh(false); }   // draw the selected edge as if focused
+
+private:
+    Drag hit(int x, int y) const;
+    void onDown(wxMouseEvent& e);
+    void onRightDown(wxMouseEvent& e);
+    void onMotion(wxMouseEvent& e);
+    void onUp(wxMouseEvent& e);
+    void endDrag();
+    void onPaint(wxPaintEvent&);
+    void paint(wxDC& dc);
+    wxSize size() const;
+    void buildImage(const SoloMap& m, const wxRect& pr);
+    void region(double& lo, double& hi, double& pl, double& ph) const;
+
+    IsolatePanel* m_owner;
+    Drag m_drag = Drag::None, m_lastDrag = Drag::None;
+    int m_downX = 0, m_downY = 0;
+    double m_downLo = 0, m_downHi = 0, m_downPl = -1, m_downPh = 1;
+    int m_hoverX = -1, m_hoverY = -1;
+    wxBitmap m_img;
+    uint64_t m_imgSerial = ~0ull;
+    wxSize m_imgSize;
+    bool m_slice = true;
+    int m_stage = 0;
+    wxSize m_forced;           // saveImage(): paint at this size instead of the window's
+    bool m_showFocus = false;
+};
+
+} // namespace rm::isolate
