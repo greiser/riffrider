@@ -6,7 +6,8 @@
   local checkpoint: a fresh install), the solo map alone (the app's own drawing, --isolate-map-shot, 1600x900)
   right after loading the excerpt with the whole excerpt as the loop and Isolate at full range (20 Hz - 20 kHz,
   the whole stereo width): no fit, no oracle marks, no scores. What the map itself draws is in (the guitar
-  highlight and, since iteration 2, its numbered spots: the app's own no-model guesses, without numbers). Files <NN>.png in a shuffled order; the mapping
+  highlight and, since iteration 2, its numbered spots: the app's own no-model guesses, without numbers; since
+  iteration 4 lit from inside while no region is drawn, the rest of the map dimmed, spot 1 labeled with its notes). Files <NN>.png in a shuffled order; the mapping
   image -> excerpt goes to key.json (for the scorer, not for the person taking the test); HOWTO-score.md says
   how to apply and score a rectangle.
 --judge <dir> [--ours A|B, default B since iteration 3]: our side = our 1600x900 screenshots (the window with the map on a guitar-solo loop, a region dragged on
@@ -73,7 +74,9 @@ HOWTO = r"""# How to apply and score a rectangle on a solo map
 Each image `NN.png` is the solo map of one excerpt as a fresh install shows it (no separation model): frequency
 across on a log axis (note names, a tick per semitone, Hz below), stereo position down (L at the top = -1, C in the
 middle = 0, R at the bottom = +1, ticks every 0.1, dotted lines at -0.5 / +0.5); bright = loud, amber = likely guitar (scaled per map: the most amber cells are the ones the analysis rates most likely guitar in this excerpt),
-and the boxes numbered 1 2 3 are the app's own guesses of where the guitar sounds most alone (1 = its best guess).
+and the boxes numbered 1 2 3 are the app's own guesses of where the guitar sounds most alone (1 = its best guess,
+labeled with its notes). While no region is drawn (as in these images) the app lights those boxes from inside and
+dims the rest of the map a little: dimmed amber is guitar that shares its cells with the band.
 Pick the rectangle you would keep for the guitar solo: low Hz, high Hz, and the stereo range from the top edge
 (pan left, -1 = fully left) to the bottom edge (pan right, +1 = fully right); C is 0. A tight box around a bright
 amber spot isolates more than a big box around all of the amber.
@@ -115,7 +118,7 @@ def judge(exe, out, ref_dirs, ours="B"):
         env = private_env(tmp)
         solo = os.path.join(SET, "AlbumDB - Take On The Seas", "mixture.wav")
         base = ["--load", solo, "--no-audio", "--window", "1600x900", "--loop", "0:25"]
-        drag = ["--isolate-map-drag", "420@0.08>1250@0.62:12"]
+        drag = ["--isolate-map-drag", "245@-0.58>315@-0.24:12"]   # iteration 4: onto the lit spot 2 (254-302 Hz, L side)
         keys = ["--isolate-map-keys", "right-edge,down,shift+up,high,right,shift+left"]
         shots = [
             ("%s-1.png" % ours, ["--isolate", "f=20-20000", "--isolate-map"], "screenshot"),

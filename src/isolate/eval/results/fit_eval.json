@@ -173,20 +173,20 @@
    "amber_fixed_o": 0.2609427609427609,
    "auc_nomodel_ready": 0.834016304300542,
    "source_nomodel": "learned share",
-   "energy_s": 0.0512,
-   "ready_s": 0.4418,
-   "final_s": 0.8886,
+   "energy_s": 0.0474,
+   "ready_s": 0.4741,
+   "final_s": 0.8774,
    "auc_stem": 0.9901773984461323,
    "amber_stem_g": 0.9638242894056848,
    "amber_stem_o": 0.05218855218855219,
    "source_stem": "guitar stem",
-   "stem_s": 0.1742,
+   "stem_s": 0.2068,
    "auc_13s": 0.8193386554322551,
    "auc_13s_nocontrast": 0.8193386554322551,
    "amber_13s_g": 0.7667638483965015,
    "amber_13s_o": 0.3403141361256545,
-   "ready_13s": 0.3497,
-   "final_13s": 0.8344,
+   "ready_13s": 0.402,
+   "final_13s": 0.8284,
    "spots_nomodel": [
     {
      "lowHz": 640.4874,
@@ -239,7 +239,7 @@
      "keepDb": -20.74
     }
    ],
-   "spot_s": 0.0309
+   "spot_s": 0.0273
   },
   "s1": {
    "grr_gain": 13.330027851626031,
@@ -382,7 +382,7 @@
    "highHz": 220.0
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - Diva",
@@ -549,20 +549,20 @@
    "amber_fixed_o": 0.1853932584269663,
    "auc_nomodel_ready": 0.8088024535656959,
    "source_nomodel": "learned share",
-   "energy_s": 0.0542,
-   "ready_s": 0.4142,
-   "final_s": 0.8955,
+   "energy_s": 0.0483,
+   "ready_s": 0.4803,
+   "final_s": 0.9026,
    "auc_stem": 0.9928342123366201,
    "amber_stem_g": 0.9872448979591837,
    "amber_stem_o": 0.06460674157303371,
    "source_stem": "guitar stem",
-   "stem_s": 0.1296,
+   "stem_s": 0.2121,
    "auc_13s": 0.8910341271185136,
    "auc_13s_nocontrast": 0.8910341271185136,
    "amber_13s_g": 0.8868894601542416,
    "amber_13s_o": 0.2754491017964072,
-   "ready_13s": 0.3596,
-   "final_13s": 0.846,
+   "ready_13s": 0.3948,
+   "final_13s": 0.8389,
    "spots_nomodel": [
     {
      "lowHz": 302.2698,
@@ -615,7 +615,7 @@
      "keepDb": -16.097
     }
    ],
-   "spot_s": 0.0305
+   "spot_s": 0.0274
   },
   "s1": {
    "grr_gain": 15.062149019647475,
@@ -761,7 +761,7 @@
    "highHz": 233.0819
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - Extraordinary",
@@ -926,20 +926,20 @@
    "amber_fixed_o": 0.04981549815498155,
    "auc_nomodel_ready": 0.7977079015122645,
    "source_nomodel": "learned share",
-   "energy_s": 0.0516,
-   "ready_s": 0.4367,
-   "final_s": 0.8947,
+   "energy_s": 0.0491,
+   "ready_s": 0.4633,
+   "final_s": 0.8909,
    "auc_stem": 0.9848820024724176,
    "amber_stem_g": 0.9924433249370277,
    "amber_stem_o": 0.0996309963099631,
    "source_stem": "guitar stem",
-   "stem_s": 0.1401,
+   "stem_s": 0.2283,
    "auc_13s": 0.8363825128809242,
    "auc_13s_nocontrast": 0.8363825128809242,
    "amber_13s_g": 0.8042813455657493,
    "amber_13s_o": 0.30739299610894943,
-   "ready_13s": 0.3445,
-   "final_13s": 0.8244,
+   "ready_13s": 0.3836,
+   "final_13s": 0.8302,
    "spots_nomodel": [
     {
      "lowHz": 2033.4207,
@@ -992,7 +992,7 @@
      "keepDb": -18.435
     }
    ],
-   "spot_s": 0.0272
+   "spot_s": 0.027
   },
   "s1": {
    "grr_gain": 12.796881129022921,
@@ -1133,7 +1133,7 @@
    "highHz": 2489.0159
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - Great British Summer",
@@ -1307,20 +1307,20 @@
    "amber_fixed_o": 0.0,
    "auc_nomodel_ready": 0.8512710465500165,
    "source_nomodel": "learned share",
-   "energy_s": 0.0536,
-   "ready_s": 0.4491,
-   "final_s": 0.9207,
+   "energy_s": 0.0486,
+   "ready_s": 0.4861,
+   "final_s": 0.9007,
    "auc_stem": 0.9915853102548382,
    "amber_stem_g": 0.9914163090128756,
    "amber_stem_o": 0.0695970695970696,
    "source_stem": "guitar stem",
-   "stem_s": 0.1458,
+   "stem_s": 0.164,
    "auc_13s": 0.9407707619293137,
    "auc_13s_nocontrast": 0.9407707619293137,
    "amber_13s_g": 0.8930957683741648,
    "amber_13s_o": 0.1650853889943074,
-   "ready_13s": 0.371,
-   "final_13s": 0.8454,
+   "ready_13s": 0.4048,
+   "final_13s": 0.8347,
    "spots_nomodel": [
     {
      "lowHz": 2033.4207,
@@ -1373,7 +1373,7 @@
      "keepDb": -20.976
     }
    ],
-   "spot_s": 0.0288
+   "spot_s": 0.0269
   },
   "s1": {
    "grr_gain": 15.892033131667553,
@@ -1523,7 +1523,7 @@
    "highHz": 2489.0159
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
@@ -1725,20 +1725,20 @@
    "amber_fixed_o": 0.22195985832349469,
    "auc_nomodel_ready": 0.5799874148398975,
    "source_nomodel": "learned share",
-   "energy_s": 0.052,
-   "ready_s": 0.4625,
-   "final_s": 0.9398,
+   "energy_s": 0.0498,
+   "ready_s": 0.4814,
+   "final_s": 0.9184,
    "auc_stem": 0.9916140467831521,
    "amber_stem_g": 0.9709762532981531,
    "amber_stem_o": 0.047225501770956316,
    "source_stem": "guitar stem",
-   "stem_s": 0.1912,
+   "stem_s": 0.1811,
    "auc_13s": 0.6338286552926069,
    "auc_13s_nocontrast": 0.6338286552926069,
    "amber_13s_g": 0.6231884057971014,
    "amber_13s_o": 0.4614499424626007,
-   "ready_13s": 0.3743,
-   "final_13s": 0.8401,
+   "ready_13s": 0.385,
+   "final_13s": 0.835,
    "spots_nomodel": [
     {
      "lowHz": 160.1219,
@@ -1791,7 +1791,7 @@
      "keepDb": -25.485
     }
    ],
-   "spot_s": 0.0305
+   "spot_s": 0.0269
   },
   "s1": {
    "grr_gain": 10.965662420272063,
@@ -1946,7 +1946,7 @@
    "highHz": 220.0
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - Karma",
@@ -2145,20 +2145,20 @@
    "amber_fixed_o": 0.06108897742363878,
    "auc_nomodel_ready": 0.8323320474714897,
    "source_nomodel": "learned share",
-   "energy_s": 0.0493,
-   "ready_s": 0.4634,
-   "final_s": 0.9142,
+   "energy_s": 0.0494,
+   "ready_s": 0.4922,
+   "final_s": 0.9081,
    "auc_stem": 0.98632981302304,
    "amber_stem_g": 0.9682539682539683,
    "amber_stem_o": 0.0451527224435591,
    "source_stem": "guitar stem",
-   "stem_s": 0.1618,
+   "stem_s": 0.2246,
    "auc_13s": 0.9150065571722976,
    "auc_13s_nocontrast": 0.9150065571722976,
    "amber_13s_g": 0.9701492537313433,
    "amber_13s_o": 0.398884239888424,
-   "ready_13s": 0.3859,
-   "final_13s": 0.8507,
+   "ready_13s": 0.3928,
+   "final_13s": 0.822,
    "spots_nomodel": [
     {
      "lowHz": 254.1776,
@@ -2211,7 +2211,7 @@
      "keepDb": -19.837
     }
    ],
-   "spot_s": 0.0296
+   "spot_s": 0.027
   },
   "s1": {
    "grr_gain": 7.309149328018793,
@@ -2361,7 +2361,7 @@
    "highHz": 349.2282
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - Let The Light In",
@@ -2514,20 +2514,20 @@
    "amber_fixed_o": 0.025367156208277702,
    "auc_nomodel_ready": 0.7783153101878201,
    "source_nomodel": "learned share",
-   "energy_s": 0.0489,
-   "ready_s": 0.4655,
-   "final_s": 0.9111,
+   "energy_s": 0.0483,
+   "ready_s": 0.4791,
+   "final_s": 0.8954,
    "auc_stem": 0.990106330352821,
    "amber_stem_g": 0.9960159362549801,
    "amber_stem_o": 0.06008010680907877,
    "source_stem": "guitar stem",
-   "stem_s": 0.1674,
+   "stem_s": 0.2,
    "auc_13s": 0.8388002473716759,
    "auc_13s_nocontrast": 0.8388002473716759,
    "amber_13s_g": 0.9047619047619048,
    "amber_13s_o": 0.36714285714285716,
-   "ready_13s": 0.3508,
-   "final_13s": 0.7978,
+   "ready_13s": 0.4,
+   "final_13s": 0.8347,
    "spots_nomodel": [
     {
      "lowHz": 2033.4207,
@@ -2729,7 +2729,7 @@
    "highHz": 2489.0159
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - Magistrates",
@@ -2906,20 +2906,20 @@
    "amber_fixed_o": 0.0,
    "auc_nomodel_ready": 0.802541363548574,
    "source_nomodel": "learned share",
-   "energy_s": 0.0495,
-   "ready_s": 0.4355,
-   "final_s": 0.8817,
+   "energy_s": 0.0482,
+   "ready_s": 0.4963,
+   "final_s": 0.9032,
    "auc_stem": 0.9908662203051568,
    "amber_stem_g": 0.9770408163265306,
    "amber_stem_o": 0.05993690851735016,
    "source_stem": "guitar stem",
-   "stem_s": 0.1825,
+   "stem_s": 0.1968,
    "auc_13s": 0.8651506545035269,
    "auc_13s_nocontrast": 0.8651506545035269,
    "amber_13s_g": 0.8505154639175257,
    "amber_13s_o": 0.27631578947368424,
-   "ready_13s": 0.3547,
-   "final_13s": 0.8329,
+   "ready_13s": 0.3819,
+   "final_13s": 0.8166,
    "spots_nomodel": [
     {
      "lowHz": 302.2698,
@@ -2972,7 +2972,7 @@
      "keepDb": -20.69
     }
    ],
-   "spot_s": 0.0277
+   "spot_s": 0.0291
   },
   "s1": {
    "grr_gain": 14.146296536041264,
@@ -3130,7 +3130,7 @@
    "highHz": 2489.0159
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - No More Mr Nice Guy",
@@ -3304,20 +3304,20 @@
    "amber_fixed_o": 0.0899581589958159,
    "auc_nomodel_ready": 0.8500207199860975,
    "source_nomodel": "learned share",
-   "energy_s": 0.0531,
-   "ready_s": 0.4696,
-   "final_s": 0.9236,
+   "energy_s": 0.0491,
+   "ready_s": 0.4725,
+   "final_s": 0.8825,
    "auc_stem": 0.9352934885772721,
    "amber_stem_g": 0.6198083067092651,
    "amber_stem_o": 0.010460251046025104,
    "source_stem": "guitar stem",
-   "stem_s": 0.1481,
+   "stem_s": 0.2023,
    "auc_13s": 0.8674446016030174,
    "auc_13s_nocontrast": 0.8674446016030174,
    "amber_13s_g": 0.9404761904761905,
    "amber_13s_o": 0.35445544554455444,
-   "ready_13s": 0.3667,
-   "final_13s": 0.8321,
+   "ready_13s": 0.3865,
+   "final_13s": 0.8164,
    "spots_nomodel": [
     {
      "lowHz": 184.9972,
@@ -3370,7 +3370,7 @@
      "keepDb": -17.087
     }
    ],
-   "spot_s": 0.0292
+   "spot_s": 0.0272
   },
   "s1": {
    "grr_gain": 0.49618055021143803,
@@ -3524,7 +3524,7 @@
    "highHz": 311.127
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "AlbumDB - Take On The Seas",
@@ -3706,20 +3706,20 @@
    "amber_fixed_o": 0.0,
    "auc_nomodel_ready": 0.9079225923761283,
    "source_nomodel": "learned share",
-   "energy_s": 0.0542,
-   "ready_s": 0.462,
-   "final_s": 0.9118,
+   "energy_s": 0.0488,
+   "ready_s": 0.4921,
+   "final_s": 0.8939,
    "auc_stem": 0.9957854406130269,
    "amber_stem_g": 0.9796610169491525,
    "amber_stem_o": 0.04789272030651341,
    "source_stem": "guitar stem",
-   "stem_s": 0.1581,
+   "stem_s": 0.2093,
    "auc_13s": 0.9116866743788141,
    "auc_13s_nocontrast": 0.9116866743788141,
    "amber_13s_g": 0.9094076655052264,
    "amber_13s_o": 0.2664015904572565,
-   "ready_13s": 0.3481,
-   "final_13s": 0.8162,
+   "ready_13s": 0.403,
+   "final_13s": 0.8333,
    "spots_nomodel": [
     {
      "lowHz": 2561.9496,
@@ -3772,7 +3772,7 @@
      "keepDb": -8.643
     }
    ],
-   "spot_s": 0.0297
+   "spot_s": 0.0273
   },
   "s1": {
    "grr_gain": 12.804093570246998,
@@ -3913,7 +3913,7 @@
    "highHz": 311.127
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "MedleyDB - Liz Nelson - Rainfall",
@@ -4091,20 +4091,20 @@
    "amber_fixed_o": 0.10440456769983687,
    "auc_nomodel_ready": 0.8597233550842849,
    "source_nomodel": "learned share",
-   "energy_s": 0.0535,
-   "ready_s": 0.4427,
-   "final_s": 0.8569,
+   "energy_s": 0.0495,
+   "ready_s": 0.4835,
+   "final_s": 0.8855,
    "auc_stem": 0.9972471451876019,
    "amber_stem_g": 0.9895833333333334,
    "amber_stem_o": 0.02773246329526917,
    "source_stem": "guitar stem",
-   "stem_s": 0.151,
+   "stem_s": 0.1635,
    "auc_13s": 0.8952092701487375,
    "auc_13s_nocontrast": 0.8952092701487375,
    "amber_13s_g": 0.9285714285714286,
    "amber_13s_o": 0.4288135593220339,
-   "ready_13s": 0.3386,
-   "final_13s": 0.7969,
+   "ready_13s": 0.3765,
+   "final_13s": 0.7733,
    "spots_nomodel": [
     {
      "lowHz": 92.4986,
@@ -4157,7 +4157,7 @@
      "keepDb": -8.739
     }
    ],
-   "spot_s": 0.0284
+   "spot_s": 0.0282
   },
   "s1": {
    "grr_gain": 29.659018986925137,
@@ -4305,7 +4305,7 @@
    "highHz": 261.6256
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "Surplus Stems - Harkee",
@@ -4476,20 +4476,20 @@
    "amber_fixed_o": 0.30129390018484287,
    "auc_nomodel_ready": 0.8611154087307727,
    "source_nomodel": "learned share",
-   "energy_s": 0.0522,
-   "ready_s": 0.4354,
-   "final_s": 0.8863,
+   "energy_s": 0.0502,
+   "ready_s": 0.4856,
+   "final_s": 0.9097,
    "auc_stem": 0.9908962844137549,
    "amber_stem_g": 0.9515418502202643,
    "amber_stem_o": 0.038817005545286505,
    "source_stem": "guitar stem",
-   "stem_s": 0.1532,
+   "stem_s": 0.1978,
    "auc_13s": 0.9395637382429458,
    "auc_13s_nocontrast": 0.9395637382429458,
    "amber_13s_g": 0.9808612440191388,
    "amber_13s_o": 0.30988593155893535,
-   "ready_13s": 0.3765,
-   "final_13s": 0.8429,
+   "ready_13s": 0.3801,
+   "final_13s": 0.8143,
    "spots_nomodel": [
     {
      "lowHz": 761.6722,
@@ -4542,7 +4542,7 @@
      "keepDb": -16.762
     }
    ],
-   "spot_s": 0.0285
+   "spot_s": 0.0321
   },
   "s1": {
    "grr_gain": 12.238297325102597,
@@ -4697,7 +4697,7 @@
    "highHz": 349.2282
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  },
  {
   "track": "Surplus Stems - Lunar Yank",
@@ -4868,20 +4868,20 @@
    "amber_fixed_o": 0.918552036199095,
    "auc_nomodel_ready": 0.9549080090875756,
    "source_nomodel": "learned share",
-   "energy_s": 0.0529,
-   "ready_s": 0.4356,
-   "final_s": 0.9095,
+   "energy_s": 0.0488,
+   "ready_s": 0.4814,
+   "final_s": 0.9215,
    "auc_stem": 0.9998790339347615,
    "amber_stem_g": 0.9983291562238931,
    "amber_stem_o": 0.013574660633484163,
    "source_stem": "guitar stem",
-   "stem_s": 0.1464,
+   "stem_s": 0.2118,
    "auc_13s": 0.9617523528039201,
    "auc_13s_nocontrast": 0.9617523528039201,
    "amber_13s_g": 0.855098389982111,
    "amber_13s_o": 0.016304347826086956,
-   "ready_13s": 0.3812,
-   "final_13s": 0.8804,
+   "ready_13s": 0.3775,
+   "final_13s": 0.8352,
    "spots_nomodel": [
     {
      "lowHz": 277.1826,
@@ -4934,7 +4934,7 @@
      "keepDb": -22.61
     }
    ],
-   "spot_s": 0.0316
+   "spot_s": 0.0303
   },
   "s1": {
    "grr_gain": 12.393656445415782,
@@ -5087,6 +5087,6 @@
    "highHz": 2489.0159
   },
   "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build-i3"
+  "map_refreshed": "build-i4c"
  }
 ]

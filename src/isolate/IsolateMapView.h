@@ -18,6 +18,9 @@
 //     Iteration 3: a press on a number that turns into a drag (the pointer moves more than a few pixels before
 //     the release) draws a new region from there instead; only a click picks the spot.
 //   - iteration 3: "Louder here" (panel chip) hatches the cells louder in the loop than in the rest of the song.
+//   - iteration 4: the spots are lit. While no region is drawn the map outside the spots is veiled (kSpotVeil) and
+//     the pixels inside each spot are brighter (spot 1 the most), so the cleanest guitar is the brightest thing on
+//     the map; spot 1 says its notes ("start here: E7 - G7") and the legend says to keep the box tight.
 #include <wx/bitmap.h>
 #include <wx/dc.h>
 #include <wx/window.h>
@@ -58,6 +61,9 @@ public:
     // The map alone at a given size as a PNG (the window's own drawing code; screenshots of the map).
     bool saveImage(const wxString& path, wxSize size);
     void setShowFocus(bool on) { m_showFocus = on; Refresh(false); }   // draw the selected edge as if focused
+    // Iteration 4 (self-test): paint at `size` and measure the mean brightness (0..255) inside spot 1 and over the
+    // rest of the plot outside every spot; false without spots.
+    bool measureSpotLight(wxSize size, double& inside, double& outside);
 
 private:
     Drag hit(int x, int y) const;

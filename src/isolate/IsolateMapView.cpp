@@ -22,6 +22,9 @@ namespace rm::isolate {
 namespace {
 const ui::Rgb kLikely{255, 178, 72};       // "likely guitar" on the map (amber: stands apart from the accent)
 const ui::Rgb kSpotC{255, 236, 200};       // the numbered spots' outline
+const ui::Rgb kSpotGlow{255, 226, 150};    // iteration 4: the light inside the spots
+constexpr float kSpotLit1 = 1.75f, kSpotLit = 1.35f;   // iteration 4: brightness inside spot 1 / spots 2, 3
+constexpr int kSpotVeil = 125;             // iteration 4: the veil outside the spots while no region is drawn (alpha)
 constexpr double kMinPanW = 0.08;          // the region is at least one map row high
 constexpr double kSpotSt = 1.0;        // listening spot: +-1 semitone ...
 constexpr double kSpotPan = 0.12;      // ... and +-0.12 in stereo position around the pointer
@@ -52,7 +55,8 @@ MapView::MapView(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_
                "or drag inside it to move it (Ctrl+drag: a new box) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then "
                "Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge "
                "(Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. "
-               "A tight box around a bright amber spot isolates more than a big box around all of the amber.");
+               "A tight box around a bright amber spot isolates more than a big box around all of the amber. While no box is "
+               "drawn the numbered boxes are lit (1 the most) and the rest of the map is dimmed a little.");
 }
 
 wxRect MapView::plot() const
@@ -364,6 +368,15 @@ void MapView::buildImage(const SoloMap& m, const wxRect& pr)
             else if (l >= 0) { lev[i] = lev[size_t(r) * C + l]; hl[i] = hl[size_t(r) * C + l]; con[i] = con[size_t(r) * C + l]; }
         }
     }
+    // iteration 4: the numbered spots are lit from inside (1 the most), in pixels of this picture
+    std::vector<uint8_t> lit(size_t(W) * H, 0);
+    for (size_t i = m.spots.size(); i-- > 0;) {
+        const MapSpot& sp = m.spots[i];
+        const int x0 = std::clamp(int(std::lround(m.colOf(sp.lowHz) / C * W)), 0, W), x1 = std::clamp(int(std::lround(m.colOf(sp.highHz) / C * W)), 0, W);
+        const int y0 = std::clamp(int(std::lround((sp.panLo + 1.0) / 2.0 * H)), 0, H), y1 = std::clamp(int(std::lround((sp.panHi + 1.0) / 2.0 * H)), 0, H);
+        for (int y = y0; y < y1; ++y)
+            for (int x = x0; x < x1; ++x) lit[size_t(y) * W + x] = uint8_t(i + 1);
+    }
     wxImage img(W, H);
     unsigned char* px = img.GetData();
     const ui::Rgb g0{150, 160, 178};
@@ -392,6 +405,13 @@ void MapView::buildImage(const SoloMap& m, const wxRect& pr)
                 cg += (215.f - cg) * w;
                 cb += (230.f - cb) * w;
             }
+            if (const uint8_t li = lit[size_t(y) * W + x]) {   // lit: brighter, a little toward warm white
+                const float k = li == 1 ? kSpotLit1 : kSpotLit;
+                const float t = li == 1 ? 0.22f : 0.12f, base = (li == 1 ? 34.f : 18.f) * (0.4f + L);
+                cr = cr * k + (kSpotGlow.r * L - cr) * t + base;
+                cg = cg * k + (kSpotGlow.g * L - cg) * t + base * 0.85f;
+                cb = cb * k + (kSpotGlow.b * L - cb) * t + base * 0.5f;
+            }
             unsigned char* o = px + 3 * (size_t(y) * W + x);
             o[0] = (unsigned char)std::clamp(10.f + cr, 0.f, 255.f);
             o[1] = (unsigned char)std::clamp(12.f + cg, 0.f, 255.f);
@@ -416,6 +436,37 @@ bool MapView::saveImage(const wxString& path, wxSize sz)
         m_imgSerial = ~0ull;
     }
     return bmp.ConvertToImage().SaveFile(path, wxBITMAP_TYPE_PNG);
+}
+
+bool MapView::measureSpotLight(wxSize sz, double& inside, double& outside)
+{
+    const auto map = m_owner->soloMap();
+    if (!map || map->spots.empty()) return false;
+    wxBitmap bmp(sz.x, sz.y, 24);
+    m_forced = sz;
+    {
+        wxMemoryDC dc(bmp);
+        m_imgSerial = ~0ull;
+        paint(dc);
+    }
+    const wxImage img = bmp.ConvertToImage();
+    const wxRect pr = plot();
+    auto inSpot = [&](const MapSpot& s, int x, int y) { return x >= xOf(s.lowHz) + 3 && x <= xOf(s.highHz) - 3 && y >= yOf(s.panLo) + 3 && y <= yOf(s.panHi) - 3; };
+    double si = 0, so = 0;
+    size_t ni = 0, no = 0;
+    for (int y = pr.y + 2; y < pr.GetBottom() - 2; ++y)
+        for (int x = pr.x + 2; x < pr.GetRight() - 2; ++x) {
+            const double v = (img.GetRed(x, y) + img.GetGreen(x, y) + img.GetBlue(x, y)) / 3.0;
+            if (inSpot(map->spots[0], x, y)) { si += v; ++ni; continue; }
+            bool any = false;
+            for (const MapSpot& s : map->spots) any = any || (x >= xOf(s.lowHz) - 14 && x <= xOf(s.highHz) + 14 && y >= yOf(s.panLo) - 14 && y <= yOf(s.panHi) + 14);
+            if (!any) { so += v; ++no; }
+        }
+    m_forced = wxSize();
+    m_imgSerial = ~0ull;
+    inside = ni ? si / ni : 0;
+    outside = no ? so / no : 0;
+    return ni > 0 && no > 0;
 }
 
 void MapView::onPaint(wxPaintEvent&)
@@ -576,9 +627,13 @@ void MapView::paint(wxDC& dc)
             }
             if (map && !map->spots.empty()) {
                 gc->SetFont(small, ui::C(ui::pal::text2));
-                wxString sl = "1 2 3 = where the guitar sounds most alone (best guesses): click a number, then fine-tune";
+                wxString sl = "lit boxes 1 2 3 = where the guitar sounds most alone (the dimmed amber is guitar under the band): start with 1, keep the box tight";
                 double sw, sh;
                 gc->GetTextExtent(sl, &sw, &sh);
+                if (x + FromDIP(14) + sw > limit) {
+                    sl = "lit boxes 1 2 3 = guitar most alone: start with 1, keep it tight";
+                    gc->GetTextExtent(sl, &sw, &sh);
+                }
                 if (x + FromDIP(14) + sw > limit) {
                     sl = "1 2 3 = cleanest guitar spots: click one";
                     gc->GetTextExtent(sl, &sw, &sh);
@@ -641,6 +696,33 @@ void MapView::paint(wxDC& dc)
     // the numbered spots: outline + number (the click target)
     m_badges.clear();
     if (map && !map->spots.empty()) {
+        // Iteration 4: the spots glow. Two blind user tests drew a big box around all of the amber (the guitar is
+        // there, but so is most of the band) and lost to the app's own spot 1 by 11 dB. So while no region is drawn
+        // the map outside the spots is veiled a little and each spot is lit from inside (1 the most): the cleanest
+        // guitar is the brightest thing on the map, and its box is the shape to keep.
+        if (full) {
+            wxGraphicsPath veil = gc->CreatePath();
+            veil.AddRectangle(pr.x, pr.y, pr.width, pr.height);
+            for (const MapSpot& sp : map->spots) {
+                const double x0 = std::clamp(xOf(sp.lowHz), double(pr.x), double(pr.GetRight()));
+                const double x1 = std::clamp(xOf(sp.highHz), double(pr.x), double(pr.GetRight()));
+                veil.AddRectangle(x0, yOf(sp.panLo), x1 - x0, yOf(sp.panHi) - yOf(sp.panLo));
+            }
+            gc->SetPen(*wxTRANSPARENT_PEN);
+            gc->SetBrush(wxBrush(wxColour(4, 5, 8, kSpotVeil)));
+            gc->FillPath(veil, wxODDEVEN_RULE);
+        }
+        for (size_t i = 0; i < map->spots.size(); ++i) {
+            const MapSpot& sp = map->spots[i];
+            const double x0 = std::clamp(xOf(sp.lowHz), double(pr.x), double(pr.GetRight()));
+            const double x1 = std::clamp(xOf(sp.highHz), double(pr.x), double(pr.GetRight()));
+            const double y0 = yOf(sp.panLo), y1 = yOf(sp.panHi);
+            gc->SetBrush(*wxTRANSPARENT_BRUSH);
+            for (int k = 3; k >= 1; --k) {   // a soft halo around the box
+                gc->SetPen(wxPen(A(kSpotGlow, (i == 0 ? 34 : 18) * (4 - k) / 3), FromDIP(4.0 * k)));
+                gc->DrawRectangle(x0, y0, x1 - x0, y1 - y0);
+            }
+        }
         const double rad = FromDIP(9);
         gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::bg0));
         for (size_t i = 0; i < map->spots.size(); ++i) {
@@ -679,6 +761,18 @@ void MapView::paint(wxDC& dc)
             gc->GetTextExtent(t, &w, &h);
             gc->DrawText(t, cx - w / 2, cy - h / 2);
             m_badges.emplace_back(int(cx - rad), int(cy - rad), int(2 * rad) + 1, int(2 * rad) + 1);
+            if (i == 0 && full) {   // iteration 4: spot 1 says where it is, in notes (the edges to start from)
+                const wxString cap = wxString::FromUTF8("start here: " + NoteName(sp.lowHz) + " - " + NoteName(sp.highHz));
+                gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
+                double cw, chh;
+                gc->GetTextExtent(cap, &cw, &chh);
+                double tx = cx + rad + FromDIP(5), ty = cy - chh / 2;
+                if (tx + cw > pr.GetRight() - FromDIP(2)) tx = cx - rad - FromDIP(5) - cw;
+                ui::FillRoundRect(gc.get(), wxRect(int(tx) - FromDIP(4), int(ty) - FromDIP(2), int(cw) + FromDIP(8), int(chh) + FromDIP(4)), FromDIP(3),
+                                  wxColour(6, 7, 10, 210));
+                gc->DrawText(cap, tx, ty);
+                gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::bg0));
+            }
         }
     }
     // Fit to the solo's band (a starting point): dashed, full stereo width

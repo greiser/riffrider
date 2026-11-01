@@ -1061,6 +1061,14 @@ void SelfTest(CliContext& c)
                                   FormatHz(k3.lowHz).c_str(), FormatHz(k3.highHz).c_str(), FormatPan(k3.panLo).c_str(), FormatPan(k3.panHi).c_str(), int(isSpot));
                 }
                 t.check(ok3, "solo map: a drag that starts on a spot's number draws a new region", buf);
+                // iteration 4: with no region drawn, spot 1 is lit: brighter inside than the map outside the spots
+                {
+                    ip->setRegion(kMinHz, kMaxHz, -1.0, 1.0);
+                    double li = 0, lo4 = 0;
+                    const bool ran = ip->mapView()->measureSpotLight(wxSize(1600, 900), li, lo4);
+                    std::snprintf(buf, sizeof buf, "mean brightness inside spot 1 %.1f, outside the spots %.1f", li, lo4);
+                    t.check(ran && li > 1.5 * lo4, "solo map: spot 1 is lit (brighter than the rest of the map) while no region is drawn", buf);
+                }
                 ip->setLouder(true);
                 const bool lOn = ip->louder() && ip->louderChip()->checked();
                 ip->setLouder(false);
