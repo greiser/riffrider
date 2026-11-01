@@ -20,7 +20,14 @@
 //   - iteration 3: "Louder here" (panel chip) hatches the cells louder in the loop than in the rest of the song.
 //   - iteration 4: the spots are lit. While no region is drawn the map outside the spots is veiled (kSpotVeil) and
 //     the pixels inside each spot are brighter (spot 1 the most), so the cleanest guitar is the brightest thing on
-//     the map; spot 1 says its notes ("start here: E7 - G7") and the legend says to keep the box tight.
+//     the map; spot 1 says its notes ("start here: E7 - G7").
+//   - iteration 5: guided and good-sounding. The spots keep the guitar's tone (SoloMap.h). A fresh load (no box chosen
+//     for the song yet) shows that guidance at once, not a box for the default band (outlined faintly); the line above
+//     the map gives box 1's estimate; spot 1's caption is placed where it covers no other spot or number. While a box
+//     is drawn, resized or moved a readout next to it estimates how much it isolates and how much of the guitar it
+//     keeps, warning when it gets thin or too wide (painted here, no re-layout during the drag). Between cells the
+//     picture blends only near their borders, and lit spots keep their colors (brighter, not whiter). "Bigger map"
+//     (panel chip) lets the map take the waveform's place.
 #include <wx/bitmap.h>
 #include <wx/dc.h>
 #include <wx/window.h>
@@ -64,6 +71,16 @@ public:
     // Iteration 4 (self-test): paint at `size` and measure the mean brightness (0..255) inside spot 1 and over the
     // rest of the plot outside every spot; false without spots.
     bool measureSpotLight(wxSize size, double& inside, double& outside);
+    // Iteration 5 (screenshots, self-test): draw the live readout as during a drag; where the readout and spot 1's
+    // caption were last painted (empty = not shown).
+    void setForceReadout(bool on) { m_forceReadout = on; Refresh(false); }
+    wxRect readoutRect() const { return m_readout; }
+    // Paint once at `size` into a bitmap (self-test); plotAt() is that paint's plot rectangle.
+    void paintAt(wxSize size);
+    wxRect plotAt() const { return m_lastPlot; }
+    bool captionClear() const { return m_captionClear; }   // spot 1's caption covers no other spot and no number
+    wxRect captionRect() const { return m_caption; }
+    const std::vector<wxRect>& badgeRects() const { return m_badges; }
 
 private:
     Drag hit(int x, int y) const;
@@ -92,6 +109,9 @@ private:
     bool m_showFocus = false;
     std::vector<wxRect> m_badges;   // the numbered spots' click targets (as last painted)
     int m_pendingSpot = -1;         // pressed on this spot's number: a click picks it, a drag draws a region
+    bool m_forceReadout = false;
+    wxRect m_readout, m_caption, m_lastPlot;
+    bool m_captionClear = true;
     int spotAt(int x, int y) const;
 };
 

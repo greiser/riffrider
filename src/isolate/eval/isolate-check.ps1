@@ -21,7 +21,8 @@
 #    3c. live map drags during playback (--isolate-drag-test region / stereo): every move reaches the audio
 #    thread in under 50 ms, and what the paced callbacks played is click-free against a dry render
 #    (drag_check.py); 4. --rt-bench also while the map builds (all cores), with Hear what's removed, and a narrow
-#    region.
+#    region. Iteration 5: 3c also toggles Hear removed every 30 ms and moves the spot listening (right button held,
+#    released and pressed again) during playback, and paints the map (the live readout) after every change.
 # Private RIFFRIDER_CACHE: a junction to the shared stems (cached stems reused, never re-split) and a private
 # models folder (weights hard-linked, graphs copied), so nothing is written into the shared folders.
 # -Exe: our build (default build\riffrider.exe); -Shared: the folder whose models\ (and stems\) are linked
@@ -223,7 +224,7 @@ Write-Output '== 3c. live map drags: input to the audio thread under 50 ms, clic
 $dragDry = Join-Path $Out 'drag-dry.wav'
 $null = Run $exe @('--load', $song, '--seek', '150', '--render-seconds', '9', '--render-wav', $dragDry, '--render-float')
 $drags = @()
-foreach ($k in @('region', 'stereo')) {
+foreach ($k in @('region', 'stereo', 'removed', 'spot')) {   # iteration 5: Hear removed toggling, the spot listening
     $wav = Join-Path $Out "drag-$k.wav"
     $r = Run $exe @('--load', $song, '--loop', '150:166', '--isolate-drag-test', $k, '--isolate-drag-wav', $wav, '--exit-after', '0.1')
     $line = ($r.log -split "`n" | Select-String 'isolate-drag-test: .*RESULT' | Select-Object -First 1) -as [string]

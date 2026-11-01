@@ -912,7 +912,6 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     fitRow->Add(m_fitBtn, 0, wxALIGN_CENTER_VERTICAL);
     fitRow->Add(m_lineBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(6));
     fitRow->Add(m_playedBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
-    fitRow->Add(m_fitText, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(10));
 
     auto* presets = new wxBoxSizer(wxHORIZONTAL);
     for (const auto& pr : Presets()) {
@@ -956,15 +955,23 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_mute = new ui::Button(col, wxID_ANY, "Mute", ui::Icon::None, ui::Button::Kind::Chip);
     m_mute->SetToolTip("Silence everything outside the band completely");
     amt->Add(m_mute, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    m_amtRow = amt;
+    // Iteration 5: the listening / picture chips in their own row (the column is narrower, so the map is wider);
+    // in the compact layout they join the Rest row again.
+    auto* chips = new wxBoxSizer(wxHORIZONTAL);
+    m_chipRow = chips;
     m_removedBtn = new ui::Button(col, wxID_ANY, "Hear removed", ui::Icon::None, ui::Button::Kind::Chip);
     m_removedBtn->SetToolTip("Listening check while you choose the region: hear only what the region turns down (everything "
                              "outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.");
-    amt->Add(m_removedBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    chips->Add(m_removedBtn, 0, wxALIGN_CENTER_VERTICAL);
     m_louderBtn = new ui::Button(col, wxID_ANY, "Louder here", ui::Icon::None, ui::Button::Kind::Chip);
     m_louderBtn->SetToolTip("On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a "
                             "part that only plays here, often a solo that starts in this section. Only a hint: it marks a few "
                             "small spots and other parts too (on the test songs about half of what it marks is guitar). Changes only the picture.");
-    amt->Add(m_louderBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    chips->Add(m_louderBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    m_bigBtn = new ui::Button(col, wxID_ANY, "Bigger map", ui::Icon::None, ui::Button::Kind::Chip);
+    m_bigBtn->SetToolTip("Give the map the waveform's room too, to place the box more precisely (click again for the waveform)");
+    chips->Add(m_bigBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
 
     m_harmSw = new ui::Switch(col, wxID_ANY, "Keep harmonics");
     m_harmSw->SetToolTip("The notes the band keeps (their fundamental or an overtone is inside it) also keep their other "
@@ -987,11 +994,13 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     cs->Add(head, 0, wxEXPAND);
     cs->Add(sub, 0, wxTOP, FromDIP(2));
     m_gaps[0] = m_fitRowItem = cs->Add(fitRow, 0, wxEXPAND | wxTOP, FromDIP(8));
+    cs->Add(m_fitText, 0, wxEXPAND | wxTOP, FromDIP(3));
     cs->Add(presets, 0, wxTOP, FromDIP(6));
     m_gaps[1] = cs->Add(hz, 0, wxTOP, FromDIP(8));
     cs->Add(m_bandText, 0, wxEXPAND | wxTOP, FromDIP(4));
     cs->Add(m_notesText, 0, wxEXPAND | wxTOP, FromDIP(1));
     m_gaps[2] = cs->Add(amt, 0, wxEXPAND | wxTOP, FromDIP(6));
+    m_chipRowItem = cs->Add(chips, 0, wxTOP, FromDIP(4));
     // The switches in two rows: Fuller tone + stereo window, then the guitar stem.
     m_switches = new wxBoxSizer(wxVERTICAL);
     auto* row1 = new wxBoxSizer(wxHORIZONTAL);
@@ -1032,6 +1041,9 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_mute->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Params p = m_p; p.mute = !p.mute; setParams(p); });
     m_removedBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setRemoved(!m_p.removed); });
     m_louderBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setLouder(!m_louder); });
+    m_bigBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setBigMap(!m_bigMap); });
+    // a new song: no box chosen for it yet, the map shows its guidance again
+    AppContext::Get().addTrackListener([this](const AudioDataPtr&, const std::string&) { setGuiding(true); });
     m_viewSeg->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent& e) { setView(e.GetInt() == 1 ? View::Spectrum : View::Map); });
     m_panSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.panOn = e.GetInt() != 0; setParams(p); });
     m_fullerSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.fuller = e.GetInt() != 0; setParams(p); });
@@ -1079,6 +1091,12 @@ void IsolatePanel::setParams(const Params& in, bool persist)
     if (p.panLo > p.panHi) std::swap(p.panLo, p.panHi);
     // Keep harmonics: the notes the band keeps, from the fit's loop notes (they follow the handles).
     if (!m_fit.notes.empty()) p.harmNotes = KeptNotes(m_fit.notes, p.lowHz, p.highHz);
+    {   // iteration 5: a band or region of the player's (or a preset's, a fit's) ends the fresh-load guidance
+        const bool pw = p.panOn && (p.panLo > -1.0 || p.panHi < 1.0), ow = m_p.panOn && (m_p.panLo > -1.0 || m_p.panHi < 1.0);
+        const bool moved = std::abs(p.lowHz - m_p.lowHz) > 1e-6 || std::abs(p.highHz - m_p.highHz) > 1e-6 || pw != ow ||
+                           (pw && (std::abs(p.panLo - m_p.panLo) > 1e-9 || std::abs(p.panHi - m_p.panHi) > 1e-9));
+        if (moved && m_guide) { m_guide = false; if (m_map) m_map->Refresh(false); }
+    }
     m_p = p;
     // ... and, after a fit from the mix alone, only where and when its analysis hears the guitar
     m_filter->setHarmShare(m_fit.ok ? m_fit.harmShare : nullptr);
@@ -1337,6 +1355,7 @@ void IsolatePanel::syncFitText()
 {
     if (!m_fitText) return;
     m_fitText->SetLabel(fitStatus());
+    m_fitText->Show(!m_compact && !m_fitText->GetLabel().empty());   // its own row (iteration 5): only while it says something
     m_fitText->setColor(m_finder.running() ? ui::pal::accentHi : m_fit.ok ? ui::pal::text2 : ui::pal::text3);
     m_fitBtn->SetLabel(m_finder.running() && !m_finder.prefetching() ? "Stop fit" : "Fit to the solo");
     m_lineBtn->Enable(!m_fit.notes.empty());
@@ -1463,7 +1482,7 @@ void IsolatePanel::setCompact(bool compact)
     // footer (both say again what the handles and the tooltips say), puts the two switches side by
     // side (the stereo window's range is also on the stereo strip; the stem status moves to the
     // switch's tooltip), tightens the gaps and lowers the spectrum / stereo strip minimums.
-    m_sub->Show(!compact);
+    m_sub->Show(!compact && m_view == View::Spectrum);   // iteration 5: the map says what it does itself
     m_panText->Show(!compact);
     m_stemText->Show(!compact);
     m_notesText->Show(!compact);
@@ -1477,8 +1496,23 @@ void IsolatePanel::setCompact(bool compact)
         m_head->Detach(m_fitBtn);
         m_fitRow->Insert(0, m_fitBtn, 0, wxALIGN_CENTER_VERTICAL);
     }
-    m_fitText->Show(!compact);
+    m_fitText->Show(!compact && !m_fitText->GetLabel().empty());
     m_fitRowItem->Show(!compact);
+    // the chips: their own row, or (compact) at the end of the Rest row
+    {
+        const bool inAmt = m_amtRow->GetItem(m_removedBtn) != nullptr;
+        if (compact != inAmt) {
+            for (ui::Button* b : {m_removedBtn, m_louderBtn, m_bigBtn}) {
+                if (inAmt) m_amtRow->Detach(b);
+                else m_chipRow->Detach(b);
+            }
+            for (ui::Button* b : {m_removedBtn, m_louderBtn, m_bigBtn}) {
+                if (compact) m_amtRow->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+                else m_chipRow->Add(b, 0, wxALIGN_CENTER_VERTICAL | (b == m_removedBtn ? 0 : wxLEFT), FromDIP(4));
+            }
+        }
+        m_chipRowItem->Show(!compact);
+    }
     // The three switches in one row with short labels, or two rows.
     m_switches->SetOrientation(compact ? wxHORIZONTAL : wxVERTICAL);
     m_stemItem->SetFlag(compact ? wxLEFT | wxALIGN_CENTER_VERTICAL : wxTOP);
@@ -1489,7 +1523,7 @@ void IsolatePanel::setCompact(bool compact)
     m_fullerSw->SetLabel(compact ? "Fuller" : "Fuller tone");
     m_panSw->SetLabel(compact ? "Stereo window" : "Narrow by stereo position");
     m_stemSw->SetLabel(compact ? "Guitar stem" : "Use the guitar stem");
-    const int gaps[4] = {10, 10, 8, 8}, tight[4] = {6, 6, 6, 6};
+    const int gaps[4] = {8, 6, 6, 6}, tight[4] = {6, 6, 6, 6};
     for (int i = 0; i < 4; ++i) m_gaps[i]->SetBorder(FromDIP(compact ? tight[i] : gaps[i]));
     m_leftItem->SetBorder(FromDIP(compact ? 6 : 8));
     m_colItem->SetBorder(FromDIP(compact ? 8 : 12));
@@ -1582,6 +1616,22 @@ void IsolatePanel::useDefaults()
     Params p;
     p.on = m_p.on;
     setParams(p, false);
+    m_guide = true;   // a fresh install: no box chosen yet
+    m_bigMap = false;
+}
+
+void IsolatePanel::setGuiding(bool on)
+{
+    m_guide = on;
+    if (m_map) m_map->Refresh(false);
+}
+
+void IsolatePanel::setBigMap(bool on)
+{
+    m_bigMap = on;
+    if (m_bigBtn) m_bigBtn->setChecked(on);
+    if (onLayoutWanted) onLayoutWanted();
+    if (m_map) m_map->Refresh(false);
 }
 
 void IsolatePanel::refreshStems()
@@ -1726,8 +1776,11 @@ void IsolatePanel::setView(View v)
         m_mapItem->Show(v == View::Map);
         m_specItem->Show(v == View::Spectrum);
         m_panViewItem->Show(v == View::Spectrum);
+        if (m_bigBtn) m_bigBtn->Show(v == View::Map);
+        if (m_sub) m_sub->Show(v == View::Spectrum && !m_compact);
         Layout();
     }
+    if (onLayoutWanted && m_bigMap) onLayoutWanted();
     if (m_persist)
         if (wxConfigBase* c = wxConfigBase::Get()) c->Write("/isolate/view", long(v));
     if (v == View::Map && IsShownOnScreen()) requestMap();

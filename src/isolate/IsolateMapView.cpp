@@ -29,6 +29,19 @@ constexpr double kMinPanW = 0.08;          // the region is at least one map row
 constexpr double kSpotSt = 1.0;        // listening spot: +-1 semitone ...
 constexpr double kSpotPan = 0.12;      // ... and +-0.12 in stereo position around the pointer
 wxColour A(ui::Rgb c, int alpha) { return ui::C(c, alpha); }
+// Iteration 5: the live readout's verdict on a box from its estimated gain and the guitar it keeps (dB). A box that
+// keeps less than kThinDb of the loop's guitar sounds thin (the guitar's tone is mostly outside it); one that isolates
+// less than kWideDb keeps most of the band with the guitar.
+constexpr double kThinDb = -12.0, kWideDb = 3.0, kGoodKeepDb = -9.0, kGoodGainDb = 6.0;
+struct Verdict { const char* text; ui::Rgb color; };
+Verdict JudgeBox(double gainDb, double keepDb)
+{
+    if (keepDb < kThinDb) return {"thin: most of the guitar's tone is outside the box, widen it", ui::pal::danger};
+    if (gainDb < kWideDb) return {"wide: little isolation, tighten it around the bright amber", ui::pal::solo};
+    if (keepDb >= kGoodKeepDb && gainDb >= kGoodGainDb) return {"good: isolates and keeps the tone", ui::pal::accentHi};
+    if (keepDb < kGoodKeepDb) return {"a little thin: widen it to keep more of the tone", ui::pal::text};
+    return {"keeps the tone: tighten it to isolate more", ui::pal::text};
+}
 } // namespace
 
 MapView::MapView(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_ANY), m_owner(owner)
@@ -50,13 +63,15 @@ MapView::MapView(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_
     Bind(wxEVT_SET_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
     Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
     SetToolTip("Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud; "
-               "amber = likely guitar. The numbered boxes are where the guitar sounds most alone (1 = the best guess): click a "
-               "number (or press 1, 2, 3) to keep just that box, then fine-tune it. Or drag your own box; drag its edges "
+               "amber = likely guitar. The numbered boxes are where a box isolates the guitar AND keeps its tone (1 = the best "
+               "guess): click a number (or press 1, 2, 3) to keep just that box, then fine-tune it. Or drag your own box; drag its edges "
                "or drag inside it to move it (Ctrl+drag: a new box) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then "
                "Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge "
                "(Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. "
-               "A tight box around a bright amber spot isolates more than a big box around all of the amber. While no box is "
-               "drawn the numbered boxes are lit (1 the most) and the rest of the map is dimmed a little.");
+               "While you draw or resize a box the readout next to it estimates how much it isolates and how much of the "
+               "guitar it keeps: it warns when the box gets thin (most of the guitar's tone outside it) or too wide (little "
+               "isolation). Until you choose a box the numbered boxes are lit (1 the most) and the rest of the map is "
+               "dimmed a little. Bigger map gives the map the waveform's room.");
 }
 
 wxRect MapView::plot() const
@@ -97,6 +112,7 @@ void MapView::region(double& lo, double& hi, double& pl, double& ph) const
 
 MapView::Drag MapView::hit(int x, int y) const
 {
+    if (m_owner->guiding()) return Drag::None;   // no box yet: a drag draws one
     double lo, hi, pl, ph;
     region(lo, hi, pl, ph);
     const wxRect pr = plot();
@@ -329,6 +345,15 @@ void MapView::simulateRelease()
 // The picture: per pixel, bilinear in the map's cells (frequency columns without an STFT bin, at the low
 // end, take their neighbors' values), brightness from the cell's level (kMapVisibleDb range) and color
 // from gray to amber by the guitar highlight.
+// Iteration 5: between two cells the picture blends only near their border (the middle 40 % of each cell is the
+// cell's own value): with a plain bilinear blend a cell one semitone wide on a 700 px map took most of its color from
+// its neighbors, and the amber measured on screenshots ranked the guitar cells worse than the cells themselves.
+static float Crisp(float t)
+{
+    const float x = std::clamp((t - 0.3f) / 0.4f, 0.f, 1.f);
+    return x * x * (3.f - 2.f * x);
+}
+
 void MapView::buildImage(const SoloMap& m, const wxRect& pr)
 {
     const int W = std::max(1, pr.width), H = std::max(1, pr.height);
@@ -383,11 +408,11 @@ void MapView::buildImage(const SoloMap& m, const wxRect& pr)
     for (int y = 0; y < H; ++y) {
         const double fr = std::clamp((y + 0.5) / H * R - 0.5, 0.0, R - 1.0);
         const int r0 = int(std::floor(fr)), r1 = std::min(R - 1, r0 + 1);
-        const float v = float(fr - r0);
+        const float v = Crisp(float(fr - r0));
         for (int x = 0; x < W; ++x) {
             const double fc = std::clamp((x + 0.5) / W * C - 0.5, 0.0, C - 1.0);
             const int c0 = int(std::floor(fc)), c1 = std::min(C - 1, c0 + 1);
-            const float u = float(fc - c0);
+            const float u = Crisp(float(fc - c0));
             auto bl = [&](const std::vector<float>& a) {
                 return (a[size_t(r0) * C + c0] * (1 - u) + a[size_t(r0) * C + c1] * u) * (1 - v) +
                        (a[size_t(r1) * C + c0] * (1 - u) + a[size_t(r1) * C + c1] * u) * v;
@@ -405,12 +430,15 @@ void MapView::buildImage(const SoloMap& m, const wxRect& pr)
                 cg += (215.f - cg) * w;
                 cb += (230.f - cb) * w;
             }
-            if (const uint8_t li = lit[size_t(y) * W + x]) {   // lit: brighter, a little toward warm white
-                const float k = li == 1 ? kSpotLit1 : kSpotLit;
-                const float t = li == 1 ? 0.22f : 0.12f, base = (li == 1 ? 34.f : 18.f) * (0.4f + L);
-                cr = cr * k + (kSpotGlow.r * L - cr) * t + base;
-                cg = cg * k + (kSpotGlow.g * L - cg) * t + base * 0.85f;
-                cb = cb * k + (kSpotGlow.b * L - cb) * t + base * 0.5f;
+            if (const uint8_t li = lit[size_t(y) * W + x]) {
+                // lit: brighter, the color kept (iteration 5: the spots now keep the guitar's tone and cover a third of
+                // the visible map; tinting them toward white made the guitar inside them look less amber than outside)
+                const float k = li == 1 ? kSpotLit1 : kSpotLit, lift = (li == 1 ? 34.f : 18.f) * (0.4f + L);
+                const float mx = std::max({cr, cg, cb, 1.f});
+                const float g = std::min(k + lift / mx, 240.f / mx);
+                cr *= g;
+                cg *= g;
+                cb *= g;
             }
             unsigned char* o = px + 3 * (size_t(y) * W + x);
             o[0] = (unsigned char)std::clamp(10.f + cr, 0.f, 255.f);
@@ -436,6 +464,19 @@ bool MapView::saveImage(const wxString& path, wxSize sz)
         m_imgSerial = ~0ull;
     }
     return bmp.ConvertToImage().SaveFile(path, wxBITMAP_TYPE_PNG);
+}
+
+void MapView::paintAt(wxSize sz)
+{
+    wxBitmap bmp(sz.x, sz.y, 24);
+    m_forced = sz;
+    {
+        wxMemoryDC dc(bmp);
+        m_imgSerial = ~0ull;
+        paint(dc);
+    }
+    m_forced = wxSize();
+    m_imgSerial = ~0ull;
 }
 
 bool MapView::measureSpotLight(wxSize sz, double& inside, double& outside)
@@ -480,6 +521,7 @@ void MapView::paint(wxDC& dc)
     dc.SetBackground(wxBrush(ui::C(ui::pal::bg1)));
     dc.Clear();
     const wxRect pr = plot();
+    m_lastPlot = pr;
     const auto map = m_owner->soloMap();
     m_stage = !map ? 0 : map->highlight.empty() ? 1 : 2;
     if (map) {
@@ -596,13 +638,14 @@ void MapView::paint(wxDC& dc)
             double rlo, rhi, rpl, rph, gdb = 0, kdb = 0;
             region(rlo, rhi, rpl, rph);
             const bool whole = xOf(rlo) <= pr.x && xOf(rhi) >= pr.GetRight() && rpl <= -1.0 && rph >= 1.0;
-            if (!whole && map && EstimateRegionGain(*map, rlo, rhi, rpl, rph, gdb, &kdb)) {
-                gc->SetFont(small, ui::C(ui::pal::text));
-                wxString t = wxString::Format("This box: about %+.0f dB guitar over the rest, guitar kept %.0f dB (estimate)", gdb, kdb);
+            if (!whole && !m_owner->guiding() && map && EstimateRegionGain(*map, rlo, rhi, rpl, rph, gdb, &kdb)) {
+                const Verdict v = JudgeBox(gdb, kdb);
+                gc->SetFont(small, ui::C(v.color));
+                wxString t = wxString::Format("This box: about %+.0f dB guitar over the rest, keeps %.0f dB of the guitar (estimate)", gdb, kdb);
                 double rw, rh;
                 gc->GetTextExtent(t, &rw, &rh);
                 if (pr.GetRight() - rw < x) {
-                    t = wxString::Format("Box: about %+.0f dB, guitar %.0f dB (est.)", gdb, kdb);
+                    t = wxString::Format("Box: about %+.0f dB, keeps %.0f dB of the guitar", gdb, kdb);
                     gc->GetTextExtent(t, &rw, &rh);
                 }
                 if (pr.GetRight() - rw >= x) {
@@ -627,15 +670,15 @@ void MapView::paint(wxDC& dc)
             }
             if (map && !map->spots.empty()) {
                 gc->SetFont(small, ui::C(ui::pal::text2));
-                wxString sl = "lit boxes 1 2 3 = where the guitar sounds most alone (the dimmed amber is guitar under the band): start with 1, keep the box tight";
+                wxString sl = "lit boxes 1 2 3 = where a box isolates the guitar and keeps its tone: start with 1, then fine-tune";
                 double sw, sh;
                 gc->GetTextExtent(sl, &sw, &sh);
                 if (x + FromDIP(14) + sw > limit) {
-                    sl = "lit boxes 1 2 3 = guitar most alone: start with 1, keep it tight";
+                    sl = "lit boxes 1 2 3 = isolate and keep the tone: start with 1";
                     gc->GetTextExtent(sl, &sw, &sh);
                 }
                 if (x + FromDIP(14) + sw > limit) {
-                    sl = "1 2 3 = cleanest guitar spots: click one";
+                    sl = "1 2 3 = suggested boxes: click one";
                     gc->GetTextExtent(sl, &sw, &sh);
                 }
                 if (x + FromDIP(14) + sw <= limit) {
@@ -684,7 +727,16 @@ void MapView::paint(wxDC& dc)
     region(lo, hi, pl, ph);
     const double xl = std::clamp(xOf(lo), double(pr.x), double(pr.GetRight())), xh = std::clamp(xOf(hi), double(pr.x), double(pr.GetRight()));
     const double yt = yOf(pl), yb = yOf(ph);
-    const bool full = xl <= pr.x && xh >= pr.GetRight() && pl <= -1.0 && ph >= 1.0;
+    // Iteration 5: on a fresh load (no box chosen for this song yet) the map shows its guidance, not a box for the
+    // band the handles hold: that band is only outlined, faintly.
+    const bool guide = m_owner->guiding();
+    const bool wholeRegion = xl <= pr.x && xh >= pr.GetRight() && pl <= -1.0 && ph >= 1.0;
+    const bool full = guide || wholeRegion;
+    if (guide && !wholeRegion) {
+        gc->SetBrush(*wxTRANSPARENT_BRUSH);
+        gc->SetPen(wxPen(A(ui::pal::text3, 150), 1, wxPENSTYLE_DOT));
+        gc->DrawRectangle(xl, yt, xh - xl, yb - yt);
+    }
     if (!full) {
         gc->SetPen(*wxTRANSPARENT_PEN);
         gc->SetBrush(wxBrush(wxColour(4, 5, 8, on ? 150 : 100)));
@@ -761,19 +813,68 @@ void MapView::paint(wxDC& dc)
             gc->GetTextExtent(t, &w, &h);
             gc->DrawText(t, cx - w / 2, cy - h / 2);
             m_badges.emplace_back(int(cx - rad), int(cy - rad), int(2 * rad) + 1, int(2 * rad) + 1);
-            if (i == 0 && full) {   // iteration 4: spot 1 says where it is, in notes (the edges to start from)
-                const wxString cap = wxString::FromUTF8("start here: " + NoteName(sp.lowHz) + " - " + NoteName(sp.highHz));
-                gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
-                double cw, chh;
-                gc->GetTextExtent(cap, &cw, &chh);
-                double tx = cx + rad + FromDIP(5), ty = cy - chh / 2;
-                if (tx + cw > pr.GetRight() - FromDIP(2)) tx = cx - rad - FromDIP(5) - cw;
-                ui::FillRoundRect(gc.get(), wxRect(int(tx) - FromDIP(4), int(ty) - FromDIP(2), int(cw) + FromDIP(8), int(chh) + FromDIP(4)), FromDIP(3),
-                                  wxColour(6, 7, 10, 210));
-                gc->DrawText(cap, tx, ty);
-                gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::bg0));
-            }
         }
+        if (full) {   // iteration 4: spot 1 says where it is, in notes (the edges to start from)
+            const MapSpot& sp = map->spots[0];
+            // iteration 5: the stereo range too (the box's four edges, readable without hovering)
+            const std::string panTxt = sp.panLo <= -1.0 && sp.panHi >= 1.0 ? std::string("full width") : FormatPan(sp.panLo) + " to " + FormatPan(sp.panHi);
+            const wxString cap = wxString::FromUTF8("start here: " + NoteName(sp.lowHz) + " - " + NoteName(sp.highHz) + ", " + panTxt);
+            gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
+            double cw, chh;
+            gc->GetTextExtent(cap, &cw, &chh);
+            // Iteration 5: placed where it covers no other spot and no number (right of the 1, left of it, below, above,
+            // then under / over the box), inside the plot.
+            const wxRect b1 = m_badges[0];
+            const double bx = b1.x + b1.width / 2.0, by = b1.y + b1.height / 2.0;
+            const double x0 = std::clamp(xOf(sp.lowHz), double(pr.x), double(pr.GetRight())), y1 = yOf(sp.panHi), y0 = yOf(sp.panLo);
+            const double gap = FromDIP(5), pad = FromDIP(4);
+            const std::pair<double, double> at[] = {{bx + rad + gap, by - chh / 2}, {bx - rad - gap - cw, by - chh / 2},
+                                                    {bx - cw / 2, by + rad + gap}, {bx - cw / 2, by - rad - gap - chh},
+                                                    {x0, y1 + gap + pad}, {x0, y0 - gap - pad - chh}};
+            auto clash = [&](double tx, double ty) {
+                const wxRect2DDouble r(tx - pad, ty - FromDIP(2), cw + 2 * pad, chh + FromDIP(4));
+                if (r.m_x < pr.x || r.m_x + r.m_width > pr.GetRight() || r.m_y < pr.y || r.m_y + r.m_height > pr.GetBottom()) return 2;
+                for (size_t j = 1; j < map->spots.size(); ++j) {
+                    const MapSpot& q = map->spots[j];
+                    if (r.m_x < xOf(q.highHz) && r.m_x + r.m_width > xOf(q.lowHz) && r.m_y < yOf(q.panHi) && r.m_y + r.m_height > yOf(q.panLo)) return 1;
+                }
+                for (const wxRect& pb : m_badges)
+                    if (r.m_x < pb.GetRight() && r.m_x + r.m_width > pb.x && r.m_y < pb.GetBottom() && r.m_y + r.m_height > pb.y) return 1;
+                return 0;
+            };
+            double tx = at[0].first, ty = at[0].second;
+            int best = 3;
+            for (const auto& [ax, ay] : at) {
+                const int c = clash(ax, ay);
+                if (c < best) { best = c; tx = ax; ty = ay; }
+                if (c == 0) break;
+            }
+            tx = std::clamp(tx, double(pr.x) + pad, pr.GetRight() - cw - pad);
+            ty = std::clamp(ty, double(pr.y) + FromDIP(2), pr.GetBottom() - chh - FromDIP(2));
+            m_caption = wxRect(int(tx - pad), int(ty) - FromDIP(2), int(cw + 2 * pad), int(chh) + FromDIP(4));
+            m_captionClear = clash(tx, ty) == 0;
+            ui::FillRoundRect(gc.get(), m_caption, FromDIP(3), wxColour(6, 7, 10, 210));
+            gc->DrawText(cap, tx, ty);
+            // Iteration 5: the readout for box 1 on the line above the plot (where a drawn box's edge tags go), so a fresh
+            // load says what box 1 does before anything is drawn
+            if (guide) {
+                const Verdict v = JudgeBox(sp.gainDb, sp.keepDb);
+                wxString t = wxString::Format("Box 1: about %+.0f dB guitar over the rest, keeps %.0f dB of the guitar (estimate). Click its number to use it, "
+                                              "or drag your own box.", sp.gainDb, sp.keepDb);
+                double rw, rh;
+                gc->SetFont(ui::Font(ui::Type::Small), ui::C(v.color));
+                gc->GetTextExtent(t, &rw, &rh);
+                if (rw > pr.width) {
+                    t = wxString::Format("Box 1: about %+.0f dB guitar over the rest, keeps %.0f dB of the guitar (estimate)", sp.gainDb, sp.keepDb);
+                    gc->GetTextExtent(t, &rw, &rh);
+                }
+                if (rw <= pr.width) gc->DrawText(t, pr.x, pr.y - FromDIP(19));
+            }
+        } else {
+            m_caption = wxRect();
+        }
+    } else {
+        m_caption = wxRect();
     }
     // Fit to the solo's band (a starting point): dashed, full stereo width
     const FitResult& fit = m_owner->lastFit();
@@ -790,14 +891,16 @@ void MapView::paint(wxDC& dc)
     const Drag hov = m_drag == Drag::None && m_hoverX >= 0 ? hit(m_hoverX, m_hoverY) : m_drag;
     auto hot = [&](std::initializer_list<Drag> ds) { return std::find(ds.begin(), ds.end(), hov) != ds.end(); };
     gc->SetBrush(*wxTRANSPARENT_BRUSH);
-    gc->SetPen(edgePen(0, hot({Drag::Low, Drag::LowPanLo, Drag::LowPanHi})));
-    gc->StrokeLine(xl, yt, xl, yb);
-    gc->SetPen(edgePen(1, hot({Drag::High, Drag::HighPanLo, Drag::HighPanHi})));
-    gc->StrokeLine(xh, yt, xh, yb);
-    gc->SetPen(edgePen(2, hot({Drag::PanLo, Drag::LowPanLo, Drag::HighPanLo})));
-    gc->StrokeLine(xl, yt, xh, yt);
-    gc->SetPen(edgePen(3, hot({Drag::PanHi, Drag::LowPanHi, Drag::HighPanHi})));
-    gc->StrokeLine(xl, yb, xh, yb);
+    if (!guide) {
+        gc->SetPen(edgePen(0, hot({Drag::Low, Drag::LowPanLo, Drag::LowPanHi})));
+        gc->StrokeLine(xl, yt, xl, yb);
+        gc->SetPen(edgePen(1, hot({Drag::High, Drag::HighPanLo, Drag::HighPanHi})));
+        gc->StrokeLine(xh, yt, xh, yb);
+        gc->SetPen(edgePen(2, hot({Drag::PanLo, Drag::LowPanLo, Drag::HighPanLo})));
+        gc->StrokeLine(xl, yt, xh, yt);
+        gc->SetPen(edgePen(3, hot({Drag::PanHi, Drag::LowPanHi, Drag::HighPanHi})));
+        gc->StrokeLine(xl, yb, xh, yb);
+    }
     if (!full) {
         // knobs in the middle of each edge
         gc->SetPen(wxPen(ui::C(ui::pal::bg0), FromDIP(1)));
@@ -835,6 +938,52 @@ void MapView::paint(wxDC& dc)
             ptag(pl, yt);
             if (yb - yt > FromDIP(12)) ptag(ph, yb);
         }
+    }
+    // Iteration 5: the live readout while a box is drawn, resized or moved: how much it isolates and how much of the
+    // guitar it keeps (the map's estimate: the learned guitar share, or the guitar stem when the song is split), with a
+    // warning before the box gets thin or too wide. Painted here (no re-layout of the panel during the drag).
+    const bool dragging = m_drag != Drag::None && m_drag != Drag::SpotListen && m_pendingSpot < 0;
+    if ((dragging || m_forceReadout) && !full && map) {
+        double gdb = 0, kdb = 0;
+        if (EstimateRegionGain(*map, lo, hi, pl, ph, gdb, &kdb)) {
+            const Verdict v = JudgeBox(gdb, kdb);
+            const wxFont big = ui::Font(ui::Type::BodyStrong), sm = ui::Font(ui::Type::Small);
+            const wxString l1 = wxString::Format("%+.0f dB guitar over the rest", gdb);
+            const wxString l2 = wxString::Format("keeps %.0f dB of the guitar", kdb);
+            const wxString l3 = wxString::FromUTF8(v.text);
+            const wxString l4 = map->source == "guitar stem" ? "estimate from the guitar stem" : "estimate from the built-in analysis";
+            double w1, h1, w2, h2, w3, h3, w4, h4;
+            gc->SetFont(big, ui::C(ui::pal::text));
+            gc->GetTextExtent(l1, &w1, &h1);
+            gc->SetFont(sm, ui::C(ui::pal::text));
+            gc->GetTextExtent(l2, &w2, &h2);
+            gc->GetTextExtent(l3, &w3, &h3);
+            gc->GetTextExtent(l4, &w4, &h4);
+            const double pad = FromDIP(8), w = std::max({w1, w2, w3, w4}) + 2 * pad, h = h1 + h2 + h3 + h4 + 2 * pad + FromDIP(6);
+            // beside the box (right, else left), at its top, inside the plot; under or over it when neither side has room
+            double bx = xh + FromDIP(12);
+            if (bx + w > pr.GetRight() - FromDIP(2)) bx = xl - FromDIP(12) - w;
+            if (bx < pr.x + FromDIP(2)) bx = std::clamp(xl, double(pr.x) + FromDIP(2), pr.GetRight() - w - FromDIP(2));
+            double by = std::clamp(yt, double(pr.y) + FromDIP(2), pr.GetBottom() - h - FromDIP(2));
+            if (bx < xh && bx + w > xl)
+                by = yb + FromDIP(10) + h <= pr.GetBottom() ? yb + FromDIP(10) : std::max(double(pr.y) + FromDIP(2), yt - h - FromDIP(10));
+            m_readout = wxRect(int(bx), int(by), int(w), int(h));
+            ui::FillRoundRect(gc.get(), m_readout, FromDIP(5), wxColour(6, 7, 10, 228), ui::C(v.color, 200));
+            double ty = by + pad;
+            gc->SetFont(big, ui::C(ui::pal::text));
+            gc->DrawText(l1, bx + pad, ty);
+            ty += h1 + FromDIP(2);
+            gc->SetFont(sm, ui::C(ui::pal::text));
+            gc->DrawText(l2, bx + pad, ty);
+            ty += h2 + FromDIP(2);
+            gc->SetFont(sm, ui::C(v.color));
+            gc->DrawText(l3, bx + pad, ty);
+            ty += h3 + FromDIP(2);
+            gc->SetFont(sm, ui::C(ui::pal::text3));
+            gc->DrawText(l4, bx + pad, ty);
+        }
+    } else {
+        m_readout = wxRect();
     }
     // listening spot
     if (m_owner->spotListening()) {

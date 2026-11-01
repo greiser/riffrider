@@ -3,15 +3,16 @@
   python map_evidence.py --exe <riffrider.exe> --user <dir> [--judge <dir>] [--seed 7]
 
 --user <dir>: for each of the 13 guitar-set excerpts, with NO model (an empty private models folder and no
-  local checkpoint: a fresh install), the solo map alone (the app's own drawing, --isolate-map-shot, 1600x900)
-  right after loading the excerpt with the whole excerpt as the loop and Isolate at full range (20 Hz - 20 kHz,
-  the whole stereo width): no fit, no oracle marks, no scores. What the map itself draws is in (the guitar
-  highlight and, since iteration 2, its numbered spots: the app's own no-model guesses, without numbers; since
-  iteration 4 lit from inside while no region is drawn, the rest of the map dimmed, spot 1 labeled with its notes). Files <NN>.png in a shuffled order; the mapping
-  image -> excerpt goes to key.json (for the scorer, not for the person taking the test); HOWTO-score.md says
-  how to apply and score a rectangle.
---judge <dir> [--ours A|B, default B since iteration 3]: our side = our 1600x900 screenshots (the window with the map on a guitar-solo loop, a region dragged on
-  it, the fine-adjust state with an edge selected, and the map alone in those states); the other side = spectral and region
+  local checkpoint: a fresh install), since iteration 5 a screenshot of the WHOLE app window at 1600x900 right after
+  loading the excerpt with the whole excerpt as the loop and the Isolate panel opened, in the default fresh-install
+  state: nothing else is set (no range forced, no region, no fit), so the map is as the real panel lays it out, with
+  its fresh-load guidance (the lit numbered boxes, spot 1's "start here" caption and the readout line for box 1).
+  The screenshot waits for the finished map like a player who looks after a second or two. Files <NN>.png in a
+  shuffled order; the mapping image -> excerpt goes to key.json (for the scorer, not for the person taking the
+  test); HOWTO-score.md says how to apply and score a rectangle.
+--judge <dir> [--ours A|B, default B since iteration 3]: our side = our 1600x900 screenshots of the whole window on a guitar-solo
+  loop (iteration 5: the fresh load with its guidance, a box being drawn with the live readout next to it, the box
+  fine-adjusted with the keys, and the Bigger map with the box and its readout); the other side = spectral and region
   views of a reference audio editor (screenshots in the folders given by --ref-dir), cropped to the picture (no
   product names or logos) and placed on a 1600x900 canvas. Labels are neutral (A-<n>.png, B-<n>.png).
 """
@@ -56,13 +57,14 @@ def user_test(exe, out, seed):
         env = private_env(tmp)
         for i, name in enumerate(order, 1):
             png = os.path.join(out, "%02d.png" % i)
-            run(exe, env, ["--load", os.path.join(SET, name, "mixture.wav"), "--no-audio", "--window", "1600x900", "--loop", "0:25",
-                           "--isolate", "f=20-20000", "--isolate-map-shot", png, "--isolate-map-shot-size", "1600x900", "--exit-after", "0.1"])
+            run(exe, env, ["--load", os.path.join(SET, name, "mixture.wav"), "--no-audio", "--loop", "0:25", "--isolate-panel", "open",
+                           "--window", "1600x900", "--screenshot", png])
             key["%02d.png" % i] = name
             print("user", png, flush=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    json.dump(dict(images=key, note="the loop is the whole excerpt (0:25); Isolate at full range; no model"),
+    json.dump(dict(images=key, note="the loop is the whole excerpt (0:25); the Isolate panel opened in the fresh-install state "
+                                    "(nothing else set); whole app window at 1600x900; no model"),
               open(os.path.join(out, "key.json"), "w", encoding="utf-8"), indent=1)
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(out, "HOWTO-score.md"), "w", encoding="utf-8") as f:
@@ -71,15 +73,16 @@ def user_test(exe, out, seed):
 
 HOWTO = r"""# How to apply and score a rectangle on a solo map
 
-Each image `NN.png` is the solo map of one excerpt as a fresh install shows it (no separation model): frequency
-across on a log axis (note names, a tick per semitone, Hz below), stereo position down (L at the top = -1, C in the
-middle = 0, R at the bottom = +1, ticks every 0.1, dotted lines at -0.5 / +0.5); bright = loud, amber = likely guitar (scaled per map: the most amber cells are the ones the analysis rates most likely guitar in this excerpt),
-and the boxes numbered 1 2 3 are the app's own guesses of where the guitar sounds most alone (1 = its best guess,
-labeled with its notes). While no region is drawn (as in these images) the app lights those boxes from inside and
-dims the rest of the map a little: dimmed amber is guitar that shares its cells with the band.
-Pick the rectangle you would keep for the guitar solo: low Hz, high Hz, and the stereo range from the top edge
-(pan left, -1 = fully left) to the bottom edge (pan right, +1 = fully right); C is 0. A tight box around a bright
-amber spot isolates more than a big box around all of the amber.
+Each image `NN.png` is the whole app window (1600x900) right after one 25 s guitar excerpt was loaded with the whole
+excerpt as the loop and the Isolate panel opened, as a fresh install shows it (no separation model, nothing else
+set). The solo map is the picture in the lower left: frequency across on a log axis (note names, a tick per
+semitone, Hz below), stereo position down (L at the top = -1, C in the middle = 0, R at the bottom = +1, ticks every
+0.1, dotted lines at -0.5 / +0.5); bright = loud, amber = likely guitar (scaled per map). The boxes numbered 1 2 3
+are the app's own suggestions (1 = its best guess, labeled "start here" with its notes; the line above the map gives
+box 1's estimated isolation and how much of the guitar it keeps); while no box is chosen the app lights them and
+dims the rest of the map a little. The faint dotted outline is the band the handles hold before any box is chosen.
+The person taking the test picks the rectangle they would keep for the guitar solo: low Hz, high Hz, and the stereo
+range from the top edge (pan left, -1 = fully left) to the bottom edge (pan right, +1 = fully right); C is 0.
 
 ## Score a rectangle (true stems, through the app's own mask)
 
@@ -117,15 +120,14 @@ def judge(exe, out, ref_dirs, ours="B"):
     try:
         env = private_env(tmp)
         solo = os.path.join(SET, "AlbumDB - Take On The Seas", "mixture.wav")
-        base = ["--load", solo, "--no-audio", "--window", "1600x900", "--loop", "0:25"]
-        drag = ["--isolate-map-drag", "245@-0.58>315@-0.24:12"]   # iteration 4: onto the lit spot 2 (254-302 Hz, L side)
+        base = ["--load", solo, "--no-audio", "--window", "1600x900", "--loop", "0:25", "--isolate-panel", "open"]
+        drag = ["--isolate-map-drag", "230@-0.62>340@-0.12:12"]   # a box drawn around the lit spot 1 (L side)
         keys = ["--isolate-map-keys", "right-edge,down,shift+up,high,right,shift+left"]
         shots = [
-            ("%s-1.png" % ours, ["--isolate", "f=20-20000", "--isolate-map"], "screenshot"),
-            ("%s-2.png" % ours, ["--isolate-map"] + drag, "screenshot"),
-            ("%s-3.png" % ours, ["--isolate-map"] + drag + keys, "screenshot"),
-            ("%s-4.png" % ours, ["--isolate", "f=20-20000"], "map"),
-            ("%s-5.png" % ours, drag + keys, "map"),
+            ("%s-1.png" % ours, [], "screenshot"),                                                      # fresh load: the guidance
+            ("%s-2.png" % ours, drag + ["--isolate-map-readout", "on"], "screenshot"),                  # a box being drawn, its live readout
+            ("%s-3.png" % ours, drag + keys + ["--isolate-map-readout", "on"], "screenshot"),           # fine-adjust with the keys
+            ("%s-4.png" % ours, ["--isolate-map-big", "on"] + drag + ["--isolate-map-readout", "on"], "screenshot"),   # Bigger map
         ]
         for name, extra, kind in shots:
             if kind == "screenshot":
@@ -150,12 +152,11 @@ def judge(exe, out, ref_dirs, ours="B"):
         print("judge %s-%d.png" % (other, i), flush=True)
     with open(os.path.join(out, "README.md"), "w", encoding="utf-8") as f:
         f.write("# Side by side\n\nTwo ways of showing where the sounds of a recording sit, to choose a region to keep by eye.\n\n"
-                "Side {o}: all 1600x900, one guitar-solo excerpt with the whole 25 s excerpt as the loop, no separation model.\n"
-                "- {o}-1: the whole window, the map before any region is drawn.\n"
-                "- {o}-2: the whole window, a region dragged on the map.\n"
-                "- {o}-3: the whole window, that region fine-adjusted with the keys (an edge selected, the key hint shown).\n"
-                "- {o}-4: the map alone (its own drawing at 1600x900), no region yet.\n"
-                "- {o}-5: the map alone, the dragged and fine-adjusted region.\n\n"
+                "Side {o}: all 1600x900 screenshots of the whole window, one guitar-solo excerpt with the whole 25 s excerpt as the loop, no separation model.\n"
+                "- {o}-1: right after loading, the panel opened: the suggested boxes lit, box 1's notes and estimate.\n"
+                "- {o}-2: a box being drawn on the map, with the live readout next to it (isolation, how much of the guitar it keeps).\n"
+                "- {o}-3: that box fine-adjusted with the keys (an edge selected, the key hint shown), the readout updated.\n"
+                "- {o}-4: the same box with the bigger map (the map takes the waveform's room).\n\n"
                 "Side {t}: {t}-1 .. {t}-{n}, spectral and region views with selections, cropped to the picture and placed on a 1600x900 canvas.\n"
                 .format(o=ours, t=other, n=len(REF_CROPS)))
 

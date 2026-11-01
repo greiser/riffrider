@@ -152,6 +152,17 @@ public:
     // "Hear what's removed": a listening check (not saved; off when the panel closes).
     void setRemoved(bool on);
     void setLiveDrag(bool on);                        // a region drag on the map is under way
+    bool liveDrag() const { return m_liveDrag; }
+    // Iteration 5: no box chosen yet for this song (a fresh load, a new song): the map shows its guidance (the lit
+    // spots, "start here") instead of a box for the band the handles hold (that band is outlined faintly). Any change
+    // of the band or the region (a drag, a spot, a preset, a fit, typed Hz, a nudge) ends it.
+    bool guiding() const { return m_guide && m_view == View::Map; }
+    void setGuiding(bool on);
+    // Iteration 5: "Bigger map": the map takes the waveform's place on the Practice tab (Map view only; never saved).
+    bool bigMap() const { return m_bigMap && m_view == View::Map; }
+    void setBigMap(bool on);
+    ui::Button* bigMapChip() const { return m_bigBtn; }
+    std::function<void()> onLayoutWanted;             // the panel wants another share of the column (Bigger map)
     bool removed() const { return m_p.removed; }
     MapView* mapView() const { return m_map; }
     ui::Button* removedChip() const { return m_removedBtn; }
@@ -261,6 +272,12 @@ private:
     ui::Segmented* m_viewSeg = nullptr;
     ui::Button* m_removedBtn = nullptr;
     ui::Button* m_louderBtn = nullptr;
+    ui::Button* m_bigBtn = nullptr;
+    wxBoxSizer* m_amtRow = nullptr;
+    wxBoxSizer* m_chipRow = nullptr;
+    wxSizerItem* m_chipRowItem = nullptr;
+    bool m_guide = true;
+    bool m_bigMap = false;
     wxSizerItem* m_specItem = nullptr;
     wxSizerItem* m_panViewItem = nullptr;
     wxSizerItem* m_mapItem = nullptr;

@@ -42,7 +42,8 @@
 //   --isolate-listen-spot <HZ@PAN>   hold the right button on the map at this spot (screenshots)
 //   --isolate-spot <N>            click the map's numbered spot N (1 = the best guess): it becomes the region
 //                                 (iteration 2; the dump lists the spots and their estimated gain)
-//   --isolate-drag-test <kind>    latency: region | stereo drags on the map during playback (render-ahead thread
+//   --isolate-drag-test <kind>    latency: region | stereo drags on the map, Hear removed toggled (removed), the spot
+//                                 listening spot following the pointer (spot), during playback (render-ahead thread
 //                                 paced like a device), each move timed until the audio thread picks it up;
 //                                 --isolate-drag-wav <wav> writes what the paced callbacks played
 #include "app/AppContext.h"
@@ -1073,6 +1074,56 @@ void SelfTest(CliContext& c)
                 const bool lOn = ip->louder() && ip->louderChip()->checked();
                 ip->setLouder(false);
                 t.check(lOn && !ip->louder() && !ip->filter().params().removed, "Louder here toggles (the picture only)");
+                // iteration 5: every spot keeps the guitar's tone (its estimated keep at least kSpotMinKeepDb, spots 2 and 3
+                // may fall back when nothing apart from spot 1 keeps that much)
+                {
+                    const bool keep1 = !sm.spots.empty() && sm.spots[0].keepDb >= kSpotMinKeepDb - 1e-6;
+                    std::snprintf(buf, sizeof buf, "spot 1 keeps %.1f dB (want >= %.1f), estimated %+.1f dB; spots 2 / 3 keep %.1f / %.1f dB",
+                                  sm.spots.empty() ? -99.0 : sm.spots[0].keepDb, kSpotMinKeepDb, sm.spots.empty() ? 0.0 : sm.spots[0].gainDb,
+                                  sm.spots.size() > 1 ? sm.spots[1].keepDb : -99.0, sm.spots.size() > 2 ? sm.spots[2].keepDb : -99.0);
+                    t.check(keep1, "solo map: spot 1 keeps the guitar's tone (not one tight cell)", buf);
+                }
+                // iteration 5: a fresh load shows the guidance (lit spots, spot 1's caption clear of the others) although the
+                // handles hold the default band; a drag shows the live readout and ends the guidance
+                {
+                    Params d;
+                    d.on = true;
+                    ip->setParams(d, false);
+                    ip->setGuiding(true);
+                    double li = 0, lo5 = 0;
+                    const bool ran = ip->mapView()->measureSpotLight(wxSize(1600, 900), li, lo5);
+                    ip->mapView()->paintAt(wxSize(1600, 900));
+                    const bool cap = !ip->mapView()->captionRect().IsEmpty() && ip->mapView()->captionClear();
+                    std::snprintf(buf, sizeof buf, "default band %s - %s, guiding %d, spot 1 %.1f vs %.1f outside, caption shown and clear %d",
+                                  FormatHz(ip->params().lowHz).c_str(), FormatHz(ip->params().highHz).c_str(), int(ip->guiding()), li, lo5, int(cap));
+                    t.check(ran && ip->guiding() && li > 1.5 * lo5 && cap, "solo map: a fresh load shows the lit spots and 'start here', not the default band", buf);
+                    MapView* mv = ip->mapView();
+                    mv->simulatePress(800.0, -0.3);
+                    for (int k = 1; k <= 6; ++k) mv->simulateMove(800.0 * std::pow(2.0, k / 6.0), -0.3 + 0.08 * k);
+                    mv->paintAt(wxSize(1600, 900));
+                    const wxRect ro = mv->readoutRect(), pl5 = mv->plotAt();
+                    const bool during = !ro.IsEmpty() && pl5.Contains(ro);
+                    mv->simulateRelease();
+                    mv->paintAt(wxSize(1600, 900));
+                    const bool after = mv->readoutRect().IsEmpty() && !ip->guiding() && ip->params().panOn;
+                    std::snprintf(buf, sizeof buf, "readout during the drag %dx%d at %d,%d inside the plot %d; gone after %d; guiding after %d", ro.width, ro.height,
+                                  ro.x, ro.y, int(during), int(mv->readoutRect().IsEmpty()), int(ip->guiding()));
+                    t.check(during && after, "solo map: the live readout shows while a box is drawn, the guidance ends with it", buf);
+                }
+                // iteration 5: Bigger map: the map takes the waveform's place, and gives it back
+                {
+                    const int h0 = ip->mapView()->GetSize().y;
+                    ip->setBigMap(true);
+                    wxTheApp->Yield(true);
+                    const int h1 = ip->mapView()->GetSize().y;
+                    const bool hid = !pp->waveform()->IsShown();
+                    ip->setBigMap(false);
+                    wxTheApp->Yield(true);
+                    const int h2 = ip->mapView()->GetSize().y;
+                    std::snprintf(buf, sizeof buf, "map height %d -> %d (waveform hidden %d) -> %d (waveform shown %d)", h0, h1, int(hid), h2, int(pp->waveform()->IsShown()));
+                    t.check(hid && h1 > h0 + 100 && pp->waveform()->IsShown() && h2 < h1 - 100 && std::abs(h2 - h0) <= 30,   // (stems loading meanwhile can re-lay out the tool row)
+                             "Bigger map: the map takes the waveform's room and gives it back", buf);
+                }
             }
             // the map draws Fit / preset regions: a preset sets a full-width region
             ip->applyPreset("rhythm");
@@ -1097,8 +1148,13 @@ void SelfTest(CliContext& c)
 // the next hop it computed). The render-ahead thread runs as with a device, its consumer paced like a
 // device's 10 ms callbacks (the device itself is closed for the test), so it works without speakers.
 // ---------------------------------------------------------------------------
-bool DragLatencyTest(CliContext& c, IsolatePanel* ip, bool stereo)
+// Iteration 5: also "removed" (Hear removed toggled on and off at every 30 ms step, a region drawn: a stress test,
+// each toggle glides) and "spot" (the right button held on the map: the spot listening follows the pointer, released and pressed
+// again now and then); every map change is painted at once (the live readout of a drag included), as the UI does.
+enum class LiveKind { Region, Stereo, Removed, Spot };
+bool DragLatencyTest(CliContext& c, IsolatePanel* ip, LiveKind kind)
 {
+    const bool stereo = kind == LiveKind::Stereo;
     using Clock = std::chrono::steady_clock;
     auto& eng = c.app.engine();
     if (eng.length() <= 0) { c.fail("--isolate-drag-test: load a song"); return false; }
@@ -1117,6 +1173,7 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, bool stereo)
     const int64_t start = eng.position();
     // the region before the drag, then the press inside it
     if (stereo) ip->setRegion(400.0, 2500.0, -0.9, -0.3, false);
+    else if (kind == LiveKind::Removed) ip->setRegion(400.0, 2500.0, -0.5, 0.5, false);
     else ip->setRegion(250.0, 750.0, -0.5, 0.5, false);
     f.snap();
     std::atomic<bool> stop{false};
@@ -1138,7 +1195,9 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, bool stereo)
     std::this_thread::sleep_for(std::chrono::milliseconds(500));   // playing, the FIFO primed
     MapView* mv = ip->mapView();
     const double hz0 = stereo ? 1000.0 : std::sqrt(250.0 * 750.0), pan0 = stereo ? -0.6 : 0.0;   // inside the region: a move
-    mv->simulatePress(hz0, pan0, true);   // Shift: free, so every move changes the region
+    if (kind == LiveKind::Region || kind == LiveKind::Stereo) mv->simulatePress(hz0, pan0, true);   // Shift: free, so every move changes the region
+    if (kind == LiveKind::Spot) mv->simulatePress(300.0, -0.2, false, true);                        // the right button held
+    double paintMax = 0;
     std::vector<double> lat;
     std::string sweep;
     int missed = 0;
@@ -1147,8 +1206,22 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, bool stereo)
         const double hz = stereo ? hz0 : hz0 * std::pow(3000.0 / 500.0, u), pan = stereo ? pan0 + 1.2 * u : pan0;
         const auto tIn = Clock::now();
         const int64_t tInNs = std::chrono::duration_cast<std::chrono::nanoseconds>(tIn.time_since_epoch()).count();
-        mv->simulateMove(hz, pan, true);
+        if (kind == LiveKind::Region || kind == LiveKind::Stereo) {
+            mv->simulateMove(hz, pan, true);
+        } else if (kind == LiveKind::Removed) {
+            ip->setRemoved(i % 2 == 1);   // on, off, on, ... (each a glided change)
+        } else {   // the spot listening: the pointer moves across the map; every 25th step it is released and pressed again
+            const double sh = 300.0 * std::pow(2000.0 / 300.0, u), sp = -0.2 + 0.6 * u;
+            if (i % 25 == 0) { mv->simulateRelease(); mv->simulatePress(sh, sp, false, true); }
+            else mv->simulateMove(sh, sp);
+        }
         const double handlerMs = std::chrono::duration<double, std::milli>(Clock::now() - tIn).count();
+        {   // paint now, as the UI would (the readout next to the box while dragging)
+            const auto tp = Clock::now();
+            mv->Refresh(false);
+            mv->Update();
+            paintMax = std::max(paintMax, std::chrono::duration<double, std::milli>(Clock::now() - tp).count());
+        }
         if (handlerMs > 20) Log("isolate-drag-test: move %d: the UI handler took %.1f ms", i, handlerMs);
         const uint64_t seq = f.paramSeq();
         bool got = false;
@@ -1174,7 +1247,8 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, bool stereo)
         if (next - Clock::now() > std::chrono::milliseconds(3)) std::this_thread::sleep_until(next - std::chrono::milliseconds(2));
         while (Clock::now() < next) std::this_thread::yield();
     }
-    mv->simulateRelease();
+    if (kind == LiveKind::Removed) ip->setRemoved(false);
+    else mv->simulateRelease();
     std::this_thread::sleep_for(std::chrono::milliseconds(300));
     stop = true;
     audio.join();
@@ -1194,9 +1268,10 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, bool stereo)
     const double mx = sorted.empty() ? 0 : sorted.back();
     const int over = int(std::count_if(lat.begin(), lat.end(), [](double v) { return v >= 50.0; }));
     const bool pass = missed == 0 && over == 0 && !lat.empty();
+    static const char* kName[] = {"region", "stereo-range", "Hear removed toggle", "spot listening"};
     Log("isolate-drag-test: %s drag, %zu moves picked up by the audio thread (%d missed): input to audio thread mean %.2f ms, p95 %.2f ms, "
-        "max %.2f ms, %d at or over 50 ms; render-ahead FIFO %.0f ms after that; RESULT %s",
-        stereo ? "stereo-range" : "region", lat.size(), missed, mean, p95, mx, over, eng.renderAheadMs(), pass ? "PASS" : "FAIL");
+        "max %.2f ms, %d at or over 50 ms; render-ahead FIFO %.0f ms after that; map painted after each move, max %.1f ms; RESULT %s",
+        kName[int(kind)], lat.size(), missed, mean, p95, mx, over, eng.renderAheadMs(), paintMax, pass ? "PASS" : "FAIL");
     Log("isolate-drag-test: sweep %s", sweep.c_str());
     if (!pass) { c.fail("--isolate-drag-test: a move took 50 ms or more to reach the audio thread, or never did"); return false; }
     return true;
@@ -1234,16 +1309,53 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-map-stem", "dev: the solo map's guitar highlight from this WAV (a split song's guitar stem)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-contrast", "solo map: measure the contrast against the rest of the song outside the loop: on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-louder", "solo map: Louder here (hatch what is louder in the loop than in the rest of the song): on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-big", "solo map: Bigger map (the map takes the waveform's place): on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-readout", "solo map: show the live readout as during a drag (screenshots): on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-dump", "write the solo map's cells and timing as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-drag", "drags on the solo map: \"HZ@PAN>HZ@PAN[:steps][!],...\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-keys", "keys to the solo map: \"tab,left,right,up,down,shift+up\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-removed", "Hear what's removed: on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-listen-spot", "hear just the spot HZ@PAN of the map (as the right button held there)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-spot", "click the solo map's numbered spot N (1 = the best guess): it becomes the region", wxCMD_LINE_VAL_STRING);
-    p.AddLongOption("isolate-drag-test", "latency of map drags during playback: region | stereo", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-drag-test", "latency of map changes during playback: region | stereo | removed | spot", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-drag-wav", "with --isolate-drag-test: write what the paced callbacks played (float WAV)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-share-dump", "dev: write the learned guitar share (and its features) of seconds A:B as raw float32: \"A:B=file\"",
                     wxCMD_LINE_VAL_STRING);
+}
+
+// Iteration 5: where the map sits in the main window's client area (what --screenshot captures), for measurements
+// on screenshots (eval/map_pixels.py): the map window, its plot, the spots' numbers, spot 1's caption, the readout.
+std::string MapLayoutJson(CliContext& c, IsolatePanel* ip)
+{
+    MapView* v = ip->mapView();
+    c.frame.Layout();
+    v->Refresh(false);
+    v->Update();   // paint now: the badges, caption and readout rectangles are where the last paint put them
+    auto toWin = [&](wxRect r) {
+        if (r.IsEmpty()) return std::string("null");
+        const wxPoint a = c.frame.ScreenToClient(v->ClientToScreen(r.GetTopLeft()));
+        char b[96];
+        std::snprintf(b, sizeof b, "[%d, %d, %d, %d]", a.x, a.y, r.width, r.height);
+        return std::string(b);
+    };
+    std::string badges = "[";
+    for (size_t i = 0; i < v->badgeRects().size(); ++i) badges += (i ? ", " : "") + toWin(v->badgeRects()[i]);
+    badges += "]";
+    return "{\"shown\": " + std::string(v->IsShownOnScreen() ? "true" : "false") + ", \"view\": " + toWin(wxRect(wxPoint(0, 0), v->GetClientSize())) +
+           ", \"plot\": " + toWin(v->plot()) + ", \"badges\": " + badges + ", \"caption\": " + toWin(v->captionRect()) +
+           ", \"readout\": " + toWin(v->readoutRect()) + "}";
+}
+
+// Iteration 5: what the live readout says for the current region (the map's estimate), null without a map.
+std::string RegionEstimateJson(IsolatePanel* ip)
+{
+    const auto m = ip->soloMap();
+    const Params& q = ip->params();
+    double g = 0, k = 0;
+    if (!m || !EstimateRegionGain(*m, q.lowHz, q.highHz, q.panOn ? q.panLo : -1.0, q.panOn ? q.panHi : 1.0, g, &k)) return "null";
+    char b[160];
+    std::snprintf(b, sizeof b, "{\"gainDb\": %.3f, \"keepDb\": %.3f, \"source\": \"%s\"}", g, k, m->source.c_str());
+    return b;
 }
 
 void Apply(CliContext& c)
@@ -1480,6 +1592,16 @@ void Apply(CliContext& c)
         if (*s != "on" && *s != "off") { c.fail("--isolate-map-louder: on | off"); return; }
         ip->setLouder(*s == "on");
     }
+    if (auto s = c.str("isolate-map-big")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-map-big: on | off"); return; }
+        if (!pp->isolateShown()) { const Params keep = ip->params(); pp->showIsolate(true); ip->setParams(keep, false); ip->filter().snap(); }
+        if (!c.has("isolate-view")) ip->setView(IsolatePanel::View::Map);
+        ip->setBigMap(*s == "on");
+    }
+    if (auto s = c.str("isolate-map-readout")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-map-readout: on | off"); return; }
+        ip->mapView()->setForceReadout(*s == "on");
+    }
     if (auto s = c.str("isolate-map-stem")) {
         DecodeResult r = DecodeAudioFile(*s);
         if (!r.audio) { c.fail("--isolate-map-stem: cannot read " + *s + ": " + r.error); return; }
@@ -1526,6 +1648,16 @@ void Apply(CliContext& c)
             arr("guitarFrac", m.guitarFrac);
             arr("contrast", m.contrast);
             arr("readyHighlight", m.readyHighlight);
+            {   // the spot estimate (iteration 5: for the readout calibration and the spot study in eval/)
+                auto arrD = [&](const char* name, const std::vector<double>& v) {
+                    o << ",\n  \"" << name << "\": [";
+                    for (size_t i = 0; i < v.size(); ++i) { char b[32]; std::snprintf(b, sizeof b, "%s%.6g", i ? "," : "", v[i]); o << b; }
+                    o << "]";
+                };
+                o << ",\n  \"spotQ\": " << kSpotQ << ", \"spotBins\": " << kShareBins;
+                arrD("spotG", m.spotG);
+                arrD("spotR", m.spotR);
+            }
             o << "\n}\n";
             Log("isolate-map-dump: %s", out->c_str());
         }
@@ -1622,8 +1754,9 @@ void Apply(CliContext& c)
         Log("isolate-map-shot: %dx%d -> %s", w, h, s->c_str());
     }
     if (auto s = c.str("isolate-drag-test")) {
-        if (*s != "region" && *s != "stereo") { c.fail("--isolate-drag-test: region | stereo"); return; }
-        if (!DragLatencyTest(c, ip, *s == "stereo")) return;
+        const LiveKind k = *s == "stereo" ? LiveKind::Stereo : *s == "removed" ? LiveKind::Removed : *s == "spot" ? LiveKind::Spot : LiveKind::Region;
+        if (*s != "region" && *s != "stereo" && *s != "removed" && *s != "spot") { c.fail("--isolate-drag-test: region | stereo | removed | spot"); return; }
+        if (!DragLatencyTest(c, ip, k)) return;
     }
 
     if (auto s = c.str("isolate-apply")) {
@@ -1661,6 +1794,17 @@ void Apply(CliContext& c)
         }
         Log("isolate-batch: %d settings applied", n);
     }
+    // Iteration 5: a screenshot of the open panel in Map view waits for the finished map (its spots), like the
+    // waveform's spectral views wait for their analysis; nothing else changes (no region, no setting).
+    if (c.has("screenshot") && pp->isolateShown() && ip->view() == IsolatePanel::View::Map) {
+        const auto have = ip->soloMap();
+        if (!have || !have->done) {
+            const SoloMap m = ip->buildMapNow();
+            Log("isolate-map: built for the screenshot (%s, %zu spots, finished %.3f s)", m.source.c_str(), m.spots.size(), m.seconds);
+        }
+        pp->Layout();
+        wxTheApp->Yield(true);
+    }
     if (c.has("isolate-selftest")) SelfTest(c);
     if (auto s = c.str("isolate-report")) {
         std::ofstream o(std::filesystem::u8path(*s));
@@ -1671,6 +1815,9 @@ void Apply(CliContext& c)
           << ",\n  \"view\": \"" << (ip->view() == IsolatePanel::View::Map ? "map" : "spectrum") << "\""
           << ",\n  \"removed\": " << (ip->removed() ? "true" : "false") << ",\n  \"spotListening\": " << (ip->spotListening() ? "true" : "false")
           << ",\n  \"mapStage\": " << ip->mapView()->shownStage()
+          << ",\n  \"guiding\": " << (ip->guiding() ? "true" : "false") << ",\n  \"bigMap\": " << (ip->bigMap() ? "true" : "false")
+          << ",\n  \"layout\": " << MapLayoutJson(c, ip)
+          << ",\n  \"regionEstimate\": " << RegionEstimateJson(ip)
           << ",\n  \"snap\": " << (ip->snap() ? "true" : "false") << ",\n  \"band\": \"" << ip->bandSummary() << "\",\n  \"notesInBand\": \""
           << ip->notesSummary() << "\"";
         const FitResult& r = ip->lastFit();

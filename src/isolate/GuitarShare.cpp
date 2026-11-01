@@ -416,6 +416,12 @@ bool EstimateShareImpl(const AudioData& mix, int64_t a, int64_t b, ShareMap& out
             pass(stride, coarse);
             fill(stride);
         }
+        if (opt.finalStride > 0 && opt.finalStride < stride) {
+            if (cancel && *cancel) return false;
+            if (opt.onSecond) opt.onSecond(out);
+            pass(opt.finalStride, stride);
+            fill(opt.finalStride);
+        }
     } else {
         pass(stride, 0);
         fill(stride);

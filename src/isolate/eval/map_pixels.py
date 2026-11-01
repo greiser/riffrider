@@ -1,0 +1,78 @@
+"""Pixel AUC of the solo map as the player sees it (round 7 iteration 5; dev-only, never shipped).
+
+The amber is measured from a screenshot of the WHOLE app window (--screenshot, the real Isolate panel at its own
+size, whatever the map draws over it: the veil and the lit spots of the fresh-load guidance, the numbers, the
+caption, grid lines), not from the app's cell values. The map's plot rectangle in the window comes from
+--isolate-report (layout.plot, window client pixels = screenshot pixels). Each map cell (one semitone x 0.08 of
+stereo position) is the block of plot pixels it covers; its amber is the median over the inner 60 % of the block of
+(R - B) / (R + G + B) after taking off the plot's dark ground (10, 12, 16) (a hue measure: the veil darkens a pixel
+but keeps its hue). Truth per cell, as in
+fit_eval.py's map rows: the TRUE guitar stem louder than the rest there (cells recomputed from the mix independently
+of the app, fit_eval.map_cells); cells within 50 dB of the loudest count. ROC AUC of the measured amber.
+
+Usage (per excerpt; the dump and report from the same build and loop):
+  python map_pixels.py --track "<excerpt folder>" --shot shot.png --report report.json --dump map.json [--json out.json]
+"""
+import argparse, json, os, sys
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fit_eval as fe   # noqa: E402
+
+
+def cell_amber(img, plot, cols, rows, inner=0.6):
+    x0, y0, w, h = plot
+    a = np.zeros(rows * cols)
+    rgb = img[..., :3].astype(np.float64) - np.array([10.0, 12.0, 16.0])   # the plot's ground (IsolateMapView.cpp buildImage)
+    hue = (rgb[..., 0] - rgb[..., 2]) / np.maximum(np.abs(rgb).sum(-1), 3.0)
+    for r in range(rows):
+        ya, yb = y0 + r * h / rows, y0 + (r + 1) * h / rows
+        m = (yb - ya) * (1 - inner) / 2
+        ys = slice(int(np.ceil(ya + m)), max(int(np.ceil(ya + m)) + 1, int(np.floor(yb - m))))
+        for c in range(cols):
+            xa, xb = x0 + c * w / cols, x0 + (c + 1) * w / cols
+            mx = (xb - xa) * (1 - inner) / 2
+            xs = slice(int(np.ceil(xa + mx)), max(int(np.ceil(xa + mx)) + 1, int(np.floor(xb - mx))))
+            a[r * cols + c] = float(np.median(hue[ys, xs]))
+    return a
+
+
+def pixel_auc(track, shot, report, dump, work=None, tr=None):
+    from PIL import Image
+    from sklearn.metrics import roc_auc_score
+    import tempfile
+    rep = json.load(open(report, encoding="utf-8"))
+    mp = json.load(open(dump, encoding="utf-8"))
+    plot = rep["layout"]["plot"]
+    img = np.asarray(Image.open(shot).convert("RGB"))
+    tmp = work or tempfile.mkdtemp(prefix="mappix_")
+    tr = tr or fe.Track(track, tmp)
+    E, EG, ER = fe.map_cells(tr, mp)
+    vis = E > E.max() * 10 ** (-mp["visibleDb"] / 10)
+    y = (EG > ER)[vis]
+    amb = cell_amber(img, plot, mp["cols"], mp["rows"])[vis]
+    cell = np.array(mp["highlight"])[vis]
+    out = dict(track=track, plot=plot, auc_pixels=float(roc_auc_score(y, amb)), auc_cells=float(roc_auc_score(y, cell)),
+               visible=int(vis.sum()), guitar=int(y.sum()), guiding=rep.get("guiding"))
+    if not work:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--track", required=True)
+    ap.add_argument("--shot", required=True)
+    ap.add_argument("--report", required=True)
+    ap.add_argument("--dump", required=True)
+    ap.add_argument("--json", default="")
+    a = ap.parse_args()
+    r = pixel_auc(a.track, a.shot, a.report, a.dump)
+    print(json.dumps(r))
+    if a.json:
+        json.dump(r, open(a.json, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

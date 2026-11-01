@@ -61,6 +61,10 @@ struct ShareOptions {
     // Progressive (the solo map): first the trees on every (3 x stride)-th frame, this is called with that
     // (interpolated) map, then the frames in between down to the stride.
     std::function<void(const ShareMap&)> onFirst;
+    // Iteration 5 (the map's spots): after the stride pass, call onSecond with that map and then run the trees on the
+    // frames in between down to finalStride (1 = every frame). 0 = stop at the stride.
+    int finalStride = 0;
+    std::function<void(const ShareMap&)> onSecond;
 };
 bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const ShareOptions& opt,
                          const std::atomic<bool>* cancel = nullptr);

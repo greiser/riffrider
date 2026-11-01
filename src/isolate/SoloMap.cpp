@@ -105,6 +105,25 @@ constexpr double kSpotLoMidi = 28.0;                 // E1 (41 Hz)
 constexpr double kSpotHiHz = 11000.0;
 constexpr int kSpotMinHalf = 6, kSpotMaxHalf = 72;   // 3 .. 36 semitones, in half-semitone steps
 constexpr int kSpotMinQ = 6, kSpotStepQ = 2;         // at least 0.24 wide, on a 0.08 grid (the map's rows)
+// Iteration 5: a spot must keep the guitar's tone. The best box by isolation alone is usually one tight cell that keeps
+// a twentieth of the guitar or less (spot 1 of iteration 4: -21 dB of the guitar kept on average, and +0.5 dB on No More
+// Mr Nice Guy, where it sat on almost no guitar); a player who follows it hears a thin sliver. So every spot is the
+// best box by the estimated isolation among the boxes that keep at least kSpotMinKeepDb of the loop's estimated guitar
+// (spots 2 and 3 fall back to kSpotFallbackKeepDb, then to any box, when no box apart from the earlier spots keeps that
+// much). Measured on the 13 eval excerpts with the true stems through a model of the filter's mask
+// (src/isolate/eval/spot_study.py; results/spot_study.md).
+constexpr double kSpotFallbackKeepDb = -15.0;   // kSpotMinKeepDb: SoloMap.h
+// The estimate itself (iteration 5): each bin-frame's OWN learned share (the map's per-frame shares; its last pass runs
+// the trees on every frame), sharpened by a logistic of kSpotSharpen x its log-odds (a share of 0.7 counts as 0.98,
+// 0.3 as 0.02). The trees' shares are soft (a guitar-dominant bin often scores 0.6 - 0.7), which spread the estimated
+// guitar over every box and made every box's estimate look alike (spot 1 read +4 to +8 dB where the true gains were +7 to
+// +30); the share pooled per cell over the loop (iterations 2 - 4) also mixes the frames where the guitar plays with the
+// ones where it rests. With the guitar stem each bin-frame's share is the stem's power over the mix's, not sharpened.
+// kSpotSharpen and kSpotMinKeepDb were chosen together on the eval excerpts (sharpening 3 to 5 x keep -6.5 to
+// -9 dB; spot_study.md). On 29 windows of the same songs outside the excerpts (where the guitar is loudest, mostly not a
+// solo) the sharpening isolates more too (spot 1 +7.1 against +5.1 dB) but keeps much less than the estimate says
+// (-14.2 dB at an estimated -7.5): there the trees take other parts for guitar.
+// (kSpotSharpen: SoloMap.h)
 
 int BinAt(double hz) { return std::clamp(int(std::ceil(hz / (double(kEngineSampleRate) / kN))), 1, kB); }
 double HzOfMidi(double midi) { return 440.0 * std::exp2((midi - 69.0) / 12.0); }
@@ -205,14 +224,18 @@ void FindSpots(SoloMap& m)
             if (lo < o.highHz * 0.9999 && hi > o.lowHz * 1.0001 && pl < o.panHi - 1e-9 && ph > o.panLo + 1e-9) return true;
         return false;
     };
-    for (int pass = 0; pass < kMapSpots; ++pass) {
+    const double minKeep[3] = {kSpotMinKeepDb, kSpotFallbackKeepDb, -1000.0};
+    for (int pass = 0, tier = 0; pass < kMapSpots && tier < 3;) {
         double best = 0;
         MapSpot bs;
+        const double needG = gt * std::pow(10.0, minKeep[tier] / 10.0);   // the guitar a box must keep (estimated)
         for (size_t i = 0; i < bands.size(); ++i) {
             const double* cg = colG.data() + i * W;
             const double* cr = colR.data() + i * W;
+            if (kRestPow * gt + cg[kSpotQ] < needG) continue;   // even the whole width of this band keeps too little
             for (size_t j = 0; j < pans.size(); ++j) {
                 const double sg = kRestPow * gt + PanSum(cg, pans[j]);
+                if (sg < needG) continue;
                 const double sr = kRestPow * rt + PanSum(cr, pans[j]);
                 const double v = sg / sr;   // the ratio (no log in the inner loop)
                 if (v <= best) continue;
@@ -225,9 +248,11 @@ void FindSpots(SoloMap& m)
                 bs.keepDb = 10.0 * std::log10(sg / gt);
             }
         }
-        if (best <= 0) break;
+        if (best <= 0) { ++tier; continue; }   // nothing keeps that much apart from the earlier spots: relax
         bs.gainDb = 10.0 * std::log10(best) - grr0;
         m.spots.push_back(bs);
+        ++pass;
+        tier = 0;
     }
 }
 
@@ -360,15 +385,23 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     // above +5 dB, against the pooled share's numbers in results/fit_eval.md). Measured too and not kept: the
     // stereo position from the filter's own analysis (hop 512) instead of the map's: no better (+12.6 dB mean),
     // and 0.1-0.3 s more before the first highlight.
-    auto spotsFrom = [&]() {
+    // `frameShare` (frames x kB): each bin-frame's guitar share (the learned share's own, sharpened, or the stem's).
+    auto spotsFrom = [&](const std::vector<float>& frameShare, bool sharpen) {
         const auto ts = Clock::now();
         std::vector<double> g(size_t(kSpotQ) * kB, 0.0), rr(size_t(kSpotQ) * kB, 0.0);
+        const double a = kSpotSharpen;
+        float lut[1025];   // the sharpened share on a 1/1024 grid (the logistic is smooth; the error is < 0.002)
+        for (int t = 0; t <= 1024; ++t) {
+            const double x = std::clamp(t / 1024.0, 1e-4, 1.0 - 1e-4);
+            lut[t] = sharpen ? float(1.0 / (1.0 + std::pow((1.0 - x) / x, a))) : float(t / 1024.0);
+        }
+        const bool have = frameShare.size() == size_t(F) * kB;
         for (int f = 0; f < F; ++f)
             for (int k = 1; k < kB; ++k) {
                 const size_t i = size_t(f) * kB + k;
                 const double p = m.power[i];
-                const uint16_t c = m.cellOf[i];
-                const double sh = c == kNone || m.guitarFrac.empty() ? 0.0 : double(m.guitarFrac[c]);
+                const double raw = have ? std::clamp(double(frameShare[i]), 0.0, 1.0) : 0.0;
+                const double sh = lut[int(raw * 1024.0 + 0.5)];
                 const size_t j = size_t(panQ[i]) * kB + k;
                 g[j] += sh * p;
                 rr[j] += (1.0 - sh) * p;
@@ -394,15 +427,20 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         else StretchHighlight(m, m.guitarFrac, m.highlight);
     };
     std::vector<double> gsum(size_t(cells), 0.0);
+    std::vector<float> frameShare;   // each bin-frame's guitar share, for the spots
+    bool sharpen = false;
     if (r.guitar && r.guitar->frames() > 0) {
         std::vector<float> gl(static_cast<size_t>(kB)), gr(static_cast<size_t>(kB));
+        frameShare.assign(size_t(F) * kB, 0.f);
         for (int f = 0; f < F; ++f) {
             if (cancel && *cancel) return false;
             FramePowers(*r.guitar, a + int64_t(f) * kH, r.guitarOffset, fft, win, z, gl.data(), gr.data());
             for (int k = 1; k < kB; ++k) {
                 const size_t i = size_t(f) * kB + k;
+                const double gp = std::min(double(gl[size_t(k)] + gr[size_t(k)]), double(m.power[i]));
+                frameShare[i] = m.power[i] > 0 ? float(gp / m.power[i]) : 0.f;
                 if (m.cellOf[i] == kNone) continue;
-                gsum[m.cellOf[i]] += std::min(double(gl[size_t(k)] + gr[size_t(k)]), double(m.power[i]));
+                gsum[m.cellOf[i]] += gp;
             }
         }
         m.source = "guitar stem";
@@ -426,18 +464,30 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
             accumulate(first);
             m.source = "learned share";
             finish(gsum);
-            spotsFrom();
+            spotsFrom(first.share, true);
             m.readySeconds = std::chrono::duration<double>(Clock::now() - t0).count();
             m.readyHighlight = m.highlight;
+            if (stage && *stage) (*stage)(m);
+        };
+        // iteration 5: then the trees on every frame (the spots need each frame's own share: with the frames between
+        // the trees' interpolated, spot 1 kept its tone but isolated 1.9 dB less on the eval excerpts)
+        opt.finalStride = 1;
+        opt.onSecond = [&](const ShareMap& second) {
+            if (second.frames != F) return;
+            accumulate(second);
+            finish(gsum);
+            spotsFrom(second.share, true);
             if (stage && *stage) (*stage)(m);
         };
         if (!EstimateGuitarShare(mix, a, b, sm, opt, cancel)) return false;
         if (sm.frames != F) return false;
         accumulate(sm);
         m.source = "learned share";
+        frameShare = std::move(sm.share);
+        sharpen = true;
     }
     finish(gsum);
-    spotsFrom();
+    spotsFrom(frameShare, sharpen);
     if (m.readySeconds <= 0) { m.readySeconds = std::chrono::duration<double>(Clock::now() - t0).count(); m.readyHighlight = m.highlight; }
     m.done = true;
     m.seconds = std::chrono::duration<double>(Clock::now() - t0).count();

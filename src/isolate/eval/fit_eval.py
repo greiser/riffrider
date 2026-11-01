@@ -39,6 +39,10 @@ Rows
        position per bin (3 frames x 3 bins of the mix, sqrt-Hann 2048 / 512, the stereo window's soft edge), coarse grid
        (1/4 semitone, stereo edges every 0.05) then fine around the 20 best (1/16 semitone, 0.0125), the 6 best and (d)'s
        band measured exactly by the app; (p) >= (d) by construction (the whole width is one of the rectangles)
+  (p6) round 7 iteration 5: the same oracle restricted to rectangles that keep at least -6 dB of the guitar (a box that
+       keeps the guitar's tone; the bar the player's box is held to since iteration 5): the model's keep must be at least
+       -5.8, -5.2, -4.6 or -4.0 dB on the coarse and the fine grid (the model reads about 0.5 dB more keep than the app's
+       mask), the 6 best of each measured by the app, the best measured box with a measured keep of at least -6 dB counts
 
   (s1) the solo map's spot 1 (round 7 iteration 2, SoloMap.h): the box the map numbers 1 ("where the guitar sounds most
        alone", from the built-in learned share, NO model: an empty models folder), applied as the region (--isolate-spot 1):
@@ -63,7 +67,14 @@ same as `guitarFrac` with the whole excerpt as the loop). And (info, --full-song
 song on the 10 FULL AlbumDB songs behind the excerpts (their grouped stems in media/stemseval/_raw summed, scaled to
 the excerpt; loop = the excerpt and a 13 s loop inside it, the rest of the song outside): ROC AUC of the share alone,
 of the share weighted as iteration 2 did (x10^(clip(contrast, 0, 6) / 60)) and of the contrast alone.
---refresh-map: keep every row of an earlier <out>/fit_eval.json and re-measure only the map rows (map, s1, s3, ss1).
+--refresh-map: keep every row of an earlier <out>/fit_eval.json and re-measure only the map rows (map, s1, s3, ss1, and
+since iteration 5 p6, the readout and the pixel AUC).
+
+Iteration 5 rows: (p6) above; the live readout (the map's estimate of a box's gain, what the readout shows while a box is
+drawn: EstimateRegionGain, from the --isolate-report regionEstimate of that box) against the true gain for the three
+spots and the (p6) box of each excerpt; and the PIXEL AUC: the amber measured on a screenshot of the whole app window
+at 1600x900 in the fresh-load state (map_pixels.py: --load, --loop 0:25, --isolate-panel open and nothing else; the map
+as the real panel lays it out with its guidance), no model and with the app's guitar stem (--isolate-map-stem).
 
 True played notes: multi-pitch analysis of the TRUE guitar stem (CQT, 8 harmonics, up to 5 notes per frame by
 iterative harmonic subtraction); a note counts when it is one of the frame's notes in at least 8 % of the active
@@ -325,8 +336,9 @@ def rect_spec(lo, hi, pl, ph):
     return spec(lo, hi, ",pan=%.4f..%.4f" % (pl, ph))
 
 
-def rect_oracle_cands(tr, top=6, Q=100):
-    """Best rectangles (band x stereo window) by the static-mask model with the filter's own stereo position per bin."""
+def rect_oracle_cands(tr, top=6, Q=100, min_keep=None):
+    """Best rectangles (band x stereo window) by the static-mask model with the filter's own stereo position per bin.
+    min_keep (dB): only rectangles whose modeled guitar retention is at least that ((p6), iteration 5)."""
     Zm, Zg, Zr = filt_stft(tr.m), filt_stft(tr.g), filt_stft(tr.r)
     pan = mix_pan(Zm)
     q = np.clip(np.floor((pan + 1) / 2 * Q).astype(int), 0, Q - 1)
@@ -346,13 +358,16 @@ def rect_oracle_cands(tr, top=6, Q=100):
     Pg_hi, Pr_hi = Pg[~use].sum(), Pr[~use].sum()   # above 11 kHz: always outside every band
 
     def scores(BW, PW):
-        """BW: bands x used bins, PW: pairs x Q -> gain (bands x pairs)."""
+        """BW: bands x used bins, PW: pairs x Q -> gain (bands x pairs); -inf where the modeled keep is below min_keep."""
         g1, g2 = 2 * G * (1 - G), (1 - G) ** 2
         A1g, A2g = Pgu @ PW.T, Pgu @ (PW ** 2).T
         A1r, A2r = Pru @ PW.T, Pru @ (PW ** 2).T
         Sg = G * G * Pg_tot + g1 * (BW @ A1g) + g2 * ((BW * BW) @ A2g)
         Sr = G * G * Pr_tot + g1 * (BW @ A1r) + g2 * ((BW * BW) @ A2r)
-        return 10 * np.log10(Sg / Sr) - grr0
+        out = 10 * np.log10(Sg / Sr) - grr0
+        if min_keep is not None:
+            out = np.where(10 * np.log10(Sg / Pg_tot) >= min_keep, out, -np.inf)
+        return out
 
     # coarse: 1/4 semitone bands (up to three octaves) x stereo windows on a 0.05 grid
     grid = 40.0 * 2 ** (np.arange(0, int(48 * np.log2(10000 / 40)) + 1) / 48)
@@ -371,7 +386,8 @@ def rect_oracle_cands(tr, top=6, Q=100):
         flat = np.argsort(-S, axis=None)[:40]
         for fi in flat:
             bi, pi = np.unravel_index(fi, S.shape)
-            cands.append((float(S[bi, pi]), bl[bi], bh[bi]) + pairs[c0 + pi])
+            if np.isfinite(S[bi, pi]):
+                cands.append((float(S[bi, pi]), bl[bi], bh[bi]) + pairs[c0 + pi])
     cands.sort(key=lambda c: -c[0])
     # fine: around the 20 best, 1/16 semitone and 0.0125 stereo steps
     fine = []
@@ -391,6 +407,8 @@ def rect_oracle_cands(tr, top=6, Q=100):
         PWf = np.array([pan_w(pq, a_, b_) for a_, b_ in fp])
         S = scores(BWf, PWf)
         bi, pi = np.unravel_index(int(np.argmax(S)), S.shape)
+        if not np.isfinite(S[bi, pi]):
+            continue
         key = (round(fl[bi], 2), round(fh[bi], 2)) + fp[pi]
         if key not in seen:
             seen.add(key)
@@ -557,15 +575,71 @@ def full_song_rows(app_empty, work):
     return out
 
 
+def region_estimate(app, tr, rect, extra=()):
+    """The live readout's estimate for a rectangle: the map of 0:25 with that region, --isolate-report regionEstimate."""
+    lo, hi, pl, ph = rect
+    j = os.path.join(tr.dir, "region.json")
+    app.run(["--load", tr.mix_path, "--no-audio", "--loop", "0:25", "--isolate-map", "--isolate-region=%.4f-%.4f@%.4f..%.4f" % (lo, hi, pl, ph),
+             "--isolate-report", j] + list(extra) + ["--exit-after", "0.1"])
+    return json.load(open(j, encoding="utf-8"))["regionEstimate"]
+
+
+def spec_rect(sp):
+    f = sp.split(",")[0][2:].split("-")
+    pan = sp.split("pan=")[1].split("..") if "pan=" in sp else ("-1", "1")
+    return float(f[0]), float(f[1]), float(pan[0]), float(pan[1])
+
+
+def p6_row(app, tr):
+    """(p6): the oracle among rectangles that keep at least -6 dB of the guitar. The model's keep runs about 0.5 dB above
+    the app's measured one, so the candidates come from several model floors (-5.8 .. -4.0 dB) and the best MEASURED box
+    with a measured keep of at least -6 dB counts."""
+    pc = []
+    for floor in (-5.8, -5.2, -4.6, -4.0):
+        pc += rect_oracle_cands(tr, min_keep=floor)
+    psc = batch(app, tr, [rect_spec(*c[1:]) for c in pc])
+    ok = {k: v for k, v in psc.items() if v["keep"] >= -6.0}
+    if not ok:
+        return None
+    k6 = max(ok, key=lambda k: ok[k]["grr_gain"])
+    return dict(ok[k6], spec=k6)
+
+
+def pixel_rows(app_empty, app, tr, stems_dir):
+    """Pixel AUC on the whole app window in the fresh-load state (map_pixels.py), no model and with the guitar stem."""
+    import map_pixels
+    out = {}
+    stem = os.path.join(stems_dir, tr.name, "guitar.wav")
+    for tag, a_, extra in (("nomodel", app_empty, []), ("stem", app, ["--isolate-map-stem", stem])):
+        shot, rep, dump = (os.path.join(tr.dir, "%s_%s" % (tag, x)) for x in ("shot.png", "report.json", "map.json"))
+        a_.run(["--load", tr.mix_path, "--loop", "0:25", "--isolate-panel", "open", "--window", "1600x900", "--screenshot", shot,
+                "--isolate-report", rep, "--no-audio"] + extra)
+        a_.run(["--load", tr.mix_path, "--no-audio", "--loop", "0:25", "--isolate-map-dump", dump, "--exit-after", "0.1"] + extra)
+        r = map_pixels.pixel_auc(tr.name, shot, rep, dump, work=tr.dir, tr=tr)
+        out["auc_pixels_" + tag] = r["auc_pixels"]
+        out["plot_" + tag] = r["plot"]
+        out["guiding_" + tag] = r["guiding"]
+        for f in (shot, rep, dump):
+            os.remove(f)
+    return out
+
+
 def map_and_spot_rows(app_empty, app, tr, row, stems_dir):
     row["map"] = map_rows(app_empty, app, tr, stems_dir)
+    # iteration 5: (p6), the pixel AUC, the live readout against the truth (spots and the (p6) box)
+    # (p6) depends only on the mask (unchanged since round 6): an earlier run's box and scores are kept, its readout re-measured
+    p6 = {k: v for k, v in row["p6"].items() if k != "est"} if "p6" in row and "spec" in row["p6"] else p6_row(app, tr)
+    if p6:
+        row["p6"] = p6
+        row["p6"]["est"] = region_estimate(app_empty, tr, spec_rect(p6["spec"]))
+    row["map"].update(pixel_rows(app_empty, app, tr, stems_dir))
     # (s1) / (s3) / (ss1): the map's numbered spots applied as the region
     sp0, sps = row["map"]["spots_nomodel"], row["map"]["spots_stem"]
     sspecs = [rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"]) for x in sp0 + sps[:1]]
     if sspecs:
         ssc = batch(app, tr, sspecs)
         v = [dict(ssc[rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"])], spec=rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"]),
-                  est=x["gainDb"]) for x in sp0]
+                  est=x["gainDb"], est_keep=x.get("keepDb")) for x in sp0]
         if v:
             row["s1"] = v[0]
             row["s3"] = max(v, key=lambda x: x["grr_gain"])
@@ -767,6 +841,7 @@ ROWS = [("a0", "(a0) ours: Fit to the solo, NO model (listener off; a fresh inst
         ("df", "(df) frequency-only oracle, band must hold a true played fundamental"),
         ("e", "(e) reference build, Lead guitar solo preset"), ("f", "(f) plain 200 Hz - 5 kHz band-pass"),
         ("p", "(p) frequency x stereo-position oracle (best rectangle)"),
+        ("p6", "(p6) the same oracle, boxes that keep at least -6 dB of the guitar"),
         ("s1", "(s1) ours: the map's spot 1 clicked, NO model (a fresh install)"),
         ("s3", "(s3) ours: the best of the map's 3 spots, NO model (a player who tries each)"),
         ("ss1", "(ss1) ours: the map's spot 1 with the song split (guitar stem)")]
@@ -845,12 +920,39 @@ def write_table(rows, out):
     if have("p"):
         info.append(("(p) frequency x stereo oracle vs (d) frequency-only oracle vs (a0), mean gain",
                      "%+.2f vs %+.2f vs %+.2f dB" % (m("p", "grr_gain"), d, a0)))
+    if have("p6"):
+        info.append(("(p6) oracle that keeps at least -6 dB vs (p) vs (d) vs (a0), mean gain (retention)",
+                     "%+.2f (%.2f) vs %+.2f (%.2f) vs %+.2f vs %+.2f dB" % (m("p6", "grr_gain"), m("p6", "keep"), m("p", "grr_gain"), m("p", "keep"), d, a0)))
+    if have("map") and all("auc_pixels_nomodel" in r["map"] for r in rows):
+        px = np.array([r["map"]["auc_pixels_nomodel"] for r in rows])
+        pxs = np.array([r["map"]["auc_pixels_stem"] for r in rows])
+        checks.append(("map: no-model PIXEL AUC (amber measured on the whole-window screenshot, fresh load) mean at least 0.78", px.mean() >= 0.78,
+                       "%.3f (>= 0.75 on %d of %d, min %.3f)" % (px.mean(), (px >= 0.75).sum(), n, px.min())))
+        info.append(("map: PIXEL AUC with stems, mean", "%.3f (min %.3f)" % (pxs.mean(), pxs.min())))
     if have("s1"):
         s1 = np.array([r["s1"]["grr_gain"] for r in rows])
+        k1 = np.array([r["s1"]["keep"] for r in rows])
         s3 = np.array([r["s3"]["grr_gain"] for r in rows])
         checks += [("(s1) map spot 1, no model: mean at least +11.3 dB (the no-model Fit to the solo of 8d37abd)", s1.mean() >= 11.3, "%+.2f dB" % s1.mean()),
-                   ("(s1) above +5 dB on >= 11 of %d" % n, (s1 > 5).sum() >= 11, "%d of %d (min %+.2f dB)" % ((s1 > 5).sum(), n, s1.min())),
-                   ("(s1) mean within 3 dB of (p)", m("p", "grr_gain") - s1.mean() <= 3.0, "%+.2f vs %+.2f dB" % (s1.mean(), m("p", "grr_gain")))]
+                   ("(s1) mean retention no worse than -9 dB (keeps the tone, iteration 5)", k1.mean() >= -9.0, "%.2f dB (min %.2f)" % (k1.mean(), k1.min())),
+                   ("(s1) above +5 dB on >= 12 of %d" % n, (s1 > 5).sum() >= 12, "%d of %d (min %+.2f dB)" % ((s1 > 5).sum(), n, s1.min())),
+                   ]
+        if have("p6"):   # iteration 5: the bar is the oracle that keeps the tone, (p6); (p) is info
+            checks.append(("(s1) mean within 3 dB of (p6), the oracle that keeps at least -6 dB", m("p6", "grr_gain") - s1.mean() <= 3.0,
+                           "%+.2f vs %+.2f dB" % (s1.mean(), m("p6", "grr_gain"))))
+        info.append(("(s1) vs (p), the unrestricted oracle (keeps %.1f dB)" % m("p", "keep"), "%+.2f vs %+.2f dB" % (s1.mean(), m("p", "grr_gain"))))
+        if have("p6"):
+            info.append(("(s1) vs (p6), the oracle that keeps at least -6 dB of the guitar", "%+.2f vs %+.2f dB (gap %.2f)" % (s1.mean(), m("p6", "grr_gain"), m("p6", "grr_gain") - s1.mean())))
+            e_sp = [abs(x["est"] - x["grr_gain"]) for r in rows for x in r["spots"]]
+            e_p6 = [abs(r["p6"]["est"]["gainDb"] - r["p6"]["grr_gain"]) for r in rows if r["p6"].get("est")]
+            allv = e_sp + e_p6
+            checks.append(("live readout: isolation estimate within 4 dB of the true gain on average (the spots and the (p6) boxes)", np.mean(allv) < 4.0,
+                           "%.2f dB (spots %.2f over %d, (p6) %.2f over %d; spot 1 %.2f)" % (np.mean(allv), np.mean(e_sp), len(e_sp), np.mean(e_p6), len(e_p6),
+                                                                                 np.mean([abs(r["s1"]["est"] - r["s1"]["grr_gain"]) for r in rows]))))
+            sk = [abs(x["est_keep"] - x["keep"]) for r in rows for x in r["spots"] if x.get("est_keep") is not None]
+            pk = [abs(r["p6"]["est"]["keepDb"] - r["p6"]["keep"]) for r in rows if r["p6"].get("est")]
+            if sk:
+                info.append(("live readout: guitar-kept estimate, mean error (spots / (p6) boxes)", "%.2f / %.2f dB" % (np.mean(sk), np.mean(pk))))
         info += [("(s1) beats (a0) per excerpt", "%d of %d" % (sum(1 for r in rows if r["s1"]["grr_gain"] > r["a0"]["grr_gain"]), n)),
                  ("(s3) best of the 3 spots: mean / above +5 dB / within 3 dB of (p)", "%+.2f dB / %d of %d / gap %.2f dB" % (s3.mean(), (s3 > 5).sum(), n, m("p", "grr_gain") - s3.mean())),
                  ("map: spot search (3 spots), max per excerpt", "%.3f s" % max(r["map"].get("spot_s", 0) for r in rows))]
@@ -914,13 +1016,17 @@ def write_table(rows, out):
     if have("s1"):
         rr = lambda sp: "%s, %s" % (band(sp), sp.split("pan=")[1] if "pan=" in sp else "full width")
         L += ["", "## The map's numbered spots per track (GRR gain dB / retention dB / SI-SDR dB; est = the map's own estimate of the gain)", "",
-              "| track | spot 1 | (s1) | spot 2 | spot 2 | spot 3 | spot 3 | (ss1) with stems | (p) |", "|---|---|---|---|---|---|---|---|---|"]
+              "| track | spot 1 | (s1) | spot 2 | spot 2 | spot 3 | spot 3 | (ss1) with stems | (p) | (p6) box (est = the readout) | (p6) |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in rows:
             v = r["spots"] + [None] * (3 - len(r["spots"]))
             cell = lambda x: ("%s (est %+.1f)" % (rr(x["spec"]), x["est"]), f3(x)) if x else ("-", "-")
             c1, c2, c3 = cell(v[0]), cell(v[1]), cell(v[2])
-            L.append("| %s | %s | %s | %s | %s | %s | %s | %s: %s | %s |" % (r["track"], c1[0], c1[1], c2[0], c2[1], c3[0], c3[1],
-                                                                          rr(r["ss1"]["spec"]) if "ss1" in r else "-", f3(r["ss1"]) if "ss1" in r else "-", f3(r["p"])))
+            p6c = ("%s (est %+.1f, keeps %.1f)" % (rr(r["p6"]["spec"]), r["p6"]["est"]["gainDb"], r["p6"]["est"]["keepDb"]) if r.get("p6", {}).get("est") else
+                   (rr(r["p6"]["spec"]) if "p6" in r else "-"))
+            L.append("| %s | %s | %s | %s | %s | %s | %s | %s: %s | %s | %s | %s |" % (r["track"], c1[0], c1[1], c2[0], c2[1], c3[0], c3[1],
+                                                                          rr(r["ss1"]["spec"]) if "ss1" in r else "-", f3(r["ss1"]) if "ss1" in r else "-", f3(r["p"]),
+                                                                          p6c, f3(r["p6"]) if "p6" in r else "-"))
     if have("a"):
         L += ["", "## With the guitar listener per track (GRR gain dB / retention dB / SI-SDR dB)", "",
               "| track | fit band | (a) | (a1) | (ah) | (c) | first / final (s) | pieces | notes in the band |", "|---|---|---|---|---|---|---|---|---|"]

@@ -41,6 +41,10 @@
 // one makes it the region. On the 13 eval excerpts (true stems, src/isolate/eval/results/fit_eval.md) spot 1
 // alone is the (s1) row and the best of the three (a player who tries each) the (s3) row. The same estimate
 // gives the "about +N dB" readout of any region being drawn (EstimateRegionGain).
+// Iteration 5: the spots keep the guitar's tone. A box qualifies only when it keeps at least kSpotMinKeepDb of the
+// loop's estimated guitar (spot 1 of iteration 4 kept -21 dB on average: a thin sliver), and the estimate is made
+// from each bin-frame's own learned share (the map's last pass runs the trees on every frame), sharpened
+// (kSpotSharpen x its log-odds), instead of the share pooled per cell; with the stem, each bin-frame's stem share.
 #include "audio/AudioTypes.h"
 
 #include <atomic>
@@ -63,6 +67,8 @@ inline constexpr double kMapVisibleDb = 50.0;  // the map shows cells within thi
 inline constexpr int kSpotQ = 50;              // stereo position steps of the spot estimate (0.04)
 inline constexpr int kMapSpots = 3;            // numbered spots on the map
 inline constexpr double kLouderDb = 6.0;       // "louder in this loop": cells this much louder than in the rest of the song
+inline constexpr double kSpotMinKeepDb = -7.5;  // iteration 5: a spot keeps at least this much of the loop's estimated guitar
+inline constexpr double kSpotSharpen = 4.5;     // iteration 5: the learned share's log-odds x this in the spot estimate
 
 // One numbered spot: a box (band x stereo window) and its estimated guitar-to-rest gain over the plain mix.
 struct MapSpot {

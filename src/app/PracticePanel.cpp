@@ -58,6 +58,7 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     m_isoBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { toggleIsolate(); });
     m_isoPanel->onClose = [this] { showIsolate(false); };
     m_isoPanel->onChanged = [this] { if (m_isoBtn) m_isoBtn->setChecked(isolateShown() && m_isoPanel->isOn()); };
+    m_isoPanel->onLayoutWanted = [this] { fitIsolate(); Layout(); };
 
     const int pad = FromDIP(ui::sp::l);
     auto* content = new wxBoxSizer(wxVERTICAL);
@@ -180,14 +181,24 @@ void PracticePanel::setStems(StemsPanel* s)
 // of the height (at least its own minimum); in a short window (1280x720: ~560 DIP here) it switches to
 // its compact layout, so the waveform keeps real lanes above the level strip (two-tier there).
 // Re-fit on every resize, not only when the panel opens.
+// Isolate round 7 iteration 5: the solo map's "Bigger map" hides the lane and the waveform, so the panel (the map)
+// takes the whole column; closing the panel or switching it off brings them back.
 void PracticePanel::fitIsolate()
 {
+    const bool big = m_isoPanel && m_isoPanel->IsShown() && m_isoPanel->bigMap() && m_track;
+    if (m_wave && m_wave->IsShown() == big) {
+        m_wave->Show(!big);
+        m_loop->lane()->Show(!big);
+    }
     if (!m_isoPanel || !m_isoPanel->IsShown()) return;
     const int ch = GetClientSize().y;
-    m_isoPanel->setCompact(ch < FromDIP(640));
+    m_isoPanel->setCompact(ch < FromDIP(640) && !big);
     m_isoPanel->SetMinSize(wxSize(-1, -1));
-    const int h = std::max(m_isoPanel->GetBestSize().y, ch * 33 / 100);
+    const int h = big ? FromDIP(200) : std::max(m_isoPanel->GetBestSize().y, ch * 33 / 100);
     m_isoPanel->SetMinSize(wxSize(-1, h));
+    if (m_waveCol) {   // the panel stretches into the column while the waveform is hidden
+        if (wxSizerItem* it = m_waveCol->GetItem(m_isoPanel)) it->SetProportion(big ? 1 : 0);
+    }
 }
 
 bool PracticePanel::isolateShown() const { return m_isoPanel && m_isoPanel->IsShown(); }
@@ -200,6 +211,7 @@ void PracticePanel::showIsolate(bool show)
     m_isoWanted = show;
     if (show != m_isoPanel->IsShown()) {
         m_isoPanel->Show(show);
+        if (!show && m_wave && !m_wave->IsShown()) { m_wave->Show(); m_loop->lane()->Show(); }   // after a Bigger map
         fitIsolate();
         Layout();
         if (show) m_isoPanel->analyzeNow();
