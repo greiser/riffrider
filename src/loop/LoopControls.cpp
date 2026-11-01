@@ -493,7 +493,15 @@ int LoopControls::addLoopAsSection()
 {
     if (!hasRegion()) return -1;
     const int existing = activeSection();
-    if (existing >= 0) return existing;
+    if (existing >= 0) {
+        // Saving the loop of a detected section (M, "Save as section") makes it yours: re-detect keeps it.
+        if (m_state.sections[size_t(existing)].detected) {
+            m_state.sections[size_t(existing)].detected = false;
+            scheduleSave();
+            sync();
+        }
+        return existing;
+    }
     return addSection("", m_a, m_b);
 }
 

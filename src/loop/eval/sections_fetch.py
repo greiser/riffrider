@@ -8,7 +8,9 @@ downloads the MP3 (or Ogg) of the annotated recording into <media>/sections/audi
 (The _vbr.mp3 derivatives SALAMI lists are gone; the item's current .mp3 / .ogg of the same
 track is used and its length checked against the annotation by sections_eval.py.)
 
-usage: python -I sections_fetch.py <media/sections dir> [--count 60]
+usage: python -I sections_fetch.py <media/sections dir> [--count 60] [--sal <salami-data-public-master>]
+                                  [--exclude <tracks.csv>,<tracks.csv>,...]
+(--exclude: skip the songs of other sets, e.g. the eval and held-out sets when fetching training songs.)
 """
 import argparse
 import concurrent.futures as cf
@@ -32,12 +34,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("root")
     ap.add_argument("--count", type=int, default=60)
+    ap.add_argument("--sal", default="")
+    ap.add_argument("--exclude", default="")
     a = ap.parse_args()
-    sal = os.path.join(a.root, "salami-data", "salami-data-public-master")
+    sal = a.sal or os.path.join(a.root, "salami-data", "salami-data-public-master")
+    skip = set()
+    for x in [x for x in a.exclude.split(",") if x]:
+        skip |= {t["song_id"] for t in csv.DictReader(open(x, encoding="utf-8"))}
     rows = list(csv.DictReader(open(os.path.join(sal, "metadata", "id_index_internetarchive.csv"), encoding="utf-8", errors="replace")))
     cands = []
     for r in rows:
         sid = r["SONG_ID"]
+        if sid in skip:
+            continue
         try:
             dur = float(r["SONG_DURATION"])
         except ValueError:

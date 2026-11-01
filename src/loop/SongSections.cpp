@@ -16,7 +16,9 @@ using Mat = std::vector<std::vector<double>>;
 constexpr int kMinBeats = 8;         // sections are at least 8 beats long
 constexpr int kPeakWindow = 6;       // a boundary is the highest "change near" within +-6 beats
 constexpr int kSnap = 2;             // ... placed on the bar line within +-2 beats where the change is most exact
-constexpr double kNearThreshold = 0.25;
+constexpr double kCandidateThreshold = 0.15;   // candidate boundaries: "change near" peaks above this ...
+constexpr double kCutKeep = 0.30;              // ... kept while the cut trees give them at least this
+constexpr double kSameMerge = 0.5;             // same label on both sides and below this: one section
 constexpr double kNoiseSection = 0.6;   // an end piece is noise when its mean noise probability is above this
 constexpr double kShortEnd = 2.0;    // seconds: a shorter lead-in / tail joins the Intro / Outro
 constexpr double kSoloSure = 0.4;    // a Solo: mean solo probability above this,
@@ -647,6 +649,93 @@ double MeanOf(const std::vector<double>& v)
     return v.empty() ? 0.0 : std::accumulate(v.begin(), v.end(), 0.0) / double(v.size());
 }
 
+// Mean of x over beats [a, b) (0 for an empty range).
+double MeanRange(const std::vector<double>& x, int a, int b)
+{
+    if (b <= a) return 0.0;
+    return std::accumulate(x.begin() + a, x.begin() + b, 0.0) / double(b - a);
+}
+
+// Mean row of x over beats [a, b).
+std::vector<double> MeanRows(const Mat& x, int a, int b)
+{
+    std::vector<double> m(x.empty() ? 0 : x[0].size(), 0.0);
+    for (int i = a; i < b; ++i)
+        for (size_t k = 0; k < m.size(); ++k) m[k] += x[size_t(i)][k];
+    for (double& v : m) v /= std::max(1, b - a);
+    return m;
+}
+
+double Cosine(const std::vector<double>& u, const std::vector<double>& v)
+{
+    const double uv = std::inner_product(u.begin(), u.end(), v.begin(), 0.0);
+    const double nu = std::sqrt(std::inner_product(u.begin(), u.end(), u.begin(), 0.0));
+    const double nv = std::sqrt(std::inner_product(v.begin(), v.end(), v.begin(), 0.0));
+    return uv / (nu * nv + 1e-9);
+}
+
+// Cosine of the mean rows of x over [a, b) and [c, d).
+double CosMeans(const Mat& x, int a, int b, int c, int d)
+{
+    return Cosine(MeanRows(x, a, b), MeanRows(x, c, d));
+}
+
+// Inputs of the second look at each boundary (the "cut" trees): the boundary in the context of the
+// sections on either side of it.
+struct CutContext {
+    Mat chroma, timbre, pitch, both;   // unit rows of the z-scored chroma, MFCC 1..12, semitone bands; chroma + timbre
+    std::vector<double> loud;          // MFCC c0 minus its median
+    const std::vector<double>* pExact = nullptr;
+    const std::vector<double>* pNear = nullptr;
+    const std::vector<double>* pNoise = nullptr;
+    const std::vector<double>* beatTimes = nullptr;
+    double duration = 1;
+    int beatsPerBar = 4, downbeat = 0, n = 0;
+};
+
+// The kCutFeatures numbers of boundary k of `cuts` (sorted beats, 0 < cut < n); peak = its "change near" peak.
+std::vector<double> CutFeatures(const CutContext& cx, const std::vector<int>& cuts, const std::vector<double>& peak, size_t k)
+{
+    const int n = cx.n, bpb = cx.beatsPerBar;
+    const int c = cuts[k], p = k > 0 ? cuts[k - 1] : 0, q = k + 1 < cuts.size() ? cuts[k + 1] : n;
+    std::vector<double> r{peak[k], (*cx.pExact)[size_t(c)], (*cx.pNear)[size_t(c)]};
+    for (const Mat* x : {&cx.chroma, &cx.timbre, &cx.pitch}) {
+        r.push_back(CosMeans(*x, p, c, c, q));
+        r.push_back(CosMeans(*x, std::max(p, c - 8), c, c, std::min(q, c + 8)));
+        r.push_back(CosMeans(*x, std::max(0, c - 16), c, c, std::min(n, c + 16)));
+    }
+    auto phase = [&](int period) { return ((c - cx.downbeat) % period + period) % period; };
+    r.push_back(double(c - p) / bpb);
+    r.push_back(double(q - c) / bpb);
+    r.push_back(MeanRange(cx.loud, c, q) - MeanRange(cx.loud, p, c));
+    r.push_back(phase(4 * bpb) == 0 ? 1.0 : 0.0);
+    r.push_back(phase(8 * bpb) == 0 ? 1.0 : 0.0);
+    r.push_back((*cx.beatTimes)[size_t(c)] / cx.duration);
+    r.push_back(MeanOf(peak));
+    r.push_back(MeanRange(*cx.pNoise, p, c));
+    r.push_back(MeanRange(*cx.pNoise, c, q));
+    // how much the section before / after resembles some other section of the song
+    std::vector<std::pair<int, int>> segs;
+    {
+        int prev = 0;
+        for (int x : cuts) { segs.push_back({prev, x}); prev = x; }
+        segs.push_back({prev, n});
+    }
+    std::vector<std::vector<double>> means;
+    for (const auto& s : segs) means.push_back(MeanRows(cx.both, s.first, s.second));
+    auto bestOther = [&](size_t self) {
+        double best = -1;
+        for (size_t s = 0; s < segs.size(); ++s)
+            if (s != self && segs[s].second > segs[s].first) best = std::max(best, Cosine(means[self], means[s]));
+        return best;
+    };
+    const double l = bestOther(k), rr = bestOther(k + 1);
+    r.push_back(l);
+    r.push_back(rr);
+    r.push_back(Cosine(means[k], means[k + 1]) - std::max(l, rr));
+    return r;
+}
+
 std::vector<double> Column(const Mat& x, int c)
 {
     std::vector<double> o(x.size());
@@ -708,7 +797,7 @@ int PhaseOf(const std::vector<double>& score, int n, int bpb)
 double SectionTreesSelfCheck()
 {
     double worst = 0;
-    for (const TreeModel* m : {&kTreesNear, &kTreesExact, &kTreesNoise, &kTreesVoice, &kTreesSolo})
+    for (const TreeModel* m : {&kTreesNear, &kTreesExact, &kTreesNoise, &kTreesVoice, &kTreesSolo, &kTreesCut})
         for (int r = 0; r < m->refRows; ++r)
             worst = std::max(worst, std::abs(Predict(*m, m->refX + size_t(r) * size_t(m->features)) - m->refP[r]));
     return worst;
@@ -824,6 +913,7 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
     // ---- boundaries: peaks of "a change is near", each on the bar line within +-2 beats where the
     //      change is most likely exactly there ----
     std::vector<int> cuts;
+    std::vector<std::pair<int, double>> cutProb;   // (boundary beat, the cut trees' probability)
     {
         std::vector<std::pair<int, double>> peaks;     // (bar beat, peak value), in order of first appearance
         for (int c = 1; c < n - 1; ++c) {
@@ -839,12 +929,54 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
         }
         std::stable_sort(peaks.begin(), peaks.end(), [](const std::pair<int, double>& a, const std::pair<int, double>& b) { return a.second > b.second; });
         for (const auto& [c, v] : peaks) {
-            if (v < kNearThreshold) break;
+            if (v < kCandidateThreshold) break;
             bool ok = true;
             for (int x : cuts) if (std::abs(c - x) < kMinBeats) ok = false;
             if (ok) cuts.push_back(c);
         }
         std::sort(cuts.begin(), cuts.end());
+        std::vector<double> peak;
+        for (int c : cuts)
+            peak.push_back(std::find_if(peaks.begin(), peaks.end(), [&](const std::pair<int, double>& p) { return p.first == c; })->second);
+
+        // Second look: each boundary in the context of the sections on either side ("cut" trees); the
+        // least likely one goes while it is below kCutKeep, and the others are looked at again.
+        CutContext cx;
+        cx.chroma = UnitRows(chromaZ);
+        cx.timbre = UnitRows(mfccZ);
+        cx.pitch = UnitRows(ZScore(in.pitch));
+        cx.both = HStack(cx.chroma, cx.timbre);
+        cx.loud = Column(in.mfcc, 0);
+        const double lm = Median(cx.loud);
+        for (double& v : cx.loud) v -= lm;
+        cx.pExact = &pExact;
+        cx.pNear = &pNear;
+        cx.pNoise = &pNoise;
+        cx.beatTimes = &in.beatTimes;
+        cx.duration = std::max(1e-9, in.durationSeconds);
+        cx.beatsPerBar = bpb;
+        cx.downbeat = db;
+        cx.n = n;
+        if (debug) {
+            debug->cutBeats = cuts;
+            debug->cutFeatures.clear();
+            for (size_t k = 0; k < cuts.size(); ++k) debug->cutFeatures.push_back(CutFeatures(cx, cuts, peak, k));
+        }
+        while (!cuts.empty()) {
+            size_t worst = 0;
+            double wp = 2.0;
+            std::vector<double> pk(cuts.size());
+            for (size_t k = 0; k < cuts.size(); ++k) {
+                pk[k] = Predict(kTreesCut, CutFeatures(cx, cuts, peak, k).data());
+                if (pk[k] < wp) { wp = pk[k]; worst = k; }
+            }
+            if (wp >= kCutKeep) {
+                for (size_t k = 0; k < cuts.size(); ++k) cutProb.push_back({cuts[k], pk[k]});
+                break;
+            }
+            cuts.erase(cuts.begin() + std::ptrdiff_t(worst));
+            peak.erase(peak.begin() + std::ptrdiff_t(worst));
+        }
     }
 
     // ---- segments; noise (crowd, talk, tuning, silence) at either end ----
@@ -948,6 +1080,11 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
                 if (renum[size_t(k)] < 0) renum[size_t(k)] = next++;
                 c.label = std::string(1, char('A' + renum[size_t(k)]));
             }
+        }
+        // The same label on both sides of a boundary the cut trees are unsure of: one section, not two.
+        if (!res.cuts.empty() && s > 0 && !noise[size_t(s)] && !noise[size_t(s - 1)] && res.cuts.back().label == c.label) {
+            auto it = std::find_if(cutProb.begin(), cutProb.end(), [&](const std::pair<int, double>& x) { return x.first == c.beat; });
+            if (it != cutProb.end() && it->second < kSameMerge) continue;
         }
         res.cuts.push_back(c);
     }

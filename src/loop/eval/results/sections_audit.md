@@ -1,21 +1,23 @@
-# Section audit: row s, 60 songs
+# Song sections: audit (round 7 iteration 3)
+
+## eval (60 songs), row s
 
 | measure | value |
 |---|---|
-| boundaries on a bar line | 836 of 836 (100.0 %) |
-| chips with a fractional bar count (not counting a lead-in / tail) | 0 of 896 |
-| corr(section count, song length) | 0.68 |
-| corr(section count, annotated count) | 0.04 |
+| boundaries on a bar line | 675 of 675 (100.0 %) |
+| chips with a fractional bar count (not counting a lead-in / tail) | 0 of 735 |
+| corr(section count, song length) | 0.54 |
+| corr(section count, annotated count) | 0.13 |
 | corr(annotated count, song length) | 0.13 |
-| our boundaries > 3 s from any annotated change | 46 % |
-| annotated changes with none of ours within 3 s | 36 % |
+| our boundaries > 3 s from any annotated change | 39 % |
+| annotated changes with none of ours within 3 s | 41 % |
 | songs with more than one Intro or Outro piece | 0 |
-| Intro / Outro time that is annotated music | 17 % of 1237 s |
+| Intro / Outro time that is annotated music | 14 % of 1479 s |
 | songs whose first section starts after 0:00 | 0 |
-| section length median / 10th / 90th pct (s) | 16.1 / 6.1 / 35.0 |
-| pieces of ours inside each song's longest annotated section (median / max) | 3 / 9 |
+| section length median / 10th / 90th pct (s) | 18.7 / 6.7 / 45.2 |
+| pieces of ours inside each song's longest annotated section (median / max) | 2 / 8 |
 
-# Section audit: row s0, 60 songs
+## eval (60 songs), row s0
 
 | measure | value |
 |---|---|
@@ -32,24 +34,24 @@
 | section length median / 10th / 90th pct (s) | 15.0 / 7.4 / 39.6 |
 | pieces of ours inside each song's longest annotated section (median / max) | 3 / 12 |
 
-# Section audit: row s, 30 songs
+## held-out (30 songs), row s
 
 | measure | value |
 |---|---|
-| boundaries on a bar line | 450 of 450 (100.0 %) |
-| chips with a fractional bar count (not counting a lead-in / tail) | 0 of 480 |
-| corr(section count, song length) | 0.52 |
-| corr(section count, annotated count) | 0.22 |
+| boundaries on a bar line | 377 of 377 (100.0 %) |
+| chips with a fractional bar count (not counting a lead-in / tail) | 0 of 407 |
+| corr(section count, song length) | 0.47 |
+| corr(section count, annotated count) | 0.24 |
 | corr(annotated count, song length) | 0.36 |
-| our boundaries > 3 s from any annotated change | 44 % |
-| annotated changes with none of ours within 3 s | 31 % |
+| our boundaries > 3 s from any annotated change | 38 % |
+| annotated changes with none of ours within 3 s | 36 % |
 | songs with more than one Intro or Outro piece | 0 |
-| Intro / Outro time that is annotated music | 9 % of 636 s |
+| Intro / Outro time that is annotated music | 8 % of 614 s |
 | songs whose first section starts after 0:00 | 0 |
-| section length median / 10th / 90th pct (s) | 15.4 / 5.5 / 32.9 |
-| pieces of ours inside each song's longest annotated section (median / max) | 2 / 8 |
+| section length median / 10th / 90th pct (s) | 17.2 / 6.4 / 41.7 |
+| pieces of ours inside each song's longest annotated section (median / max) | 2 / 7 |
 
-# Section audit: row s0, 30 songs
+## held-out (30 songs), row s0
 
 | measure | value |
 |---|---|

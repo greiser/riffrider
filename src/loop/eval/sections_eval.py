@@ -216,7 +216,10 @@ def score(gt_iv, gt_lab, end, secs, solos):
     ov = overlap(solos, ours_solo)
     return {"F05": f05, "P05": p05, "R05": r05, "F3": f3, "P3": p3, "R3": r3, "PF": pf, "PP": pp, "PR": pr,
             "NCEo": so, "NCEu": su, "NCE": sf, "nEst": len(secs), "nRef": len(gt_lab),
-            "soloRef": gt_solo_t, "soloOurs": our_solo_t, "soloHit": ov}
+            "soloRef": gt_solo_t, "soloOurs": our_solo_t, "soloHit": ov,
+            # share of the boundaries with the same label on both sides (the annotation's own: sameRef)
+            "same": sum(1 for x, y in zip(secs[:-1], secs[1:]) if x[2] == y[2]) / max(1, len(secs) - 1),
+            "sameRef": sum(1 for x, y in zip(gt_lab[:-1], gt_lab[1:]) if x == y) / max(1, len(gt_lab) - 1)}
 
 
 # ---------------------------------------------------------------------------- main
@@ -317,7 +320,7 @@ def main():
                 per[sid]["rows"][name] = score(gt_iv, gt_lab, end, r["sections"], solos)
                 per[sid]["rows"][name]["analysisSeconds"] = r.get("analysisSeconds", r.get("seconds"))
 
-    keys = ["F05", "F3", "PF", "NCE", "NCEo", "NCEu", "P3", "R3", "nEst"]
+    keys = ["F05", "F3", "PF", "NCE", "NCEo", "NCEu", "P3", "R3", "nEst", "same"]
     ids = [t["song_id"] for t in tracks if all(n in per[t["song_id"]]["rows"] for n, _, _ in rows)]
     print("tracks with every row:", len(ids), file=sys.stderr)
     summ = {}
@@ -332,19 +335,21 @@ def main():
         m["soloSeconds"] = so
         summ[name] = m
     nref = float(np.mean([per[s]["rows"][rows[0][0]]["nRef"] for s in ids])) if ids else 0
+    same_ref = float(np.mean([per[s]["rows"][rows[0][0]]["sameRef"] for s in ids])) if ids else 0
     json.dump({"tracks": len(ids), "summary": summ, "per": per}, open(os.path.join(a.out, "sections_eval.json"), "w"), indent=1)
 
     L = ["# Song sections: evaluation", "",
          "SALAMI, Internet Archive subset, first annotator, uppercase (large-scale) level; %d tracks "
          "(mean %.1f annotated segments). mir_eval: boundary F at 0.5 s and 3 s (trim: start and end not counted), "
          "pairwise frame-clustering F, NCE F (and its over / under scores). Solo: annotated solo time (functional "
-         "level) inside sections labeled Solo (recall) and our Solo time inside an annotated solo (precision)." % (len(ids), nref), "",
-         "| row | F@0.5s | F@3s | P@3s | R@3s | pairwise F | NCE F | NCE over | NCE under | sections | solo recall | solo precision | analysis max (s) |",
-         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+         "level) inside sections labeled Solo (recall) and our Solo time inside an annotated solo (precision). "
+         "same label: share of the boundaries with the same label on both sides (the annotation: %.2f)." % (len(ids), nref, same_ref), "",
+         "| row | F@0.5s | F@3s | P@3s | R@3s | pairwise F | NCE F | NCE over | NCE under | sections | same label | solo recall | solo precision | analysis max (s) |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for name, _, _ in rows:
         m = summ[name]
-        L.append("| %s | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f | %.1f | %.2f | %.2f | %.2f |" % (
-            name, m["F05"], m["F3"], m["P3"], m["R3"], m["PF"], m["NCE"], m["NCEo"], m["NCEu"], m["nEst"],
+        L.append("| %s | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f | %.3f | %.1f | %.2f | %.2f | %.2f | %.2f |" % (
+            name, m["F05"], m["F3"], m["P3"], m["R3"], m["PF"], m["NCE"], m["NCEo"], m["NCEu"], m["nEst"], m["same"],
             m["soloRecall"], m["soloPrecision"], m["analysisSecondsMax"]))
     L += ["", "## Per track", "", "| id | song | " + " | ".join("%s F@0.5 / F@3 / PF" % n for n, _, _ in rows) + " |",
           "|---|---|" + "---|" * len(rows)]

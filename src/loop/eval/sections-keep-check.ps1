@@ -71,6 +71,19 @@ try {
     $kept = @($r5.sections | Where-Object { -not $_.detected -and $_.a -eq $edited.a -and $_.b -eq $edited.b }).Count
     Check ((Mine $r5).Count -eq 3 -and $kept -eq 1) 're-detect after a restart keeps the edited section exactly'
     Check ((Overlaps $r5) -eq 0) 'after the edit: no overlap'
+    # 5. looping a detected section and saving the loop (M / "Save as section", --loop-save-section) makes it
+    #    yours: no copy, same range, kept by re-detect after a restart
+    $pick = 0
+    for ($i = 0; $i -lt $r5.sections.Count; $i++) { if ($r5.sections[$i].detected) { $pick = $i + 1; break } }
+    Check ($pick -gt 0) "picked detected section $pick to loop and save"
+    $before = $r5.sections[$pick - 1]
+    $r6 = Report 'r6' @('--loop-section', "$pick", '--loop-save-section')
+    $s6 = $r6.sections[$pick - 1]
+    Check ($r6.sections.Count -eq $r5.sections.Count -and -not $s6.detected -and $s6.a -eq $before.a -and $s6.b -eq $before.b) "saving the loop of detected section $pick made it yours (no copy)"
+    $r7 = Report 'r7' @('--detect-sections')
+    $kept7 = @($r7.sections | Where-Object { -not $_.detected -and $_.a -eq $before.a -and $_.b -eq $before.b }).Count
+    Check ((Mine $r7).Count -eq 4 -and $kept7 -eq 1) 're-detect after a restart keeps the section saved from a detected loop'
+    Check ((Overlaps $r7) -eq 0) 'after saving the loop: no overlap'
 } finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 }

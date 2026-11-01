@@ -351,6 +351,24 @@ int RunLoopSelfTest(LoopControls& L)
             for (size_t k = 0; same && k < again.size(); ++k)
                 same = again[k].name == after[k].name && again[k].a == after[k].a && again[k].b == after[k].b && again[k].detected == after[k].detected;
             T.check(same, "re-detecting twice changes nothing", long(again.size()), long(after.size()));
+            // Looping a detected section and saving the loop (M / "Save as section") makes that section yours.
+            int pick = -1;
+            for (size_t k = 0; k < again.size() && pick < 0; ++k) if (again[k].detected) pick = int(k);
+            T.check(pick >= 0, "a detected section is left to loop", pick, 0);
+            if (pick >= 0) {
+                const Section before = again[size_t(pick)];
+                L.loopSection(pick, false);
+                const int got = L.addLoopAsSection();
+                const auto now = L.sections();
+                const bool mineNow = got == pick && got < int(now.size()) && !now[size_t(got)].detected &&
+                                     now[size_t(got)].a == before.a && now[size_t(got)].b == before.b && now.size() == again.size();
+                T.check(mineNow, "saving the loop of a detected section makes it yours (no copy, same range)", got, pick);
+                L.detectSections();
+                long keptSaved = 0;
+                for (const auto& s : L.sections())
+                    if (!s.detected && s.name == before.name && s.a == before.a && s.b == before.b) ++keptSaved;
+                T.check(keptSaved == 1, "re-detect keeps the section saved from a detected loop", keptSaved, 1);
+            }
         }
         L.setSections(saved);
     }

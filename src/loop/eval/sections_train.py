@@ -7,11 +7,16 @@ numbers it computes per beat:
   noise  312 beat numbers    -> "not music here" (crowd, talk, tuning, silence: SALAMI "Silence" / "Z")
   voice  312 beat numbers    -> "a voice leads here" (the first annotator's lead-instrument tags: voice)
   solo   312 beat numbers + place in the song -> "this is a solo" (the first annotator's functional "solo")
+  cut    24 numbers per candidate boundary (the boundary in the context of the sections on either side of it:
+         its "near" peak, how alike the sections before / after are in harmony, timbre and pitch, and how
+         much each resembles another section of the song, lengths, loudness step, noise) -> "an annotated
+         change is within 3 s" (round 7 iteration 3; the second look that drops weak boundaries)
 The numbers are taken from the app itself (--sections-batch --sections-batch-features dumps them as
 boundaryFeatures / beatFeatures), so training and the app see exactly the same inputs.
 
 Training songs: SALAMI Internet Archive tracks in neither eval set (media/sections/train, fetched by
-sections_fetch.py --exclude; 71 songs). The eval set (media/sections) and the verifier's held-out set
+sections_fetch.py --exclude; 71 songs) for the per-beat trees; the cut trees on 151 further such songs
+(media/sections/train2), where the per-beat trees' probabilities are out of sample as in the app. The eval set (media/sections) and the verifier's held-out set
 (media/sections/holdout) are only scored here, never fitted.
 
 usage: python -I sections_train.py --media <deps>/media/sections --feats <dir of batch JSONs>
@@ -36,7 +41,9 @@ MODELS = {  # name: (feature block, trees, depth)
     "noise": ("beatFeatures", 150, 3),
     "voice": ("beatFeatures", 150, 3),
     "solo": ("soloFeatures", 150, 3),
+    "cut": ("cutFeatures", 150, 3),
 }
+TRAIN_SET = {"cut": "train2"}   # every other model: "train"
 NEAR_BEATS = 3
 
 
@@ -96,9 +103,14 @@ def load_set(media, feats, csvname, sal):
         j = json.load(open(f))
         bt = np.array(j["beats"]) / j["sampleRate"]
         bf = np.array(j["beatFeatures"], float)
-        out[sid] = {"boundaryFeatures": np.array(j["boundaryFeatures"], float), "beatFeatures": bf,
+        y = targets(sal, sid, bt)
+        cf = np.array(j.get("cutFeatures", []), float).reshape(-1, 24)
+        gb = SE.gt_upper(sal, sid)[0][1:, 0]
+        y["cut"] = np.array([float(len(gb) > 0 and np.min(np.abs(gb - bt[int(c)])) <= 3.0) for c in j.get("cutBeats", [])])
+        out[sid] = {"cutFeatures": cf,
+                    "boundaryFeatures": np.array(j["boundaryFeatures"], float), "beatFeatures": bf,
                     "soloFeatures": np.hstack([bf, (bt / bt[-1])[:, None]]),
-                    "y": targets(sal, sid, bt), "app": {k: np.array(j[k]) for k in ("pNear", "pExact", "pNoise", "pVoice", "pSolo") if k in j}}
+                    "y": y, "app": {k: np.array(j[k]) for k in ("pNear", "pExact", "pNoise", "pVoice", "pSolo") if k in j}}
     return out
 
 
@@ -147,12 +159,14 @@ def main():
     a = ap.parse_args()
     sal = os.path.join(a.media, "salami-data", "salami-data-public-master")
     sets = {"train": load_set(a.media, a.feats, "train/tracks.csv", sal), "eval": load_set(a.media, a.feats, "tracks.csv", sal),
-            "holdout": load_set(a.media, a.feats, "holdout/tracks.csv", sal)}
+            "holdout": load_set(a.media, a.feats, "holdout/tracks.csv", sal),
+            "train2": load_set(a.media, a.feats, "train2/tracks.csv", sal)}
     print({k: len(v) for k, v in sets.items()})
-    tr = list(sets["train"].values())
     models, refs = {}, {}
     rng = np.random.default_rng(0)
     for name in MODELS:
+        tset = TRAIN_SET.get(name, "train")
+        tr = list(sets[tset].values())
         m = fit(tr, name)
         models[name] = m
         block = MODELS[name][0]
@@ -160,21 +174,24 @@ def main():
         pick = rng.choice(len(X), 6, replace=False)
         refs[name] = (X[pick], m.predict_proba(X[pick])[:, 1])
         # 3-fold CV on the training songs, then the two eval sets
-        ids = sorted(sets["train"])
+        ids = sorted(sets[tset])
         cvp, cvy = [], []
         for f in range(3):
             te = ids[f::3]
-            mm = fit([sets["train"][s] for s in ids if s not in te], name)
+            mm = fit([sets[tset][s] for s in ids if s not in te], name)
             for s in te:
-                cvp.append(mm.predict_proba(sets["train"][s][block])[:, 1]); cvy.append(sets["train"][s]["y"][name])
-                sets["train"][s].setdefault("oof", {})[name] = cvp[-1]
-        for sn in ("eval", "holdout"):
+                if len(sets[tset][s][block]) == 0:
+                    continue
+                cvp.append(mm.predict_proba(sets[tset][s][block])[:, 1]); cvy.append(sets[tset][s]["y"][name])
+                sets[tset][s].setdefault("oof", {})[name] = cvp[-1]
+        for sn in [x for x in ("train", "eval", "holdout", "train2") if x != tset]:
             for r in sets[sn].values():
-                r.setdefault("oof", {})[name] = m.predict_proba(r[block])[:, 1]
+                if len(r[block]):
+                    r.setdefault("oof", {})[name] = m.predict_proba(r[block])[:, 1]
         msg = ["%s cv AUC %.3f AP %.3f" % (name, roc_auc_score(np.concatenate(cvy), np.concatenate(cvp)),
                                            average_precision_score(np.concatenate(cvy), np.concatenate(cvp)))]
         for sn in ("eval", "holdout"):
-            rows = list(sets[sn].values())
+            rows = [r for r in sets[sn].values() if len(r[block])]
             y = np.concatenate([r["y"][name] for r in rows]); p = m.predict_proba(np.vstack([r[block] for r in rows]))[:, 1]
             msg.append("%s AUC %.3f AP %.3f" % (sn, roc_auc_score(y, p), average_precision_score(y, p)))
         print(" | ".join(msg))

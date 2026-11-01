@@ -64,6 +64,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("loop-xfade", "loop seam crossfade in ms (default 8, 0 = hard splice)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("sections", "replace sections: \"Name@A:B,Name@A:B\" (seconds)", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("detect-sections", "replace sections with auto-detected ones");
+    p.AddLongSwitch("loop-save-section", "save the loop as a section of yours (the M key / \"Save as section\")");
     p.AddLongOption("trainer", "auto speed-up START:STEP:EVERY:TARGET (percent, passes), or off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("loop-type", "type into the loop range fields: \"start.time=1:04.700,end.bars=38.1\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("section-type", "type into the sections list editors: \"3.start=1:04.700,3.end=1:15.2\"", wxCMD_LINE_VAL_STRING);
@@ -147,6 +148,11 @@ bool BatchOne(const std::string& in, const std::string& out, bool withFeatures, 
         vec("pNoise", feats.debug.pNoise);
         vec("pVoice", feats.debug.pVoice);
         vec("pSolo", feats.debug.pSolo);
+        mat("cutFeatures", feats.debug.cutFeatures);
+        {
+            std::vector<double> cb(feats.debug.cutBeats.begin(), feats.debug.cutBeats.end());
+            vec("cutBeats", cb);
+        }
     }
     j << "}\n";
     if (!WriteText(out, j.str())) { err = "cannot write " + out; return false; }
@@ -240,7 +246,7 @@ void Apply(CliContext& c)
     LoopControls* L = c.frame.practice()->loopControls();
     auto& engine = c.app.engine();
     if (!c.app.track()) {
-        for (const char* f : {"loop", "loop-bars", "loop-section", "sections", "detect-sections", "loop-type", "section-type", "loop-range-check", "loop-analyze", "loop-edit-open"})
+        for (const char* f : {"loop", "loop-bars", "loop-section", "loop-save-section", "sections", "detect-sections", "loop-type", "section-type", "loop-range-check", "loop-analyze", "loop-edit-open"})
             if (c.has(f)) { c.fail(std::string("--") + f + " needs --load"); return; }
         return;
     }
@@ -290,6 +296,9 @@ void Apply(CliContext& c)
             idx = L->sectionByLabel(*s);   // the label shown ("B2", "Verse 1") or the stored name
         if (idx < 0 || idx >= int(L->sections().size())) { c.fail("--loop-section: no section '" + *s + "'"); return; }
         L->loopSection(idx, true);
+    }
+    if (c.has("loop-save-section")) {   // the M key / "Save as section": the loop becomes a section of yours
+        if (L->addLoopAsSection() < 0) { c.fail("--loop-save-section: no loop to save"); return; }
     }
     // ---- exact ranges -----------------------------------------------------------
     auto items = [](const std::string& s) {
