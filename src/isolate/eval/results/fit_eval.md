@@ -24,7 +24,7 @@ The true guitar and rest (mixture - guitar) through the app's own mask; stereo w
 | (p) frequency x stereo-position oracle (best rectangle) | +19.6 | +13.4 | +32.4 | -17.3 | -11.2 |
 | (p6) the same oracle, boxes that keep at least -6 dB of the guitar | +11.6 | +5.2 | +32.4 | -5.6 | -4.7 |
 | (s1) ours: the map's spot 1 clicked, NO model (a fresh install) | +11.9 | +6.5 | +29.7 | -8.7 | -7.2 |
-| (s3) ours: the best of the map's 3 spots, NO model (a player who tries each) | +11.9 | +7.2 | +29.7 | -8.6 | -7.2 |
+| (s3) ours: the best of the map's spots (up to 3), NO model (a player who tries each) | +11.9 | +6.5 | +29.7 | -8.7 | -7.2 |
 | (ss1) ours: the map's spot 1 with the song split (guitar stem) | +12.5 | +7.2 | +29.9 | -8.2 | -6.8 |
 
 | check | result | value |
@@ -42,40 +42,43 @@ The true guitar and rest (mixture - guitar) through the app's own mask; stereo w
 | no-model fit final under 3 s per excerpt | PASS | max 2.40 s |
 | no-model fit first handles under 0.5 s per excerpt | PASS | max 0.16 s |
 | (a) mean at least +13.0 dB | PASS | +13.35 dB |
-| map: no-model mean AUC at least 0.80 (final highlight) | PASS | 0.867 |
-| map: no-model AUC at least 0.75 on >= 11 of 13 (final) | PASS | 12 of 13 (min 0.547) |
+| map: no-model mean AUC at least 0.80 (final highlight) | PASS | 0.868 |
+| map: no-model AUC at least 0.75 on >= 11 of 13 (final) | PASS | 12 of 13 (min 0.565) |
 | map: no-model mean AUC at least 0.80 (first highlight, as shown when ready) | PASS | 0.825 |
 | map: no-model AUC at least 0.75 on >= 11 of 13 (first highlight) | PASS | 12 of 13 (min 0.580) |
 | map: with stems mean AUC at least 0.90 | PASS | 0.987 (min 0.935) |
-| map: guitar highlight ready under 1 s per excerpt (25 s loop) | PASS | max 0.54 s |
+| map: guitar highlight ready under 1 s per excerpt (25 s loop) | PASS | max 0.42 s |
 | map visibility (no model): guitar-dominant cells painted at least half amber, mean at least 0.70 | PASS | 0.85 (other cells 0.30) |
 | map visibility (no model): at least half of the guitar-dominant cells half amber on >= 12 of 13 | PASS | 13 of 13 (min 0.52) |
 | map visibility (no model): other cells half amber at most 0.60 on every excerpt (no all-amber map) | PASS | max 0.49 |
-| map: no-model PIXEL AUC (amber measured on the whole-window screenshot, fresh load) mean at least 0.78 | PASS | 0.814 (>= 0.75 on 11 of 13, min 0.593) |
+| map: no-model PIXEL AUC (amber measured on the whole-window screenshot, fresh load) mean at least 0.78 | PASS | 0.815 (>= 0.75 on 11 of 13, min 0.607) |
+| map layout (whole window at 1600x900, fresh load, no model): no number over another spot or number, the caption over neither, boxes at least 6 px apart, on every excerpt | PASS | 13 of 13 clear |
 | (s1) map spot 1, no model: mean at least +11.3 dB (the no-model Fit to the solo of 8d37abd) | PASS | +11.87 dB |
 | (s1) mean retention no worse than -9 dB (keeps the tone, iteration 5) | PASS | -8.74 dB (min -12.06) |
 | (s1) above +5 dB on >= 12 of 13 | PASS | 13 of 13 (min +6.47 dB) |
 | (s1) mean within 3 dB of (p6), the oracle that keeps at least -6 dB | PASS | +11.87 vs +11.56 dB |
-| live readout: isolation estimate within 4 dB of the true gain on average (the spots and the (p6) boxes) | PASS | 3.84 dB (spots 3.25 over 39, (p6) 5.63 over 13; spot 1 3.24) |
+| live readout: isolation estimate within 4 dB of the true gain on average (the spots and the (p6) boxes) | PASS | 3.89 dB (spots 2.99 over 25, (p6) 5.63 over 13; spot 1 3.24) |
+| every spot isolates (true gain above 0 dB) and none keeps less than -12 dB of the guitar (iteration 6) | FAIL | 25 spots: 0 below 0 dB, 2 under -12 dB kept; spots 2 and 3 mean +6.35 dB |
 | (a0n) Played notes: band holds a true played fundamental | info | 13 of 13 |
 | (a0n) Played notes: readout names a true fundamental in the band | info | 13 of 13 |
 | (a0n) Played notes: mean gain / retention / SI-SDR | info | +7.91 / -5.75 / -6.36 dB |
 | (a0) vs the previous no-model fit (a0p), mean gain | info | +11.33 vs +7.45 dB |
-| map: finished (second pass) per excerpt, max | info | 3.66 s |
-| map visibility, the fixed color scale of iteration 2 (no model): guitar / other cells half amber, mean | info | 0.44 / 0.12 (min guitar 0.04, max other 0.74) |
+| map: finished (second pass) per excerpt, max | info | 0.98 s |
+| map visibility, the fixed color scale of iteration 2 (no model): guitar / other cells half amber, mean | info | 0.44 / 0.13 (min guitar 0.04, max other 0.92) |
 | map visibility with stems: guitar / other cells half amber, mean | info | 0.95 / 0.05 |
 | map visibility, 13 s loop 6:19 (no model): guitar / other cells half amber, mean | info | 0.87 / 0.30 |
 | map: 13 s loop 6:19, no model, mean AUC with / without the contrast measured against the rest of the excerpt (since iteration 3 it does not weigh the highlight) | info | 0.874 / 0.874 |
-| map: 13 s loop, highlight ready / finished, max | info | 0.64 / 2.08 s |
+| map: 13 s loop, highlight ready / finished, max | info | 0.34 / 0.66 s |
 | (p) frequency x stereo oracle vs (d) frequency-only oracle vs (a0), mean gain | info | +19.62 vs +14.54 vs +11.33 dB |
 | (p6) oracle that keeps at least -6 dB vs (p) vs (d) vs (a0), mean gain (retention) | info | +11.56 (-5.55) vs +19.62 (-17.26) vs +14.54 vs +11.33 dB |
-| map: PIXEL AUC with stems, mean | info | 0.964 (min 0.885) |
+| map: PIXEL AUC with stems, mean | info | 0.965 (min 0.880) |
+| map: spots shown per excerpt (no model) | info | 1 2 1 3 2 2 2 1 2 2 2 2 3 |
 | (s1) vs (p), the unrestricted oracle (keeps -17.3 dB) | info | +11.87 vs +19.62 dB |
 | (s1) vs (p6), the oracle that keeps at least -6 dB of the guitar | info | +11.87 vs +11.56 dB (gap -0.31) |
-| live readout: guitar-kept estimate, mean error (spots / (p6) boxes) | info | 2.06 / 2.02 dB |
+| live readout: guitar-kept estimate, mean error (spots / (p6) boxes) | info | 1.87 / 2.02 dB |
 | (s1) beats (a0) per excerpt | info | 6 of 13 |
-| (s3) best of the 3 spots: mean / above +5 dB / within 3 dB of (p) | info | +11.94 dB / 13 of 13 / gap 7.67 dB |
-| map: spot search (3 spots), max per excerpt | info | 0.026 s |
+| (s3) best of the spots: mean / above +5 dB / within 3 dB of (p) | info | +11.87 dB / 13 of 13 / gap 7.74 dB |
+| map: spot search, max per excerpt | info | 0.067 s |
 | listener rows (a, a1, ah, a+, l, b, c, a0p) | info | carried from r7i2/carry_i1.json (code path unchanged; run without --fast to re-measure) |
 
 ## No-model fit per track (GRR gain dB / retention dB / SI-SDR dB)
@@ -138,19 +141,19 @@ The no-model fit is progressive: the handles first jump to the stereo-coherence 
 
 | track | cells shown | guitar-dominant | no model: final / first (ready s) | with stems | 13 s loop: contrast on / off | half amber: guitar / other (fixed scale of i2) | (p) rectangle | (p) | (d) |
 |---|---|---|---|---|---|---|---|---|---|
-| AlbumDB - An Evening To Myself | 981 | 387 | 0.876 / 0.834 (0.46 s) | 0.990 | 0.818 / 0.818 | 0.83 / 0.29 (0.67 / 0.12) | 845-949 Hz, 0.3000..0.9125 | +18.8 / -18.3 / -12.4 | +11.0 / -7.5 / -4.1 |
-| AlbumDB - Diva | 1104 | 392 | 0.878 / 0.809 (0.43 s) | 0.993 | 0.899 / 0.899 | 0.86 / 0.30 (0.54 / 0.08) | 306-1918 Hz, -1.0000..-0.5125 | +17.6 / -19.6 / -12.6 | +13.0 / -19.1 / -10.2 |
-| AlbumDB - Extraordinary | 939 | 397 | 0.835 / 0.798 (0.54 s) | 0.985 | 0.845 / 0.845 | 0.81 / 0.27 (0.19 / 0.03) | 836-2792 Hz, -1.0000..-0.4000 | +19.5 / -17.9 / -12.8 | +12.9 / -20.5 / -13.5 |
-| AlbumDB - Great British Summer | 1012 | 466 | 0.928 / 0.851 (0.46 s) | 0.992 | 0.944 / 0.944 | 0.88 / 0.17 (0.16 / 0.00) | 288-2365 Hz, -1.0000..-0.4375 | +20.3 / -17.0 / -12.0 | +12.9 / -20.2 / -14.1 |
-| AlbumDB - It Aint Easy (To Mend A Heart) | 1226 | 379 | 0.547 / 0.580 (0.45 s) | 0.992 | 0.645 / 0.645 | 0.52 / 0.49 (0.37 / 0.19) | 129-183 Hz, 0.7375..0.9250 | +13.7 / -24.0 / -12.5 | +9.7 / -9.7 / -3.7 |
-| AlbumDB - Karma | 816 | 63 | 0.933 / 0.832 (0.45 s) | 0.986 | 0.918 / 0.918 | 1.00 / 0.46 (0.57 / 0.05) | 332-358 Hz, 0.0250..0.2000 | +13.4 / -23.3 / -11.8 | +11.4 / -21.3 / -11.6 |
-| AlbumDB - Let The Light In | 1000 | 251 | 0.832 / 0.778 (0.45 s) | 0.990 | 0.848 / 0.848 | 0.88 / 0.37 (0.11 / 0.02) | 2248-2905 Hz, -0.8500..-0.2625 | +18.2 / -18.5 / -12.6 | +15.1 / -19.1 / -12.7 |
-| AlbumDB - Magistrates | 1026 | 392 | 0.868 / 0.803 (0.47 s) | 0.991 | 0.857 / 0.857 | 0.87 / 0.27 (0.06 / 0.00) | 918-1061 Hz, 0.5500..0.9500 | +22.8 / -16.4 / -13.0 | +9.7 / -18.3 / -12.1 |
-| AlbumDB - No More Mr Nice Guy | 791 | 313 | 0.904 / 0.850 (0.45 s) | 0.935 | 0.857 / 0.857 | 0.90 / 0.24 (0.42 / 0.05) | 1406-1572 Hz, 0.1500..0.6375 | +22.3 / -14.8 / -11.1 | +15.4 / -14.8 / -11.1 |
-| AlbumDB - Take On The Seas | 817 | 295 | 0.907 / 0.908 (0.44 s) | 0.996 | 0.910 / 0.910 | 0.89 / 0.28 (0.04 / 0.00) | 268-292 Hz, -0.5250..-0.1875 | +20.6 / -14.0 / -8.4 | +20.2 / -7.1 / -0.4 |
-| MedleyDB - Liz Nelson - Rainfall | 709 | 96 | 0.856 / 0.860 (0.44 s) | 0.997 | 0.898 / 0.898 | 0.85 / 0.45 (0.62 / 0.08) | 68-118 Hz, -0.1250..0.1375 | +32.4 / -5.1 / -2.6 | +32.3 / -4.4 / -1.7 |
-| Surplus Stems - Harkee | 768 | 227 | 0.950 / 0.861 (0.44 s) | 0.991 | 0.961 / 0.961 | 0.97 / 0.30 (0.93 / 0.18) | 718-806 Hz, -0.0375..0.0500 | +15.4 / -17.0 / -11.3 | +13.3 / -19.3 / -11.1 |
-| Surplus Stems - Lunar Yank | 1418 | 1197 | 0.960 / 0.955 (0.45 s) | 1.000 | 0.963 / 0.963 | 0.71 / 0.00 (0.99 / 0.74) | 97-467 Hz, -1.0000..-0.6000 | +20.0 / -18.6 / -12.5 | +12.2 / -19.9 / -11.6 |
+| AlbumDB - An Evening To Myself | 981 | 387 | 0.875 / 0.834 (0.42 s) | 0.990 | 0.817 / 0.817 | 0.83 / 0.29 (0.67 / 0.12) | 845-949 Hz, 0.3000..0.9125 | +18.8 / -18.3 / -12.4 | +11.0 / -7.5 / -4.1 |
+| AlbumDB - Diva | 1104 | 392 | 0.878 / 0.809 (0.40 s) | 0.993 | 0.899 / 0.899 | 0.86 / 0.30 (0.54 / 0.08) | 306-1918 Hz, -1.0000..-0.5125 | +17.6 / -19.6 / -12.6 | +13.0 / -19.1 / -10.2 |
+| AlbumDB - Extraordinary | 939 | 397 | 0.834 / 0.798 (0.42 s) | 0.985 | 0.844 / 0.844 | 0.81 / 0.27 (0.20 / 0.03) | 836-2792 Hz, -1.0000..-0.4000 | +19.5 / -17.9 / -12.8 | +12.9 / -20.5 / -13.5 |
+| AlbumDB - Great British Summer | 1012 | 466 | 0.927 / 0.851 (0.40 s) | 0.992 | 0.945 / 0.945 | 0.88 / 0.17 (0.16 / 0.00) | 288-2365 Hz, -1.0000..-0.4375 | +20.3 / -17.0 / -12.0 | +12.9 / -20.2 / -14.1 |
+| AlbumDB - It Aint Easy (To Mend A Heart) | 1226 | 379 | 0.565 / 0.580 (0.41 s) | 0.992 | 0.647 / 0.647 | 0.52 / 0.49 (0.37 / 0.19) | 129-183 Hz, 0.7375..0.9250 | +13.7 / -24.0 / -12.5 | +9.7 / -9.7 / -3.7 |
+| AlbumDB - Karma | 816 | 63 | 0.932 / 0.832 (0.41 s) | 0.986 | 0.918 / 0.918 | 1.00 / 0.46 (0.60 / 0.05) | 332-358 Hz, 0.0250..0.2000 | +13.4 / -23.3 / -11.8 | +11.4 / -21.3 / -11.6 |
+| AlbumDB - Let The Light In | 1000 | 251 | 0.832 / 0.778 (0.41 s) | 0.990 | 0.849 / 0.849 | 0.88 / 0.37 (0.11 / 0.02) | 2248-2905 Hz, -0.8500..-0.2625 | +18.2 / -18.5 / -12.6 | +15.1 / -19.1 / -12.7 |
+| AlbumDB - Magistrates | 1026 | 392 | 0.868 / 0.803 (0.42 s) | 0.991 | 0.857 / 0.857 | 0.87 / 0.27 (0.06 / 0.00) | 918-1061 Hz, 0.5500..0.9500 | +22.8 / -16.4 / -13.0 | +9.7 / -18.3 / -12.1 |
+| AlbumDB - No More Mr Nice Guy | 791 | 313 | 0.904 / 0.850 (0.42 s) | 0.935 | 0.857 / 0.857 | 0.90 / 0.24 (0.42 / 0.05) | 1406-1572 Hz, 0.1500..0.6375 | +22.3 / -14.8 / -11.1 | +15.4 / -14.8 / -11.1 |
+| AlbumDB - Take On The Seas | 817 | 295 | 0.906 / 0.908 (0.41 s) | 0.996 | 0.910 / 0.910 | 0.89 / 0.28 (0.04 / 0.00) | 268-292 Hz, -0.5250..-0.1875 | +20.6 / -14.0 / -8.4 | +20.2 / -7.1 / -0.4 |
+| MedleyDB - Liz Nelson - Rainfall | 709 | 96 | 0.852 / 0.860 (0.39 s) | 0.997 | 0.895 / 0.895 | 0.85 / 0.45 (0.62 / 0.08) | 68-118 Hz, -0.1250..0.1375 | +32.4 / -5.1 / -2.6 | +32.3 / -4.4 / -1.7 |
+| Surplus Stems - Harkee | 768 | 227 | 0.948 / 0.861 (0.40 s) | 0.991 | 0.960 / 0.960 | 0.97 / 0.30 (0.93 / 0.18) | 718-806 Hz, -0.0375..0.0500 | +15.4 / -17.0 / -11.3 | +13.3 / -19.3 / -11.1 |
+| Surplus Stems - Lunar Yank | 1418 | 1197 | 0.956 / 0.955 (0.40 s) | 1.000 | 0.959 / 0.959 | 0.70 / 0.00 (0.99 / 0.92) | 97-467 Hz, -1.0000..-0.6000 | +20.0 / -18.6 / -12.5 | +12.2 / -19.9 / -11.6 |
 
 The app's cells agree with the ones recomputed here to within 3.9e-06 of the loudest cell (largest difference over all tracks).
 
@@ -158,19 +161,19 @@ The app's cells agree with the ones recomputed here to within 3.9e-06 of the lou
 
 | track | spot 1 | (s1) | spot 2 | spot 2 | spot 3 | spot 3 | (ss1) with stems | (p) | (p6) box (est = the readout) | (p6) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AlbumDB - An Evening To Myself | 165-906 Hz, 0.1200..0.7600 (est +7.4) | +9.0 / -7.3 / -5.8 | 185-233 Hz, -1.0000..0.1200 (est +5.8) | +8.0 / -6.6 / -5.7 | 640-3228 Hz, -1.0000..0.1200 (est +1.1) | -0.4 / -8.7 / -14.5 | 208-1568 Hz, 0.1200..0.8400: +9.5 / -7.4 / -6.3 | +18.8 / -18.3 / -12.4 | 170-209 Hz, -0.5875..0.6250 (est +6.1, keeps -5.0) | +10.0 / -5.8 / -3.5 |
-| AlbumDB - Diva | 208-539 Hz, -1.0000..-0.1200 (est +7.0) | +8.9 / -9.1 / -8.5 | 254-370 Hz, -0.1200..0.8400 (est +5.6) | +2.9 / -10.8 / -14.0 | 880-3136 Hz, -1.0000..0.9200 (est +2.5) | +5.1 / -6.1 / -9.6 | 180-1438 Hz, -1.0000..-0.2000: +9.9 / -9.2 / -7.8 | +17.6 / -19.6 / -12.6 | 147-490 Hz, -1.0000..-0.0500 (est +3.5, keeps -5.6) | +6.1 / -5.5 / -6.1 |
-| AlbumDB - Extraordinary | 233-302 Hz, -0.5200..0.2800 (est +5.4) | +8.5 / -6.4 / -7.4 | 143-233 Hz, -0.1200..0.2800 (est +2.7) | +2.0 / -7.9 / -13.3 | 311-605 Hz, -1.0000..0.7600 (est +1.9) | -0.7 / -9.7 / -18.7 | 220-1760 Hz, -1.0000..-0.1200: +11.6 / -9.0 / -7.8 | +19.5 / -17.9 / -12.8 | 228-312 Hz, -1.0000..0.8000 (est +4.8, keeps -6.5) | +8.2 / -5.4 / -7.4 |
-| AlbumDB - Great British Summer | 349-2489 Hz, -1.0000..-0.2000 (est +12.2) | +14.8 / -10.6 / -9.0 | 302-2418 Hz, 0.0400..0.9200 (est +5.7) | +7.7 / -8.4 / -10.7 | 185-349 Hz, -1.0000..-0.0400 (est +5.6) | +8.3 / -7.0 / -8.3 | 226-1812 Hz, -1.0000..-0.1200: +11.8 / -8.5 / -7.9 | +20.3 / -17.0 / -12.0 | 196-1421 Hz, -1.0000..-0.0625 (est +6.4, keeps -4.2) | +9.7 / -5.6 / -5.6 |
-| AlbumDB - It Aint Easy (To Mend A Heart) | 143-185 Hz, 0.0400..0.9200 (est +8.2) | +6.5 / -9.5 / -7.4 | 139-208 Hz, -0.6800..0.0400 (est +5.4) | +7.4 / -7.8 / -6.8 | 226-302 Hz, -1.0000..0.6000 (est +2.3) | +0.9 / -8.8 / -10.2 | 160-208 Hz, -0.4400..0.0400: +10.1 / -8.1 / -6.2 | +13.7 / -24.0 / -12.5 | 169-210 Hz, -0.5875..0.9375 (est +5.9, keeps -5.7) | +9.1 / -5.7 / -2.0 |
-| AlbumDB - Karma | 254-302 Hz, -1.0000..0.5200 (est +10.0) | +7.2 / -10.7 / -8.8 | 208-254 Hz, -1.0000..0.2000 (est +7.2) | +4.8 / -8.6 / -9.2 | 165-208 Hz, -1.0000..0.4400 (est +4.1) | +2.8 / -9.5 / -11.6 | 247-330 Hz, -0.5200..0.2000: +7.4 / -7.8 / -8.4 | +13.4 / -23.3 / -11.8 | 217-362 Hz, -0.4375..0.9000 (est +8.2, keeps -1.8) | +6.2 / -5.4 / -6.6 |
-| AlbumDB - Let The Light In | 1865-2794 Hz, -0.7600..0.6000 (est +12.5) | +11.0 / -12.1 / -12.7 | 254-302 Hz, -0.3600..0.8400 (est +8.0) | +2.8 / -13.1 / -17.1 | 185-254 Hz, -0.1200..0.8400 (est +4.8) | +2.8 / -9.0 / -14.8 | 92-123 Hz, -1.0000..0.0400: +7.2 / -8.8 / -8.4 | +18.2 / -18.5 / -12.6 | 95-135 Hz, -1.0000..0.9000 (est -5.1, keeps -15.2) | +5.2 / -5.7 / -8.6 |
-| AlbumDB - Magistrates | 233-698 Hz, 0.1200..0.8400 (est +6.6) | +12.4 / -5.9 / -4.8 | 208-285 Hz, -0.6000..0.1200 (est +5.7) | +0.5 / -11.8 / -17.9 | 831-2876 Hz, -0.7600..0.6000 (est +2.8) | +1.9 / -7.5 / -14.6 | 226-1760 Hz, 0.2800..0.8400: +15.2 / -7.4 / -5.6 | +22.8 / -16.4 / -13.0 | 247-1046 Hz, 0.1625..0.7375 (est +6.3, keeps -8.1) | +14.2 / -5.5 / -3.6 |
-| AlbumDB - No More Mr Nice Guy | 185-302 Hz, 0.0400..0.6800 (est +9.0) | +10.8 / -8.1 / -8.4 | 165-415 Hz, -0.6000..-0.0400 (est +5.4) | -1.2 / -16.8 / -28.0 | 1397-3228 Hz, -1.0000..0.5200 (est +5.1) | +9.9 / -4.5 / -7.1 | 1760-2876 Hz, -0.6800..0.6800: +11.5 / -7.8 / -9.3 | +22.3 / -14.8 / -11.1 | 1636-4213 Hz, -0.7125..0.4250 (est +5.9, keeps -8.4) | +10.7 / -5.8 / -7.7 |
-| AlbumDB - Take On The Seas | 254-302 Hz, -0.5200..-0.1200 (est +10.4) | +18.8 / -10.1 / -6.9 | 233-320 Hz, 0.0400..0.4400 (est +8.3) | +15.9 / -8.1 / -5.3 | 320-605 Hz, -0.7600..0.6000 (est +1.2) | +1.1 / -8.0 / -13.6 | 254-302 Hz, -0.6000..-0.0400: +18.2 / -8.0 / -5.0 | +20.6 / -14.0 / -8.4 | 268-292 Hz, -0.5375..0.8125 (est +8.7, keeps -5.9) | +20.0 / -5.5 / -0.3 |
-| MedleyDB - Liz Nelson - Rainfall | 92-117 Hz, -0.2000..0.0400 (est +23.0) | +29.7 / -9.7 / -2.8 | 117-165 Hz, -0.1200..0.1200 (est +10.6) | +27.4 / -9.8 / -6.0 | 165-208 Hz, -0.2000..0.0400 (est +9.9) | +13.2 / -7.4 / -3.4 | 92-117 Hz, -0.2000..0.2000: +29.9 / -9.4 / -2.8 | +32.4 / -5.1 / -2.6 | 76-116 Hz, -0.1250..0.1375 (est +19.6, keeps -4.4) | +32.4 / -5.1 / -2.6 |
-| Surplus Stems - Harkee | 349-932 Hz, -0.1200..0.1200 (est +6.4) | +8.4 / -6.7 / -5.1 | 185-349 Hz, -0.1200..0.1200 (est +3.5) | +4.2 / -5.1 / -3.0 | 117-185 Hz, -0.1200..0.1200 (est -0.5) | -3.4 / -7.9 / -7.4 | 659-1865 Hz, -0.1200..0.1200: +11.3 / -7.6 / -6.1 | +15.4 / -17.0 / -11.3 | 358-2505 Hz, -0.0500..0.0500 (est +5.2, keeps -9.0) | +11.0 / -5.7 / -2.8 |
-| Surplus Stems - Lunar Yank | 605-3729 Hz, full width (est +10.7) | +8.4 / -7.4 / -6.2 | 302-554 Hz, -1.0000..0.9200 (est +8.2) | +5.7 / -7.7 / -5.8 | 160-190 Hz, -1.0000..0.7600 (est +4.0) | +2.6 / -9.1 / -3.6 | 508-2637 Hz, full width: +8.4 / -7.6 / -6.3 | +20.0 / -18.6 / -12.5 | 353-2460 Hz, full width (est +9.4, keeps -5.8) | +7.5 / -5.6 / -3.8 |
+| AlbumDB - An Evening To Myself | 165-906 Hz, 0.1200..0.7600 (est +7.4) | +9.0 / -7.3 / -5.8 | - | - | - | - | 208-1568 Hz, 0.1200..0.8400: +9.5 / -7.4 / -6.3 | +18.8 / -18.3 / -12.4 | 170-209 Hz, -0.5875..0.6250 (est +6.1, keeps -5.0) | +10.0 / -5.8 / -3.5 |
+| AlbumDB - Diva | 208-539 Hz, -1.0000..-0.1200 (est +7.0) | +8.9 / -9.1 / -8.5 | 185-539 Hz, 0.0400..0.8400 (est +4.9) | +2.6 / -10.3 / -13.9 | - | - | 180-1438 Hz, -1.0000..-0.2000: +9.9 / -9.2 / -7.8 | +17.6 / -19.6 / -12.6 | 147-490 Hz, -1.0000..-0.0500 (est +3.5, keeps -5.5) | +6.1 / -5.5 / -6.1 |
+| AlbumDB - Extraordinary | 233-302 Hz, -0.5200..0.2800 (est +5.4) | +8.5 / -6.4 / -7.4 | - | - | - | - | 220-1760 Hz, -1.0000..-0.1200: +11.6 / -9.0 / -7.8 | +19.5 / -17.9 / -12.8 | 228-312 Hz, -1.0000..0.8000 (est +4.8, keeps -6.5) | +8.2 / -5.4 / -7.4 |
+| AlbumDB - Great British Summer | 349-2489 Hz, -1.0000..-0.2000 (est +12.2) | +14.8 / -10.6 / -9.0 | 302-2418 Hz, 0.0400..0.9200 (est +5.7) | +7.7 / -8.4 / -10.7 | 185-269 Hz, -1.0000..0.6800 (est +3.2) | +5.2 / -5.3 / -10.1 | 226-1812 Hz, -1.0000..-0.1200: +11.8 / -8.5 / -7.9 | +20.3 / -17.0 / -12.0 | 196-1421 Hz, -1.0000..-0.0625 (est +6.4, keeps -4.2) | +9.7 / -5.6 / -5.6 |
+| AlbumDB - It Aint Easy (To Mend A Heart) | 143-185 Hz, 0.0400..0.9200 (est +8.2) | +6.5 / -9.5 / -7.4 | 92-320 Hz, -1.0000..-0.1200 (est +3.9) | +3.4 / -8.9 / -8.9 | - | - | 160-208 Hz, -0.4400..0.0400: +10.1 / -8.1 / -6.2 | +13.7 / -24.0 / -12.5 | 169-210 Hz, -0.5875..0.9375 (est +5.9, keeps -5.7) | +9.1 / -5.7 / -2.0 |
+| AlbumDB - Karma | 254-302 Hz, -1.0000..0.5200 (est +10.0) | +7.2 / -10.7 / -8.8 | 165-226 Hz, -1.0000..0.4400 (est +4.7) | +3.9 / -6.6 / -9.4 | - | - | 247-330 Hz, -0.5200..0.2000: +7.4 / -7.8 / -8.4 | +13.4 / -23.3 / -11.8 | 217-362 Hz, -0.4375..0.9000 (est +8.2, keeps -1.8) | +6.2 / -5.4 / -6.6 |
+| AlbumDB - Let The Light In | 1865-2794 Hz, -0.7600..0.6000 (est +12.5) | +11.0 / -12.1 / -12.7 | 254-302 Hz, -0.3600..0.8400 (est +8.0) | +2.8 / -13.1 / -17.1 | - | - | 92-123 Hz, -1.0000..0.0400: +7.2 / -8.8 / -8.4 | +18.2 / -18.5 / -12.6 | 95-135 Hz, -1.0000..0.9000 (est -5.1, keeps -15.2) | +5.2 / -5.7 / -8.6 |
+| AlbumDB - Magistrates | 233-698 Hz, 0.1200..0.8400 (est +6.7) | +12.4 / -5.9 / -4.8 | - | - | - | - | 226-1760 Hz, 0.2800..0.8400: +15.2 / -7.4 / -5.6 | +22.8 / -16.4 / -13.0 | 247-1046 Hz, 0.1625..0.7375 (est +6.4, keeps -8.1) | +14.2 / -5.5 / -3.6 |
+| AlbumDB - No More Mr Nice Guy | 185-302 Hz, 0.0400..0.6800 (est +9.0) | +10.8 / -8.1 / -8.4 | 1397-3322 Hz, -1.0000..0.5200 (est +5.0) | +9.8 / -4.5 / -7.1 | - | - | 1760-2876 Hz, -0.6800..0.6800: +11.5 / -7.8 / -9.3 | +22.3 / -14.8 / -11.1 | 1636-4213 Hz, -0.7125..0.4250 (est +5.9, keeps -8.4) | +10.7 / -5.8 / -7.7 |
+| AlbumDB - Take On The Seas | 254-302 Hz, -0.5200..-0.1200 (est +10.4) | +18.8 / -10.1 / -6.9 | 233-320 Hz, 0.0400..0.4400 (est +8.3) | +15.9 / -8.1 / -5.3 | - | - | 254-302 Hz, -0.6000..-0.0400: +18.2 / -8.0 / -5.0 | +20.6 / -14.0 / -8.4 | 268-292 Hz, -0.5375..0.8125 (est +8.7, keeps -5.9) | +20.0 / -5.5 / -0.3 |
+| MedleyDB - Liz Nelson - Rainfall | 92-117 Hz, -0.2000..0.0400 (est +23.0) | +29.7 / -9.7 / -2.8 | 165-208 Hz, -0.2000..0.0400 (est +9.9) | +13.2 / -7.4 / -3.4 | - | - | 92-117 Hz, -0.2000..0.2000: +29.9 / -9.4 / -2.8 | +32.4 / -5.1 / -2.6 | 76-116 Hz, -0.1250..0.1375 (est +19.6, keeps -4.4) | +32.4 / -5.1 / -2.6 |
+| Surplus Stems - Harkee | 349-932 Hz, -0.1200..0.1200 (est +6.4) | +8.4 / -6.7 / -5.1 | 165-208 Hz, -0.1200..0.2000 (est +3.3) | +3.4 / -7.7 / -5.3 | - | - | 659-1865 Hz, -0.1200..0.1200: +11.3 / -7.6 / -6.1 | +15.4 / -17.0 / -11.3 | 358-2505 Hz, -0.0500..0.0500 (est +5.2, keeps -9.0) | +11.0 / -5.7 / -2.8 |
+| Surplus Stems - Lunar Yank | 605-3729 Hz, full width (est +10.7) | +8.4 / -7.4 / -6.2 | 277-480 Hz, -1.0000..0.9200 (est +8.1) | +5.6 / -7.0 / -5.6 | 160-190 Hz, -1.0000..0.7600 (est +4.0) | +2.6 / -9.1 / -3.6 | 508-2637 Hz, full width: +8.4 / -7.6 / -6.3 | +20.0 / -18.6 / -12.5 | 353-2460 Hz, full width (est +9.4, keeps -5.8) | +7.5 / -5.6 / -3.8 |
 
 ## With the guitar listener per track (GRR gain dB / retention dB / SI-SDR dB)
 

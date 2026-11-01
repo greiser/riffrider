@@ -1,7 +1,8 @@
-﻿[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
-[riffrider] loaded C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 284 ms
+[riffrider] cache: C:/Users/greiser/AppData/Local/Temp/claude/C--dev-git-riffrider/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/ishared
+[riffrider] loop: restored 10 sections for this song
+[riffrider] loaded C:/dev/deps/riffrider/media/bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 277 ms
 [riffrider] stretch: rubberband-r3 speed 1.000 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
-[riffrider] loop: analysis 0.83 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 10 auto sections
+[riffrider] loop: analysis 0.80 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 10 auto sections
 [riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.249)
 [riffrider] isolate-selftest: PASS off: output is the source, bit for bit (200 random reads)
 [riffrider] isolate-selftest: PASS on at 0 dB: perfect reconstruction, deterministic random access  max error 2.38e-07 sequential, 0.00e+00 random access
@@ -22,18 +23,18 @@
 [riffrider] isolate-selftest: PASS Spectrum-only guess finds the panned part (A4 and its partials to 2.6 kHz)  band 392-2489 Hz
 [riffrider] isolate-selftest: PASS Spectrum-only guess finds a double-tracked part by its stereo coherence (the D5 takes' partials, not the centered parts)  band 1245-2489 Hz
 [riffrider] isolate-selftest: PASS Learned guitar share: the compiled-in trees match the trained model  largest difference to the training script's model 0.000000 on 4 cells
-[riffrider] isolate-selftest: PASS Learned guitar share of a 13 s loop: shares 0..1, under 2 s  13 s: 558 frames in 0.96 s
-[riffrider] isolate-selftest: PASS solo map: a part panned left sits in the left rows at its notes; with its stem it is highlighted, the rest not  440 Hz sits at L 32% (the part is at L 32%), highlight there 1.00, at 200 Hz center 0.00; 257 frames, 0.062 s
-[riffrider] isolate-selftest: PASS solo map spots: spot 1 sits on the part (its notes, its side), the 3 spots do not overlap, the whole map estimates 0 dB  spot 1 392 Hz - 1.98 kHz L 100% .. L 28% est +38.5 dB; 3 spots, apart 1; whole map +0.000 dB (kept 0.000 dB); search 0.046 s
-[riffrider] isolate-selftest: PASS solo map without a model: the built-in guitar share, shown progressively  source learned share, energy 0.010 s, first highlight 0.196 s, finished 0.582 s
+[riffrider] isolate-selftest: PASS Learned guitar share of a 13 s loop: shares 0..1, under 2 s  13 s: 558 frames in 0.88 s
+[riffrider] isolate-selftest: PASS solo map: a part panned left sits in the left rows at its notes; with its stem it is highlighted, the rest not  440 Hz sits at L 32% (the part is at L 32%), highlight there 1.00, at 200 Hz center 0.00; 257 frames, 0.027 s
+[riffrider] isolate-selftest: PASS solo map spots: spot 1 sits on the part (its notes, its side), the spots stand apart and keep the tone, the whole map estimates 0 dB  spot 1 392 Hz - 1.98 kHz L 100% .. L 28% est +38.5 dB; 1 spots, apart 1; whole map +0.000 dB (kept 0.000 dB); search 0.013 s
+[riffrider] isolate-selftest: PASS solo map without a model: the built-in guitar share, shown progressively  source learned share, energy 0.009 s, first highlight 0.158 s, finished 0.498 s
 [riffrider] isolate-selftest: PASS solo map: the no-model highlight stretched per loop (median half amber), the share's order kept  19 visible cells, median share 0.471 -> 0.375; order kept 1; with the stem as is 1
 [riffrider] isolate-selftest: PASS region of the whole stereo width renders exactly like the band alone (bit for bit)
 [riffrider] isolate-selftest: PASS Hear what's removed: the region down by the rest level, the rest at full level  1 kHz (in the region) -40.0 dB, 8 kHz (outside) -0.00 dB
-[riffrider] isolate-selftest: PASS the audio thread notes the newest setParams() it picked up  set 1, picked up 1, 0.130 ms
+[riffrider] isolate-selftest: PASS the audio thread notes the newest setParams() it picked up  set 1, picked up 1, 0.127 ms
 [riffrider] isolate-selftest: PASS Isolate solo opens the panel and switches it on
-[riffrider] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (76 ms)
-[riffrider] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw (bs_roformer_sw, 6 stems)
-[riffrider] stems: loaded 6 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw in 619 ms (timeline offset 0 frames)
+[riffrider] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (74 ms)
+[riffrider] stems: cache hit C:/Users/greiser/AppData/Local/Temp/claude/C--dev-git-riffrider/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/ishared\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw (bs_roformer_sw, 6 stems)
+[riffrider] stems: loaded 6 stems from C:/Users/greiser/AppData/Local/Temp/claude/C--dev-git-riffrider/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/ishared\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw in 589 ms (timeline offset 0 frames)
 [riffrider] isolate-selftest: PASS Isolate panel and Level control share the Practice column without covering the waveform  1280x720: waveform area 822x97 (want >= 80 px high), waveform panel y 104..356, Isolate y 365..551, compact 1, level slot 118x57
 [riffrider] isolate-selftest: PASS Isolate panel and Level control share the Practice column without covering the waveform  1600x900: waveform area 1142x115 (want >= 80 px high), waveform panel y 104..356, Isolate y 365..731, compact 0, level slot 118x57
 [riffrider] isolate-selftest: PASS drag the Low handle  low handle dragged to 392 Hz (want ~400), filter 392 Hz
@@ -51,16 +52,16 @@
 [riffrider] isolate-selftest: PASS solo map keys: Up/Down a stereo edge (0.04, Shift 0.01), Tab the next edge, Left/Right a semitone  R-side edge 0.200 -> 0.240 -> 0.230; Tab -> edge 0; low 987.8 -> 1046.5
 [riffrider] isolate-selftest: PASS solo map: holding the right button plays just that spot (following the pointer); releasing restores the region  spot 943 Hz - 1.06 kHz R 18% .. R 42% muted around (1), follows to 1498 Hz; after release 1.05 kHz - 3.95 kHz L 40% .. R 23% mute 0 (was 1.05 kHz - 3.95 kHz L 40% .. R 23% mute 0)
 [riffrider] isolate-selftest: PASS Hear what's removed toggles (the filter follows)
-[riffrider] isolate-selftest: PASS solo map: key 1 and a click on a spot's number make that spot the region  3 spots on 60-73 s; key 1 -> spot 1 1, click on 2 -> spot 2 1
-[riffrider] isolate-selftest: PASS solo map: a drag that starts on a spot's number draws a new region  drag from the 1: last gesture 1, region 1.66 kHz - 6.27 kHz R 28% .. R 79%, is spot 1 0
-[riffrider] isolate-selftest: PASS solo map: spot 1 is lit (brighter than the rest of the map) while no region is drawn  mean brightness inside spot 1 150.7, outside the spots 25.9
+[riffrider] isolate-selftest: PASS solo map: key 1 and a click on a spot's number make that spot the region  1 spots on 60-73 s; key 1 -> spot 1 1, click on 1 -> spot 1 1
+[riffrider] isolate-selftest: PASS solo map: a drag that starts on a spot's number draws a new region  drag from the 1: last gesture 1, region 185 Hz - 740 Hz L 12% .. R 39%, is spot 1 0
+[riffrider] isolate-selftest: PASS solo map: spot 1 is lit (brighter than the rest of the map) while no region is drawn  mean brightness inside spot 1 150.7, outside the spots 28.6
 [riffrider] isolate-selftest: PASS Louder here toggles (the picture only)
-[riffrider] isolate-selftest: PASS solo map: spot 1 keeps the guitar's tone (not one tight cell)  spot 1 keeps -7.1 dB (want >= -8), estimated +8.5 dB; spots 2 / 3 keep -7.0 / -7.3 dB
-[riffrider] isolate-selftest: PASS solo map: a fresh load shows the lit spots and 'start here', not the default band  default band 250 Hz - 3.15 kHz, guiding 1, spot 1 150.7 vs 25.9 outside, caption shown and clear 1
+[riffrider] isolate-selftest: PASS solo map: spot 1 keeps the guitar's tone (not one tight cell)  spot 1 keeps -7.1 dB (want >= -7.5), estimated +8.5 dB; spots 2 / 3 keep -99.0 / -99.0 dB
+[riffrider] isolate-selftest: PASS solo map: a fresh load shows the lit spots and 'start here', not the default band  default band 250 Hz - 3.15 kHz, guiding 1, spot 1 150.7 vs 28.6 outside, caption shown and clear 1
+[riffrider] isolate-selftest: PASS solo map: numbers, caption and boxes never cover each other at the panel's map sizes  1 spots; map sizes: 760x350 clear 560x260 clear 1180x600 clear 1600x900 clear
 [riffrider] isolate-selftest: PASS solo map: the live readout shows while a box is drawn, the guidance ends with it  readout during the drag 301x84 at 1011,329 inside the plot 1; gone after 1; guiding after 0
-[riffrider] isolate-selftest: PASS Bigger map: the map takes the waveform's room and gives it back  map height 351 -> 646 (waveform hidden 1) -> 351 (waveform shown 1)
+[riffrider] isolate-selftest: PASS Bigger map: the map takes the waveform's room and the panel's width, and gives them back  map 758x351 -> 1176x606 (waveform hidden 1) -> 758x351 (waveform shown 1)
 [riffrider] isolate-selftest: PASS a preset on the map: the whole stereo width, the preset's band
 [riffrider] isolate-selftest: PASS closing the panel switches Isolate off
-[riffrider] isolate-selftest: 55 passed, 0 failed -> PASS
+[riffrider] isolate-selftest: 56 passed, 0 failed -> PASS
 [riffrider] exit 0 (playhead 0.000 s, stopped)
-

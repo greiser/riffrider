@@ -1019,6 +1019,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     cs->AddStretchSpacer();
     col->SetSizer(cs);
     m_col = col;
+    m_colSizer = cs;
 
     auto* left = new wxBoxSizer(wxVERTICAL);
     m_mapItem = left->Add(m_map, 1, wxEXPAND);
@@ -1029,6 +1030,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     s->AddSpacer(FromDIP(16));
     m_colItem = s->Add(col, 0, wxEXPAND | wxTOP | wxBOTTOM | wxRIGHT, FromDIP(12));
     SetSizer(s);
+    m_mainSizer = s;
 
     m_onSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { setOn(e.GetInt() != 0); });
     m_close->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onClose) onClose(); });
@@ -1355,7 +1357,7 @@ void IsolatePanel::syncFitText()
 {
     if (!m_fitText) return;
     m_fitText->SetLabel(fitStatus());
-    m_fitText->Show(!m_compact && !m_fitText->GetLabel().empty());   // its own row (iteration 5): only while it says something
+    m_fitText->Show(!m_compact && !m_wide && !m_fitText->GetLabel().empty());   // its own row (iteration 5): only while it says something
     m_fitText->setColor(m_finder.running() ? ui::pal::accentHi : m_fit.ok ? ui::pal::text2 : ui::pal::text3);
     m_fitBtn->SetLabel(m_finder.running() && !m_finder.prefetching() ? "Stop fit" : "Fit to the solo");
     m_lineBtn->Enable(!m_fit.notes.empty());
@@ -1478,6 +1480,7 @@ void IsolatePanel::setCompact(bool compact)
     // Always re-applied (no early return): a recursive Show() of the Practice content shows the
     // captions compact mode hides.
     m_compact = compact;
+    applyWide(false);   // iteration 6: every row back first; the Bigger map layout again at the end
     // Short windows (1280x720): the waveform above keeps its lanes. The panel drops its subtitle and
     // footer (both say again what the handles and the tooltips say), puts the two switches side by
     // side (the stereo window's range is also on the stereo strip; the stem status moves to the
@@ -1529,9 +1532,32 @@ void IsolatePanel::setCompact(bool compact)
     m_colItem->SetBorder(FromDIP(compact ? 8 : 12));
     m_spec->SetMinSize(wxSize(FromDIP(420), FromDIP(compact ? 110 : 150)));
     m_pan->SetMinSize(wxSize(FromDIP(420), FromDIP(compact ? 48 : 64)));
+    if (m_bigMap && m_view == View::Map) applyWide(true);
     syncControls();
     m_col->Layout();
     Layout();
+}
+
+// Iteration 6: "Bigger map" also makes the map wider. The verifier of iteration 5 found it only taller (684 x 275 ->
+// 684 x 570 px at 1600x900): the control column kept its width beside it. Now the map takes the panel's whole width and
+// the controls collapse to one row under it (the header: On, Map / Spectrum, close; and the chips: Hear removed, Louder
+// here, Bigger map to go back); the other controls come back with the normal layout.
+void IsolatePanel::applyWide(bool wide)
+{
+    if (!m_mainSizer || !m_colSizer) return;
+    if (wide == m_wide && m_mainSizer->GetOrientation() == (wide ? wxVERTICAL : wxHORIZONTAL)) return;
+    m_wide = wide;
+    m_mainSizer->SetOrientation(wide ? wxVERTICAL : wxHORIZONTAL);
+    m_colSizer->SetOrientation(wide ? wxHORIZONTAL : wxVERTICAL);
+    for (wxSizerItem* it : m_colSizer->GetChildren()) {
+        const bool keep = it->GetSizer() == m_head || it == m_chipRowItem || it->IsSpacer();
+        if (!keep) it->Show(!wide);
+    }
+    m_chipRowItem->Show(true);
+    m_chipRowItem->SetFlag(wide ? wxLEFT | wxALIGN_CENTER_VERTICAL : wxTOP);
+    m_chipRowItem->SetBorder(FromDIP(wide ? 28 : 4));
+    m_leftItem->SetFlag(wide ? wxEXPAND | wxTOP | wxLEFT | wxRIGHT : wxEXPAND | wxTOP | wxBOTTOM);
+    m_colItem->SetFlag(wide ? wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM : wxEXPAND | wxTOP | wxBOTTOM | wxRIGHT);
 }
 
 void IsolatePanel::syncControls()

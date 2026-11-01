@@ -75,6 +75,9 @@ drawn: EstimateRegionGain, from the --isolate-report regionEstimate of that box)
 spots and the (p6) box of each excerpt; and the PIXEL AUC: the amber measured on a screenshot of the whole app window
 at 1600x900 in the fresh-load state (map_pixels.py: --load, --loop 0:25, --isolate-panel open and nothing else; the map
 as the real panel lays it out with its guidance), no model and with the app's guitar stem (--isolate-map-stem).
+Iteration 6 checks: the map layout on every whole-window screenshot (map_pixels.layout_problems: no spot number over
+another spot or number, spot 1's caption over neither, boxes at least 6 px apart), and every spot above the plain mix
+keeping at least -12 dB of the guitar (strict; the spots now number one to three).
 
 True played notes: multi-pitch analysis of the TRUE guitar stem (CQT, 8 harmonics, up to 5 notes per frame by
 iterative harmonic subtraction); a note counts when it is one of the frame's notes in at least 8 % of the active
@@ -619,6 +622,8 @@ def pixel_rows(app_empty, app, tr, stems_dir):
         out["auc_pixels_" + tag] = r["auc_pixels"]
         out["plot_" + tag] = r["plot"]
         out["guiding_" + tag] = r["guiding"]
+        out["layout_" + tag] = r["layout_problems"]   # iteration 6: [] = no crowding
+        out["spots_shown_" + tag] = r["spots_shown"]
         for f in (shot, rep, dump):
             os.remove(f)
     return out
@@ -843,7 +848,7 @@ ROWS = [("a0", "(a0) ours: Fit to the solo, NO model (listener off; a fresh inst
         ("p", "(p) frequency x stereo-position oracle (best rectangle)"),
         ("p6", "(p6) the same oracle, boxes that keep at least -6 dB of the guitar"),
         ("s1", "(s1) ours: the map's spot 1 clicked, NO model (a fresh install)"),
-        ("s3", "(s3) ours: the best of the map's 3 spots, NO model (a player who tries each)"),
+        ("s3", "(s3) ours: the best of the map's spots (up to 3), NO model (a player who tries each)"),
         ("ss1", "(ss1) ours: the map's spot 1 with the song split (guitar stem)")]
 
 
@@ -929,6 +934,12 @@ def write_table(rows, out):
         checks.append(("map: no-model PIXEL AUC (amber measured on the whole-window screenshot, fresh load) mean at least 0.78", px.mean() >= 0.78,
                        "%.3f (>= 0.75 on %d of %d, min %.3f)" % (px.mean(), (px >= 0.75).sum(), n, px.min())))
         info.append(("map: PIXEL AUC with stems, mean", "%.3f (min %.3f)" % (pxs.mean(), pxs.min())))
+    if have("map") and all("layout_nomodel" in r["map"] for r in rows):   # iteration 6
+        bad = [(r["track"], r["map"]["layout_nomodel"]) for r in rows if r["map"]["layout_nomodel"]]
+        checks.append(("map layout (whole window at 1600x900, fresh load, no model): no number over another spot or number, the caption over "
+                       "neither, boxes at least 6 px apart, on every excerpt", not bad,
+                       "%d of %d clear%s" % (n - len(bad), n, "".join("; %s: %s" % (t, ", ".join(p)) for t, p in bad))))
+        info.append(("map: spots shown per excerpt (no model)", " ".join(str(r["map"]["spots_shown_nomodel"]) for r in rows)))
     if have("s1"):
         s1 = np.array([r["s1"]["grr_gain"] for r in rows])
         k1 = np.array([r["s1"]["keep"] for r in rows])
@@ -953,9 +964,15 @@ def write_table(rows, out):
             pk = [abs(r["p6"]["est"]["keepDb"] - r["p6"]["keep"]) for r in rows if r["p6"].get("est")]
             if sk:
                 info.append(("live readout: guitar-kept estimate, mean error (spots / (p6) boxes)", "%.2f / %.2f dB" % (np.mean(sk), np.mean(pk))))
+        allsp = [x for r in rows for x in r.get("spots", [])]
+        checks.append(("every spot isolates (true gain above 0 dB) and none keeps less than -12 dB of the guitar (iteration 6)",
+                       all(x["grr_gain"] > 0 and x["keep"] >= -12 for x in allsp),
+                       "%d spots: %d below 0 dB, %d under -12 dB kept; spots 2 and 3 mean %+.2f dB" % (
+                           len(allsp), sum(x["grr_gain"] <= 0 for x in allsp), sum(x["keep"] < -12 for x in allsp),
+                           np.mean([x["grr_gain"] for r in rows for x in r.get("spots", [])[1:]] or [0]))))
         info += [("(s1) beats (a0) per excerpt", "%d of %d" % (sum(1 for r in rows if r["s1"]["grr_gain"] > r["a0"]["grr_gain"]), n)),
-                 ("(s3) best of the 3 spots: mean / above +5 dB / within 3 dB of (p)", "%+.2f dB / %d of %d / gap %.2f dB" % (s3.mean(), (s3 > 5).sum(), n, m("p", "grr_gain") - s3.mean())),
-                 ("map: spot search (3 spots), max per excerpt", "%.3f s" % max(r["map"].get("spot_s", 0) for r in rows))]
+                 ("(s3) best of the spots: mean / above +5 dB / within 3 dB of (p)", "%+.2f dB / %d of %d / gap %.2f dB" % (s3.mean(), (s3 > 5).sum(), n, m("p", "grr_gain") - s3.mean())),
+                 ("map: spot search, max per excerpt", "%.3f s" % max(r["map"].get("spot_s", 0) for r in rows))]
     if any("carried" in r for r in rows):
         info.append(("listener rows (a, a1, ah, a+, l, b, c, a0p)", "carried from " + next(r["carried"] for r in rows if "carried" in r) +
                      " (code path unchanged; run without --fast to re-measure)"))

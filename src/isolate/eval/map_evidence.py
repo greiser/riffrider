@@ -77,10 +77,11 @@ Each image `NN.png` is the whole app window (1600x900) right after one 25 s guit
 excerpt as the loop and the Isolate panel opened, as a fresh install shows it (no separation model, nothing else
 set). The solo map is the picture in the lower left: frequency across on a log axis (note names, a tick per
 semitone, Hz below), stereo position down (L at the top = -1, C in the middle = 0, R at the bottom = +1, ticks every
-0.1, dotted lines at -0.5 / +0.5); bright = loud, amber = likely guitar (scaled per map). The boxes numbered 1 2 3
-are the app's own suggestions (1 = its best guess, labeled "start here" with its notes; the line above the map gives
-box 1's estimated isolation and how much of the guitar it keeps); while no box is chosen the app lights them and
-dims the rest of the map a little. The faint dotted outline is the band the handles hold before any box is chosen.
+0.1, dotted lines at -0.5 / +0.5); bright = loud, amber = likely guitar (scaled per map). The numbered boxes (one to
+three) are the app's own suggestions (1 = its best guess, labeled "start here"; the line above the map gives box 1's
+edges in notes and Hz, its stereo range, its estimated isolation and how much of the guitar it keeps); while no box
+is chosen the app lights them and dims the rest of the map a little. The faint dotted outline is the band the
+handles hold before any box is chosen.
 The person taking the test picks the rectangle they would keep for the guitar solo: low Hz, high Hz, and the stereo
 range from the top edge (pan left, -1 = fully left) to the bottom edge (pan right, +1 = fully right); C is 0.
 
@@ -121,7 +122,12 @@ def judge(exe, out, ref_dirs, ours="B"):
         env = private_env(tmp)
         solo = os.path.join(SET, "AlbumDB - Take On The Seas", "mixture.wav")
         base = ["--load", solo, "--no-audio", "--window", "1600x900", "--loop", "0:25", "--isolate-panel", "open"]
-        drag = ["--isolate-map-drag", "230@-0.62>340@-0.12:12"]   # a box drawn around the lit spot 1 (L side)
+        # iteration 6: a box drawn a little wider than the lit spot 1 (from the map's own spots), like a player who follows it
+        dump = os.path.join(tmp, "map.json")
+        run(exe, env, ["--load", solo, "--no-audio", "--loop", "0:25", "--isolate-map-dump", dump, "--exit-after", "0.1"])
+        sp = json.load(open(dump, encoding="utf-8"))["spots"][0]
+        pl, ph = max(-1.0, sp["panLo"] - 0.06), min(1.0, sp["panHi"] + 0.06)
+        drag = ["--isolate-map-drag", "%.1f@%.3f>%.1f@%.3f:12" % (sp["lowHz"] / 1.04, pl, sp["highHz"] * 1.04, ph)]
         keys = ["--isolate-map-keys", "right-edge,down,shift+up,high,right,shift+left"]
         shots = [
             ("%s-1.png" % ours, [], "screenshot"),                                                      # fresh load: the guidance
@@ -156,7 +162,7 @@ def judge(exe, out, ref_dirs, ours="B"):
                 "- {o}-1: right after loading, the panel opened: the suggested boxes lit, box 1's notes and estimate.\n"
                 "- {o}-2: a box being drawn on the map, with the live readout next to it (isolation, how much of the guitar it keeps).\n"
                 "- {o}-3: that box fine-adjusted with the keys (an edge selected, the key hint shown), the readout updated.\n"
-                "- {o}-4: the same box with the bigger map (the map takes the waveform's room).\n\n"
+                "- {o}-4: the same box with the bigger map (the map takes the waveform's room and the panel's width).\n\n"
                 "Side {t}: {t}-1 .. {t}-{n}, spectral and region views with selections, cropped to the picture and placed on a 1600x900 canvas.\n"
                 .format(o=ours, t=other, n=len(REF_CROPS)))
 

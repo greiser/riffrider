@@ -46,3 +46,37 @@ eval excerpts; this is the main caveat of iteration 5.
 A linear correction of the estimated gain (from the estimated gain, keep, the loop's estimated guitar level, the
 box's width) did not hold up: fitted on the dev windows and tested on the excerpts the mean error grew from 4.6 to
 5.6 dB; leave-one-track-out over both sets 5.0 dB. The readout shows the estimate as it is.
+
+# Iteration 6: spots that stand apart, numbered once (`spot_study.py --i6`, the same cached grids)
+
+Spot 1 is unchanged. Spots 2 and 3 now need the same keep floor as spot 1 (-7.5 dB estimated, no fallback), an estimated
+gain of at least +3 dB, and 2 semitones (frequency) or 0.16 (stereo position) of room from every earlier spot; else the
+map shows fewer spots. Model of the mask (the app measures about 0.3 dB more isolation; fit_eval.md has the app's rows).
+
+| set | spots rule | spots | spot 1 gain / keep | spots 2 and 3 gain | below 0 dB | under -12 dB kept |
+|---|---|---|---|---|---|---|
+| eval (13) | iteration 5 (touching allowed, fallback to any box) | 39 | +11.63 / -8.23 | +4.97 | 4 | 3 |
+| eval (13) | **iteration 6** | 24 | +11.63 / -8.23 | +6.11 | 0 | 2 |
+| dev (29) | iteration 5 | 85 | +7.05 / -14.21 | +4.79 | 8 | 28 |
+| dev (29) | **iteration 6** | 54 | +7.05 / -14.21 | +6.16 | 5 | 22 |
+
+Also tried (eval / dev, spots 2 and 3): gaps of 0 to 3 semitones x 0 to 0.16, a floor of 0 / +3 / +5 dB, a fallback to
+-10 dB kept: +5 dB floors left too few spots, gaps without the floor kept 2 to 7 spots below the plain mix.
+
+Readout error (model, the shipped estimate): eval spots 3.03 dB over 24, (p6) boxes 5.30 over 13; dev spots 4.49 over 54,
+(p6) boxes 6.58 over 29. The (p6) boxes are under-read on both sets (bias -4.7 / -6.6 dB) whatever the share variant
+(eval: unsharpened -7.5 dB, sharpened x2 to x12 with or without an offset of the log-odds -3.4 to -6.0 dB): wide boxes
+that keep the tone hold bins the trees score low although they are guitar. A linear map of the number cannot fix both (the spots are
+over-read on the dev windows, +2.4 dB); not changed.
+
+The map's last pass with the trees only on the loud bin-frames (the quiet ones keep the first pass's shares, every 12th
+frame interpolated):
+
+| last pass | eval spot 1 | above +5 dB | dev spot 1 | above +5 dB |
+|---|---|---|---|---|
+| trees on every bin-frame (iteration 5) | +11.63 / -8.23 | 13 of 13 | +7.05 / -14.21 | 21 of 29 |
+| within 40 dB of the loudest | +11.61 / -8.27 | 13 of 13 | +7.04 / -14.21 | 21 of 29 |
+| **within 45 dB (shipped, `kMapFinalDb`)** | +11.63 / -8.23 | 13 of 13 | +7.05 / -14.21 | 21 of 29 |
+
+8-19 % of a loop's bin-frames are within 40 dB of its loudest, so the finished map takes about 1 s for a 25 s loop
+instead of about 2 s, and its spots are what the map shows first (the quick pass numbers none).

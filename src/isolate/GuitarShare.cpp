@@ -376,14 +376,27 @@ bool EstimateShareImpl(const AudioData& mix, int64_t a, int64_t b, ShareMap& out
     // picture (opt.onFirst), then the frames in between down to the stride.
     const int maxTree = std::max(1, opt.maxTreeFrames);
     const int stride = keepFeatures ? 1 : (F + maxTree - 1) / maxTree;
-    auto pass = [&](int step, int skip) {
+    // minLd > -inf (iteration 6, the map's last pass): only the bins at least that loud (dB) get the trees; the quieter
+    // ones keep the shares interpolated from the earlier pass.
+    auto pass = [&](int step, int skip, double minLd = -1e300) {
         std::vector<std::thread> pool;
         for (int w = 0; w < threads; ++w)
             pool.emplace_back([&, w] {
-                std::vector<float> xs(size_t(B - 1) * NF);   // one frame of cells (bins 1..B-1)
+                std::vector<float> xs(size_t(B - 1) * NF), ys(size_t(B - 1));   // one frame of cells (bins 1..B-1)
+                std::vector<int> ks;
+                ks.reserve(size_t(B));
                 for (int t = w * step; t < F; t += threads * step) {
                     if (cancel && *cancel) return;
                     if (skip > 0 && t % skip == 0) continue;
+                    if (minLd > -1e299) {
+                        ks.clear();
+                        for (int k = 1; k < B; ++k)
+                            if (ld[size_t(t) * B + k] >= minLd) ks.push_back(k);
+                        for (size_t n = 0; n < ks.size(); ++n) feat(t, ks[n], xs.data() + n * NF);
+                        if (!ks.empty()) PredictShares(xs.data(), int(ks.size()), ys.data());
+                        for (size_t n = 0; n < ks.size(); ++n) out.share[size_t(t) * B + size_t(ks[n])] = ys[n];
+                        continue;
+                    }
                     for (int k = 1; k < B; ++k) feat(t, k, xs.data() + size_t(k - 1) * NF);
                     PredictShares(xs.data(), B - 1, out.share.data() + size_t(t) * B + 1);
                     if (keepFeatures) std::copy(xs.begin(), xs.end(), out.features.begin() + std::ptrdiff_t((size_t(t) * B + 1) * NF));
@@ -412,14 +425,25 @@ bool EstimateShareImpl(const AudioData& mix, int64_t a, int64_t b, ShareMap& out
         if (cancel && *cancel) return false;
         fill(coarse);
         opt.onFirst(out);
-        if (stride < coarse) {
+        // Iteration 6: with finalMinDb the stride pass is skipped: the last pass runs the trees on every remaining frame
+        // but only on its loud bin-frames, the quiet ones keep the first pass's interpolated shares (the map finished in
+        // about 1 s instead of 2 for a 25 s loop; the spots came out the same on the eval excerpts and dev windows).
+        const bool loudOnly = opt.finalMinDb > 0 && opt.finalStride > 0 && opt.finalStride < stride;
+        if (stride < coarse && !loudOnly) {
             pass(stride, coarse);
             fill(stride);
         }
         if (opt.finalStride > 0 && opt.finalStride < stride) {
             if (cancel && *cancel) return false;
-            if (opt.onSecond) opt.onSecond(out);
-            pass(opt.finalStride, stride);
+            if (opt.onSecond && !loudOnly) opt.onSecond(out);
+            double minLd = -1e300;
+            if (loudOnly) {
+                double mx = -1e300;
+                for (int t = 0; t < F; ++t)
+                    for (int k = 1; k < B; ++k) mx = std::max(mx, ld[size_t(t) * B + k]);
+                minLd = mx - opt.finalMinDb;
+            }
+            pass(opt.finalStride, loudOnly ? coarse : stride, minLd);
             fill(opt.finalStride);
         }
     } else {

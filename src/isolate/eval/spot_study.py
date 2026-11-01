@@ -20,7 +20,9 @@ least 0.24 wide) is scored twice:
 Selection rules for spot 1: the best estimated gain among the boxes whose estimated keep is at least K dB.
 The per-track grids are cached in --work (spot_study_*.npz); delete it afterwards.
 
-Usage: evalvenv\\Scripts\\python.exe src\\isolate\\eval\\spot_study.py --exe build\\riffrider.exe --work <tmp dir> [--dev]
+Usage: evalvenv\\Scripts\\python.exe src\\isolate\\eval\\spot_study.py --exe build\\riffrider.exe --work <tmp dir> [--dev] [--i6]
+--i6 (iteration 6): the tables of results/spot_study.md's iteration 6 section instead (spots 2 / 3 rules, readout error,
+the map's last pass with the trees only on the loud bin-frames).
 """
 import argparse, glob, json, os, re, sys, tempfile, shutil
 import numpy as np
@@ -232,15 +234,83 @@ def variants(z):
     return V
 
 
+def spots_i6(est, eg, ek, K=-7.5, gmin=3.0, gap_semis=2.0, gap_pan=0.16, n=3):
+    """Iteration 6 (SoloMap.cpp FindSpots): spot 1 = the best estimated gain among the boxes keeping at least K; spots 2
+    and 3 the same among the boxes at least gap_semis apart in frequency or gap_pan in stereo position from every earlier
+    spot and estimated at least gmin dB; no fallback (fewer spots)."""
+    bl, bh = 12 * np.log2(est.bl), 12 * np.log2(est.bh)
+    pl = np.array([p[0] for p in est.pans]); ph = np.array([p[1] for p in est.pans])
+    ok = np.ones(eg.shape, bool)
+    out = []
+    for k in range(n):
+        sc = np.where(ok & (ek >= K) & (eg >= (gmin if k else -1e9)), eg, -1e9)
+        i, j = np.unravel_index(int(np.argmax(sc)), sc.shape)
+        if sc[i, j] <= -1e8:
+            break
+        out.append((i, j))
+        fs = (bl[:, None] >= bh[i] + gap_semis) | (bh[:, None] <= bl[i] - gap_semis)
+        ps = (pl[None, :] >= ph[j] + gap_pan - 1e-9) | (ph[None, :] <= pl[j] - gap_pan + 1e-9)
+        ok &= fs | ps
+    return out
+
+
+def iteration6(est, data):
+    """Iteration 6 tables: the spots 2 / 3 rules, the readout error on the spots and the (p6) boxes, and the map's last
+    pass with the trees only on the loud bin-frames (the quieter ones from the first pass, every 12th frame interpolated)."""
+    from scipy.interpolate import interp1d
+    lg = lambda x: np.log(np.clip(x, 1e-4, 1 - 1e-4) / (1 - np.clip(x, 1e-4, 1 - 1e-4)))
+    rules = {"iteration 5 (touching allowed, fallback to any box)": None, "iteration 6 (2 semitones / 0.16 apart, >= +3 dB, no fallback)": {}}
+    rows = {k: [] for k in rules}
+    err_sp, err_p6, loud = [], [], {None: [], 40: [], 45: []}
+    for name, npz in data:
+        z = dict(np.load(npz))
+        P, q, tg, tk = z["P"].astype(np.float64), z["q"].astype(int), z["tg"], z["tk"]
+        sh = z["share"].astype(np.float64)
+        eg, ek = est(P, q, 1 / (1 + np.exp(-4.5 * lg(sh))))
+        for k, r in rules.items():
+            sp = spots_i6(est, eg, ek) if r is not None else spots_i6(est, eg, ek, gmin=-1e9, gap_semis=-1e-6, gap_pan=-1e-6)
+            rows[k].append([(tg[i, j], tk[i, j], eg[i, j]) for i, j in sp])
+        sp = spots_i6(est, eg, ek)
+        err_sp += [abs(eg[i, j] - tg[i, j]) for i, j in sp]
+        i, j = np.unravel_index(int(np.argmax(np.where(tk >= -6, tg, -1e9))), tg.shape)
+        err_p6.append(abs(eg[i, j] - tg[i, j]))
+        F = sh.shape[0]
+        idx = np.arange(0, F, 12)
+        idx = idx if idx[-1] == F - 1 else np.append(idx, F - 1)
+        si = interp1d(idx, sh[idx], axis=0)(np.arange(F))
+        L = 10 * np.log10(P + 1e-30)
+        for thr in loud:
+            s2 = sh if thr is None else np.where(L > L[:, 1:].max() - thr, sh, si)
+            g2, k2 = est(P, q, 1 / (1 + np.exp(-4.5 * lg(s2))))
+            i, j = np.unravel_index(int(np.argmax(np.where(k2 >= -7.5, g2, -1e9))), g2.shape)
+            loud[thr].append((tg[i, j], tk[i, j]))
+    print("| spots rule | spots | spot 1 gain / keep | spots 2 and 3 gain | below 0 dB | under -12 dB kept |")
+    print("|---|---|---|---|---|---|")
+    for k, v in rows.items():
+        s23 = np.array([x for t in v for x in t[1:]])
+        s1 = np.array([t[0] for t in v])
+        print("| %s | %d | %+.2f / %.2f | %+.2f | %d | %d |" % (k, sum(len(t) for t in v), s1[:, 0].mean(), s1[:, 1].mean(), s23[:, 0].mean(),
+                                                               sum(x[0] <= 0 for t in v for x in t), sum(x[1] < -12 for t in v for x in t)))
+    print("readout error (model): spots %.2f over %d, (p6) boxes %.2f over %d" % (np.mean(err_sp), len(err_sp), np.mean(err_p6), len(err_p6)))
+    for thr, v in loud.items():
+        v = np.array(v)
+        print("last pass trees %s: spot 1 %+.2f / %.2f, above +5 dB %d of %d" % ("on every bin" if thr is None else "within %d dB of the loudest" % thr,
+                                                                                v[:, 0].mean(), v[:, 1].mean(), (v[:, 0] > 5).sum(), len(v)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default="build/riffrider.exe")
     ap.add_argument("--work", required=True)
     ap.add_argument("--dev", action="store_true", help="the dev windows of the full songs instead of the eval excerpts")
+    ap.add_argument("--i6", action="store_true", help="iteration 6 tables (spots 2 / 3, readout, the map's loud-only last pass)")
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
     est = Est()
     data = collect(a, est)
+    if a.i6:
+        iteration6(est, data)
+        return
     Ks = (-12, -10, -9, -8.5, -8, -7.5)
     res = {}
     p6 = []

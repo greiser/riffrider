@@ -65,6 +65,9 @@ struct ShareOptions {
     // frames in between down to finalStride (1 = every frame). 0 = stop at the stride.
     int finalStride = 0;
     std::function<void(const ShareMap&)> onSecond;
+    // Iteration 6: in that last pass only the bin-frames within finalMinDb of the loop's loudest one get the trees (the
+    // quieter ones keep the interpolated shares; they carry almost none of the power the spots weigh). 0 = every bin.
+    double finalMinDb = 0;
 };
 bool EstimateGuitarShare(const AudioData& mix, int64_t a, int64_t b, ShareMap& out, const ShareOptions& opt,
                          const std::atomic<bool>* cancel = nullptr);

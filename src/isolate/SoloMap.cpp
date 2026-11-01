@@ -109,10 +109,9 @@ constexpr int kSpotMinQ = 6, kSpotStepQ = 2;         // at least 0.24 wide, on a
 // a twentieth of the guitar or less (spot 1 of iteration 4: -21 dB of the guitar kept on average, and +0.5 dB on No More
 // Mr Nice Guy, where it sat on almost no guitar); a player who follows it hears a thin sliver. So every spot is the
 // best box by the estimated isolation among the boxes that keep at least kSpotMinKeepDb of the loop's estimated guitar
-// (spots 2 and 3 fall back to kSpotFallbackKeepDb, then to any box, when no box apart from the earlier spots keeps that
-// much). Measured on the 13 eval excerpts with the true stems through a model of the filter's mask
+// (iteration 6: spots 2 and 3 too, see FindSpots). Measured on the 13 eval excerpts with the true stems through a model of the filter's mask
 // (src/isolate/eval/spot_study.py; results/spot_study.md).
-constexpr double kSpotFallbackKeepDb = -15.0;   // kSpotMinKeepDb: SoloMap.h
+// (kSpotMinKeepDb, kSpotGapSemis, kSpotGapPan, kSpotMinGainDb: SoloMap.h)
 // The estimate itself (iteration 5): each bin-frame's OWN learned share (the map's per-frame shares; its last pass runs
 // the trees on every frame), sharpened by a logistic of kSpotSharpen x its log-odds (a share of 0.7 counts as 0.98,
 // 0.3 as 0.02). The trees' shares are soft (a guitar-dominant bin often scores 0.6 - 0.7), which spread the estimated
@@ -219,16 +218,27 @@ void FindSpots(SoloMap& m)
         BandColumn(m.spotG, b, colG.data() + i * W);
         BandColumn(m.spotR, b, colR.data() + i * W);
     }
-    auto overlaps = [&](double lo, double hi, double pl, double ph) {
-        for (const MapSpot& o : m.spots)
-            if (lo < o.highHz * 0.9999 && hi > o.lowHz * 1.0001 && pl < o.panHi - 1e-9 && ph > o.panLo + 1e-9) return true;
-        return false;
+    // Iteration 6: the spots stand apart. Iteration 5's spots often touched (three boxes edge to edge in one row read as
+    // one strip cut into three), and spots 2 and 3 fell back to any box when nothing else kept the tone (4 of 39 spots
+    // isolated less than the plain mix, 3 kept less than -12 dB of the guitar). Now a later spot is at least
+    // kSpotGapSemis away in frequency or kSpotGapPan in stereo position from every earlier one, keeps at least
+    // kSpotMinKeepDb too (no fallback: fewer spots rather than a poor one) and is estimated to isolate at least
+    // kSpotMinGainDb. On the 13 eval excerpts (spot_study.py, model of the mask): spots 2 and 3 +6.1 dB on average (was
+    // +5.0), none below the plain mix (was 4), 2 under -12 dB kept (was 3); 24 spots in all (was 39).
+    auto apart = [&](double lo, double hi, double pl, double ph) {
+        const double g = std::exp2(kSpotGapSemis / 12.0);
+        for (const MapSpot& o : m.spots) {
+            const bool fsep = lo >= o.highHz * g * 0.9999 || hi * g <= o.lowHz * 1.0001;
+            const bool psep = pl >= o.panHi + kSpotGapPan - 1e-9 || ph <= o.panLo - kSpotGapPan + 1e-9;
+            if (!fsep && !psep) return false;
+        }
+        return true;
     };
-    const double minKeep[3] = {kSpotMinKeepDb, kSpotFallbackKeepDb, -1000.0};
-    for (int pass = 0, tier = 0; pass < kMapSpots && tier < 3;) {
-        double best = 0;
+    const double needG = gt * std::pow(10.0, kSpotMinKeepDb / 10.0);   // the guitar a box must keep (estimated)
+    for (int pass = 0; pass < kMapSpots; ++pass) {
+        double best = pass == 0 ? 0.0 : (rt > 0 ? (gt / rt) * std::pow(10.0, kSpotMinGainDb / 10.0) : 0.0);
+        bool found = false;
         MapSpot bs;
-        const double needG = gt * std::pow(10.0, minKeep[tier] / 10.0);   // the guitar a box must keep (estimated)
         for (size_t i = 0; i < bands.size(); ++i) {
             const double* cg = colG.data() + i * W;
             const double* cr = colR.data() + i * W;
@@ -239,8 +249,9 @@ void FindSpots(SoloMap& m)
                 const double sr = kRestPow * rt + PanSum(cr, pans[j]);
                 const double v = sg / sr;   // the ratio (no log in the inner loop)
                 if (v <= best) continue;
-                if (!m.spots.empty() && overlaps(bands[i].lo, bands[i].hi, panV[j].first, panV[j].second)) continue;
+                if (!m.spots.empty() && !apart(bands[i].lo, bands[i].hi, panV[j].first, panV[j].second)) continue;
                 best = v;
+                found = true;
                 bs.lowHz = bands[i].lo;
                 bs.highHz = bands[i].hi;
                 bs.panLo = panV[j].first;
@@ -248,11 +259,9 @@ void FindSpots(SoloMap& m)
                 bs.keepDb = 10.0 * std::log10(sg / gt);
             }
         }
-        if (best <= 0) { ++tier; continue; }   // nothing keeps that much apart from the earlier spots: relax
+        if (!found) break;   // nothing else keeps the tone and isolates: fewer spots
         bs.gainDb = 10.0 * std::log10(best) - grr0;
         m.spots.push_back(bs);
-        ++pass;
-        tier = 0;
     }
 }
 
@@ -386,7 +395,9 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     // stereo position from the filter's own analysis (hop 512) instead of the map's: no better (+12.6 dB mean),
     // and 0.1-0.3 s more before the first highlight.
     // `frameShare` (frames x kB): each bin-frame's guitar share (the learned share's own, sharpened, or the stem's).
-    auto spotsFrom = [&](const std::vector<float>& frameShare, bool sharpen) {
+    // Iteration 6: the quick pass fills the estimate (the live readout works at once) but numbers no spots: the spots
+    // come with the finished map (about 1 s for a 25 s loop), so the lit boxes never move once shown.
+    auto spotsFrom = [&](const std::vector<float>& frameShare, bool sharpen, bool numbered = true) {
         const auto ts = Clock::now();
         std::vector<double> g(size_t(kSpotQ) * kB, 0.0), rr(size_t(kSpotQ) * kB, 0.0);
         const double a = kSpotSharpen;
@@ -413,7 +424,8 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
                 m.spotG[size_t(q) * (kB + 1) + k + 1] = m.spotG[size_t(q) * (kB + 1) + k] + g[size_t(q) * kB + k];
                 m.spotR[size_t(q) * (kB + 1) + k + 1] = m.spotR[size_t(q) * (kB + 1) + k] + rr[size_t(q) * kB + k];
             }
-        FindSpots(m);
+        if (numbered) FindSpots(m);
+        else m.spots.clear();
         m.spotSeconds = std::chrono::duration<double>(Clock::now() - ts).count();
     };
     // ---- stage 2: the guitar's share of each cell
@@ -464,7 +476,7 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
             accumulate(first);
             m.source = "learned share";
             finish(gsum);
-            spotsFrom(first.share, true);
+            spotsFrom(first.share, true, false);
             m.readySeconds = std::chrono::duration<double>(Clock::now() - t0).count();
             m.readyHighlight = m.highlight;
             if (stage && *stage) (*stage)(m);
@@ -472,11 +484,12 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         // iteration 5: then the trees on every frame (the spots need each frame's own share: with the frames between
         // the trees' interpolated, spot 1 kept its tone but isolated 1.9 dB less on the eval excerpts)
         opt.finalStride = 1;
+        opt.finalMinDb = kMapFinalDb;   // iteration 6: the trees only where the loop is loud enough to matter
         opt.onSecond = [&](const ShareMap& second) {
             if (second.frames != F) return;
             accumulate(second);
             finish(gsum);
-            spotsFrom(second.share, true);
+            spotsFrom(second.share, true, false);
             if (stage && *stage) (*stage)(m);
         };
         if (!EstimateGuitarShare(mix, a, b, sm, opt, cancel)) return false;

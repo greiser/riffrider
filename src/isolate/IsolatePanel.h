@@ -278,6 +278,10 @@ private:
     wxSizerItem* m_chipRowItem = nullptr;
     bool m_guide = true;
     bool m_bigMap = false;
+    bool m_wide = false;                  // iteration 6: the Bigger map layout (the map across the whole panel)
+    wxBoxSizer* m_mainSizer = nullptr;
+    wxBoxSizer* m_colSizer = nullptr;
+    void applyWide(bool wide);
     wxSizerItem* m_specItem = nullptr;
     wxSizerItem* m_panViewItem = nullptr;
     wxSizerItem* m_mapItem = nullptr;

@@ -37,6 +37,36 @@ def cell_amber(img, plot, cols, rows, inner=0.6):
     return a
 
 
+def layout_problems(layout, min_gap=6):
+    """Iteration 6: what crowds on the map as laid out in the window (--isolate-report layout): a spot's number over another
+    spot's box or number, spot 1's caption over another spot or a number, two boxes closer than min_gap pixels. [] = clear."""
+    def inter(a, b):
+        if not a or not b:
+            return 0
+        return max(0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])) * max(0, min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]))
+
+    def gap(a, b):
+        return max(b[0] - (a[0] + a[2]), a[0] - (b[0] + b[2]), b[1] - (a[1] + a[3]), a[1] - (b[1] + b[3]))
+    B, S, C = layout.get("badges") or [], layout.get("spotBoxes") or [], layout.get("caption")
+    out = []
+    for i, b in enumerate(B):
+        for j, s in enumerate(S):
+            if i != j and inter(b, s):
+                out.append("number %d over box %d" % (i + 1, j + 1))
+        for j in range(i + 1, len(B)):
+            if inter(b, B[j]):
+                out.append("numbers %d and %d" % (i + 1, j + 1))
+        if i > 0 and inter(C, b):
+            out.append("caption over number %d" % (i + 1))
+    for j, s in enumerate(S):
+        if j > 0 and inter(C, s):
+            out.append("caption over box %d" % (j + 1))
+        for k in range(j + 1, len(S)):
+            if s and S[k] and gap(s, S[k]) < min_gap:
+                out.append("boxes %d and %d %d px apart" % (j + 1, k + 1, gap(s, S[k])))
+    return out
+
+
 def pixel_auc(track, shot, report, dump, work=None, tr=None):
     from PIL import Image
     from sklearn.metrics import roc_auc_score
@@ -53,7 +83,8 @@ def pixel_auc(track, shot, report, dump, work=None, tr=None):
     amb = cell_amber(img, plot, mp["cols"], mp["rows"])[vis]
     cell = np.array(mp["highlight"])[vis]
     out = dict(track=track, plot=plot, auc_pixels=float(roc_auc_score(y, amb)), auc_cells=float(roc_auc_score(y, cell)),
-               visible=int(vis.sum()), guitar=int(y.sum()), guiding=rep.get("guiding"))
+               visible=int(vis.sum()), guitar=int(y.sum()), guiding=rep.get("guiding"),
+               layout_problems=layout_problems(rep["layout"]), spots_shown=len(rep["layout"].get("spotBoxes") or []))
     if not work:
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)

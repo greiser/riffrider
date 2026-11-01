@@ -28,6 +28,11 @@
 //     keeps, warning when it gets thin or too wide (painted here, no re-layout during the drag). Between cells the
 //     picture blends only near their borders, and lit spots keep their colors (brighter, not whiter). "Bigger map"
 //     (panel chip) lets the map take the waveform's place.
+//   - iteration 6: nothing crowds. Numbers and spot 1's caption go where they cover no other spot, number or handle (least
+//     overlap); the caption is a short "start here" and the guidance line above the plot gives box 1's edges (notes, Hz,
+//     stereo range) and estimate; the spots appear with the finished map (they never move once shown); once a box is drawn
+//     the spot it covers is not drawn over its handles, and while it is being drawn the spots are faint, unnumbered
+//     outlines. Bigger map also takes the panel's width (IsolatePanel::applyWide).
 #include <wx/bitmap.h>
 #include <wx/dc.h>
 #include <wx/window.h>
@@ -80,7 +85,8 @@ public:
     wxRect plotAt() const { return m_lastPlot; }
     bool captionClear() const { return m_captionClear; }   // spot 1's caption covers no other spot and no number
     wxRect captionRect() const { return m_caption; }
-    const std::vector<wxRect>& badgeRects() const { return m_badges; }
+    const std::vector<wxRect>& badgeRects() const { return m_badges; }   // empty rect = that spot's number not drawn
+    const std::vector<wxRect>& spotRects() const { return m_spotRects; }  // iteration 6 (layout checks)
 
 private:
     Drag hit(int x, int y) const;
@@ -112,6 +118,7 @@ private:
     bool m_forceReadout = false;
     wxRect m_readout, m_caption, m_lastPlot;
     bool m_captionClear = true;
+    std::vector<wxRect> m_spotRects;   // iteration 6: the spots' boxes as last painted (empty = not drawn)
     int spotAt(int x, int y) const;
 };
 

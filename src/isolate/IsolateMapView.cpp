@@ -151,6 +151,7 @@ bool MapView::simulateSpotClick(int i)
         paint(dc);
     }
     if (i < 0 || i >= int(m_badges.size())) return false;
+    if (m_badges[size_t(i)].IsEmpty()) { m_owner->applySpot(i); return true; }   // its number is not drawn (the box drawn is that spot)
     const wxPoint c = m_badges[size_t(i)].GetPosition() + wxSize(m_badges[size_t(i)].width / 2, m_badges[size_t(i)].height / 2);
     wxMouseEvent d(wxEVT_LEFT_DOWN);
     d.SetPosition(c);
@@ -168,6 +169,7 @@ bool MapView::simulateSpotDrag(int i, int dx, int dy)
         paint(dc);
     }
     if (i < 0 || i >= int(m_badges.size())) return false;
+    if (m_badges[size_t(i)].IsEmpty()) return false;
     const wxPoint c = m_badges[size_t(i)].GetPosition() + wxSize(m_badges[size_t(i)].width / 2, m_badges[size_t(i)].height / 2);
     wxMouseEvent d(wxEVT_LEFT_DOWN);
     d.SetPosition(c);
@@ -670,15 +672,17 @@ void MapView::paint(wxDC& dc)
             }
             if (map && !map->spots.empty()) {
                 gc->SetFont(small, ui::C(ui::pal::text2));
-                wxString sl = "lit boxes 1 2 3 = where a box isolates the guitar and keeps its tone: start with 1, then fine-tune";
+                // iteration 6: as many numbers as there are spots (1 to 3)
+                const wxString nums = map->spots.size() == 1 ? "lit box 1" : map->spots.size() == 2 ? "lit boxes 1 2" : "lit boxes 1 2 3";
+                wxString sl = nums + " = where a box isolates the guitar and keeps its tone: start with 1, then fine-tune";
                 double sw, sh;
                 gc->GetTextExtent(sl, &sw, &sh);
                 if (x + FromDIP(14) + sw > limit) {
-                    sl = "lit boxes 1 2 3 = isolate and keep the tone: start with 1";
+                    sl = nums + " = isolate and keep the tone: start with 1";
                     gc->GetTextExtent(sl, &sw, &sh);
                 }
                 if (x + FromDIP(14) + sw > limit) {
-                    sl = "1 2 3 = suggested boxes: click one";
+                    sl = nums + " = suggested: click one";
                     gc->GetTextExtent(sl, &sw, &sh);
                 }
                 if (x + FromDIP(14) + sw <= limit) {
@@ -732,6 +736,7 @@ void MapView::paint(wxDC& dc)
     const bool guide = m_owner->guiding();
     const bool wholeRegion = xl <= pr.x && xh >= pr.GetRight() && pl <= -1.0 && ph >= 1.0;
     const bool full = guide || wholeRegion;
+    const bool dragging = m_drag != Drag::None && m_drag != Drag::SpotListen && m_pendingSpot < 0;
     if (guide && !wholeRegion) {
         gc->SetBrush(*wxTRANSPARENT_BRUSH);
         gc->SetPen(wxPen(A(ui::pal::text3, 150), 1, wxPENSTYLE_DOT));
@@ -747,7 +752,27 @@ void MapView::paint(wxDC& dc)
     }
     // the numbered spots: outline + number (the click target)
     m_badges.clear();
+    m_spotRects.clear();
+    m_caption = wxRect();
+    m_captionClear = true;
     if (map && !map->spots.empty()) {
+        // Iteration 6: where each spot sits, and which are drawn. Once a box is drawn, a spot that box was picked from (or
+        // one it nearly covers) is not drawn over its edges and handles; while a box is being drawn the spots are only
+        // outlined faintly, without numbers (the readout next to the box is the guide then).
+        struct SpotPx { double x0, x1, y0, y1; bool shown; };
+        std::vector<SpotPx> sp;
+        const double rx0 = std::min(xl, xh), rx1 = std::max(xl, xh), ry0 = yt, ry1 = yb;
+        for (const MapSpot& s : map->spots) {
+            SpotPx r{std::clamp(xOf(s.lowHz), double(pr.x), double(pr.GetRight())), std::clamp(xOf(s.highHz), double(pr.x), double(pr.GetRight())),
+                     yOf(s.panLo), yOf(s.panHi), true};
+            if (!full) {
+                const double ix = std::max(0.0, std::min(r.x1, rx1) - std::max(r.x0, rx0)), iy = std::max(0.0, std::min(r.y1, ry1) - std::max(r.y0, ry0));
+                const double a = (r.x1 - r.x0) * (r.y1 - r.y0), b = (rx1 - rx0) * (ry1 - ry0);
+                if (ix * iy >= 0.6 * std::min(a, b)) r.shown = false;
+            }
+            sp.push_back(r);
+            m_spotRects.push_back(r.shown ? wxRect(int(r.x0), int(r.y0), std::max(1, int(r.x1 - r.x0)), std::max(1, int(r.y1 - r.y0))) : wxRect());
+        }
         // Iteration 4: the spots glow. Two blind user tests drew a big box around all of the amber (the guitar is
         // there, but so is most of the band) and lost to the app's own spot 1 by 11 dB. So while no region is drawn
         // the map outside the spots is veiled a little and each spot is lit from inside (1 the most): the cleanest
@@ -755,55 +780,68 @@ void MapView::paint(wxDC& dc)
         if (full) {
             wxGraphicsPath veil = gc->CreatePath();
             veil.AddRectangle(pr.x, pr.y, pr.width, pr.height);
-            for (const MapSpot& sp : map->spots) {
-                const double x0 = std::clamp(xOf(sp.lowHz), double(pr.x), double(pr.GetRight()));
-                const double x1 = std::clamp(xOf(sp.highHz), double(pr.x), double(pr.GetRight()));
-                veil.AddRectangle(x0, yOf(sp.panLo), x1 - x0, yOf(sp.panHi) - yOf(sp.panLo));
-            }
+            for (const SpotPx& r : sp) veil.AddRectangle(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
             gc->SetPen(*wxTRANSPARENT_PEN);
             gc->SetBrush(wxBrush(wxColour(4, 5, 8, kSpotVeil)));
             gc->FillPath(veil, wxODDEVEN_RULE);
-        }
-        for (size_t i = 0; i < map->spots.size(); ++i) {
-            const MapSpot& sp = map->spots[i];
-            const double x0 = std::clamp(xOf(sp.lowHz), double(pr.x), double(pr.GetRight()));
-            const double x1 = std::clamp(xOf(sp.highHz), double(pr.x), double(pr.GetRight()));
-            const double y0 = yOf(sp.panLo), y1 = yOf(sp.panHi);
-            gc->SetBrush(*wxTRANSPARENT_BRUSH);
-            for (int k = 3; k >= 1; --k) {   // a soft halo around the box
-                gc->SetPen(wxPen(A(kSpotGlow, (i == 0 ? 34 : 18) * (4 - k) / 3), FromDIP(4.0 * k)));
-                gc->DrawRectangle(x0, y0, x1 - x0, y1 - y0);
+            for (size_t i = 0; i < sp.size(); ++i) {
+                const SpotPx& r = sp[i];
+                gc->SetBrush(*wxTRANSPARENT_BRUSH);
+                for (int k = 3; k >= 1; --k) {   // a soft halo around the box
+                    gc->SetPen(wxPen(A(kSpotGlow, (i == 0 ? 34 : 18) * (4 - k) / 3), FromDIP(4.0 * k)));
+                    gc->DrawRectangle(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+                }
             }
         }
+        const bool faint = dragging && !full;
+        for (size_t i = 0; i < sp.size(); ++i) {
+            const SpotPx& r = sp[i];
+            if (!r.shown) continue;
+            gc->SetBrush(*wxTRANSPARENT_BRUSH);
+            if (!faint) {
+                gc->SetPen(wxPen(wxColour(0, 0, 0, 150), FromDIP(i == 0 ? 4 : 3)));   // a dark halo so the outline reads on amber
+                gc->DrawRectangle(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+            }
+            gc->SetPen(wxPen(A(kSpotC, faint ? 90 : i == 0 ? 255 : 200), FromDIP(i == 0 && !faint ? 2 : 1.5), i == 0 ? wxPENSTYLE_SOLID : wxPENSTYLE_SHORT_DASH));
+            gc->DrawRectangle(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+        }
+        // Overlap of a rectangle with what a number or a caption must not cover: the other spots, the numbers placed so far
+        // (weighted most), the drawn box's edges and handles (a number there would take the handle's clicks), the plot's
+        // border.
+        const double tolE = FromDIP(9);
+        auto cover = [&](const wxRect2DDouble& b, int self, double selfW) {
+            auto inter = [&](double x0, double y0, double x1, double y1) {
+                return std::max(0.0, std::min(b.m_x + b.m_width, x1) - std::max(b.m_x, x0)) * std::max(0.0, std::min(b.m_y + b.m_height, y1) - std::max(b.m_y, y0));
+            };
+            double c = 0;
+            for (size_t j = 0; j < sp.size(); ++j) {
+                if (!sp[j].shown) continue;
+                c += (int(j) == self ? selfW : 1.0) * inter(sp[j].x0 - 2, sp[j].y0 - 2, sp[j].x1 + 2, sp[j].y1 + 2);
+            }
+            for (const wxRect& pb : m_badges)
+                if (!pb.IsEmpty()) c += 20.0 * inter(pb.x - 2, pb.y - 2, pb.GetRight() + 3, pb.GetBottom() + 3);
+            if (!full) {
+                c += 20.0 * inter(rx0 - tolE, ry0 - tolE, rx0 + tolE, ry1 + tolE) + 20.0 * inter(rx1 - tolE, ry0 - tolE, rx1 + tolE, ry1 + tolE);
+                c += 20.0 * inter(rx0 - tolE, ry0 - tolE, rx1 + tolE, ry0 + tolE) + 20.0 * inter(rx0 - tolE, ry1 - tolE, rx1 + tolE, ry1 + tolE);
+            }
+            if (b.m_x < pr.x - FromDIP(26) || b.m_x + b.m_width > pr.GetRight() + FromDIP(40) || b.m_y < pr.y || b.m_y + b.m_height > pr.GetBottom()) c += 1e7;
+            return c;
+        };
         const double rad = FromDIP(9);
         gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::bg0));
-        for (size_t i = 0; i < map->spots.size(); ++i) {
-            const MapSpot& sp = map->spots[i];
-            const double x0 = std::clamp(xOf(sp.lowHz), double(pr.x), double(pr.GetRight()));
-            const double x1 = std::clamp(xOf(sp.highHz), double(pr.x), double(pr.GetRight()));
-            const double y0 = yOf(sp.panLo), y1 = yOf(sp.panHi);
-            gc->SetBrush(*wxTRANSPARENT_BRUSH);
-            gc->SetPen(wxPen(wxColour(0, 0, 0, 150), FromDIP(i == 0 ? 4 : 3)));   // a dark halo so the outline reads on amber
-            gc->DrawRectangle(x0, y0, x1 - x0, y1 - y0);
-            gc->SetPen(wxPen(A(kSpotC, i == 0 ? 255 : 200), FromDIP(i == 0 ? 2 : 1.5), i == 0 ? wxPENSTYLE_SOLID : wxPENSTYLE_SHORT_DASH));
-            gc->DrawRectangle(x0, y0, x1 - x0, y1 - y0);
-            // the number at a corner, just outside (inside when there is no room), where it covers no other spot
-            const double o = rad + FromDIP(2);
-            const std::pair<double, double> at[] = {{x0 - o, y0 - o}, {x0 - o, y1 + o}, {x1 + o, y0 - o}, {x1 + o, y1 + o},
-                                                    {x0 + o, y0 + o}, {x0 + o, y1 - o}, {x1 - o, y0 + o}};
-            double cx = at[4].first, cy = at[4].second;
+        for (size_t i = 0; i < sp.size(); ++i) {
+            const SpotPx& r = sp[i];
+            if (!r.shown || faint) { m_badges.emplace_back(); continue; }
+            // the number at a corner, just outside (inside when there is no room), where it covers nothing else
+            const double o = rad + FromDIP(2), mx = 0.5 * (r.x0 + r.x1);
+            const std::pair<double, double> at[] = {{r.x0 - o, r.y0 - o}, {r.x0 - o, r.y1 + o}, {r.x1 + o, r.y0 - o}, {r.x1 + o, r.y1 + o},
+                                                    {mx, r.y0 - o}, {mx, r.y1 + o}, {r.x0 - o, 0.5 * (r.y0 + r.y1)}, {r.x1 + o, 0.5 * (r.y0 + r.y1)},
+                                                    {r.x0 + o, r.y0 + o}, {r.x0 + o, r.y1 - o}, {r.x1 - o, r.y0 + o}};
+            double cx = at[8].first, cy = at[8].second, best = 1e30;
             for (const auto& [ax, ay] : at) {
-                if (ax - rad < pr.x - FromDIP(28) || ax + rad > pr.GetRight() + FromDIP(40) || ay - rad < pr.y || ay + rad > pr.GetBottom()) continue;
-                const wxRect2DDouble b(ax - rad, ay - rad, 2 * rad, 2 * rad);
-                bool clear = true;
-                for (size_t j = 0; j < map->spots.size() && clear; ++j) {
-                    if (j == i) continue;
-                    const MapSpot& q = map->spots[j];
-                    const double qx0 = xOf(q.lowHz), qx1 = xOf(q.highHz), qy0 = yOf(q.panLo), qy1 = yOf(q.panHi);
-                    clear = !(b.m_x < qx1 && b.m_x + b.m_width > qx0 && b.m_y < qy1 && b.m_y + b.m_height > qy0);
-                }
-                for (const wxRect& pb : m_badges) clear = clear && !(b.m_x < pb.GetRight() && b.m_x + b.m_width > pb.x && b.m_y < pb.GetBottom() && b.m_y + b.m_height > pb.y);
-                if (clear) { cx = ax; cy = ay; break; }
+                const double c = cover(wxRect2DDouble(ax - rad, ay - rad, 2 * rad, 2 * rad), int(i), 0.0);
+                if (c < best - 1e-9) { best = c; cx = ax; cy = ay; }
+                if (c <= 0) break;
             }
             gc->SetPen(wxPen(wxColour(0, 0, 0, 160), FromDIP(1)));
             gc->SetBrush(wxBrush(A(kSpotC, i == 0 ? 255 : 215)));
@@ -814,67 +852,71 @@ void MapView::paint(wxDC& dc)
             gc->DrawText(t, cx - w / 2, cy - h / 2);
             m_badges.emplace_back(int(cx - rad), int(cy - rad), int(2 * rad) + 1, int(2 * rad) + 1);
         }
-        if (full) {   // iteration 4: spot 1 says where it is, in notes (the edges to start from)
-            const MapSpot& sp = map->spots[0];
-            // iteration 5: the stereo range too (the box's four edges, readable without hovering)
-            const std::string panTxt = sp.panLo <= -1.0 && sp.panHi >= 1.0 ? std::string("full width") : FormatPan(sp.panLo) + " to " + FormatPan(sp.panHi);
-            const wxString cap = wxString::FromUTF8("start here: " + NoteName(sp.lowHz) + " - " + NoteName(sp.highHz) + ", " + panTxt);
+        if (full && !m_badges.empty() && !m_badges[0].IsEmpty()) {   // iteration 4: spot 1 says "start here"
+            const MapSpot& s1 = map->spots[0];
+            // Iteration 6: the caption on the map is short ("start here") and never covers another spot or number (it
+            // covered spot 3's number on one song); the box's notes, Hz, stereo range and estimate are on the guidance line
+            // above the plot.
+            const wxString cap = "start here";
             gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
             double cw, chh;
             gc->GetTextExtent(cap, &cw, &chh);
-            // Iteration 5: placed where it covers no other spot and no number (right of the 1, left of it, below, above,
-            // then under / over the box), inside the plot.
             const wxRect b1 = m_badges[0];
             const double bx = b1.x + b1.width / 2.0, by = b1.y + b1.height / 2.0;
-            const double x0 = std::clamp(xOf(sp.lowHz), double(pr.x), double(pr.GetRight())), y1 = yOf(sp.panHi), y0 = yOf(sp.panLo);
-            const double gap = FromDIP(5), pad = FromDIP(4);
-            const std::pair<double, double> at[] = {{bx + rad + gap, by - chh / 2}, {bx - rad - gap - cw, by - chh / 2},
-                                                    {bx - cw / 2, by + rad + gap}, {bx - cw / 2, by - rad - gap - chh},
-                                                    {x0, y1 + gap + pad}, {x0, y0 - gap - pad - chh}};
-            auto clash = [&](double tx, double ty) {
-                const wxRect2DDouble r(tx - pad, ty - FromDIP(2), cw + 2 * pad, chh + FromDIP(4));
-                if (r.m_x < pr.x || r.m_x + r.m_width > pr.GetRight() || r.m_y < pr.y || r.m_y + r.m_height > pr.GetBottom()) return 2;
-                for (size_t j = 1; j < map->spots.size(); ++j) {
-                    const MapSpot& q = map->spots[j];
-                    if (r.m_x < xOf(q.highHz) && r.m_x + r.m_width > xOf(q.lowHz) && r.m_y < yOf(q.panHi) && r.m_y + r.m_height > yOf(q.panLo)) return 1;
-                }
-                for (const wxRect& pb : m_badges)
-                    if (r.m_x < pb.GetRight() && r.m_x + r.m_width > pb.x && r.m_y < pb.GetBottom() && r.m_y + r.m_height > pb.y) return 1;
-                return 0;
+            const double gap = FromDIP(4), pad = FromDIP(4);
+            std::vector<std::pair<double, double>> at = {{bx + rad + gap, by - chh / 2}, {bx - rad - gap - cw, by - chh / 2},
+                                                         {bx - cw / 2, by + rad + gap}, {bx - cw / 2, by - rad - gap - chh}};
+            for (int k = 1; k <= 6; ++k)   // then further out: right, left, down, up
+                for (const auto& [dx, dy] : {std::pair{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}})
+                    at.emplace_back(bx - cw / 2 + dx * (cw / 2 + rad + gap + k * FromDIP(14)), by - chh / 2 + dy * (chh / 2 + rad + gap + k * FromDIP(8)));
+            auto rectAt = [&](double tx, double ty) { return wxRect2DDouble(tx - pad, ty - FromDIP(2), cw + 2 * pad, chh + FromDIP(4)); };
+            auto inPlot = [&](const wxRect2DDouble& q) {
+                return q.m_x >= pr.x && q.m_x + q.m_width <= pr.GetRight() && q.m_y >= pr.y && q.m_y + q.m_height <= pr.GetBottom();
             };
-            double tx = at[0].first, ty = at[0].second;
-            int best = 3;
+            double tx = at[0].first, ty = at[0].second, best = 1e30;
             for (const auto& [ax, ay] : at) {
-                const int c = clash(ax, ay);
-                if (c < best) { best = c; tx = ax; ty = ay; }
-                if (c == 0) break;
+                const wxRect2DDouble q = rectAt(ax, ay);
+                const double c = cover(q, 0, 0.02) + (inPlot(q) ? 0.0 : 1e7);   // over its own box only when nothing else is free
+                if (c < best - 1e-9) { best = c; tx = ax; ty = ay; }
+                if (c <= 0) break;
             }
             tx = std::clamp(tx, double(pr.x) + pad, pr.GetRight() - cw - pad);
             ty = std::clamp(ty, double(pr.y) + FromDIP(2), pr.GetBottom() - chh - FromDIP(2));
             m_caption = wxRect(int(tx - pad), int(ty) - FromDIP(2), int(cw + 2 * pad), int(chh) + FromDIP(4));
-            m_captionClear = clash(tx, ty) == 0;
+            m_captionClear = cover(rectAt(tx, ty), 0, 0.0) <= 0;   // covers no other spot, no number, no handle
             ui::FillRoundRect(gc.get(), m_caption, FromDIP(3), wxColour(6, 7, 10, 210));
             gc->DrawText(cap, tx, ty);
             // Iteration 5: the readout for box 1 on the line above the plot (where a drawn box's edge tags go), so a fresh
-            // load says what box 1 does before anything is drawn
+            // load says what box 1 does before anything is drawn. Iteration 6: with the box's edges (notes and Hz, stereo).
             if (guide) {
-                const Verdict v = JudgeBox(sp.gainDb, sp.keepDb);
-                wxString t = wxString::Format("Box 1: about %+.0f dB guitar over the rest, keeps %.0f dB of the guitar (estimate). Click its number to use it, "
-                                              "or drag your own box.", sp.gainDb, sp.keepDb);
-                double rw, rh;
+                const Verdict v = JudgeBox(s1.gainDb, s1.keepDb);
+                const std::string panTxt = s1.panLo <= -1.0 && s1.panHi >= 1.0 ? std::string("full width") : FormatPan(s1.panLo) + " to " + FormatPan(s1.panHi);
+                const std::string edges = NoteName(s1.lowHz) + " - " + NoteName(s1.highHz) + " (" + FormatHz(s1.lowHz) + " - " + FormatHz(s1.highHz) + "), " + panTxt;
+                const wxString t1 = wxString::FromUTF8("Box 1 (start here): " + edges);
+                const wxString t2[3] = {
+                    wxString::Format(": about %+.0f dB guitar over the rest, keeps %.0f dB of the guitar (estimate). Click its 1 to use it, or drag your own box.",
+                                     s1.gainDb, s1.keepDb),
+                    wxString::Format(": about %+.0f dB guitar over the rest, keeps %.0f dB of the guitar (estimate)", s1.gainDb, s1.keepDb),
+                    wxString::Format(": %+.0f dB, keeps %.0f dB (estimate)", s1.gainDb, s1.keepDb)};
                 gc->SetFont(ui::Font(ui::Type::Small), ui::C(v.color));
-                gc->GetTextExtent(t, &rw, &rh);
-                if (rw > pr.width) {
-                    t = wxString::Format("Box 1: about %+.0f dB guitar over the rest, keeps %.0f dB of the guitar (estimate)", sp.gainDb, sp.keepDb);
-                    gc->GetTextExtent(t, &rw, &rh);
+                for (int k = 0; k < 3; ++k) {
+                    double rw, rh;
+                    gc->GetTextExtent(t1 + t2[k], &rw, &rh);
+                    if (rw <= pr.width + FromDIP(24) || k == 2) {
+                        gc->DrawText(t1 + t2[k], pr.x - FromDIP(20), pr.y - FromDIP(19));
+                        break;
+                    }
                 }
-                if (rw <= pr.width) gc->DrawText(t, pr.x, pr.y - FromDIP(19));
             }
-        } else {
-            m_caption = wxRect();
         }
-    } else {
-        m_caption = wxRect();
+    }
+    // Iteration 6: until the spots are found (they come with the finished map, about a second) the guidance line says so;
+    // when no box keeps the tone and isolates, it says what to do instead.
+    if (guide && map && !map->highlight.empty() && map->spots.empty()) {
+        const wxString t = map->done ? "No box here both isolates the guitar and keeps its tone: drag your own box around the brightest amber"
+                                     : "Finding the boxes where the guitar sounds most alone...";
+        gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text2));
+        gc->DrawText(t, pr.x - FromDIP(20), pr.y - FromDIP(19));
     }
     // Fit to the solo's band (a starting point): dashed, full stereo width
     const FitResult& fit = m_owner->lastFit();
@@ -942,7 +984,6 @@ void MapView::paint(wxDC& dc)
     // Iteration 5: the live readout while a box is drawn, resized or moved: how much it isolates and how much of the
     // guitar it keeps (the map's estimate: the learned guitar share, or the guitar stem when the song is split), with a
     // warning before the box gets thin or too wide. Painted here (no re-layout of the panel during the drag).
-    const bool dragging = m_drag != Drag::None && m_drag != Drag::SpotListen && m_pendingSpot < 0;
     if ((dragging || m_forceReadout) && !full && map) {
         double gdb = 0, kdb = 0;
         if (EstimateRegionGain(*map, lo, hi, pl, ph, gdb, &kdb)) {

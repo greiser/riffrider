@@ -753,11 +753,16 @@ void SelfTest(CliContext& c)
         // iteration 2: spot 1 is on the part (one of its partials, its side), the spots do not overlap, and the region
         // estimate of the whole map is 0 dB (nothing removed)
         {
-            bool apart = m.spots.size() == size_t(kMapSpots);
+            // iteration 6: 1 to kMapSpots spots (fewer when nothing else keeps the tone and isolates), and they stand
+            // apart: kSpotGapSemis in frequency or kSpotGapPan in stereo position between any two
+            bool apart = !m.spots.empty() && m.spots.size() <= size_t(kMapSpots);
+            const double gq = std::exp2(kSpotGapSemis / 12.0) * 0.999;
             for (size_t i = 0; i < m.spots.size(); ++i)
                 for (size_t j = i + 1; j < m.spots.size(); ++j) {
                     const MapSpot &x = m.spots[i], &y = m.spots[j];
-                    apart = apart && !(x.lowHz < y.highHz * 0.9999 && x.highHz > y.lowHz * 1.0001 && x.panLo < y.panHi - 1e-9 && x.panHi > y.panLo + 1e-9);
+                    const bool f = x.lowHz >= y.highHz * gq || y.lowHz >= x.highHz * gq;
+                    const bool pp = x.panLo >= y.panHi + kSpotGapPan - 1e-6 || y.panLo >= x.panHi + kSpotGapPan - 1e-6;
+                    apart = apart && (f || pp) && (j == 0 || y.gainDb >= kSpotMinGainDb - 1e-6) && y.keepDb >= kSpotMinKeepDb - 1e-6;
                 }
             bool onPart = false;
             if (!m.spots.empty()) {
@@ -772,7 +777,7 @@ void SelfTest(CliContext& c)
                           m.spots.empty() ? "-" : FormatPan(m.spots[0].panLo).c_str(), m.spots.empty() ? "-" : FormatPan(m.spots[0].panHi).c_str(),
                           m.spots.empty() ? 0.0 : m.spots[0].gainDb, m.spots.size(), int(apart), whole, keepWhole, m.spotSeconds);
             t.check(onPart && apart && est && std::abs(whole) < 1e-6 && std::abs(keepWhole) < 1e-3 && m.spotSeconds < 0.25,
-                    "solo map spots: spot 1 sits on the part (its notes, its side), the 3 spots do not overlap, the whole map estimates 0 dB", buf);
+                    "solo map spots: spot 1 sits on the part (its notes, its side), the spots stand apart and keep the tone, the whole map estimates 0 dB", buf);
         }
         // without a stem: the built-in learned share (no model), values 0..1, ready under 1 s for 6 s
         q.guitar = nullptr;
@@ -1039,16 +1044,27 @@ void SelfTest(CliContext& c)
                 const SoloMap sm = ip->buildMapNow();
                 ip->setFitRangeOverride(-1, -1);
                 bool ok1 = false, ok2 = false;
-                if (sm.spots.size() >= 2) {
+                // iteration 6: one to three spots (with the song's stems loaded this range can have just one): the click goes
+                // to the last spot, on a fresh map (the guidance back) when that is spot 1 itself
+                const size_t last = sm.spots.empty() ? 0 : sm.spots.size() - 1;
+                if (!sm.spots.empty()) {
                     ip->sendMapKey('1', false, false);
                     const Params k1 = ip->params();
                     ok1 = k1.lowHz == sm.spots[0].lowHz && k1.highHz == sm.spots[0].highHz && k1.panOn == !(sm.spots[0].panLo <= -1 && sm.spots[0].panHi >= 1) &&
                           (!k1.panOn || (k1.panLo == sm.spots[0].panLo && k1.panHi == sm.spots[0].panHi)) && ip->filter().params().lowHz == k1.lowHz;
-                    ok2 = ip->mapView()->simulateSpotClick(1);
+                    if (last == 0) {
+                        Params d;
+                        d.on = true;
+                        ip->setParams(d, false);
+                        ip->setGuiding(true);
+                        const wxSize cs6 = ip->mapView()->GetClientSize();
+                        ip->mapView()->paintAt(wxSize(std::max(1, cs6.x), std::max(1, cs6.y)));   // the numbers where the window has them
+                    }
+                    ok2 = ip->mapView()->simulateSpotClick(int(last));
                     const Params k2 = ip->params();
-                    ok2 = ok2 && k2.lowHz == sm.spots[1].lowHz && k2.highHz == sm.spots[1].highHz;
+                    ok2 = ok2 && k2.lowHz == sm.spots[last].lowHz && k2.highHz == sm.spots[last].highHz && !ip->guiding();
                 }
-                std::snprintf(buf, sizeof buf, "%zu spots on 60-73 s; key 1 -> spot 1 %d, click on 2 -> spot 2 %d", sm.spots.size(), int(ok1), int(ok2));
+                std::snprintf(buf, sizeof buf, "%zu spots on 60-73 s; key 1 -> spot 1 %d, click on %zu -> spot %zu %d", sm.spots.size(), int(ok1), last + 1, last + 1, int(ok2));
                 t.check(ok1 && ok2, "solo map: key 1 and a click on a spot's number make that spot the region", buf);
                 // iteration 3: a drag that starts on a number draws a new region (the number does not take it)
                 bool ok3 = false;
@@ -1098,6 +1114,28 @@ void SelfTest(CliContext& c)
                                   FormatHz(ip->params().lowHz).c_str(), FormatHz(ip->params().highHz).c_str(), int(ip->guiding()), li, lo5, int(cap));
                     t.check(ran && ip->guiding() && li > 1.5 * lo5 && cap, "solo map: a fresh load shows the lit spots and 'start here', not the default band", buf);
                     MapView* mv = ip->mapView();
+                    // iteration 6: at the map sizes the panel uses (1600x900: about 760x350; Bigger map: about 1180x600; small
+                    // windows) no number covers another spot or number, the caption covers none, and no two boxes touch
+                    {
+                        std::string sizes;
+                        bool clear = true;
+                        for (const wxSize sz : {wxSize(760, 350), wxSize(560, 260), wxSize(1180, 600), wxSize(1600, 900)}) {
+                            mv->paintAt(sz);
+                            const auto& bs = mv->badgeRects();
+                            const auto& boxes = mv->spotRects();
+                            bool ok = mv->captionClear() && !mv->captionRect().IsEmpty();
+                            for (size_t i = 0; i < boxes.size(); ++i)
+                                for (size_t j = 0; j < boxes.size(); ++j) {
+                                    if (i == j || boxes[i].IsEmpty() || boxes[j].IsEmpty()) continue;
+                                    if (i < bs.size() && !bs[i].IsEmpty()) ok = ok && !bs[i].Intersects(boxes[j]) && !(j < bs.size() && bs[i].Intersects(bs[j]));
+                                    ok = ok && !(i < j && wxRect(boxes[i]).Inflate(1, 1).Intersects(boxes[j]));
+                                }
+                            sizes += " " + std::to_string(sz.x) + "x" + std::to_string(sz.y) + (ok ? " clear" : " CROWDED");
+                            clear = clear && ok;
+                        }
+                        std::snprintf(buf, sizeof buf, "%zu spots; map sizes:%s", sm.spots.size(), sizes.c_str());
+                        t.check(clear, "solo map: numbers, caption and boxes never cover each other at the panel's map sizes", buf);
+                    }
                     mv->simulatePress(800.0, -0.3);
                     for (int k = 1; k <= 6; ++k) mv->simulateMove(800.0 * std::pow(2.0, k / 6.0), -0.3 + 0.08 * k);
                     mv->paintAt(wxSize(1600, 900));
@@ -1112,17 +1150,19 @@ void SelfTest(CliContext& c)
                 }
                 // iteration 5: Bigger map: the map takes the waveform's place, and gives it back
                 {
-                    const int h0 = ip->mapView()->GetSize().y;
+                    const int h0 = ip->mapView()->GetSize().y, w0 = ip->mapView()->GetSize().x;
                     ip->setBigMap(true);
                     wxTheApp->Yield(true);
-                    const int h1 = ip->mapView()->GetSize().y;
+                    const int h1 = ip->mapView()->GetSize().y, w1 = ip->mapView()->GetSize().x;
                     const bool hid = !pp->waveform()->IsShown();
                     ip->setBigMap(false);
                     wxTheApp->Yield(true);
-                    const int h2 = ip->mapView()->GetSize().y;
-                    std::snprintf(buf, sizeof buf, "map height %d -> %d (waveform hidden %d) -> %d (waveform shown %d)", h0, h1, int(hid), h2, int(pp->waveform()->IsShown()));
-                    t.check(hid && h1 > h0 + 100 && pp->waveform()->IsShown() && h2 < h1 - 100 && std::abs(h2 - h0) <= 30,   // (stems loading meanwhile can re-lay out the tool row)
-                             "Bigger map: the map takes the waveform's room and gives it back", buf);
+                    const int h2 = ip->mapView()->GetSize().y, w2 = ip->mapView()->GetSize().x;
+                    // iteration 6: wider too (the controls collapse to one row under the map)
+                    std::snprintf(buf, sizeof buf, "map %dx%d -> %dx%d (waveform hidden %d) -> %dx%d (waveform shown %d)", w0, h0, w1, h1, int(hid), w2, h2,
+                                  int(pp->waveform()->IsShown()));
+                    t.check(hid && h1 > h0 + 100 && w1 > w0 + 200 && pp->waveform()->IsShown() && h2 < h1 - 100 && std::abs(h2 - h0) <= 30 && std::abs(w2 - w0) <= 4,
+                             "Bigger map: the map takes the waveform's room and the panel's width, and gives them back", buf);   // (stems loading meanwhile can re-lay out the tool row)
                 }
             }
             // the map draws Fit / preset regions: a preset sets a full-width region
@@ -1341,8 +1381,11 @@ std::string MapLayoutJson(CliContext& c, IsolatePanel* ip)
     std::string badges = "[";
     for (size_t i = 0; i < v->badgeRects().size(); ++i) badges += (i ? ", " : "") + toWin(v->badgeRects()[i]);
     badges += "]";
+    std::string boxes = "[";   // iteration 6: the spots' boxes as painted (null = not drawn)
+    for (size_t i = 0; i < v->spotRects().size(); ++i) boxes += (i ? ", " : "") + toWin(v->spotRects()[i]);
+    boxes += "]";
     return "{\"shown\": " + std::string(v->IsShownOnScreen() ? "true" : "false") + ", \"view\": " + toWin(wxRect(wxPoint(0, 0), v->GetClientSize())) +
-           ", \"plot\": " + toWin(v->plot()) + ", \"badges\": " + badges + ", \"caption\": " + toWin(v->captionRect()) +
+           ", \"plot\": " + toWin(v->plot()) + ", \"badges\": " + badges + ", \"spotBoxes\": " + boxes + ", \"caption\": " + toWin(v->captionRect()) +
            ", \"readout\": " + toWin(v->readoutRect()) + "}";
 }
 

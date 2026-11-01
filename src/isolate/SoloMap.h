@@ -45,6 +45,9 @@
 // loop's estimated guitar (spot 1 of iteration 4 kept -21 dB on average: a thin sliver), and the estimate is made
 // from each bin-frame's own learned share (the map's last pass runs the trees on every frame), sharpened
 // (kSpotSharpen x its log-odds), instead of the share pooled per cell; with the stem, each bin-frame's stem share.
+// Iteration 6: one to three spots that stand apart (kSpotGapSemis / kSpotGapPan) and each keep the tone and isolate
+// (spots 2 and 3 at least kSpotMinGainDb), numbered only on the finished map (about 1 s for a 25 s loop: its last pass runs
+// the trees on the bin-frames within kMapFinalDb of the loudest only), so the lit boxes never move.
 #include "audio/AudioTypes.h"
 
 #include <atomic>
@@ -69,6 +72,10 @@ inline constexpr int kMapSpots = 3;            // numbered spots on the map
 inline constexpr double kLouderDb = 6.0;       // "louder in this loop": cells this much louder than in the rest of the song
 inline constexpr double kSpotMinKeepDb = -7.5;  // iteration 5: a spot keeps at least this much of the loop's estimated guitar
 inline constexpr double kSpotSharpen = 4.5;     // iteration 5: the learned share's log-odds x this in the spot estimate
+inline constexpr double kSpotGapSemis = 2.0;    // iteration 6: a later spot is at least this far from an earlier one in frequency ...
+inline constexpr double kSpotGapPan = 0.16;     // ... or this far in stereo position (spots never touch)
+inline constexpr double kSpotMinGainDb = 3.0;   // iteration 6: spots 2 and 3 isolate at least this much (estimated), else fewer spots
+inline constexpr double kMapFinalDb = 45.0;     // iteration 6: the map's last pass runs the trees on the bin-frames within this of the loudest
 
 // One numbered spot: a box (band x stereo window) and its estimated guitar-to-rest gain over the plain mix.
 struct MapSpot {
