@@ -55,6 +55,15 @@ the built-in learned guitar share) and with the song split (the guitar stem the 
 excerpt, --stems-batch output in C:/dev/deps/riffrider/_eval/native_std/guitar, given by --isolate-map-stem); "ready" =
 the first highlight the map shows (readySeconds), "final" = after the second pass. Also (info) a 13 s loop 6:19 of each
 excerpt, where the contrast against the rest of the song outside the loop applies, with and without that contrast.
+Iteration 3: how VISIBLE the highlight is, not only how it ranks (AUC is blind to a faint or an all-amber map): the share
+of the guitar-dominant visible cells the map paints at least half amber (the view's smoothstep hue of (h - 0.15) / 0.45
+at least 0.5, i.e. h >= 0.375) against the share of the other visible cells painted so, for the displayed highlight
+(per-loop stretch of the no-model share) and for the share on the fixed scale the map used before (iteration 2, the
+same as `guitarFrac` with the whole excerpt as the loop). And (info, --full-songs) the contrast against the rest of the
+song on the 10 FULL AlbumDB songs behind the excerpts (their grouped stems in media/stemseval/_raw summed, scaled to
+the excerpt; loop = the excerpt and a 13 s loop inside it, the rest of the song outside): ROC AUC of the share alone,
+of the share weighted as iteration 2 did (x10^(clip(contrast, 0, 6) / 60)) and of the contrast alone.
+--refresh-map: keep every row of an earlier <out>/fit_eval.json and re-measure only the map rows (map, s1, s3, ss1).
 
 True played notes: multi-pitch analysis of the TRUE guitar stem (CQT, 8 harmonics, up to 5 notes per frame by
 iterative harmonic subtraction); a note counts when it is one of the frame's notes in at least 8 % of the active
@@ -426,9 +435,24 @@ def map_dump(app, tr, loop, extra=()):
     return json.load(open(j, encoding="utf-8"))
 
 
-def map_auc(tr, mp, key="highlight"):
+def amber(h):
+    """The map view's hue for a highlight value (IsolateMapView.cpp buildImage: smoothstep of (h - 0.15) / 0.45)."""
+    t = np.clip((np.asarray(h, dtype=np.float64) - 0.15) / 0.45, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def map_amber(tr, mp, key="highlight", cells=None):
+    """Share of the guitar-dominant visible cells painted at least half amber, and of the other visible cells."""
+    E, EG, ER = cells if cells is not None else map_cells(tr, mp)
+    vis = E > E.max() * 10 ** (-mp["visibleDb"] / 10)
+    y = (EG > ER)[vis]
+    a = amber(np.array(mp[key], dtype=np.float64)[vis]) >= 0.5
+    return float(a[y].mean()) if y.any() else float("nan"), float(a[~y].mean()) if (~y).any() else float("nan")
+
+
+def map_auc(tr, mp, key="highlight", cells=None):
     from sklearn.metrics import roc_auc_score
-    E, EG, ER = map_cells(tr, mp)
+    E, EG, ER = cells if cells is not None else map_cells(tr, mp)
     vis = E > E.max() * 10 ** (-mp["visibleDb"] / 10)
     y = (EG > ER)[vis]
     h = np.array(mp[key], dtype=np.float64)[vis]
@@ -441,25 +465,114 @@ def map_auc(tr, mp, key="highlight"):
 def map_rows(app_empty, app, tr, stems_dir):
     out = {}
     m0 = map_dump(app_empty, tr, "0:25")
-    out["auc_nomodel"], out["cells"], out["guitar_cells"], out["cell_agree"] = map_auc(tr, m0)
+    c0 = map_cells(tr, m0)
+    out["auc_nomodel"], out["cells"], out["guitar_cells"], out["cell_agree"] = map_auc(tr, m0, cells=c0)
+    # iteration 3: how much of the guitar the map paints amber (displayed) and on the fixed scale of iteration 2
+    out["amber_g"], out["amber_o"] = map_amber(tr, m0, cells=c0)
+    out["amber_fixed_g"], out["amber_fixed_o"] = map_amber(tr, m0, "guitarFrac", cells=c0)
     out["auc_nomodel_ready"] = map_auc(tr, m0, "readyHighlight")[0]
     out["source_nomodel"] = m0["source"]
     out["energy_s"], out["ready_s"], out["final_s"] = m0["firstSeconds"], m0["readySeconds"], m0["seconds"]
     stem = os.path.join(stems_dir, tr.name, "guitar.wav")
     m1 = map_dump(app, tr, "0:25", ["--isolate-map-stem", stem])
-    out["auc_stem"] = map_auc(tr, m1)[0]
+    c1 = map_cells(tr, m1)
+    out["auc_stem"] = map_auc(tr, m1, cells=c1)[0]
+    out["amber_stem_g"], out["amber_stem_o"] = map_amber(tr, m1, cells=c1)
     out["source_stem"] = m1["source"]
     out["stem_s"] = m1["seconds"]
     # info: a 13 s loop inside the excerpt (the rest of the excerpt is "outside the loop"), contrast on / off
     tr13 = tr   # the same files: the map's cells come from the dump's own start and frames
     m2 = map_dump(app_empty, tr13, "6:19")
     m3 = map_dump(app_empty, tr13, "6:19", ["--isolate-map-contrast", "off"])
-    out["auc_13s"], out["auc_13s_nocontrast"] = map_auc(tr13, m2)[0], map_auc(tr13, m3)[0]
+    c2 = map_cells(tr13, m2)
+    out["auc_13s"], out["auc_13s_nocontrast"] = map_auc(tr13, m2, cells=c2)[0], map_auc(tr13, m3)[0]
+    out["amber_13s_g"], out["amber_13s_o"] = map_amber(tr13, m2, cells=c2)
     out["ready_13s"], out["final_13s"] = m2["readySeconds"], m2["seconds"]
     # iteration 2: the numbered spots (no model / with the stem) and the spot search's wall time
     out["spots_nomodel"], out["spots_stem"] = m0.get("spots", []), m1.get("spots", [])
     out["spot_s"] = m0.get("spotSeconds", 0.0)
     return out
+
+
+RAW = r"C:/dev/deps/riffrider/media/stemseval/_raw/albumdb_grouped"
+
+
+class FullSong:
+    """A full AlbumDB song behind an excerpt: its grouped stems summed and scaled like the excerpt (checked against it)."""
+    def __init__(self, folder, work):
+        import glob
+        title = folder[3:].replace("'", "")
+        self.name = next(n for n in os.listdir(SET) if n.startswith("AlbumDB - ") and n[10:].replace("'", "")[:12] == title[:12])
+        meta = json.load(open(os.path.join(SET, self.name, "meta.json"), encoding="utf-8"))
+        sj = json.load(open(os.path.join(RAW, folder, "stems.json"), encoding="utf-8"))
+        g = 10 ** (meta["gain_db"] / 20) / sj.get("gain", 1.0)
+        mix, gt = None, None
+        for f in sorted(glob.glob(os.path.join(RAW, folder, "*.flac"))):
+            x, _ = sf.read(f, dtype="float32")
+            if x.ndim == 1:
+                x = np.stack([x, x], 1)
+            if mix is None:
+                mix = x.copy()
+            else:
+                k = min(len(mix), len(x))
+                mix = mix[:k] + x[:k]
+            if os.path.basename(f) == "guitar.flac":
+                gt = x
+        self.m = mix * g
+        self.g = gt[:len(mix)] * g
+        self.r = self.m - self.g
+        self.start = float(meta["excerpt_start_s"])
+        ex, _ = sf.read(os.path.join(SET, self.name, "mixture.wav"), dtype="float32")
+        s0 = int(round(self.start * SR))
+        self.err = float(np.abs(self.m[s0 + SR:s0 + len(ex) - SR] - ex[SR:-SR]).max())
+        self.dir = os.path.join(work, "full%d" % (abs(hash(self.name)) % 10 ** 8))
+        os.makedirs(self.dir, exist_ok=True)
+        self.mix_path = os.path.join(self.dir, "mix.wav")
+        sf.write(self.mix_path, self.m, SR, subtype="FLOAT")
+
+
+def full_song_rows(app_empty, work):
+    """Info: the contrast against the rest of the song on the full songs (see the module docstring)."""
+    from sklearn.metrics import roc_auc_score
+    out = []
+    for folder in sorted(os.listdir(RAW)):
+        fs = FullSong(folder, work)
+        row = dict(track=fs.name, excerpt_err=fs.err, seconds=len(fs.m) / SR)
+        for tag, a, b in (("25", fs.start, fs.start + 25), ("13", fs.start + 6, fs.start + 19)):
+            mp = map_dump(app_empty, fs, "%g:%g" % (a, b))
+            E, EG, ER = map_cells(fs, mp)
+            vis = E > E.max() * 10 ** (-mp["visibleDb"] / 10)
+            y = (EG > ER)[vis]
+            gf = np.array(mp["guitarFrac"])[vis]
+            con = np.array(mp["contrast"])[vis] if mp.get("contrast") else np.zeros(len(gf))
+            lo = con >= 6.0
+            row[tag] = dict(auc_share=float(roc_auc_score(y, gf)), auc_i2=float(roc_auc_score(y, gf * 10 ** (np.clip(con, 0, 6) / 60))),
+                            auc_x2=float(roc_auc_score(y, gf * 10 ** (np.clip(con, 0, 9) / 30))), auc_contrast=float(roc_auc_score(y, con)),
+                            auc_shown=float(roc_auc_score(y, np.array(mp["highlight"])[vis])), louder=float(lo.mean()),
+                            louder_guitar=float(y[lo].mean()) if lo.any() else float("nan"), guitar=float(y.mean()), ready=mp["readySeconds"])
+        print("%-40s full song %.0f s (excerpt match %.1e): AUC share %.3f, i2 weighting %.3f, contrast alone %.3f" % (
+            fs.name, row["seconds"], fs.err, row["25"]["auc_share"], row["25"]["auc_i2"], row["25"]["auc_contrast"]), flush=True)
+        shutil.rmtree(fs.dir, ignore_errors=True)
+        out.append(row)
+    return out
+
+
+def map_and_spot_rows(app_empty, app, tr, row, stems_dir):
+    row["map"] = map_rows(app_empty, app, tr, stems_dir)
+    # (s1) / (s3) / (ss1): the map's numbered spots applied as the region
+    sp0, sps = row["map"]["spots_nomodel"], row["map"]["spots_stem"]
+    sspecs = [rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"]) for x in sp0 + sps[:1]]
+    if sspecs:
+        ssc = batch(app, tr, sspecs)
+        v = [dict(ssc[rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"])], spec=rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"]),
+                  est=x["gainDb"]) for x in sp0]
+        if v:
+            row["s1"] = v[0]
+            row["s3"] = max(v, key=lambda x: x["grr_gain"])
+            row["spots"] = v
+        if sps:
+            k1 = rect_spec(sps[0]["lowHz"], sps[0]["highHz"], sps[0]["panLo"], sps[0]["panHi"])
+            row["ss1"] = dict(ssc[k1], spec=k1, est=sps[0]["gainDb"])
 
 
 def main():
@@ -475,6 +588,8 @@ def main():
     ap.add_argument("--carry", default="", help="with --fast: copy the listener rows (a, a1, ah, a+, l, b, c, a0p) of each track from "
                     "this earlier fit_eval.json (their code path did not change); the table marks them as carried")
     ap.add_argument("--stems-dir", default=SEP, help="the app's own guitar stems of the excerpts (<dir>/<track>/guitar.wav)")
+    ap.add_argument("--refresh-map", action="store_true", help="keep the rows of <out>/fit_eval.json, re-measure only map, s1, s3, ss1")
+    ap.add_argument("--full-songs", action="store_true", help="also the contrast study on the full AlbumDB songs (fullsong_contrast.json)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     work = tempfile.mkdtemp(prefix="fiteval_")
@@ -493,6 +608,10 @@ def main():
     # one, which the app would otherwise convert into the empty folder)
     app_empty.env["RIFFRIDER_DEPS"] = empty
     app_empty.env.pop("RIFFRIDER_MODEL_DIR", None)
+    # one untimed launch first: the first start of a freshly built exe (scanned by the antivirus, its pages cold) made
+    # the first excerpt's map 2-3x slower than every later run (energy map 0.19 s instead of 0.05 s), and in the
+    # --refresh-map order the first excerpt's map is the first thing timed
+    app_empty.run(["--load", os.path.join(SET, sorted(os.listdir(SET))[0], "mixture.wav"), "--no-audio", "--loop", "0:25", "--isolate-map", "--exit-after", "0.1"])
     names = sorted(os.listdir(SET)) if not a.tracks else a.tracks.split(";")
     rows = []
     jp = os.path.join(a.out, "fit_eval.json")
@@ -500,6 +619,21 @@ def main():
         rows = [r for r in json.load(open(jp, encoding="utf-8")) if r["track"] in names]
     done = {r["track"] for r in rows}
     try:
+        if a.refresh_map:
+            rows = [r for r in json.load(open(jp, encoding="utf-8")) if r["track"] in names]
+            for row in rows:
+                tr = Track(row["track"], work)
+                map_and_spot_rows(app_empty, app, tr, row, a.stems_dir)
+                mp = row["map"]
+                print("%-40s map AUC no model %.3f (ready %.3f, %.2f s), stems %.3f; half amber guitar %.2f other %.2f (fixed scale %.2f / %.2f); s1 %+.1f" % (
+                    tr.name, mp["auc_nomodel"], mp["auc_nomodel_ready"], mp["ready_s"], mp["auc_stem"], mp["amber_g"], mp["amber_o"],
+                    mp["amber_fixed_g"], mp["amber_fixed_o"], row["s1"]["grr_gain"] if "s1" in row else float("nan")), flush=True)
+                row["map_refreshed"] = os.path.basename(os.path.dirname(os.path.abspath(a.exe)))
+                json.dump(rows, open(jp, "w"), indent=1)
+            done = set(names)
+        if a.full_songs:
+            fsr = full_song_rows(app_empty, work)
+            json.dump(fsr, open(os.path.join(a.out, "fullsong_contrast.json"), "w"), indent=1)
         for name in names:
             if name in done:
                 continue
@@ -593,22 +727,8 @@ def main():
             psc[row["d"]["spec"]] = {k: row["d"][k] for k in ("grr_gain", "keep", "sisdr")}
             kp = max(psc, key=lambda k: psc[k]["grr_gain"])
             row["p"] = dict(psc[kp], spec=kp)
-            # the solo map: AUC of the highlight against true guitar dominance per cell
-            row["map"] = map_rows(app_empty, app, tr, a.stems_dir)
-            # (s1) / (s3) / (ss1): the map's numbered spots applied as the region
-            sp0, sps = row["map"]["spots_nomodel"], row["map"]["spots_stem"]
-            sspecs = [rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"]) for x in sp0 + sps[:1]]
-            if sspecs:
-                ssc = batch(app, tr, sspecs)
-                v = [dict(ssc[rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"])], spec=rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"]),
-                          est=x["gainDb"]) for x in sp0]
-                if v:
-                    row["s1"] = v[0]
-                    row["s3"] = max(v, key=lambda x: x["grr_gain"])
-                    row["spots"] = v
-                if sps:
-                    k1 = rect_spec(sps[0]["lowHz"], sps[0]["highHz"], sps[0]["panLo"], sps[0]["panHi"])
-                    row["ss1"] = dict(ssc[k1], spec=k1, est=sps[0]["gainDb"])
+            # the solo map: AUC of the highlight against true guitar dominance per cell, the spots applied
+            map_and_spot_rows(app_empty, app, tr, row, a.stems_dir)
             row["e"] = batch(ref, tr, ["preset=lead,amount=%g" % AMOUNT])["preset=lead,amount=%g" % AMOUNT]
             row["f"] = eq_baseline(tr)
             if a.carry and a.fast:
@@ -703,7 +823,23 @@ def write_table(rows, out):
                    ("map: with stems mean AUC at least 0.90", ast.mean() >= 0.90, "%.3f (min %.3f)" % (ast.mean(), ast.min())),
                    ("map: guitar highlight ready under 1 s per excerpt (25 s loop)", rmax < 1.0, "max %.2f s" % rmax)]
         info.append(("map: finished (second pass) per excerpt, max", "%.2f s" % max(r["map"]["final_s"] for r in rows)))
-        info.append(("map: 13 s loop 6:19, no model, mean AUC with / without the contrast against the rest of the excerpt",
+        if all("amber_g" in r["map"] for r in rows):
+            ag = np.array([r["map"]["amber_g"] for r in rows])
+            ao = np.array([r["map"]["amber_o"] for r in rows])
+            checks += [("map visibility (no model): guitar-dominant cells painted at least half amber, mean at least 0.70", ag.mean() >= 0.70,
+                        "%.2f (other cells %.2f)" % (ag.mean(), ao.mean())),
+                       ("map visibility (no model): at least half of the guitar-dominant cells half amber on >= 12 of %d" % n, (ag >= 0.5).sum() >= 12,
+                        "%d of %d (min %.2f)" % ((ag >= 0.5).sum(), n, ag.min())),
+                       ("map visibility (no model): other cells half amber at most 0.60 on every excerpt (no all-amber map)", ao.max() <= 0.60,
+                        "max %.2f" % ao.max())]
+            info += [("map visibility, the fixed color scale of iteration 2 (no model): guitar / other cells half amber, mean",
+                      "%.2f / %.2f (min guitar %.2f, max other %.2f)" % (np.mean([r["map"]["amber_fixed_g"] for r in rows]), np.mean([r["map"]["amber_fixed_o"] for r in rows]),
+                                                                       min(r["map"]["amber_fixed_g"] for r in rows), max(r["map"]["amber_fixed_o"] for r in rows))),
+                     ("map visibility with stems: guitar / other cells half amber, mean", "%.2f / %.2f" % (np.mean([r["map"]["amber_stem_g"] for r in rows]),
+                                                                                              np.mean([r["map"]["amber_stem_o"] for r in rows]))),
+                     ("map visibility, 13 s loop 6:19 (no model): guitar / other cells half amber, mean", "%.2f / %.2f" % (
+                         np.mean([r["map"]["amber_13s_g"] for r in rows]), np.mean([r["map"]["amber_13s_o"] for r in rows])))]
+        info.append(("map: 13 s loop 6:19, no model, mean AUC with / without the contrast measured against the rest of the excerpt (since iteration 3 it does not weigh the highlight)",
                      "%.3f / %.3f" % (np.mean([r["map"]["auc_13s"] for r in rows]), np.mean([r["map"]["auc_13s_nocontrast"] for r in rows]))))
         info.append(("map: 13 s loop, highlight ready / finished, max", "%.2f / %.2f s" % (max(r["map"]["ready_13s"] for r in rows), max(r["map"]["final_13s"] for r in rows))))
     if have("p"):
@@ -763,15 +899,16 @@ def write_table(rows, out):
                                                               " ".join(r["fund_played"]["named"]) or "none", p["notesInBand"]))
     if have("map"):
         L += ["", "## Solo map legibility per track (ROC AUC of the displayed guitar highlight vs true guitar dominance per cell)", "",
-              "| track | cells shown | guitar-dominant | no model: final / first (ready s) | with stems | 13 s loop: contrast on / off | (p) rectangle | (p) | (d) |",
-              "|---|---|---|---|---|---|---|---|---|"]
+              "| track | cells shown | guitar-dominant | no model: final / first (ready s) | with stems | 13 s loop: contrast on / off | half amber: guitar / other (fixed scale of i2) | (p) rectangle | (p) | (d) |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
         for r in rows:
             mp = r["map"]
             ps = r["p"]["spec"]
             pan = ps.split("pan=")[1] if "pan=" in ps else "full width"
-            L.append("| %s | %d | %d | %.3f / %.3f (%.2f s) | %.3f | %.3f / %.3f | %s, %s | %s | %s |" % (
+            amb = "%.2f / %.2f (%.2f / %.2f)" % (mp["amber_g"], mp["amber_o"], mp["amber_fixed_g"], mp["amber_fixed_o"]) if "amber_g" in mp else "-"
+            L.append("| %s | %d | %d | %.3f / %.3f (%.2f s) | %.3f | %.3f / %.3f | %s | %s, %s | %s | %s |" % (
                 r["track"], mp["cells"], mp["guitar_cells"], mp["auc_nomodel"], mp["auc_nomodel_ready"], mp["ready_s"], mp["auc_stem"],
-                mp["auc_13s"], mp["auc_13s_nocontrast"], band(ps), pan, f3(r["p"]), f3(r["d"])))
+                mp["auc_13s"], mp["auc_13s_nocontrast"], amb, band(ps), pan, f3(r["p"]), f3(r["d"])))
         L += ["", "The app's cells agree with the ones recomputed here to within %.1e of the loudest cell (largest difference over all tracks)."
               % max(r["map"]["cell_agree"] for r in rows)]
     if have("s1"):
@@ -791,6 +928,26 @@ def write_table(rows, out):
             L.append("| %s | %s (%.0f-%.0f Hz) | %s | %s | %s | %s | %.1f / %.1f | %d | %s |" % (
                 r["track"], r["fit"]["band"].replace("Band ", ""), r["fit"]["lowHz"], r["fit"]["highHz"], f3(r["a"]), f3(r["a1"]),
                 f3(r["a_harm"]), f3(r["c"]), r["fit"]["firstSeconds"], r["fit"]["seconds"], r["fit"]["pieces"], r["fit"]["notesInBand"]))
+    fsp = os.path.join(out, "fullsong_contrast.json")
+    if os.path.exists(fsp):
+        fsr = json.load(open(fsp, encoding="utf-8"))
+        mm = lambda t, k: float(np.nanmean([r[t][k] for r in fsr]))
+        L += ["", "## Contrast against the rest of the song, on the %d full AlbumDB songs (no model; ROC AUC vs true guitar dominance per cell)" % len(fsr), "",
+              "Loop = the excerpt (25 s) or a 13 s loop inside it (6-19 s of the excerpt); outside = the rest of the full song. "
+              "share = the learned share alone (what the map ranks by since iteration 3); i2 = the share weighted by the "
+              "contrast as iteration 2 did (x10^(clip(c, 0, 6) / 60), at most x1.26); x2 = a stronger weight (clip 0..9 dB, /30, "
+              "at most x2); contrast = the contrast alone; shown = the displayed highlight; louder = share of the visible cells at "
+              "least 6 dB louder in the loop (what Louder here hatches), of them guitar = how many of those are guitar-dominant "
+              "(against guitar = all visible cells).", "",
+              "| song | loop | share | i2 | x2 | contrast alone | shown | louder cells | of them guitar | guitar |", "|---|---|---|---|---|---|---|---|---|---|"]
+        for r in fsr:
+            for t in ("25", "13"):
+                x = r[t]
+                L.append("| %s | %s s | %.3f | %.3f | %.3f | %.3f | %.3f | %.2f | %.2f | %.2f |" % (r["track"], t, x["auc_share"], x["auc_i2"], x["auc_x2"], x["auc_contrast"],
+                                                                                         x["auc_shown"], x["louder"], x["louder_guitar"], x["guitar"]))
+        for t in ("25", "13"):
+            L.append("| **mean** | %s s | %.3f | %.3f | %.3f | %.3f | %.3f | %.2f | %.2f | %.2f |" % (t, mm(t, "auc_share"), mm(t, "auc_i2"), mm(t, "auc_x2"), mm(t, "auc_contrast"),
+                                                                                       mm(t, "auc_shown"), mm(t, "louder"), mm(t, "louder_guitar"), mm(t, "guitar")))
     open(os.path.join(out, "fit_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L))
 

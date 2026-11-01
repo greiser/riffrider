@@ -9,8 +9,8 @@
   highlight and, since iteration 2, its numbered spots: the app's own no-model guesses, without numbers). Files <NN>.png in a shuffled order; the mapping
   image -> excerpt goes to key.json (for the scorer, not for the person taking the test); HOWTO-score.md says
   how to apply and score a rectangle.
---judge <dir>: side A = our 1600x900 screenshots (the window with the map on a guitar-solo loop, a region dragged on
-  it, the fine-adjust state with an edge selected, and the map alone in those states); side B = spectral and region
+--judge <dir> [--ours A|B, default B since iteration 3]: our side = our 1600x900 screenshots (the window with the map on a guitar-solo loop, a region dragged on
+  it, the fine-adjust state with an edge selected, and the map alone in those states); the other side = spectral and region
   views of a reference audio editor (screenshots in the folders given by --ref-dir), cropped to the picture (no
   product names or logos) and placed on a 1600x900 canvas. Labels are neutral (A-<n>.png, B-<n>.png).
 """
@@ -72,7 +72,7 @@ HOWTO = r"""# How to apply and score a rectangle on a solo map
 
 Each image `NN.png` is the solo map of one excerpt as a fresh install shows it (no separation model): frequency
 across on a log axis (note names, a tick per semitone, Hz below), stereo position down (L at the top = -1, C in the
-middle = 0, R at the bottom = +1, ticks every 0.1, dotted lines at -0.5 / +0.5); bright = loud, amber = likely guitar,
+middle = 0, R at the bottom = +1, ticks every 0.1, dotted lines at -0.5 / +0.5); bright = loud, amber = likely guitar (scaled per map: the most amber cells are the ones the analysis rates most likely guitar in this excerpt),
 and the boxes numbered 1 2 3 are the app's own guesses of where the guitar sounds most alone (1 = its best guess).
 Pick the rectangle you would keep for the guitar solo: low Hz, high Hz, and the stereo range from the top edge
 (pan left, -1 = fully left) to the bottom edge (pan right, +1 = fully right); C is 0. A tight box around a bright
@@ -107,7 +107,7 @@ It prints `grr_gain_db` (guitar-to-rest of the output minus that of the plain mi
 """
 
 
-def judge(exe, out, ref_dirs):
+def judge(exe, out, ref_dirs, ours="B"):
     from PIL import Image
     os.makedirs(out, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="mapjudge_")
@@ -118,11 +118,11 @@ def judge(exe, out, ref_dirs):
         drag = ["--isolate-map-drag", "420@0.08>1250@0.62:12"]
         keys = ["--isolate-map-keys", "right-edge,down,shift+up,high,right,shift+left"]
         shots = [
-            ("A-1.png", ["--isolate", "f=20-20000", "--isolate-map"], "screenshot"),
-            ("A-2.png", ["--isolate-map"] + drag, "screenshot"),
-            ("A-3.png", ["--isolate-map"] + drag + keys, "screenshot"),
-            ("A-4.png", ["--isolate", "f=20-20000"], "map"),
-            ("A-5.png", drag + keys, "map"),
+            ("%s-1.png" % ours, ["--isolate", "f=20-20000", "--isolate-map"], "screenshot"),
+            ("%s-2.png" % ours, ["--isolate-map"] + drag, "screenshot"),
+            ("%s-3.png" % ours, ["--isolate-map"] + drag + keys, "screenshot"),
+            ("%s-4.png" % ours, ["--isolate", "f=20-20000"], "map"),
+            ("%s-5.png" % ours, drag + keys, "map"),
         ]
         for name, extra, kind in shots:
             if kind == "screenshot":
@@ -132,6 +132,7 @@ def judge(exe, out, ref_dirs):
             print("judge", name, flush=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    other = "A" if ours == "B" else "B"
     for i, (rel, box) in enumerate(REF_CROPS, 1):
         src = next((os.path.join(d, rel) for d in ref_dirs if os.path.exists(os.path.join(d, rel))), None)
         if not src:
@@ -142,18 +143,18 @@ def judge(exe, out, ref_dirs):
         s = min(1560 / im.width, 860 / im.height)
         im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
         canvas.paste(im, ((1600 - im.width) // 2, (900 - im.height) // 2))
-        canvas.save(os.path.join(out, "B-%d.png" % i))
-        print("judge B-%d.png" % i, flush=True)
+        canvas.save(os.path.join(out, "%s-%d.png" % (other, i)))
+        print("judge %s-%d.png" % (other, i), flush=True)
     with open(os.path.join(out, "README.md"), "w", encoding="utf-8") as f:
         f.write("# Side by side\n\nTwo ways of showing where the sounds of a recording sit, to choose a region to keep by eye.\n\n"
-                "Side A: all 1600x900, one guitar-solo excerpt with the whole 25 s excerpt as the loop, no separation model.\n"
-                "- A-1: the whole window, the map before any region is drawn.\n"
-                "- A-2: the whole window, a region dragged on the map.\n"
-                "- A-3: the whole window, that region fine-adjusted with the keys (an edge selected, the key hint shown).\n"
-                "- A-4: the map alone (its own drawing at 1600x900), no region yet.\n"
-                "- A-5: the map alone, the dragged and fine-adjusted region.\n\n"
-                "Side B: B-1 .. B-%d, spectral and region views with selections, cropped to the picture and placed on a 1600x900 canvas.\n"
-                % len(REF_CROPS))
+                "Side {o}: all 1600x900, one guitar-solo excerpt with the whole 25 s excerpt as the loop, no separation model.\n"
+                "- {o}-1: the whole window, the map before any region is drawn.\n"
+                "- {o}-2: the whole window, a region dragged on the map.\n"
+                "- {o}-3: the whole window, that region fine-adjusted with the keys (an edge selected, the key hint shown).\n"
+                "- {o}-4: the map alone (its own drawing at 1600x900), no region yet.\n"
+                "- {o}-5: the map alone, the dragged and fine-adjusted region.\n\n"
+                "Side {t}: {t}-1 .. {t}-{n}, spectral and region views with selections, cropped to the picture and placed on a 1600x900 canvas.\n"
+                .format(o=ours, t=other, n=len(REF_CROPS)))
 
 
 def main():
@@ -162,13 +163,14 @@ def main():
     ap.add_argument("--user", default="")
     ap.add_argument("--judge", default="")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--ours", default="B", choices=["A", "B"], help="the side our images go on (judge set)")
     ap.add_argument("--ref-dir", action="append", default=[], help="folder with the reference editor's screenshots (repeatable)")
     a = ap.parse_args()
     a.exe = os.path.abspath(a.exe)
     if a.user:
         user_test(a.exe, a.user, a.seed)
     if a.judge:
-        judge(a.exe, a.judge, a.ref_dir)
+        judge(a.exe, a.judge, a.ref_dir, a.ours)
 
 
 if __name__ == "__main__":

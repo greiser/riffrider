@@ -128,6 +128,11 @@ public:
     SoloMap buildMapNow();
     void setMapStemOverride(AudioDataPtr stem, int64_t offset) { m_mapStem = std::move(stem); m_mapStemOffset = offset; }
     void setMapContrast(bool on) { m_mapContrast = on; }
+    // "Louder in this loop" (iteration 3): hatch the map's cells that are louder in the loop than in the rest of
+    // the song (SoloMap::contrast >= kLouderDb). A view option, off by default, not saved.
+    void setLouder(bool on);
+    bool louder() const { return m_louder; }
+    ui::Button* louderChip() const { return m_louderBtn; }
     // The region: band lowHz..highHz and stereo panLo..panHi (the whole width = no stereo window).
     void setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist = true);
     // Make the map's numbered spot i (0 = spot 1, the best guess) the region (a click on it, or keys 1 / 2 / 3).
@@ -255,6 +260,7 @@ private:
     MapView* m_map = nullptr;
     ui::Segmented* m_viewSeg = nullptr;
     ui::Button* m_removedBtn = nullptr;
+    ui::Button* m_louderBtn = nullptr;
     wxSizerItem* m_specItem = nullptr;
     wxSizerItem* m_panViewItem = nullptr;
     wxSizerItem* m_mapItem = nullptr;
@@ -264,6 +270,7 @@ private:
     AudioDataPtr m_mapStem;
     int64_t m_mapStemOffset = 0;
     bool m_mapContrast = true;
+    bool m_louder = false;
     int m_selEdge = 1;
     bool m_spotListen = false, m_audStartedPlay = false, m_liveDrag = false;
     double m_audHz = 0, m_audPan = 0;

@@ -14,12 +14,23 @@ namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr int kN = kShareN, kH = kShareHop, kB = kShareBins;
 constexpr uint16_t kNone = 0xFFFF;
-// Contrast against the rest of the song: a cell louder in the loop than elsewhere is raised by
-// 10^(contrast / kContrastDiv), the contrast clipped to 0..kContrastMaxDb (at most x1.26); cells as loud or
-// louder elsewhere are left as they are. Mild on purpose: on 39 13 s loops of the guitar eval excerpts
-// (src/isolate/eval/results/fit_eval.md) a stronger weight (x0.5 .. x2 at -9 .. +9 dB) cost 0.055 of mean
-// AUC, because the guitar parts there play all through the excerpt; this one costs 0.001.
-constexpr double kContrastMaxDb = 6.0, kContrastDiv = 60.0;
+// Contrast against the rest of the song (round 7 iteration 3): no longer weighs the guitar highlight. Measured on
+// the 10 full songs behind the AlbumDB eval excerpts (loop = the excerpt, the rest of the song outside it;
+// src/isolate/eval/results/fit_eval.md) the contrast alone ranks guitar-dominant cells BELOW the rest (ROC AUC
+// 0.40: the guitars play all song long, what swells in a section is mostly something else), and any weight on it
+// lowered the highlight's AUC (the old x1.26 cap: -0.001; x2: -0.006). It is kept as its own cue the player can switch on
+// ("Louder here": a hatch over cells at least kLouderDb louder per second than in the rest of the song). Those few
+// cells (2 % of the visible ones) ARE enriched for guitar: 59 % guitar-dominant against 34 % of all visible cells on
+// the excerpt loops, 48 % against 32 % on 13 s loops: a hint where a solo enters, too sparse to rank the map by.
+// Display stretch of the no-model highlight (iteration 3): the learned share is not calibrated across songs (its
+// median over the map's visible cells runs from 0.18 to 0.83 on the eval excerpts), so a fixed color scale left
+// some maps almost gray (Take On The Seas: 5 % of the guitar-dominant cells half amber) and others all amber
+// (Lunar Yank: 92 % of the other cells). The displayed highlight is the share mapped per loop through its own
+// quantiles over the visible cells: kStretchLoQ -> 0.15 (gray), the median -> 0.375 (half amber), kStretchHiQ ->
+// 0.6 (full amber), piecewise linear and strictly increasing (the order of the cells, so the AUC, is unchanged).
+// The median is held within kStretchMidMin..kStretchMidMax so a loop with little or no guitar is not painted amber.
+// With the guitar stem the share is a real power share and is shown as it is.
+constexpr double kStretchLoQ = 0.20, kStretchHiQ = 0.85, kStretchMidMin = 0.12, kStretchMidMax = 0.80;
 constexpr int kOutsideFrames = 600;   // analysis frames sampled from the rest of the song (at most)
 
 std::vector<float> HannWin()
@@ -220,6 +231,31 @@ void FindSpots(SoloMap& m)
     }
 }
 
+// The no-model highlight as displayed: the share through its own quantiles over the visible cells (see
+// kStretchLoQ above). Strictly increasing in the share.
+void StretchHighlight(const SoloMap& m, const std::vector<float>& share, std::vector<float>& out)
+{
+    const size_t n = share.size();
+    out.assign(n, 0.f);
+    std::vector<float> v;
+    v.reserve(n);
+    for (size_t i = 0; i < n && i < m.energy.size(); ++i)
+        if (10.0 * std::log10(std::max(1e-30, double(m.energy[i]))) >= m.maxDb - kMapVisibleDb) v.push_back(share[i]);
+    if (v.size() < 8) { out = share; return; }
+    std::sort(v.begin(), v.end());
+    auto q = [&](double p) { return double(v[std::min(v.size() - 1, size_t(p * double(v.size() - 1) + 0.5))]); };
+    const double mid = std::clamp(q(0.5), kStretchMidMin, kStretchMidMax);
+    const double lo = std::clamp(q(kStretchLoQ), 0.005, mid - 0.01);
+    const double hi = std::clamp(q(kStretchHiQ), mid + 0.01, 0.995);
+    const double xs[5] = {0.0, lo, mid, hi, 1.0}, ys[5] = {0.0, 0.15, 0.375, 0.6, 1.0};
+    for (size_t i = 0; i < n; ++i) {
+        const double x = std::clamp(double(share[i]), 0.0, 1.0);
+        int k = 0;
+        while (k < 3 && x > xs[k + 1]) ++k;
+        out[i] = float(ys[k] + (ys[k + 1] - ys[k]) * (x - xs[k]) / (xs[k + 1] - xs[k]));
+    }
+}
+
 bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* cancel, const std::function<void(const SoloMap&)>* stage)
 {
     using Clock = std::chrono::steady_clock;
@@ -281,7 +317,6 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     if (stage && *stage) (*stage)(m);
 
     // ---- contrast against the rest of the song outside the loop (sampled frames, 1 frame x 3 bins pan)
-    std::vector<double> weight(size_t(cells), 1.0);
     const int64_t outside = a + (len - b);
     if (r.contrast && outside >= 4 * kN) {
         const int64_t step = std::max<int64_t>(kH, outside / kOutsideFrames);
@@ -315,7 +350,6 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
                 const double inD = double(m.energy[size_t(c)]) / F, outD = eo[size_t(c)] / nOut;
                 const double cdb = 10.0 * std::log10((inD + eps) / (outD + eps));
                 m.contrast[size_t(c)] = float(cdb);
-                weight[size_t(c)] = std::pow(10.0, std::clamp(cdb, 0.0, kContrastMaxDb) / kContrastDiv);
             }
         }
     }
@@ -352,12 +386,12 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     // ---- stage 2: the guitar's share of each cell
     auto finish = [&](const std::vector<double>& gsum) {
         m.guitarFrac.assign(size_t(cells), 0.f);
-        m.highlight.assign(size_t(cells), 0.f);
         for (int c = 0; c < cells; ++c) {
             const double e = m.energy[size_t(c)];
             m.guitarFrac[size_t(c)] = e > 0 ? float(std::clamp(gsum[size_t(c)] / e, 0.0, 1.0)) : 0.f;
-            m.highlight[size_t(c)] = float(std::clamp(double(m.guitarFrac[size_t(c)]) * weight[size_t(c)], 0.0, 1.0));
         }
+        if (r.guitar && r.guitar->frames() > 0) m.highlight = m.guitarFrac;
+        else StretchHighlight(m, m.guitarFrac, m.highlight);
     };
     std::vector<double> gsum(size_t(cells), 0.0);
     if (r.guitar && r.guitar->frames() > 0) {

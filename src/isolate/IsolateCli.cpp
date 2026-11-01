@@ -32,7 +32,9 @@
 //   --isolate-map-shot <png>      the map alone as a PNG (--isolate-map-shot-size WxH, default 1600x900)
 //   --isolate-map-background      start building the map and go on (--rt-bench while it builds)
 //   --isolate-map-stem <wav>      dev: the map's guitar highlight from this file (a split song's guitar stem)
-//   --isolate-map-contrast on|off weigh the highlight by the rest of the song outside the loop (default on)
+//   --isolate-map-contrast on|off measure the contrast against the rest of the song outside the loop (default on;
+//                                 since iteration 3 it no longer weighs the highlight, it feeds "Louder here")
+//   --isolate-map-louder on|off   "Louder here": hatch the cells louder in the loop than in the rest of the song
 //   --isolate-map-dump <json>     the map's cells (energy, highlight, ...) and timing as JSON
 //   --isolate-map-drag <list>     drags on the map: "HZ@PAN>HZ@PAN[:steps][!],..." (through the mouse handlers)
 //   --isolate-map-keys <list>     keys to the map: "tab,left,right,up,down,shift+up,ctrl+shift+right"
@@ -779,6 +781,22 @@ void SelfTest(CliContext& c)
         for (float v : m2.highlight) inRange = inRange && v >= 0.f && v <= 1.f;
         std::snprintf(buf, sizeof buf, "source %s, energy %.3f s, first highlight %.3f s, finished %.3f s", m2.source.c_str(), m2.firstSeconds, m2.readySeconds, m2.seconds);
         t.check(inRange && m2.source == "learned share" && m2.readySeconds < 1.0, "solo map without a model: the built-in guitar share, shown progressively", buf);
+        // iteration 3: the displayed highlight is the share stretched per loop (the median visible cell half amber),
+        // in the share's order; with the stem it is the share itself
+        {
+            std::vector<std::pair<float, float>> v;
+            for (size_t i = 0; i < m2.energy.size(); ++i)
+                if (10.0 * std::log10(std::max(1e-30, double(m2.energy[i]))) >= m2.maxDb - kMapVisibleDb) v.emplace_back(m2.guitarFrac[i], m2.highlight[i]);
+            std::sort(v.begin(), v.end());
+            bool order = !v.empty();
+            for (size_t i = 1; i < v.size(); ++i) order = order && (v[i].first > v[i - 1].first ? v[i].second > v[i - 1].second : v[i].second == v[i - 1].second);
+            const auto med = v.empty() ? std::pair<float, float>{0.f, 0.f} : v[(v.size() - 1) / 2 + ((v.size() - 1) % 2 ? 1 : 0)];
+            const bool midOk = med.first < 0.12f || med.first > 0.8f || std::abs(med.second - 0.375f) < 0.01f;
+            bool stemSame = m.highlight == m.guitarFrac;
+            std::snprintf(buf, sizeof buf, "%zu visible cells, median share %.3f -> %.3f; order kept %d; with the stem as is %d",
+                          v.size(), med.first, med.second, int(order), int(stemSame));
+            t.check(order && midOk && stemSame, "solo map: the no-model highlight stretched per loop (median half amber), the share's order kept", buf);
+        }
     }
     {
         // the whole stereo width = no stereo window, bit for bit; a narrower region keeps its side only
@@ -1031,6 +1049,22 @@ void SelfTest(CliContext& c)
                 }
                 std::snprintf(buf, sizeof buf, "%zu spots on 60-73 s; key 1 -> spot 1 %d, click on 2 -> spot 2 %d", sm.spots.size(), int(ok1), int(ok2));
                 t.check(ok1 && ok2, "solo map: key 1 and a click on a spot's number make that spot the region", buf);
+                // iteration 3: a drag that starts on a number draws a new region (the number does not take it)
+                bool ok3 = false;
+                if (!sm.spots.empty()) {
+                    ip->setRegion(200.0, 6000.0, -1.0, 1.0);
+                    const bool ran = ip->mapView()->simulateSpotDrag(0, ip->mapView()->FromDIP(160), ip->mapView()->FromDIP(70));
+                    const Params k3 = ip->params();
+                    const bool isSpot = k3.lowHz == sm.spots[0].lowHz && k3.highHz == sm.spots[0].highHz;
+                    ok3 = ran && ip->mapView()->lastDrag() == MapView::Drag::New && !isSpot && k3.panOn;
+                    std::snprintf(buf, sizeof buf, "drag from the 1: last gesture %d, region %s - %s %s .. %s, is spot 1 %d", int(ip->mapView()->lastDrag()),
+                                  FormatHz(k3.lowHz).c_str(), FormatHz(k3.highHz).c_str(), FormatPan(k3.panLo).c_str(), FormatPan(k3.panHi).c_str(), int(isSpot));
+                }
+                t.check(ok3, "solo map: a drag that starts on a spot's number draws a new region", buf);
+                ip->setLouder(true);
+                const bool lOn = ip->louder() && ip->louderChip()->checked();
+                ip->setLouder(false);
+                t.check(lOn && !ip->louder() && !ip->filter().params().removed, "Louder here toggles (the picture only)");
             }
             // the map draws Fit / preset regions: a preset sets a full-width region
             ip->applyPreset("rhythm");
@@ -1190,7 +1224,8 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-map-shot-size", "size of --isolate-map-shot, e.g. 1600x900", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-map-background", "start building the solo map and go on (e.g. --rt-bench while it builds)");
     p.AddLongOption("isolate-map-stem", "dev: the solo map's guitar highlight from this WAV (a split song's guitar stem)", wxCMD_LINE_VAL_STRING);
-    p.AddLongOption("isolate-map-contrast", "solo map: weigh by the rest of the song outside the loop: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-contrast", "solo map: measure the contrast against the rest of the song outside the loop: on | off", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-map-louder", "solo map: Louder here (hatch what is louder in the loop than in the rest of the song): on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-dump", "write the solo map's cells and timing as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-drag", "drags on the solo map: \"HZ@PAN>HZ@PAN[:steps][!],...\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-keys", "keys to the solo map: \"tab,left,right,up,down,shift+up\"", wxCMD_LINE_VAL_STRING);
@@ -1432,6 +1467,10 @@ void Apply(CliContext& c)
     if (auto s = c.str("isolate-map-contrast")) {
         if (*s != "on" && *s != "off") { c.fail("--isolate-map-contrast: on | off"); return; }
         ip->setMapContrast(*s == "on");
+    }
+    if (auto s = c.str("isolate-map-louder")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-map-louder: on | off"); return; }
+        ip->setLouder(*s == "on");
     }
     if (auto s = c.str("isolate-map-stem")) {
         DecodeResult r = DecodeAudioFile(*s);

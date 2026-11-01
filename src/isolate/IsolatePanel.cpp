@@ -960,6 +960,11 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_removedBtn->SetToolTip("Listening check while you choose the region: hear only what the region turns down (everything "
                              "outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.");
     amt->Add(m_removedBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    m_louderBtn = new ui::Button(col, wxID_ANY, "Louder here", ui::Icon::None, ui::Button::Kind::Chip);
+    m_louderBtn->SetToolTip("On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a "
+                            "part that only plays here, often a solo that starts in this section. Only a hint: it marks a few "
+                            "small spots and other parts too (on the test songs about half of what it marks is guitar). Changes only the picture.");
+    amt->Add(m_louderBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
 
     m_harmSw = new ui::Switch(col, wxID_ANY, "Keep harmonics");
     m_harmSw->SetToolTip("The notes the band keeps (their fundamental or an overtone is inside it) also keep their other "
@@ -1026,6 +1031,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     });
     m_mute->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { Params p = m_p; p.mute = !p.mute; setParams(p); });
     m_removedBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setRemoved(!m_p.removed); });
+    m_louderBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setLouder(!m_louder); });
     m_viewSeg->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent& e) { setView(e.GetInt() == 1 ? View::Spectrum : View::Map); });
     m_panSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.panOn = e.GetInt() != 0; setParams(p); });
     m_fullerSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { Params p = m_p; p.fuller = e.GetInt() != 0; setParams(p); });
@@ -1885,6 +1891,13 @@ void IsolatePanel::stopSpotListen()
     if (m_audStartedPlay) AppContext::Get().engine().pause();
     m_audStartedPlay = false;
     m_map->Refresh(false);
+}
+
+void IsolatePanel::setLouder(bool on)
+{
+    m_louder = on;
+    if (m_louderBtn) m_louderBtn->setChecked(on);
+    if (m_map) m_map->mapChanged();
 }
 
 void IsolatePanel::setRemoved(bool on)

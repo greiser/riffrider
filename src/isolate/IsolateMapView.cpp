@@ -140,18 +140,38 @@ bool MapView::simulateSpotClick(int i)
     return true;
 }
 
+bool MapView::simulateSpotDrag(int i, int dx, int dy)
+{
+    if (m_badges.empty()) {
+        wxBitmap bmp(std::max(1, size().x), std::max(1, size().y), 24);
+        wxMemoryDC dc(bmp);
+        paint(dc);
+    }
+    if (i < 0 || i >= int(m_badges.size())) return false;
+    const wxPoint c = m_badges[size_t(i)].GetPosition() + wxSize(m_badges[size_t(i)].width / 2, m_badges[size_t(i)].height / 2);
+    wxMouseEvent d(wxEVT_LEFT_DOWN);
+    d.SetPosition(c);
+    d.m_leftDown = true;
+    onDown(d);
+    for (int k = 1; k <= 8; ++k) {
+        wxMouseEvent m(wxEVT_MOTION);
+        m.SetPosition(wxPoint(c.x + dx * k / 8, c.y + dy * k / 8));
+        m.m_leftDown = true;
+        onMotion(m);
+    }
+    endDrag();
+    return true;
+}
+
 void MapView::onDown(wxMouseEvent& e)
 {
     if (!HasFocus()) SetFocus();
     if (e.AltDown()) { onRightDown(e); return; }
     const int x = e.GetX(), y = e.GetY();
-    if (const int sp = spotAt(x, y); sp >= 0) {   // a spot's number: that spot becomes the region
-        m_drag = m_lastDrag = Drag::None;
-        m_owner->applySpot(sp);
-        Refresh(false);
-        return;
-    }
-    m_drag = hit(x, y);
+    // A spot's number: a click there makes that spot the region (on release); a drag that starts on it draws a
+    // new region like anywhere else on the map (the number must not swallow the start of a rectangle).
+    m_pendingSpot = spotAt(x, y);
+    m_drag = m_pendingSpot >= 0 ? Drag::New : hit(x, y);
     // Inside a region that spans the whole stereo width (a plain band, e.g. a preset or a fit), or with
     // Ctrl held, a drag draws a new region; inside a narrower one it moves it.
     {
@@ -206,6 +226,11 @@ void MapView::onMotion(wxMouseEvent& e)
         Refresh(false);
         return;
     }
+    if (m_pendingSpot >= 0) {   // pressed on a spot's number: still a click until the pointer really moves
+        const int tol = FromDIP(4);
+        if (std::abs(e.GetX() - m_downX) <= tol && std::abs(e.GetY() - m_downY) <= tol) return;
+        m_pendingSpot = -1;
+    }
     const bool snap = m_owner->snap() && !e.ShiftDown();
     auto at = [&](double hz) { return snap ? SnapToNote(hz) : hz; };
     const double minRatio = std::exp2(1.0 / 12.0) / (snap ? 1.0001 : 1.0);
@@ -252,6 +277,15 @@ void MapView::onUp(wxMouseEvent&) { endDrag(); }
 void MapView::endDrag()
 {
     if (HasCapture()) ReleaseMouse();
+    if (const int sp = m_pendingSpot; sp >= 0 && m_drag != Drag::None) {   // a click on a spot's number
+        m_pendingSpot = -1;
+        m_owner->setLiveDrag(false);
+        m_drag = m_lastDrag = Drag::None;
+        m_owner->applySpot(sp);
+        Refresh(false);
+        return;
+    }
+    m_pendingSpot = -1;
     if (m_drag == Drag::SpotListen) m_owner->stopSpotListen();
     else if (m_drag != Drag::None) {
         m_owner->setLiveDrag(false);
@@ -303,6 +337,9 @@ void MapView::buildImage(const SoloMap& m, const wxRect& pr)
         if (c >= 0 && c < C) has[size_t(c)] = 1;
     }
     const bool withH = m.highlight.size() == size_t(R) * C;
+    const bool louder = m_owner->louder() && m.contrast.size() == size_t(R) * C;
+    std::vector<float> con(size_t(R) * C, 0.f);
+    if (louder) con = m.contrast;
     for (int r = 0; r < R; ++r)
         for (int c = 0; c < C; ++c) {
             const size_t i = size_t(r) * C + c;
@@ -322,8 +359,9 @@ void MapView::buildImage(const SoloMap& m, const wxRect& pr)
                 const float u = float(c - l) / float(h - l);
                 lev[i] = lev[size_t(r) * C + l] * (1 - u) + lev[size_t(r) * C + h] * u;
                 hl[i] = hl[size_t(r) * C + l] * (1 - u) + hl[size_t(r) * C + h] * u;
-            } else if (h < C) { lev[i] = lev[size_t(r) * C + h]; hl[i] = hl[size_t(r) * C + h]; }
-            else if (l >= 0) { lev[i] = lev[size_t(r) * C + l]; hl[i] = hl[size_t(r) * C + l]; }
+                con[i] = con[size_t(r) * C + l] * (1 - u) + con[size_t(r) * C + h] * u;
+            } else if (h < C) { lev[i] = lev[size_t(r) * C + h]; hl[i] = hl[size_t(r) * C + h]; con[i] = con[size_t(r) * C + h]; }
+            else if (l >= 0) { lev[i] = lev[size_t(r) * C + l]; hl[i] = hl[size_t(r) * C + l]; con[i] = con[size_t(r) * C + l]; }
         }
     }
     wxImage img(W, H);
@@ -346,8 +384,14 @@ void MapView::buildImage(const SoloMap& m, const wxRect& pr)
             const float hh = h * h * (3 - 2 * h);
             // gray for the rest, amber for likely guitar; likely guitar also a little brighter
             const float bright = std::min(1.f, L * (0.62f + 0.62f * hh));
-            const float cr = (g0.r + (kLikely.r - g0.r) * hh) * bright, cg = (g0.g + (kLikely.g - g0.g) * hh) * bright,
-                        cb = (g0.b + (kLikely.b - g0.b) * hh) * bright;
+            float cr = (g0.r + (kLikely.r - g0.r) * hh) * bright, cg = (g0.g + (kLikely.g - g0.g) * hh) * bright,
+                  cb = (g0.b + (kLikely.b - g0.b) * hh) * bright;
+            if (louder && ((x + y) % 7) < 2) {   // "Louder here": a teal hatch over cells louder than in the rest of the song
+                const float w = 0.8f * std::clamp((bl(con) - float(kLouderDb) + 2.f) / 4.f, 0.f, 1.f) * std::max(0.35f, L);
+                cr += (80.f - cr) * w;
+                cg += (215.f - cg) * w;
+                cb += (230.f - cb) * w;
+            }
             unsigned char* o = px + 3 * (size_t(y) * W + x);
             o[0] = (unsigned char)std::clamp(10.f + cr, 0.f, 255.f);
             o[1] = (unsigned char)std::clamp(12.f + cg, 0.f, 255.f);
@@ -544,6 +588,19 @@ void MapView::paint(wxDC& dc)
                     gc->SetBrush(*wxTRANSPARENT_BRUSH);
                     gc->DrawRectangle(x, ty + sh / 2 - FromDIP(4), FromDIP(9), FromDIP(8));
                     gc->DrawText(sl, x + FromDIP(14), ty);
+                    x += FromDIP(14) + sw + FromDIP(18);
+                }
+            }
+            if (map && m_owner->louder()) {   // iteration 3: the "Louder here" hatch
+                const wxString ll = map->contrast.empty() ? "louder here: nothing outside the loop to compare" : "hatched = louder here than in the rest of the song";
+                double lw2, lh2;
+                gc->GetTextExtent(ll, &lw2, &lh2);
+                if (x + FromDIP(14) + lw2 <= limit) {
+                    gc->SetPen(wxPen(wxColour(80, 215, 230), FromDIP(1.5)));
+                    for (int k = 0; k < 3; ++k)
+                        gc->StrokeLine(x + k * FromDIP(3.5), ty + lh2 / 2 + FromDIP(4), x + k * FromDIP(3.5) + FromDIP(4), ty + lh2 / 2 - FromDIP(4));
+                    gc->SetFont(small, ui::C(ui::pal::text2));
+                    gc->DrawText(ll, x + FromDIP(14), ty);
                 }
             }
         }

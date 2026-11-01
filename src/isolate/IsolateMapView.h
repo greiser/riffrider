@@ -15,6 +15,9 @@
 //   - iteration 2: the numbered spots (SoloMap.h: where the guitar sounds most alone, 1 = the best guess) are
 //     outlined with their number; a click on the number (or keys 1 / 2 / 3) makes that spot the region, to hear
 //     and fine-tune from there. While a region is drawn its estimated gain is shown ("about +N dB").
+//     Iteration 3: a press on a number that turns into a drag (the pointer moves more than a few pixels before
+//     the release) draws a new region from there instead; only a click picks the spot.
+//   - iteration 3: "Louder here" (panel chip) hatches the cells louder in the loop than in the rest of the song.
 #include <wx/bitmap.h>
 #include <wx/dc.h>
 #include <wx/window.h>
@@ -46,6 +49,7 @@ public:
     void simulateMove(double hz, double pan, bool shift = false);
     void simulateRelease();
     bool simulateSpotClick(int i);   // a click on spot i's number (false: no such spot on the map)
+    bool simulateSpotDrag(int i, int dx, int dy);   // a drag that starts on spot i's number (dx, dy pixels, 8 moves)
     Drag lastDrag() const { return m_lastDrag; }
     void mapChanged() { m_imgSerial = ~0ull; Refresh(false); }   // rebuild the picture
     void setSliceOn(bool on) { m_slice = on; Refresh(false); }
@@ -81,6 +85,7 @@ private:
     wxSize m_forced;           // saveImage(): paint at this size instead of the window's
     bool m_showFocus = false;
     std::vector<wxRect> m_badges;   // the numbered spots' click targets (as last painted)
+    int m_pendingSpot = -1;         // pressed on this spot's number: a click picks it, a drag draws a region
     int spotAt(int x, int y) const;
 };
 

@@ -11,15 +11,19 @@
 //   3 bins of channel power (as the filter's stereo window measures it),
 // and per cell:
 //   energy     the mix's power (the map's brightness),
-//   highlight  0..1, how much of the cell's power is likely guitar:
+//   guitarFrac 0..1, how much of the cell's power is likely guitar:
 //                - the song's guitar stem when it has been split (stem power / mix power per cell),
 //                - else the built-in learned guitar share (GuitarShare.h; compiled-in trees, no model, what
 //                  a fresh install has; the trees run on at most kMapTreeFrames frames, the frames in
 //                  between interpolated, so a 25 s loop is ready in well under a second),
-//              then weighed by the contrast against the rest of the song outside the loop: a cell that is
-//              louder in the loop than in the rest of the song (a solo that starts here) is raised a little
-//              (at most x1.26), one that is as loud everywhere (a part that plays all song long) is left as it is.
-//   contrast   dB, the cell's power per second in the loop against the rest of the song (0 = no outside).
+//   highlight  0..1, what the map paints (gray at 0.15 to full amber at 0.6): with the stem the share itself;
+//              without it (iteration 3) the share stretched per loop through its own quantiles over the
+//              visible cells (StretchHighlight: 20 % -> 0.15, the median -> 0.375 = half amber, 85 % -> 0.6),
+//              because the learned share is not calibrated across songs; the order of the cells is kept.
+//   contrast   dB, the cell's power per second in the loop against the rest of the song (empty = no outside).
+//              Not part of the highlight since iteration 3 (it ranks guitar cells below the rest on the full
+//              eval songs); the map can hatch the cells at least kLouderDb louder in the loop ("louder in this
+//              loop", off by default).
 // Progressive: the energy map first (tens of ms), then the highlight.
 //
 // Also kept per analysis frame: each bin's cell and power, for the time slice at the playhead (the cells
@@ -58,6 +62,7 @@ inline constexpr int kMapTreeFrames = 280;     // the learned share runs its tre
 inline constexpr double kMapVisibleDb = 50.0;  // the map shows cells within this of its loudest cell
 inline constexpr int kSpotQ = 50;              // stereo position steps of the spot estimate (0.04)
 inline constexpr int kMapSpots = 3;            // numbered spots on the map
+inline constexpr double kLouderDb = 6.0;       // "louder in this loop": cells this much louder than in the rest of the song
 
 // One numbered spot: a box (band x stereo window) and its estimated guitar-to-rest gain over the plain mix.
 struct MapSpot {
@@ -74,7 +79,7 @@ struct SoloMap {
     int frames = 0, hop = 1024, window = 2048;
     std::vector<float> energy;            // rows x cols (row 0 = left), mix power
     std::vector<float> highlight;         // rows x cols, 0..1 (empty until the second stage)
-    std::vector<float> guitarFrac;        // rows x cols, the highlight before the loop contrast
+    std::vector<float> guitarFrac;        // rows x cols, the guitar's share (the highlight before the display stretch)
     std::vector<float> contrast;          // rows x cols, dB (empty = no outside)
     std::vector<float> readyHighlight;    // the first (quick) highlight, as shown at readySeconds
     std::vector<uint16_t> cellOf;         // frames x bins (bins 0..kShareBins-1): cell index, 0xFFFF = none
@@ -101,7 +106,7 @@ struct MapRequest {
     int64_t a = 0, b = 0;
     AudioDataPtr guitar;                  // the song's guitar stem (null = none)
     int64_t guitarOffset = 0;             // stem frame = song frame - offset
-    bool contrast = true;                 // weigh by the rest of the song outside [a, b)
+    bool contrast = true;                 // measure the contrast against the rest of the song outside [a, b)
 };
 
 // Estimated guitar-to-rest gain (dB over the plain mix) of a region on this map's estimate; false while the
@@ -109,6 +114,8 @@ struct MapRequest {
 bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb, double* keepDb = nullptr);
 // The spot search (exposed for the self-test): fills m.spots from m.spotG / m.spotR.
 void FindSpots(SoloMap& m);
+// The no-model highlight as displayed (iteration 3): `share` stretched by its quantiles over m's visible cells.
+void StretchHighlight(const SoloMap& m, const std::vector<float>& share, std::vector<float>& out);
 
 // Blocking (the builder's worker, the CLI). `stage` gets the energy map first; may be empty.
 bool BuildSoloMap(const MapRequest& r, SoloMap& out, const std::atomic<bool>* cancel = nullptr,
