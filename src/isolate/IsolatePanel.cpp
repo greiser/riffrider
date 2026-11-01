@@ -1806,8 +1806,18 @@ void IsolatePanel::nudgePanEdge(bool right, double delta)
     setRegion(m_p.lowHz, m_p.highHz, pl, ph);
 }
 
+bool IsolatePanel::applySpot(int i)
+{
+    const auto m = soloMap();
+    if (!m || i < 0 || i >= int(m->spots.size())) return false;
+    const MapSpot& sp = m->spots[size_t(i)];
+    setRegion(sp.lowHz, sp.highHz, sp.panLo, sp.panHi);
+    return true;
+}
+
 bool IsolatePanel::sendMapKey(int k, bool shift, bool ctrl)
 {
+    if (!shift && !ctrl && k >= '1' && k < '1' + kMapSpots) return applySpot(k - '1');   // 1 / 2 / 3: that numbered spot
     const bool left = k == WXK_LEFT || k == WXK_NUMPAD_LEFT, right = k == WXK_RIGHT || k == WXK_NUMPAD_RIGHT;
     const bool up = k == WXK_UP || k == WXK_NUMPAD_UP, down = k == WXK_DOWN || k == WXK_NUMPAD_DOWN;
     if (k == WXK_TAB && !ctrl) {   // Tab: the next edge (Shift+Tab: the previous)

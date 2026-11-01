@@ -12,12 +12,16 @@
 //   - right button held (or Alt + left button): hear just that small spot of the loop (a semitone and a
 //     half around the pointer, +-0.12 in stereo position), following the pointer, until released
 //   - the cells sounding at the playhead are outlined (a time slice that follows playback)
+//   - iteration 2: the numbered spots (SoloMap.h: where the guitar sounds most alone, 1 = the best guess) are
+//     outlined with their number; a click on the number (or keys 1 / 2 / 3) makes that spot the region, to hear
+//     and fine-tune from there. While a region is drawn its estimated gain is shown ("about +N dB").
 #include <wx/bitmap.h>
 #include <wx/dc.h>
 #include <wx/window.h>
 
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 namespace rm::isolate {
 
@@ -41,6 +45,7 @@ public:
     void simulatePress(double hz, double pan, bool shift = false, bool right = false);
     void simulateMove(double hz, double pan, bool shift = false);
     void simulateRelease();
+    bool simulateSpotClick(int i);   // a click on spot i's number (false: no such spot on the map)
     Drag lastDrag() const { return m_lastDrag; }
     void mapChanged() { m_imgSerial = ~0ull; Refresh(false); }   // rebuild the picture
     void setSliceOn(bool on) { m_slice = on; Refresh(false); }
@@ -75,6 +80,8 @@ private:
     int m_stage = 0;
     wxSize m_forced;           // saveImage(): paint at this size instead of the window's
     bool m_showFocus = false;
+    std::vector<wxRect> m_badges;   // the numbered spots' click targets (as last painted)
+    int spotAt(int x, int y) const;
 };
 
 } // namespace rm::isolate

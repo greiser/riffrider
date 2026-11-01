@@ -82,6 +82,144 @@ std::vector<float> SoloMap::sliceAt(int64_t pos) const
     return e;
 }
 
+// ---------------------------------------------------------------------------
+// Spots and the region estimate. A region's kept power as the filter will treat it: inside the band and the
+// stereo window at full level, in each soft edge (+-1 semitone around a band edge = the filter's 1/6 octave
+// edge, +-0.06 around a stereo edge = kPanEdge) at kEdgePow (the mean of the edge's raised-cosine weight
+// squared), everything at least at the rest level (-40 dB, kRestPow). Checked against the true stems through
+// the filter's own mask in src/isolate/eval/fit_eval.py (the (s1) / (s3) rows).
+namespace {
+constexpr double kEdgePow = 0.375, kRestPow = 1e-4;
+constexpr double kSpotLoMidi = 28.0;                 // E1 (41 Hz)
+constexpr double kSpotHiHz = 11000.0;
+constexpr int kSpotMinHalf = 6, kSpotMaxHalf = 72;   // 3 .. 36 semitones, in half-semitone steps
+constexpr int kSpotMinQ = 6, kSpotStepQ = 2;         // at least 0.24 wide, on a 0.08 grid (the map's rows)
+
+int BinAt(double hz) { return std::clamp(int(std::ceil(hz / (double(kEngineSampleRate) / kN))), 1, kB); }
+double HzOfMidi(double midi) { return 440.0 * std::exp2((midi - 69.0) / 12.0); }
+
+struct BandBins { int b0, b1, b2, b3; };   // edge [b0, b1), inside [b1, b2), edge [b2, b3)
+BandBins BandOf(double lo, double hi)
+{
+    const double e = std::exp2(1.0 / 12.0);
+    BandBins b{BinAt(lo / e), BinAt(lo * e), BinAt(hi / e), BinAt(hi * e)};
+    b.b1 = std::max(b.b1, b.b0);
+    b.b2 = std::max(b.b2, b.b1);
+    b.b3 = std::max(b.b3, b.b2);
+    return b;
+}
+struct PanSteps { int a0, a1, a2, a3; };   // edge [a0, a1), inside [a1, a2), edge [a2, a3), in kSpotQ steps
+PanSteps PanOf(double pl, double ph)
+{
+    const double q0 = (pl + 1.0) / 2.0 * kSpotQ, q1 = (ph + 1.0) / 2.0 * kSpotQ, h = 0.5 * kPanEdge / (2.0 / kSpotQ);
+    auto rq = [](double v) { return std::clamp(int(std::floor(v + 0.5)), 0, kSpotQ); };
+    PanSteps p{pl <= -1.0 ? 0 : rq(q0 - h), pl <= -1.0 ? 0 : rq(q0 + h), ph >= 1.0 ? kSpotQ : rq(q1 - h), ph >= 1.0 ? kSpotQ : rq(q1 + h)};
+    p.a1 = std::max(p.a1, p.a0);
+    p.a2 = std::max(p.a2, p.a1);
+    p.a3 = std::max(p.a3, p.a2);
+    return p;
+}
+// Per stereo step the band's kept power (edges weighted), cumulative over the steps (kSpotQ + 1 values).
+void BandColumn(const std::vector<double>& cum, const BandBins& b, double* out)
+{
+    out[0] = 0;
+    for (int q = 0; q < kSpotQ; ++q) {
+        const double* c = cum.data() + size_t(q) * (kB + 1);
+        out[q + 1] = out[q] + kEdgePow * (c[b.b1] - c[b.b0]) + (c[b.b2] - c[b.b1]) + kEdgePow * (c[b.b3] - c[b.b2]);
+    }
+}
+double PanSum(const double* col, const PanSteps& p)
+{
+    return kEdgePow * (col[p.a1] - col[p.a0]) + (col[p.a2] - col[p.a1]) + kEdgePow * (col[p.a3] - col[p.a2]);
+}
+bool Totals(const SoloMap& m, double& gt, double& rt)
+{
+    gt = rt = 0;
+    if (m.spotG.size() != size_t(kSpotQ) * (kB + 1) || m.spotR.size() != m.spotG.size()) return false;
+    for (int q = 0; q < kSpotQ; ++q) {
+        gt += m.spotG[size_t(q) * (kB + 1) + kB];
+        rt += m.spotR[size_t(q) * (kB + 1) + kB];
+    }
+    return gt > 0 && rt > 0;
+}
+} // namespace
+
+bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb, double* keepDb)
+{
+    double gt, rt;
+    if (!Totals(m, gt, rt)) return false;
+    double cg[kSpotQ + 1], cr[kSpotQ + 1];
+    const BandBins b = BandOf(lowHz, highHz);
+    BandColumn(m.spotG, b, cg);
+    BandColumn(m.spotR, b, cr);
+    const PanSteps p = PanOf(panLo, panHi);
+    const double sg = kRestPow * gt + PanSum(cg, p), sr = kRestPow * rt + PanSum(cr, p);
+    gainDb = 10.0 * std::log10(sg / sr) - 10.0 * std::log10(gt / rt);
+    if (keepDb) *keepDb = 10.0 * std::log10(sg / gt);
+    return true;
+}
+
+void FindSpots(SoloMap& m)
+{
+    m.spots.clear();
+    double gt, rt;
+    if (!Totals(m, gt, rt)) return;
+    const double grr0 = 10.0 * std::log10(gt / rt);
+    // the grids: band edges on half semitones from E1 up to 11 kHz; stereo windows on the map's rows
+    const double hiMidi = 69.0 + 12.0 * std::log2(kSpotHiHz / 440.0);
+    const int nGrid = int(std::floor((hiMidi - kSpotLoMidi) * 2.0)) + 1;
+    std::vector<PanSteps> pans;
+    std::vector<std::pair<double, double>> panV;
+    for (int a = 0; a <= kSpotQ; a += kSpotStepQ)
+        for (int c = a + kSpotMinQ; c <= kSpotQ; c += kSpotStepQ) {
+            const double pl = a * 2.0 / kSpotQ - 1.0, ph = c * 2.0 / kSpotQ - 1.0;
+            pans.push_back(PanOf(pl, ph));
+            panV.emplace_back(pl, ph);
+        }
+    // the bands' columns once (they do not change between the passes)
+    struct Band { double lo, hi; };
+    std::vector<Band> bands;
+    for (int i = 0; i < nGrid; ++i)
+        for (int w = kSpotMinHalf; w <= kSpotMaxHalf && i + w < nGrid; ++w)
+            bands.push_back({HzOfMidi(kSpotLoMidi + 0.5 * i), HzOfMidi(kSpotLoMidi + 0.5 * (i + w))});
+    const size_t W = kSpotQ + 1;
+    std::vector<double> colG(bands.size() * W), colR(bands.size() * W);
+    for (size_t i = 0; i < bands.size(); ++i) {
+        const BandBins b = BandOf(bands[i].lo, bands[i].hi);
+        BandColumn(m.spotG, b, colG.data() + i * W);
+        BandColumn(m.spotR, b, colR.data() + i * W);
+    }
+    auto overlaps = [&](double lo, double hi, double pl, double ph) {
+        for (const MapSpot& o : m.spots)
+            if (lo < o.highHz * 0.9999 && hi > o.lowHz * 1.0001 && pl < o.panHi - 1e-9 && ph > o.panLo + 1e-9) return true;
+        return false;
+    };
+    for (int pass = 0; pass < kMapSpots; ++pass) {
+        double best = 0;
+        MapSpot bs;
+        for (size_t i = 0; i < bands.size(); ++i) {
+            const double* cg = colG.data() + i * W;
+            const double* cr = colR.data() + i * W;
+            for (size_t j = 0; j < pans.size(); ++j) {
+                const double sg = kRestPow * gt + PanSum(cg, pans[j]);
+                const double sr = kRestPow * rt + PanSum(cr, pans[j]);
+                const double v = sg / sr;   // the ratio (no log in the inner loop)
+                if (v <= best) continue;
+                if (!m.spots.empty() && overlaps(bands[i].lo, bands[i].hi, panV[j].first, panV[j].second)) continue;
+                best = v;
+                bs.lowHz = bands[i].lo;
+                bs.highHz = bands[i].hi;
+                bs.panLo = panV[j].first;
+                bs.panHi = panV[j].second;
+                bs.keepDb = 10.0 * std::log10(sg / gt);
+            }
+        }
+        if (best <= 0) break;
+        bs.gainDb = 10.0 * std::log10(best) - grr0;
+        m.spots.push_back(bs);
+    }
+}
+
 bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* cancel, const std::function<void(const SoloMap&)>* stage)
 {
     using Clock = std::chrono::steady_clock;
@@ -114,11 +252,11 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     m.cellOf.assign(size_t(F) * kB, kNone);
     m.power.assign(size_t(F) * kB, 0.f);
     m.energy.assign(size_t(cells), 0.f);
+    std::vector<uint8_t> panQ(size_t(F) * kB, uint8_t(kSpotQ / 2));   // each bin-frame's stereo step (the spots)
     for (int f = 0; f < F; ++f)
         for (int k = 1; k < kB; ++k) {
             const size_t i = size_t(f) * kB + k;
             m.power[i] = l2[i] + r2[i];
-            if (col[size_t(k)] < 0) continue;
             // stereo position from 3 frames x 3 bins of channel power (as the filter's stereo window)
             double sl = 0, sr = 0;
             for (int df = -1; df <= 1; ++df) {
@@ -131,6 +269,8 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
             }
             const double al = std::sqrt(sl), ar = std::sqrt(sr);
             const double pan = al + ar > 1e-20 ? (ar - al) / (ar + al) : 0.0;
+            panQ[i] = uint8_t(RowOfPan(pan, kSpotQ));
+            if (col[size_t(k)] < 0) continue;
             const int c = m.cell(RowOfPan(pan, m.rows), col[size_t(k)]);
             m.cellOf[i] = uint16_t(c);
             m.energy[size_t(c)] += m.power[i];
@@ -179,6 +319,36 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
             }
         }
     }
+    // The spot estimate: per stereo step and bin, the guitar / rest power (each bin-frame of the map's analysis
+    // split by its cell's guitar share), cumulative over bins; then the spot search. The cell's share (its
+    // frames' shares pooled over the loop), not each frame's own: on the eval excerpts the pooled share picks
+    // better spots (the per-frame shares are noisy where the trees are unsure: spot 1 +12.5 dB mean, 11 of 13
+    // above +5 dB, against the pooled share's numbers in results/fit_eval.md). Measured too and not kept: the
+    // stereo position from the filter's own analysis (hop 512) instead of the map's: no better (+12.6 dB mean),
+    // and 0.1-0.3 s more before the first highlight.
+    auto spotsFrom = [&]() {
+        const auto ts = Clock::now();
+        std::vector<double> g(size_t(kSpotQ) * kB, 0.0), rr(size_t(kSpotQ) * kB, 0.0);
+        for (int f = 0; f < F; ++f)
+            for (int k = 1; k < kB; ++k) {
+                const size_t i = size_t(f) * kB + k;
+                const double p = m.power[i];
+                const uint16_t c = m.cellOf[i];
+                const double sh = c == kNone || m.guitarFrac.empty() ? 0.0 : double(m.guitarFrac[c]);
+                const size_t j = size_t(panQ[i]) * kB + k;
+                g[j] += sh * p;
+                rr[j] += (1.0 - sh) * p;
+            }
+        m.spotG.assign(size_t(kSpotQ) * (kB + 1), 0.0);
+        m.spotR.assign(size_t(kSpotQ) * (kB + 1), 0.0);
+        for (int q = 0; q < kSpotQ; ++q)
+            for (int k = 0; k < kB; ++k) {
+                m.spotG[size_t(q) * (kB + 1) + k + 1] = m.spotG[size_t(q) * (kB + 1) + k] + g[size_t(q) * kB + k];
+                m.spotR[size_t(q) * (kB + 1) + k + 1] = m.spotR[size_t(q) * (kB + 1) + k] + rr[size_t(q) * kB + k];
+            }
+        FindSpots(m);
+        m.spotSeconds = std::chrono::duration<double>(Clock::now() - ts).count();
+    };
     // ---- stage 2: the guitar's share of each cell
     auto finish = [&](const std::vector<double>& gsum) {
         m.guitarFrac.assign(size_t(cells), 0.f);
@@ -222,6 +392,7 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
             accumulate(first);
             m.source = "learned share";
             finish(gsum);
+            spotsFrom();
             m.readySeconds = std::chrono::duration<double>(Clock::now() - t0).count();
             m.readyHighlight = m.highlight;
             if (stage && *stage) (*stage)(m);
@@ -232,6 +403,7 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         m.source = "learned share";
     }
     finish(gsum);
+    spotsFrom();
     if (m.readySeconds <= 0) { m.readySeconds = std::chrono::duration<double>(Clock::now() - t0).count(); m.readyHighlight = m.highlight; }
     m.done = true;
     m.seconds = std::chrono::duration<double>(Clock::now() - t0).count();

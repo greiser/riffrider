@@ -1,7 +1,7 @@
 ﻿[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
-[riffrider] loaded C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 288 ms
+[riffrider] loaded C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 274 ms
 [riffrider] stretch: rubberband-r3 speed 1.000 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
-[riffrider] loop: analysis 0.58 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
+[riffrider] loop: analysis 0.62 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 11 auto sections
 [riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.249)
 [riffrider] isolate-selftest: PASS off: output is the source, bit for bit (200 random reads)
 [riffrider] isolate-selftest: PASS on at 0 dB: perfect reconstruction, deterministic random access  max error 2.38e-07 sequential, 0.00e+00 random access
@@ -22,16 +22,17 @@
 [riffrider] isolate-selftest: PASS Spectrum-only guess finds the panned part (A4 and its partials to 2.6 kHz)  band 392-2489 Hz
 [riffrider] isolate-selftest: PASS Spectrum-only guess finds a double-tracked part by its stereo coherence (the D5 takes' partials, not the centered parts)  band 1245-2489 Hz
 [riffrider] isolate-selftest: PASS Learned guitar share: the compiled-in trees match the trained model  largest difference to the training script's model 0.000000 on 4 cells
-[riffrider] isolate-selftest: PASS Learned guitar share of a 13 s loop: shares 0..1, under 2 s  13 s: 558 frames in 1.02 s
-[riffrider] isolate-selftest: PASS solo map: a part panned left sits in the left rows at its notes; with its stem it is highlighted, the rest not  440 Hz sits at L 32% (the part is at L 32%), highlight there 1.00, at 200 Hz center 0.00; 257 frames, 0.023 s
-[riffrider] isolate-selftest: PASS solo map without a model: the built-in guitar share, shown progressively  source learned share, energy 0.015 s, first highlight 0.191 s, finished 0.563 s
+[riffrider] isolate-selftest: PASS Learned guitar share of a 13 s loop: shares 0..1, under 2 s  13 s: 558 frames in 0.91 s
+[riffrider] isolate-selftest: PASS solo map: a part panned left sits in the left rows at its notes; with its stem it is highlighted, the rest not  440 Hz sits at L 32% (the part is at L 32%), highlight there 1.00, at 200 Hz center 0.00; 257 frames, 0.052 s
+[riffrider] isolate-selftest: PASS solo map spots: spot 1 sits on the part (its notes, its side), the 3 spots do not overlap, the whole map estimates 0 dB  spot 1 392 Hz - 2.03 kHz L 100% .. L 28% est +38.4 dB; 3 spots, apart 1; whole map +0.000 dB (kept 0.000 dB); search 0.036 s
+[riffrider] isolate-selftest: PASS solo map without a model: the built-in guitar share, shown progressively  source learned share, energy 0.014 s, first highlight 0.206 s, finished 0.585 s
 [riffrider] isolate-selftest: PASS region of the whole stereo width renders exactly like the band alone (bit for bit)
 [riffrider] isolate-selftest: PASS Hear what's removed: the region down by the rest level, the rest at full level  1 kHz (in the region) -40.0 dB, 8 kHz (outside) -0.00 dB
-[riffrider] isolate-selftest: PASS the audio thread notes the newest setParams() it picked up  set 1, picked up 1, 0.140 ms
+[riffrider] isolate-selftest: PASS the audio thread notes the newest setParams() it picked up  set 1, picked up 1, 0.125 ms
 [riffrider] isolate-selftest: PASS Isolate solo opens the panel and switches it on
-[riffrider] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (76 ms)
+[riffrider] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (75 ms)
 [riffrider] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw (bs_roformer_sw, 6 stems)
-[riffrider] stems: loaded 6 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw in 451 ms (timeline offset 0 frames)
+[riffrider] stems: loaded 6 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\bs_roformer_sw in 512 ms (timeline offset 0 frames)
 [riffrider] isolate-selftest: PASS Isolate panel and Level control share the Practice column without covering the waveform  1280x720: waveform area 822x97 (want >= 80 px high), waveform panel y 104..356, Isolate y 365..551, compact 1, level slot 118x57
 [riffrider] isolate-selftest: PASS Isolate panel and Level control share the Practice column without covering the waveform  1600x900: waveform area 1142x117 (want >= 80 px high), waveform panel y 104..358, Isolate y 367..731, compact 0, level slot 118x57
 [riffrider] isolate-selftest: PASS drag the Low handle  low handle dragged to 392 Hz (want ~400), filter 392 Hz
@@ -49,8 +50,9 @@
 [riffrider] isolate-selftest: PASS solo map keys: Up/Down a stereo edge (0.04, Shift 0.01), Tab the next edge, Left/Right a semitone  R-side edge 0.201 -> 0.241 -> 0.231; Tab -> edge 0; low 987.8 -> 1046.5
 [riffrider] isolate-selftest: PASS solo map: holding the right button plays just that spot (following the pointer); releasing restores the region  spot 943 Hz - 1.06 kHz R 18% .. R 42% muted around (1), follows to 1498 Hz; after release 1.05 kHz - 3.95 kHz L 40% .. R 23% mute 0 (was 1.05 kHz - 3.95 kHz L 40% .. R 23% mute 0)
 [riffrider] isolate-selftest: PASS Hear what's removed toggles (the filter follows)
+[riffrider] isolate-selftest: PASS solo map: key 1 and a click on a spot's number make that spot the region  3 spots on 60-73 s; key 1 -> spot 1 1, click on 2 -> spot 2 1
 [riffrider] isolate-selftest: PASS a preset on the map: the whole stereo width, the preset's band
 [riffrider] isolate-selftest: PASS closing the panel switches Isolate off
-[riffrider] isolate-selftest: 45 passed, 0 failed -> PASS
+[riffrider] isolate-selftest: 47 passed, 0 failed -> PASS
 [riffrider] exit 0 (playhead 0.000 s, stopped)
 

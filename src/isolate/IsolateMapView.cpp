@@ -10,6 +10,7 @@
 #include <wx/dcbuffer.h>
 #include <wx/graphics.h>
 #include <wx/dcmemory.h>
+#include <wx/geometry.h>
 #include <wx/image.h>
 
 #include <algorithm>
@@ -20,6 +21,7 @@ namespace rm::isolate {
 
 namespace {
 const ui::Rgb kLikely{255, 178, 72};       // "likely guitar" on the map (amber: stands apart from the accent)
+const ui::Rgb kSpotC{255, 236, 200};       // the numbered spots' outline
 constexpr double kMinPanW = 0.08;          // the region is at least one map row high
 constexpr double kSpotSt = 1.0;        // listening spot: +-1 semitone ...
 constexpr double kSpotPan = 0.12;      // ... and +-0.12 in stereo position around the pointer
@@ -45,10 +47,12 @@ MapView::MapView(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_
     Bind(wxEVT_SET_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
     Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
     SetToolTip("Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud; "
-               "amber = likely guitar. Drag a box around the bright amber spot of the solo to keep just that; drag its edges "
-               "or drag inside it to move it (Ctrl+drag: a new box) to fine-tune (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then "
+               "amber = likely guitar. The numbered boxes are where the guitar sounds most alone (1 = the best guess): click a "
+               "number (or press 1, 2, 3) to keep just that box, then fine-tune it. Or drag your own box; drag its edges "
+               "or drag inside it to move it (Ctrl+drag: a new box) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then "
                "Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge "
-               "(Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot.");
+               "(Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. "
+               "A tight box around a bright amber spot isolates more than a big box around all of the amber.");
 }
 
 wxRect MapView::plot() const
@@ -112,11 +116,41 @@ MapView::Drag MapView::hit(int x, int y) const
     return Drag::Move;
 }
 
+int MapView::spotAt(int x, int y) const
+{
+    for (size_t i = 0; i < m_badges.size(); ++i)
+        if (m_badges[i].Contains(x, y)) return int(i);
+    return -1;
+}
+
+bool MapView::simulateSpotClick(int i)
+{
+    if (m_badges.empty()) {   // not painted yet (a hidden window): lay the spots out once
+        wxBitmap bmp(std::max(1, size().x), std::max(1, size().y), 24);
+        wxMemoryDC dc(bmp);
+        paint(dc);
+    }
+    if (i < 0 || i >= int(m_badges.size())) return false;
+    const wxPoint c = m_badges[size_t(i)].GetPosition() + wxSize(m_badges[size_t(i)].width / 2, m_badges[size_t(i)].height / 2);
+    wxMouseEvent d(wxEVT_LEFT_DOWN);
+    d.SetPosition(c);
+    d.m_leftDown = true;
+    onDown(d);
+    endDrag();
+    return true;
+}
+
 void MapView::onDown(wxMouseEvent& e)
 {
     if (!HasFocus()) SetFocus();
     if (e.AltDown()) { onRightDown(e); return; }
     const int x = e.GetX(), y = e.GetY();
+    if (const int sp = spotAt(x, y); sp >= 0) {   // a spot's number: that spot becomes the region
+        m_drag = m_lastDrag = Drag::None;
+        m_owner->applySpot(sp);
+        Refresh(false);
+        return;
+    }
     m_drag = hit(x, y);
     // Inside a region that spans the whole stereo width (a plain band, e.g. a preset or a fit), or with
     // Ctrl held, a drag draws a new region; inside a narrower one it moves it.
@@ -157,6 +191,7 @@ void MapView::onMotion(wxMouseEvent& e)
     if (m_drag == Drag::None || !(e.LeftIsDown() || e.RightIsDown())) {
         const Drag h = hit(e.GetX(), e.GetY());
         wxStockCursor c = wxCURSOR_CROSS;
+        if (spotAt(e.GetX(), e.GetY()) >= 0) { SetCursor(wxCursor(wxCURSOR_HAND)); Refresh(false); return; }
         if (h == Drag::Low || h == Drag::High) c = wxCURSOR_SIZEWE;
         else if (h == Drag::PanLo || h == Drag::PanHi) c = wxCURSOR_SIZENS;
         else if (h == Drag::LowPanLo || h == Drag::HighPanHi) c = wxCURSOR_SIZENWSE;
@@ -380,6 +415,34 @@ void MapView::paint(wxDC& dc)
         double w, h;
         gc->GetTextExtent(hzLabel[i], &w, &h);
         gc->DrawText(hzLabel[i], x - w / 2, pr.GetBottom() + FromDIP(17));
+        gc->SetPen(wxPen(wxColour(120, 200, 255, 26), 1, wxPENSTYLE_DOT));   // Hz grid: faint, dotted
+        gc->StrokeLine(x, pr.y, x, pr.GetBottom());
+        gc->SetPen(wxPen(A(ui::pal::text3, 160), 1));
+        gc->StrokeLine(x, pr.GetBottom() + FromDIP(14), x, pr.GetBottom() + FromDIP(17));
+    }
+    // a tick per semitone along the bottom (when there is room), E and A named too
+    const double pxPerSemi = double(pr.width) / kMapCols;
+    if (pxPerSemi >= FromDIP(5)) {
+        gc->SetPen(wxPen(wxColour(255, 255, 255, 60), 1));
+        for (int midi = 28; midi <= 127; ++midi) {
+            const double hz = NoteHz(midi);
+            if (hz < kMapLoHz || hz > kMapHiHz) continue;
+            const double x = xOf(hz);
+            const int len = midi % 12 == 0 ? 0 : (midi % 12 == 4 || midi % 12 == 9) ? FromDIP(5) : FromDIP(3);
+            if (len) gc->StrokeLine(x, pr.GetBottom(), x, pr.GetBottom() + len);
+        }
+    }
+    if (pxPerSemi >= FromDIP(9)) {
+        gc->SetFont(small, ui::C(ui::pal::text3));
+        for (int midi = 28; midi <= 127; ++midi) {
+            if (midi % 12 != 4 && midi % 12 != 9) continue;
+            const double hz = NoteHz(midi);
+            if (hz < kMapLoHz || hz > kMapHiHz) continue;
+            const wxString t = wxString::FromUTF8(NoteName(hz));
+            double w, h;
+            gc->GetTextExtent(t, &w, &h);
+            gc->DrawText(t, xOf(hz) - w / 2, pr.GetBottom() + FromDIP(3));
+        }
     }
     {
         double w, h;
@@ -408,34 +471,81 @@ void MapView::paint(wxDC& dc)
     gc->SetPen(wxPen(wxColour(255, 255, 255, 40), 1, wxPENSTYLE_DOT));
     gc->StrokeLine(pr.x, yOf(0), pr.GetRight(), yOf(0));
     gc->SetFont(small, ui::C(ui::pal::text3));
-    for (auto [v, s] : {std::pair{-1.0, "L"}, {-0.5, ""}, {0.0, "C"}, {0.5, ""}, {1.0, "R"}}) {
+    const bool roomy = pr.height >= FromDIP(240);
+    for (int i = -10; i <= 10; ++i) {   // a tick every 0.1, a faint line every 0.5
+        const double v = i / 10.0, y = yOf(v);
+        gc->SetPen(wxPen(A(ui::pal::text3, i % 5 == 0 ? 160 : 90), 1));
+        gc->StrokeLine(pr.x - FromDIP(i % 5 == 0 ? 4 : 2), y, pr.x, y);
+        if (i % 5 == 0 && i != 0 && std::abs(i) != 10) {
+            gc->SetPen(wxPen(wxColour(255, 255, 255, 22), 1, wxPENSTYLE_DOT));
+            gc->StrokeLine(pr.x, y, pr.GetRight(), y);
+        }
+    }
+    for (auto [v, s] : {std::pair{-1.0, "L"}, {-0.5, "-.5"}, {0.0, "C"}, {0.5, "+.5"}, {1.0, "R"}}) {
         const double y = yOf(v);
-        gc->SetPen(wxPen(A(ui::pal::text3, 160), 1));
-        gc->StrokeLine(pr.x - FromDIP(4), y, pr.x, y);
-        if (!*s) continue;
+        if (!roomy && std::abs(v) == 0.5) continue;
         double w, h;
         gc->GetTextExtent(s, &w, &h);
         gc->DrawText(s, pr.x - w - FromDIP(7), std::clamp(y - h / 2, double(pr.y) - h / 2, double(pr.GetBottom()) - h / 2));
     }
-    // title + legend
+    // title row: title, legend, the spots' legend; while a region is drawn its estimated gain at the right
     {
+        const double ty = FromDIP(4);
         gc->SetFont(small, ui::C(ui::pal::text3));
         const wxString title = "FREQUENCY  x  STEREO POSITION";
         double w, h;
         gc->GetTextExtent(title, &w, &h);
-        gc->DrawText(title, pr.x, FromDIP(4));
+        gc->DrawText(title, pr.x, ty);
+        double x = pr.x + w + FromDIP(18), limit = pr.GetRight() - FromDIP(4);
+        {
+            double rlo, rhi, rpl, rph, gdb = 0, kdb = 0;
+            region(rlo, rhi, rpl, rph);
+            const bool whole = xOf(rlo) <= pr.x && xOf(rhi) >= pr.GetRight() && rpl <= -1.0 && rph >= 1.0;
+            if (!whole && map && EstimateRegionGain(*map, rlo, rhi, rpl, rph, gdb, &kdb)) {
+                gc->SetFont(small, ui::C(ui::pal::text));
+                wxString t = wxString::Format("This box: about %+.0f dB guitar over the rest, guitar kept %.0f dB (estimate)", gdb, kdb);
+                double rw, rh;
+                gc->GetTextExtent(t, &rw, &rh);
+                if (pr.GetRight() - rw < x) {
+                    t = wxString::Format("Box: about %+.0f dB, guitar %.0f dB (est.)", gdb, kdb);
+                    gc->GetTextExtent(t, &rw, &rh);
+                }
+                if (pr.GetRight() - rw >= x) {
+                    gc->DrawText(t, pr.GetRight() - rw, ty);
+                    limit = pr.GetRight() - rw - FromDIP(18);
+                }
+            }
+        }
         wxString leg;
         if (map && !map->highlight.empty()) leg = map->source == "guitar stem" ? "likely guitar (guitar stem)" : "likely guitar (built-in analysis)";
         else if (map) leg = "finding the guitar...";
         if (!leg.empty()) {
             double lw, lh;
             gc->GetTextExtent(leg, &lw, &lh);
-            const double lx = pr.x + w + FromDIP(18);
-            gc->SetPen(*wxTRANSPARENT_PEN);
-            gc->SetBrush(wxBrush(ui::C(kLikely)));
-            gc->DrawRoundedRectangle(lx, FromDIP(4) + lh / 2 - FromDIP(4), FromDIP(8), FromDIP(8), FromDIP(2));
-            gc->SetFont(small, ui::C(ui::pal::text2));
-            gc->DrawText(leg, lx + FromDIP(12), FromDIP(4));
+            if (x + FromDIP(12) + lw <= limit) {
+                gc->SetPen(*wxTRANSPARENT_PEN);
+                gc->SetBrush(wxBrush(ui::C(kLikely)));
+                gc->DrawRoundedRectangle(x, ty + lh / 2 - FromDIP(4), FromDIP(8), FromDIP(8), FromDIP(2));
+                gc->SetFont(small, ui::C(ui::pal::text2));
+                gc->DrawText(leg, x + FromDIP(12), ty);
+                x += FromDIP(12) + lw + FromDIP(18);
+            }
+            if (map && !map->spots.empty()) {
+                gc->SetFont(small, ui::C(ui::pal::text2));
+                wxString sl = "1 2 3 = where the guitar sounds most alone (best guesses): click a number, then fine-tune";
+                double sw, sh;
+                gc->GetTextExtent(sl, &sw, &sh);
+                if (x + FromDIP(14) + sw > limit) {
+                    sl = "1 2 3 = cleanest guitar spots: click one";
+                    gc->GetTextExtent(sl, &sw, &sh);
+                }
+                if (x + FromDIP(14) + sw <= limit) {
+                    gc->SetPen(wxPen(ui::C(kSpotC), FromDIP(1.5)));
+                    gc->SetBrush(*wxTRANSPARENT_BRUSH);
+                    gc->DrawRectangle(x, ty + sh / 2 - FromDIP(4), FromDIP(9), FromDIP(8));
+                    gc->DrawText(sl, x + FromDIP(14), ty);
+                }
+            }
         }
     }
     // time slice: the cells sounding at the playhead, outlined
@@ -470,6 +580,49 @@ void MapView::paint(wxDC& dc)
         if (xh < pr.GetRight()) gc->DrawRectangle(xh, pr.y, pr.GetRight() - xh, pr.height);
         if (yt > pr.y) gc->DrawRectangle(xl, pr.y, xh - xl, yt - pr.y);
         if (yb < pr.GetBottom()) gc->DrawRectangle(xl, yb, xh - xl, pr.GetBottom() - yb);
+    }
+    // the numbered spots: outline + number (the click target)
+    m_badges.clear();
+    if (map && !map->spots.empty()) {
+        const double rad = FromDIP(9);
+        gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::bg0));
+        for (size_t i = 0; i < map->spots.size(); ++i) {
+            const MapSpot& sp = map->spots[i];
+            const double x0 = std::clamp(xOf(sp.lowHz), double(pr.x), double(pr.GetRight()));
+            const double x1 = std::clamp(xOf(sp.highHz), double(pr.x), double(pr.GetRight()));
+            const double y0 = yOf(sp.panLo), y1 = yOf(sp.panHi);
+            gc->SetBrush(*wxTRANSPARENT_BRUSH);
+            gc->SetPen(wxPen(wxColour(0, 0, 0, 150), FromDIP(i == 0 ? 4 : 3)));   // a dark halo so the outline reads on amber
+            gc->DrawRectangle(x0, y0, x1 - x0, y1 - y0);
+            gc->SetPen(wxPen(A(kSpotC, i == 0 ? 255 : 200), FromDIP(i == 0 ? 2 : 1.5), i == 0 ? wxPENSTYLE_SOLID : wxPENSTYLE_SHORT_DASH));
+            gc->DrawRectangle(x0, y0, x1 - x0, y1 - y0);
+            // the number at a corner, just outside (inside when there is no room), where it covers no other spot
+            const double o = rad + FromDIP(2);
+            const std::pair<double, double> at[] = {{x0 - o, y0 - o}, {x0 - o, y1 + o}, {x1 + o, y0 - o}, {x1 + o, y1 + o},
+                                                    {x0 + o, y0 + o}, {x0 + o, y1 - o}, {x1 - o, y0 + o}};
+            double cx = at[4].first, cy = at[4].second;
+            for (const auto& [ax, ay] : at) {
+                if (ax - rad < pr.x - FromDIP(28) || ax + rad > pr.GetRight() + FromDIP(40) || ay - rad < pr.y || ay + rad > pr.GetBottom()) continue;
+                const wxRect2DDouble b(ax - rad, ay - rad, 2 * rad, 2 * rad);
+                bool clear = true;
+                for (size_t j = 0; j < map->spots.size() && clear; ++j) {
+                    if (j == i) continue;
+                    const MapSpot& q = map->spots[j];
+                    const double qx0 = xOf(q.lowHz), qx1 = xOf(q.highHz), qy0 = yOf(q.panLo), qy1 = yOf(q.panHi);
+                    clear = !(b.m_x < qx1 && b.m_x + b.m_width > qx0 && b.m_y < qy1 && b.m_y + b.m_height > qy0);
+                }
+                for (const wxRect& pb : m_badges) clear = clear && !(b.m_x < pb.GetRight() && b.m_x + b.m_width > pb.x && b.m_y < pb.GetBottom() && b.m_y + b.m_height > pb.y);
+                if (clear) { cx = ax; cy = ay; break; }
+            }
+            gc->SetPen(wxPen(wxColour(0, 0, 0, 160), FromDIP(1)));
+            gc->SetBrush(wxBrush(A(kSpotC, i == 0 ? 255 : 215)));
+            gc->DrawEllipse(cx - rad, cy - rad, 2 * rad, 2 * rad);
+            const wxString t = wxString::Format("%d", int(i) + 1);
+            double w, h;
+            gc->GetTextExtent(t, &w, &h);
+            gc->DrawText(t, cx - w / 2, cy - h / 2);
+            m_badges.emplace_back(int(cx - rad), int(cy - rad), int(2 * rad) + 1, int(2 * rad) + 1);
+        }
     }
     // Fit to the solo's band (a starting point): dashed, full stereo width
     const FitResult& fit = m_owner->lastFit();

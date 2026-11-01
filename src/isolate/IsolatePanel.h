@@ -130,6 +130,8 @@ public:
     void setMapContrast(bool on) { m_mapContrast = on; }
     // The region: band lowHz..highHz and stereo panLo..panHi (the whole width = no stereo window).
     void setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist = true);
+    // Make the map's numbered spot i (0 = spot 1, the best guess) the region (a click on it, or keys 1 / 2 / 3).
+    bool applySpot(int i);
     int selectedEdge() const { return m_selEdge; }   // 0 = low, 1 = high, 2 = left (top), 3 = right (bottom)
     void selectEdge(int e);
     void nudgePanEdge(bool right, double delta);       // a stereo edge (the region narrower / wider)

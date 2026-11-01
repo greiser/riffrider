@@ -40,6 +40,12 @@ Rows
        (1/4 semitone, stereo edges every 0.05) then fine around the 20 best (1/16 semitone, 0.0125), the 6 best and (d)'s
        band measured exactly by the app; (p) >= (d) by construction (the whole width is one of the rectangles)
 
+  (s1) the solo map's spot 1 (round 7 iteration 2, SoloMap.h): the box the map numbers 1 ("where the guitar sounds most
+       alone", from the built-in learned share, NO model: an empty models folder), applied as the region (--isolate-spot 1):
+       what a player gets by clicking the 1 on a fresh install. (s3) the best of the three numbered spots (a player who
+       clicks each and keeps the one that sounds most like the solo). (ss1) spot 1 with the song split (the app's own
+       guitar stem as the map's highlight, --isolate-map-stem). All with the whole excerpt as the loop.
+
 Solo map legibility (round 7, rows "map"): the app's own map of the loop (--isolate-map-dump: frequency x stereo
 position cells, the displayed guitar highlight), the loop = the whole excerpt (0:25). Per cell the truth is "the TRUE
 guitar stem is louder than the rest there" (the cells recomputed here from the mix independently of the app: 2048 Hann /
@@ -450,6 +456,9 @@ def map_rows(app_empty, app, tr, stems_dir):
     m3 = map_dump(app_empty, tr13, "6:19", ["--isolate-map-contrast", "off"])
     out["auc_13s"], out["auc_13s_nocontrast"] = map_auc(tr13, m2)[0], map_auc(tr13, m3)[0]
     out["ready_13s"], out["final_13s"] = m2["readySeconds"], m2["seconds"]
+    # iteration 2: the numbered spots (no model / with the stem) and the spot search's wall time
+    out["spots_nomodel"], out["spots_stem"] = m0.get("spots", []), m1.get("spots", [])
+    out["spot_s"] = m0.get("spotSeconds", 0.0)
     return out
 
 
@@ -586,6 +595,20 @@ def main():
             row["p"] = dict(psc[kp], spec=kp)
             # the solo map: AUC of the highlight against true guitar dominance per cell
             row["map"] = map_rows(app_empty, app, tr, a.stems_dir)
+            # (s1) / (s3) / (ss1): the map's numbered spots applied as the region
+            sp0, sps = row["map"]["spots_nomodel"], row["map"]["spots_stem"]
+            sspecs = [rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"]) for x in sp0 + sps[:1]]
+            if sspecs:
+                ssc = batch(app, tr, sspecs)
+                v = [dict(ssc[rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"])], spec=rect_spec(x["lowHz"], x["highHz"], x["panLo"], x["panHi"]),
+                          est=x["gainDb"]) for x in sp0]
+                if v:
+                    row["s1"] = v[0]
+                    row["s3"] = max(v, key=lambda x: x["grr_gain"])
+                    row["spots"] = v
+                if sps:
+                    k1 = rect_spec(sps[0]["lowHz"], sps[0]["highHz"], sps[0]["panLo"], sps[0]["panHi"])
+                    row["ss1"] = dict(ssc[k1], spec=k1, est=sps[0]["gainDb"])
             row["e"] = batch(ref, tr, ["preset=lead,amount=%g" % AMOUNT])["preset=lead,amount=%g" % AMOUNT]
             row["f"] = eq_baseline(tr)
             if a.carry and a.fast:
@@ -623,7 +646,10 @@ ROWS = [("a0", "(a0) ours: Fit to the solo, NO model (listener off; a fresh inst
         ("c", "(c) snap user, <= 10 semitone nudges from the fit"), ("d", "(d) frequency-only oracle (reference)"),
         ("df", "(df) frequency-only oracle, band must hold a true played fundamental"),
         ("e", "(e) reference build, Lead guitar solo preset"), ("f", "(f) plain 200 Hz - 5 kHz band-pass"),
-        ("p", "(p) frequency x stereo-position oracle (best rectangle)")]
+        ("p", "(p) frequency x stereo-position oracle (best rectangle)"),
+        ("s1", "(s1) ours: the map's spot 1 clicked, NO model (a fresh install)"),
+        ("s3", "(s3) ours: the best of the map's 3 spots, NO model (a player who tries each)"),
+        ("ss1", "(ss1) ours: the map's spot 1 with the song split (guitar stem)")]
 
 
 def write_table(rows, out):
@@ -683,6 +709,15 @@ def write_table(rows, out):
     if have("p"):
         info.append(("(p) frequency x stereo oracle vs (d) frequency-only oracle vs (a0), mean gain",
                      "%+.2f vs %+.2f vs %+.2f dB" % (m("p", "grr_gain"), d, a0)))
+    if have("s1"):
+        s1 = np.array([r["s1"]["grr_gain"] for r in rows])
+        s3 = np.array([r["s3"]["grr_gain"] for r in rows])
+        checks += [("(s1) map spot 1, no model: mean at least +11.3 dB (the no-model Fit to the solo of 8d37abd)", s1.mean() >= 11.3, "%+.2f dB" % s1.mean()),
+                   ("(s1) above +5 dB on >= 11 of %d" % n, (s1 > 5).sum() >= 11, "%d of %d (min %+.2f dB)" % ((s1 > 5).sum(), n, s1.min())),
+                   ("(s1) mean within 3 dB of (p)", m("p", "grr_gain") - s1.mean() <= 3.0, "%+.2f vs %+.2f dB" % (s1.mean(), m("p", "grr_gain")))]
+        info += [("(s1) beats (a0) per excerpt", "%d of %d" % (sum(1 for r in rows if r["s1"]["grr_gain"] > r["a0"]["grr_gain"]), n)),
+                 ("(s3) best of the 3 spots: mean / above +5 dB / within 3 dB of (p)", "%+.2f dB / %d of %d / gap %.2f dB" % (s3.mean(), (s3 > 5).sum(), n, m("p", "grr_gain") - s3.mean())),
+                 ("map: spot search (3 spots), max per excerpt", "%.3f s" % max(r["map"].get("spot_s", 0) for r in rows))]
     if any("carried" in r for r in rows):
         info.append(("listener rows (a, a1, ah, a+, l, b, c, a0p)", "carried from " + next(r["carried"] for r in rows if "carried" in r) +
                      " (code path unchanged; run without --fast to re-measure)"))
@@ -739,6 +774,16 @@ def write_table(rows, out):
                 mp["auc_13s"], mp["auc_13s_nocontrast"], band(ps), pan, f3(r["p"]), f3(r["d"])))
         L += ["", "The app's cells agree with the ones recomputed here to within %.1e of the loudest cell (largest difference over all tracks)."
               % max(r["map"]["cell_agree"] for r in rows)]
+    if have("s1"):
+        rr = lambda sp: "%s, %s" % (band(sp), sp.split("pan=")[1] if "pan=" in sp else "full width")
+        L += ["", "## The map's numbered spots per track (GRR gain dB / retention dB / SI-SDR dB; est = the map's own estimate of the gain)", "",
+              "| track | spot 1 | (s1) | spot 2 | spot 2 | spot 3 | spot 3 | (ss1) with stems | (p) |", "|---|---|---|---|---|---|---|---|---|"]
+        for r in rows:
+            v = r["spots"] + [None] * (3 - len(r["spots"]))
+            cell = lambda x: ("%s (est %+.1f)" % (rr(x["spec"]), x["est"]), f3(x)) if x else ("-", "-")
+            c1, c2, c3 = cell(v[0]), cell(v[1]), cell(v[2])
+            L.append("| %s | %s | %s | %s | %s | %s | %s | %s: %s | %s |" % (r["track"], c1[0], c1[1], c2[0], c2[1], c3[0], c3[1],
+                                                                          rr(r["ss1"]["spec"]) if "ss1" in r else "-", f3(r["ss1"]) if "ss1" in r else "-", f3(r["p"])))
     if have("a"):
         L += ["", "## With the guitar listener per track (GRR gain dB / retention dB / SI-SDR dB)", "",
               "| track | fit band | (a) | (a1) | (ah) | (c) | first / final (s) | pieces | notes in the band |", "|---|---|---|---|---|---|---|---|---|"]

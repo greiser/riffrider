@@ -24,6 +24,19 @@
 //
 // Also kept per analysis frame: each bin's cell and power, for the time slice at the playhead (the cells
 // sounding right now).
+//
+// Spots (round 7, iteration 2): where the guitar sounds most ALONE. A box drawn around all of the amber
+// keeps the guitar but keeps most of the rest too (the amber shares its cells with other parts); what
+// isolates is a box where little else plays. From the same estimate (each bin and frame of the map's
+// analysis at its own stereo position, kSpotQ steps, split by its cell's guitar share: the guitar stem's when
+// split, else the learned share pooled over the loop), every box of a half-semitone grid (3 to 36 semitones
+// wide, edges on notes and quarter tones) x a stereo grid of 0.08 (at least 0.24 wide) is scored the way the
+// filter will treat it
+// (its soft band and stereo edges, the rest at -40 dB): the estimated guitar-to-rest gain over the plain mix.
+// The best kMapSpots boxes that do not overlap are the map's numbered spots (1 = the best guess); clicking
+// one makes it the region. On the 13 eval excerpts (true stems, src/isolate/eval/results/fit_eval.md) spot 1
+// alone is the (s1) row and the best of the three (a player who tries each) the (s3) row. The same estimate
+// gives the "about +N dB" readout of any region being drawn (EstimateRegionGain).
 #include "audio/AudioTypes.h"
 
 #include <atomic>
@@ -43,6 +56,15 @@ inline constexpr double kMapHiHz = 12901.59;     // 40 Hz x 2^(100/12)
 inline constexpr int kMapRows = 25;            // stereo position steps of 0.08
 inline constexpr int kMapTreeFrames = 280;     // the learned share runs its trees on at most this many frames
 inline constexpr double kMapVisibleDb = 50.0;  // the map shows cells within this of its loudest cell
+inline constexpr int kSpotQ = 50;              // stereo position steps of the spot estimate (0.04)
+inline constexpr int kMapSpots = 3;            // numbered spots on the map
+
+// One numbered spot: a box (band x stereo window) and its estimated guitar-to-rest gain over the plain mix.
+struct MapSpot {
+    double lowHz = 0, highHz = 0, panLo = -1, panHi = 1;
+    double gainDb = 0;     // estimated (from the map's guitar estimate), dB
+    double keepDb = 0;     // estimated share of the loop's guitar kept, dB
+};
 
 struct SoloMap {
     int cols = kMapCols, rows = kMapRows;
@@ -57,6 +79,9 @@ struct SoloMap {
     std::vector<float> readyHighlight;    // the first (quick) highlight, as shown at readySeconds
     std::vector<uint16_t> cellOf;         // frames x bins (bins 0..kShareBins-1): cell index, 0xFFFF = none
     std::vector<float> power;             // frames x bins
+    std::vector<double> spotG, spotR;     // kSpotQ x (kShareBins + 1): estimated guitar / rest power, cumulative over bins
+    std::vector<MapSpot> spots;           // best first (empty until the second stage)
+    double spotSeconds = 0;               // wall time of the last spot search
     std::string source;                   // "energy", "learned share", "guitar stem"
     bool done = false;
     double firstSeconds = 0, readySeconds = 0, seconds = 0;   // wall time to the energy map / the first highlight / finished
@@ -78,6 +103,12 @@ struct MapRequest {
     int64_t guitarOffset = 0;             // stem frame = song frame - offset
     bool contrast = true;                 // weigh by the rest of the song outside [a, b)
 };
+
+// Estimated guitar-to-rest gain (dB over the plain mix) of a region on this map's estimate; false while the
+// map has no guitar estimate yet. keepDb: the estimated share of the guitar kept.
+bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb, double* keepDb = nullptr);
+// The spot search (exposed for the self-test): fills m.spots from m.spotG / m.spotR.
+void FindSpots(SoloMap& m);
 
 // Blocking (the builder's worker, the CLI). `stage` gets the energy map first; may be empty.
 bool BuildSoloMap(const MapRequest& r, SoloMap& out, const std::atomic<bool>* cancel = nullptr,
