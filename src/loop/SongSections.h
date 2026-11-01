@@ -2,7 +2,7 @@
 // Automatic song sections from beat-synchronous features. Owned by: loop/region piece.
 //
 // Pure computation, no wx, no allocation on any audio thread (runs inside AnalyzeSong on a worker).
-// Round 7, iterations 2 and 3 (see ARCHITECTURE.md and src/loop/eval/sections_train.py):
+// Round 7, iterations 2 to 4 (see ARCHITECTURE.md and src/loop/eval/sections_train.py):
 //  * bar grid: the downbeat phase is the one where the short-range change (4-beat checkerboard novelty
 //    of timbre and harmony), the chord change and the low-band onsets are strongest on average; the
 //    sections and the app's bar ruler both use it.
@@ -16,20 +16,23 @@
 //        highest. Every boundary is on a bar line.
 //    A second look (iteration 3, "cut" trees on 24 numbers per candidate): the boundary in the context
 //    of the sections on either side (how alike they are in harmony, timbre and pitch, how much each
-//    resembles another section of the song, their lengths, the loudness step, noise). The least likely
-//    candidate is dropped while it is below 0.3 and the rest are looked at again.
+//    resembles another section of the song, their lengths, the loudness step, noise; iteration 4: whether
+//    either side repeats the other or another section, the same chords in the same order at any lag).
+//    The least likely candidate is dropped while it is below 0.3 and the rest are looked at again.
 //  * noise at either end (crowd, talk, tuning, silence): trees on 312 numbers per beat (timbre, its
 //    spread and frame-to-frame motion inside the beat, pitch bands, onsets, smoothed over 8 and 32 beats). Consecutive noise
 //    pieces are one Intro / Outro; a lead-in or tail under 2 s joins it (so 0:00 is always covered).
-//  * labels: Laplacian spectral clustering of the beats (McFee & Ellis 2014, 3 clusters), each section
-//    takes its beats' majority cluster: A, B, C. Two neighbors with the same letter across a boundary
-//    the cut trees give less than 0.5 are one section (no "A1 A2 A3" runs of one verse).
+//  * labels (iteration 4): the sections are grouped by how well they repeat each other (the best mean
+//    harmony similarity along one diagonal, plus a bonus when their beats share a Laplacian spectral
+//    cluster, McFee & Ellis 2014), average linkage while the closest groups are above 0.3: a verse and
+//    its repeat share a letter, a passage that repeats nothing gets its own. Two neighbors with the same
+//    letter across a boundary the cut trees give less than 0.5 are one section; two Solo pieces always.
 //  * Solo: trees on the same 312 numbers (+ the place in the song) give "this is a solo" and "a voice
-//    leads here"; a music section of at least 8 s with a mean solo probability above 0.4 and a mean
-//    voice probability below 0.6 is a Solo (precise rather than complete: about 7 of 10 sections it
-//    names are solos, about 1 in 6 solos is found; see ARCHITECTURE.md).
-// The per-beat trees were fitted on 71 SALAMI songs and the cut trees on 151 further ones, none of
-// them in either eval set (sections_train.py writes SongSectionsTrees.inc from the features this code
+//    leads here"; a music section of at least 8 s with a mean solo probability above 0.5 and a mean
+//    voice probability below 0.6 is a Solo (precise rather than complete: about 8 of 10 Solo chips are
+//    solos, most solos are not named; see ARCHITECTURE.md).
+// The per-beat trees were fitted on 71 SALAMI songs and the cut trees on those and 151 further ones, none
+// of them in either eval set (sections_train.py writes SongSectionsTrees.inc from the features this code
 // dumps with --sections-batch-features).
 #include <cstdint>
 #include <string>
@@ -61,6 +64,9 @@ struct SectionDebug {
     std::vector<double> pNear, pExact, pNoise, pVoice, pSolo;
     std::vector<int> cutBeats;                           // the candidate boundaries (before the cut trees)
     std::vector<std::vector<double>> cutFeatures;        // their kCutFeatures numbers
+    std::vector<int> keptBeats;                          // the boundaries the cut trees keep ...
+    std::vector<double> keptProb;                        // ... and their cut probability
+    std::vector<int> beatCluster;                        // spectral cluster of each beat (0 outside the music)
 };
 
 struct SectionResult {
@@ -70,7 +76,7 @@ struct SectionResult {
 
 inline constexpr int kBoundaryFeatures = 49;
 inline constexpr int kBeatFeatures = 312;
-inline constexpr int kCutFeatures = 24;
+inline constexpr int kCutFeatures = 31;
 
 SectionResult DetectSections(const SectionInput& in, SectionDebug* debug = nullptr);
 

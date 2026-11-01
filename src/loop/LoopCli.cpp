@@ -152,6 +152,11 @@ bool BatchOne(const std::string& in, const std::string& out, bool withFeatures, 
         {
             std::vector<double> cb(feats.debug.cutBeats.begin(), feats.debug.cutBeats.end());
             vec("cutBeats", cb);
+            std::vector<double> kb(feats.debug.keptBeats.begin(), feats.debug.keptBeats.end());
+            vec("keptBeats", kb);
+            vec("keptProb", feats.debug.keptProb);
+            std::vector<double> bc(feats.debug.beatCluster.begin(), feats.debug.beatCluster.end());
+            vec("beatCluster", bc);
         }
     }
     j << "}\n";

@@ -21,7 +21,7 @@ constexpr double kCutKeep = 0.30;              // ... kept while the cut trees g
 constexpr double kSameMerge = 0.5;             // same label on both sides and below this: one section
 constexpr double kNoiseSection = 0.6;   // an end piece is noise when its mean noise probability is above this
 constexpr double kShortEnd = 2.0;    // seconds: a shorter lead-in / tail joins the Intro / Outro
-constexpr double kSoloSure = 0.4;    // a Solo: mean solo probability above this,
+constexpr double kSoloSure = 0.5;    // a Solo: mean solo probability above this (i4: 0.4 -> 0.5, 8 in 10 chips right),
 constexpr double kSoloVoice = 0.6;   // ... mean voice probability below this
 constexpr double kSoloSeconds = 8.0; // ... and at least 8 s long
 constexpr int kSfHistory = 8;        // structural features: beats of history per row
@@ -30,6 +30,8 @@ constexpr double kSfSigmaTime = 8.0, kSfSigmaLag = 0.5;
 constexpr int kSfShift = 2;
 constexpr int kMfccFirst = 1, kMfccEnd = 13;   // MFCC 1..12 for the timbre (c0 is loudness)
 constexpr int kLabelClusters = 3;
+constexpr double kLabelJoin = 0.3;          // letters: groups of sections joined while this alike (DiagSim)
+constexpr double kLabelClusterBonus = 0.1;  // ... plus this when their beats share a spectral cluster
 constexpr int kMaxLabelRows = 640;   // the spectral clustering groups beats beyond this many
 
 double Median(std::vector<double> v)
@@ -680,6 +682,46 @@ double CosMeans(const Mat& x, int a, int b, int c, int d)
     return Cosine(MeanRows(x, a, b), MeanRows(x, c, d));
 }
 
+// How well two passages repeat each other: the best mean similarity along one diagonal of the block
+// [a, b) x [c, d) of the beat self-similarity S (n x n), over every lag where the diagonal covers at
+// least half of the shorter passage. A verse and its repeat score high even when they do not start
+// on the same beat, a verse against a chorus scores low.
+double DiagSim(const std::vector<double>& S, int n, int a, int b, int c, int d)
+{
+    const int la = b - a, lb = d - c;
+    if (la <= 0 || lb <= 0) return 0.0;
+    const int need = (std::min(la, lb) + 1) / 2;
+    double best = -1.0;
+    for (int off = -(la - 1); off < lb; ++off) {
+        const int i0 = std::max(0, -off), i1 = std::min(la, lb - off);
+        if (i1 - i0 < need) continue;
+        double sum = 0;
+        for (int i = i0; i < i1; ++i) sum += S[size_t(a + i) * size_t(n) + size_t(c + i + off)];
+        best = std::max(best, sum / double(i1 - i0));
+    }
+    return best;
+}
+
+// DiagSim of every pair of the sections [0, cuts[0]), [cuts[0], cuts[1]) ... [cuts.back(), n): m x m, row-major.
+std::vector<double> SectionDiag(const std::vector<double>& S, int n, const std::vector<std::pair<int, int>>& segs)
+{
+    const size_t m = segs.size();
+    std::vector<double> D(m * m, 1.0);
+    for (size_t x = 0; x < m; ++x)
+        for (size_t y = x + 1; y < m; ++y)
+            D[x * m + y] = D[y * m + x] = DiagSim(S, n, segs[x].first, segs[x].second, segs[y].first, segs[y].second);
+    return D;
+}
+
+std::vector<std::pair<int, int>> SegmentsOf(const std::vector<int>& cuts, int n)
+{
+    std::vector<std::pair<int, int>> segs;
+    int prev = 0;
+    for (int x : cuts) { segs.push_back({prev, x}); prev = x; }
+    segs.push_back({prev, n});
+    return segs;
+}
+
 // Inputs of the second look at each boundary (the "cut" trees): the boundary in the context of the
 // sections on either side of it.
 struct CutContext {
@@ -689,12 +731,30 @@ struct CutContext {
     const std::vector<double>* pNear = nullptr;
     const std::vector<double>* pNoise = nullptr;
     const std::vector<double>* beatTimes = nullptr;
+    const std::vector<double>* chromaSsm = nullptr;   // n x n beat self-similarity of the harmony (unit z-scored chroma)
+    const std::vector<double>* timbreSsm = nullptr;   // ... and of the timbre (MFCC 1..12)
     double duration = 1;
     int beatsPerBar = 4, downbeat = 0, n = 0;
 };
 
+// The repeat similarity (DiagSim) of every pair of sections for one set of cuts, harmony and timbre.
+struct CutDiag {
+    std::vector<double> chroma, timbre;
+    size_t m = 0;
+};
+
+CutDiag CutDiagOf(const CutContext& cx, const std::vector<int>& cuts)
+{
+    const std::vector<std::pair<int, int>> segs = SegmentsOf(cuts, cx.n);
+    CutDiag d;
+    d.m = segs.size();
+    d.chroma = SectionDiag(*cx.chromaSsm, cx.n, segs);
+    d.timbre = SectionDiag(*cx.timbreSsm, cx.n, segs);
+    return d;
+}
+
 // The kCutFeatures numbers of boundary k of `cuts` (sorted beats, 0 < cut < n); peak = its "change near" peak.
-std::vector<double> CutFeatures(const CutContext& cx, const std::vector<int>& cuts, const std::vector<double>& peak, size_t k)
+std::vector<double> CutFeatures(const CutContext& cx, const std::vector<int>& cuts, const std::vector<double>& peak, size_t k, const CutDiag& dg)
 {
     const int n = cx.n, bpb = cx.beatsPerBar;
     const int c = cuts[k], p = k > 0 ? cuts[k - 1] : 0, q = k + 1 < cuts.size() ? cuts[k + 1] : n;
@@ -733,6 +793,23 @@ std::vector<double> CutFeatures(const CutContext& cx, const std::vector<int>& cu
     r.push_back(l);
     r.push_back(rr);
     r.push_back(Cosine(means[k], means[k + 1]) - std::max(l, rr));
+    // Round 7 iteration 4: does the section before / after repeat the other one, or another section of the
+    // song (DiagSim: the same chords or sound in the same order, at any lag)?
+    const size_t m = dg.m, L = k, R = k + 1;
+    auto other = [&](const std::vector<double>& D, size_t self) {
+        double best = -1;
+        for (size_t s = 0; s < m; ++s)
+            if (s != L && s != R) best = std::max(best, D[self * m + s]);
+        return best;
+    };
+    const double oL = other(dg.chroma, L), oR = other(dg.chroma, R);
+    r.push_back(dg.chroma[L * m + R]);
+    r.push_back(dg.timbre[L * m + R]);
+    r.push_back(oL);
+    r.push_back(oR);
+    r.push_back(other(dg.timbre, L));
+    r.push_back(other(dg.timbre, R));
+    r.push_back(dg.chroma[L * m + R] - std::max(oL, oR));
     return r;
 }
 
@@ -953,6 +1030,8 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
         cx.pNear = &pNear;
         cx.pNoise = &pNoise;
         cx.beatTimes = &in.beatTimes;
+        cx.chromaSsm = &sc;
+        cx.timbreSsm = &sm;
         cx.duration = std::max(1e-9, in.durationSeconds);
         cx.beatsPerBar = bpb;
         cx.downbeat = db;
@@ -960,14 +1039,16 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
         if (debug) {
             debug->cutBeats = cuts;
             debug->cutFeatures.clear();
-            for (size_t k = 0; k < cuts.size(); ++k) debug->cutFeatures.push_back(CutFeatures(cx, cuts, peak, k));
+            const CutDiag dg = CutDiagOf(cx, cuts);
+            for (size_t k = 0; k < cuts.size(); ++k) debug->cutFeatures.push_back(CutFeatures(cx, cuts, peak, k, dg));
         }
         while (!cuts.empty()) {
             size_t worst = 0;
             double wp = 2.0;
             std::vector<double> pk(cuts.size());
+            const CutDiag dg = CutDiagOf(cx, cuts);
             for (size_t k = 0; k < cuts.size(); ++k) {
-                pk[k] = Predict(kTreesCut, CutFeatures(cx, cuts, peak, k).data());
+                pk[k] = Predict(kTreesCut, CutFeatures(cx, cuts, peak, k, dg).data());
                 if (pk[k] < wp) { wp = pk[k]; worst = k; }
             }
             if (wp >= kCutKeep) {
@@ -1053,6 +1134,12 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
         const std::vector<int> cl = SpectralClusters(rec, path, kLabelClusters);
         for (int i = a0; i < b0; ++i) beatCluster[size_t(i)] = cl[size_t((i - a0) / group)];
     }
+    if (debug) {
+        debug->keptBeats.clear();
+        debug->keptProb.clear();
+        for (const auto& [b, p] : cutProb) { debug->keptBeats.push_back(b); debug->keptProb.push_back(p); }
+        debug->beatCluster = beatCluster;
+    }
 
     // ---- Solo: a music section the solo trees are sure of, with little voice ----
     auto meanOver = [&](const std::vector<double>& p, int s) {
@@ -1061,7 +1148,49 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
         return v / std::max(1, segs[size_t(s)].second - segs[size_t(s)].first);
     };
 
-    std::vector<int> renum(kLabelClusters, -1);
+    // Letters: the music sections are grouped by how well they repeat each other (DiagSim of the harmony,
+    // a bonus when their beats fall in the same spectral cluster), average linkage, joined while the
+    // two closest groups are above kLabelJoin. A verse and its repeat share a letter; a passage that
+    // repeats nothing gets its own.
+    std::vector<int> group(static_cast<size_t>(ns), -1);
+    {
+        std::vector<int> idx, base;
+        for (int s = 0; s < ns; ++s) {
+            if (noise[size_t(s)]) continue;
+            std::vector<int> cnt(kLabelClusters, 0);
+            for (int i = segs[size_t(s)].first; i < segs[size_t(s)].second; ++i) ++cnt[size_t(beatCluster[size_t(i)])];
+            idx.push_back(s);
+            base.push_back(int(std::max_element(cnt.begin(), cnt.end()) - cnt.begin()));
+        }
+        const size_t m = idx.size();
+        std::vector<std::pair<int, int>> ms;
+        for (int s : idx) ms.push_back(segs[size_t(s)]);
+        std::vector<double> S = SectionDiag(sc, n, ms);
+        for (size_t x = 0; x < m; ++x)
+            for (size_t y = 0; y < m; ++y)
+                if (base[x] == base[y]) S[x * m + y] += kLabelClusterBonus;
+        std::vector<std::vector<size_t>> groups;
+        for (size_t x = 0; x < m; ++x) groups.push_back({x});
+        while (groups.size() > 1) {
+            double best = -1e9;
+            size_t bp = 0, bq = 0;
+            for (size_t p = 0; p < groups.size(); ++p)
+                for (size_t q = p + 1; q < groups.size(); ++q) {
+                    double v = 0;
+                    for (size_t i : groups[p])
+                        for (size_t k : groups[q]) v += S[i * m + k];
+                    v /= double(groups[p].size() * groups[q].size());
+                    if (v > best) { best = v; bp = p; bq = q; }
+                }
+            if (best < kLabelJoin) break;
+            groups[bp].insert(groups[bp].end(), groups[bq].begin(), groups[bq].end());
+            groups.erase(groups.begin() + std::ptrdiff_t(bq));
+        }
+        for (size_t g = 0; g < groups.size(); ++g)
+            for (size_t x : groups[g]) group[size_t(idx[x])] = int(g);
+    }
+
+    std::vector<int> renum(static_cast<size_t>(ns) + 1, -1);
     int next = 0;
     bool music = false;
     for (int s = 0; s < ns; ++s) {
@@ -1071,18 +1200,18 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
             c.label = music ? "Outro" : "Intro";
         } else {
             music = true;
-            std::vector<int> cnt(kLabelClusters, 0);
-            for (int i = segs[size_t(s)].first; i < segs[size_t(s)].second; ++i) ++cnt[size_t(beatCluster[size_t(i)])];
-            const int k = int(std::max_element(cnt.begin(), cnt.end()) - cnt.begin());
+            const int k = std::max(0, group[size_t(s)]);
             if (meanOver(pSolo, s) > kSoloSure && meanOver(pVoice, s) < kSoloVoice && secondsOf(segs[size_t(s)]) >= kSoloSeconds) {
                 c.label = "Solo";
             } else {
                 if (renum[size_t(k)] < 0) renum[size_t(k)] = next++;
-                c.label = std::string(1, char('A' + renum[size_t(k)]));
+                c.label = std::string(1, char('A' + std::min(25, renum[size_t(k)])));
             }
         }
-        // The same label on both sides of a boundary the cut trees are unsure of: one section, not two.
+        // The same label on both sides of a boundary: one section when the cut trees are unsure of it, and
+        // always for two Solo pieces (a solo is one section to loop).
         if (!res.cuts.empty() && s > 0 && !noise[size_t(s)] && !noise[size_t(s - 1)] && res.cuts.back().label == c.label) {
+            if (c.label == "Solo") continue;
             auto it = std::find_if(cutProb.begin(), cutProb.end(), [&](const std::pair<int, double>& x) { return x.first == c.beat; });
             if (it != cutProb.end() && it->second < kSameMerge) continue;
         }

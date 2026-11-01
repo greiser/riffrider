@@ -7,16 +7,17 @@ numbers it computes per beat:
   noise  312 beat numbers    -> "not music here" (crowd, talk, tuning, silence: SALAMI "Silence" / "Z")
   voice  312 beat numbers    -> "a voice leads here" (the first annotator's lead-instrument tags: voice)
   solo   312 beat numbers + place in the song -> "this is a solo" (the first annotator's functional "solo")
-  cut    24 numbers per candidate boundary (the boundary in the context of the sections on either side of it:
+  cut    31 numbers per candidate boundary (the boundary in the context of the sections on either side of it:
          its "near" peak, how alike the sections before / after are in harmony, timbre and pitch, and how
-         much each resembles another section of the song, lengths, loudness step, noise) -> "an annotated
-         change is within 3 s" (round 7 iteration 3; the second look that drops weak boundaries)
+         much each resembles another section of the song, lengths, loudness step, noise; iteration 4: whether
+         either side repeats the other or another section, DiagSim) -> "an annotated change is within 3 s"
+         (round 7 iteration 3; the second look that drops weak boundaries)
 The numbers are taken from the app itself (--sections-batch --sections-batch-features dumps them as
 boundaryFeatures / beatFeatures), so training and the app see exactly the same inputs.
 
 Training songs: SALAMI Internet Archive tracks in neither eval set (media/sections/train, fetched by
-sections_fetch.py --exclude; 71 songs) for the per-beat trees; the cut trees on 151 further such songs
-(media/sections/train2), where the per-beat trees' probabilities are out of sample as in the app. The eval set (media/sections) and the verifier's held-out set
+sections_fetch.py --exclude; 71 songs) for the per-beat trees; the cut trees on those and 151 further such
+songs (media/sections/train2, where the per-beat trees' probabilities are out of sample as in the app). The eval set (media/sections) and the verifier's held-out set
 (media/sections/holdout) are only scored here, never fitted.
 
 usage: python -I sections_train.py --media <deps>/media/sections --feats <dir of batch JSONs>
@@ -43,7 +44,8 @@ MODELS = {  # name: (feature block, trees, depth)
     "solo": ("soloFeatures", 150, 3),
     "cut": ("cutFeatures", 150, 3),
 }
-TRAIN_SET = {"cut": "train2"}   # every other model: "train"
+TRAIN_SET = {"cut": "train+train2"}   # every other model: "train"
+CUT_FEATURES = 31
 NEAR_BEATS = 3
 
 
@@ -104,7 +106,7 @@ def load_set(media, feats, csvname, sal):
         bt = np.array(j["beats"]) / j["sampleRate"]
         bf = np.array(j["beatFeatures"], float)
         y = targets(sal, sid, bt)
-        cf = np.array(j.get("cutFeatures", []), float).reshape(-1, 24)
+        cf = np.array(j.get("cutFeatures", []), float).reshape(-1, CUT_FEATURES)
         gb = SE.gt_upper(sal, sid)[0][1:, 0]
         y["cut"] = np.array([float(len(gb) > 0 and np.min(np.abs(gb - bt[int(c)])) <= 3.0) for c in j.get("cutBeats", [])])
         out[sid] = {"cutFeatures": cf,
@@ -166,6 +168,8 @@ def main():
     rng = np.random.default_rng(0)
     for name in MODELS:
         tset = TRAIN_SET.get(name, "train")
+        if "+" in tset:   # several sets: one pool of songs
+            sets[tset] = {sid: r for sn in tset.split("+") for sid, r in sets[sn].items()}
         tr = list(sets[tset].values())
         m = fit(tr, name)
         models[name] = m
@@ -184,7 +188,7 @@ def main():
                     continue
                 cvp.append(mm.predict_proba(sets[tset][s][block])[:, 1]); cvy.append(sets[tset][s]["y"][name])
                 sets[tset][s].setdefault("oof", {})[name] = cvp[-1]
-        for sn in [x for x in ("train", "eval", "holdout", "train2") if x != tset]:
+        for sn in [x for x in ("train", "eval", "holdout", "train2") if x not in tset.split("+")]:
             for r in sets[sn].values():
                 if len(r[block]):
                     r.setdefault("oof", {})[name] = m.predict_proba(r[block])[:, 1]
@@ -198,7 +202,7 @@ def main():
     export(models, refs, a.out)
     if a.probs:
         os.makedirs(a.probs, exist_ok=True)
-        for sn in sets:
+        for sn in [x for x in sets if "+" not in x]:
             for sid, r in sets[sn].items():
                 np.savez(os.path.join(a.probs, sid + ".npz"), **r["oof"])
     print("wrote", os.path.abspath(a.out))

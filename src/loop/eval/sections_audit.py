@@ -5,8 +5,9 @@ reported) and the SALAMI annotations, and reports for one row:
   * on the bar grid: share of our boundaries within 10 ms of one of the app's bar lines; the chips'
     bar counts that are not whole (what the lane shows as "7.2 bars")
   * count: correlation of our section count with the song length and with the annotated count
-  * far / missed: share of our boundaries more than 3 s from any annotated change, and of annotated
-    changes with none of ours within 3 s
+  * far / missed: share of our boundaries more than 3 s from any annotated change (and how many of those
+    have the same letter on both sides), and of annotated changes with none of ours within 3 s
+  * Solo: chips labeled Solo more than half inside an annotated solo; two Solo pieces side by side
   * noise ends: songs with more than one Intro or Outro piece; share of our Intro / Outro time that is
     annotated music (not "Silence" / "Z")
   * coverage: songs whose first section does not start at 0:00
@@ -37,6 +38,7 @@ def main():
         sal = os.path.join(os.path.dirname(os.path.abspath(a.media)), "salami-data", "salami-data-public-master")
     tracks = list(csv.DictReader(open(os.path.join(a.media, "tracks.csv"), encoding="utf-8")))
     onbar = total = frac = chips = far = nb = missed = nref = multi = notzero = 0
+    farsame = same = solo_adj = solo_chips = solo_good = 0
     zt = zmus = 0.0
     cnt, dur, ref, lens, longest = [], [], [], [], []
     for t in tracks:
@@ -54,6 +56,16 @@ def main():
             total += 1
             onbar += len(bars) > 0 and np.min(np.abs(bars - x)) < 0.010
             far += len(gb) == 0 or np.min(np.abs(gb - x)) > 3.0
+        for x, y in zip(secs[:-1], secs[1:]):
+            if x[2] == y[2]:
+                same += 1
+                solo_adj += x[2] == "Solo"
+                farsame += len(gb) == 0 or np.min(np.abs(gb - y[0])) > 3.0
+        solos = SE.gt_solo(sal, sid)
+        for s0, s1, l in secs:
+            if l == "Solo":
+                solo_chips += 1
+                solo_good += SE.overlap(solos, [(s0, s1)]) > 0.5 * (s1 - s0)
         for x in gb:
             nref += 1
             missed += len(ours) == 0 or np.min(np.abs(ours - x)) > 3.0
@@ -86,8 +98,11 @@ def main():
     print("| corr(section count, song length) | %.2f |" % np.corrcoef(cnt, dur)[0, 1])
     print("| corr(section count, annotated count) | %.2f |" % np.corrcoef(cnt, ref)[0, 1])
     print("| corr(annotated count, song length) | %.2f |" % np.corrcoef(ref, dur)[0, 1])
-    print("| our boundaries > 3 s from any annotated change | %.0f %% |" % (100.0 * far / max(1, total)))
-    print("| annotated changes with none of ours within 3 s | %.0f %% |" % (100.0 * missed / max(1, nref)))
+    print("| our boundaries > 3 s from any annotated change | %.0f %% (%d of %d) |" % (100.0 * far / max(1, total), far, total))
+    print("| ... of them with the same letter on both sides | %d of %d |" % (farsame, far))
+    print("| neighbors with the same letter (all) / two Solo pieces side by side | %d / %d |" % (same, solo_adj))
+    print("| annotated changes with none of ours within 3 s | %.0f %% (%d of %d) |" % (100.0 * missed / max(1, nref), missed, nref))
+    print("| Solo chips more than half inside an annotated solo | %d of %d |" % (solo_good, solo_chips))
     print("| songs with more than one Intro or Outro piece | %d |" % multi)
     print("| Intro / Outro time that is annotated music | %.0f %% of %.0f s |" % (100.0 * zmus / max(1e-9, zt), zt))
     print("| songs whose first section starts after 0:00 | %d |" % notzero)
