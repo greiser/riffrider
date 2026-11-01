@@ -37,9 +37,12 @@ def cell_amber(img, plot, cols, rows, inner=0.6):
     return a
 
 
-def layout_problems(layout, min_gap=6):
+def layout_problems(layout, min_gap=6, near=8, margin=10):
     """Iteration 6: what crowds on the map as laid out in the window (--isolate-report layout): a spot's number over another
-    spot's box or number, spot 1's caption over another spot or a number, two boxes closer than min_gap pixels. [] = clear."""
+    spot's box or number, spot 1's caption over another spot or a number, two boxes closer than min_gap pixels. Iteration 7:
+    the caption more than near px from number 1 or another number / box within margin px of being as near as number 1 (it
+    would read as that one's), a number about as near another box as its own (within 4 px), the readout's callout over a
+    spot's box. [] = clear."""
     def inter(a, b):
         if not a or not b:
             return 0
@@ -53,11 +56,30 @@ def layout_problems(layout, min_gap=6):
         for j, s in enumerate(S):
             if i != j and inter(b, s):
                 out.append("number %d over box %d" % (i + 1, j + 1))
+            # iteration 7: a number reads as its own box's (another box not about as near)
+            if b and s and i != j and i < len(S) and S[i] and max(0, gap(b, s)) < max(0, gap(b, S[i])) + 4:
+                out.append("number %d as near box %d as its own" % (i + 1, j + 1))
         for j in range(i + 1, len(B)):
             if inter(b, B[j]):
                 out.append("numbers %d and %d" % (i + 1, j + 1))
         if i > 0 and inter(C, b):
             out.append("caption over number %d" % (i + 1))
+    # iteration 7: the caption reads as number 1's: it is within near px of number 1 and no other number or box is
+    # within margin px of being as near (the verifier found "start here" 6 px from number 2 and 57 px from number 1)
+    if C and B and B[0]:
+        own = max(0, gap(C, B[0]))
+        if own > near:
+            out.append("caption %d px from number 1" % own)
+        others = [("number %d" % (i + 1), b) for i, b in enumerate(B) if i > 0 and b] + [("box %d" % (j + 1), s) for j, s in enumerate(S) if j > 0 and s]
+        for nm, o in others:
+            d = max(0, gap(C, o))
+            if d < own + margin:
+                out.append("caption %d px from %s, %d px from number 1" % (d, nm, own))
+    # iteration 7: the live readout's callout covers no spot's box
+    R = layout.get("readout")
+    for j, s in enumerate(S):
+        if R and s and inter(R, s):
+            out.append("readout over box %d" % (j + 1))
     for j, s in enumerate(S):
         if j > 0 and inter(C, s):
             out.append("caption over box %d" % (j + 1))

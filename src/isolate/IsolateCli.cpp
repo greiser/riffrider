@@ -762,7 +762,7 @@ void SelfTest(CliContext& c)
                     const MapSpot &x = m.spots[i], &y = m.spots[j];
                     const bool f = x.lowHz >= y.highHz * gq || y.lowHz >= x.highHz * gq;
                     const bool pp = x.panLo >= y.panHi + kSpotGapPan - 1e-6 || y.panLo >= x.panHi + kSpotGapPan - 1e-6;
-                    apart = apart && (f || pp) && (j == 0 || y.gainDb >= kSpotMinGainDb - 1e-6) && y.keepDb >= kSpotMinKeepDb - 1e-6;
+                    apart = apart && (f || pp) && (j == 0 || y.selGainDb >= kSpotMinGainDb - 1e-6) && y.selKeepDb >= std::max(kSpotMinKeepDb, kSpotMinKeep23Db) - 1e-6;
                 }
             bool onPart = false;
             if (!m.spots.empty()) {
@@ -1057,9 +1057,11 @@ void SelfTest(CliContext& c)
                         d.on = true;
                         ip->setParams(d, false);
                         ip->setGuiding(true);
-                        const wxSize cs6 = ip->mapView()->GetClientSize();
-                        ip->mapView()->paintAt(wxSize(std::max(1, cs6.x), std::max(1, cs6.y)));   // the numbers where the window has them
                     }
+                    // the numbers where the window has them now (the app repaints after key 1; iteration 7: the numbers then
+                    // move clear of the new box's handles, so a click on the old place could hit a handle)
+                    const wxSize cs6 = ip->mapView()->GetClientSize();
+                    ip->mapView()->paintAt(wxSize(std::max(1, cs6.x), std::max(1, cs6.y)));
                     ok2 = ip->mapView()->simulateSpotClick(int(last));
                     const Params k2 = ip->params();
                     ok2 = ok2 && k2.lowHz == sm.spots[last].lowHz && k2.highHz == sm.spots[last].highHz && !ip->guiding();
@@ -1069,7 +1071,11 @@ void SelfTest(CliContext& c)
                 // iteration 3: a drag that starts on a number draws a new region (the number does not take it)
                 bool ok3 = false;
                 if (!sm.spots.empty()) {
-                    ip->setRegion(200.0, 6000.0, -1.0, 1.0);
+                    // a band clear of spot 1 (since iteration 6 a box drawn over a spot hides that spot's number)
+                    if (sm.spots[0].lowHz > 400.0) ip->setRegion(60.0, 200.0, -1.0, 1.0);
+                    else ip->setRegion(std::max(2500.0, sm.spots[0].highHz * 1.5), 9000.0, -1.0, 1.0);
+                    const wxSize cs7 = ip->mapView()->GetClientSize();   // repainted, as the app does after the change
+                    ip->mapView()->paintAt(wxSize(std::max(1, cs7.x), std::max(1, cs7.y)));
                     const bool ran = ip->mapView()->simulateSpotDrag(0, ip->mapView()->FromDIP(160), ip->mapView()->FromDIP(70));
                     const Params k3 = ip->params();
                     const bool isSpot = k3.lowHz == sm.spots[0].lowHz && k3.highHz == sm.spots[0].highHz;
@@ -1093,9 +1099,9 @@ void SelfTest(CliContext& c)
                 // iteration 5: every spot keeps the guitar's tone (its estimated keep at least kSpotMinKeepDb, spots 2 and 3
                 // may fall back when nothing apart from spot 1 keeps that much)
                 {
-                    const bool keep1 = !sm.spots.empty() && sm.spots[0].keepDb >= kSpotMinKeepDb - 1e-6;
+                    const bool keep1 = !sm.spots.empty() && sm.spots[0].selKeepDb >= kSpotMinKeepDb - 1e-6;   // iteration 7: by the estimate it was chosen with
                     std::snprintf(buf, sizeof buf, "spot 1 keeps %.1f dB (want >= %.1f), estimated %+.1f dB; spots 2 / 3 keep %.1f / %.1f dB",
-                                  sm.spots.empty() ? -99.0 : sm.spots[0].keepDb, kSpotMinKeepDb, sm.spots.empty() ? 0.0 : sm.spots[0].gainDb,
+                                  sm.spots.empty() ? -99.0 : sm.spots[0].selKeepDb, kSpotMinKeepDb, sm.spots.empty() ? 0.0 : sm.spots[0].gainDb,
                                   sm.spots.size() > 1 ? sm.spots[1].keepDb : -99.0, sm.spots.size() > 2 ? sm.spots[2].keepDb : -99.0);
                     t.check(keep1, "solo map: spot 1 keeps the guitar's tone (not one tight cell)", buf);
                 }
@@ -1140,12 +1146,14 @@ void SelfTest(CliContext& c)
                     for (int k = 1; k <= 6; ++k) mv->simulateMove(800.0 * std::pow(2.0, k / 6.0), -0.3 + 0.08 * k);
                     mv->paintAt(wxSize(1600, 900));
                     const wxRect ro = mv->readoutRect(), pl5 = mv->plotAt();
-                    const bool during = !ro.IsEmpty() && pl5.Contains(ro);
+                    bool overSpot = false;   // iteration 7: the callout covers no spot's box
+                    for (const wxRect& box : mv->spotRects()) overSpot = overSpot || (!box.IsEmpty() && box.Intersects(ro));
+                    const bool during = !ro.IsEmpty() && pl5.Contains(ro) && !overSpot;
                     mv->simulateRelease();
                     mv->paintAt(wxSize(1600, 900));
                     const bool after = mv->readoutRect().IsEmpty() && !ip->guiding() && ip->params().panOn;
-                    std::snprintf(buf, sizeof buf, "readout during the drag %dx%d at %d,%d inside the plot %d; gone after %d; guiding after %d", ro.width, ro.height,
-                                  ro.x, ro.y, int(during), int(mv->readoutRect().IsEmpty()), int(ip->guiding()));
+                    std::snprintf(buf, sizeof buf, "readout during the drag %dx%d at %d,%d inside the plot and clear of the spots %d (over a spot %d); gone after %d; guiding after %d",
+                                  ro.width, ro.height, ro.x, ro.y, int(during), int(overSpot), int(mv->readoutRect().IsEmpty()), int(ip->guiding()));
                     t.check(during && after, "solo map: the live readout shows while a box is drawn, the guidance ends with it", buf);
                 }
                 // iteration 5: Bigger map: the map takes the waveform's place, and gives it back

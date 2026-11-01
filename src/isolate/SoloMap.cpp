@@ -175,12 +175,21 @@ bool Totals(const SoloMap& m, double& gt, double& rt)
 
 bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb, double* keepDb)
 {
-    double gt, rt;
-    if (!Totals(m, gt, rt)) return false;
+    // iteration 7: the readout's own estimate when there is one (kReadoutLift), else the spots'
+    const bool own = m.readG.size() == size_t(kSpotQ) * (kB + 1) && m.readR.size() == m.readG.size();
+    const std::vector<double>& G = own ? m.readG : m.spotG;
+    const std::vector<double>& R = own ? m.readR : m.spotR;
+    double gt = 0, rt = 0;
+    if (G.size() != size_t(kSpotQ) * (kB + 1) || R.size() != G.size()) return false;
+    for (int q = 0; q < kSpotQ; ++q) {
+        gt += G[size_t(q) * (kB + 1) + kB];
+        rt += R[size_t(q) * (kB + 1) + kB];
+    }
+    if (!(gt > 0 && rt > 0)) return false;
     double cg[kSpotQ + 1], cr[kSpotQ + 1];
     const BandBins b = BandOf(lowHz, highHz);
-    BandColumn(m.spotG, b, cg);
-    BandColumn(m.spotR, b, cr);
+    BandColumn(G, b, cg);
+    BandColumn(R, b, cr);
     const PanSteps p = PanOf(panLo, panHi);
     const double sg = kRestPow * gt + PanSum(cg, p), sr = kRestPow * rt + PanSum(cr, p);
     gainDb = 10.0 * std::log10(sg / sr) - 10.0 * std::log10(gt / rt);
@@ -213,11 +222,19 @@ void FindSpots(SoloMap& m)
             bands.push_back({HzOfMidi(kSpotLoMidi + 0.5 * i), HzOfMidi(kSpotLoMidi + 0.5 * (i + w))});
     const size_t W = kSpotQ + 1;
     std::vector<double> colG(bands.size() * W), colR(bands.size() * W);
+    // iteration 7: the unsharpened share's guitar per band too (a spot's keep must hold by it as well, kSpotPlainKeepDb)
+    const bool plain = m.plainG.size() == m.spotG.size();
+    double pt = 0;
+    if (plain)
+        for (int q = 0; q < kSpotQ; ++q) pt += m.plainG[size_t(q) * (kB + 1) + kB];
+    std::vector<double> colP(plain ? bands.size() * W : 0);
     for (size_t i = 0; i < bands.size(); ++i) {
         const BandBins b = BandOf(bands[i].lo, bands[i].hi);
         BandColumn(m.spotG, b, colG.data() + i * W);
         BandColumn(m.spotR, b, colR.data() + i * W);
+        if (plain) BandColumn(m.plainG, b, colP.data() + i * W);
     }
+    const double needP = pt * std::pow(10.0, kSpotPlainKeepDb / 10.0);
     // Iteration 6: the spots stand apart. Iteration 5's spots often touched (three boxes edge to edge in one row read as
     // one strip cut into three), and spots 2 and 3 fell back to any box when nothing else kept the tone (4 of 39 spots
     // isolated less than the plain mix, 3 kept less than -12 dB of the guitar). Now a later spot is at least
@@ -234,18 +251,22 @@ void FindSpots(SoloMap& m)
         }
         return true;
     };
-    const double needG = gt * std::pow(10.0, kSpotMinKeepDb / 10.0);   // the guitar a box must keep (estimated)
     for (int pass = 0; pass < kMapSpots; ++pass) {
+        // the guitar a box must keep (estimated); iteration 7: spots 2 and 3 more (kSpotMinKeep23Db)
+        const double needG = gt * std::pow(10.0, (pass == 0 ? kSpotMinKeepDb : std::max(kSpotMinKeepDb, kSpotMinKeep23Db)) / 10.0);
         double best = pass == 0 ? 0.0 : (rt > 0 ? (gt / rt) * std::pow(10.0, kSpotMinGainDb / 10.0) : 0.0);
         bool found = false;
         MapSpot bs;
         for (size_t i = 0; i < bands.size(); ++i) {
             const double* cg = colG.data() + i * W;
             const double* cr = colR.data() + i * W;
+            const double* cp = plain ? colP.data() + i * W : nullptr;
             if (kRestPow * gt + cg[kSpotQ] < needG) continue;   // even the whole width of this band keeps too little
+            if (cp && kRestPow * pt + cp[kSpotQ] < needP) continue;
             for (size_t j = 0; j < pans.size(); ++j) {
                 const double sg = kRestPow * gt + PanSum(cg, pans[j]);
                 if (sg < needG) continue;
+                if (cp && kRestPow * pt + PanSum(cp, pans[j]) < needP) continue;
                 const double sr = kRestPow * rt + PanSum(cr, pans[j]);
                 const double v = sg / sr;   // the ratio (no log in the inner loop)
                 if (v <= best) continue;
@@ -261,6 +282,11 @@ void FindSpots(SoloMap& m)
         }
         if (!found) break;   // nothing else keeps the tone and isolates: fewer spots
         bs.gainDb = 10.0 * std::log10(best) - grr0;
+        bs.selGainDb = bs.gainDb;
+        bs.selKeepDb = bs.keepDb;
+        // iteration 7: what the map shows for a spot is what the readout would say for that box
+        double g = 0, k = 0;
+        if (EstimateRegionGain(m, bs.lowHz, bs.highHz, bs.panLo, bs.panHi, g, &k)) { bs.gainDb = g; bs.keepDb = k; }
         m.spots.push_back(bs);
     }
 }
@@ -400,11 +426,14 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     auto spotsFrom = [&](const std::vector<float>& frameShare, bool sharpen, bool numbered = true) {
         const auto ts = Clock::now();
         std::vector<double> g(size_t(kSpotQ) * kB, 0.0), rr(size_t(kSpotQ) * kB, 0.0);
+        // iteration 7: the unsharpened guitar (the spots' second keep check) and the readout's estimate (log-odds lifted)
+        std::vector<double> gp(sharpen ? size_t(kSpotQ) * kB : 0, 0.0), g2(gp.size(), 0.0), r2(gp.size(), 0.0);
         const double a = kSpotSharpen;
-        float lut[1025];   // the sharpened share on a 1/1024 grid (the logistic is smooth; the error is < 0.002)
+        float lut[1025], lut2[1025];   // the sharpened share on a 1/1024 grid (the logistic is smooth; the error is < 0.002)
         for (int t = 0; t <= 1024; ++t) {
             const double x = std::clamp(t / 1024.0, 1e-4, 1.0 - 1e-4);
             lut[t] = sharpen ? float(1.0 / (1.0 + std::pow((1.0 - x) / x, a))) : float(t / 1024.0);
+            lut2[t] = float(1.0 / (1.0 + std::pow((1.0 - x) / x, a) * std::exp(-a * kReadoutLift)));
         }
         const bool have = frameShare.size() == size_t(F) * kB;
         for (int f = 0; f < F; ++f)
@@ -416,14 +445,24 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
                 const size_t j = size_t(panQ[i]) * kB + k;
                 g[j] += sh * p;
                 rr[j] += (1.0 - sh) * p;
+                if (sharpen) {
+                    const double s2 = lut2[int(raw * 1024.0 + 0.5)];
+                    gp[j] += raw * p;
+                    g2[j] += s2 * p;
+                    r2[j] += (1.0 - s2) * p;
+                }
             }
-        m.spotG.assign(size_t(kSpotQ) * (kB + 1), 0.0);
-        m.spotR.assign(size_t(kSpotQ) * (kB + 1), 0.0);
-        for (int q = 0; q < kSpotQ; ++q)
-            for (int k = 0; k < kB; ++k) {
-                m.spotG[size_t(q) * (kB + 1) + k + 1] = m.spotG[size_t(q) * (kB + 1) + k] + g[size_t(q) * kB + k];
-                m.spotR[size_t(q) * (kB + 1) + k + 1] = m.spotR[size_t(q) * (kB + 1) + k] + rr[size_t(q) * kB + k];
-            }
+        auto cumulate = [&](const std::vector<double>& src, std::vector<double>& dst) {
+            if (src.empty()) { dst.clear(); return; }
+            dst.assign(size_t(kSpotQ) * (kB + 1), 0.0);
+            for (int q = 0; q < kSpotQ; ++q)
+                for (int k = 0; k < kB; ++k) dst[size_t(q) * (kB + 1) + k + 1] = dst[size_t(q) * (kB + 1) + k] + src[size_t(q) * kB + k];
+        };
+        cumulate(g, m.spotG);
+        cumulate(rr, m.spotR);
+        cumulate(gp, m.plainG);
+        cumulate(g2, m.readG);
+        cumulate(r2, m.readR);
         if (numbered) FindSpots(m);
         else m.spots.clear();
         m.spotSeconds = std::chrono::duration<double>(Clock::now() - ts).count();

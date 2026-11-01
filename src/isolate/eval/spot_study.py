@@ -20,9 +20,11 @@ least 0.24 wide) is scored twice:
 Selection rules for spot 1: the best estimated gain among the boxes whose estimated keep is at least K dB.
 The per-track grids are cached in --work (spot_study_*.npz); delete it afterwards.
 
-Usage: evalvenv\\Scripts\\python.exe src\\isolate\\eval\\spot_study.py --exe build\\riffrider.exe --work <tmp dir> [--dev] [--i6]
+Usage: evalvenv\\Scripts\\python.exe src\\isolate\\eval\\spot_study.py --exe build\\riffrider.exe --work <tmp dir> [--dev] [--i6 | --i7]
 --i6 (iteration 6): the tables of results/spot_study.md's iteration 6 section instead (spots 2 / 3 rules, readout error,
 the map's last pass with the trees only on the loud bin-frames).
+--i7 (iteration 7): the spots' second keep check (the unsharpened share) and spots 2 / 3 keep floor; the readout's estimate
+with the share's log-odds lifted before the sharpening (SoloMap.h kSpotPlainKeepDb, kSpotMinKeep23Db, kReadoutLift).
 """
 import argparse, glob, json, os, re, sys, tempfile, shutil
 import numpy as np
@@ -298,18 +300,81 @@ def iteration6(est, data):
                                                                                 v[:, 0].mean(), v[:, 1].mean(), (v[:, 0] > 5).sum(), len(v)))
 
 
+def spots_i7(est, eg, ek, ekp, K=-7.5, K23=-6.0, Kp=-14.0, gmin=3.0, gap_semis=2.0, gap_pan=0.16, n=3):
+    """Iteration 7 (SoloMap.cpp FindSpots): as iteration 6, and every spot also keeps at least Kp by the UNsharpened share
+    (ekp), spots 2 and 3 at least K23 by the sharpened one."""
+    bl, bh = 12 * np.log2(est.bl), 12 * np.log2(est.bh)
+    pl = np.array([p[0] for p in est.pans]); ph = np.array([p[1] for p in est.pans])
+    ok = ekp >= Kp if Kp is not None else np.ones(eg.shape, bool)
+    out = []
+    for k in range(n):
+        sc = np.where(ok & (ek >= (K if k == 0 else max(K, K23))) & (eg >= (gmin if k else -1e9)), eg, -1e9)
+        i, j = np.unravel_index(int(np.argmax(sc)), sc.shape)
+        if sc[i, j] <= -1e8:
+            break
+        out.append((i, j))
+        fs = (bl[:, None] >= bh[i] + gap_semis) | (bh[:, None] <= bl[i] - gap_semis)
+        ps = (pl[None, :] >= ph[j] + gap_pan - 1e-9) | (ph[None, :] <= pl[j] - gap_pan + 1e-9)
+        ok = ok & (fs | ps)
+    return out
+
+
+def iteration7(est, data):
+    """Iteration 7 tables: the spot rules (a second keep check by the unsharpened share, spots 2 / 3 keep -6 dB) and the
+    readout's estimate with the share's log-odds lifted before the sharpening."""
+    lg = lambda x: np.log(np.clip(x, 1e-4, 1 - 1e-4) / (1 - np.clip(x, 1e-4, 1 - 1e-4)))
+    sg = lambda x: 1 / (1 + np.exp(-x))
+    rules = {"iteration 6": dict(K23=-7.5, Kp=None), "spots 2 / 3 keep -6 dB": dict(Kp=None), "unsharpened keep >= -14 dB": dict(K23=-7.5),
+             "iteration 7 (both)": {}, "both, unsharpened >= -13 dB": dict(Kp=-13.0), "both, spot 1 keeps -7.3 dB": dict(K=-7.3)}
+    rows = {k: [] for k in rules}
+    lifts = (0.0, 0.25, 0.5, 0.75, 1.0)
+    err = {L: ([], []) for L in lifts}
+    for name, npz in data:
+        z = dict(np.load(npz))
+        P, q, tg, tk = z["P"].astype(np.float64), z["q"].astype(int), z["tg"], z["tk"]
+        sh = z["share"].astype(np.float64)
+        eg, ek = est(P, q, sg(4.5 * lg(sh)))
+        _, ekp = est(P, q, sh)
+        for k, r in rules.items():
+            rows[k].append([(tg[i, j], tk[i, j]) for i, j in spots_i7(est, eg, ek, ekp, **r)])
+        sp = spots_i7(est, eg, ek, ekp)
+        i, j = np.unravel_index(int(np.argmax(np.where(tk >= -6, tg, -1e9))), tg.shape)
+        for L in lifts:
+            e2, _ = est(P, q, sg(4.5 * (lg(sh) + L)))
+            err[L][0].extend(abs(e2[x] - tg[x]) for x in sp)
+            err[L][1].append(abs(e2[i, j] - tg[i, j]))
+    print("| spots rule | spots | spot 1 gain / keep | above +5 dB | min keep | spots 2 and 3 gain | below 0 dB | under -12 dB kept |")
+    print("|---|---|---|---|---|---|---|---|")
+    for k, v in rows.items():
+        s23 = np.array([x for t in v for x in t[1:]])
+        s1 = np.array([t[0] for t in v])
+        allk = [x[1] for t in v for x in t]
+        print("| %s | %d | %+.2f / %.2f | %d of %d | %.1f | %+.2f | %d | %d |" % (k, sum(len(t) for t in v), s1[:, 0].mean(), s1[:, 1].mean(), (s1[:, 0] > 5).sum(),
+                                                                         len(s1), min(allk), s23[:, 0].mean(), sum(x[0] <= 0 for t in v for x in t),
+                                                                         sum(x[1] < -12 for t in v for x in t)))
+    print()
+    print("| readout: log-odds lift | spots (iteration 7) | (p6) boxes | pooled |")
+    print("|---|---|---|---|")
+    for L, (a, b) in err.items():
+        print("| %+.2f | %.2f over %d | %.2f over %d | %.2f |" % (L, np.mean(a), len(a), np.mean(b), len(b), np.mean(a + b)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default="build/riffrider.exe")
     ap.add_argument("--work", required=True)
     ap.add_argument("--dev", action="store_true", help="the dev windows of the full songs instead of the eval excerpts")
     ap.add_argument("--i6", action="store_true", help="iteration 6 tables (spots 2 / 3, readout, the map's loud-only last pass)")
+    ap.add_argument("--i7", action="store_true", help="iteration 7 tables (the spots' second keep check, the readout's lift)")
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
     est = Est()
     data = collect(a, est)
     if a.i6:
         iteration6(est, data)
+        return
+    if a.i7:
+        iteration7(est, data)
         return
     Ks = (-12, -10, -9, -8.5, -8, -7.5)
     res = {}

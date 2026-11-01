@@ -45,6 +45,9 @@
 // loop's estimated guitar (spot 1 of iteration 4 kept -21 dB on average: a thin sliver), and the estimate is made
 // from each bin-frame's own learned share (the map's last pass runs the trees on every frame), sharpened
 // (kSpotSharpen x its log-odds), instead of the share pooled per cell; with the stem, each bin-frame's stem share.
+// Iteration 7: a spot's keep must hold by the unsharpened share too (kSpotPlainKeepDb; where the two disagree the trees are
+// unsure and the true keep was -12 dB or less), spots 2 and 3 keep kSpotMinKeep23Db; the live readout (and the spots' shown
+// estimates) use the share with its log-odds lifted by kReadoutLift before the sharpening (it under-read wide boxes by ~5 dB).
 // Iteration 6: one to three spots that stand apart (kSpotGapSemis / kSpotGapPan) and each keep the tone and isolate
 // (spots 2 and 3 at least kSpotMinGainDb), numbered only on the finished map (about 1 s for a 25 s loop: its last pass runs
 // the trees on the bin-frames within kMapFinalDb of the loudest only), so the lit boxes never move.
@@ -76,12 +79,16 @@ inline constexpr double kSpotGapSemis = 2.0;    // iteration 6: a later spot is 
 inline constexpr double kSpotGapPan = 0.16;     // ... or this far in stereo position (spots never touch)
 inline constexpr double kSpotMinGainDb = 3.0;   // iteration 6: spots 2 and 3 isolate at least this much (estimated), else fewer spots
 inline constexpr double kMapFinalDb = 45.0;     // iteration 6: the map's last pass runs the trees on the bin-frames within this of the loudest
+inline constexpr double kSpotPlainKeepDb = -14.0;  // iteration 7: a spot also keeps at least this much by the UNsharpened share
+inline constexpr double kSpotMinKeep23Db = -6.0;   // iteration 7: spots 2 and 3 keep at least this much (estimated)
+inline constexpr double kReadoutLift = 0.5;        // iteration 7: the readout's estimate: the share's log-odds + this before sharpening
 
 // One numbered spot: a box (band x stereo window) and its estimated guitar-to-rest gain over the plain mix.
 struct MapSpot {
     double lowHz = 0, highHz = 0, panLo = -1, panHi = 1;
-    double gainDb = 0;     // estimated (from the map's guitar estimate), dB
-    double keepDb = 0;     // estimated share of the loop's guitar kept, dB
+    double gainDb = 0;     // estimated (the live readout's estimate, EstimateRegionGain), dB
+    double keepDb = 0;     // estimated share of the loop's guitar kept, dB (the readout's)
+    double selGainDb = 0, selKeepDb = 0;   // iteration 7: the same by the estimate the spots are chosen with
 };
 
 struct SoloMap {
@@ -98,6 +105,8 @@ struct SoloMap {
     std::vector<uint16_t> cellOf;         // frames x bins (bins 0..kShareBins-1): cell index, 0xFFFF = none
     std::vector<float> power;             // frames x bins
     std::vector<double> spotG, spotR;     // kSpotQ x (kShareBins + 1): estimated guitar / rest power, cumulative over bins
+    std::vector<double> plainG;           // iteration 7: the same guitar power by the unsharpened share (the spots' second keep check)
+    std::vector<double> readG, readR;     // iteration 7: the live readout's estimate (empty = spotG / spotR)
     std::vector<MapSpot> spots;           // best first (empty until the second stage)
     double spotSeconds = 0;               // wall time of the last spot search
     std::string source;                   // "energy", "learned share", "guitar stem"

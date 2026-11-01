@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <vector>
 
 namespace rm::isolate {
@@ -793,7 +794,9 @@ void MapView::paint(wxDC& dc)
                 }
             }
         }
-        const bool faint = dragging && !full;
+        // Iteration 7: also in the readout screenshots (the drag's state without the pointer), where a lit spot 1 read
+        // stronger than the player's own box.
+        const bool faint = (dragging || m_forceReadout) && !full;
         for (size_t i = 0; i < sp.size(); ++i) {
             const SpotPx& r = sp[i];
             if (!r.shown) continue;
@@ -809,7 +812,7 @@ void MapView::paint(wxDC& dc)
         // (weighted most), the drawn box's edges and handles (a number there would take the handle's clicks), the plot's
         // border.
         const double tolE = FromDIP(9);
-        auto cover = [&](const wxRect2DDouble& b, int self, double selfW) {
+        auto cover = [&](const wxRect2DDouble& b, int self, double selfW, int ownBadge = -1) {
             auto inter = [&](double x0, double y0, double x1, double y1) {
                 return std::max(0.0, std::min(b.m_x + b.m_width, x1) - std::max(b.m_x, x0)) * std::max(0.0, std::min(b.m_y + b.m_height, y1) - std::max(b.m_y, y0));
             };
@@ -818,8 +821,12 @@ void MapView::paint(wxDC& dc)
                 if (!sp[j].shown) continue;
                 c += (int(j) == self ? selfW : 1.0) * inter(sp[j].x0 - 2, sp[j].y0 - 2, sp[j].x1 + 2, sp[j].y1 + 2);
             }
-            for (const wxRect& pb : m_badges)
-                if (!pb.IsEmpty()) c += 20.0 * inter(pb.x - 2, pb.y - 2, pb.GetRight() + 3, pb.GetBottom() + 3);
+            for (size_t j = 0; j < m_badges.size(); ++j) {
+                const wxRect& pb = m_badges[j];
+                if (pb.IsEmpty()) continue;
+                if (int(j) == ownBadge) c += 20.0 * inter(pb.x + 1, pb.y + 1, pb.GetRight(), pb.GetBottom());   // may touch its own number
+                else c += 20.0 * inter(pb.x - 2, pb.y - 2, pb.GetRight() + 3, pb.GetBottom() + 3);
+            }
             if (!full) {
                 c += 20.0 * inter(rx0 - tolE, ry0 - tolE, rx0 + tolE, ry1 + tolE) + 20.0 * inter(rx1 - tolE, ry0 - tolE, rx1 + tolE, ry1 + tolE);
                 c += 20.0 * inter(rx0 - tolE, ry0 - tolE, rx1 + tolE, ry0 + tolE) + 20.0 * inter(rx0 - tolE, ry1 - tolE, rx1 + tolE, ry1 + tolE);
@@ -837,9 +844,27 @@ void MapView::paint(wxDC& dc)
             const std::pair<double, double> at[] = {{r.x0 - o, r.y0 - o}, {r.x0 - o, r.y1 + o}, {r.x1 + o, r.y0 - o}, {r.x1 + o, r.y1 + o},
                                                     {mx, r.y0 - o}, {mx, r.y1 + o}, {r.x0 - o, 0.5 * (r.y0 + r.y1)}, {r.x1 + o, 0.5 * (r.y0 + r.y1)},
                                                     {r.x0 + o, r.y0 + o}, {r.x0 + o, r.y1 - o}, {r.x1 - o, r.y0 + o}};
+            // Iteration 7: a number reads as its own box's: a place where another box is about as near costs too (two boxes
+            // one above the other had numbers 1 and 2 on the corners between them, each as near the other box).
+            auto boxGap = [](const wxRect2DDouble& q, const SpotPx& o) {
+                const double dx = std::max({0.0, o.x0 - (q.m_x + q.m_width), q.m_x - o.x1});
+                const double dy = std::max({0.0, o.y0 - (q.m_y + q.m_height), q.m_y - o.y1});
+                return std::hypot(dx, dy);
+            };
+            auto nearOther = [&](const wxRect2DDouble& q) {
+                const double own = boxGap(q, r), margin = FromDIP(10);
+                double c = 0;
+                for (size_t j = 0; j < sp.size(); ++j) {
+                    if (j == i || !sp[j].shown) continue;
+                    const double d = boxGap(q, sp[j]);
+                    if (d < own + margin) c += 60.0 * (own + margin - d);
+                }
+                return c;
+            };
             double cx = at[8].first, cy = at[8].second, best = 1e30;
             for (const auto& [ax, ay] : at) {
-                const double c = cover(wxRect2DDouble(ax - rad, ay - rad, 2 * rad, 2 * rad), int(i), 0.0);
+                const wxRect2DDouble q(ax - rad, ay - rad, 2 * rad, 2 * rad);
+                const double c = cover(q, int(i), 0.0) + nearOther(q);
                 if (c < best - 1e-9) { best = c; cx = ax; cy = ay; }
                 if (c <= 0) break;
             }
@@ -873,18 +898,53 @@ void MapView::paint(wxDC& dc)
             auto inPlot = [&](const wxRect2DDouble& q) {
                 return q.m_x >= pr.x && q.m_x + q.m_width <= pr.GetRight() && q.m_y >= pr.y && q.m_y + q.m_height <= pr.GetBottom();
             };
+            // Iteration 7: the caption must read as number 1's. Clear of the others was not enough: placed further out it
+            // sat 6 px from number 2 and 57 px from number 1 ("start here 2"), or just beside box 3. So a place costs its
+            // distance from number 1, and much more when another number or box is not clearly further from it than 1 is.
+            auto gapOf = [](const wxRect2DDouble& q, double x0, double y0, double x1, double y1) {
+                const double dx = std::max({0.0, x0 - (q.m_x + q.m_width), q.m_x - x1});
+                const double dy = std::max({0.0, y0 - (q.m_y + q.m_height), q.m_y - y1});
+                return std::hypot(dx, dy);
+            };
+            const double margin = FromDIP(14);
+            auto ambiguity = [&](const wxRect2DDouble& q) {
+                const double own = gapOf(q, b1.x, b1.y, b1.GetRight() + 1, b1.GetBottom() + 1);
+                double c = 2.0 * own;
+                for (size_t j = 1; j < sp.size(); ++j) {
+                    if (j < m_badges.size() && !m_badges[j].IsEmpty()) {
+                        const wxRect& o = m_badges[j];
+                        const double d = gapOf(q, o.x, o.y, o.GetRight() + 1, o.GetBottom() + 1);
+                        if (d < own + margin) c += 60.0 * (own + margin - d);
+                    }
+                    if (sp[j].shown) {
+                        const double d = gapOf(q, sp[j].x0, sp[j].y0, sp[j].x1, sp[j].y1);
+                        if (d < own + margin) c += 60.0 * (own + margin - d);
+                    }
+                }
+                return c;
+            };
             double tx = at[0].first, ty = at[0].second, best = 1e30;
             for (const auto& [ax, ay] : at) {
                 const wxRect2DDouble q = rectAt(ax, ay);
-                const double c = cover(q, 0, 0.02) + (inPlot(q) ? 0.0 : 1e7);   // over its own box only when nothing else is free
+                // over its own box only when nothing else is free
+                const double c = cover(q, 0, 0.02, 0) + ambiguity(q) + (inPlot(q) ? 0.0 : 1e7);
                 if (c < best - 1e-9) { best = c; tx = ax; ty = ay; }
-                if (c <= 0) break;
             }
             tx = std::clamp(tx, double(pr.x) + pad, pr.GetRight() - cw - pad);
             ty = std::clamp(ty, double(pr.y) + FromDIP(2), pr.GetBottom() - chh - FromDIP(2));
             m_caption = wxRect(int(tx - pad), int(ty) - FromDIP(2), int(cw + 2 * pad), int(chh) + FromDIP(4));
-            m_captionClear = cover(rectAt(tx, ty), 0, 0.0) <= 0;   // covers no other spot, no number, no handle
+            // covers no other spot, no number, no handle, and (iteration 7) no other number or box is about as near as number 1
+            const wxRect2DDouble cq = rectAt(tx, ty);
+            const double own = gapOf(cq, b1.x, b1.y, b1.GetRight() + 1, b1.GetBottom() + 1);
+            m_captionClear = cover(cq, 0, 0.0, 0) <= 0 && ambiguity(cq) <= 2.0 * own + 1e-9;
+            if (own > FromDIP(3)) {   // not touching its number: a short leader to it
+                gc->SetPen(wxPen(A(kSpotC, 200), FromDIP(1)));
+                const double ex = std::clamp(bx, cq.m_x, cq.m_x + cq.m_width), ey = std::clamp(by, cq.m_y, cq.m_y + cq.m_height);
+                const double d = std::hypot(bx - ex, by - ey);
+                if (d > rad) gc->StrokeLine(ex, ey, bx + (ex - bx) * rad / d, by + (ey - by) * rad / d);
+            }
             ui::FillRoundRect(gc.get(), m_caption, FromDIP(3), wxColour(6, 7, 10, 210));
+            gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
             gc->DrawText(cap, tx, ty);
             // Iteration 5: the readout for box 1 on the line above the plot (where a drawn box's edge tags go), so a fresh
             // load says what box 1 does before anything is drawn. Iteration 6: with the box's edges (notes and Hz, stereo).
@@ -1002,12 +1062,39 @@ void MapView::paint(wxDC& dc)
             gc->GetTextExtent(l4, &w4, &h4);
             const double pad = FromDIP(8), w = std::max({w1, w2, w3, w4}) + 2 * pad, h = h1 + h2 + h3 + h4 + 2 * pad + FromDIP(6);
             // beside the box (right, else left), at its top, inside the plot; under or over it when neither side has room
-            double bx = xh + FromDIP(12);
-            if (bx + w > pr.GetRight() - FromDIP(2)) bx = xl - FromDIP(12) - w;
-            if (bx < pr.x + FromDIP(2)) bx = std::clamp(xl, double(pr.x) + FromDIP(2), pr.GetRight() - w - FromDIP(2));
-            double by = std::clamp(yt, double(pr.y) + FromDIP(2), pr.GetBottom() - h - FromDIP(2));
-            if (bx < xh && bx + w > xl)
-                by = yb + FromDIP(10) + h <= pr.GetBottom() ? yb + FromDIP(10) : std::max(double(pr.y) + FromDIP(2), yt - h - FromDIP(10));
+            // Iteration 7: of the places beside, under and over the box, the one that covers least of the box itself and
+            // of the spots (a callout over spot 1 hid it on one song), the plot's edges kept.
+            const double m2 = FromDIP(2), g = FromDIP(12), rxa = std::min(xl, xh), rxb = std::max(xl, xh);
+            auto clampX = [&](double x) { return std::clamp(x, double(pr.x) + m2, std::max(double(pr.x) + m2, pr.GetRight() - w - m2)); };
+            auto clampY = [&](double y) { return std::clamp(y, double(pr.y) + m2, std::max(double(pr.y) + m2, pr.GetBottom() - h - m2)); };
+            const std::pair<double, double> cand[] = {
+                {rxb + g, yt}, {rxa - g - w, yt}, {rxb + g, yb - h}, {rxa - g - w, yb - h}, {rxb + g, 0.5 * (yt + yb - h)},
+                {rxa - g - w, 0.5 * (yt + yb - h)}, {rxa, yb + FromDIP(10)}, {rxa, yt - h - FromDIP(10)}, {rxb - w, yb + FromDIP(10)},
+                {rxb - w, yt - h - FromDIP(10)}};
+            auto ov = [](double x0, double y0, double x1, double y1, double a0, double b0, double a1, double b1) {
+                return std::max(0.0, std::min(x1, a1) - std::max(x0, a0)) * std::max(0.0, std::min(y1, b1) - std::max(y0, b0));
+            };
+            auto costAt = [&](double cx, double cy) {
+                double c = 4.0 * ov(cx, cy, cx + w, cy + h, rxa - FromDIP(6), yt - FromDIP(6), rxb + FromDIP(6), yb + FromDIP(6));
+                for (const wxRect& sr : m_spotRects)
+                    if (!sr.IsEmpty()) c += ov(cx, cy, cx + w, cy + h, sr.x - 3, sr.y - 3, sr.GetRight() + 4, sr.GetBottom() + 4);
+                return c;
+            };
+            double bx = 0, by = 0, bestC = 1e300;
+            for (size_t k = 0; k < std::size(cand); ++k) {
+                const double cx = clampX(cand[k].first), cy = clampY(cand[k].second);
+                const double c = costAt(cx, cy) + 1e-3 * double(k);   // the earlier places when equal
+                if (c < bestC) { bestC = c; bx = cx; by = cy; }
+            }
+            if (bestC >= 1.0) {   // nothing beside the box is free: the free place in the plot nearest the box
+                const double step = FromDIP(12), mx = 0.5 * (rxa + rxb), my = 0.5 * (yt + yb);
+                double bestG = 1e300;
+                for (double cy = pr.y + m2; cy + h <= pr.GetBottom() - m2; cy += step)
+                    for (double cx = pr.x + m2; cx + w <= pr.GetRight() - m2; cx += step) {
+                        const double gc2 = costAt(cx, cy) + 0.05 * std::hypot(cx + 0.5 * w - mx, cy + 0.5 * h - my);
+                        if (gc2 < bestG) { bestG = gc2; bx = cx; by = cy; }
+                    }
+            }
             m_readout = wxRect(int(bx), int(by), int(w), int(h));
             ui::FillRoundRect(gc.get(), m_readout, FromDIP(5), wxColour(6, 7, 10, 228), ui::C(v.color, 200));
             double ty = by + pad;

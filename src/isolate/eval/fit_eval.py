@@ -78,6 +78,8 @@ as the real panel lays it out with its guidance), no model and with the app's gu
 Iteration 6 checks: the map layout on every whole-window screenshot (map_pixels.layout_problems: no spot number over
 another spot or number, spot 1's caption over neither, boxes at least 6 px apart), and every spot above the plain mix
 keeping at least -12 dB of the guitar (strict; the spots now number one to three).
+Iteration 7: the layout check also fails a caption that does not read as number 1's (more than 8 px from it, or another
+number or box within 10 px of being as near) and a readout callout over a spot's box.
 
 True played notes: multi-pitch analysis of the TRUE guitar stem (CQT, 8 harmonics, up to 5 notes per frame by
 iterative harmonic subtraction); a note counts when it is one of the frame's notes in at least 8 % of the active
@@ -937,7 +939,8 @@ def write_table(rows, out):
     if have("map") and all("layout_nomodel" in r["map"] for r in rows):   # iteration 6
         bad = [(r["track"], r["map"]["layout_nomodel"]) for r in rows if r["map"]["layout_nomodel"]]
         checks.append(("map layout (whole window at 1600x900, fresh load, no model): no number over another spot or number, the caption over "
-                       "neither, boxes at least 6 px apart, on every excerpt", not bad,
+                       "neither, boxes at least 6 px apart; iteration 7: the caption within 8 px of number 1 and no other number or box within "
+                       "10 px of being as near, on every excerpt", not bad,
                        "%d of %d clear%s" % (n - len(bad), n, "".join("; %s: %s" % (t, ", ".join(p)) for t, p in bad))))
         info.append(("map: spots shown per excerpt (no model)", " ".join(str(r["map"]["spots_shown_nomodel"]) for r in rows)))
     if have("s1"):
