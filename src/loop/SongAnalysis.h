@@ -4,12 +4,14 @@
 //  * tempo + beat tracking (spectral-flux onset envelope, autocorrelation
 //    tempo estimate, Ellis-style dynamic-programming beat tracker, then a
 //    local linear fit so beat spacing is jitter-free)
-//  * meter (3/4 or 4/4 from beat-synchronous accents) and bar grid (downbeat phase from low-frequency onsets + harmonic change)
-//  * automatic song sections (bar-synchronous chroma/timbre self-similarity,
-//    checkerboard novelty, repeated parts get the same letter: A B A B C ...)
+//  * meter (3/4 or 4/4 from beat-synchronous accents) and bar grid (downbeat phase: where the short-range
+//    change, chord changes and low-band onsets are strongest; loop/SongSections.*)
+//  * automatic song sections (loop/SongSections.*: boundaries on bar lines from boosted trees on beat
+//    novelty features, Intro / Outro for noise at the ends, repeated parts share a letter, Solo)
 //
 // Pure computation, no wx. Runs on a worker thread (~0.5 s for a 4 min song).
 #include "audio/AudioTypes.h"
+#include "loop/SongSections.h"
 
 #include <string>
 #include <vector>
@@ -40,6 +42,18 @@ struct SongAnalysis {
     double beatFrames() const;      // median beat length in frames
 };
 
-SongAnalysis AnalyzeSong(const AudioData& audio);
+// Beat-synchronous features behind the sections (one row per beat of SongAnalysis::beats).
+// Filled on request for the dev tools (--sections-batch); the app never asks for them.
+struct SongFeatures {
+    std::vector<std::vector<double>> chroma;   // 12 pitch classes, unit length
+    std::vector<std::vector<double>> mfcc;     // 20 MFCC (40 log-mel bands 40 Hz .. 10 kHz)
+    std::vector<std::vector<double>> pitch;    // 60 semitone bands MIDI 36 .. 95, dB
+    std::vector<std::vector<double>> spread;   // 12: spread (std) of the frame MFCC 1..12 inside the beat
+    std::vector<std::vector<double>> motion;   // 16: frame-to-frame change (MFCC, semitone bands), band peakiness
+    std::vector<double> lowOnset, onset;       // low-band and full-band onset strength at the beat
+    SectionDebug debug;                        // the section trees' inputs and outputs
+};
+
+SongAnalysis AnalyzeSong(const AudioData& audio, SongFeatures* features = nullptr);
 
 } // namespace rm

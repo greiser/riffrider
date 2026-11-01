@@ -9,12 +9,15 @@
 #include "loop/LoopLane.h"
 #include "loop/LoopRange.h"
 #include "loop/LoopSidePanel.h"
+#include "loop/SongSections.h"
 #include "waveform/WaveformPanel.h"
 
 #include <wx/event.h>
 #include <wx/toplevel.h>
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <string>
 
 namespace rm {
@@ -268,9 +271,106 @@ int RunLoopSelfTest(LoopControls& L)
                 "move that would cover a section is refused", ok, 0);
         Log("selftest: refused: %s", err.c_str());
         (void)before;
-        while (!L.sections().empty()) L.removeSection(0);
-        for (const auto& sec0 : saved) L.addSection(sec0.name, sec0.a, sec0.b);
+        L.setSections(saved);
         L.setZeroCross(zc);
+    }
+
+    // 9c. the eigen solver behind the section labels: A v = lambda v, ascending, orthonormal
+    {
+        const int n = 60;
+        std::vector<double> a(size_t(n * n));
+        uint32_t seed = 12345;
+        auto rnd = [&] { seed = seed * 1664525u + 1013904223u; return double(seed >> 8) / 16777216.0 - 0.5; };
+        for (int i = 0; i < n; ++i)
+            for (int j = i; j < n; ++j) a[size_t(i * n + j)] = a[size_t(j * n + i)] = rnd();
+        std::vector<double> ev;
+        std::vector<std::vector<double>> V;
+        SymmetricEigen(a, n, ev, V);
+        double worst = 0, orth = 0;
+        bool sorted = true;
+        for (int q = 0; q < n; ++q) {
+            if (q && ev[size_t(q)] < ev[size_t(q - 1)]) sorted = false;
+            for (int i = 0; i < n; ++i) {
+                double r = -ev[size_t(q)] * V[size_t(q)][size_t(i)];
+                for (int j = 0; j < n; ++j) r += a[size_t(i * n + j)] * V[size_t(q)][size_t(j)];
+                worst = std::max(worst, std::abs(r));
+            }
+            for (int p = 0; p <= q; ++p) {
+                double d = 0;
+                for (int i = 0; i < n; ++i) d += V[size_t(p)][size_t(i)] * V[size_t(q)][size_t(i)];
+                orth = std::max(orth, std::abs(d - (p == q ? 1.0 : 0.0)));
+            }
+        }
+        T.check(sorted && worst < 1e-9 && orth < 1e-9, "symmetric eigen solver: residual and orthonormality below 1e-9",
+                long(std::max(worst, orth) * 1e12), 1000);
+    }
+    {
+        // The compiled section trees give the training script's probabilities on its reference rows.
+        const double d = SectionTreesSelfCheck();
+        T.check(d < 1e-9, "section trees: probabilities match the training script (sections_train.py) within 1e-9", long(d * 1e12), 1000);
+    }
+
+    // 9b. re-detecting never replaces or cuts a section you saved, typed, renamed or resized
+    {
+        const std::vector<Section> saved = L.sections();
+        L.setSections({});
+        L.detectSections();
+        const auto det = L.sections();
+        bool allDetected = !det.empty();
+        for (const auto& s : det) allDetected = allDetected && s.detected;
+        T.check(allDetected && det.size() >= 3, "detect on an empty list: every section is marked detected", long(det.size()), 3);
+        if (det.size() >= 3) {
+            L.renameSection(0, "My intro");                                                  // renamed
+            const int moved = L.setSectionRange(1, det[1].a + int64_t(beat), det[1].b);      // typed / resized
+            const int64_t half = (det[2].a + det[2].b) / 2;
+            L.addSection("Mine", half, std::min(L.length(), det[2].b + (det[2].b - det[2].a) / 2));   // saved, across a boundary
+            std::vector<Section> mine;
+            for (const auto& s : L.sections()) if (!s.detected) mine.push_back(s);
+            T.check(mine.size() == 3, "renamed, resized and saved sections are yours", long(mine.size()), 3);
+            (void)moved;
+            L.detectSections();
+            const auto after = L.sections();
+            long kept = 0, overlaps = 0;
+            for (const auto& m : mine)
+                for (const auto& s : after)
+                    if (!s.detected && s.name == m.name && s.a == m.a && s.b == m.b) { ++kept; break; }
+            int64_t covered = 0;
+            for (const auto& s : after) {
+                if (!s.detected) continue;
+                covered += s.b - s.a;
+                for (const auto& m : mine) if (s.a < m.b && m.a < s.b) ++overlaps;
+            }
+            for (const auto& m : mine) covered += m.b - m.a;
+            T.check(kept == 3, "re-detect keeps every section of yours exactly (name, start, end)", kept, 3);
+            T.check(overlaps == 0, "detected sections only fill the time yours leave free", overlaps, 0);
+            T.check(covered >= L.length() * 9 / 10, "detected sections fill the rest of the song", long(covered / kEngineSampleRate),
+                    long(L.length() * 9 / 10 / kEngineSampleRate));
+            L.detectSections();
+            const auto again = L.sections();
+            bool same = again.size() == after.size();
+            for (size_t k = 0; same && k < again.size(); ++k)
+                same = again[k].name == after[k].name && again[k].a == after[k].a && again[k].b == after[k].b && again[k].detected == after[k].detected;
+            T.check(same, "re-detecting twice changes nothing", long(again.size()), long(after.size()));
+            // Looping a detected section and saving the loop (M / "Save as section") makes that section yours.
+            int pick = -1;
+            for (size_t k = 0; k < again.size() && pick < 0; ++k) if (again[k].detected) pick = int(k);
+            T.check(pick >= 0, "a detected section is left to loop", pick, 0);
+            if (pick >= 0) {
+                const Section before = again[size_t(pick)];
+                L.loopSection(pick, false);
+                const int got = L.addLoopAsSection();
+                const auto now = L.sections();
+                const bool mineNow = got == pick && got < int(now.size()) && !now[size_t(got)].detected &&
+                                     now[size_t(got)].a == before.a && now[size_t(got)].b == before.b && now.size() == again.size();
+                T.check(mineNow, "saving the loop of a detected section makes it yours (no copy, same range)", got, pick);
+                L.detectSections();
+                long keptSaved = 0;
+                for (const auto& s : L.sections())
+                    if (!s.detected && s.name == before.name && s.a == before.a && s.b == before.b) ++keptSaved;
+                T.check(keptSaved == 1, "re-detect keeps the section saved from a detected loop", keptSaved, 1);
+            }
+        }
+        L.setSections(saved);
     }
 
     // 10. Trainer count-in before every pass (one app-wide count-in setting, played by the engine):

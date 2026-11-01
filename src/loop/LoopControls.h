@@ -94,6 +94,7 @@ public:
     // ---- sections ----------------------------------------------------------------
     const std::vector<Section>& sections() const { return m_state.sections; }
     int addSection(const std::string& name, int64_t a, int64_t b);
+    void setSections(std::vector<Section> secs);   // replace the list as given (flags kept; self-tests restore with it)
     int addLoopAsSection();
     void renameSection(int i, const std::string& name);
     void removeSection(int i);
@@ -101,7 +102,9 @@ public:
     int sectionAt(int64_t f) const;
     int activeSection() const;           // section matching the loop exactly, -1 if none
     void splitSectionAt(int64_t f);
-    void detectSections(bool replace);   // (re)create auto sections from the analysis
+    // (Re)create the detected sections from the analysis. Sections you saved or edited are kept as
+    // they are (detected ones fill only the time they leave free); replaceAll drops them too.
+    void detectSections(bool replaceAll = false);
     std::string nextSectionName() const;
 
     // ---- operations ----------------------------------------------------------------

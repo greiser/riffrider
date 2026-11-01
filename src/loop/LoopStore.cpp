@@ -74,6 +74,7 @@ bool LoadSongLoopState(const std::string& pathUtf8, SongLoopState& st)
         sec.name = cfg.Read(g + "name", "").utf8_string();
         cfg.Read(g + "a", &s); sec.a = std::strtoll(s.utf8_str(), nullptr, 10);
         cfg.Read(g + "b", &s); sec.b = std::strtoll(s.utf8_str(), nullptr, 10);
+        sec.detected = cfg.ReadBool(g + "detected", false);
         if (sec.b > sec.a) st.sections.push_back(sec);
     }
     return true;
@@ -105,6 +106,7 @@ bool SaveSongLoopState(const std::string& pathUtf8, const SongLoopState& st)
         cfg.Write(g + "name", wxString::FromUTF8(st.sections[i].name));
         cfg.Write(g + "a", wxString::Format("%lld", static_cast<long long>(st.sections[i].a)));
         cfg.Write(g + "b", wxString::Format("%lld", static_cast<long long>(st.sections[i].b)));
+        cfg.Write(g + "detected", st.sections[i].detected);
     }
     const wxString tmp = wxString::FromUTF8(p) + ".tmp";
     {
