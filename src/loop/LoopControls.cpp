@@ -575,7 +575,7 @@ void LoopControls::detectSections(bool replaceAll)
     std::vector<std::pair<int64_t, int64_t>> mine;
     for (const auto& s : secs) mine.push_back({s.a, s.b});
     std::sort(mine.begin(), mine.end());
-    const int64_t minLen = 2 * int64_t(kEngineSampleRate);     // drop slivers shorter than 2 s
+    const int64_t minLen = 2 * int64_t(kEngineSampleRate);     // drop slivers of a detected section shorter than 2 s
     std::vector<Section> add;
     for (const auto& s : m_analysis.sections) {
         int64_t a = s.a;
@@ -585,7 +585,8 @@ void LoopControls::detectSections(bool replaceAll)
             a = std::max(a, mb);
             if (a >= s.b) break;
         }
-        if (s.b - a >= minLen) add.push_back({s.label, a, s.b, true});
+        // A detected section none of yours touches stays whatever its length (a lead-in Intro before bar 1).
+        if (s.b - a >= minLen || (a == s.a && s.b > s.a)) add.push_back({s.label, a, s.b, true});
     }
     secs.insert(secs.end(), add.begin(), add.end());
     std::sort(m_state.sections.begin(), m_state.sections.end(), [](const Section& x, const Section& y) { return x.a < y.a; });
@@ -1231,7 +1232,13 @@ std::string LoopControls::barsText(int64_t a, int64_t b) const
         const double len = double(m_bars[size_t(i) + 1] - m_bars[size_t(i)]);
         return i + double(f - m_bars[size_t(i)]) / std::max(1.0, len);
     };
-    const double n = pos(b) - pos(a);
+    // A section from the song start before bar 1 (a pickup) or to the song end after the last bar line
+    // counts the bars from / to the bar line: "Intro · 8 bars"; a lead-in alone is "pickup", a tail alone "tail".
+    double pa = pos(a), pb = pos(b);
+    if (a == 0 && m_bars.front() > 0) pa = std::min(pb, std::ceil(pa - 1e-6));
+    if (b >= length() && b > m_bars.back()) pb = std::max(pa, std::floor(pb + 1e-6));
+    const double n = pb - pa;
+    if (n < 0.06 && (a == 0 || b >= length())) return a == 0 ? "pickup" : "tail";
     const double whole = std::round(n);
     char buf[32];
     if (std::abs(n - whole) < 0.06 && whole >= 1) std::snprintf(buf, sizeof buf, "%d bar%s", int(whole), whole == 1 ? "" : "s");

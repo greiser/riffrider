@@ -233,9 +233,13 @@ def main():
     ap.add_argument("--cache", default="", help="private RIFFRIDER_CACHE root (default <out>/cache)")
     ap.add_argument("--cached-only", default="", help="rows (comma list, e.g. r-ai1) scored only where an estimate is cached")
     ap.add_argument("--shuffle", action="store_true", help="compute tracks in a fixed shuffled order (long rows)")
+    ap.add_argument("--sal", default="", help="SALAMI data root (default <media>/salami-data/salami-data-public-master;"
+                    " for media/sections/holdout or /train use the parent's)")
     a = ap.parse_args()
 
-    sal = os.path.join(a.media, "salami-data", "salami-data-public-master")
+    sal = a.sal or os.path.join(a.media, "salami-data", "salami-data-public-master")
+    if not os.path.isdir(sal):
+        sal = os.path.join(os.path.dirname(os.path.abspath(a.media)), "salami-data", "salami-data-public-master")
     tracks = list(csv.DictReader(open(os.path.join(a.media, "tracks.csv"), encoding="utf-8")))
     if a.ids:
         want = set(a.ids.split(","))

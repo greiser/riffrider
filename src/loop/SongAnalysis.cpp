@@ -22,6 +22,8 @@ constexpr int kBands = 16;
 constexpr int kMel = 40;          // log-mel bands for the timbre (MFCC) features of the sections
 constexpr int kMfcc = 20;
 constexpr int kPitch = 60;        // semitone bands MIDI 36 (C2) .. 95 (B6)
+constexpr int kSpread = 12;       // MFCC 1..12: spread of the frame values inside a beat
+constexpr int kMotion = 16;       // frame-to-frame change: 12 MFCC, 3 octaves of semitone bands; + band peakiness
 
 // In-place iterative radix-2 FFT.
 class Fft {
@@ -437,19 +439,62 @@ SongAnalysis AnalyzeSong(const AudioData& audio, SongFeatures* features)
     }
 
     // Beat-synchronous MFCC (DCT-II of the mean log-mel power) and semitone log magnitudes.
-    std::vector<std::vector<double>> bmfcc(nb, std::vector<double>(kMfcc, 0.0)), bpitch(nb, std::vector<double>(kPitch, 0.0));
+    // Also the spread of the frame MFCC 1..12 inside each beat (how much the timbre moves within the beat:
+    // a voice or a lead line moves more than a strummed chord).
+    // And how fast things move from frame to frame (mean |change| of MFCC 1..12, of the semitone bands of
+    // three octaves C3..B5) plus how peaked the C3..B5 bands are: a sung or lead line moves and peaks.
+    std::vector<std::vector<double>> bmfcc(nb, std::vector<double>(kMfcc, 0.0)), bpitch(nb, std::vector<double>(kPitch, 0.0)),
+        bspread(nb, std::vector<double>(kSpread, 0.0)), bmotion(nb, std::vector<double>(kMotion, 0.0));
     {
-        std::vector<double> lm(kMel);
+        std::vector<double> lm(kMel), fl(kMel), s1(kSpread), s2(kSpread), fc(kSpread), pfc(kSpread, 0.0), lp(kPitch), plp(kPitch, 0.0);
+        bool havePrev = false;
+        std::vector<double> dct(size_t(kSpread) * kMel);
+        for (int c = 0; c < kSpread; ++c)
+            for (int b = 0; b < kMel; ++b) dct[size_t(c) * kMel + size_t(b)] = std::cos(kPi * (c + 1) * (b + 0.5) / kMel) * std::sqrt(2.0 / kMel);
         for (size_t i = 0; i < nb; ++i) {
             const int64_t f0 = frameOf(R.beats[i]);
             const int64_t f1 = std::max(f0 + 1, i + 1 < nb ? frameOf(R.beats[i + 1]) : f0 + int64_t(period));
             std::fill(lm.begin(), lm.end(), 0.0);
+            std::fill(s1.begin(), s1.end(), 0.0);
+            std::fill(s2.begin(), s2.end(), 0.0);
             int n = 0;
             for (int64_t t = f0; t < f1 && t < int64_t(F.mel.size()); ++t, ++n) {
-                for (int b = 0; b < kMel; ++b) lm[size_t(b)] += F.mel[size_t(t)][size_t(b)];
-                for (int b = 0; b < kPitch; ++b) bpitch[i][size_t(b)] += F.pitch[size_t(t)][size_t(b)];
+                for (int b = 0; b < kMel; ++b) {
+                    lm[size_t(b)] += F.mel[size_t(t)][size_t(b)];
+                    fl[size_t(b)] = 10.0 * std::log10(double(F.mel[size_t(t)][size_t(b)]) + 1e-10);
+                }
+                for (int c = 0; c < kSpread; ++c) {
+                    const double v = std::inner_product(fl.begin(), fl.end(), dct.begin() + std::ptrdiff_t(c) * kMel, 0.0);
+                    s1[size_t(c)] += v;
+                    s2[size_t(c)] += v * v;
+                    fc[size_t(c)] = v;
+                }
+                for (int b = 0; b < kPitch; ++b) {
+                    bpitch[i][size_t(b)] += F.pitch[size_t(t)][size_t(b)];
+                    lp[size_t(b)] = 20.0 * std::log10(double(F.pitch[size_t(t)][size_t(b)]) + 1e-6);
+                }
+                auto& mo = bmotion[i];
+                if (havePrev) {
+                    for (int c = 0; c < kSpread; ++c) mo[size_t(c)] += std::abs(fc[size_t(c)] - pfc[size_t(c)]);
+                    for (int oc = 0; oc < 3; ++oc) {
+                        double d = 0;
+                        for (int b = 12 + 12 * oc; b < 24 + 12 * oc; ++b) d += std::abs(lp[size_t(b)] - plp[size_t(b)]);
+                        mo[size_t(kSpread + oc)] += d / 12.0;
+                    }
+                }
+                double mx = -1e30, mean = 0;
+                for (int b = 12; b < 48; ++b) { mx = std::max(mx, lp[size_t(b)]); mean += lp[size_t(b)]; }
+                mo[size_t(kSpread + 3)] += mx - mean / 36.0;
+                pfc.swap(fc);
+                plp.swap(lp);
+                havePrev = true;
             }
             n = std::max(n, 1);
+            for (double& v : bmotion[i]) v /= n;
+            for (int c = 0; c < kSpread; ++c) {
+                const double m = s1[size_t(c)] / n;
+                bspread[i][size_t(c)] = std::sqrt(std::max(0.0, s2[size_t(c)] / n - m * m));
+            }
             for (double& v : lm) v = 10.0 * std::log10(v / n + 1e-10);
             for (double& v : bpitch[i]) v = 20.0 * std::log10(v / n + 1e-6);
             for (int c = 0; c < kMfcc; ++c) {
@@ -459,19 +504,15 @@ SongAnalysis AnalyzeSong(const AudioData& audio, SongFeatures* features)
             }
         }
     }
-    if (features) {
-        features->chroma.assign(bchroma.begin(), bchroma.end());
-        features->mfcc = bmfcc;
-        features->pitch = bpitch;
-    }
 
     std::vector<double> change(nb, 0.0);
     for (size_t i = 1; i < nb; ++i)
         change[i] = 1.0 - std::inner_product(bchroma[i].begin(), bchroma[i].end(), bchroma[i - 1].begin(), 0.0);
 
     // --- meter (beats per bar: 3 or 4) ---------------------------------------
+    std::vector<double> bonset(nb, 0.0);
     {
-        std::vector<double> bloud(nb, 0.0), bonset(nb, 0.0);
+        std::vector<double> bloud(nb, 0.0);
         for (size_t i = 0; i < nb; ++i) {
             double e = 0;
             for (double v : bband[i]) e += std::pow(10.0, v);
@@ -486,31 +527,45 @@ SongAnalysis AnalyzeSong(const AudioData& audio, SongFeatures* features)
         R.beatsPerBar = R.detectedBeatsPerBar = m.beatsPerBar;
     }
 
-    // --- downbeat phase ----------------------------------------------------
+    // --- bar grid + sections (loop/SongSections.*): the downbeat phase, boundaries on its bar lines, labels ----
     const int bpb = R.beatsPerBar;
-    const double mLow = Mean(blow) + 1e-9, mCh = Mean(change) + 1e-9;
-    double bestPh = -1;
-    for (int j = 0; j < bpb; ++j) {
-        double s = 0;
-        int n = 0;
-        for (size_t i = size_t(j); i < nb; i += size_t(bpb)) { s += blow[i] / mLow + change[i] / mCh; ++n; }
-        s /= std::max(1, n);
-        if (s > bestPh) { bestPh = s; R.downbeat = j; }
+    {
+        // Fallback phase (low-band onsets + harmonic change) for songs too short for sections.
+        const double mLow = Mean(blow) + 1e-9, mCh = Mean(change) + 1e-9;
+        double bestPh = -1;
+        for (int j = 0; j < bpb; ++j) {
+            double s = 0;
+            int n = 0;
+            for (size_t i = size_t(j); i < nb; i += size_t(bpb)) { s += blow[i] / mLow + change[i] / mCh; ++n; }
+            s /= std::max(1, n);
+            if (s > bestPh) { bestPh = s; R.downbeat = j; }
+        }
     }
-
-    // --- sections (loop/SongSections.*): beat-level novelty + spectral clustering --------
     R.valid = true;
     {
         SectionInput in;
         in.durationSeconds = audio.durationSeconds();
-        for (size_t i = 0; i < nb; ++i) {
-            in.beatTimes.push_back(double(R.beats[i]) / audio.sampleRate);
-            in.barStart.push_back(((int(i) - R.downbeat) % bpb + bpb) % bpb == 0);
-        }
+        in.beatsPerBar = bpb;
+        for (size_t i = 0; i < nb; ++i) in.beatTimes.push_back(double(R.beats[i]) / audio.sampleRate);
         in.chroma = bchroma;
         in.mfcc = bmfcc;
         in.pitch = bpitch;
-        const std::vector<SectionCut> cuts = DetectSections(in);
+        in.spread = bspread;
+        in.motion = bmotion;
+        in.lowOnset = blow;
+        in.onset = bonset;
+        if (features) {
+            features->chroma = bchroma;
+            features->mfcc = bmfcc;
+            features->pitch = bpitch;
+            features->spread = bspread;
+            features->motion = bmotion;
+            features->lowOnset = blow;
+            features->onset = bonset;
+        }
+        const SectionResult sr = DetectSections(in, features ? &features->debug : nullptr);
+        if (!sr.cuts.empty()) R.downbeat = sr.downbeat;
+        const std::vector<SectionCut>& cuts = sr.cuts;
         for (size_t i = 0; i < cuts.size(); ++i) {
             AutoSection s;
             s.a = i == 0 ? 0 : R.beats[size_t(cuts[i].beat)];

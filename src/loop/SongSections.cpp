@@ -12,19 +12,20 @@ namespace {
 
 using Mat = std::vector<std::vector<double>>;
 
-// ---- tuning (chosen on the SALAMI eval set with src/loop/eval/sections_proto.py; see ARCHITECTURE.md) ----
-constexpr int kKernel = 32;          // checkerboard half-size (beats) for the boundary novelty
-constexpr int kFineKernel = 4;       // checkerboard half-size for placing a boundary exactly
-constexpr int kPeakWindow = 16;      // a boundary is the highest novelty within +-16 beats
+// ---- tuning (chosen on 71 SALAMI songs outside both eval sets; src/loop/eval/sections_train.py) ----
 constexpr int kMinBeats = 8;         // sections are at least 8 beats long
-constexpr double kSecondsPerSection = 16.0;
-constexpr double kBarBonus = 1.3;    // novelty on a bar line counts 30 % more
-constexpr int kRefine = 2;           // a boundary moves to the bar line within +-2 beats with the sharpest local change
+constexpr int kPeakWindow = 6;       // a boundary is the highest "change near" within +-6 beats
+constexpr int kSnap = 2;             // ... placed on the bar line within +-2 beats where the change is most exact
+constexpr double kNearThreshold = 0.25;
+constexpr double kNoiseSection = 0.6;   // an end piece is noise when its mean noise probability is above this
+constexpr double kShortEnd = 2.0;    // seconds: a shorter lead-in / tail joins the Intro / Outro
+constexpr double kSoloSure = 0.4;    // a Solo: mean solo probability above this,
+constexpr double kSoloVoice = 0.6;   // ... mean voice probability below this
+constexpr double kSoloSeconds = 8.0; // ... and at least 8 s long
 constexpr int kSfHistory = 8;        // structural features: beats of history per row
 constexpr double kSfKappa = 0.04;    // nearest neighbors: 4 % of the beats
 constexpr double kSfSigmaTime = 8.0, kSfSigmaLag = 0.5;
 constexpr int kSfShift = 2;
-constexpr double kNoiseWeight = 0.5;
 constexpr int kMfccFirst = 1, kMfccEnd = 13;   // MFCC 1..12 for the timbre (c0 is loudness)
 constexpr int kLabelClusters = 3;
 constexpr int kMaxLabelRows = 640;   // the spectral clustering groups beats beyond this many
@@ -558,91 +559,331 @@ void SymmetricEigen(const std::vector<double>& a, int n, std::vector<double>& d,
     d.swap(dv);
 }
 
-std::vector<SectionCut> DetectSections(const SectionInput& in)
+
+// ---------------------------------------------------------------------------------------------------
+namespace {
+
+// sklearn.ensemble.HistGradientBoostingClassifier exported by sections_train.py: P = sigmoid(base + sum of trees).
+struct TreeNode { int f; double t; int l, r; double v; };      // f < 0: leaf with value v; x[f] <= t goes left
+struct TreeModel {
+    const char* name;
+    int features;
+    double base;
+    int trees;
+    const int* roots;
+    const TreeNode* nodes;
+    int refRows;
+    const double* refX;          // refRows x features
+    const double* refP;          // the training script's probabilities for them
+};
+
+#include "loop/SongSectionsTrees.inc"
+
+double Predict(const TreeModel& m, const double* x)
+{
+    double s = m.base;
+    for (int t = 0; t < m.trees; ++t) {
+        int k = m.roots[t];
+        while (m.nodes[k].f >= 0) k = x[m.nodes[k].f] <= m.nodes[k].t ? m.nodes[k].l : m.nodes[k].r;
+        s += m.nodes[k].v;
+    }
+    return 1.0 / (1.0 + std::exp(-s));
+}
+
+std::vector<double> PredictRows(const TreeModel& m, const Mat& X)
+{
+    std::vector<double> p(X.size());
+    for (size_t i = 0; i < X.size(); ++i) p[i] = Predict(m, X[i].data());
+    return p;
+}
+
+// max of x over [i - w, i + w] (clipped to the song)
+std::vector<double> LocalMax(const std::vector<double>& x, int w)
+{
+    const int n = int(x.size());
+    std::vector<double> o(x.size());
+    for (int i = 0; i < n; ++i) o[size_t(i)] = *std::max_element(x.begin() + std::max(0, i - w), x.begin() + std::min(n, i + w + 1));
+    return o;
+}
+
+// x shifted by s beats (o[i] = x[i + s]), the ends repeated.
+std::vector<double> Shift(const std::vector<double>& x, int s)
+{
+    const int n = int(x.size());
+    std::vector<double> o(x.size());
+    for (int i = 0; i < n; ++i) o[size_t(i)] = x[size_t(std::clamp(i + s, 0, n - 1))];
+    return o;
+}
+
+// mean of x[i, i + h) - mean of x[i - h, i) (both clipped; 0 when one side is empty)
+std::vector<double> MeanStep(const std::vector<double>& x, int h)
+{
+    const int n = int(x.size());
+    std::vector<double> cs(size_t(n) + 1, 0.0), o(x.size(), 0.0);
+    for (int i = 0; i < n; ++i) cs[size_t(i) + 1] = cs[size_t(i)] + x[size_t(i)];
+    for (int i = 0; i < n; ++i) {
+        const int a0 = std::max(0, i - h), b1 = std::min(n, i + h);
+        if (i > a0 && b1 > i) o[size_t(i)] = (cs[size_t(b1)] - cs[size_t(i)]) / (b1 - i) - (cs[size_t(i)] - cs[size_t(a0)]) / (i - a0);
+    }
+    return o;
+}
+
+// Mean over beats [i - w/2, i + w/2 - 1] with the song's first / last value repeated past the ends
+// (numpy.convolve(pad(x, w, "edge"), ones(w) / w, "same") for an even w).
+std::vector<double> EdgeMean(const std::vector<double>& x, int w)
+{
+    const int n = int(x.size());
+    std::vector<double> o(x.size());
+    for (int i = 0; i < n; ++i) {
+        double s = 0;
+        for (int k = i - w / 2; k <= i + w / 2 - 1; ++k) s += x[size_t(std::clamp(k, 0, n - 1))];
+        o[size_t(i)] = s / w;
+    }
+    return o;
+}
+
+double MeanOf(const std::vector<double>& v)
+{
+    return v.empty() ? 0.0 : std::accumulate(v.begin(), v.end(), 0.0) / double(v.size());
+}
+
+std::vector<double> Column(const Mat& x, int c)
+{
+    std::vector<double> o(x.size());
+    for (size_t i = 0; i < x.size(); ++i) o[i] = x[i][size_t(c)];
+    return o;
+}
+
+// The 312 per-beat numbers of the noise and voice trees.
+Mat BeatFeatures(const SectionInput& in)
+{
+    const int n = int(in.mfcc.size());
+    std::vector<std::vector<double>> cols;
+    auto rel = [](std::vector<double> v) {
+        const double m = Median(v);
+        for (double& x : v) x -= m;
+        return v;
+    };
+    cols.push_back(rel(Column(in.mfcc, 0)));
+    for (int c = 1; c < 13; ++c) cols.push_back(Column(in.mfcc, c));
+    for (int c = 1; c < 13; ++c) cols.push_back(rel(Column(in.mfcc, c)));
+    for (int c = 0; c < 12; ++c) cols.push_back(Column(in.spread, c));
+    for (int c = 0; c < 12; ++c) cols.push_back(rel(Column(in.spread, c)));
+    for (int c = 0; c < 60; c += 3) cols.push_back(rel(Column(in.pitch, c)));
+    for (int c = 0; c < 16; ++c) cols.push_back(Column(in.motion, c));
+    for (int c = 0; c < 16; ++c) cols.push_back(rel(Column(in.motion, c)));
+    std::vector<double> pk(static_cast<size_t>(n)), lo(in.lowOnset), on(in.onset);
+    for (int i = 0; i < n; ++i) pk[size_t(i)] = *std::max_element(in.chroma[size_t(i)].begin(), in.chroma[size_t(i)].end());
+    const double mlo = Median(lo) + 1e-9, mon = Median(on) + 1e-9;
+    for (double& v : lo) v /= mlo;
+    for (double& v : on) v /= mon;
+    cols.push_back(pk);
+    cols.push_back(lo);
+    cols.push_back(on);
+    const size_t base = cols.size();      // 104
+    for (int w : {8, 32})
+        for (size_t c = 0; c < base; ++c) cols.push_back(EdgeMean(cols[c], w));
+    Mat X(static_cast<size_t>(n), std::vector<double>(cols.size()));
+    for (size_t c = 0; c < cols.size(); ++c)
+        for (int i = 0; i < n; ++i) X[size_t(i)][c] = cols[c][size_t(i)];
+    return X;
+}
+
+int PhaseOf(const std::vector<double>& score, int n, int bpb)
+{
+    int best = 0;
+    double bv = -1;
+    for (int q = 0; q < bpb; ++q) {
+        double s = 0;
+        int c = 0;
+        for (int i = q; i < n; i += bpb) { s += score[size_t(i)]; ++c; }
+        s /= std::max(1, c);
+        if (s > bv) { bv = s; best = q; }
+    }
+    return best;
+}
+
+} // namespace
+
+double SectionTreesSelfCheck()
+{
+    double worst = 0;
+    for (const TreeModel* m : {&kTreesNear, &kTreesExact, &kTreesNoise, &kTreesVoice, &kTreesSolo})
+        for (int r = 0; r < m->refRows; ++r)
+            worst = std::max(worst, std::abs(Predict(*m, m->refX + size_t(r) * size_t(m->features)) - m->refP[r]));
+    return worst;
+}
+
+SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
 {
     const int n = int(in.beatTimes.size());
-    std::vector<SectionCut> out;
-    if (n < 4 * kMinBeats || int(in.chroma.size()) != n || int(in.mfcc.size()) != n || int(in.pitch.size()) != n) return out;
+    const int bpb = std::max(1, in.beatsPerBar);
+    SectionResult res;
+    if (n < 4 * kMinBeats || int(in.chroma.size()) != n || int(in.mfcc.size()) != n || int(in.pitch.size()) != n ||
+        int(in.spread.size()) != n || int(in.motion.size()) != n || int(in.lowOnset.size()) != n || int(in.onset.size()) != n)
+        return res;
 
     const Mat chromaZ = ZScore(in.chroma);
     const Mat mfccZ = ZScore(Columns(in.mfcc, kMfccFirst, kMfccEnd));
-
-    // ---- boundary novelty ----
-    std::vector<double> nov(static_cast<size_t>(n), 0.0);
     const std::vector<double> sm = Ssm(mfccZ), sc = Ssm(chromaZ);
+    const std::vector<double> nm = Norm01(Checkerboard(sm, n, 32)), nc = Norm01(Checkerboard(sc, n, 32)),
+                              nm16 = Norm01(Checkerboard(sm, n, 16)), nc16 = Norm01(Checkerboard(sc, n, 16)),
+                              sf = Norm01(StructuralNovelty(chromaZ, mfccZ)), fm = Norm01(Checkerboard(sm, n, 4)),
+                              fc = Norm01(Checkerboard(sc, n, 4));
+    std::vector<double> ch(static_cast<size_t>(n), 0.0);
+    for (int i = 1; i < n; ++i)
+        ch[size_t(i)] = 1.0 - std::inner_product(in.chroma[size_t(i)].begin(), in.chroma[size_t(i)].end(), in.chroma[size_t(i - 1)].begin(), 0.0);
+
+    // ---- downbeat phase: short-range change + chord change + low-band onsets ----
     {
-        const auto a = Norm01(Checkerboard(sm, n, kKernel)), b = Norm01(Checkerboard(sc, n, kKernel));
-        const auto c = Norm01(StructuralNovelty(chromaZ, mfccZ));
-        for (int i = 0; i < n; ++i) nov[size_t(i)] = a[size_t(i)] + b[size_t(i)] + c[size_t(i)];
+        std::vector<double> fine(static_cast<size_t>(n)), score(static_cast<size_t>(n));
+        for (int i = 0; i < n; ++i) fine[size_t(i)] = fm[size_t(i)] + fc[size_t(i)];
+        const double mf = MeanOf(fine) + 1e-9, mc = MeanOf(ch) + 1e-9, ml = MeanOf(in.lowOnset) + 1e-9;
+        for (int i = 0; i < n; ++i) score[size_t(i)] = fine[size_t(i)] / mf + ch[size_t(i)] / mc + in.lowOnset[size_t(i)] / ml;
+        res.downbeat = PhaseOf(score, n, bpb);
     }
-    const std::vector<double> z = NoiseProbability(in);
-    for (int i = 0; i < n; ++i) {
-        double m1 = 0, m0 = 0;
-        for (int t = 0; t < 4; ++t) {
-            m1 += z[size_t(std::min(n - 1, i + t))];
-            m0 += z[size_t(std::max(0, i - 4 + t))];
+    const int db = res.downbeat;
+    auto phaseAt = [&](int i, int period) { return ((i - db) % period + period) % period; };
+
+    // ---- the 49 boundary numbers per beat ----
+    Mat BX(static_cast<size_t>(n));
+    {
+        std::vector<std::vector<double>> cols;
+        for (const std::vector<double>* x : {&nm, &nc, &nm16, &nc16, &sf, &fm, &fc}) {
+            cols.push_back(*x);
+            cols.push_back(LocalMax(*x, 2));
+            const std::vector<double> m16 = LocalMax(*x, 16);
+            std::vector<double> r(static_cast<size_t>(n));
+            for (int i = 0; i < n; ++i) r[size_t(i)] = (*x)[size_t(i)] / (m16[size_t(i)] + 1e-9);
+            cols.push_back(r);
+            cols.push_back(Shift(*x, -1));
+            cols.push_back(Shift(*x, 1));
         }
-        nov[size_t(i)] += kNoiseWeight * std::abs(m1 - m0) / 4.0 / 0.5;
-    }
-    for (int i = 0; i < n; ++i)
-        if (in.barStart[size_t(i)]) nov[size_t(i)] *= kBarBonus;
-
-    // ---- peaks: about one per 16 s, at least 8 beats apart ----
-    std::vector<int> cand;
-    for (int i = 2; i < n - 2; ++i) {
-        if (nov[size_t(i)] <= 0) continue;
-        const double mx = *std::max_element(nov.begin() + std::max(0, i - kPeakWindow), nov.begin() + std::min(n, i + kPeakWindow + 1));
-        if (nov[size_t(i)] == mx) cand.push_back(i);
-    }
-    std::stable_sort(cand.begin(), cand.end(), [&](int a, int b) { return nov[size_t(a)] > nov[size_t(b)]; });
-    const int target = std::max(1, int(std::lround(in.durationSeconds / kSecondsPerSection)));
-    std::vector<int> cuts;
-    for (int c : cand) {
-        if (int(cuts.size()) >= target - 1) break;
-        bool ok = true;
-        for (int x : cuts) if (std::abs(c - x) < kMinBeats) ok = false;
-        if (ok) cuts.push_back(c);
-    }
-    std::sort(cuts.begin(), cuts.end());
-
-    // ---- snap each boundary to the bar line within +-2 beats with the sharpest local change ----
-    {
-        const auto a = Norm01(Checkerboard(sm, n, kFineKernel)), b = Norm01(Checkerboard(sc, n, kFineKernel));
-        std::vector<int> moved;
-        for (int c : cuts) {
-            const int lo = std::max(1, c - kRefine), hi = std::min(n - 1, c + kRefine + 1);
-            // A bar line whenever one of them shows any local change; only when none does (a pickup, a
-            // dropped beat in a live take) the sharpest beat in between.
-            int best = c;
-            double bv = -1;
-            for (int i = lo; i < hi; ++i) {
-                const double v = (a[size_t(i)] + b[size_t(i)]) * (in.barStart[size_t(i)] ? 1000.0 : 1.0);
-                if (v > bv) { bv = v; best = i; }
+        const std::vector<double> zr = NoiseProbability(in);
+        std::vector<double> zc(static_cast<size_t>(n));
+        for (int i = 0; i < n; ++i) {
+            double m1 = 0, m0 = 0;
+            for (int t = 0; t < 4; ++t) {
+                m1 += zr[size_t(std::min(n - 1, i + t))];
+                m0 += zr[size_t(std::max(0, i - 4 + t))];
             }
-            moved.push_back(best);
+            zc[size_t(i)] = std::abs(m1 - m0) / 4.0 / 0.5;
         }
-        std::sort(moved.begin(), moved.end());
-        moved.erase(std::unique(moved.begin(), moved.end()), moved.end());
-        cuts.swap(moved);
+        std::vector<double> c0 = Column(in.mfcc, 0);
+        const double c0m = Median(c0);
+        for (double& v : c0) v -= c0m;
+        const std::vector<double> d8 = MeanStep(c0, 8), d2 = MeanStep(c0, 2);
+        std::vector<double> a8(d8), a2(d2), lo(in.lowOnset), on(in.onset);
+        for (double& v : a8) v = std::abs(v);
+        for (double& v : a2) v = std::abs(v);
+        const double mlo = MeanOf(lo) + 1e-9, mon = MeanOf(on) + 1e-9;
+        for (double& v : lo) v /= mlo;
+        for (double& v : on) v /= mon;
+        cols.push_back(zc);
+        cols.push_back(zr);
+        cols.push_back(a8);
+        cols.push_back(d8);
+        cols.push_back(a2);
+        cols.push_back(ch);
+        cols.push_back(lo);
+        cols.push_back(on);
+        std::vector<double> b1(static_cast<size_t>(n)), b4(static_cast<size_t>(n)), b8(static_cast<size_t>(n)), tp(static_cast<size_t>(n)),
+            ts(static_cast<size_t>(n)), te(static_cast<size_t>(n));
+        const double dur = std::max(1e-9, in.durationSeconds);
+        for (int i = 0; i < n; ++i) {
+            b1[size_t(i)] = phaseAt(i, bpb) == 0 ? 1.0 : 0.0;
+            b4[size_t(i)] = phaseAt(i, 4 * bpb) == 0 ? 1.0 : 0.0;
+            b8[size_t(i)] = phaseAt(i, 8 * bpb) == 0 ? 1.0 : 0.0;
+            const double t = in.beatTimes[size_t(i)];
+            tp[size_t(i)] = t / dur;
+            ts[size_t(i)] = std::min(t, 60.0) / 60.0;
+            te[size_t(i)] = std::min(dur - t, 60.0) / 60.0;
+        }
+        for (const std::vector<double>* v : {&b1, &b4, &b8, &tp, &ts, &te}) cols.push_back(*v);
+        for (int i = 0; i < n; ++i) {
+            BX[size_t(i)].resize(cols.size());
+            for (size_t c = 0; c < cols.size(); ++c) BX[size_t(i)][c] = cols[c][size_t(i)];
+        }
+    }
+    const std::vector<double> pNear = PredictRows(kTreesNear, BX), pExact = PredictRows(kTreesExact, BX);
+    const Mat CX = BeatFeatures(in);
+    const std::vector<double> pNoise = PredictRows(kTreesNoise, CX), pVoice = PredictRows(kTreesVoice, CX);
+    Mat SX(CX);
+    for (int i = 0; i < n; ++i) SX[size_t(i)].push_back(in.beatTimes[size_t(i)] / std::max(1e-9, in.beatTimes[size_t(n - 1)]));
+    const std::vector<double> pSolo = PredictRows(kTreesSolo, SX);
+    if (debug) {
+        debug->boundaryFeatures = BX;
+        debug->beatFeatures = CX;
+        debug->pNear = pNear;
+        debug->pExact = pExact;
+        debug->pNoise = pNoise;
+        debug->pVoice = pVoice;
+        debug->pSolo = pSolo;
     }
 
-    // ---- segments; crowd noise / talk / silence at either end ----
+    // ---- boundaries: peaks of "a change is near", each on the bar line within +-2 beats where the
+    //      change is most likely exactly there ----
+    std::vector<int> cuts;
+    {
+        std::vector<std::pair<int, double>> peaks;     // (bar beat, peak value), in order of first appearance
+        for (int c = 1; c < n - 1; ++c) {
+            const double mx = *std::max_element(pNear.begin() + std::max(0, c - kPeakWindow), pNear.begin() + std::min(n, c + kPeakWindow + 1));
+            if (pNear[size_t(c)] != mx) continue;
+            int best = -1;
+            for (int i = std::max(1, c - kSnap); i < std::min(n - 1, c + kSnap + 1); ++i)
+                if (phaseAt(i, bpb) == 0 && (best < 0 || pExact[size_t(i)] > pExact[size_t(best)])) best = i;
+            if (best < 0) continue;
+            auto it = std::find_if(peaks.begin(), peaks.end(), [&](const std::pair<int, double>& p) { return p.first == best; });
+            if (it == peaks.end()) peaks.push_back({best, pNear[size_t(c)]});
+            else it->second = std::max(it->second, pNear[size_t(c)]);
+        }
+        std::stable_sort(peaks.begin(), peaks.end(), [](const std::pair<int, double>& a, const std::pair<int, double>& b) { return a.second > b.second; });
+        for (const auto& [c, v] : peaks) {
+            if (v < kNearThreshold) break;
+            bool ok = true;
+            for (int x : cuts) if (std::abs(c - x) < kMinBeats) ok = false;
+            if (ok) cuts.push_back(c);
+        }
+        std::sort(cuts.begin(), cuts.end());
+    }
+
+    // ---- segments; noise (crowd, talk, tuning, silence) at either end ----
     std::vector<std::pair<int, int>> segs;
     {
         int prev = 0;
         for (int c : cuts) { if (c > prev) segs.push_back({prev, c}); prev = c; }
         segs.push_back({prev, n});
     }
-    const int ns = int(segs.size());
-    std::vector<char> noise(static_cast<size_t>(ns), 0);
-    auto noisy = [&](int s) {
-        double m = 0;
-        for (int i = segs[size_t(s)].first; i < segs[size_t(s)].second; ++i) m += z[size_t(i)];
-        return m / std::max(1, segs[size_t(s)].second - segs[size_t(s)].first) > 0.5;
+    auto secondsOf = [&](const std::pair<int, int>& s) {
+        const double a = s.first == 0 ? 0.0 : in.beatTimes[size_t(s.first)];
+        const double b = s.second >= n ? in.durationSeconds : in.beatTimes[size_t(s.second)];
+        return b - a;
     };
-    for (int s = 0; s < ns && noisy(s); ++s) noise[size_t(s)] = 1;
-    for (int s = ns - 1; s >= 0 && noisy(s); --s) noise[size_t(s)] = 1;
-    if (std::all_of(noise.begin(), noise.end(), [](char c) { return c != 0; })) std::fill(noise.begin(), noise.end(), 0);
+    std::vector<char> noise(segs.size(), 0);
+    {
+        const int ns = int(segs.size());
+        auto noisy = [&](int s) {
+            double m = 0;
+            for (int i = segs[size_t(s)].first; i < segs[size_t(s)].second; ++i) m += pNoise[size_t(i)];
+            return m / std::max(1, segs[size_t(s)].second - segs[size_t(s)].first) > kNoiseSection;
+        };
+        for (int s = 0; s < ns && noisy(s); ++s) noise[size_t(s)] = 1;
+        for (int s = ns - 1; s >= 0 && noisy(s); --s) noise[size_t(s)] = 1;
+        if (std::all_of(noise.begin(), noise.end(), [](char c) { return c != 0; })) std::fill(noise.begin(), noise.end(), 0);
+        // A lead-in before the first bar line or a tail shorter than 2 s: part of the Intro / Outro.
+        if (ns > 1 && secondsOf(segs.front()) < kShortEnd) noise.front() = 1;
+        if (ns > 1 && secondsOf(segs.back()) < kShortEnd) noise.back() = 1;
+        // Consecutive noise pieces are one.
+        std::vector<std::pair<int, int>> s2;
+        std::vector<char> z2;
+        for (size_t s = 0; s < segs.size(); ++s) {
+            if (!s2.empty() && noise[s] && z2.back()) s2.back().second = segs[s].second;
+            else { s2.push_back(segs[s]); z2.push_back(noise[s]); }
+        }
+        segs.swap(s2);
+        noise.swap(z2);
+    }
+    const int ns = int(segs.size());
 
     // ---- labels: majority spectral cluster of each music section ----
     int a0 = n, b0 = 0;
@@ -680,23 +921,37 @@ std::vector<SectionCut> DetectSections(const SectionInput& in)
         const std::vector<int> cl = SpectralClusters(rec, path, kLabelClusters);
         for (int i = a0; i < b0; ++i) beatCluster[size_t(i)] = cl[size_t((i - a0) / group)];
     }
+
+    // ---- Solo: a music section the solo trees are sure of, with little voice ----
+    auto meanOver = [&](const std::vector<double>& p, int s) {
+        double v = 0;
+        for (int i = segs[size_t(s)].first; i < segs[size_t(s)].second; ++i) v += p[size_t(i)];
+        return v / std::max(1, segs[size_t(s)].second - segs[size_t(s)].first);
+    };
+
     std::vector<int> renum(kLabelClusters, -1);
     int next = 0;
+    bool music = false;
     for (int s = 0; s < ns; ++s) {
         SectionCut c;
         c.beat = segs[size_t(s)].first;
         if (noise[size_t(s)]) {
-            c.label = segs[size_t(s)].first < a0 ? "Intro" : "Outro";
+            c.label = music ? "Outro" : "Intro";
         } else {
+            music = true;
             std::vector<int> cnt(kLabelClusters, 0);
             for (int i = segs[size_t(s)].first; i < segs[size_t(s)].second; ++i) ++cnt[size_t(beatCluster[size_t(i)])];
             const int k = int(std::max_element(cnt.begin(), cnt.end()) - cnt.begin());
-            if (renum[size_t(k)] < 0) renum[size_t(k)] = next++;
-            c.label = std::string(1, char('A' + renum[size_t(k)]));
+            if (meanOver(pSolo, s) > kSoloSure && meanOver(pVoice, s) < kSoloVoice && secondsOf(segs[size_t(s)]) >= kSoloSeconds) {
+                c.label = "Solo";
+            } else {
+                if (renum[size_t(k)] < 0) renum[size_t(k)] = next++;
+                c.label = std::string(1, char('A' + renum[size_t(k)]));
+            }
         }
-        out.push_back(c);
+        res.cuts.push_back(c);
     }
-    return out;
+    return res;
 }
 
 } // namespace rm

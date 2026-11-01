@@ -2,19 +2,29 @@
 // Automatic song sections from beat-synchronous features. Owned by: loop/region piece.
 //
 // Pure computation, no wx, no allocation on any audio thread (runs inside AnalyzeSong on a worker).
-//  * boundaries: novelty of three views of the song, all per beat:
-//      - timbre and harmony change (Foote checkerboard kernel, 2 x 32 beats, on the MFCC and chroma
-//        self-similarity),
-//      - repetition structure (structural features, Serra et al. 2014: the time-lag recurrence of
-//        8-beat chroma + MFCC histories; a repeated verse starts where the lag pattern changes),
-//      - music vs crowd noise / talk / silence (live recordings),
-//    peaks at least 8 beats apart, about one per 16 s, then each one snapped to the bar line within
-//    +-2 beats with the sharpest local change (a beat in between only when no bar line there changes).
-//  * noise segments at the start / end (quiet against the song and without a clear pitch class):
-//    "Intro" / "Outro".
-//  * labels: the song's repeated parts (Laplacian spectral clustering of the beat recurrence,
-//    McFee & Ellis 2014: 3 clusters), each section takes its beats' majority cluster: A, B, C.
-// See ARCHITECTURE.md (round 7, sections) and src/loop/eval/sections_eval.py for the measurement.
+// Round 7, iteration 2 (see ARCHITECTURE.md and src/loop/eval/sections_train.py):
+//  * bar grid: the downbeat phase is the one where the short-range change (4-beat checkerboard novelty
+//    of timbre and harmony), the chord change and the low-band onsets are strongest on average; the
+//    sections and the app's bar ruler both use it.
+//  * boundaries: two small tables of boosted decision trees (compiled in, no download, no neural
+//    network) read 49 numbers per beat (novelty of timbre / harmony at 4, 16 and 32 beats, structural
+//    features of the repetition, loudness change, noise change, chord change, onsets, bar / 4-bar /
+//    8-bar position, place in the song):
+//      - "a section change is near" (within 3 beats): its peaks above 0.25, at least 8 beats apart,
+//        give the boundaries; how many follows the music, not the song's length;
+//      - "the change is exactly here": each boundary goes to the bar line within +-2 beats where it is
+//        highest. Every boundary is on a bar line.
+//  * noise at either end (crowd, talk, tuning, silence): trees on 312 numbers per beat (timbre, its
+//    spread and frame-to-frame motion inside the beat, pitch bands, onsets, smoothed over 8 and 32 beats). Consecutive noise
+//    pieces are one Intro / Outro; a lead-in or tail under 2 s joins it (so 0:00 is always covered).
+//  * labels: Laplacian spectral clustering of the beats (McFee & Ellis 2014, 3 clusters), each section
+//    takes its beats' majority cluster: A, B, C.
+//  * Solo: trees on the same 312 numbers (+ the place in the song) give "this is a solo" and "a voice
+//    leads here"; a music section of at least 8 s with a mean solo probability above 0.4 and a mean
+//    voice probability below 0.6 is a Solo (precise rather than complete: about 7 of 10 sections it
+//    names are solos, about 1 in 6 solos is found; see ARCHITECTURE.md).
+// The trees were fitted on 71 SALAMI songs that are in neither eval set (sections_train.py writes
+// SongSectionsTrees.inc from the features this code dumps with --sections-batch-features).
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -23,20 +33,41 @@ namespace rm {
 
 struct SectionInput {
     std::vector<double> beatTimes;                 // seconds, one per beat
-    std::vector<bool> barStart;                    // beat starts a bar
+    int beatsPerBar = 4;
     std::vector<std::vector<double>> chroma;       // 12, unit length
     std::vector<std::vector<double>> mfcc;         // 20 (c0 = loudness)
     std::vector<std::vector<double>> pitch;        // 60 semitone bands, dB
+    std::vector<std::vector<double>> spread;       // 12: spread of the frame MFCC 1..12 inside the beat
+    std::vector<std::vector<double>> motion;       // 16: frame-to-frame change (MFCC 1..12, 3 octaves), band peakiness
+    std::vector<double> lowOnset, onset;           // low-band / full-band onset strength at the beat
     double durationSeconds = 0;
 };
 
 struct SectionCut {
     int beat = 0;              // first beat of the section (0 = song start)
-    std::string label;         // "A", "B", ... or "Intro" / "Outro"
+    std::string label;         // "A", "B", ... or "Intro" / "Outro" / "Solo"
 };
 
-// Sections as cuts at beat indices (the first is beat 0, the song start). Empty for too few beats.
-std::vector<SectionCut> DetectSections(const SectionInput& in);
+// Dev dump (--sections-batch-features): the per-beat inputs and outputs of the trees.
+struct SectionDebug {
+    std::vector<std::vector<double>> boundaryFeatures;   // n x kBoundaryFeatures
+    std::vector<std::vector<double>> beatFeatures;       // n x kBeatFeatures
+    std::vector<double> pNear, pExact, pNoise, pVoice, pSolo;
+};
+
+struct SectionResult {
+    std::vector<SectionCut> cuts;   // the first is beat 0, the song start; empty for too few beats
+    int downbeat = 0;               // beats[i] starts a bar when (i - downbeat) % beatsPerBar == 0
+};
+
+inline constexpr int kBoundaryFeatures = 49;
+inline constexpr int kBeatFeatures = 312;
+
+SectionResult DetectSections(const SectionInput& in, SectionDebug* debug = nullptr);
+
+// Largest difference between the compiled trees and the training script's predictions on the reference
+// rows stored with them (sections_train.py); --loop-selftest wants it near 0.
+double SectionTreesSelfCheck();
 
 // Symmetric eigen decomposition (Householder tridiagonalization + implicit QL, as in EISPACK
 // tred2/tql2). a: n x n row-major, in; values ascending; vectors[i] = eigenvector of values[i].

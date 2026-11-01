@@ -621,7 +621,8 @@ DEFAULT.update(dict(lab_k=3))
 
 
 
-# The configuration the app ships (loop/SongSections.cpp implements exactly this algorithm).
+# The configuration round 7 iteration 1 shipped (iteration 2 replaced its boundaries, noise ends and labels'
+# post-processing with the trees of sections_train.py; the novelty curves and the labels are the same).
 DEFAULT.update(dict(level="full2", w_zn=0.5, w_sf=1.0, sf_shift=2, refine=2, fine_bar=1000.0, ev_med=9, lag_w=7,
                     labels="lsd", lab_k=3))
 

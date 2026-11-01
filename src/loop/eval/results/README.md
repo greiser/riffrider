@@ -1,8 +1,18 @@
 # Song-section results (dev-only)
 
-- `sections_eval.md` / `.json`: all 60 eval songs, rows s (this build's CLI), s0 (8d37abd), r-lsd (Laplacian
+Round 7, iteration 2 (this build's trees; `sections_train.py` fitted them on the 71 songs of `media/sections/train`,
+none of them below):
+
+- `sections_eval.md` / `.json`: the 60 eval songs, rows s (this build's CLI), s0 (8d37abd), r-lsd (Laplacian
   segmentation, librosa reference).
-- `sections_eval_subset.md` / `.json`: the 12 songs the pretrained structure analyzer (r-ai1) finished on CPU,
-  all rows on the same songs.
-- Reproduce: `python -I sections_eval.py --media <deps>/media/sections --out <dir> --exe s=build/riffrider.exe
-  --exe s0=<8d37abd build>/riffrider.exe --refs lsd[,ai1 --ai1-python <venv>/python.exe --shuffle]`.
+- `sections_eval_holdout.md` / `.json`: the verifier's 30 held-out songs (`media/sections/holdout`), same rows.
+- `sections_eval_subset.md` / `.json`: the 30 eval songs the pretrained structure analyzer (r-ai1) was run on
+  (its estimates cached from round 7 iteration 1, builder and verifier runs; ~6-10 min per song on CPU), all rows
+  on the same songs.
+- `sections_audit.md`: `sections_audit.py` for s and s0 on the eval and held-out songs (bar grid, count vs length,
+  far / missed boundaries, noise ends, coverage of 0:00, section lengths).
+- Reproduce: `python -I sections_eval.py --media <deps>/media/sections[/holdout] --out <dir> --exe s=build/riffrider.exe
+  --exe s0=<8d37abd build>/riffrider.exe --refs lsd[,ai1 --ai1-python <venv>/python.exe --shuffle]`, then
+  `python -I sections_audit.py --media ... --out <dir>`; the trees: `riffrider.exe --sections-batch <list>
+  --sections-batch-features --exit-after 0.1` on all 161 songs, then `python -I sections_train.py --media <deps>/media/sections
+  --feats <dir>` (writes `src/loop/SongSectionsTrees.inc`).

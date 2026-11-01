@@ -129,6 +129,24 @@ bool BatchOne(const std::string& in, const std::string& out, bool withFeatures, 
         mat("chroma", feats.chroma);
         mat("mfcc", feats.mfcc);
         mat("pitch", feats.pitch);
+        mat("spread", feats.spread);
+        mat("motion", feats.motion);
+        auto vec = [&](const char* name, const std::vector<double>& v) {
+            j << ",\n \"" << name << "\": [";
+            for (size_t i = 0; i < v.size(); ++i) j << (i ? "," : "") << v[i];
+            j << "]";
+        };
+        vec("lowOnset", feats.lowOnset);
+        vec("onset", feats.onset);
+        j.unsetf(std::ios::floatfield);
+        j.precision(10);
+        mat("boundaryFeatures", feats.debug.boundaryFeatures);
+        mat("beatFeatures", feats.debug.beatFeatures);
+        vec("pNear", feats.debug.pNear);
+        vec("pExact", feats.debug.pExact);
+        vec("pNoise", feats.debug.pNoise);
+        vec("pVoice", feats.debug.pVoice);
+        vec("pSolo", feats.debug.pSolo);
     }
     j << "}\n";
     if (!WriteText(out, j.str())) { err = "cannot write " + out; return false; }

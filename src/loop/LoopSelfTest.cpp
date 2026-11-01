@@ -304,6 +304,11 @@ int RunLoopSelfTest(LoopControls& L)
         T.check(sorted && worst < 1e-9 && orth < 1e-9, "symmetric eigen solver: residual and orthonormality below 1e-9",
                 long(std::max(worst, orth) * 1e12), 1000);
     }
+    {
+        // The compiled section trees give the training script's probabilities on its reference rows.
+        const double d = SectionTreesSelfCheck();
+        T.check(d < 1e-9, "section trees: probabilities match the training script (sections_train.py) within 1e-9", long(d * 1e12), 1000);
+    }
 
     // 9b. re-detecting never replaces or cuts a section you saved, typed, renamed or resized
     {

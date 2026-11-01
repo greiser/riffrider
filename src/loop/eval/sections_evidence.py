@@ -2,8 +2,8 @@
 
 Per song: the human annotation on top and two candidate rows below, neutrally named A and B, drawn
 with the same palette and style (labels rewritten as letters in order of appearance in every row, so
-label wording does not tell the rows apart). Ours is always B; A is the reference segmenter given by
---ref. Also crops the loop lane out of the app's 1600x900 screenshot (app_<id>.png, made by the app)
+label wording does not tell the rows apart). --ours-side says which of A / B is ours (the other is the
+reference segmenter given by --ref). Also crops the loop lane out of the app's 1600x900 screenshot (app_<id>.png, made by the app)
 and writes a neutral table (A, B; the annotation as reference).
 
 usage: python -I sections_evidence.py --media <media/sections> --eval <sections_eval out dir>
@@ -66,6 +66,8 @@ def main():
     ap.add_argument("--ref", required=True)
     ap.add_argument("--ids", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--ours-side", default="B", choices=("A", "B"))
+    ap.add_argument("--lane-crop", default="0,118,1600,168", help="x0,y0,x1,y1 of the loop lane in the 1600x900 shot")
     a = ap.parse_args()
     sal = os.path.join(a.media, "salami-data", "salami-data-public-master")
     os.makedirs(a.out, exist_ok=True)
@@ -86,7 +88,7 @@ def main():
     for k, sid in enumerate(a.ids.split(",")):
         gt_iv, gt_lab, end = SE.gt_upper(sal, sid)
         gt = [(float(x), float(y), l) for (x, y), l in zip(gt_iv, gt_lab)]
-        A, B = est(a.ref, sid), est(a.ours, sid)
+        A, B = (est(a.ours, sid), est(a.ref, sid)) if a.ours_side == "A" else (est(a.ref, sid), est(a.ours, sid))
         draw(os.path.join(a.out, "song%d_%s.png" % (k + 1, sid)), "Song %d" % (k + 1), [("ground truth", gt), ("A", A), ("B", B)], end)
         sa = SE.score(gt_iv, gt_lab, end, A, [])
         sb = SE.score(gt_iv, gt_lab, end, B, [])
@@ -98,7 +100,7 @@ def main():
         if os.path.exists(shot):
             from PIL import Image
             im = Image.open(shot)
-            im.crop((0, 118, im.width, 168)).save(os.path.join(a.out, "app_%s_lane.png" % sid))
+            im.crop(tuple(int(v) for v in a.lane_crop.split(","))).save(os.path.join(a.out, "app_%s_lane.png" % sid))
     m = {r: {key: np.mean([x[key] for x in v]) for key in ("F05", "F3", "PF", "NCE")} for r, v in tot.items()}
     table.append("| mean | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | %.2f | |" % (
         m["A"]["F05"], m["B"]["F05"], m["A"]["F3"], m["B"]["F3"], m["A"]["PF"], m["B"]["PF"], m["A"]["NCE"], m["B"]["NCE"]))
