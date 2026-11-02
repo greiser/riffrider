@@ -1,8 +1,11 @@
 # Fails (exit 1) if a tracked file still uses a name the app must not use:
 #   1. the app's old name (before it was renamed RiffRider), in any capitalization, and
 #   2. the name of a third-party product the app was compared or benchmarked against (legal/user decision:
-#      none may appear anywhere in the repository: code, comments, UI, docs, eval scripts, result files,
-#      test names, file names). Reword neutrally ("a reference audio editor", "a reference stem-separation app").
+#      none may appear in code, comments, UI, docs, eval scripts, test names or file names). Reword neutrally
+#      ("a reference audio editor", "a reference stem-separation app"). Exception (user decision, 2026-11-02):
+#      evidence and results may name competing products, so files under any "results" folder are not checked
+#      for them. The product ruled out by legal and the old app name (the rules marked 'everywhere'
+#      below) are still checked in results folders.
 #   .\tools\check-names.ps1            # whole tree (tracked + new files, not ignored ones), prints file:line: text
 #   .\tools\check-names.ps1 -Path x    # one file or folder instead
 # Both are checked case-insensitively in file contents and in file paths; a space, '-' or '_' between the
@@ -40,8 +43,8 @@ function WordsPattern([string]$name, [bool]$wordOnly) {
 $oldName = Decode 'cmlmZm1hc3Rlcg=='
 $product = 'third-party comparison product name ruled out by legal (remove it, reword neutrally)'
 $rules = @(
-    @{ re = (NamePattern $oldName 4); what = 'old app name (use RiffRider)'; allowLegacy = $true },
-    @{ re = (NamePattern (Decode 'cmlmZnN0YXRpb24=') 4); what = $product },
+    @{ re = (NamePattern $oldName 4); what = 'old app name (use RiffRider)'; allowLegacy = $true; everywhere = $true },
+    @{ re = (NamePattern (Decode 'cmlmZnN0YXRpb24=') 4); what = $product; everywhere = $true },
     @{ re = (WordsPattern (Decode 'bW9pc2Vz') $false); what = $product },
     @{ re = (WordsPattern (Decode 'YXVkaXRpb24=') $false); what = $product },
     @{ re = (WordsPattern (Decode 'YWRvYmU=') $true); what = $product },
@@ -76,7 +79,10 @@ foreach ($f in $files) {
            elseif ($base -and $f.StartsWith($base)) { $f.Substring($base.Length) }
            else { [IO.Path]::GetFileName($f) }
     $rel = $rel.TrimStart('\', '/').Replace('\', '/')
-    foreach ($r in $rules) {
+    # Evidence and results may name competing products: in a "results" folder only the 'everywhere' rules apply.
+    $inResults = $f.Replace('\', '/') -match '/results/'
+    $active = if ($inResults) { @($rules | Where-Object { $_.everywhere }) } else { $rules }
+    foreach ($r in $active) {
         $name = $rel
         if ($r.credits) { $name = [regex]::Replace($name, $creditPhrases, '') }
         if ([regex]::IsMatch($name, $r.re)) { Write-Output ("{0}: file name: {1}" -f $rel, $r.what); $hits++ }
@@ -85,7 +91,7 @@ foreach ($f in $files) {
     $n = 0
     foreach ($line in [System.IO.File]::ReadLines($f)) {
         $n++
-        foreach ($r in $rules) {
+        foreach ($r in $active) {
             $text = $line
             if ($r.allowLegacy -and $line.Contains($marker)) { continue }
             if ($r.credits) { $text = [regex]::Replace($text, $creditPhrases, '') }

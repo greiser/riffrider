@@ -35,8 +35,19 @@ Getting started
 - Drag across the waveform to set a loop, or type exact start and end times
   in the Loop Range panel.
 - Change the speed (pitch is kept) and the pitch at the bottom right.
-- "Isolate solo" turns down everything outside a frequency band so a guitar
-  solo stands out. "Fit to the solo" picks a band from the current loop.
+- Song sections (intro, verse, chorus, solo and so on) are found
+  automatically and always start on a bar line. Sections you edit or save
+  are yours; detecting again never overwrites them.
+- "Isolate solo" turns down everything outside a region so a guitar solo
+  stands out. Its map shows the loop by frequency (up and down) and stereo
+  position (left to right), with the likely guitar in amber. Click a numbered
+  spot ("start here" is the best guess), or drag a box on the map; you hear
+  it live while dragging, and a readout shows roughly how much it isolates
+  and how much of the guitar it keeps. "Bigger map" enlarges it, and "Hear
+  removed" plays only what the box takes away.
+- "Fit to the solo" picks a band from the current loop, "Played notes" puts
+  the band on the notes the guitar plays, and "Keep harmonics" keeps more of
+  the guitar's tone.
 - The Stems tab splits a song into stems once; after that the stems load
   instantly. Use "Guitar only" or "Play along" (everything but the guitar).
 - Press ? in the app to see every keyboard shortcut.
@@ -64,8 +75,12 @@ Please send:
 
 Known limitations in this beta:
 - Stem separation runs on the CPU and is slow on most machines.
-- "Fit to the solo" works best after the song has been split into stems once;
-  before that its suggestions are weaker.
+- "Fit to the solo" is a little stronger after the song has been split into
+  stems once. On some songs it picks a narrow, thin-sounding band of
+  overtones; use "Played notes" or drag the band's handles instead.
+- On the isolation map, a thin spot often isolates better than it looks;
+  try it before widening it, and watch the readout while you widen. The
+  readout is an estimate and can be off by several dB.
 - When a count-in starts in the middle of a bar, its accent falls on the first
   click rather than on the song's real downbeat. Turning on "Start on the
   nearest bar line" avoids this.
