@@ -1149,6 +1149,34 @@ void SelfTest(CliContext& c)
                     bool overSpot = false;   // iteration 7: the callout covers no spot's box
                     for (const wxRect& box : mv->spotRects()) overSpot = overSpot || (!box.IsEmpty() && box.Intersects(ro));
                     const bool during = !ro.IsEmpty() && pl5.Contains(ro) && !overSpot;
+                    // iteration 8: while the box is drawn with an edge selected (the press selects one; the map has the
+                    // focus) the fine-adjust hint shows, above the plot: clear of the readout, the box, the spots, their
+                    // numbers and the caption, at every map size the panel uses (normal and Bigger at 1600x900, small)
+                    {
+                        std::string sizes;
+                        bool clear = true;
+                        mv->setShowFocus(true);
+                        for (const wxSize sz : {wxSize(760, 350), wxSize(560, 260), wxSize(1180, 600), wxSize(1600, 900)}) {
+                            mv->paintAt(sz);
+                            const wxRect hr = mv->hintRect(), rr = mv->readoutRect(), bx = mv->boxRect(), pl8 = mv->plotAt();
+                            std::string why;
+                            auto bad = [&](bool b, const char* w) { if (b) why += std::string(why.empty() ? " (" : ", ") + w; };
+                            bad(hr.IsEmpty() || rr.IsEmpty() || bx.IsEmpty(), "not shown");
+                            bad(hr.Intersects(pl8) || hr.x < 0 || hr.GetRight() >= sz.x || hr.y < 0, "hint off its row");
+                            bad(hr.Intersects(rr), "hint over readout");
+                            bad(hr.Intersects(bx), "hint over box");
+                            bad(rr.Intersects(bx), "readout over box");
+                            for (const wxRect& r8 : mv->spotRects()) { bad(!r8.IsEmpty() && r8.Intersects(hr), "hint over a spot"); bad(!r8.IsEmpty() && r8.Intersects(rr), "readout over a spot"); }
+                            for (const wxRect& r8 : mv->badgeRects()) bad(!r8.IsEmpty() && (r8.Intersects(hr) || r8.Intersects(rr)), "over a number");
+                            bad(!mv->captionRect().IsEmpty() && (mv->captionRect().Intersects(hr) || mv->captionRect().Intersects(rr)), "over the caption");
+                            const bool ok = why.empty();
+                            sizes += " " + std::to_string(sz.x) + "x" + std::to_string(sz.y) + (ok ? " clear" : " CROWDED" + why + ")");
+                            clear = clear && ok;
+                        }
+                        mv->setShowFocus(false);
+                        std::snprintf(buf, sizeof buf, "edge %d selected; map sizes:%s", ip->selectedEdge(), sizes.c_str());
+                        t.check(clear && ip->selectedEdge() >= 0, "solo map: while a box is drawn with an edge selected, the key hint, the readout, the box and the spots never share space", buf);
+                    }
                     mv->simulateRelease();
                     mv->paintAt(wxSize(1600, 900));
                     const bool after = mv->readoutRect().IsEmpty() && !ip->guiding() && ip->params().panOn;
@@ -1394,7 +1422,8 @@ std::string MapLayoutJson(CliContext& c, IsolatePanel* ip)
     boxes += "]";
     return "{\"shown\": " + std::string(v->IsShownOnScreen() ? "true" : "false") + ", \"view\": " + toWin(wxRect(wxPoint(0, 0), v->GetClientSize())) +
            ", \"plot\": " + toWin(v->plot()) + ", \"badges\": " + badges + ", \"spotBoxes\": " + boxes + ", \"caption\": " + toWin(v->captionRect()) +
-           ", \"readout\": " + toWin(v->readoutRect()) + "}";
+           ", \"readout\": " + toWin(v->readoutRect()) + ", \"hint\": " + toWin(v->hintRect()) + ", \"box\": " + toWin(v->boxRect()) +
+           ", \"edgeSelected\": " + std::to_string(ip->selectedEdge()) + ", \"focus\": " + std::string(v->HasFocus() ? "true" : "false") + "}";
 }
 
 // Iteration 5: what the live readout says for the current region (the map's estimate), null without a map.
@@ -1775,6 +1804,7 @@ void Apply(CliContext& c)
             if (!code || !ip->sendMapKey(code, shift, ctrl)) { c.fail("--isolate-map-keys: unknown key '" + key + "'"); return; }
         }
         ip->focusMap();
+        ip->mapView()->setShowFocus(true);   // iteration 8: screenshots show the fine-adjust hint as the user sees it (focus)
         ip->filter().snap();
         const Params q = ip->params();
         Log("isolate-map-keys: region %s - %s, stereo %s, edge %d selected", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),

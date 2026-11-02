@@ -80,6 +80,9 @@ public:
     // caption were last painted (empty = not shown).
     void setForceReadout(bool on) { m_forceReadout = on; Refresh(false); }
     wxRect readoutRect() const { return m_readout; }
+    // Iteration 8: where the fine-adjust hint and the drawn box were last painted (empty = not shown / no box drawn).
+    wxRect hintRect() const { return m_hint; }
+    wxRect boxRect() const { return m_box; }
     // Paint once at `size` into a bitmap (self-test); plotAt() is that paint's plot rectangle.
     void paintAt(wxSize size);
     wxRect plotAt() const { return m_lastPlot; }
@@ -116,7 +119,7 @@ private:
     std::vector<wxRect> m_badges;   // the numbered spots' click targets (as last painted)
     int m_pendingSpot = -1;         // pressed on this spot's number: a click picks it, a drag draws a region
     bool m_forceReadout = false;
-    wxRect m_readout, m_caption, m_lastPlot;
+    wxRect m_readout, m_caption, m_lastPlot, m_hint, m_box;
     bool m_captionClear = true;
     std::vector<wxRect> m_spotRects;   // iteration 6: the spots' boxes as last painted (empty = not drawn)
     int spotAt(int x, int y) const;

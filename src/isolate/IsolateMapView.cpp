@@ -628,6 +628,41 @@ void MapView::paint(wxDC& dc)
         gc->GetTextExtent(s, &w, &h);
         gc->DrawText(s, pr.x - w - FromDIP(7), std::clamp(y - h / 2, double(pr.y) - h / 2, double(pr.GetBottom()) - h / 2));
     }
+    // Iteration 8: the fine-adjust hint while the map has the focus and an edge is selected sits in the title row,
+    // right-aligned, above the plot: it never shares space with the readout callout, the spots, their numbers, spot 1's
+    // caption or the box (all inside the plot; the box's edge tags are on the line between). It was painted in the plot's
+    // bottom-right corner, over the readout's last line on one song (iteration 7's verifier). The title, the legends and
+    // the box's estimate give way to it while it shows (the readout callout says the estimate during a drag).
+    const bool focus = HasFocus() || m_showFocus;
+    const int sel = focus ? m_owner->selectedEdge() : -1;
+    m_hint = wxRect();
+    double hintLeft = pr.GetRight() + FromDIP(4);   // the title row ends here (left of the hint)
+    if (sel >= 0 && sel < 4 && !m_owner->guiding()) {
+        static const char* names[] = {"Low edge", "High edge", "L-side edge", "R-side edge"};
+        const char* sn = m_owner->snap() ? " (snapped)" : "";
+        const wxString variants[3] = {
+            sel < 2 ? wxString::Format("%s:  Left/Right a semitone%s,  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge", names[sel], sn)
+                    : wxString::Format("%s:  Up/Down 4%%,  Shift 1%%,  Tab next edge", names[sel]),
+            sel < 2 ? wxString::Format("%s: Left/Right semitone%s, Shift 5 c, Ctrl+Shift 1 c, Tab next", names[sel], sn)
+                    : wxString::Format("%s: Up/Down 4%%, Shift 1%%, Tab next", names[sel]),
+            sel < 2 ? wxString::Format("%s: Left/Right, Shift finer, Tab next", names[sel]) : wxString::Format("%s: Up/Down, Tab next", names[sel])};
+        gc->SetFont(small, ui::C(ui::pal::text2));
+        const double padX = FromDIP(6), avail = pr.GetRight() + FromDIP(40) - FromDIP(2) - (pr.x - FromDIP(26));
+        for (const wxString& t : variants) {
+            double w, h;
+            gc->GetTextExtent(t, &w, &h);
+            if (w + 2 * padX > avail && &t != &variants[2]) continue;
+            const double hx = std::max(pr.x - FromDIP(26) + padX, pr.GetRight() + FromDIP(40) - FromDIP(2) - padX - w);
+            const double hy = FromDIP(4);
+            m_hint = wxRect(int(hx - padX), int(hy) - FromDIP(3), int(w + 2 * padX), int(h) + FromDIP(6));
+            // the row above the edge tags (pr.y - 19): never down into them
+            m_hint.height = std::min(m_hint.height, int(pr.y) - FromDIP(20) - m_hint.y);
+            ui::FillRoundRect(gc.get(), m_hint, FromDIP(4), wxColour(6, 7, 10, 220), ui::C(ui::pal::line));
+            gc->DrawText(t, hx, hy);
+            hintLeft = m_hint.x - FromDIP(18);
+            break;
+        }
+    }
     // title row: title, legend, the spots' legend; while a region is drawn its estimated gain at the right
     {
         const double ty = FromDIP(4);
@@ -635,8 +670,12 @@ void MapView::paint(wxDC& dc)
         const wxString title = "FREQUENCY  x  STEREO POSITION";
         double w, h;
         gc->GetTextExtent(title, &w, &h);
-        gc->DrawText(title, pr.x, ty);
-        double x = pr.x + w + FromDIP(18), limit = pr.GetRight() - FromDIP(4);
+        const bool hinting = !m_hint.IsEmpty();
+        if (pr.x + w <= hintLeft) gc->DrawText(title, pr.x, ty);
+        else w = -FromDIP(18);
+        double x = pr.x + w + FromDIP(18), limit = std::min(double(pr.GetRight() - FromDIP(4)), hintLeft);
+        if (hinting) x = std::max(x, double(pr.x));
+        const double rightEdge = std::min(double(pr.GetRight()), hintLeft);
         {
             double rlo, rhi, rpl, rph, gdb = 0, kdb = 0;
             region(rlo, rhi, rpl, rph);
@@ -647,13 +686,17 @@ void MapView::paint(wxDC& dc)
                 wxString t = wxString::Format("This box: about %+.0f dB guitar over the rest, keeps %.0f dB of the guitar (estimate)", gdb, kdb);
                 double rw, rh;
                 gc->GetTextExtent(t, &rw, &rh);
-                if (pr.GetRight() - rw < x) {
+                if (rightEdge - rw < x) {
                     t = wxString::Format("Box: about %+.0f dB, keeps %.0f dB of the guitar", gdb, kdb);
                     gc->GetTextExtent(t, &rw, &rh);
                 }
-                if (pr.GetRight() - rw >= x) {
-                    gc->DrawText(t, pr.GetRight() - rw, ty);
-                    limit = pr.GetRight() - rw - FromDIP(18);
+                if (rightEdge - rw < x) {   // iteration 8: beside the fine-adjust hint
+                    t = wxString::Format("Box: %+.0f dB, keeps %.0f dB", gdb, kdb);
+                    gc->GetTextExtent(t, &rw, &rh);
+                }
+                if (rightEdge - rw >= x) {
+                    gc->DrawText(t, rightEdge - rw, ty);
+                    limit = rightEdge - rw - FromDIP(18);
                 }
             }
         }
@@ -743,6 +786,7 @@ void MapView::paint(wxDC& dc)
         gc->SetPen(wxPen(A(ui::pal::text3, 150), 1, wxPENSTYLE_DOT));
         gc->DrawRectangle(xl, yt, xh - xl, yb - yt);
     }
+    m_box = full ? wxRect() : wxRect(int(xl), int(yt), std::max(1, int(xh - xl)), std::max(1, int(yb - yt)));
     if (!full) {
         gc->SetPen(*wxTRANSPARENT_PEN);
         gc->SetBrush(wxBrush(wxColour(4, 5, 8, on ? 150 : 100)));
@@ -986,8 +1030,6 @@ void MapView::paint(wxDC& dc)
         const double a = xOf(fit.lowHz), b = xOf(fit.highHz);
         gc->DrawRectangle(a, pr.y, b - a, pr.height);
     }
-    const bool focus = HasFocus() || m_showFocus;
-    const int sel = focus ? m_owner->selectedEdge() : -1;
     const wxColour edgeC = on ? ui::C(ui::pal::accentHi) : ui::C(ui::pal::text2);
     auto edgePen = [&](int edge, bool hot) { return wxPen(sel == edge || hot ? ui::C(ui::pal::text) : edgeC, FromDIP(sel == edge || hot ? 3 : 2)); };
     const Drag hov = m_drag == Drag::None && m_hoverX >= 0 ? hit(m_hoverX, m_hoverY) : m_drag;
@@ -1048,67 +1090,86 @@ void MapView::paint(wxDC& dc)
         double gdb = 0, kdb = 0;
         if (EstimateRegionGain(*map, lo, hi, pl, ph, gdb, &kdb)) {
             const Verdict v = JudgeBox(gdb, kdb);
+            // Iteration 8: the full callout (four lines) where it has a free place; when it has none (a small map, a
+            // box over most of the plot) the compact one (two lines), so it shares space with neither the box nor a spot.
+            struct Form { wxString l[4]; int n; };
+            const wxString verdict = wxString::FromUTF8(v.text);
+            const std::string vs = v.text;
+            const wxString shortV = wxString::FromUTF8(vs.substr(0, vs.find(':')));
+            const Form forms[2] = {
+                {{wxString::Format("%+.0f dB guitar over the rest", gdb), wxString::Format("keeps %.0f dB of the guitar", kdb), verdict,
+                  map->source == "guitar stem" ? "estimate from the guitar stem" : "estimate from the built-in analysis"}, 4},
+                {{wxString::Format("%+.0f dB, keeps %.0f dB", gdb, kdb), shortV, wxString(), wxString()}, 2}};
             const wxFont big = ui::Font(ui::Type::BodyStrong), sm = ui::Font(ui::Type::Small);
-            const wxString l1 = wxString::Format("%+.0f dB guitar over the rest", gdb);
-            const wxString l2 = wxString::Format("keeps %.0f dB of the guitar", kdb);
-            const wxString l3 = wxString::FromUTF8(v.text);
-            const wxString l4 = map->source == "guitar stem" ? "estimate from the guitar stem" : "estimate from the built-in analysis";
-            double w1, h1, w2, h2, w3, h3, w4, h4;
-            gc->SetFont(big, ui::C(ui::pal::text));
-            gc->GetTextExtent(l1, &w1, &h1);
-            gc->SetFont(sm, ui::C(ui::pal::text));
-            gc->GetTextExtent(l2, &w2, &h2);
-            gc->GetTextExtent(l3, &w3, &h3);
-            gc->GetTextExtent(l4, &w4, &h4);
-            const double pad = FromDIP(8), w = std::max({w1, w2, w3, w4}) + 2 * pad, h = h1 + h2 + h3 + h4 + 2 * pad + FromDIP(6);
-            // beside the box (right, else left), at its top, inside the plot; under or over it when neither side has room
-            // Iteration 7: of the places beside, under and over the box, the one that covers least of the box itself and
-            // of the spots (a callout over spot 1 hid it on one song), the plot's edges kept.
             const double m2 = FromDIP(2), g = FromDIP(12), rxa = std::min(xl, xh), rxb = std::max(xl, xh);
-            auto clampX = [&](double x) { return std::clamp(x, double(pr.x) + m2, std::max(double(pr.x) + m2, pr.GetRight() - w - m2)); };
-            auto clampY = [&](double y) { return std::clamp(y, double(pr.y) + m2, std::max(double(pr.y) + m2, pr.GetBottom() - h - m2)); };
-            const std::pair<double, double> cand[] = {
-                {rxb + g, yt}, {rxa - g - w, yt}, {rxb + g, yb - h}, {rxa - g - w, yb - h}, {rxb + g, 0.5 * (yt + yb - h)},
-                {rxa - g - w, 0.5 * (yt + yb - h)}, {rxa, yb + FromDIP(10)}, {rxa, yt - h - FromDIP(10)}, {rxb - w, yb + FromDIP(10)},
-                {rxb - w, yt - h - FromDIP(10)}};
             auto ov = [](double x0, double y0, double x1, double y1, double a0, double b0, double a1, double b1) {
                 return std::max(0.0, std::min(x1, a1) - std::max(x0, a0)) * std::max(0.0, std::min(y1, b1) - std::max(y0, b0));
             };
-            auto costAt = [&](double cx, double cy) {
-                double c = 4.0 * ov(cx, cy, cx + w, cy + h, rxa - FromDIP(6), yt - FromDIP(6), rxb + FromDIP(6), yb + FromDIP(6));
-                for (const wxRect& sr : m_spotRects)
-                    if (!sr.IsEmpty()) c += ov(cx, cy, cx + w, cy + h, sr.x - 3, sr.y - 3, sr.GetRight() + 4, sr.GetBottom() + 4);
-                return c;
+            struct Place { double x = 0, y = 0, w = 0, h = 0, cost = 1e300; double lh[4] = {0, 0, 0, 0}; };
+            auto place = [&](const Form& fm) {
+                Place pl;
+                double wmax = 0, hsum = 0;
+                for (int k = 0; k < fm.n; ++k) {
+                    double lw, lh;
+                    gc->SetFont(k == 0 ? big : sm, ui::C(ui::pal::text));
+                    gc->GetTextExtent(fm.l[k], &lw, &lh);
+                    wmax = std::max(wmax, lw);
+                    hsum += lh;
+                    pl.lh[k] = lh;
+                }
+                const double pad = FromDIP(fm.n == 4 ? 8 : 6), w = wmax + 2 * pad, h = hsum + 2 * pad + FromDIP(2) * (fm.n - 1);
+                pl.w = w;
+                pl.h = h;
+                // beside the box (right, else left), at its top, inside the plot; under or over it when neither side has room
+                // Iteration 7: of the places beside, under and over the box, the one that covers least of the box itself and
+                // of the spots (a callout over spot 1 hid it on one song), the plot's edges kept.
+                auto clampX = [&](double x) { return std::clamp(x, double(pr.x) + m2, std::max(double(pr.x) + m2, pr.GetRight() - w - m2)); };
+                auto clampY = [&](double y) { return std::clamp(y, double(pr.y) + m2, std::max(double(pr.y) + m2, pr.GetBottom() - h - m2)); };
+                const std::pair<double, double> cand[] = {
+                    {rxb + g, yt}, {rxa - g - w, yt}, {rxb + g, yb - h}, {rxa - g - w, yb - h}, {rxb + g, 0.5 * (yt + yb - h)},
+                    {rxa - g - w, 0.5 * (yt + yb - h)}, {rxa, yb + FromDIP(10)}, {rxa, yt - h - FromDIP(10)}, {rxb - w, yb + FromDIP(10)},
+                    {rxb - w, yt - h - FromDIP(10)}};
+                auto costAt = [&](double cx, double cy) {
+                    // the box itself (any overlap at all counts, its 6 px margin less) and the spots
+                    double c = 4.0 * ov(cx, cy, cx + w, cy + h, rxa - FromDIP(6), yt - FromDIP(6), rxb + FromDIP(6), yb + FromDIP(6)) +
+                               40.0 * ov(cx, cy, cx + w, cy + h, rxa - 1, yt - 1, rxb + 1, yb + 1);
+                    for (const wxRect& sr : m_spotRects)
+                        if (!sr.IsEmpty()) c += ov(cx, cy, cx + w, cy + h, sr.x - 3, sr.y - 3, sr.GetRight() + 4, sr.GetBottom() + 4);
+                    return c;
+                };
+                for (size_t k = 0; k < std::size(cand); ++k) {
+                    const double cx = clampX(cand[k].first), cy = clampY(cand[k].second);
+                    const double c = costAt(cx, cy) + 1e-3 * double(k);   // the earlier places when equal
+                    if (c < pl.cost) { pl.cost = c; pl.x = cx; pl.y = cy; }
+                }
+                if (pl.cost >= 1.0) {   // nothing beside the box is free: the free place in the plot nearest the box
+                    const double step = FromDIP(6), mx = 0.5 * (rxa + rxb), my = 0.5 * (yt + yb);
+                    double bestG = 1e300;
+                    for (double cy = pr.y + m2; cy + h <= pr.GetBottom() - m2; cy += step)
+                        for (double cx = pr.x + m2; cx + w <= pr.GetRight() - m2; cx += step) {
+                            const double c0 = costAt(cx, cy), gc2 = c0 + 0.05 * std::hypot(cx + 0.5 * w - mx, cy + 0.5 * h - my);
+                            if (gc2 < bestG) { bestG = gc2; pl.x = cx; pl.y = cy; pl.cost = c0; }
+                        }
+                }
+                return pl;
             };
-            double bx = 0, by = 0, bestC = 1e300;
-            for (size_t k = 0; k < std::size(cand); ++k) {
-                const double cx = clampX(cand[k].first), cy = clampY(cand[k].second);
-                const double c = costAt(cx, cy) + 1e-3 * double(k);   // the earlier places when equal
-                if (c < bestC) { bestC = c; bx = cx; by = cy; }
+            int fi = 0;
+            Place at = place(forms[0]);
+            if (at.cost >= 1.0) {
+                const Place a2 = place(forms[1]);
+                if (a2.cost < at.cost) { at = a2; fi = 1; }
             }
-            if (bestC >= 1.0) {   // nothing beside the box is free: the free place in the plot nearest the box
-                const double step = FromDIP(12), mx = 0.5 * (rxa + rxb), my = 0.5 * (yt + yb);
-                double bestG = 1e300;
-                for (double cy = pr.y + m2; cy + h <= pr.GetBottom() - m2; cy += step)
-                    for (double cx = pr.x + m2; cx + w <= pr.GetRight() - m2; cx += step) {
-                        const double gc2 = costAt(cx, cy) + 0.05 * std::hypot(cx + 0.5 * w - mx, cy + 0.5 * h - my);
-                        if (gc2 < bestG) { bestG = gc2; bx = cx; by = cy; }
-                    }
-            }
-            m_readout = wxRect(int(bx), int(by), int(w), int(h));
+            const Form& fm = forms[fi];
+            const double pad = FromDIP(fi == 0 ? 8 : 6);
+            m_readout = wxRect(int(at.x), int(at.y), int(at.w), int(at.h));
             ui::FillRoundRect(gc.get(), m_readout, FromDIP(5), wxColour(6, 7, 10, 228), ui::C(v.color, 200));
-            double ty = by + pad;
-            gc->SetFont(big, ui::C(ui::pal::text));
-            gc->DrawText(l1, bx + pad, ty);
-            ty += h1 + FromDIP(2);
-            gc->SetFont(sm, ui::C(ui::pal::text));
-            gc->DrawText(l2, bx + pad, ty);
-            ty += h2 + FromDIP(2);
-            gc->SetFont(sm, ui::C(v.color));
-            gc->DrawText(l3, bx + pad, ty);
-            ty += h3 + FromDIP(2);
-            gc->SetFont(sm, ui::C(ui::pal::text3));
-            gc->DrawText(l4, bx + pad, ty);
+            double ty = at.y + pad;
+            for (int k = 0; k < fm.n; ++k) {
+                const bool isVerdict = (fi == 0 && k == 2) || (fi == 1 && k == 1);
+                gc->SetFont(k == 0 ? big : sm, ui::C(isVerdict ? v.color : (fi == 0 && k == 3) ? ui::pal::text3 : ui::pal::text));
+                gc->DrawText(fm.l[k], at.x + pad, ty);
+                ty += at.lh[k] + FromDIP(2);
+            }
         }
     } else {
         m_readout = wxRect();
@@ -1139,22 +1200,6 @@ void MapView::paint(wxDC& dc)
         ui::FillRoundRect(gc.get(), wxRect(int(tx) - FromDIP(4), m_hoverY - int(h) - FromDIP(10), int(w) + FromDIP(8), int(h) + FromDIP(4)), FromDIP(3),
                           wxColour(6, 7, 10, 200));
         gc->DrawText(t, tx, m_hoverY - h - FromDIP(8));
-    }
-    // fine-adjust hint while the map has the focus
-    if (focus && sel >= 0) {
-        static const char* names[] = {"Low edge", "High edge", "L-side edge", "R-side edge"};
-        const wxString t = sel < 2 ? wxString::Format("%s:  Left/Right a semitone%s,  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge", names[sel],
-                                                      m_owner->snap() ? " (snapped)" : "")
-                                   : wxString::Format("%s:  Up/Down 4%%,  Shift 1%%,  Tab next edge", names[sel]);
-        gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text2));
-        double w, h;
-        gc->GetTextExtent(t, &w, &h);
-        if (w < pr.width - FromDIP(16)) {
-            const double hx = pr.GetRight() - w - FromDIP(8), hy = pr.GetBottom() - h - FromDIP(8);
-            ui::FillRoundRect(gc.get(), wxRect(int(hx) - FromDIP(6), int(hy) - FromDIP(3), int(w) + FromDIP(12), int(h) + FromDIP(6)), FromDIP(4),
-                              wxColour(6, 7, 10, 220), ui::C(ui::pal::line));
-            gc->DrawText(t, hx, hy);
-        }
     }
 }
 

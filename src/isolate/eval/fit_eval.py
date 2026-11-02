@@ -80,6 +80,9 @@ another spot or number, spot 1's caption over neither, boxes at least 6 px apart
 keeping at least -12 dB of the guitar (strict; the spots now number one to three).
 Iteration 7: the layout check also fails a caption that does not read as number 1's (more than 8 px from it, or another
 number or box within 10 px of being as near) and a readout callout over a spot's box.
+Iteration 8: the layout also in five more states per excerpt (layout_states: fresh load with the Bigger map; a box being
+drawn with the live readout, as the drag leaves it and with its high edge selected (the key hint), normal and Bigger):
+the key hint, the readout, the box, the spots, their numbers and the caption never share space.
 
 True played notes: multi-pitch analysis of the TRUE guitar stem (CQT, 8 harmonics, up to 5 notes per frame by
 iterative harmonic subtraction); a note counts when it is one of the frame's notes in at least 8 % of the active
@@ -618,7 +621,7 @@ def pixel_rows(app_empty, app, tr, stems_dir):
     for tag, a_, extra in (("nomodel", app_empty, []), ("stem", app, ["--isolate-map-stem", stem])):
         shot, rep, dump = (os.path.join(tr.dir, "%s_%s" % (tag, x)) for x in ("shot.png", "report.json", "map.json"))
         a_.run(["--load", tr.mix_path, "--loop", "0:25", "--isolate-panel", "open", "--window", "1600x900", "--screenshot", shot,
-                "--isolate-report", rep, "--no-audio"] + extra)
+                "--isolate-report", rep, "--no-audio"] + extra + ["--exit-after", "0.1"])
         a_.run(["--load", tr.mix_path, "--no-audio", "--loop", "0:25", "--isolate-map-dump", dump, "--exit-after", "0.1"] + extra)
         r = map_pixels.pixel_auc(tr.name, shot, rep, dump, work=tr.dir, tr=tr)
         out["auc_pixels_" + tag] = r["auc_pixels"]
@@ -628,6 +631,37 @@ def pixel_rows(app_empty, app, tr, stems_dir):
         out["spots_shown_" + tag] = r["spots_shown"]
         for f in (shot, rep, dump):
             os.remove(f)
+    out.update(layout_states(app_empty, tr))
+    return out
+
+
+# Iteration 8: the map's layout in every state a player meets (no model, whole window at 1600x900): fresh load with the
+# Bigger map, and a box being drawn with the live readout (the drag of the iteration 7 verifier's repro, 900 Hz at -0.35 to
+# 2.4 kHz at +0.3 in 12 moves), as the drag leaves it and with its high edge selected for fine-adjust (the key hint shown),
+# in the normal and the Bigger map. Each state's map_pixels.layout_problems ([] = nothing shares space).
+LAYOUT_DRAG = "900@-0.35>2400@0.3:12"
+LAYOUT_STATES = {
+    "freshbig": ["--isolate-map-big", "on"],
+    "drag": ["--isolate-map-drag", LAYOUT_DRAG, "--isolate-map-readout", "on"],
+    "dragedge": ["--isolate-map-drag", LAYOUT_DRAG, "--isolate-map-readout", "on", "--isolate-map-keys", "high"],
+    "dragbig": ["--isolate-map-big", "on", "--isolate-map-drag", LAYOUT_DRAG, "--isolate-map-readout", "on"],
+    "dragedgebig": ["--isolate-map-big", "on", "--isolate-map-drag", LAYOUT_DRAG, "--isolate-map-readout", "on", "--isolate-map-keys", "high"],
+}
+
+
+def layout_states(app_empty, tr):
+    import map_pixels
+    out = {}
+    for tag, extra in LAYOUT_STATES.items():
+        shot, rep = (os.path.join(tr.dir, "L%s_%s" % (tag, x)) for x in ("shot.png", "report.json"))
+        app_empty.run(["--load", tr.mix_path, "--loop", "0:25", "--isolate-panel", "open", "--window", "1600x900", "--screenshot", shot,
+                       "--isolate-report", rep, "--no-audio"] + extra + ["--exit-after", "0.1"])
+        lay = json.load(open(rep, encoding="utf-8"))["layout"]
+        out["layout_" + tag] = map_pixels.layout_problems(lay)
+        out["shown_" + tag] = {k: bool(lay.get(k)) for k in ("readout", "hint", "box", "caption")}
+        for f in (shot, rep):
+            if os.path.exists(f):
+                os.remove(f)
     return out
 
 
@@ -936,6 +970,16 @@ def write_table(rows, out):
         checks.append(("map: no-model PIXEL AUC (amber measured on the whole-window screenshot, fresh load) mean at least 0.78", px.mean() >= 0.78,
                        "%.3f (>= 0.75 on %d of %d, min %.3f)" % (px.mean(), (px >= 0.75).sum(), n, px.min())))
         info.append(("map: PIXEL AUC with stems, mean", "%.3f (min %.3f)" % (pxs.mean(), pxs.min())))
+    if have("map") and all("layout_dragedge" in r["map"] for r in rows):   # iteration 8
+        st = ["layout_" + k for k in LAYOUT_STATES]
+        bad = [(r["track"], k[7:], r["map"][k]) for r in rows for k in st if r["map"][k]]
+        hint = sum(r["map"]["shown_" + k]["hint"] for r in rows for k in ("dragedge", "dragedgebig"))
+        ro = sum(r["map"]["shown_" + k]["readout"] for r in rows for k in LAYOUT_STATES if k.startswith("drag"))
+        checks.append(("map layout in every state (no model, 1600x900; iteration 8): fresh load with the Bigger map, a box being drawn with the "
+                       "live readout, and with its edge selected (key hint), normal and Bigger: the hint, the readout, the box, the spots, "
+                       "numbers and caption never share space", not bad and hint == 2 * n,
+                       "%d of %d states clear; key hint shown in %d of %d edge-selected states, readout in %d of %d drawing states%s"
+                       % (len(st) * n - len(bad), len(st) * n, hint, 2 * n, ro, 4 * n, "".join("; %s (%s): %s" % (t, k, ", ".join(p)) for t, k, p in bad))))
     if have("map") and all("layout_nomodel" in r["map"] for r in rows):   # iteration 6
         bad = [(r["track"], r["map"]["layout_nomodel"]) for r in rows if r["map"]["layout_nomodel"]]
         checks.append(("map layout (whole window at 1600x900, fresh load, no model): no number over another spot or number, the caption over "

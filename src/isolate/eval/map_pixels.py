@@ -42,7 +42,8 @@ def layout_problems(layout, min_gap=6, near=8, margin=10):
     spot's box or number, spot 1's caption over another spot or a number, two boxes closer than min_gap pixels. Iteration 7:
     the caption more than near px from number 1 or another number / box within margin px of being as near as number 1 (it
     would read as that one's), a number about as near another box as its own (within 4 px), the readout's callout over a
-    spot's box. [] = clear."""
+    spot's box. Iteration 8: the key hint over anything (the readout, the box, the plot, the caption, a number, a spot) or
+    outside the map; the readout over the drawn box, a number or the caption. [] = clear."""
     def inter(a, b):
         if not a or not b:
             return 0
@@ -80,6 +81,23 @@ def layout_problems(layout, min_gap=6, near=8, margin=10):
     for j, s in enumerate(S):
         if R and s and inter(R, s):
             out.append("readout over box %d" % (j + 1))
+    # iteration 8: the fine-adjust key hint (an edge selected, the map focused) and the drawn box: the hint shares space with
+    # nothing on the map (it lives in the title row, above the plot and its edge tags), the readout covers neither the
+    # box, a number nor the caption (the verifier of iteration 7 found the hint painted over the readout's last line)
+    H, X, P = layout.get("hint"), layout.get("box"), layout.get("plot")
+    if H:
+        for nm, o in [("readout", R), ("box", X), ("plot", P), ("caption", C)] + [("number %d" % (i + 1), b) for i, b in enumerate(B)] +                      [("box %d" % (j + 1), s) for j, s in enumerate(S)]:
+            if o and inter(H, o):
+                out.append("hint over %s" % nm)
+        V = layout.get("view")
+        if V and (H[0] < V[0] or H[1] < V[1] or H[0] + H[2] > V[0] + V[2] or H[1] + H[3] > V[1] + V[3]):
+            out.append("hint outside the map")
+    if R:
+        if X and inter(R, X):
+            out.append("readout over the box")
+        for nm, o in [("caption", C)] + [("number %d" % (i + 1), b) for i, b in enumerate(B)]:
+            if o and inter(R, o):
+                out.append("readout over %s" % nm)
     for j, s in enumerate(S):
         if j > 0 and inter(C, s):
             out.append("caption over box %d" % (j + 1))
