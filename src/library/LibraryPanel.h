@@ -28,6 +28,10 @@ public:
     void setAutoRail(bool on);
     int expandedWidthDip() const { return m_widthDip; }
     void setExpandedWidthDip(int w, bool persist = true);
+    // Round 8 focus mode: while held, a width or open / collapsed change (a drag of the edge, the chevron) applies
+    // for now and is never written to the settings store; the frame puts the normal layout's choices back on leaving.
+    void holdLayout(bool on) { m_holdLayout = on; }
+    bool layoutHeld() const { return m_holdLayout; }
     bool AcceptsFocus() const override { return true; }
 
     std::function<void()> onOpen;          // header "+": the Open dialog
@@ -63,6 +67,7 @@ private:
     SongLibrary* m_lib;
     bool m_collapsed = false;
     bool m_autoRail = false;
+    bool m_holdLayout = false;
     int m_widthDip = 248;
     int m_hover = -1;
     int m_cursor = -1;

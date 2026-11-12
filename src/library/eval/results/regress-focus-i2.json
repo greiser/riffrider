@@ -1,0 +1,102 @@
+﻿{
+    "isolate-selftest":  {
+                             "exit":  0,
+                             "pass":  58,
+                             "failLines":  0
+                         },
+    "loop-selftest":  {
+                          "exit":  0,
+                          "pass":  72,
+                          "failLines":  0
+                      },
+    "edit-selftest":  {
+                          "exit":  0,
+                          "pass":  61,
+                          "failLines":  0
+                      },
+    "ctest":  "100% tests passed, 0 tests failed out of 4\r",
+    "renders":  {
+                    "speed050":  {
+                                     "identical":  true,
+                                     "bytes":  4233644,
+                                     "exitOurs":  0,
+                                     "exitRef":  0
+                                 },
+                    "speed075":  {
+                                     "identical":  true,
+                                     "bytes":  4233644,
+                                     "exitOurs":  0,
+                                     "exitRef":  0
+                                 },
+                    "speed100":  {
+                                     "identical":  true,
+                                     "bytes":  4233644,
+                                     "exitOurs":  0,
+                                     "exitRef":  0
+                                 },
+                    "speed125":  {
+                                     "identical":  true,
+                                     "bytes":  4233644,
+                                     "exitOurs":  0,
+                                     "exitRef":  0
+                                 },
+                    "loop075":  {
+                                    "identical":  true,
+                                    "bytes":  10584044,
+                                    "exitOurs":  0,
+                                    "exitRef":  0
+                                },
+                    "countin":  {
+                                    "identical":  true,
+                                    "bytes":  3528044,
+                                    "exitOurs":  0,
+                                    "exitRef":  0
+                                },
+                    "pitch":  {
+                                  "identical":  true,
+                                  "bytes":  3528044,
+                                  "exitOurs":  0,
+                                  "exitRef":  0
+                              },
+                    "isooff":  {
+                                   "identical":  true,
+                                   "bytes":  3528044,
+                                   "exitOurs":  0,
+                                   "exitRef":  0
+                               },
+                    "speed200":  {
+                                     "identical":  true,
+                                     "bytes":  3528044,
+                                     "exitOurs":  0,
+                                     "exitRef":  0
+                                 },
+                    "pitch3speed090":  {
+                                           "identical":  true,
+                                           "bytes":  3528044,
+                                           "exitOurs":  0,
+                                           "exitRef":  0
+                                       },
+                    "focus-loop080":  {
+                                          "identical":  true,
+                                          "bytes":  7056044,
+                                          "exitOurs":  0,
+                                          "exitRef":  0
+                                      },
+                    "focus-saved100":  {
+                                           "identical":  true,
+                                           "bytes":  3528044,
+                                           "exitOurs":  0,
+                                           "exitRef":  0
+                                       }
+                },
+    "bench-default":  {
+                          "exit":  0,
+                          "summary":  "[riffrider] rt-bench: run 1/5: callbacks mean 27.1 us (0.27% of budget), p50 25.7, p99 112.9, p99.9 152.9, max 308.5 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #84 308/40 us, #634 200/55 us, #1331 153/37 us; render thread: 3003 blocks: mean 2365, p99 3713, p99.9 4451, max 6707 us (cpu 6700), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: run 2/5: callbacks mean 28.5 us (0.28% of budget), p50 24.9, p99 128.1, p99.9 133.3, max 140.7 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #2733 141/59 us, #622 134/44 us, #840 133/35 us; render thread: 3002 blocks: mean 2392, p99 3722, p99.9 4752, max 6530 us (cpu 6486), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: run 3/5: callbacks mean 28.7 us (0.29% of budget), p50 25.9, p99 122.6, p99.9 155.8, max 194.3 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #226 194/62 us, #1598 159/43 us, #830 156/42 us; render thread: 3002 blocks: mean 2398, p99 3833, p99.9 5200, max 6455 us (cpu 6436), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: run 4/5: callbacks mean 27.9 us (0.28% of budget), p50 22.9, p99 131.1, p99.9 217.0, max 418.2 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #884 418/422 us, #2071 235/236 us, #2903 217/18 us; render thread: 3002 blocks: mean 2376, p99 3889, p99.9 4909, max 6445 us (cpu 6434), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: run 5/5: callbacks mean 29.9 us (0.30% of budget), p50 26.1, p99 125.7, p99.9 150.4, max 161.0 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #1999 161/43 us, #1951 156/37 us, #2174 150/36 us; render thread: 3002 blocks: mean 2399, p99 3735, p99.9 4870, max 6741 us (cpu 6634), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: RESULT PASS: 15000 device callbacks (render-ahead), budget 10000 us: mean 28.4 us, p50 25.6, p99 123.5, p99.9 152.7 (1.5% of budget), max 418.2 us (4.2% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0\r"
+                      },
+    "bench-loop-isolate":  {
+                               "exit":  0,
+                               "summary":  "[riffrider] rt-bench: run 1/5: callbacks mean 28.4 us (0.28% of budget), p50 26.2, p99 120.6, p99.9 144.7, max 149.5 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #1986 150/60 us, #504 149/46 us, #349 145/50 us; render thread: 3003 blocks: mean 2640, p99 4221, p99.9 4885, max 8513 us (cpu 8484), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: run 2/5: callbacks mean 26.9 us (0.27% of budget), p50 26.5, p99 109.0, p99.9 153.5, max 155.8 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #2624 156/46 us, #614 155/37 us, #2338 154/51 us; render thread: 3002 blocks: mean 2669, p99 4163, p99.9 5243, max 7757 us (cpu 7738), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: run 3/5: callbacks mean 27.9 us (0.28% of budget), p50 26.5, p99 107.0, p99.9 142.2, max 264.0 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #2083 264/102 us, #261 152/37 us, #1684 142/43 us; render thread: 3002 blocks: mean 2672, p99 4311, p99.9 5512, max 7402 us (cpu 7384), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: run 4/5: callbacks mean 28.6 us (0.29% of budget), p50 26.7, p99 117.9, p99.9 157.4, max 168.5 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #227 168/41 us, #2735 164/45 us, #1010 157/48 us; render thread: 3002 blocks: mean 2658, p99 4113, p99.9 4891, max 7718 us (cpu 7706), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: run 5/5: callbacks mean 24.6 us (0.25% of budget), p50 23.2, p99 104.8, p99.9 146.7, max 404.2 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #162 404/411 us, #2820 150/39 us, #2055 147/35 us; render thread: 3002 blocks: mean 2662, p99 4168, p99.9 5636, max 7486 us (cpu 7451), 0 over one period; min FIFO ahead 60.0 ms\r | [riffrider] rt-bench: RESULT PASS: 15000 device callbacks (render-ahead), budget 10000 us: mean 27.3 us, p50 25.9, p99 109.9, p99.9 149.1 (1.5% of budget), max 404.2 us (4.0% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0\r"
+                           },
+    "check-american":  "check-american: PASS (288 files, no British spellings)",
+    "check-names":  "check-names: PASS (288 files)"
+}

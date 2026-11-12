@@ -138,6 +138,40 @@ std::string RectJson(MainFrame& f, wxWindow* w)
     return o.str();
 }
 
+// Round 8 focus i2: the layout choices as the settings store has them now (what the next start restores).
+std::string SavedLayoutJson()
+{
+    std::ostringstream o;
+    auto* c = wxConfigBase::Get();
+    if (!c) return "null";
+    o << "{\"songList\":" << (c->HasEntry("/layout/songList") ? B(c->ReadBool("/layout/songList", true)) : "null")
+      << ",\"songListWidthDip\":" << (c->HasEntry("/layout/songListWidth") ? std::to_string(c->ReadLong("/layout/songListWidth", 0)) : "null")
+      << ",\"rightColumn\":" << (c->HasEntry("/layout/rightColumn") ? B(c->ReadBool("/layout/rightColumn", false)) : "null")
+      << ",\"focus\":" << (c->HasEntry("/layout/focus") ? B(c->ReadBool("/layout/focus", false)) : "null") << "}";
+    return o.str();
+}
+
+// Round 8 focus i2: every control on screen inside `root` (the transport bar) that is not wholly inside it, inside
+// its own parent and inside the frame's client rect (a control cut off at the window's edge), as "Class 'label'".
+void ClippedUnder(MainFrame& f, wxWindow* root, wxWindow* w, std::vector<std::string>& out)
+{
+    const wxRect client(wxPoint(0, 0), f.GetClientSize());
+    for (wxWindow* ch : w->GetChildren()) {
+        if (!ch->IsShownOnScreen() || ch->IsTopLevel()) continue;
+        const wxRect r(f.ScreenToClient(ch->GetScreenPosition()), ch->GetSize());
+        const wxRect pr(f.ScreenToClient(w->GetScreenPosition()), w->GetClientSize());
+        const wxRect rr(f.ScreenToClient(root->GetScreenPosition()), root->GetClientSize());
+        if (r.width > 0 && r.height > 0 && (!pr.Contains(r) || !rr.Contains(r) || !client.Contains(r))) {
+            wxString label = ch->GetLabel();
+            if (label.empty()) label = ch->GetToolTipText().BeforeFirst('(').Trim();
+            out.push_back(wxString(ch->GetClassInfo()->GetClassName()).utf8_string() + " '" + label.utf8_string() + "' "
+                          + std::to_string(r.x) + "," + std::to_string(r.y) + " " + std::to_string(r.width) + "x"
+                          + std::to_string(r.height));
+        }
+        ClippedUnder(f, root, ch, out);
+    }
+}
+
 // The layout as the player sees it: which pieces are on screen, the waveform against the window's inner (client)
 // rect, and the controls a player needs while practicing (focus mode keeps them).
 std::string FocusJson(MainFrame& f)
@@ -179,7 +213,21 @@ std::string FocusJson(MainFrame& f)
       << ",\"transport\":" << RectJson(f, t) << ",\"play\":" << RectJson(f, t->control("play")) << ",\"stop\":"
       << RectJson(f, t->control("stop")) << ",\"loop\":" << RectJson(f, t->control("loop")) << ",\"position\":"
       << RectJson(f, t->control("clock")) << ",\"scrubber\":" << RectJson(f, t->control("scrubber")) << ",\"speedPitch\":"
-      << RectJson(f, t->control("speed")) << "}}";
+      << RectJson(f, t->control("speed")) << "}";
+    {   // Round 8 focus i2: the transport laid out for the width it has (also after the window was resized)
+        std::vector<std::string> clipped;
+        ClippedUnder(f, t, t, clipped);
+        wxWindow* sp = t->control("speed");
+        const int tr = f.ScreenToClient(t->GetScreenPosition()).x + t->GetClientSize().x;
+        const int sr = sp ? f.ScreenToClient(sp->GetScreenPosition()).x + sp->GetSize().x : 0;
+        o << ",\n \"transportFit\":{\"w\":" << t->GetClientSize().x << ",\"contentMinW\":" << t->contentMinWidth()
+          << ",\"fits\":" << B(t->contentMinWidth() <= t->GetClientSize().x) << ",\"speedPitchRightMarginPx\":" << (tr - sr)
+          << ",\"countInLabel\":" << Q(t->countInLabelShown()) << ",\"countInArrow\":" << B(t->countInArrowShown())
+          << ",\"clipped\":[";
+        for (size_t i = 0; i < clipped.size(); ++i) o << (i ? "," : "") << Q(clipped[i]);
+        o << "]}";
+    }
+    o << "}";
     return o.str();
 }
 
@@ -205,7 +253,8 @@ std::string Report(MainFrame& f)
       << B(eng.isPlaying()) << ",\"positionSec\":" << N(eng.positionSeconds(), 3) << ",\"loopOn\":" << B(pp->loopControls()->enabled())
       << ",\"speed\":" << N(pp->speedControl()->speed(), 4) << ",\"pitch\":" << N(pp->speedControl()->pitch(), 4)
       << "},\n\"rightColumnVisible\":" << B(pp->sideColumnVisible()) << ",\"songListWidthDip\":" << f.songList()->expandedWidthDip()
-      << ",\"songListUserCollapsed\":" << B(f.songList()->userCollapsed()) << ",\n\"memoryMB\":" << N(double(lib->memoryBytes()) / 1048576.0, 1) << ",\"capMB\":"
+      << ",\"songListUserCollapsed\":" << B(f.songList()->userCollapsed()) << ",\"songListLayoutHeld\":"
+      << B(f.songList()->layoutHeld()) << ",\"saved\":" << SavedLayoutJson() << ",\n\"memoryMB\":" << N(double(lib->memoryBytes()) / 1048576.0, 1) << ",\"capMB\":"
       << N(double(lib->memoryCapBytes()) / 1048576.0, 0) << ",\n\"switch\":{\"count\":" << st.count << ",\"fromMemory\":"
       << st.fromMemory << ",\"lastMs\":" << N(st.lastMs, 2) << ",\"lastFromMemory\":" << B(st.lastFromMemory)
       << ",\"lastFaded\":" << B(st.lastFaded) << ",\"maxMemoryMs\":" << N(st.maxMemoryMs, 2) << ",\"maxDecodeMs\":"
@@ -750,7 +799,13 @@ bool Run(CliContext& c, const std::string& script)
                 const bool saved = SaveWindowScreenshot(&f, png, true, true);
                 Log("shortcuts-shot: %s", saved ? "saved" : "FAILED");
                 for (wxWindow* w : wxTopLevelWindows)
-                    if (auto* d = dynamic_cast<wxDialog*>(w); d && d->IsModal()) d->EndModal(wxID_OK);
+                    if (auto* d = dynamic_cast<wxDialog*>(w); d && d->IsModal()) {
+                        // round 8 focus i2: the sheet against the window it opens over
+                        const wxRect dr = d->GetScreenRect(), fr = f.GetScreenRect();
+                        Log("shortcuts-shot: sheet %d,%d %dx%d, window %d,%d %dx%d, inside the window: %s", dr.x, dr.y, dr.width,
+                            dr.height, fr.x, fr.y, fr.width, fr.height, fr.Contains(dr) ? "yes" : "no");
+                        d->EndModal(wxID_OK);
+                    }
                 t->CallAfter([t] { delete t; });
             });
             t->StartOnce(600);

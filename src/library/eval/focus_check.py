@@ -20,7 +20,13 @@ column open. Then:
       shown + width + collapsed, right column, tool row, view controls, waveform rect, status strip form)
   f7  restart with the same settings file: focus mode is on again (remembered); leaving it gives the normal
       layout from before
-  f8  no overlap between the window's pieces and nothing outside the client rect, in every state measured
+  f8  no overlap between the window's pieces and nothing outside the client rect, in every state measured;
+      (i2) the transport laid out for the width it has: its contents fit, no control of it is cut (pitch +, reset),
+      speed / pitch keep their right margin, count-in keeps its label
+  f6b (i2) the song list brought back in focus mode and resized: leaving gives back the normal layout's width and
+      the settings store never holds the focus-mode width
+  f9  (i2) run C starts at 1280x720: the transport there equals the one resized there from 1600x900 (normal and
+      focus mode, and 1280 -> 1600 -> 1280); the shortcuts sheet (F1) fits inside the 1280x720 window
 
 usage: python focus_check.py --exe build\\riffrider.exe --work <scratch dir> --out <results json> [--shots <dir>]
 """
@@ -114,6 +120,20 @@ def overlaps(rep):
             bad.append(f"{n} not on screen")
         elif x["x"] < 0 or x["x"] + x["w"] > cw or x["y"] + x["h"] > ch:
             bad.append(f"{n} cut off {x}")
+    # i2: the transport laid out for the width it has now (also after a resize): everything fits, no control of it
+    # (pitch +, reset, the pitch pill, count-in) is cut, speed / pitch keep their right margin, count-in keeps its label
+    tf = fo.get("transportFit")
+    if not tf:
+        bad.append("transportFit missing from the report")
+    else:
+        if not tf["fits"]:
+            bad.append(f"transport contents need {tf['contentMinW']} px, have {tf['w']}")
+        if tf["clipped"]:
+            bad.append("transport controls cut off: " + "; ".join(tf["clipped"]))
+        if tf["speedPitchRightMarginPx"] < 16:
+            bad.append(f"speed / pitch touch the right edge (margin {tf['speedPitchRightMarginPx']} px)")
+        if not tf["countInLabel"]:
+            bad.append("the count-in button shrank to its icon")
     return bad
 
 
@@ -183,6 +203,11 @@ def main():
           "press f11", "wait 400", f"report {R('K_out')}"]
     # the edge strip's Exit
     L += ["press f11", "wait 300", "click edge exit", "wait 400", f"report {R('Exit_out')}"]
+    # i2: the song list brought back in focus mode and resized (the `width` command is the drag's path: it saves),
+    # then F11 out: the normal layout's width (300) comes back and the store never held the focus-mode width
+    L += ["press f11", "wait 300", "click edge songs", "wait 200", "width 200", "wait 300", f"report {R('FW_200')}"]
+    L += shot("focus-songs-resized-1600x900")
+    L += ["press f11", "wait 400", f"report {R('FW_out')}"]
     # 1280x720: in and out at the small size too
     L += ["window 1280x720", "wait 400", f"report {R('N1280b')}", "press f11", "wait 400", f"report {R('F1280b')}",
           "press f11", "wait 400", f"report {R('X1280')}", "window 1600x900", "wait 300"]
@@ -195,6 +220,17 @@ def main():
     LB += shot("restart-focus-1600x900")
     LB += ["press f11", "wait 400", f"report {R('Restart_out')}"]
     run(exe, work, S, LB, "focusB")
+
+    # ---------------------------------------------------------------- run C (i2): started at 1280x720 directly
+    # The transport as laid out at the start must be the same as after a resize from 1600x900 (run A's N1280 / F1280);
+    # the shortcuts sheet (F1) fits inside the 1280x720 window, in the normal layout and in focus mode.
+    LC = ["wait 600", "select 1", "wait-analysis", "wait 400", f"report {R('C1280')}"] + shot("start-normal-1280x720")
+    LC += ["shortcuts-shot " + (os.path.join(shots, "shortcuts-normal-1280x720.png") if shots else os.path.join(work, "sc1.png")),
+           "wait 900", "press f11", "wait 400", f"report {R('CF1280')}"] + shot("start-focus-1280x720")
+    LC += ["shortcuts-shot " + (os.path.join(shots, "shortcuts-focus-1280x720.png") if shots else os.path.join(work, "sc2.png")),
+           "wait 900", "window 1600x900", "wait 400", f"report {R('CF1600')}", "window 1280x720", "wait 400",
+           f"report {R('CF1280b')}", "press f11", "wait 400"]
+    run(exe, work, S, LC, "focusC", window="1280x720")
 
     # ---------------------------------------------------------------- checks
     N1600, N1280, F1600, F1280 = load(work, "N1600"), load(work, "N1280"), load(work, "F1600"), load(work, "F1280")
@@ -304,9 +340,43 @@ def main():
     check("f7 after the restart, leaving focus mode gives the normal layout from before (list, width, column, tools, view)",
           not diff and not ro["focus"]["saved"], json.dumps(diff))
 
+    # f6b (i2): the list resized in focus mode; leaving gives back the normal layout's width, the store never changes
+    fw, fwo = load(work, "FW_200"), load(work, "FW_out")
+    check("f6b the song list brought back in focus mode and resized to 200 DIP: 200 on screen, the store keeps 300",
+          fw["focus"]["on"] and fw["songListWidthDip"] == 200 and fw["saved"]["songListWidthDip"] == 300
+          and fw["songListLayoutHeld"], json.dumps({"widthDip": fw["songListWidthDip"], "saved": fw["saved"],
+                                                    "px": fw["focus"]["rects"]["songList"]["w"]}))
+    kf6 = layout_key(fwo)
+    diff = {x: (base[x], kf6[x]) for x in base if base[x] != kf6[x]}
+    check("f6b ... then F11 out: the normal layout exactly as before (list width 300 DIP), the store 300",
+          not diff and fwo["songListWidthDip"] == 300 and fwo["saved"]["songListWidthDip"] == 300 and not fwo["songListLayoutHeld"],
+          json.dumps({"diff": diff, "saved": fwo["saved"]}))
+    check("f7b after the restart the store and the list still say 300 DIP",
+          rs["saved"]["songListWidthDip"] == 300 and ro["songListWidthDip"] == 300, json.dumps(rs["saved"]))
+
+    # f9 (i2): started at 1280x720 vs resized there from 1600x900: the same transport, nothing cut
+    c1280, cf1280, cf1280b = load(work, "C1280"), load(work, "CF1280"), load(work, "CF1280b")
+
+    def tkey(rep):
+        tf = rep["focus"]["transportFit"]
+        rr = rep["focus"]["rects"]
+        return {"contentMinW": tf["contentMinW"], "countInLabel": tf["countInLabel"], "countInArrow": tf["countInArrow"],
+                "speedPitch": [rr["speedPitch"][k] for k in ("x", "w")], "position": [rr["position"][k] for k in ("x", "w")],
+                "play": rr["play"]["x"]}
+    for label, started, resized in (("normal", c1280, N1280), ("focus", cf1280, F1280), ("focus, 1280 -> 1600 -> 1280", cf1280, cf1280b)):
+        a_, b_ = tkey(started), tkey(resized)
+        check(f"f9 {label} at 1280x720: the transport started there = resized there", a_ == b_, json.dumps({"start": a_, "resized": b_}))
+    results["measured"]["transport1280"] = {n: load(work, n)["focus"]["transportFit"] for n in ("N1280", "F1280", "C1280", "CF1280")}
+    # the shortcuts sheet inside the 1280x720 window (normal and focus)
+    with open(os.path.join(work, "focusC.log"), encoding="utf-8", errors="replace") as fh:
+        sheet = [ln.strip() for ln in fh if "shortcuts-shot: sheet" in ln]
+    check("f9 the shortcuts sheet (F1) fits inside the 1280x720 window, normal and focus mode",
+          len(sheet) == 2 and all("inside the window: yes" in s for s in sheet), " | ".join(sheet))
+
     # f8: overlap / clipping in every state measured
     states = ["N1600", "N1280", "F1600", "F1280", "FS1280", "E_songs", "E_loop", "E_tools", "E_view", "A_down1", "X_button",
-              "K_in", "N1280b", "F1280b", "X1280", "Restart", "Restart_out"]
+              "K_in", "N1280b", "F1280b", "X1280", "Restart", "Restart_out", "FW_200", "FW_out", "C1280", "CF1280", "CF1600",
+              "CF1280b"]
     allbad = {}
     for n in states:
         bad = overlaps(load(work, n))

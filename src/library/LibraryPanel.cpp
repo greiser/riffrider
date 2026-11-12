@@ -105,7 +105,7 @@ void LibraryPanel::setCollapsed(bool c, bool persist)
     m_collapsed = c;
     if (!c) m_autoRail = false;
     m_scroll = 0;
-    if (persist) if (auto* cfg = wxConfigBase::Get()) { cfg->Write("/layout/songList", !c); cfg->Flush(); }
+    if (persist && !m_holdLayout) if (auto* cfg = wxConfigBase::Get()) { cfg->Write("/layout/songList", !c); cfg->Flush(); }
     InvalidateBestSize();
     SetMinSize(wxSize(FromDIP(collapsed() ? kRailDip : m_widthDip), FromDIP(200)));
     if (onLayoutWanted) onLayoutWanted();
@@ -118,7 +118,7 @@ void LibraryPanel::setExpandedWidthDip(int w, bool persist)
     w = std::clamp(w, kMinWidthDip, kMaxWidthDip);
     if (w == m_widthDip) return;
     m_widthDip = w;
-    if (persist) if (auto* cfg = wxConfigBase::Get()) { cfg->Write("/layout/songListWidth", long(w)); cfg->Flush(); }
+    if (persist && !m_holdLayout) if (auto* cfg = wxConfigBase::Get()) { cfg->Write("/layout/songListWidth", long(w)); cfg->Flush(); }
     InvalidateBestSize();
     SetMinSize(wxSize(FromDIP(collapsed() ? kRailDip : m_widthDip), FromDIP(200)));
     if (onLayoutWanted) onLayoutWanted();

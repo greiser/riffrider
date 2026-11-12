@@ -1,6 +1,6 @@
 # Round 8 regression checks (dev-only): self-tests, ctest, the real-time benchmark and bit-identical
 # Isolate-off renders against a reference build. Private cache and settings for our build; the reference
-# build (which has no --settings flag) gets a private cache and only scripted flags that write no settings.
+# build gets a private cache and a private settings file too (afb2b4b has --settings).
 #   .\src\library\eval\regress.ps1 -RefExe <riffrider.exe of the base commit> -Work <scratch dir> [-Exe build\riffrider.exe]
 param([Parameter(Mandatory = $true)][string]$RefExe, [Parameter(Mandatory = $true)][string]$Work,
       [string]$Exe = 'build\riffrider.exe', [int]$BenchRuns = 5, [switch]$SkipBench, [switch]$OnlyRenders)
@@ -83,7 +83,7 @@ foreach ($c in $cases) {
     $ini = if ($c.Count -gt 3) { Join-Path $Work $c[3] } else { Join-Path $Work 'render.ini' }
     $oursExtra = if ($c.Count -gt 2) { $c[2] } else { @() }
     $ra = Run-App $Exe (@('--settings', $ini) + $common + $oursExtra + @('--render-wav', $a, '--exit-after', '600')) (Join-Path $Work 'cache-render-ours')
-    $rb = Run-App $RefExe ($common + @('--render-wav', $b, '--exit-after', '600')) $refCache
+    $rb = Run-App $RefExe (@('--settings', (Join-Path $Work 'ref.ini')) + $common + @('--render-wav', $b, '--exit-after', '600')) $refCache
     $same = (Test-Path $a) -and (Test-Path $b) -and ((Get-FileHash $a).Hash -eq (Get-FileHash $b).Hash)
     $bit[$c[0]] = [ordered]@{ identical = $same; bytes = (Get-Item $a -ErrorAction SilentlyContinue).Length; exitOurs = $ra.code; exitRef = $rb.code }
     Write-Output ("render {0}: {1}" -f $c[0], $(if ($same) { 'bit-identical' } else { 'DIFFERENT' }))

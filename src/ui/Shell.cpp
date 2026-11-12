@@ -1,6 +1,8 @@
 #include "ui/Shell.h"
 
 #include <wx/dcbuffer.h>
+#include <wx/dialog.h>
+#include <wx/display.h>
 #include <wx/graphics.h>
 #include <wx/sizer.h>
 #include <wx/timer.h>
@@ -404,6 +406,10 @@ void TransportBar::fitColumns()
 {
     if (!m_right) return;
     const int width = GetClientSize().x;
+    // The clock's natural width, not the column width given to it last time (its best size includes the min size
+    // set below): without this a window made narrower kept the wide column and pushed speed / pitch off the edge.
+    m_clock->SetMinSize(wxDefaultSize);
+    m_clock->InvalidateBestSize();
     const int clockW = m_clock->GetBestSize().x, rightW = m_right->GetBestSize().x;
     const int margins = FromDIP(24) + FromDIP(20) + FromDIP(32);
     const int scrubFull = FromDIP(440), scrubMin = FromDIP(220);
@@ -472,6 +478,10 @@ wxWindow* TransportBar::control(const wxString& name) const
     if (name == "speed") return m_right;
     return nullptr;
 }
+
+int TransportBar::contentMinWidth() const { return GetSizer() ? GetSizer()->CalcMin().x : 0; }
+
+bool TransportBar::countInArrowShown() const { return m_countInMenu && m_countInMenu->IsShown(); }
 
 wxString TransportBar::ciShown() const
 {
@@ -688,19 +698,71 @@ const std::vector<Group>& Groups()
     return g;
 }
 
+// Where each caption and row of the sheet goes (DIP): one group per column when the five columns fit (1500 DIP),
+// else the groups flow through 4 (or 3) columns, a group going on in the next column when it does not fit, so the
+// sheet stays inside a 1280x720 window.
+struct Placed { int col; int y; const Group* g; const Row* r; };   // r == nullptr: the group's caption
+
+std::vector<Placed> PlaceGroups(int cols, int* heightDip)
+{
+    const auto& groups = Groups();
+    std::vector<Placed> out;
+    if (cols >= int(groups.size())) {
+        int bottom = 0;
+        for (size_t gi = 0; gi < groups.size(); ++gi) {
+            int y = 96;
+            out.push_back({int(gi), y, &groups[gi], nullptr});
+            y += 24;
+            for (const Row& r : groups[gi].rows) { out.push_back({int(gi), y, &groups[gi], &r}); y += 36; }
+            bottom = std::max(bottom, y);
+        }
+        *heightDip = std::max(470, bottom + 14);
+        return out;
+    }
+    for (int limit = 96 + 24 + 36; limit < 4000; limit += 12) {
+        out.clear();
+        int col = 0, y = 96, bottom = 0;
+        for (const Group& g : groups) {
+            const int gap = y > 96 ? 14 : 0;
+            const int keep = std::min<int>(2, int(g.rows.size()));   // a caption never ends a column with < 2 rows
+            if (y + gap + 24 + keep * 36 > limit) { ++col; y = 96; }
+            else y += gap;
+            out.push_back({col, y, &g, nullptr});
+            y += 24;
+            for (const Row& r : g.rows) {
+                if (y + 36 > limit) { ++col; y = 96; }
+                out.push_back({col, y, &g, &r});
+                y += 36;
+                bottom = std::max(bottom, y);
+            }
+        }
+        if (col < cols) { *heightDip = bottom + 14; return out; }
+    }
+    *heightDip = 470;
+    return out;
+}
+
 class ShortcutsView : public wxWindow {
 public:
-    explicit ShortcutsView(wxWindow* parent) : wxWindow(parent, wxID_ANY)
+    // maxWidthPx: the room there is (the window it opens over); fewer columns when five do not fit
+    ShortcutsView(wxWindow* parent, int maxWidthPx) : wxWindow(parent, wxID_ANY)
     {
         SetBackgroundStyle(wxBG_STYLE_PAINT);
         Bind(wxEVT_PAINT, [this](wxPaintEvent&) { paint(); });
-        // tall enough for the longest group (rows from y 120, 36 DIP each), never shorter than before
-        size_t rows = 0;
-        for (const Group& g : Groups()) rows = std::max(rows, g.rows.size());
-        SetMinSize(FromDIP(wxSize(1500, std::max(470, 120 + int(rows) * 36 + 14))));
+        const int n = int(Groups().size());
+        auto widthFor = [](int cols) { return 2 * 28 + cols * 266 + (cols - 1) * 28; };
+        m_cols = n;
+        if (maxWidthPx > 0 && FromDIP(1500) > maxWidthPx) m_cols = FromDIP(widthFor(4)) <= maxWidthPx ? 4 : 3;
+        int h = 0;
+        m_placed = PlaceGroups(m_cols, &h);
+        SetMinSize(FromDIP(wxSize(m_cols == n ? 1500 : widthFor(m_cols), h)));
     }
+    int columns() const { return m_cols; }
 
 private:
+    int m_cols = 5;
+    std::vector<Placed> m_placed;
+
     void paint()
     {
         wxAutoBufferedPaintDC dc(this);
@@ -715,16 +777,18 @@ private:
         gc->DrawText("Keyboard shortcuts", pad, FromDIP(22));
         gc->SetFont(Font(Type::Small), C(pal::text3));
         gc->DrawText("Single keys work anywhere except while typing in a field.", pad, FromDIP(58));
-        const auto& groups = Groups();
         const int colGap = FromDIP(28);
-        const int colW = (sz.x - 2 * pad - colGap * int(groups.size() - 1)) / int(groups.size());
-        for (size_t gi = 0; gi < groups.size(); ++gi) {
-            const int x = pad + int(gi) * (colW + colGap);
-            int y = FromDIP(96);
-            gc->SetFont(Font(Type::Caption), C(pal::accent));
-            gc->DrawText(wxString(groups[gi].title).Upper(), x, y);
-            y += FromDIP(24);
-            for (const Row& r : groups[gi].rows) {
+        const int colW = (sz.x - 2 * pad - colGap * (m_cols - 1)) / m_cols;
+        for (const Placed& p : m_placed) {
+            const int x = pad + p.col * (colW + colGap);
+            const int y = FromDIP(p.y);
+            if (!p.r) {
+                gc->SetFont(Font(Type::Caption), C(pal::accent));
+                gc->DrawText(wxString(p.g->title).Upper(), x, y);
+                continue;
+            }
+            {
+                const Row& r = *p.r;
                 double kw = 0;
                 DrawKeycap(gc, wxString::FromUTF8(r.keys), x, y + FromDIP(12), Font(Type::Small), &kw, FromDIP(7), FromDIP(22));
                 gc->SetFont(Font(Type::Small), C(pal::text2));
@@ -751,7 +815,6 @@ private:
                 } else {
                     gc->DrawText(what, tx, y + FromDIP(12) - th / 2);
                 }
-                y += FromDIP(36);
             }
         }
     }
@@ -763,7 +826,14 @@ void ShowShortcuts(wxWindow* parent)
     wxDialog dlg(parent, wxID_ANY, "Keyboard shortcuts", wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE);
     dlg.SetBackgroundColour(C(pal::bg1));
     auto* s = new wxBoxSizer(wxVERTICAL);
-    s->Add(new ShortcutsView(&dlg), 1, wxEXPAND);
+    // The room: the window it opens over (and the screen), less the dialog's own frame.
+    int room = 0;
+    if (wxWindow* top = parent ? wxGetTopLevelParent(parent) : nullptr) room = top->GetSize().x;
+    const int di = parent ? wxDisplay::GetFromWindow(parent) : wxNOT_FOUND;
+    const wxRect disp = wxDisplay(unsigned(di == wxNOT_FOUND ? 0 : di)).GetClientArea();
+    if (disp.width > 0) room = room > 0 ? std::min(room, disp.width) : disp.width;
+    if (room > 0) room -= dlg.FromDIP(24);
+    s->Add(new ShortcutsView(&dlg, room), 1, wxEXPAND);
     auto* done = new Button(&dlg, wxID_OK, "Done", Icon::None, Button::Kind::Primary);
     done->setMinWidth(dlg.FromDIP(96));
     done->Bind(wxEVT_BUTTON, [&dlg](wxCommandEvent&) { dlg.EndModal(wxID_OK); });

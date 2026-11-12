@@ -105,6 +105,7 @@ private:
     bool m_focus = false;
     bool m_peekList = false;        // focus mode: the song list brought back
     bool m_peekExpanded = false;    // ... and expanded from the rail for that (put back on the way out)
+    int m_preFocusListWidthDip = 0; // the song list's width in the normal layout (put back on the way out)
     unsigned m_ticks = 0;
     wxTimer m_timer;
     bool m_quiet = false;

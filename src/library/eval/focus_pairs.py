@@ -1,5 +1,5 @@
-"""Blind comparison images for round 8 focus mode (dev-only): the reference images (side A) next to our whole-window
-screenshots (side B, from focus_check.py --shots), cropped so neither side can be identified: the title bar (the
+"""Blind comparison images for round 8 focus mode (dev-only): our whole-window screenshots (side A, from
+focus_check.py --shots; iteration 2: ours are A, the reference images B), cropped so neither side can be identified: the title bar (the
 window caption with the product name and icon) is cut off both sides and our logo and name in the top bar are
 painted over. Files are named neutrally; README.md only says what each pair shows.
 
@@ -33,7 +33,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     lines = ["# Pairs", "",
              "Each pair shows the same situation in two applications, A and B, as whole-window screenshots at 1600x900 "
-             "(window caption removed).", ""]
+             "(window caption removed), several songs open.", ""]
     for n, (ref, ours, what) in enumerate(PAIRS, 1):
         ra = Image.open(os.path.join(a.ref, ref)).convert("RGB")
         ra = ra.crop((0, TITLE_BAR, ra.width, ra.height))
@@ -42,8 +42,8 @@ def main():
         d = ImageDraw.Draw(rb)
         # our logo + name at the left of the top bar (menu bar 20 px, then the 64 px top bar)
         d.rectangle((8, 20 + 6, 140, 20 + 58), fill=rb.getpixel((4, 20 + 32)))
-        ra.save(os.path.join(a.out, f"A-{n}.png"))   # the reference
-        rb.save(os.path.join(a.out, f"B-{n}.png"))   # ours
+        rb.save(os.path.join(a.out, f"A-{n}.png"))   # ours
+        ra.save(os.path.join(a.out, f"B-{n}.png"))   # the reference
         lines.append(f"- `A-{n}.png` / `B-{n}.png`: {what}")
     lines.append("")
     with open(os.path.join(a.out, "README.md"), "w", encoding="utf-8") as f:

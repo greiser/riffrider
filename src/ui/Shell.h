@@ -71,6 +71,11 @@ public:
     // Round 8 focus mode (CLI / report): "play", "stop", "loop", "back", "forward", "clock", "scrubber",
     // "count-in", "speed" (the right slot); null for an unknown name.
     wxWindow* control(const wxString& name) const;
+    // Round 8 focus i2 (report): the width the bar's contents need now (<= the bar's width when everything fits),
+    // the count-in button's label as shown and whether its settings arrow is shown.
+    int contentMinWidth() const;
+    wxString countInLabelShown() const { return ciShown(); }
+    bool countInArrowShown() const;
     std::function<void()> onCountIn;
     std::function<void(wxWindow* anchor)> onCountInMenu;
 

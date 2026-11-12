@@ -306,6 +306,14 @@ void MainFrame::setFocusMode(bool on, bool persist)
     if (!m_edge || !m_practice || on == m_focus) { syncFocusUi(); return; }
     Freeze();
     if (!on && m_peekExpanded) { m_songList->setCollapsed(true, false); m_peekExpanded = false; }
+    // The song list's width: a list brought back in focus mode may be resized (its edge, the script's `width`), for
+    // now only; leaving puts back the width the normal layout had, and nothing of it reaches the settings store.
+    if (on) { m_preFocusListWidthDip = m_songList->expandedWidthDip(); m_songList->holdLayout(true); }
+    else {
+        m_songList->holdLayout(false);
+        if (m_preFocusListWidthDip > 0) m_songList->setExpandedWidthDip(m_preFocusListWidthDip, false);
+        m_preFocusListWidthDip = 0;
+    }
     m_focus = on;
     m_peekList = false;
     m_mid->Show(m_edge, on);
