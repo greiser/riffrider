@@ -251,6 +251,17 @@ TopBar::TopBar(wxWindow* parent) : wxPanel(parent)
 }
 
 void TopBar::setSong(const wxString& title, const wxString& meta) { m_song->set(title, meta); }
+
+void TopBar::insertAction(wxWindow* w)
+{
+    wxSizer* s = GetSizer();
+    for (size_t i = 0; i < s->GetItemCount(); ++i) {
+        if (s->GetItem(i)->GetWindow() != m_keys) continue;
+        s->Insert(i, w, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(10));
+        Layout();
+        return;
+    }
+}
 void TopBar::setTab(int index) { m_tabs->SetSelection(index); }
 int TopBar::tab() const { return m_tabs->GetSelection(); }
 void TopBar::setTabBadge(int index, const wxString& badge, Rgb color) { m_tabs->setBadge(index, badge, color); }
@@ -599,6 +610,8 @@ const std::vector<Group>& Groups()
                       {"/", "Back to 100 % speed"},
                       {"Shift+, / Shift+.", "Pitch down / up a semitone"},
                       {"Ctrl+O", "Open a song"},
+                      {"Alt+\xE2\x86\x91 / Alt+\xE2\x86\x93", "Previous / next song in the list"},
+                      {"Ctrl+B / Ctrl+R", "Song list / Loop & sections panel"},
                       {"Ctrl+1 / Ctrl+2", "Practice / Stems view"},
                       {"F1 or ?", "This sheet"}}},
         {"Waveform", {{"+ / -  or  \xE2\x86\x91 / \xE2\x86\x93", "Zoom in / out"},

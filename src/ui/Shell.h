@@ -29,6 +29,8 @@ public:
     int tab() const;
     // Status pill on a tab ("34%" while separating, "6" stems ready); empty = none.
     void setTabBadge(int index, const wxString& badge, Rgb color = pal::accent);
+    // Round 8: an extra control (a child of this bar) left of the shortcuts button (the right column's toggle).
+    void insertAction(wxWindow* w);
 
     std::function<void(int)> onTab;
     std::function<void()> onOpen;

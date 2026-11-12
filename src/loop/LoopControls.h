@@ -206,6 +206,14 @@ public:
     // no longer fit the file on disk), the saved file's path after Save / Save As.
     void setPersistPath(const std::string& path);
 
+    // ---- several songs (library piece, round 8) ------------------------------------
+    // The analysis of a song already analyzed this session: the next onTrack for exactly this path
+    // and length uses it instead of analyzing again (switching back to a song is instant).
+    void primeAnalysis(const std::string& path, int64_t frames, const SongAnalysis& a);
+    // The current song's analysis when it is finished and belongs to the file as it is on disk
+    // (false while analyzing or after an edit changed the audio).
+    bool analysisForReuse(SongAnalysis& out) const;
+
 private:
     void onTrack(const AudioDataPtr& audio, const std::string& path);
     void onTimer(wxTimerEvent&);
@@ -228,7 +236,11 @@ private:
     std::string m_path;
     int64_t m_a = 0, m_b = 0;
     SongLoopState m_state;
-    int m_sessionBpb = -1;               // CLI --time-sig for this song only (-1 = none, 0 = detected)
+    int m_sessionBpb = -1;
+    std::string m_primedPath;
+    int64_t m_primedFrames = -1;
+    SongAnalysis m_primed;
+    int64_t m_fileFrames = -1;           // length of the audio onTrack was given (the file's decode)               // CLI --time-sig for this song only (-1 = none, 0 = detected)
     SongAnalysis m_analysis;
     std::vector<int64_t> m_bars, m_beats;
     bool m_analysisReady = false;

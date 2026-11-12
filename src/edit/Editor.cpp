@@ -176,6 +176,90 @@ void Editor::onTrack(const AudioDataPtr& audio, const std::string& path)
     notify();
 }
 
+// ---------------------------------------------------------------- several songs (library piece)
+
+struct Editor::Parked {
+    std::vector<State> states;
+    int index = 0, savedIndex = 0, fileIndex = 0;
+    AudioDataPtr audio;
+    std::string path;
+    ProbeResult fmt;
+};
+
+bool Editor::ParkedModified(const Parked& d) { return !d.states.empty() && d.index != d.savedIndex; }
+int Editor::ParkedHistoryCount(const Parked& d) { return int(d.states.size()); }
+int Editor::ParkedHistoryIndex(const Parked& d) { return d.index; }
+std::string Editor::ParkedUndoLabel(const Parked& d)
+{
+    return d.index > 0 && d.index < int(d.states.size()) ? "Undo " + d.states[size_t(d.index)].name : std::string();
+}
+
+const LoopControls::EditSnapshot* Editor::ParkedMarkers(const Parked& d)
+{
+    return d.index >= 0 && d.index < int(d.states.size()) ? d.states[size_t(d.index)].markers.get() : nullptr;
+}
+AudioDataPtr Editor::ParkedAudio(const Parked& d) { return d.audio; }
+
+std::shared_ptr<Editor::Parked> Editor::park()
+{
+    if (m_states.empty()) return nullptr;
+    if (m_preview) endPreview(false);
+    if (m_states.size() <= 1 && !modified()) return nullptr;    // nothing beyond the file itself
+    refreshCurrentMarkers();
+    auto d = std::make_shared<Parked>();
+    d->states = std::move(m_states);
+    d->index = m_index;
+    d->savedIndex = m_savedIndex;
+    d->fileIndex = m_fileIndex;
+    d->audio = m_audio;
+    d->path = m_path;
+    d->fmt = m_fileFmt;
+    m_states.clear();
+    m_index = 0;
+    m_retired.clear();
+    Log("edit: parked %s: %d state(s), at %d%s", d->path.empty() ? "untitled" : d->path.c_str(), int(d->states.size()),
+        d->index + 1, ParkedModified(*d) ? ", unsaved edits" : "");
+    return d;
+}
+
+bool Editor::unpark(const std::shared_ptr<Parked>& doc)
+{
+    if (!doc || doc->states.empty()) return false;
+    if (m_preview) endPreview(false);
+    const AudioDataPtr shown = m_audio;          // what setTrack just put up (the file's decode)
+    m_states = doc->states;                      // copies the piece tables only; the buffers are shared
+    m_index = std::clamp(doc->index, 0, int(m_states.size()) - 1);
+    m_savedIndex = doc->savedIndex;
+    m_fileIndex = doc->fileIndex;
+    m_path = doc->path;
+    m_fileFmt = doc->fmt;
+    m_retired.clear();
+    const State& st = m_states[size_t(m_index)];
+    const bool sameAudio = shown && doc->audio == shown;
+    m_audio = doc->audio ? doc->audio : shown;
+    m_applying = true;
+    if (!sameAudio && m_audio) {
+        // The parked state's own audio (its edits), as an undo would put it up.
+        AppContext::TrackEdit te;
+        te.pieces = PiecesOf(st.timeline);
+        te.structural = true;
+        te.matchesFile = m_index == m_fileIndex;
+        te.label = "Back to " + displayName();
+        AppContext::Get().replaceTrackAudio(m_audio, 0, te);
+    }
+    if (st.markers) loops()->restoreEditSnapshot(*st.markers, m_audio);
+    if (st.selB > st.selA) waveform()->setSelection(st.selA, st.selB);
+    else waveform()->clearSelection();
+    m_applying = false;
+    // Where LoopControls saves: nowhere while the audio has unsaved edits (as after an edit).
+    m_persist = m_path;                          // what LoopControls::onTrack set
+    syncPersistPath(false);
+    notify();
+    Log("edit: unparked %s: %d state(s), at %d%s", m_path.empty() ? "untitled" : m_path.c_str(), int(m_states.size()), m_index + 1,
+        modified() ? ", unsaved edits" : "");
+    return true;
+}
+
 void Editor::refreshCurrentMarkers()
 {
     if (m_states.empty()) return;

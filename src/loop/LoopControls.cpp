@@ -194,7 +194,20 @@ void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
             m_ctrl->setEnabled(m_state.loopOn);
         }
     }
-    if (audio) {
+    m_fileFrames = audio ? audio->frames() : -1;
+    const bool primed = audio && !m_primedPath.empty() && m_primedPath == path && m_primedFrames == audio->frames();
+    if (primed) {
+        // Analyzed earlier this session (library): the same result, without the background pass.
+        auto job = std::make_shared<Job>();
+        job->result = std::move(m_primed);
+        job->done = true;
+        m_job = job;
+        m_primedPath.clear();
+        m_primedFrames = -1;
+        m_primed = SongAnalysis{};
+        onAnalysisDone();
+    } else if (audio) {
+        m_primedPath.clear();
         auto job = std::make_shared<Job>();
         m_job = job;
         std::thread([job, audio] {
@@ -275,6 +288,20 @@ void LoopControls::applyAudioEdit(const AudioDataPtr& audio, const std::function
     m_lastEdited = -1;
     sync();
     scheduleSave();
+}
+
+void LoopControls::primeAnalysis(const std::string& path, int64_t frames, const SongAnalysis& a)
+{
+    m_primedPath = path;
+    m_primedFrames = frames;
+    m_primed = a;
+}
+
+bool LoopControls::analysisForReuse(SongAnalysis& out) const
+{
+    if (!m_analysisReady || !m_audio || m_audio->frames() != m_fileFrames || m_path.empty()) return false;
+    out = m_analysis;
+    return true;
 }
 
 void LoopControls::setPersistPath(const std::string& path)

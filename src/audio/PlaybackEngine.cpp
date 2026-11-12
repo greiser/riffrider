@@ -372,6 +372,38 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
     auto silenceRest = [&] {
         if (done < frames) std::memset(out + done * kChannels, 0, (frames - done) * kChannels * sizeof(float));
     };
+    if (m_fadeOutReq.load(std::memory_order_acquire)) {
+        // pauseFaded(): fade what is queued (it continues exactly what was heard) to silence, then pause.
+        bool faded = false;
+        if (m_playing.load() && m_audible && m_waitFrames == 0) {
+            const uint32_t len = std::min<uint32_t>(kSeekFade, uint32_t(frames - done));
+            uint32_t i = 0;
+            while (i < len) {
+                const uint32_t r = m_slotR.load(std::memory_order_relaxed);
+                if (r == m_slotW.load(std::memory_order_acquire)) break;
+                const Slot& s = m_slots[r % kSlots];
+                if (s.epoch != epoch || s.gen != gen) { dropSlot(r); continue; }
+                const uint32_t n = std::min(len - i, s.frames - m_readOffset);
+                for (uint32_t k = 0; k < n; ++k) {
+                    const float g = float(len - (i + k)) / (float(len) + 1.0f);
+                    for (int c = 0; c < kChannels; ++c)
+                        out[(done + i + k) * kChannels + c] = s.data[size_t(m_readOffset + k) * kChannels + c] * g;
+                }
+                m_readOffset += n;
+                i += n;
+                m_fifoFrames.fetch_sub(n);
+                if (m_readOffset == s.frames) { m_readOffset = 0; m_slotR.store(r + 1, std::memory_order_release); }
+            }
+            done += i;
+            faded = true;
+        }
+        silenceRest();
+        m_playing = false;
+        m_audible = false;
+        m_fadeOutPlayed.store(faded, std::memory_order_relaxed);
+        m_fadeOutReq.store(false, std::memory_order_release);
+        return;
+    }
     if (!m_playing.load()) {
         silenceRest();
         m_audible = false;
@@ -595,6 +627,20 @@ void PlaybackEngine::pause()
     m_ciCancel = true;
 }
 void PlaybackEngine::stop() { pause(); seek(0); }
+
+bool PlaybackEngine::pauseFaded(int timeoutMs)
+{
+    if (!m_playing.load() || !renderAheadRunning()) { pause(); return false; }
+    m_fadeOutPlayed = false;
+    m_fadeOutReq.store(true, std::memory_order_release);
+    const auto t0 = std::chrono::steady_clock::now();
+    while (m_fadeOutReq.load(std::memory_order_acquire) &&
+           std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(timeoutMs))
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    const bool played = !m_fadeOutReq.exchange(false) && m_fadeOutPlayed.load();
+    pause();
+    return played;
+}
 
 void PlaybackEngine::seek(int64_t frame)
 {

@@ -28,6 +28,10 @@ public:
 
     using TrackListener = std::function<void(const AudioDataPtr&, const std::string& pathUtf8)>;
     void addTrackListener(TrackListener l) { m_listeners.push_back(std::move(l)); }
+    // Called at the start of setTrack(), while track() is still the outgoing song (library piece:
+    // it keeps that song's state, its edits and their history in memory before anything resets).
+    using TrackLeaving = std::function<void()>;
+    void addTrackLeavingListener(TrackLeaving l) { m_leaving.push_back(std::move(l)); }
 
     // ---- waveform edits (edit piece) ------------------------------------------------
     // The same song, edited: replaces the track's audio WITHOUT the "new song" reset
@@ -63,6 +67,7 @@ private:
     AudioDataPtr m_track;
     std::string m_trackPath;
     std::vector<TrackListener> m_listeners;
+    std::vector<TrackLeaving> m_leaving;
     struct NamedEditListener { EditListener fn; std::string name; };
     std::vector<NamedEditListener> m_editListeners;
     std::vector<EditCost> m_editCosts;

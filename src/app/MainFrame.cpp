@@ -6,11 +6,14 @@
 #include "countin/CountInControls.h"
 #include "edit/EditController.h"
 #include "edit/Editor.h"
+#include "library/LibraryPanel.h"
+#include "library/SongLibrary.h"
 #include "loop/LoopControls.h"
 #include "stems/StemsPanel.h"
 #include "stretch/SpeedControl.h"
 #include "stretch/TimeStretch.h"
 #include "ui/Shell.h"
+#include "ui/Widgets.h"
 #include "ui/Theme.h"
 
 #include <wx/aboutdlg.h>
@@ -37,6 +40,8 @@ namespace {
 enum {
     ID_PlayPause = wxID_HIGHEST + 1, ID_Stop, ID_Slower, ID_Faster, ID_NormalSpeed, ID_PitchDown, ID_PitchUp,
     ID_TabPractice, ID_TabStems, ID_Shortcuts, ID_CountIn, ID_CountInSettings,
+    ID_SongList, ID_RightColumn, ID_PrevSong, ID_NextSong, ID_AddSongs, ID_ClearRecent, ID_NoRecent,
+    ID_Recent0,   // .. ID_Recent0 + SongLibrary::kMaxRecent - 1
 };
 
 class DropTarget : public wxFileDropTarget {
@@ -45,8 +50,12 @@ public:
     bool OnDropFiles(wxCoord, wxCoord, const wxArrayString& files) override
     {
         if (files.empty()) return false;
-        const wxString f = files[0];
-        m_frame->CallAfter([fr = m_frame, f] { fr->loadFile(f); });
+        // Round 8: the first file is opened, every dropped file joins the song list.
+        std::vector<wxString> all(files.begin(), files.end());
+        m_frame->CallAfter([fr = m_frame, all] {
+            if (fr->loadFile(all[0]) && all.size() > 1 && fr->library())
+                fr->library()->add(std::vector<wxString>(all.begin() + 1, all.end()));
+        });
         return true;
     }
 private:
@@ -92,11 +101,42 @@ MainFrame::MainFrame()
     m_book->AddPage(m_practice, "Practice", true);
     m_book->AddPage(m_stems, "Stems");
 
+    // Round 8: the song list at the left of both tabs.
+    m_library = std::make_unique<SongLibrary>(this);
+    m_songList = new LibraryPanel(root, m_library.get());
+    m_songList->SetMinSize(m_songList->GetBestSize());
+    auto* mid = new wxBoxSizer(wxHORIZONTAL);
+    mid->Add(m_songList, 0, wxEXPAND);
+    mid->Add(m_book, 1, wxEXPAND);
+
     auto* s = new wxBoxSizer(wxVERTICAL);
     s->Add(m_top, 0, wxEXPAND);
-    s->Add(m_book, 1, wxEXPAND);
+    s->Add(mid, 1, wxEXPAND);
     s->Add(m_transport, 0, wxEXPAND);
     root->SetSizer(s);
+    m_songList->onOpen = [this] { wxCommandEvent ev; onOpen(ev); };
+    m_songList->onLayoutWanted = [this, root, mid] {
+        mid->SetItemMinSize(m_songList, m_songList->GetMinSize());
+        root->Layout();
+        m_practice->Layout();
+    };
+    m_songList->onCollapsedChanged = [this](bool) { syncViewMenu(); };
+    m_songList->onToggleRequested = [this] { showSongList(!songListShown()); };
+    m_practice->onIsolateShown = [this] { updateAutoRail(); };
+    m_practice->onSideColumnChanged = [this](bool) { m_autoRailSuppressed = false; syncViewMenu(); updateAutoRail(); };
+    {   // the right column's toggle, in the top bar (visible on both tabs; it opens the Practice tab's column)
+        auto* side = new ui::Button(m_top, wxID_ANY, "Loop & sections", ui::Icon::PanelRight, ui::Button::Kind::Toggle);
+        side->SetToolTip("Show or hide the Loop range and Sections panel at the right of the Practice tab (Ctrl+R). Hidden, the "
+                         "waveform gets the room; the loop lane, the loop button and the loop keys keep working.");
+        side->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+            if (m_book->GetSelection() != 0) selectTab(0);
+            m_practice->showSideColumn(!m_practice->sideColumnShown());
+        });
+        m_top->insertAction(side);
+        m_practice->setSideToggle(side);
+    }
+    Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); CallAfter([this] { updateAutoRail(); }); });
+    m_library->addListener([this] { rebuildRecentMenu(); updateSongInfo(); });
 
     // --- chrome wiring --------------------------------------------------------
     m_top->onTab = [this](int i) { selectTab(i); };
@@ -124,6 +164,7 @@ MainFrame::MainFrame()
     AppContext::Get().addTrackListener([this](const AudioDataPtr&, const std::string&) {
         m_metaHasTempo = false;
         updateSongInfo();
+        CallAfter([this] { updateAutoRail(); });
     });
     AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { updateSongInfo(); }, "title");
 
@@ -131,6 +172,28 @@ MainFrame::MainFrame()
     m_editor = new Editor(this, m_practice, m_stems);
     m_editUi = new EditController(this, m_editor);
     m_editUi->populateMenus(GetMenuBar());
+    {   // File > Open Recent and Add Songs, right after Open (the edit piece put Save / Save As / Export there)
+        wxMenu* file = GetMenuBar()->GetMenu(0);
+        m_recentMenu = new wxMenu;
+        file->Insert(1, wxID_ANY, "Open &Recent", m_recentMenu, "Songs you opened lately, most recent first");
+        file->Insert(2, ID_AddSongs, "A&dd Songs to the List...", "Add audio files to the song list without opening them");
+        rebuildRecentMenu();
+    }
+    syncViewMenu();
+    // Before the edit piece's close check (handlers bound later run first): edits of songs not on screen.
+    Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent& e) {
+        wxString names;
+        if (e.CanVeto() && !m_quiet && m_library && m_library->anyParkedUnsaved(&names)) {
+            wxMessageDialog q(this, "Other songs in the list have unsaved edits: " + names, "RiffRider",
+                              wxYES_NO | wxCANCEL | wxYES_DEFAULT | wxICON_QUESTION);
+            q.SetExtendedMessage("Their edits are only in memory. Go to the first one to save it, or close and lose them.");
+            q.SetYesNoCancelLabels("Go to it", "Close without saving them", "Cancel");
+            const int r = q.ShowModal();
+            if (r == wxID_CANCEL) { e.Veto(); return; }
+            if (r == wxID_YES) { e.Veto(); m_library->switchTo(m_library->firstParkedUnsaved()); return; }
+        }
+        e.Skip();
+    });
     updateSongInfo();
 
     SetDropTarget(new DropTarget(this));
@@ -153,6 +216,78 @@ void MainFrame::setQuiet(bool quiet)
 {
     m_quiet = quiet;
     if (m_editUi) m_editUi->setQuiet(quiet);
+    if (m_library) m_library->setQuiet(quiet);
+}
+
+void MainFrame::showLoading(const wxString& title)
+{
+    m_top->setSong(title, "Loading...");
+    m_top->Update();
+}
+
+bool MainFrame::songListShown() const { return m_songList && !m_songList->collapsed(); }
+
+void MainFrame::showSongList(bool show)
+{
+    if (!m_songList) return;
+    if (show && m_songList->autoRail()) m_autoRailSuppressed = true;   // asked for: show it although the window is narrow
+    m_songList->setCollapsed(!show);
+    updateAutoRail();
+    syncViewMenu();
+}
+
+// A narrow window with the right column open: the song list shows as its rail of numbered songs, so the
+// waveform keeps at least ~800 DIP (the edit strip under it needs that); it opens again with room.
+void MainFrame::updateAutoRail()
+{
+    if (!m_songList || !m_practice) return;
+    const bool sideOpen = m_practice->sideColumnShown() && AppContext::Get().track() && m_book->GetSelection() == 0;
+    int sideW = m_practice->loopControls()->sidePanel()->GetBestSize().x;
+    if (sideW <= 0) sideW = FromDIP(360);
+    const int pad = FromDIP(16);
+    const int waveW = GetClientSize().x - FromDIP(m_songList->expandedWidthDip()) - 3 * pad - sideW;
+    // ... and a short window with the Isolate panel open: rather than give the guitar focus strip a row of its own
+    // (the waveform would get too low), the list shows as its rail and the strip stays in the tool row.
+    const int listW = FromDIP(m_songList->expandedWidthDip()), railW = FromDIP(48);
+    const bool shortIso = m_practice->isolateShown() && m_book->GetSelection() == 0 && GetClientSize().y < FromDIP(800) &&
+                          GetClientSize().x - listW < m_practice->toolRowNeed() && GetClientSize().x - railW >= m_practice->toolRowNeed();
+    const bool want = (sideOpen && waveW < FromDIP(800) || shortIso) && !m_songList->userCollapsed() && !m_autoRailSuppressed;
+    if (want != m_songList->autoRail()) {
+        m_songList->setAutoRail(want);
+        syncViewMenu();
+    }
+}
+
+void MainFrame::syncViewMenu()
+{
+    if (!m_viewMenu) return;
+    m_viewMenu->Check(ID_SongList, songListShown());
+    m_viewMenu->Check(ID_RightColumn, m_practice && m_practice->sideColumnShown());
+}
+
+void MainFrame::rebuildRecentMenu()
+{
+    if (!m_recentMenu || !m_library) return;
+    while (m_recentMenu->GetMenuItemCount() > 0) m_recentMenu->Destroy(m_recentMenu->FindItemByPosition(0));
+    const auto& rec = m_library->recent();
+    if (rec.empty()) m_recentMenu->Append(ID_NoRecent, "No recent songs")->Enable(false);
+    for (size_t i = 0; i < rec.size(); ++i) {
+        const wxFileName fn(wxString::FromUTF8(rec[i]));
+        wxString dir = fn.GetPath();
+        if (dir.length() > 46) dir = dir.Left(18) + wxString::FromUTF8("\xE2\x80\xA6") + dir.Right(27);
+        wxString name = fn.GetFullName();
+        int same = 0;   // the same file name in two folders (stems folders: mixture.wav): show its folder too
+        for (const auto& r : rec) same += wxFileName(wxString::FromUTF8(r)).GetFullName().IsSameAs(name, false) ? 1 : 0;
+        if (same > 1 && !fn.GetDirs().empty()) name = fn.GetDirs().Last() + "\\" + name;
+        name.Replace("&", "&&");
+        dir.Replace("&", "&&");
+        const wxString num = i < 9 ? wxString::Format("&%zu", i + 1) : wxString("1&0");
+        wxString label = num + "   " + name + "      " + dir;
+        if (!fn.FileExists()) label += "   (missing)";
+        m_recentMenu->Append(ID_Recent0 + int(i), label, wxString::FromUTF8(rec[i]));
+    }
+    m_recentMenu->AppendSeparator();
+    m_recentMenu->Append(ID_ClearRecent, "&Clear List", "Forget the recent songs (the files and the song list stay)")->Enable(!rec.empty());
 }
 
 wxBookCtrlBase* MainFrame::notebook() const { return m_book; }
@@ -177,6 +312,13 @@ void MainFrame::buildMenu()
     play->Append(ID_PitchDown, "Pitch &down a semitone  (Shift+,)");
     play->Append(ID_PitchUp, "Pitch &up a semitone  (Shift+.)");
     auto* view = new wxMenu;
+    m_viewMenu = view;
+    view->AppendCheckItem(ID_SongList, "Song &List\tCtrl+B", "Show the song list at the left, or collapse it to a narrow rail");
+    view->AppendCheckItem(ID_RightColumn, "Loop &Range and Sections\tCtrl+R", "Show the Loop range and Sections panel at the right");
+    view->AppendSeparator();
+    view->Append(ID_PrevSong, "Pre&vious Song\tAlt+Up");
+    view->Append(ID_NextSong, "&Next Song\tAlt+Down");
+    view->AppendSeparator();
     view->Append(ID_TabPractice, "&Practice\tCtrl+1");
     view->Append(ID_TabStems, "&Stems\tCtrl+2");
     auto* help = new wxMenu;
@@ -194,6 +336,25 @@ void MainFrame::buildMenu()
         m_speed->setSpeed(std::clamp(pct, int(kMinSpeed * 100 + 0.5), int(kMaxSpeed * 100 + 0.5)) / 100.0);
     };
     Bind(wxEVT_MENU, &MainFrame::onOpen, this, wxID_OPEN);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { showSongList(!songListShown()); }, ID_SongList);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) {
+        if (m_book->GetSelection() != 0) selectTab(0);
+        m_practice->showSideColumn(!m_practice->sideColumnShown());
+    }, ID_RightColumn);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_library) m_library->switchBy(-1); }, ID_PrevSong);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_library) m_library->switchBy(1); }, ID_NextSong);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_library) m_library->clearRecent(); }, ID_ClearRecent);
+    Bind(wxEVT_MENU, [this](wxCommandEvent& e) { if (m_library) m_library->openRecent(e.GetId() - ID_Recent0); },
+         ID_Recent0, ID_Recent0 + SongLibrary::kMaxRecent - 1);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) {
+        wxFileDialog dlg(this, "Add songs to the list", "", "",
+                         "Audio files|*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.opus;*.aif;*.aiff;*.wma|All files|*.*",
+                         wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_MULTIPLE);
+        if (dlg.ShowModal() != wxID_OK) return;
+        wxArrayString paths;
+        dlg.GetPaths(paths);
+        if (m_library) m_library->add(std::vector<wxString>(paths.begin(), paths.end()));
+    }, ID_AddSongs);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { Close(); }, wxID_EXIT);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { togglePlay(); }, ID_PlayPause);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { stop(); }, ID_Stop);
@@ -218,6 +379,11 @@ void MainFrame::buildMenu()
 
 void MainFrame::onCharHook(wxKeyEvent& e)
 {
+    // Round 8: Alt+Up / Alt+Down switch songs from anywhere (also while a text field has the focus).
+    if (e.AltDown() && !e.ControlDown() && !e.ShiftDown() && (e.GetKeyCode() == WXK_UP || e.GetKeyCode() == WXK_DOWN)) {
+        if (m_library) m_library->switchBy(e.GetKeyCode() == WXK_UP ? -1 : 1);
+        return;
+    }
     if (TypingInto(wxWindow::FindFocus())) { e.Skip(); return; }
     const int k = e.GetKeyCode();
     const bool ctrl = e.ControlDown() || e.CmdDown(), alt = e.AltDown(), shift = e.ShiftDown();
@@ -252,24 +418,9 @@ void MainFrame::onOpen(wxCommandEvent&)
 
 bool MainFrame::loadFile(const wxString& path)
 {
-    if (m_editUi && !m_editUi->confirmDiscard("opening another song")) return false;
-    wxBusyCursor busy;
-    m_top->setSong(wxFileName(path).GetName(), "Loading...");
-    m_top->Update();
-    wxStopWatch sw;
-    DecodeResult r = DecodeAudioFile(path.utf8_string());
-    if (!r.audio) {
-        Log("load failed: %s: %s", path.utf8_str().data(), r.error.c_str());
-        updateSongInfo();
-        if (!m_quiet) wxMessageBox("Could not load\n" + path + "\n\n" + wxString::FromUTF8(r.error), "RiffRider", wxOK | wxICON_ERROR, this);
-        return false;
-    }
-    AppContext::Get().setTrack(r.audio, path.utf8_string());
-    const double secs = r.audio->durationSeconds();
-    Log("loaded %s: %.2f s, %lld frames%s, decode %ld ms", path.utf8_str().data(), secs,
-        static_cast<long long>(r.audio->frames()), r.usedFfmpeg ? " (ffmpeg)" : "", sw.Time());
-    SetTitle(wxFileName(path).GetFullName() + " - RiffRider");
-    return true;
+    // Round 8: through the song list. The song on screen is not discarded: its edits and their
+    // history stay in memory (the list marks it "edited") until you save them or close the app.
+    return m_library && m_library->open(path);
 }
 
 void MainFrame::updateSongInfo()
@@ -286,12 +437,15 @@ void MainFrame::updateSongInfo()
         m_speed->setSongTempo(lc->analysis().bpm);
     } else if (lc && !lc->analysisReady()) {
         meta += wxString::FromUTF8("  \xC2\xB7  detecting tempo...");
+        m_speed->setSongTempo(0);   // round 8: not the previous song's tempo after a switch
     }
     if (lc && lc->analysisReady()) m_metaHasTempo = true;
     if (!fn.GetExt().empty()) meta += wxString::FromUTF8("  \xC2\xB7  ") + fn.GetExt().Upper();
     // Unsaved waveform edits (edit piece): "*" on the name (as desktop audio editors mark a modified file) and in the title bar.
     const bool edited = m_editor && m_editor->modified();
-    const wxString name = app.trackPath().empty() ? wxString("Untitled") : fn.GetName();
+    wxString name = app.trackPath().empty() ? wxString("Untitled") : fn.GetName();
+    // Round 8: the song list's name for it ("AlbumDB - Diva" for .../AlbumDB - Diva/mixture.wav next to other mixtures)
+    if (m_library && m_library->current() >= 0) name = m_library->songs()[size_t(m_library->current())].title;
     if (edited) meta += wxString::FromUTF8("  \xC2\xB7  EDITED, NOT SAVED");
     m_top->setSong(edited ? name + " *" : name, meta);
     const wxString title = (edited ? "*" : "") + (app.trackPath().empty() ? wxString("Untitled") : fn.GetFullName()) + " - RiffRider";
@@ -311,6 +465,7 @@ void MainFrame::selectTab(int index)
     if (index < 0 || index >= int(m_book->GetPageCount())) return;
     m_book->SetSelection(size_t(index));
     m_top->setTab(index);
+    updateAutoRail();
 }
 
 void MainFrame::togglePlay() { m_practice->togglePlay(); }
@@ -327,6 +482,7 @@ void MainFrame::showShortcuts() { ui::ShowShortcuts(this); }
 
 void MainFrame::onTimer(wxTimerEvent&)
 {
+    if (++m_ticks % 8 == 0) updateAutoRail();   // the Isolate panel opened / closed, the strip changed width
     m_practice->tick();
     auto& app = AppContext::Get();
     auto& e = app.engine();

@@ -12,6 +12,7 @@
 class wxSimplebook;
 class wxBookCtrlBase;
 class wxKeyEvent;
+class wxMenu;
 
 namespace rm {
 
@@ -21,6 +22,8 @@ class Editor;
 class EditController;
 class SpeedControl;
 class CountInControls;
+class SongLibrary;
+class LibraryPanel;
 namespace ui { class TopBar; class TransportBar; }
 
 class MainFrame : public wxFrame {
@@ -28,9 +31,17 @@ public:
     MainFrame();
     ~MainFrame() override;
 
-    // Decode and load synchronously. On failure shows a message box (unless
-    // quiet) and returns false.
+    // Open a song (through the song list: a song already in it is switched to, in memory when it
+    // was shown this session; a new one is decoded synchronously and added). On failure shows a
+    // message box (unless quiet) and returns false.
     bool loadFile(const wxString& path);
+    void showLoading(const wxString& title);   // top bar "Loading..." while a song decodes
+    SongLibrary* library() const { return m_library.get(); }
+    LibraryPanel* songList() const { return m_songList; }
+    void showSongList(bool show);              // expanded / collapsed rail
+    bool songListShown() const;
+    wxMenu* recentMenu() const { return m_recentMenu; }
+    void rebuildRecentMenu();
     void setQuiet(bool quiet);
 
     PracticePanel* practice() const { return m_practice; }
@@ -63,6 +74,14 @@ private:
     std::unique_ptr<CountInControls> m_countIn;
     Editor* m_editor = nullptr;
     EditController* m_editUi = nullptr;
+    std::unique_ptr<SongLibrary> m_library;
+    LibraryPanel* m_songList = nullptr;
+    wxMenu* m_recentMenu = nullptr;
+    wxMenu* m_viewMenu = nullptr;
+    void syncViewMenu();
+    void updateAutoRail();
+    bool m_autoRailSuppressed = false;
+    unsigned m_ticks = 0;
     wxTimer m_timer;
     bool m_quiet = false;
     bool m_metaHasTempo = false;

@@ -649,7 +649,8 @@ void EditController::populateMenus(wxMenuBar* bar)
     on(ID_Delete, [this] {
         // The Sections list uses Del to remove a section: hand the key to it when it has the focus.
         wxWindow* f = wxWindow::FindFocus();
-        if (f && (wxDynamicCast(f, wxVListBox) || wxDynamicCast(f, wxTextCtrl))) {
+        // (round 8) Likewise the song list (Del removes a song from the list there).
+        if (f && (wxDynamicCast(f, wxVListBox) || wxDynamicCast(f, wxTextCtrl) || f->GetName() == "songlist")) {
             wxKeyEvent ke(wxEVT_KEY_DOWN);
             ke.m_keyCode = WXK_DELETE;
             ke.SetEventObject(f);

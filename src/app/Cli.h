@@ -58,6 +58,7 @@ extern const CliModule kWaveformCli;      // src/waveform/WaveformCli.cpp
 extern const CliModule kStemsCli;         // src/stems/StemsCli.cpp
 extern const CliModule kIsolateCli;       // src/isolate/IsolateCli.cpp (after stems: "Use the guitar stem" needs them)
 extern const CliModule kEditCli;          // src/edit/EditCli.cpp (after stems: edits follow --sections, --stems-wait ...)
+extern const CliModule kLibraryCli;       // src/library/LibraryCli.cpp (round 8: several songs, after the per-song flags)
 extern const CliModule kRtCli;            // src/rt/RtCli.cpp (applied last: benchmarks whatever the other flags set up)
 
 // Helpers for module parsers.

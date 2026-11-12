@@ -46,6 +46,7 @@ include(src/countin/sources.cmake)
 include(src/rt/sources.cmake)
 include(src/edit/sources.cmake)
 include(src/isolate/sources.cmake)
+include(src/library/sources.cmake)
 
 if(WIN32)
   list(APPEND RM_SOURCES resources/riffrider.rc)

@@ -18,6 +18,7 @@ AppContext& AppContext::Get()
 
 void AppContext::setTrack(AudioDataPtr audio, const std::string& pathUtf8)
 {
+    if (m_track) for (auto& l : m_leaving) l();
     m_track = std::move(audio);
     m_trackPath = pathUtf8;
     m_engine.setSource(m_track ? std::make_shared<BufferSource>(m_track) : nullptr);

@@ -49,6 +49,18 @@ public:
     bool isolateShown() const;
     void toggleIsolate() { showIsolate(!isolateShown()); }
 
+    // Round 8: the right column (LOOP RANGE card, Sections, trainer, tempo) is hidden on a fresh
+    // install and opens on request (its toggle in the tool row, View menu, Ctrl+R); the choice is
+    // kept in the settings store. Hidden, the waveform takes the width; the loop lane above the
+    // waveform, the transport's loop button and every loop key keep working.
+    bool sideColumnShown() const { return m_sideShown; }
+    void showSideColumn(bool show, bool persist = true);
+    std::function<void(bool)> onSideColumnChanged;
+    std::function<void()> onIsolateShown;  // the Isolate panel opened or closed (the frame may change the song list)
+    wxWindow* sideToggle() const;          // its toggle in the top bar (CLI clicks it)
+    void setSideToggle(ui::Button* b);
+    int toolRowNeed() const;               // width the tool row needs to keep the guitar focus strip in it
+
     void togglePlay();
     void stop();
     void tick();     // ~30 Hz UI refresh (playhead, guitar focus strip)
@@ -76,7 +88,11 @@ private:
     wxPanel* m_focusStrip = nullptr;
     wxBoxSizer* m_topRow = nullptr;
     wxBoxSizer* m_sideCol = nullptr;
-    bool m_stripInSide = false;
+    wxBoxSizer* m_body = nullptr;
+    wxBoxSizer* m_stripRow = nullptr;       // the focus strip's own row when it fits neither place
+    int m_stripWhere = 0;                   // 0 = tool row, 1 = top of the side column, 2 = own row
+    bool m_sideShown = false;
+    ui::Button* m_sideBtn = nullptr;
     ui::Caption* m_focusCaption = nullptr;
     ui::Segmented* m_focus = nullptr;
     ui::Button* m_isolate = nullptr;

@@ -36,6 +36,14 @@ wxString DefaultCacheDir();
 // SetAppName/SetVendorName, on interactive starts.
 void MigrateLegacySettings();
 
+// Settings store for this run (call once, before anything reads settings). file non-empty: a private
+// settings file (created on demand, its folder too), so the user's own settings are never read or
+// written. file empty and scripted: an in-memory store that starts empty and is never saved. Otherwise
+// the platform default (the user's settings). Returns true when the user's settings are NOT used.
+bool UsePrivateSettings(const wxString& file, bool scripted);
+// Where this run's settings live, for logs and reports: the file, "memory" or "user".
+wxString SettingsLocation();
+
 // The merge itself (registry paths under HKCU on Windows, settings files elsewhere). Returns the number
 // of values copied, 0 when there was nothing to do (no old settings, or already merged), -1 on failure.
 int MigrateSettings(const wxString& oldLocation, const wxString& newLocation);

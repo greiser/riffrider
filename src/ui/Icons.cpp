@@ -252,6 +252,18 @@ void DrawIcon(wxGraphicsContext* gc, Icon icon, double x, double y, double size,
         P.rrect(3.5, 13, 4, 7, 1.5, true);
         P.rrect(16.5, 13, 4, 7, 1.5, true);
         break;
+    case Icon::PanelLeft:
+        P.rrect(3.5, 4.5, 17, 15, 2.5);
+        P.line(9.5, 4.5, 9.5, 19.5);
+        P.line(5.8, 8.5, 7.5, 8.5);
+        P.line(5.8, 11.5, 7.5, 11.5);
+        break;
+    case Icon::PanelRight:
+        P.rrect(3.5, 4.5, 17, 15, 2.5);
+        P.line(14.5, 4.5, 14.5, 19.5);
+        P.line(16.5, 8.5, 18.2, 8.5);
+        P.line(16.5, 11.5, 18.2, 11.5);
+        break;
     }
     gc->PopState();
 }

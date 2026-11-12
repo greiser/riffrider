@@ -134,6 +134,23 @@ public:
     std::string backupPathFor(const std::string& path) const;
     edit::ExportFormat defaultFormat() const;        // the file's own format (or 16-bit WAV)
 
+    // ---- several songs (library piece, round 8): the document of a song you switch away from is
+    // parked in memory with its whole history, and adopted again when you switch back, so unsaved
+    // edits and undo / redo survive a song switch. park() takes the document (the editor is left
+    // with nothing until the next track); null when there is nothing worth keeping (one unedited
+    // state). unpark() is called right after AppContext::setTrack() put the song's decoded file (or
+    // the untitled audio) back: it adopts the history and applies its current state (edited audio,
+    // markers, selection) like an undo would.
+    struct Parked;
+    std::shared_ptr<Parked> park();
+    bool unpark(const std::shared_ptr<Parked>& doc);
+    static bool ParkedModified(const Parked& doc);
+    static int ParkedHistoryCount(const Parked& doc);
+    static int ParkedHistoryIndex(const Parked& doc);
+    static std::string ParkedUndoLabel(const Parked& doc);
+    static const LoopControls::EditSnapshot* ParkedMarkers(const Parked& doc);   // of its current state
+    static AudioDataPtr ParkedAudio(const Parked& doc);                          // its current audio
+
     // Change notifications (toolbar, history list, title).
     void addListener(std::function<void()> fn) { m_listeners.push_back(std::move(fn)); }
 

@@ -14,6 +14,7 @@ enum class Icon {
     Loop, Folder, Plus, Minus, ChevronDown, Reset,
     Gauge, TuningFork, Magnet, Sliders, Wave, Note, Mic, Drum, Guitar, Piano, Sparkle,
     Keyboard, Trash, Wand, Flag, Bookmark, More, Upload, Check, Close, Metronome, Help, Headphones,
+    PanelLeft, PanelRight,   // round 8: the song list / the right column (a window with a side pane)
 };
 
 // Draws `icon` fitted into the square box (x, y, size).

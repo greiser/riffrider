@@ -7,10 +7,9 @@
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
 #include <wx/utils.h>
+#include <wx/fileconf.h>
 #ifdef __WXMSW__
 #include <wx/msw/registry.h>
-#else
-#include <wx/fileconf.h>
 #endif
 
 #include <filesystem>
@@ -74,6 +73,36 @@ wxString DefaultCacheDir()
         legacy.utf8_str().data(), dir.utf8_str().data(), ec.message().c_str());
     return legacy;
 }
+
+namespace {
+wxString g_settingsLocation = "user";
+}
+
+bool UsePrivateSettings(const wxString& file, bool scripted)
+{
+    if (!file.empty()) {
+        wxFileName fn(file);
+        fn.MakeAbsolute();
+        wxFileName::Mkdir(fn.GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+        auto* cfg = new wxFileConfig("RiffRider", "RiffRider", fn.GetFullPath(), wxEmptyString, wxCONFIG_USE_LOCAL_FILE, wxConvUTF8);
+        delete wxConfigBase::Set(cfg);
+        g_settingsLocation = fn.GetFullPath();
+        Log("settings: private file %s", g_settingsLocation.utf8_str().data());
+        return true;
+    }
+    if (scripted) {
+        // No file: style 0 = neither the user's nor a global file is read, and nothing is ever written.
+        auto* cfg = new wxFileConfig("RiffRider", "RiffRider", wxEmptyString, wxEmptyString, 0);
+        delete wxConfigBase::Set(cfg);
+        g_settingsLocation = "memory";
+        Log("settings: scripted run, in-memory store (pass --settings <file> to keep settings between runs)");
+        return true;
+    }
+    g_settingsLocation = "user";
+    return false;
+}
+
+wxString SettingsLocation() { return g_settingsLocation; }
 
 namespace {
 constexpr const char kMigratedMarker[] = "settingsMigrated";   // set in the new settings once they were merged

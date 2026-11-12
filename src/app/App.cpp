@@ -27,7 +27,7 @@
 
 namespace rm {
 
-static const CliModule* const kModules[] = {&kStretchCli, &kCountInCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kIsolateCli, &kEditCli, &kRtCli};
+static const CliModule* const kModules[] = {&kStretchCli, &kCountInCli, &kLoopCli, &kWaveformCli, &kStemsCli, &kIsolateCli, &kEditCli, &kLibraryCli, &kRtCli};
 
 class RiffRiderApp : public wxApp {
 public:
@@ -69,9 +69,12 @@ void RiffRiderApp::registerOptions(wxCmdLineParser& p)
     p.AddLongOption("screenshot", "save the main window client area to PNG, then exit", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("screenshot-delay", "ms to wait for layout/paint before the screenshot (default 400)", wxCMD_LINE_VAL_NUMBER);
     p.AddLongSwitch("screenshot-menubar", "the screenshot also covers the menu bar strip above the client area");
+    p.AddLongSwitch("screenshot-frame", "the screenshot is the whole window (title bar, menu bar, client) as on screen");
+    p.AddLongOption("window-frame", "size of the whole visible window WxH (title bar included), at the top-left of the screen", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("exit-after", "quit after N seconds", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("no-audio", "do not open an audio output device");
     p.AddLongOption("log", "also write log lines to this file", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("settings", "private settings file for this run (also RIFFRIDER_SETTINGS); the user's own settings are never read or written", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("zoom-loop", "zoom the Practice waveform and the stem lanes to the loop (what Z does)");
     p.AddLongSwitch("settings-migration-selftest", "check the settings merge from the pre-rename name on scratch registry keys, then exit");
     p.AddLongSwitch("file-ops-selftest", "check that deleting/replacing files never logs an error (a message box), then exit");
@@ -102,10 +105,16 @@ bool RiffRiderApp::OnInit()
     bool scripted = false;   // also catches a mangled command line, e.g. all options quoted as one argument
     for (int i = 1; i < argc; ++i) if (wxString(argv[i]).Contains("--exit-after")) scripted = true;
     const bool automated = scripted || m_cli->Found("screenshot") || m_cli->Found("render-wav") || m_cli->Found("exit-after");
+    // Where settings live (round 8): --settings <file> or RIFFRIDER_SETTINGS = a private settings file
+    // (scripted runs, tests); otherwise a scripted run gets an empty in-memory store that is never
+    // written, and only an interactive start uses the user's own settings (registry / settings file).
+    wxString settingsFile = AppEnv("SETTINGS");
+    if (m_cli->Found("settings", &v)) settingsFile = v;
+    const bool privateSettings = UsePrivateSettings(settingsFile, automated);
     // First interactive run after the rename: merge the settings from the app's old name into the new ones
     // (scripted runs leave that to the user's first real start, so they never snapshot settings early; a
     // value a scripted run already wrote under the new name does not block the merge, see app/Env.h).
-    if (!automated) MigrateLegacySettings();
+    if (!automated && !privateSettings) MigrateLegacySettings();
     // Resolve the per-user data folder now (moves the pre-rename one on the first run, see app/Env.h),
     // so the move happens once at startup, never in the middle of loading a song.
     Log("cache: %s", AppContext::Get().cacheDir().c_str());
@@ -135,11 +144,18 @@ bool RiffRiderApp::OnInit()
     else m_frame->Center();
     m_frame->Show();
     SetTopWindow(m_frame);
+    if (m_cli->Found("window-frame", &v)) {
+        auto sz = ParseSize(v.utf8_string());
+        if (!sz) { Log("error: --window-frame expects WxH, got %s", v.utf8_str().data()); SetErrorExitCode(3); return false; }
+        SetVisibleFrameSize(m_frame, sz->first, sz->second);
+    }
 
     m_shotTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
         wxString png;
         m_cli->Found("screenshot", &png);
-        finish(SaveWindowScreenshot(m_frame, png, m_cli->Found("screenshot-menubar")) ? m_exitCode : 4);
+        const bool ok = m_cli->Found("screenshot-frame") ? SaveFrameScreenshot(m_frame, png)
+                                                          : SaveWindowScreenshot(m_frame, png, m_cli->Found("screenshot-menubar"));
+        finish(ok ? m_exitCode : 4);
     });
     m_exitTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) { finish(m_exitCode); });
     CallAfter([this] { runAutomation(); });

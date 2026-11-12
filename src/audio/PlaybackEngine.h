@@ -132,6 +132,11 @@ public:
     void play();
     void pause();
     void stop();                                       // pause + seek to 0
+    // Pause with a short fade-out instead of a cut (switching songs while playing, library piece):
+    // with render-ahead running, the device callback fades the next 256 queued frames (5.8 ms, as a
+    // seek) to silence and pauses; this waits until it has (at most timeoutMs, then a plain pause).
+    // Without render-ahead it is pause(). Returns true when the fade was played.
+    bool pauseFaded(int timeoutMs = 120);
     bool isPlaying() const { return m_playing.load(); }
     void seek(int64_t frame);                          // clamped to [0, length]
     void seekSeconds(double s) { seek(SecondsToFrames(s, sampleRate())); }
@@ -287,6 +292,8 @@ private:
     uint32_t m_audioGen = 0;                           // seek generation the callback is playing
     int64_t m_waitFrames = 0;                          // > 0: silence until this many current frames are queued
     bool m_audible = false;                            // the last callback played queued audio
+    std::atomic<bool> m_fadeOutReq{false};             // pauseFaded(): fade out, then pause (callback clears it)
+    std::atomic<bool> m_fadeOutPlayed{false};
     // diagnostics
     std::atomic<float*> m_timingBuf{nullptr};
     std::atomic<size_t> m_timingCap{0};

@@ -13,4 +13,10 @@ class wxString;
 namespace rm {
 // withDialogs = false: the window alone, no dialogs composited over it.
 bool SaveWindowScreenshot(wxWindow* win, const wxString& pngPath, bool withMenuBar = false, bool withDialogs = true);
+// Round 8: the whole window as it looks on screen (title bar, menu bar, client; the visible frame
+// bounds, no invisible resize borders), with open menus and dialogs composited (Windows; elsewhere
+// the client area with the menu bar).
+bool SaveFrameScreenshot(wxWindow* frame, const wxString& pngPath);
+// Size and place the window so its VISIBLE frame is w x h at the screen's top-left (Windows).
+void SetVisibleFrameSize(wxWindow* frame, int w, int h);
 }

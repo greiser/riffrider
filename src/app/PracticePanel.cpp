@@ -9,6 +9,7 @@
 #include "ui/Widgets.h"
 #include "waveform/WaveformPanel.h"
 
+#include <wx/config.h>
 #include <wx/sizer.h>
 
 #include <algorithm>
@@ -70,6 +71,8 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     top->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     m_topRow = top;
     content->Add(top, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
+    m_stripRow = new wxBoxSizer(wxHORIZONTAL);
+    content->Add(m_stripRow, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 0);
     content->AddSpacer(FromDIP(10));
     // Loop piece: bar/section lane directly above the waveform (shared x axis), sections panel at the right.
     auto* waveCol = new wxBoxSizer(wxVERTICAL);
@@ -78,11 +81,11 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     waveCol->Add(m_wave, 1, wxEXPAND);
     waveCol->Add(m_isoPanel, 0, wxEXPAND | wxTOP, FromDIP(8));
     auto* body = new wxBoxSizer(wxHORIZONTAL);
+    m_body = body;
     body->Add(waveCol, 1, wxEXPAND);
-    body->AddSpacer(pad);
     m_sideCol = new wxBoxSizer(wxVERTICAL);
     m_sideCol->Add(m_loop->sidePanel(), 1, wxEXPAND);
-    body->Add(m_sideCol, 0, wxEXPAND);
+    body->Add(m_sideCol, 0, wxEXPAND | wxLEFT, pad);
     content->Add(body, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, pad);
     m_content = content;
 
@@ -116,7 +119,34 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
         m_wave->setPlayhead(AppContext::Get().engine().position());
         updateFocusStrip();
     }, "waveform");
+    if (auto* c = wxConfigBase::Get()) c->Read("/layout/rightColumn", &m_sideShown, false);
     showEmpty(true);
+}
+
+wxWindow* PracticePanel::sideToggle() const { return m_sideBtn; }
+
+void PracticePanel::setSideToggle(ui::Button* b)
+{
+    m_sideBtn = b;
+    if (b) b->setChecked(m_sideShown);
+}
+
+void PracticePanel::showSideColumn(bool show, bool persist)
+{
+    if (persist) if (auto* c = wxConfigBase::Get()) { c->Write("/layout/rightColumn", show); c->Flush(); }
+    if (m_sideBtn) m_sideBtn->setChecked(show);
+    if (show == m_sideShown) return;
+    m_sideShown = show;
+    if (m_track) {
+        m_body->Show(m_sideCol, show, true);
+        if (m_stripWhere == 1) m_stripWhere = -1;   // re-place the focus strip (it may sit in the column)
+        m_shownState = -1;
+        updateFocusStrip();
+    }
+    placeFocusStrip();
+    Layout();
+    if (onSideColumnChanged) onSideColumnChanged(show);
+    if (show) CallAfter([this] { Layout(); m_loop->sidePanel()->Layout(); m_loop->sidePanel()->Refresh(); });
 }
 
 void PracticePanel::setEditBar(wxWindow* bar)
@@ -132,6 +162,7 @@ void PracticePanel::setEditBar(wxWindow* bar)
 void PracticePanel::showEmpty(bool empty)
 {
     GetSizer()->Show(m_content, !empty, true);
+    if (!empty && !m_sideShown) m_body->Show(m_sideCol, false, true);   // round 8: the right column on request only
     if (m_isoPanel) m_isoPanel->Show(!empty && m_isoWanted);   // the recursive Show above showed it
     fitIsolate();                                                // ... and its compact-hidden captions
     GetSizer()->Show(m_empty, empty);
@@ -140,35 +171,55 @@ void PracticePanel::showEmpty(bool empty)
     Layout();
 }
 
+// Width the tool row needs for the edit toolbar, Isolate solo and the guitar focus strip on one row. Round 8: the
+// edit toolbar gives up its selection readout and labels first (it does so itself below ~820 DIP, readable from
+// ~700), since the song list now shares the window's width; the strip then still fits in the row.
+int PracticePanel::toolRowNeed() const
+{
+    const int pad = FromDIP(ui::sp::l);
+    const int stripW = m_focusCaption->GetBestSize().x + FromDIP(10) +
+                       (m_focus->IsShown() ? m_focus->GetBestSize().x : m_isolate->GetBestSize().x);
+    return FromDIP(700) + FromDIP(14) + stripW + 2 * pad + m_isoBtn->GetBestSize().x + FromDIP(14);
+}
+
 // The strip sits right of the edit toolbar when both fit on one row; in a narrow window it moves to the top
-// of the side column (caption above the toggle), so the edit toolbar never gets squeezed.
+// of the side column (caption above the toggle), so the edit toolbar never gets squeezed. Round 8: when the
+// side column is hidden, it gets its own short row under the tool row instead.
 void PracticePanel::placeFocusStrip()
 {
-    if (!m_topRow || !m_sideCol) return;
+    if (!m_topRow || !m_sideCol || !m_stripRow) return;
     const int pad = FromDIP(ui::sp::l);
     auto* fs = static_cast<wxBoxSizer*>(m_focusStrip->GetSizer());
     const int stripW = m_focusCaption->GetBestSize().x + FromDIP(10) +
                        (m_focus->IsShown() ? m_focus->GetBestSize().x : m_isolate->GetBestSize().x);
-    // The edit toolbar stays readable (icons + its selection readout) from ~820 DIP.
-    const int need = FromDIP(820) + FromDIP(14) + stripW + 2 * pad + m_isoBtn->GetBestSize().x + FromDIP(14);
-    const bool side = GetClientSize().x < need;
-    if (side == m_stripInSide) return;
-    m_stripInSide = side;
-    if (side) {
-        m_topRow->Detach(m_focusStrip);
+    const int where = GetClientSize().x >= toolRowNeed() ? 0 : m_sideShown ? 1 : 2;
+    if (where == m_stripWhere) return;
+    if (m_stripWhere == 0) m_topRow->Detach(m_focusStrip);
+    else if (m_stripWhere == 1) m_sideCol->Detach(m_focusStrip);
+    else if (m_stripWhere == 2) m_stripRow->Detach(m_focusStrip);
+    else { m_topRow->Detach(m_focusStrip); m_sideCol->Detach(m_focusStrip); m_stripRow->Detach(m_focusStrip); }
+    m_stripWhere = where;
+    if (where == 1) {
         m_sideCol->Insert(0, m_focusStrip, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
         fs->SetOrientation(wxVERTICAL);
         fs->GetItem(m_focusCaption)->SetFlag(wxALIGN_LEFT | wxBOTTOM);
         fs->GetItem(m_focusCaption)->SetBorder(FromDIP(6));
     } else {
-        m_sideCol->Detach(m_focusStrip);
-        m_topRow->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
+        if (where == 0) m_topRow->Insert(m_topRow->GetItemCount() - 1, m_focusStrip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
+        else m_stripRow->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL);
         fs->SetOrientation(wxHORIZONTAL);
         fs->GetItem(m_focusCaption)->SetFlag(wxALIGN_CENTER_VERTICAL | wxRIGHT);
         fs->GetItem(m_focusCaption)->SetBorder(FromDIP(10));
     }
+    if (wxSizerItem* it = m_content ? m_content->GetItem(m_stripRow) : nullptr) it->SetBorder(where == 2 ? pad / 2 : 0);
     m_focusStrip->Layout();
     Layout();
+    // The side panel lays out its children again at its final size (the strip just left or joined its column).
+    CallAfter([this] {
+        if (!m_sideShown) return;
+        m_loop->sidePanel()->Layout();
+        m_loop->sidePanel()->Refresh();
+    });
 }
 
 void PracticePanel::setStems(StemsPanel* s)
@@ -215,6 +266,7 @@ void PracticePanel::showIsolate(bool show)
         fitIsolate();
         Layout();
         if (show) m_isoPanel->analyzeNow();
+        if (onIsolateShown) onIsolateShown();
     }
     m_isoBtn->setChecked(show);
 }
