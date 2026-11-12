@@ -12,11 +12,14 @@
 #include "stems/StemsPanel.h"
 #include "stretch/SpeedControl.h"
 #include "stretch/TimeStretch.h"
+#include "ui/EdgeStrip.h"
 #include "ui/Shell.h"
 #include "ui/Widgets.h"
 #include "ui/Theme.h"
+#include "waveform/WaveformPanel.h"
 
 #include <wx/aboutdlg.h>
+#include <wx/config.h>
 #include <wx/dnd.h>
 #include <wx/filedlg.h>
 #include <wx/filename.h>
@@ -40,7 +43,7 @@ namespace {
 enum {
     ID_PlayPause = wxID_HIGHEST + 1, ID_Stop, ID_Slower, ID_Faster, ID_NormalSpeed, ID_PitchDown, ID_PitchUp,
     ID_TabPractice, ID_TabStems, ID_Shortcuts, ID_CountIn, ID_CountInSettings,
-    ID_SongList, ID_RightColumn, ID_PrevSong, ID_NextSong, ID_AddSongs, ID_ClearRecent, ID_NoRecent,
+    ID_SongList, ID_RightColumn, ID_FocusMode, ID_PrevSong, ID_NextSong, ID_AddSongs, ID_ClearRecent, ID_NoRecent,
     ID_Recent0,   // .. ID_Recent0 + SongLibrary::kMaxRecent - 1
 };
 
@@ -86,7 +89,7 @@ MainFrame::MainFrame()
     ui::StyleTopLevel(this);
     buildMenu();
 
-    auto* root = new wxPanel(this);
+    auto* root = m_root = new wxPanel(this);
     root->SetBackgroundColour(ui::C(ui::pal::bg0));
     m_top = new ui::TopBar(root);
     m_book = new wxSimplebook(root, wxID_ANY);
@@ -105,7 +108,21 @@ MainFrame::MainFrame()
     m_library = std::make_unique<SongLibrary>(this);
     m_songList = new LibraryPanel(root, m_library.get());
     m_songList->SetMinSize(m_songList->GetBestSize());
-    auto* mid = new wxBoxSizer(wxHORIZONTAL);
+    // Round 8 focus mode: the edge strip at the far left (hidden outside focus mode).
+    m_edge = new ui::EdgeStrip(root);
+    m_edge->setItems({
+        {Edge_Exit, ui::Icon::Focus, "Exit", "Leave focus mode: everything back as it was (F11)", true},
+        {Edge_Songs, ui::Icon::PanelLeft, "Songs", "Show or hide the song list without leaving focus mode (Ctrl+B)"},
+        {Edge_Loop, ui::Icon::PanelRight, "Loop", "Show or hide the Loop range and Sections panel (Ctrl+R)"},
+        {Edge_Tools, ui::Icon::PanelTop, "Tools", "Show or hide the tool row: edit tools, History, Save audio, Split into stems, "
+                                                  "Isolate solo"},
+        {Edge_View, ui::Icon::PanelBottom, "View", "Show or hide the waveform's controls: Selection / View times, Level, "
+                                                   "Waveform / Split / Spectrum, zoom buttons"},
+    });
+    m_edge->onClick = [this](int id) { onEdgeClick(id); };
+    m_edge->Hide();
+    auto* mid = m_mid = new wxBoxSizer(wxHORIZONTAL);
+    mid->Add(m_edge, 0, wxEXPAND);
     mid->Add(m_songList, 0, wxEXPAND);
     mid->Add(m_book, 1, wxEXPAND);
 
@@ -123,20 +140,34 @@ MainFrame::MainFrame()
     m_songList->onCollapsedChanged = [this](bool) { syncViewMenu(); };
     m_songList->onToggleRequested = [this] { showSongList(!songListShown()); };
     m_practice->onIsolateShown = [this] { updateAutoRail(); };
-    m_practice->onSideColumnChanged = [this](bool) { m_autoRailSuppressed = false; syncViewMenu(); updateAutoRail(); };
+    m_practice->onSideColumnChanged = [this](bool) {
+        if (!m_focus) m_autoRailSuppressed = false;
+        syncViewMenu();
+        updateAutoRail();
+        syncFocusUi();
+        if (m_focus) keepKeyboardFocus();
+    };
+    m_practice->onFocusPiecesChanged = [this] { syncFocusUi(); keepKeyboardFocus(); };
     {   // the right column's toggle, in the top bar (visible on both tabs; it opens the Practice tab's column)
         auto* side = new ui::Button(m_top, wxID_ANY, "Loop & sections", ui::Icon::PanelRight, ui::Button::Kind::Toggle);
         side->SetToolTip("Show or hide the Loop range and Sections panel at the right of the Practice tab (Ctrl+R). Hidden, the "
                          "waveform gets the room; the loop lane, the loop button and the loop keys keep working.");
         side->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
             if (m_book->GetSelection() != 0) selectTab(0);
-            m_practice->showSideColumn(!m_practice->sideColumnShown());
+            m_practice->showSideColumn(!m_practice->sideColumnVisible());
         });
         m_top->insertAction(side);
         m_practice->setSideToggle(side);
+        // Round 8 focus mode: one toggle for the whole layout.
+        m_focusBtn = new ui::Button(m_top, wxID_ANY, "Focus", ui::Icon::Focus, ui::Button::Kind::Toggle);
+        m_focusBtn->SetToolTip("Focus mode (F11): the waveform takes the window. The song, play / stop, loop, position, speed "
+                               "and pitch stay; the strip at the left brings back the song list or any other panel. Again: "
+                               "everything back as it was.");
+        m_focusBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { setFocusMode(!m_focus); });
+        m_top->insertAction(m_focusBtn);
     }
     Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); CallAfter([this] { updateAutoRail(); }); });
-    m_library->addListener([this] { rebuildRecentMenu(); updateSongInfo(); });
+    m_library->addListener([this] { rebuildRecentMenu(); updateSongInfo(); syncFocusUi(); });
 
     // --- chrome wiring --------------------------------------------------------
     m_top->onTab = [this](int i) { selectTab(i); };
@@ -161,10 +192,12 @@ MainFrame::MainFrame()
     };
     m_countIn = std::make_unique<CountInControls>(m_transport, m_practice->loopControls(), m_practice->waveform());
 
-    AppContext::Get().addTrackListener([this](const AudioDataPtr&, const std::string&) {
+    AppContext::Get().addTrackListener([this](const AudioDataPtr& audio, const std::string&) {
         m_metaHasTempo = false;
         updateSongInfo();
-        CallAfter([this] { updateAutoRail(); });
+        // Focus mode with the song list put away: the song badge lights up, so a switch (Alt+Up / Alt+Down) is seen.
+        if (m_focus && !m_peekList && audio) m_top->flashSong();
+        CallAfter([this] { updateAutoRail(); syncFocusUi(); });
     });
     AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { updateSongInfo(); }, "title");
 
@@ -180,6 +213,11 @@ MainFrame::MainFrame()
         rebuildRecentMenu();
     }
     syncViewMenu();
+    {   // Round 8 focus mode: remembered across restarts
+        bool focus = false;
+        if (auto* c = wxConfigBase::Get()) c->Read("/layout/focus", &focus, false);
+        if (focus) setFocusMode(true, false);
+    }
     // Before the edit piece's close check (handlers bound later run first): edits of songs not on screen.
     Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent& e) {
         wxString names;
@@ -225,11 +263,33 @@ void MainFrame::showLoading(const wxString& title)
     m_top->Update();
 }
 
-bool MainFrame::songListShown() const { return m_songList && !m_songList->collapsed(); }
+bool MainFrame::songListShown() const
+{
+    if (!m_songList) return false;
+    return m_focus ? m_peekList : !m_songList->collapsed();
+}
 
 void MainFrame::showSongList(bool show)
 {
     if (!m_songList) return;
+    if (m_focus) {
+        // Focus mode: the list comes back expanded (the rail it may have been is put back on the way out); the normal
+        // layout's open / collapsed choice is not touched.
+        if (show == m_peekList) { syncFocusUi(); return; }
+        Freeze();
+        m_peekList = show;
+        if (show && m_songList->userCollapsed()) { m_songList->setCollapsed(false, false); m_peekExpanded = true; }
+        if (!show && m_peekExpanded) { m_songList->setCollapsed(true, false); m_peekExpanded = false; }
+        m_mid->Show(m_songList, show);
+        m_mid->SetItemMinSize(m_songList, m_songList->GetMinSize());
+        m_root->Layout();
+        m_practice->Layout();
+        Thaw();
+        if (!show) keepKeyboardFocus();
+        syncViewMenu();
+        syncFocusUi();
+        return;
+    }
     if (show && m_songList->autoRail()) m_autoRailSuppressed = true;   // asked for: show it although the window is narrow
     m_songList->setCollapsed(!show);
     updateAutoRail();
@@ -238,9 +298,83 @@ void MainFrame::showSongList(bool show)
 
 // A narrow window with the right column open: the song list shows as its rail of numbered songs, so the
 // waveform keeps at least ~800 DIP (the edit strip under it needs that); it opens again with room.
+wxWindow* MainFrame::focusToggle() const { return m_focusBtn; }
+
+void MainFrame::setFocusMode(bool on, bool persist)
+{
+    if (persist) if (auto* c = wxConfigBase::Get()) { c->Write("/layout/focus", on); c->Flush(); }
+    if (!m_edge || !m_practice || on == m_focus) { syncFocusUi(); return; }
+    Freeze();
+    if (!on && m_peekExpanded) { m_songList->setCollapsed(true, false); m_peekExpanded = false; }
+    m_focus = on;
+    m_peekList = false;
+    m_mid->Show(m_edge, on);
+    m_mid->Show(m_songList, !on);
+    m_practice->setFocusMode(on);
+    updateAutoRail();
+    m_mid->SetItemMinSize(m_songList, m_songList->GetMinSize());
+    m_root->Layout();
+    m_practice->Layout();
+    Thaw();
+    syncViewMenu();
+    syncFocusUi();
+    updateSongInfo();
+    // The keys go on working: in focus mode the waveform takes the keyboard (its own keys and the loop keys); a
+    // control put away never keeps it.
+    if (on && m_book->GetSelection() == 0 && AppContext::Get().track()) m_practice->waveform()->SetFocus();
+    else keepKeyboardFocus();
+    Log("focus: %s", on ? "on" : "off");
+}
+
+void MainFrame::keepKeyboardFocus()
+{
+    wxWindow* fw = wxWindow::FindFocus();
+    if (fw && fw->IsShownOnScreen()) return;
+    if (m_book->GetSelection() == 0 && AppContext::Get().track()) m_practice->waveform()->SetFocus();
+    else SetFocus();
+}
+
+void MainFrame::onEdgeClick(int id)
+{
+    switch (id) {
+    case Edge_Exit: setFocusMode(false); break;
+    case Edge_Songs: showSongList(!songListShown()); break;
+    case Edge_Loop:
+        if (m_book->GetSelection() != 0) selectTab(0);
+        m_practice->showSideColumn(!m_practice->sideColumnVisible());
+        break;
+    case Edge_Tools:
+        if (m_book->GetSelection() != 0) selectTab(0);
+        m_practice->showTools(!m_practice->toolsVisible());
+        break;
+    case Edge_View:
+        if (m_book->GetSelection() != 0) selectTab(0);
+        m_practice->showViewControls(!m_practice->viewControlsVisible());
+        break;
+    default: break;
+    }
+}
+
+void MainFrame::syncFocusUi()
+{
+    if (!m_edge || !m_practice) return;
+    if (m_focusBtn) m_focusBtn->setChecked(m_focus);
+    if (m_viewMenu) m_viewMenu->Check(ID_FocusMode, m_focus);
+    m_edge->setChecked(Edge_Songs, m_focus && m_peekList);
+    m_edge->setChecked(Edge_Loop, m_focus && m_practice->sideColumnVisible());
+    m_edge->setChecked(Edge_Tools, m_focus && m_practice->toolsVisible());
+    m_edge->setChecked(Edge_View, m_focus && m_practice->viewControlsVisible());
+    const int n = m_library ? int(m_library->songs().size()) : 0, cur = m_library ? m_library->current() : -1;
+    m_edge->setNote(Edge_Songs, n > 0 && cur >= 0 ? wxString::Format("%d / %d", cur + 1, n) : wxString());
+}
+
 void MainFrame::updateAutoRail()
 {
     if (!m_songList || !m_practice) return;
+    if (m_focus) {   // focus mode: a list brought back is the list asked for, never the rail
+        if (m_songList->autoRail()) { m_songList->setAutoRail(false); syncViewMenu(); }
+        return;
+    }
     const bool sideOpen = m_practice->sideColumnShown() && AppContext::Get().track() && m_book->GetSelection() == 0;
     int sideW = m_practice->loopControls()->sidePanel()->GetBestSize().x;
     if (sideW <= 0) sideW = FromDIP(360);
@@ -262,7 +396,8 @@ void MainFrame::syncViewMenu()
 {
     if (!m_viewMenu) return;
     m_viewMenu->Check(ID_SongList, songListShown());
-    m_viewMenu->Check(ID_RightColumn, m_practice && m_practice->sideColumnShown());
+    m_viewMenu->Check(ID_RightColumn, m_practice && m_practice->sideColumnVisible());
+    m_viewMenu->Check(ID_FocusMode, m_focus);
 }
 
 void MainFrame::rebuildRecentMenu()
@@ -315,6 +450,8 @@ void MainFrame::buildMenu()
     m_viewMenu = view;
     view->AppendCheckItem(ID_SongList, "Song &List\tCtrl+B", "Show the song list at the left, or collapse it to a narrow rail");
     view->AppendCheckItem(ID_RightColumn, "Loop &Range and Sections\tCtrl+R", "Show the Loop range and Sections panel at the right");
+    view->AppendCheckItem(ID_FocusMode, "&Focus Mode\tF11",
+                          "The waveform takes the window; the song, transport, speed and pitch stay. Again: the layout from before");
     view->AppendSeparator();
     view->Append(ID_PrevSong, "Pre&vious Song\tAlt+Up");
     view->Append(ID_NextSong, "&Next Song\tAlt+Down");
@@ -339,8 +476,9 @@ void MainFrame::buildMenu()
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { showSongList(!songListShown()); }, ID_SongList);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) {
         if (m_book->GetSelection() != 0) selectTab(0);
-        m_practice->showSideColumn(!m_practice->sideColumnShown());
+        m_practice->showSideColumn(!m_practice->sideColumnVisible());
     }, ID_RightColumn);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { setFocusMode(!m_focus); }, ID_FocusMode);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_library) m_library->switchBy(-1); }, ID_PrevSong);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_library) m_library->switchBy(1); }, ID_NextSong);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_library) m_library->clearRecent(); }, ID_ClearRecent);
@@ -447,6 +585,9 @@ void MainFrame::updateSongInfo()
     // Round 8: the song list's name for it ("AlbumDB - Diva" for .../AlbumDB - Diva/mixture.wav next to other mixtures)
     if (m_library && m_library->current() >= 0) name = m_library->songs()[size_t(m_library->current())].title;
     if (edited) meta += wxString::FromUTF8("  \xC2\xB7  EDITED, NOT SAVED");
+    // Focus mode (the song list put away): where this song is in the list.
+    if (m_focus && m_library && m_library->current() >= 0 && m_library->songs().size() > 1)
+        meta = wxString::Format(wxString::FromUTF8("Song %d of %zu  \xC2\xB7  "), m_library->current() + 1, m_library->songs().size()) + meta;
     m_top->setSong(edited ? name + " *" : name, meta);
     const wxString title = (edited ? "*" : "") + (app.trackPath().empty() ? wxString("Untitled") : fn.GetFullName()) + " - RiffRider";
     if (GetTitle() != title) SetTitle(title);

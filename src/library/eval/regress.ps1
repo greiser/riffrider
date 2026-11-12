@@ -34,7 +34,7 @@ $S = Join-Path $Work 'settings.ini'
 
 # 1. self-tests (our build)
 if (-not $OnlyRenders) {
-foreach ($t in @(@('isolate-selftest', @('--isolate-selftest')), @('loop-selftest', @('--loop-selftest')))) {
+foreach ($t in @(@('isolate-selftest', @('--isolate-selftest')), @('loop-selftest', @('--loop-selftest')), @('edit-selftest', @('--edit-selftest')))) {
     $r = Run-App $Exe (@('--settings', $S, '--no-audio', '--load', $song) + $t[1] + @('--exit-after', '1')) $ourCache
     Set-Content -Encoding utf8 (Join-Path $Work "$($t[0]).log") $r.log
     $fails = ([regex]::Matches($r.log, 'FAIL')).Count
@@ -63,15 +63,27 @@ $cases = @(
     @('loop075', @('--speed', '0.75', '--loop', '61.5:76.3', '--render-seconds', '30')),
     @('countin', @('--count-in', '1bar', '--seek', '60', '--render-seconds', '10')),
     @('pitch', @('--pitch', '-2', '--seek', '40', '--render-seconds', '10')),
-    @('isooff', @('--isolate', 'f=400-2500,amount=-30', '--isolate-off', '--seek', '30', '--render-seconds', '10'))
+    @('isooff', @('--isolate', 'f=400-2500,amount=-30', '--isolate-off', '--seek', '30', '--render-seconds', '10')),
+    @('speed200', @('--speed', '2.0', '--seek', '20', '--render-seconds', '10')),
+    @('pitch3speed090', @('--speed', '0.9', '--pitch', '3', '--seek', '100', '--render-seconds', '10')),
+    # round 8 focus mode: the same render with focus mode on (this run) and with focus mode saved in the settings store
+    @('focus-loop080', @('--speed', '0.8', '--loop', '61.5:76.3', '--render-seconds', '20'), @('--focus', 'on')),
+    @('focus-saved100', @('--seek', '45', '--render-seconds', '10'), @(), 'focus-saved.ini')
 )
 $bit = [ordered]@{}
+# focus mode saved in a private settings file (as the Focus toggle saves it)
+$fs = Join-Path $Work 'focus-saved.ini'
+if (Test-Path $fs) { Remove-Item $fs }
+$null = Run-App $Exe @('--settings', $fs, '--no-audio', '--library-script', 'focus on', '--exit-after', '0.3') (Join-Path $Work 'cache-render-ours')
 foreach ($c in $cases) {
     $a = Join-Path $Work "$($c[0])-ours.wav"; $b = Join-Path $Work "$($c[0])-ref.wav"
     $common = @('--no-audio', '--load', $song, '--render-float') + $c[1]
     # fresh private caches for both builds (the self-tests above save loops / sections for this song in theirs)
-    $ra = Run-App $Exe (@('--settings', (Join-Path $Work 'render.ini')) + $common + @('--render-wav', $a)) (Join-Path $Work 'cache-render-ours')
-    $rb = Run-App $RefExe ($common + @('--render-wav', $b)) $refCache
+    # every run ends by itself (--exit-after) even if a render did not start; the render itself is unaffected
+    $ini = if ($c.Count -gt 3) { Join-Path $Work $c[3] } else { Join-Path $Work 'render.ini' }
+    $oursExtra = if ($c.Count -gt 2) { $c[2] } else { @() }
+    $ra = Run-App $Exe (@('--settings', $ini) + $common + $oursExtra + @('--render-wav', $a, '--exit-after', '600')) (Join-Path $Work 'cache-render-ours')
+    $rb = Run-App $RefExe ($common + @('--render-wav', $b, '--exit-after', '600')) $refCache
     $same = (Test-Path $a) -and (Test-Path $b) -and ((Get-FileHash $a).Hash -eq (Get-FileHash $b).Hash)
     $bit[$c[0]] = [ordered]@{ identical = $same; bytes = (Get-Item $a -ErrorAction SilentlyContinue).Length; exitOurs = $ra.code; exitRef = $rb.code }
     Write-Output ("render {0}: {1}" -f $c[0], $(if ($same) { 'bit-identical' } else { 'DIFFERENT' }))

@@ -3,6 +3,7 @@
 #include <wx/dcbuffer.h>
 #include <wx/graphics.h>
 #include <wx/sizer.h>
+#include <wx/timer.h>
 
 #include <algorithm>
 #include <cmath>
@@ -66,12 +67,27 @@ void DrawKeycap(wxGraphicsContext* gc, const wxString& key, double x, double cy,
 
 class SongBadge : public Control {
 public:
-    explicit SongBadge(wxWindow* parent) : Control(parent, wxID_ANY) {}
+    explicit SongBadge(wxWindow* parent) : Control(parent, wxID_ANY), m_flashTimer(this)
+    {
+        Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
+            m_flash = std::max(0.0, m_flash - 0.04);
+            if (m_flash <= 0) m_flashTimer.Stop();
+            Refresh();
+        });
+    }
     void set(const wxString& title, const wxString& meta)
     {
         if (title == m_title && meta == m_meta) return;
         m_title = title;
         m_meta = meta;
+        Refresh();
+    }
+    const wxString& title() const { return m_title; }
+    // Round 8 focus mode: the tile lights up and fades over ~1.5 s (a song switch with the list hidden).
+    void flash()
+    {
+        m_flash = 1.0;
+        if (!m_flashTimer.IsRunning()) m_flashTimer.Start(50);
         Refresh();
     }
 
@@ -81,10 +97,11 @@ protected:
     {
         const int tile = FromDIP(38);
         const wxRect t(r.x, r.y + (r.height - tile) / 2, tile, tile);
-        FillRoundRect(gc, t, FromDIP(8), C(pal::bg3));
+        const double f = std::min(1.0, m_flash * 1.6);
+        FillRoundRect(gc, t, FromDIP(8), f > 0 ? Mix(C(pal::bg3), C(pal::accent), 0.8 * f) : C(pal::bg3));
         const int is = FromDIP(18);
         DrawIcon(gc, Icon::Note, t.x + (tile - is) / 2.0, t.y + (tile - is) / 2.0, is,
-                 m_title.empty() ? C(pal::text3) : C(pal::accent));
+                 m_title.empty() ? C(pal::text3) : f > 0.5 ? C(pal::onAccent) : C(pal::accent));
         const double x = t.GetRight() + FromDIP(12);
         const double maxW = r.GetRight() - x;
         auto fit = [&](wxString s) {
@@ -114,6 +131,8 @@ protected:
 
 private:
     wxString m_title, m_meta;
+    double m_flash = 0;
+    wxTimer m_flashTimer;
 };
 
 class Clock : public Control {
@@ -262,6 +281,9 @@ void TopBar::insertAction(wxWindow* w)
         return;
     }
 }
+wxString TopBar::songTitle() const { return m_song->title(); }
+wxWindow* TopBar::songBadge() const { return m_song; }
+void TopBar::flashSong() { m_song->flash(); }
 void TopBar::setTab(int index) { m_tabs->SetSelection(index); }
 int TopBar::tab() const { return m_tabs->GetSelection(); }
 void TopBar::setTabBadge(int index, const wxString& badge, Rgb color) { m_tabs->setBadge(index, badge, color); }
@@ -436,6 +458,20 @@ void TransportBar::setCountIn(bool on, bool counting, const wxString& label, con
 }
 
 wxWindow* TransportBar::countInButton() const { return m_countIn; }
+
+wxWindow* TransportBar::control(const wxString& name) const
+{
+    if (name == "play") return m_play;
+    if (name == "stop") return m_stop;
+    if (name == "loop") return m_loop;
+    if (name == "back") return m_back;
+    if (name == "forward") return m_fwd;
+    if (name == "clock") return m_clock;
+    if (name == "scrubber") return m_scrub;
+    if (name == "count-in") return m_countIn;
+    if (name == "speed") return m_right;
+    return nullptr;
+}
 
 wxString TransportBar::ciShown() const
 {
@@ -613,6 +649,7 @@ const std::vector<Group>& Groups()
                       {"Alt+\xE2\x86\x91 / Alt+\xE2\x86\x93", "Previous / next song in the list"},
                       {"Ctrl+B / Ctrl+R", "Song list / Loop & sections panel"},
                       {"Ctrl+1 / Ctrl+2", "Practice / Stems view"},
+                      {"F11", "Focus mode: the waveform takes the window"},
                       {"F1 or ?", "This sheet"}}},
         {"Waveform", {{"+ / -  or  \xE2\x86\x91 / \xE2\x86\x93", "Zoom in / out"},
                       {"Shift+\xE2\x86\x91 / \xE2\x86\x93,  Alt+wheel", "Amplitude zoom (spectrum: frequency)"},
@@ -657,7 +694,10 @@ public:
     {
         SetBackgroundStyle(wxBG_STYLE_PAINT);
         Bind(wxEVT_PAINT, [this](wxPaintEvent&) { paint(); });
-        SetMinSize(FromDIP(wxSize(1500, 470)));
+        // tall enough for the longest group (rows from y 120, 36 DIP each), never shorter than before
+        size_t rows = 0;
+        for (const Group& g : Groups()) rows = std::max(rows, g.rows.size());
+        SetMinSize(FromDIP(wxSize(1500, std::max(470, 120 + int(rows) * 36 + 14))));
     }
 
 private:

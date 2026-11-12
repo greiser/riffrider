@@ -9,4 +9,6 @@ list(APPEND RM_SOURCES
   src/ui/Widgets.cpp
   src/ui/Shell.h
   src/ui/Shell.cpp
+  src/ui/EdgeStrip.h
+  src/ui/EdgeStrip.cpp
 )

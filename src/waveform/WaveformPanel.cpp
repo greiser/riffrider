@@ -525,7 +525,7 @@ WaveformPanel::Layout WaveformPanel::layout() const
     Layout L;
     const wxSize sz = GetClientSize();
     const int ovH = FromDIP(46), rulerH = FromDIP(34), gutterW = FromDIP(50);
-    const int statusH = stackedFor(sz.x) ? FromDIP(kStackedH) : twoTierFor(sz.x) ? FromDIP(76) : FromDIP(58);
+    const int statusH = m_statusHidden ? 0 : stackedFor(sz.x) ? FromDIP(kStackedH) : twoTierFor(sz.x) ? FromDIP(76) : FromDIP(58);
     L.waveW = std::max(1, sz.x - gutterW);
     L.overview = wxRect(0, 0, L.waveW, ovH);
     L.ruler = wxRect(0, ovH, L.waveW, rulerH);
@@ -582,6 +582,20 @@ void WaveformPanel::setStatusSlot(int width)
 }
 
 wxRect WaveformPanel::statusSlotRect() const { return statusGeom(layout()).slot; }
+
+void WaveformPanel::setStatusHidden(bool hidden)
+{
+    if (hidden == m_statusHidden) return;
+    if (m_edit && m_edit->IsShown()) cancelEdit();
+    m_statusHidden = hidden;
+    m_btnCacheKey = -1;
+    m_baseDirty = true;
+    // The same size, a new layout: whoever places a window in the status slot (the Level control) re-places it.
+    wxSizeEvent ev(GetSize(), GetId());
+    ev.SetEventObject(this);
+    GetEventHandler()->ProcessEvent(ev);
+    Refresh(false);
+}
 
 // Selection/View table | reserved slot (edit piece's Level control) | readouts | buttons.
 // When the readouts would not fit whole between the slot and the buttons (a 1280 px window), the
@@ -1693,9 +1707,11 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
 // Per-frame layer, plain GDI only (cheap): status strip, hover, playhead.
 void WaveformPanel::drawDynamic(wxDC& dc, const Layout& L)
 {
-    drawStatus(dc, L);
-    drawButtons(dc, L);
-    if (m_hoverHit == Hit::Status) {
+    if (L.status.height > 0) {
+        drawStatus(dc, L);
+        drawButtons(dc, L);
+    }
+    if (m_hoverHit == Hit::Status && L.status.height > 0) {
         for (const Button& b : buttons(L))
             if (b.r.Contains(wxPoint(m_hoverX, m_hoverY))) {
                 dc.SetPen(wxPen(wxColour(140, 180, 220)));

@@ -177,6 +177,6 @@ if(RM_PWSH)
            COMMAND "${RM_PWSH}" -NoProfile -ExecutionPolicy Bypass -File "${CMAKE_CURRENT_SOURCE_DIR}/tools/check-names.ps1")
 endif()
 # The settings merge from the pre-rename name, on scratch registry keys (never the user's own settings).
-add_test(NAME settings-migration COMMAND riffrider --settings-migration-selftest)
+add_test(NAME settings-migration COMMAND riffrider --settings-migration-selftest --exit-after 30)
 # Deleting/replacing files never logs an error (each would be a message box in the app).
-add_test(NAME file-ops COMMAND riffrider --file-ops-selftest)
+add_test(NAME file-ops COMMAND riffrider --file-ops-selftest --exit-after 30)

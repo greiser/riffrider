@@ -13,6 +13,8 @@ class wxSimplebook;
 class wxBookCtrlBase;
 class wxKeyEvent;
 class wxMenu;
+class wxPanel;
+class wxBoxSizer;
 
 namespace rm {
 
@@ -24,7 +26,7 @@ class SpeedControl;
 class CountInControls;
 class SongLibrary;
 class LibraryPanel;
-namespace ui { class TopBar; class TransportBar; }
+namespace ui { class TopBar; class TransportBar; class EdgeStrip; class Button; }
 
 class MainFrame : public wxFrame {
 public:
@@ -38,8 +40,20 @@ public:
     void showLoading(const wxString& title);   // top bar "Loading..." while a song decodes
     SongLibrary* library() const { return m_library.get(); }
     LibraryPanel* songList() const { return m_songList; }
-    void showSongList(bool show);              // expanded / collapsed rail
+    void showSongList(bool show);              // expanded / collapsed rail (focus mode: brought back / put away)
     bool songListShown() const;
+
+    // Round 8 focus mode (F11, View > Focus Mode, the top bar's Focus button): the song list, the right column,
+    // the tool row and the waveform's status strip are put away, a slim edge strip at the left stands in for
+    // them (each piece can be brought back alone), the top bar (the song) and the transport stay. The same toggle
+    // brings back exactly the layout from before; the choice itself is kept in the settings store (/layout/focus).
+    enum EdgeItem { Edge_Exit = 1, Edge_Songs, Edge_Loop, Edge_Tools, Edge_View };
+    void setFocusMode(bool on, bool persist = true);
+    bool focusMode() const { return m_focus; }
+    ui::EdgeStrip* edgeStrip() const { return m_edge; }
+    ui::TopBar* topBar() const { return m_top; }
+    ui::TransportBar* transport() const { return m_transport; }
+    wxWindow* focusToggle() const;             // the top bar's Focus button (CLI clicks it)
     wxMenu* recentMenu() const { return m_recentMenu; }
     void rebuildRecentMenu();
     void setQuiet(bool quiet);
@@ -79,8 +93,18 @@ private:
     wxMenu* m_recentMenu = nullptr;
     wxMenu* m_viewMenu = nullptr;
     void syncViewMenu();
+    void syncFocusUi();
+    void onEdgeClick(int id);
+    void keepKeyboardFocus();   // the keyboard focus never stays on a control that was put away
     void updateAutoRail();
     bool m_autoRailSuppressed = false;
+    wxPanel* m_root = nullptr;
+    wxBoxSizer* m_mid = nullptr;
+    ui::EdgeStrip* m_edge = nullptr;
+    ui::Button* m_focusBtn = nullptr;
+    bool m_focus = false;
+    bool m_peekList = false;        // focus mode: the song list brought back
+    bool m_peekExpanded = false;    // ... and expanded from the rail for that (put back on the way out)
     unsigned m_ticks = 0;
     wxTimer m_timer;
     bool m_quiet = false;

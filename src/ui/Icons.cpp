@@ -264,6 +264,24 @@ void DrawIcon(wxGraphicsContext* gc, Icon icon, double x, double y, double size,
         P.line(16.5, 8.5, 18.2, 8.5);
         P.line(16.5, 11.5, 18.2, 11.5);
         break;
+    case Icon::PanelTop:
+        P.rrect(3.5, 4.5, 17, 15, 2.5);
+        P.line(3.5, 9.5, 20.5, 9.5);
+        P.line(6.5, 7, 8, 7);
+        P.line(10, 7, 11.5, 7);
+        break;
+    case Icon::PanelBottom:
+        P.rrect(3.5, 4.5, 17, 15, 2.5);
+        P.line(3.5, 14.5, 20.5, 14.5);
+        P.line(6.5, 17, 8, 17);
+        P.line(10, 17, 11.5, 17);
+        break;
+    case Icon::Focus:   // four corners: the view fills the frame
+        P.line(4, 9, 4, 4); P.line(4, 4, 9, 4);
+        P.line(15, 4, 20, 4); P.line(20, 4, 20, 9);
+        P.line(20, 15, 20, 20); P.line(20, 20, 15, 20);
+        P.line(9, 20, 4, 20); P.line(4, 20, 4, 15);
+        break;
     }
     gc->PopState();
 }

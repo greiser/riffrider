@@ -74,8 +74,8 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     top->Add(m_isoBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     top->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     m_topRow = top;
-    content->Add(top, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
-    content->AddSpacer(FromDIP(10));
+    m_topItem = content->Add(top, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
+    m_topGap = content->AddSpacer(FromDIP(10));
     // Loop piece: bar/section lane directly above the waveform (shared x axis), sections panel at the right.
     auto* waveCol = new wxBoxSizer(wxVERTICAL);
     m_waveCol = waveCol;
@@ -92,7 +92,7 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     m_sideCol = new wxBoxSizer(wxVERTICAL);
     m_sideCol->Add(m_loop->sidePanel(), 1, wxEXPAND);
     body->Add(m_sideCol, 0, wxEXPAND | wxLEFT, pad);
-    content->Add(body, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, pad);
+    m_bodyItem = content->Add(body, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, pad);
     m_content = content;
 
     auto* s = new wxBoxSizer(wxVERTICAL);
@@ -139,10 +139,25 @@ void PracticePanel::setSideToggle(ui::Button* b)
 
 void PracticePanel::showSideColumn(bool show, bool persist)
 {
-    if (persist) if (auto* c = wxConfigBase::Get()) { c->Write("/layout/rightColumn", show); c->Flush(); }
+    if (m_focusMode) {
+        // Focus mode: brought back (or hidden again) for now; the normal layout's choice stays as it was.
+        if (m_sideBtn) m_sideBtn->setChecked(show);
+        if (show == m_peekSide) return;
+        m_peekSide = show;
+    } else {
+        if (persist) if (auto* c = wxConfigBase::Get()) { c->Write("/layout/rightColumn", show); c->Flush(); }
+        if (m_sideBtn) m_sideBtn->setChecked(show);
+        if (show == m_sideShown) return;
+        m_sideShown = show;
+    }
+    applySideVisible();
+    if (onSideColumnChanged) onSideColumnChanged(show);
+}
+
+void PracticePanel::applySideVisible()
+{
+    const bool show = sideColumnVisible();
     if (m_sideBtn) m_sideBtn->setChecked(show);
-    if (show == m_sideShown) return;
-    m_sideShown = show;
     if (m_track) {
         m_body->Show(m_sideCol, show, true);
         if (m_stripWhere == 1) m_stripWhere = -1;   // re-place the focus strip (it may sit in the column)
@@ -151,8 +166,63 @@ void PracticePanel::showSideColumn(bool show, bool persist)
     }
     placeFocusStrip();
     Layout();
-    if (onSideColumnChanged) onSideColumnChanged(show);
     if (show) CallAfter([this] { Layout(); m_loop->sidePanel()->Layout(); m_loop->sidePanel()->Refresh(); });
+}
+
+void PracticePanel::setFocusMode(bool on)
+{
+    if (on == m_focusMode) return;
+    const bool sideBefore = sideColumnVisible();
+    m_focusMode = on;
+    m_peekSide = m_peekTools = m_peekView = false;   // focus mode always starts with everything put away
+    applyFocusLayout();
+    if (sideColumnVisible() != sideBefore) applySideVisible();
+    else if (m_sideBtn) m_sideBtn->setChecked(sideColumnVisible());
+}
+
+void PracticePanel::showTools(bool show)
+{
+    if (!m_focusMode || show == m_peekTools) return;
+    m_peekTools = show;
+    applyFocusLayout();
+    if (onFocusPiecesChanged) onFocusPiecesChanged();
+}
+
+void PracticePanel::showViewControls(bool show)
+{
+    if (!m_focusMode || show == m_peekView) return;
+    m_peekView = show;
+    applyFocusLayout();
+    if (onFocusPiecesChanged) onFocusPiecesChanged();
+}
+
+// Margins, the tool row and the waveform's status strip for the current mode (the right column: applySideVisible).
+void PracticePanel::applyFocusLayout()
+{
+    const int p = m_focusMode ? FromDIP(6) : FromDIP(ui::sp::l);
+    const bool tools = toolsVisible();
+    if (m_topItem) m_topItem->SetBorder(p);
+    if (m_bodyItem) {
+        m_bodyItem->SetFlag(wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM | (tools ? 0 : wxTOP));
+        m_bodyItem->SetBorder(p);
+    }
+    if (m_track) {
+        m_content->Show(m_topRow, tools);
+        if (m_topGap) m_topGap->Show(tools);
+    }
+    m_wave->setStatusHidden(!viewControlsVisible());
+    if (m_stripWhere != 0) m_stripWhere = -1;   // the guitar focus strip goes back to the tool row (hidden with it)
+    m_shownState = -1;
+    updateFocusStrip();
+    placeFocusStrip();
+    Layout();
+}
+
+// The guitar focus strip shows while there is a song, except in a hidden tool row.
+void PracticePanel::syncStripShown()
+{
+    const bool want = m_shownState > 0 && (m_stripWhere != 0 || toolsVisible());
+    if (m_focusStrip->IsShown() != want) m_focusStrip->Show(want);
 }
 
 void PracticePanel::setEditBar(wxWindow* bar)
@@ -168,7 +238,11 @@ void PracticePanel::setEditBar(wxWindow* bar)
 void PracticePanel::showEmpty(bool empty)
 {
     GetSizer()->Show(m_content, !empty, true);
-    if (!empty && !m_sideShown) m_body->Show(m_sideCol, false, true);   // round 8: the right column on request only
+    if (!empty && !sideColumnVisible()) m_body->Show(m_sideCol, false, true);   // round 8: the right column on request only
+    if (!empty && !toolsVisible()) {   // focus mode: the tool row stays put away
+        m_content->Show(m_topRow, false);
+        if (m_topGap) m_topGap->Show(false);
+    }
     if (m_isoPanel) m_isoPanel->Show(!empty && m_isoWanted);   // the recursive Show above showed it
     fitIsolate();                                                // ... and its compact-hidden captions
     GetSizer()->Show(m_empty, empty);
@@ -182,7 +256,7 @@ void PracticePanel::showEmpty(bool empty)
 // ~700), since the song list now shares the window's width; the strip then still fits in the row.
 int PracticePanel::toolRowNeed() const
 {
-    const int pad = FromDIP(ui::sp::l);
+    const int pad = m_focusMode ? FromDIP(6) : FromDIP(ui::sp::l);
     const int stripW = m_focusCaption->GetBestSize().x + FromDIP(10) +
                        (m_focus->IsShown() ? m_focus->GetBestSize().x : m_isolate->GetBestSize().x);
     return FromDIP(700) + FromDIP(14) + stripW + 2 * pad + m_isoBtn->GetBestSize().x + FromDIP(14);
@@ -194,12 +268,13 @@ int PracticePanel::toolRowNeed() const
 void PracticePanel::placeFocusStrip()
 {
     if (!m_topRow || !m_sideCol || !m_stripRow) return;
-    const int pad = FromDIP(ui::sp::l);
+    const int pad = m_focusMode ? FromDIP(6) : FromDIP(ui::sp::l);
     auto* fs = static_cast<wxBoxSizer*>(m_focusStrip->GetSizer());
     // Round 8 iteration 2: the column takes the strip only when it is tall enough to keep two section rows
     // readable under it (a 1280x720 window with the song list open is not); else the strip gets its own row.
+    const bool sideShown = sideColumnVisible();
     bool columnRoom = false;
-    if (m_sideShown) {
+    if (sideShown) {
         const int bodyH = GetClientSize().y - m_topRow->CalcMin().y - 2 * pad - FromDIP(10);
         // the strip in the column: caption above the toggle / button
         const int stripH = m_focusCaption->GetBestSize().y + FromDIP(6) +
@@ -208,8 +283,9 @@ void PracticePanel::placeFocusStrip()
         const int sideNeed = m_loop->sidePanel()->GetBestSize().y - FromDIP(120) + FromDIP(kSectionRowsDip);
         columnRoom = bodyH >= sideNeed + stripH + FromDIP(10);
     }
-    const int where = GetClientSize().x >= toolRowNeed() ? 0 : m_sideShown && columnRoom ? 1 : 2;
-    if (where == m_stripWhere) return;
+    // Focus mode with the tool row put away: the strip stays in that row, hidden with it.
+    const int where = !toolsVisible() || GetClientSize().x >= toolRowNeed() ? 0 : sideShown && columnRoom ? 1 : 2;
+    if (where == m_stripWhere) { syncStripShown(); return; }
     if (m_stripWhere == 0) m_topRow->Detach(m_focusStrip);
     else if (m_stripWhere == 1) m_sideCol->Detach(m_focusStrip);
     else if (m_stripWhere == 2) m_stripRow->Detach(m_focusStrip);
@@ -228,11 +304,12 @@ void PracticePanel::placeFocusStrip()
         fs->GetItem(m_focusCaption)->SetBorder(FromDIP(10));
     }
     if (wxSizerItem* it = m_waveCol ? m_waveCol->GetItem(m_stripRow) : nullptr) it->SetBorder(where == 2 ? FromDIP(8) : 0);
+    syncStripShown();
     m_focusStrip->Layout();
     Layout();
     // The side panel lays out its children again at its final size (the strip just left or joined its column).
     CallAfter([this] {
-        if (!m_sideShown) return;
+        if (!sideColumnVisible()) return;
         m_loop->sidePanel()->Layout();
         m_loop->sidePanel()->Refresh();
     });
@@ -350,7 +427,7 @@ void PracticePanel::updateFocusStrip()
     m_shownFocus = focus;
     m_shownIsolate = isolate;
 
-    m_focusStrip->Show(state != 0);
+    syncStripShown();
     m_focus->Show(state == 1);
     m_isolate->Show(state == 2);
     m_isolate->SetLabel(isolate);

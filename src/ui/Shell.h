@@ -31,6 +31,11 @@ public:
     void setTabBadge(int index, const wxString& badge, Rgb color = pal::accent);
     // Round 8: an extra control (a child of this bar) left of the shortcuts button (the right column's toggle).
     void insertAction(wxWindow* w);
+    // Round 8 focus mode: the song shown (CLI / report) and a short highlight of the badge after a switch
+    // (with the song list hidden, the badge is where the player sees which song is now loaded).
+    wxString songTitle() const;
+    wxWindow* songBadge() const;
+    void flashSong();
 
     std::function<void(int)> onTab;
     std::function<void()> onOpen;
@@ -63,6 +68,9 @@ public:
     // `label` is the length ("1 bar") or, while counting, the countdown ("2 / 4").
     void setCountIn(bool on, bool counting, const wxString& label, const wxString& tip);
     wxWindow* countInButton() const;
+    // Round 8 focus mode (CLI / report): "play", "stop", "loop", "back", "forward", "clock", "scrubber",
+    // "count-in", "speed" (the right slot); null for an unknown name.
+    wxWindow* control(const wxString& name) const;
     std::function<void()> onCountIn;
     std::function<void(wxWindow* anchor)> onCountInMenu;
 

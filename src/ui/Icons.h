@@ -15,6 +15,7 @@ enum class Icon {
     Gauge, TuningFork, Magnet, Sliders, Wave, Note, Mic, Drum, Guitar, Piano, Sparkle,
     Keyboard, Trash, Wand, Flag, Bookmark, More, Upload, Check, Close, Metronome, Help, Headphones,
     PanelLeft, PanelRight,   // round 8: the song list / the right column (a window with a side pane)
+    PanelTop, PanelBottom, Focus,   // round 8 focus mode: the tool row / the waveform's controls / focus mode itself
 };
 
 // Draws `icon` fitted into the square box (x, y, size).

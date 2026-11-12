@@ -127,6 +127,10 @@ public:
     // readouts + buttons below (statusStacked()).
     bool statusTwoTier() const;
     bool statusStacked() const;
+    // Round 8 focus mode: no status strip at all (no Selection/View table, Level slot, readouts or view /
+    // zoom buttons); the lanes take its height. The keys (S, F, Z, +/-, P...) keep working.
+    void setStatusHidden(bool hidden);
+    bool statusHidden() const { return m_statusHidden; }
     int statusReadoutsDropped() const { return m_statusDropped; }   // tokens left out at the last paint (0 = all shown)
     wxString statusButtonLabel(int index) const;                   // for the self-test: button labels as laid out
 
@@ -334,6 +338,7 @@ private:
     };
     StatusGeom statusGeom(const Layout& L) const;
     int m_slotW = 0;
+    bool m_statusHidden = false;
     bool twoTierFor(int width) const;
     bool stackedFor(int width) const;
     mutable int m_oneTierMinW = -1, m_oneTierKey = -1;

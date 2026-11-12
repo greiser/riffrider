@@ -1,0 +1,300 @@
+{
+ "checks": [
+  {
+   "name": "normal layout set up: song list open at 300 DIP, right column open (1600x900)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f1 focus mode by the button: song list, right column, tool row, view controls put away; edge strip, top bar, transport, loop lane on screen",
+   "ok": true,
+   "detail": "{\"songList\": false, \"songListRail\": false, \"rightColumn\": false, \"tools\": false, \"viewControls\": false, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f1 focus mode by the View menu: song list, right column, tool row, view controls put away; edge strip, top bar, transport, loop lane on screen",
+   "ok": true,
+   "detail": "{\"songList\": false, \"songListRail\": false, \"rightColumn\": false, \"tools\": false, \"viewControls\": false, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f1 focus mode by the F11: song list, right column, tool row, view controls put away; edge strip, top bar, transport, loop lane on screen",
+   "ok": true,
+   "detail": "{\"songList\": false, \"songListRail\": false, \"rightColumn\": false, \"tools\": false, \"viewControls\": false, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f2 1600x900: focus waveform width 1542 px = 96.5 % of the client width 1598 (>= 95 %)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f2 1600x900: focus waveform lanes 562 px tall vs 420 px normal (+33.8 %), panel 642 vs 576 px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f2 1280x720: focus waveform width 1222 px = 95.6 % of the client width 1278 (>= 95 %)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f2 1280x720: focus waveform lanes 382 px tall vs 204 px normal (+87.3 %), panel 462 vs 396 px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f3 play / pause from the transport in focus mode",
+   "ok": true,
+   "detail": "playing True -> False"
+  },
+  {
+   "name": "f3 loop off / on from the transport in focus mode",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f3 speed key (.) in focus mode: 80 % -> 85 %",
+   "ok": true,
+   "detail": "0.85"
+  },
+  {
+   "name": "f3 pitch key (Shift+.) in focus mode: +1 semitone",
+   "ok": true,
+   "detail": "1.0"
+  },
+  {
+   "name": "f3 position follows a seek; stop returns to the loop start",
+   "ok": true,
+   "detail": "70.0 / 61.5"
+  },
+  {
+   "name": "f3 keys in focus mode: L loop off / on and Space plays (the window's key handlers), F fits the whole song (a real keystroke to the waveform)",
+   "ok": true,
+   "detail": "L False/True space True F view 0..10237871"
+  },
+  {
+   "name": "f3 T_play: still in focus mode with play, stop, loop, position, speed / pitch and the song name on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f3 T_faster: still in focus mode with play, stop, loop, position, speed / pitch and the song name on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f3 T_seek: still in focus mode with play, stop, loop, position, speed / pitch and the song name on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f4 edge strip 'songs': brings back songList alone, in focus mode",
+   "ok": true,
+   "detail": "{\"songList\": true, \"songListRail\": false, \"rightColumn\": false, \"tools\": false, \"viewControls\": false, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f4 edge strip 'songs' again: put away, still in focus mode",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f4 edge strip 'loop': brings back rightColumn alone, in focus mode",
+   "ok": true,
+   "detail": "{\"songList\": false, \"songListRail\": false, \"rightColumn\": true, \"tools\": false, \"viewControls\": false, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f4 edge strip 'loop' again: put away, still in focus mode",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f4 edge strip 'tools': brings back tools alone, in focus mode",
+   "ok": true,
+   "detail": "{\"songList\": false, \"songListRail\": false, \"rightColumn\": false, \"tools\": true, \"viewControls\": false, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f4 edge strip 'tools' again: put away, still in focus mode",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f4 edge strip 'view': brings back viewControls alone, in focus mode",
+   "ok": true,
+   "detail": "{\"songList\": false, \"songListRail\": false, \"rightColumn\": false, \"tools\": false, \"viewControls\": true, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f4 edge strip 'view' again: put away, still in focus mode",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f4 the song list brought back in focus mode is expanded at its width, not the rail",
+   "ok": true,
+   "detail": "{'shown': True, 'x': 44, 'y': 64, 'w': 300, 'h': 696}"
+  },
+  {
+   "name": "f5 Alt+Down in focus mode: song 2, its name in the top bar, edge note 2 / 5",
+   "ok": true,
+   "detail": "2 'AlbumDB - Diva' '2 / 5'"
+  },
+  {
+   "name": "f5 Alt+Down again: song 3 shown",
+   "ok": true,
+   "detail": "AlbumDB - Karma"
+  },
+  {
+   "name": "f5 Alt+Up twice: back on song 1 with its loop, speed and view intact, still in focus mode",
+   "ok": true,
+   "detail": "{\"loop\": {\"a\": 2712150, \"b\": 3364830, \"on\": true}, \"speed\": 0.8, \"viewStart\": 2425500, \"viewEnd\": 3969000, \"playheadSec\": 64.0}"
+  },
+  {
+   "name": "f5 song 2's kept state (visited in focus mode) is there",
+   "ok": true,
+   "detail": "{\"live\": false, \"playhead\": 0, \"playheadSec\": 0.0, \"viewStart\": 0, \"viewEnd\": 1102500, \"selA\": 0, \"selB\": 0, \"speed\": 1.0, \"pitch\": 0.0, \"isolate\": {\"on\": false, \"shown\": false, \"lowHz\": 250.0, \"highH"
+  },
+  {
+   "name": "f6 leaving by the button restores the layout exactly (1600x900)",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "name": "f6 leaving by the View menu restores the layout exactly (1600x900)",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "name": "f6 leaving by the F11 (with the song list brought back first) restores the layout exactly (1600x900)",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "name": "f6 leaving by the edge strip Exit restores the layout exactly (1600x900)",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "name": "f6 in and out at 1280x720 (F11): the layout exactly as before",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "name": "f6 the normal layout's choices never change in focus mode (right column kept open, list width 300)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "f7 restart: focus mode remembered (on, saved in the private settings store)",
+   "ok": true,
+   "detail": "{\"songList\": false, \"songListRail\": false, \"rightColumn\": false, \"tools\": false, \"viewControls\": false, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f7 restart, a song opened from the list: the focus layout",
+   "ok": true,
+   "detail": "{\"songList\": false, \"songListRail\": false, \"rightColumn\": false, \"tools\": false, \"viewControls\": false, \"edgeStrip\": true, \"topBar\": true, \"transport\": true, \"loopLane\": true, \"isolatePanel\": false}"
+  },
+  {
+   "name": "f7 after the restart, leaving focus mode gives the normal layout from before (list, width, column, tools, view)",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "name": "f8 no overlap / nothing outside the window in 17 states",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "name": "f8 the waveform's status strip keeps every readout whole where it is shown",
+   "ok": true,
+   "detail": "{\"N1600\": {\"mode\": \"two-tier\", \"levelSlotShown\": true, \"readoutsDropped\": 0}, \"N1280\": {\"mode\": \"stacked\", \"levelSlotShown\": true, \"readoutsDropped\": 0}, \"E_view\": {\"mode\": \"one-tier\", \"levelSlotShown\": true, \"readoutsDropped\": 0}}"
+  }
+ ],
+ "measured": {
+  "1600x900": {
+   "client": {
+    "w": 1598,
+    "h": 848
+   },
+   "normal": {
+    "waveform": {
+     "shown": true,
+     "x": 316,
+     "y": 168,
+     "w": 890,
+     "h": 576
+    },
+    "lanes": {
+     "x": 316,
+     "y": 248,
+     "w": 840,
+     "h": 420
+    },
+    "widthOfClient": 0.5569
+   },
+   "focus": {
+    "waveform": {
+     "shown": true,
+     "x": 50,
+     "y": 112,
+     "w": 1542,
+     "h": 642
+    },
+    "lanes": {
+     "x": 50,
+     "y": 192,
+     "w": 1492,
+     "h": 562
+    },
+    "widthOfClient": 0.965
+   },
+   "lanesTallerPx": 142,
+   "lanesTallerPct": 33.8,
+   "lanesAreaGainPct": 137.7
+  },
+  "1280x720": {
+   "client": {
+    "w": 1278,
+    "h": 668
+   },
+   "normal": {
+    "waveform": {
+     "shown": true,
+     "x": 64,
+     "y": 168,
+     "w": 822,
+     "h": 396
+    },
+    "lanes": {
+     "x": 64,
+     "y": 248,
+     "w": 772,
+     "h": 204
+    },
+    "widthOfClient": 0.6432
+   },
+   "focus": {
+    "waveform": {
+     "shown": true,
+     "x": 50,
+     "y": 112,
+     "w": 1222,
+     "h": 462
+    },
+    "lanes": {
+     "x": 50,
+     "y": 192,
+     "w": 1172,
+     "h": 382
+    },
+    "widthOfClient": 0.9562
+   },
+   "lanesTallerPx": 178,
+   "lanesTallerPct": 87.3,
+   "lanesAreaGainPct": 184.3
+  },
+  "songListEllipsized": {
+   "N1600": 0,
+   "E_songs": 0,
+   "FS1280": 0
+  }
+ },
+ "passed": 41,
+ "failed": 0
+}

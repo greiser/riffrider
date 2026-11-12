@@ -3,6 +3,7 @@
 //
 //   --song-list open|closed           the song list expanded / collapsed to its rail (this run)
 //   --right-column open|closed        the Loop range and Sections column (this run)
+//   --focus on|off                    focus mode (this run, not saved)
 //   --library-answer remove|keep      the answer scripted runs give to "file missing, remove it?"
 //   --library-cache-mb <MB>           memory cap for decoded songs (default 1024)
 //   --library-script "<cmd>; ..."     a sequence of song-list actions (see Run below)
@@ -24,9 +25,14 @@
 #include "loop/LoopStore.h"
 #include "rt/RtThread.h"
 #include "stretch/SpeedControl.h"
+#include "ui/EdgeStrip.h"
+#include "ui/Shell.h"
 #include "waveform/WaveformPanel.h"
 
 #include <wx/app.h>
+#include <wx/bookctrl.h>
+#include <wx/config.h>
+#include <wx/dialog.h>
 #include <wx/cmdline.h>
 #include <wx/filename.h>
 #include <wx/menu.h>
@@ -120,6 +126,63 @@ std::string SectionsJson(const std::vector<Section>& secs)
 struct Settled { double ms; bool fromMemory; };
 std::vector<Settled> g_settled;
 
+// Round 8 focus mode: where a window is, in the frame's client pixels (= a --screenshot without the menu bar),
+// and whether it is on screen.
+std::string RectJson(MainFrame& f, wxWindow* w)
+{
+    if (!w) return "null";
+    const wxPoint p = f.ScreenToClient(w->GetScreenPosition());
+    const wxSize s = w->GetSize();
+    std::ostringstream o;
+    o << "{\"shown\":" << B(w->IsShownOnScreen()) << ",\"x\":" << p.x << ",\"y\":" << p.y << ",\"w\":" << s.x << ",\"h\":" << s.y << "}";
+    return o.str();
+}
+
+// The layout as the player sees it: which pieces are on screen, the waveform against the window's inner (client)
+// rect, and the controls a player needs while practicing (focus mode keeps them).
+std::string FocusJson(MainFrame& f)
+{
+    PracticePanel* pp = f.practice();
+    WaveformPanel* w = pp->waveform();
+    ui::TransportBar* t = f.transport();
+    const wxSize client = f.GetClientSize();
+    const wxRect wr(f.ScreenToClient(w->GetScreenPosition()), w->GetSize());
+    wxRect area = w->waveArea();
+    area.Offset(wr.GetPosition());
+    bool saved = false;
+    if (auto* c = wxConfigBase::Get()) c->Read("/layout/focus", &saved, false);
+    const wxRect screen = f.GetScreenRect();
+    const wxPoint clientOnScreen = f.ClientToScreen(wxPoint(0, 0));
+    std::ostringstream o;
+    o << "{\"on\":" << B(f.focusMode()) << ",\"saved\":" << B(saved) << ",\"tab\":" << f.notebook()->GetSelection()
+      << ",\"pieces\":{\"songList\":" << B(f.songListShown() && f.songList()->IsShownOnScreen())
+      << ",\"songListRail\":" << B(f.songList()->IsShownOnScreen() && f.songList()->collapsed())
+      << ",\"rightColumn\":" << B(pp->loopControls()->sidePanel()->IsShownOnScreen())
+      << ",\"tools\":" << B(pp->toolsVisible() && pp->editBar() && pp->editBar()->IsShownOnScreen())
+      << ",\"viewControls\":" << B(!w->statusHidden()) << ",\"edgeStrip\":" << B(f.edgeStrip()->IsShownOnScreen())
+      << ",\"topBar\":" << B(f.topBar()->IsShownOnScreen()) << ",\"transport\":" << B(t->IsShownOnScreen())
+      << ",\"loopLane\":" << B(pp->loopControls()->lane()->IsShownOnScreen()) << ",\"isolatePanel\":" << B(pp->isolateShown()) << "}"
+      << ",\n \"edge\":{\"songs\":" << B(f.edgeStrip()->checked(MainFrame::Edge_Songs)) << ",\"loop\":"
+      << B(f.edgeStrip()->checked(MainFrame::Edge_Loop)) << ",\"tools\":" << B(f.edgeStrip()->checked(MainFrame::Edge_Tools))
+      << ",\"view\":" << B(f.edgeStrip()->checked(MainFrame::Edge_View)) << ",\"songsNote\":" << Q(f.edgeStrip()->note(MainFrame::Edge_Songs)) << "}"
+      << ",\n \"songTitleShown\":" << Q(f.topBar()->songTitle()) << ",\"windowTitle\":" << Q(f.GetTitle())
+      << ",\n \"client\":{\"w\":" << client.x << ",\"h\":" << client.y << "},\"window\":{\"x\":" << screen.x << ",\"y\":" << screen.y
+      << ",\"w\":" << screen.width << ",\"h\":" << screen.height << "},\"clientOnScreen\":{\"x\":" << clientOnScreen.x << ",\"y\":"
+      << clientOnScreen.y << "}"
+      << ",\n \"waveform\":" << RectJson(f, w) << ",\"waveArea\":{\"x\":" << area.x << ",\"y\":" << area.y << ",\"w\":" << area.width
+      << ",\"h\":" << area.height << "},\"waveformWidthOfClient\":" << N(client.x > 0 ? double(wr.width) / client.x : 0.0, 4)
+      << ",\"waveformHeightOfClient\":" << N(client.y > 0 ? double(wr.height) / client.y : 0.0, 4)
+      << ",\n \"rects\":{\"edgeStrip\":" << RectJson(f, f.edgeStrip()) << ",\"songList\":" << RectJson(f, f.songList())
+      << ",\"topBar\":" << RectJson(f, f.topBar()) << ",\"songBadge\":" << RectJson(f, f.topBar()->songBadge())
+      << ",\"focusToggle\":" << RectJson(f, f.focusToggle()) << ",\"rightColumn\":" << RectJson(f, pp->loopControls()->sidePanel())
+      << ",\"toolRow\":" << RectJson(f, pp->editBar()) << ",\"loopLane\":" << RectJson(f, pp->loopControls()->lane())
+      << ",\"transport\":" << RectJson(f, t) << ",\"play\":" << RectJson(f, t->control("play")) << ",\"stop\":"
+      << RectJson(f, t->control("stop")) << ",\"loop\":" << RectJson(f, t->control("loop")) << ",\"position\":"
+      << RectJson(f, t->control("clock")) << ",\"scrubber\":" << RectJson(f, t->control("scrubber")) << ",\"speedPitch\":"
+      << RectJson(f, t->control("speed")) << "}}";
+    return o.str();
+}
+
 std::string Report(MainFrame& f)
 {
     SongLibrary* lib = f.library();
@@ -138,7 +201,11 @@ std::string Report(MainFrame& f)
       << ",\n\"statusStrip\":{\"mode\":"
       << Q(std::string(pp->waveform()->statusStacked() ? "stacked" : pp->waveform()->statusTwoTier() ? "two-tier" : "one-tier"))
       << ",\"levelSlotShown\":" << B(!pp->waveform()->statusSlotRect().IsEmpty()) << ",\"readoutsDropped\":"
-      << pp->waveform()->statusReadoutsDropped() << "},\n\"memoryMB\":" << N(double(lib->memoryBytes()) / 1048576.0, 1) << ",\"capMB\":"
+      << pp->waveform()->statusReadoutsDropped() << "},\n\"focus\":" << FocusJson(f) << ",\n\"transportState\":{\"playing\":"
+      << B(eng.isPlaying()) << ",\"positionSec\":" << N(eng.positionSeconds(), 3) << ",\"loopOn\":" << B(pp->loopControls()->enabled())
+      << ",\"speed\":" << N(pp->speedControl()->speed(), 4) << ",\"pitch\":" << N(pp->speedControl()->pitch(), 4)
+      << "},\n\"rightColumnVisible\":" << B(pp->sideColumnVisible()) << ",\"songListWidthDip\":" << f.songList()->expandedWidthDip()
+      << ",\"songListUserCollapsed\":" << B(f.songList()->userCollapsed()) << ",\n\"memoryMB\":" << N(double(lib->memoryBytes()) / 1048576.0, 1) << ",\"capMB\":"
       << N(double(lib->memoryCapBytes()) / 1048576.0, 0) << ",\n\"switch\":{\"count\":" << st.count << ",\"fromMemory\":"
       << st.fromMemory << ",\"lastMs\":" << N(st.lastMs, 2) << ",\"lastFromMemory\":" << B(st.lastFromMemory)
       << ",\"lastFaded\":" << B(st.lastFaded) << ",\"maxMemoryMs\":" << N(st.maxMemoryMs, 2) << ",\"maxDecodeMs\":"
@@ -373,6 +440,10 @@ bool PressKeys(MainFrame& f, const std::string& spec)
     if (key.size() == 1 && std::isalnum(static_cast<unsigned char>(key[0]))) vk = UINT(std::toupper(static_cast<unsigned char>(key[0])));
     else if (key == "up") vk = VK_UP; else if (key == "down") vk = VK_DOWN; else if (key == "enter") vk = VK_RETURN;
     else if (key == "delete") vk = VK_DELETE; else if (key == "home") vk = VK_HOME; else if (key == "end") vk = VK_END;
+    else if (key == "space") vk = VK_SPACE; else if (key == "comma") vk = VK_OEM_COMMA; else if (key == "period") vk = VK_OEM_PERIOD;
+    else if (key.size() >= 2 && key[0] == 'f' && std::isdigit(static_cast<unsigned char>(key[1])) && std::atoi(key.c_str() + 1) >= 1 &&
+             std::atoi(key.c_str() + 1) <= 12)
+        vk = UINT(VK_F1 + std::atoi(key.c_str() + 1) - 1);   // f1 .. f12 (f11 = focus mode)
     else return false;
     f.Raise();
     wxWindow* focus = wxWindow::FindFocus();
@@ -427,13 +498,15 @@ void Register(wxCmdLineParser& p)
 {
     p.AddLongOption("song-list", "the song list at the left: open | closed (this run)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("right-column", "the Loop range and Sections column: open | closed (this run)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("focus", "focus mode: on | off (this run, not saved)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("library-answer", "scripted runs answer \"file missing, remove it from the list?\" with: remove | keep", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("library-cache-mb", "memory cap for decoded songs in MB (default 1024)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("library-script", "song list actions: \"open F; add F; select N; next; prev; loop A B; section NAME A B; speed X; "
                                       "pitch ST; isolate LO HI [DB]; isolate-off; cut A B; amplify DB [A B]; undo; redo; zoom A B; seek T; "
                                       "selection A B; remove N; recent N; clear-recent; song-list open|closed; right-column open|closed; "
                                       "key up|down|enter|delete|home|end; wait-analysis; wait MS; report FILE; shot PNG; "
-                                      "switch-render WAV BEFORE AFTER N\"", wxCMD_LINE_VAL_STRING);
+                                      "switch-render WAV BEFORE AFTER N; focus on|off|toggle; click focus-toggle|edge NAME; "
+                                      "transport play|stop|loop|back|forward; window WxH; press f11\"", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("library-report", "write the song list and every song's state as JSON", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("library-show", "for screenshots: file-menu | recent-menu", wxCMD_LINE_VAL_STRING);
 }
@@ -529,6 +602,30 @@ bool Run(CliContext& c, const std::string& script)
         else if (cmd == "song-list") { if (!need(1)) return false; f.showSongList(a[1] == "open"); }
         else if (cmd == "right-column") { if (!need(1)) return false; pp->showSideColumn(a[1] == "open"); }
         else if (cmd == "width") { if (!need(1)) return false; f.songList()->setExpandedWidthDip(int(num(1))); }
+        else if (cmd == "focus") {
+            // Round 8 focus mode as the toggle sets it (the choice is saved in the settings store)
+            if (!need(1)) return false;
+            if (a[1] != "on" && a[1] != "off" && a[1] != "toggle") { c.fail("--library-script: focus on|off|toggle"); return false; }
+            f.setFocusMode(a[1] == "toggle" ? !f.focusMode() : a[1] == "on");
+        }
+        else if (cmd == "transport") {
+            // a click on a transport button: play (play / pause), stop, loop, back, forward
+            if (!need(1)) return false;
+            wxWindow* b = f.transport()->control(wxString::FromUTF8(a[1]));
+            if (!b || a[1] == "clock" || a[1] == "scrubber" || a[1] == "speed") { c.fail("--library-script: transport play|stop|loop|back|forward"); return false; }
+            wxCommandEvent ev(wxEVT_BUTTON, b->GetId());
+            ev.SetEventObject(b);
+            b->GetEventHandler()->ProcessEvent(ev);
+        }
+        else if (cmd == "window") {
+            // the visible window W x H (as --window-frame), e.g. to measure 1600x900 and 1280x720 in one run
+            if (!need(1)) return false;
+            int ww = 0, hh = 0;
+            if (std::sscanf(a[1].c_str(), "%dx%d", &ww, &hh) != 2 || ww < 200 || hh < 200) { c.fail("--library-script: window WxH"); return false; }
+            SetVisibleFrameSize(&f, ww, hh);
+            Pump(150);
+            f.Layout();
+        }
         else if (cmd == "key") {
             if (!need(1)) return false;
             const std::string& k = a[1];
@@ -548,6 +645,25 @@ bool Run(CliContext& c, const std::string& script)
                 Log("dump-side:   %s %d,%d %dx%d shown %d", ch->GetClassInfo()->GetClassName(), cr.x, cr.y, cr.width, cr.height,
                     int(ch->IsShown()));
             }
+        }
+        else if (cmd == "hook-key") {
+            // The window's own key handler (wxEVT_CHAR_HOOK, what a typed character reaches first): period, comma,
+            // slash, space or one character, with shift+ (e.g. shift+period = pitch up). For the character keys a
+            // posted keystroke cannot type (they need the real keyboard layout).
+            if (!need(1)) return false;
+            std::string k = a[1];
+            const bool shift = k.rfind("shift+", 0) == 0;
+            if (shift) k = k.substr(6);
+            const int code = k == "period" ? '.' : k == "comma" ? ',' : k == "slash" ? '/' : k == "space" ? WXK_SPACE
+                           : k.size() == 1 ? std::toupper(static_cast<unsigned char>(k[0])) : 0;
+            if (!code) { c.fail("--library-script: hook-key period|comma|slash|space|<char>"); return false; }
+            wxKeyEvent ev(wxEVT_CHAR_HOOK);
+            ev.m_keyCode = code;
+            ev.m_uniChar = code;
+            ev.SetShiftDown(shift);
+            ev.SetEventObject(&f);
+            f.GetEventHandler()->ProcessEvent(ev);
+            Log("hook-key: %s", a[1].c_str());
         }
         else if (cmd == "press") {
             // A real keystroke through the message loop (accelerators, char hooks), e.g. ctrl+r, ctrl+b, alt+down.
@@ -570,6 +686,30 @@ bool Run(CliContext& c, const std::string& script)
                 ev.SetPosition(wxPoint(r.x + r.width / 2, r.y + r.height / 2));
                 ev.SetEventObject(lp);
                 lp->GetEventHandler()->ProcessEvent(ev);
+            } else if (a[1] == "focus-toggle") {   // the top bar's Focus button
+                wxWindow* b = f.focusToggle();
+                wxCommandEvent ev(wxEVT_BUTTON, b->GetId());
+                ev.SetEventObject(b);
+                b->GetEventHandler()->ProcessEvent(ev);
+            } else if (a[1] == "edge") {
+                // the focus mode edge strip: a press and release at the item's center, through its mouse handler
+                if (!need(2)) return false;
+                const std::string& n = a[2];
+                const int id = n == "exit" ? MainFrame::Edge_Exit : n == "songs" ? MainFrame::Edge_Songs : n == "loop" ? MainFrame::Edge_Loop
+                             : n == "tools" ? MainFrame::Edge_Tools : n == "view" ? MainFrame::Edge_View : 0;
+                ui::EdgeStrip* es = f.edgeStrip();
+                if (!id) { c.fail("--library-script: click edge exit|songs|loop|tools|view"); return false; }
+                if (!es->IsShownOnScreen()) { Log("library-script: the edge strip is not shown (focus mode off)"); ok = false; }
+                else {
+                    const wxRect r = es->itemRect(id);
+                    for (auto type : {wxEVT_MOTION, wxEVT_LEFT_DOWN, wxEVT_LEFT_UP}) {
+                        wxMouseEvent ev(type);
+                        ev.SetPosition(wxPoint(r.x + r.width / 2, r.y + r.height / 2));
+                        ev.SetEventObject(es);
+                        if (type == wxEVT_LEFT_DOWN) ev.SetLeftDown(true);
+                        es->GetEventHandler()->ProcessEvent(ev);
+                    }
+                }
             } else { c.fail("--library-script: unknown click target " + a[1]); return false; }
         }
         else if (cmd == "menu") {
@@ -600,6 +740,21 @@ bool Run(CliContext& c, const std::string& script)
             const std::string mode = a.size() > 2 ? a[2] : "";
             ok = mode == "frame" ? SaveFrameScreenshot(&f, wxString::FromUTF8(a[1]))
                                  : SaveWindowScreenshot(&f, wxString::FromUTF8(a[1]), mode == "menubar");
+        }
+        else if (cmd == "shortcuts-shot") {
+            // the keyboard shortcuts sheet (F1) over the window, captured and closed again
+            if (!need(1)) return false;
+            const wxString png = wxString::FromUTF8(a[1]);
+            auto* t = new wxTimer;
+            t->Bind(wxEVT_TIMER, [&f, png, t](wxTimerEvent&) {
+                const bool saved = SaveWindowScreenshot(&f, png, true, true);
+                Log("shortcuts-shot: %s", saved ? "saved" : "FAILED");
+                for (wxWindow* w : wxTopLevelWindows)
+                    if (auto* d = dynamic_cast<wxDialog*>(w); d && d->IsModal()) d->EndModal(wxID_OK);
+                t->CallAfter([t] { delete t; });
+            });
+            t->StartOnce(600);
+            f.showShortcuts();
         }
         else if (cmd == "switch-render") {
             if (!need(4)) return false;
@@ -633,6 +788,10 @@ void Apply(CliContext& c)
     if (auto v = c.str("right-column")) {
         if (*v != "open" && *v != "closed") { c.fail("--right-column expects open | closed"); return; }
         f.practice()->showSideColumn(*v == "open", false);
+    }
+    if (auto v = c.str("focus")) {
+        if (*v != "on" && *v != "off") { c.fail("--focus expects on | off"); return; }
+        f.setFocusMode(*v == "on", false);
     }
     if (auto s = c.str("library-script")) {
         std::string script = *s;

@@ -42,6 +42,7 @@ public:
     void setStems(StemsPanel* s);                             // the Stems tab (guitar focus strip, Isolate's guitar stem)
     // Edit piece: its toolbar is the left part of the top tool row, above the lane + waveform.
     void setEditBar(wxWindow* bar);
+    wxWindow* editBar() const { return m_editBar; }
 
     // Isolate piece: the "Isolate solo" panel under the waveform (frequency handles over a live spectrum).
     isolate::IsolatePanel* isolate() const { return m_isoPanel; }
@@ -53,8 +54,21 @@ public:
     // install and opens on request (its toggle in the tool row, View menu, Ctrl+R); the choice is
     // kept in the settings store. Hidden, the waveform takes the width; the loop lane above the
     // waveform, the transport's loop button and every loop key keep working.
-    bool sideColumnShown() const { return m_sideShown; }
-    void showSideColumn(bool show, bool persist = true);
+    bool sideColumnShown() const { return m_sideShown; }   // the normal layout's choice (kept through focus mode)
+    void showSideColumn(bool show, bool persist = true);   // in focus mode: shown for now, the normal choice untouched
+    bool sideColumnVisible() const { return m_focusMode ? m_peekSide : m_sideShown; }
+
+    // Round 8 focus mode: the tool row (edit toolbar, Isolate solo, guitar focus strip / Split into stems), the
+    // right column and the waveform's status strip (Selection/View table, Level, readouts, view and zoom buttons)
+    // are hidden and the margins shrink, so the lane + waveform take the tab. Each piece can be brought back on
+    // its own while in focus mode; leaving it shows exactly the normal layout again (nothing here is persisted).
+    void setFocusMode(bool on);
+    bool focusMode() const { return m_focusMode; }
+    void showTools(bool show);              // focus mode only
+    void showViewControls(bool show);       // focus mode only
+    bool toolsVisible() const { return !m_focusMode || m_peekTools; }
+    bool viewControlsVisible() const { return !m_focusMode || m_peekView; }
+    std::function<void()> onFocusPiecesChanged;   // a piece was brought back / hidden in focus mode
     std::function<void(bool)> onSideColumnChanged;
     std::function<void()> onIsolateShown;  // the Isolate panel opened or closed (the frame may change the song list)
     wxWindow* sideToggle() const;          // its toggle in the top bar (CLI clicks it)
@@ -75,6 +89,9 @@ private:
     void updateFocusStrip();
     void placeFocusStrip();
     void showWaveOf(const AudioDataPtr& audio, bool guitar);
+    void applySideVisible();
+    void applyFocusLayout();
+    void syncStripShown();
 
     WaveformPanel* m_wave = nullptr;
     SpeedControl* m_speed = nullptr;
@@ -92,6 +109,10 @@ private:
     wxBoxSizer* m_stripRow = nullptr;       // the focus strip's own row when it fits neither place
     int m_stripWhere = 0;                   // 0 = tool row, 1 = top of the side column, 2 = own row
     bool m_sideShown = false;
+    bool m_focusMode = false, m_peekSide = false, m_peekTools = false, m_peekView = false;
+    wxSizerItem* m_topItem = nullptr;       // the tool row in m_content
+    wxSizerItem* m_topGap = nullptr;        // the gap under it
+    wxSizerItem* m_bodyItem = nullptr;      // lane + waveform + right column
     ui::Button* m_sideBtn = nullptr;
     ui::Caption* m_focusCaption = nullptr;
     ui::Segmented* m_focus = nullptr;
