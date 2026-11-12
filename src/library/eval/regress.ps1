@@ -45,7 +45,9 @@ foreach ($t in @(@('isolate-selftest', @('--isolate-selftest')), @('loop-selftes
 
 # 2. ctest
 Push-Location (Split-Path $Exe)
+$ErrorActionPreference = 'Continue'
 $ct = & ctest --output-on-failure 2>&1 | Out-String
+$ErrorActionPreference = 'Stop'
 Pop-Location
 Set-Content -Encoding utf8 (Join-Path $Work 'ctest.log') $ct
 $results['ctest'] = ($ct -split "`n" | Where-Object { $_ -match 'tests passed|tests failed' }) -join ' '

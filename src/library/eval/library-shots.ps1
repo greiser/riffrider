@@ -9,7 +9,8 @@ param(
     [string]$Exe = "build\riffrider.exe",
     [Parameter(Mandatory = $true)][string]$Out,
     [Parameter(Mandatory = $true)][string]$Work,
-    [string]$Media = "C:\dev\deps\riffrider\media"
+    [string]$Media = "C:\dev\deps\riffrider\media",
+    [switch]$LayoutOnly
 )
 $ErrorActionPreference = 'Stop'
 $Exe = (Resolve-Path $Exe).Path
@@ -49,11 +50,14 @@ foreach ($size in @('1600x900', '1280x720')) {
     foreach ($list in @('open', 'closed')) {
         foreach ($right in @('closed', 'open')) {
             $png = Join-Path $Out "layout-$size-list-$list-right-$right.png"
-            $lines += @("song-list $list", "right-column $right", "wait 300", "shot $png frame")
+            # the right column first: asking for the list afterwards shows it expanded even where it would be a rail
+            $lines += @("right-column $right", "song-list $list", "wait 300", "shot $png frame")
         }
     }
     Run "layout-$size" $lines @('--settings', (Join-Path $Work "layout-$size.ini"), '--window-frame', $size, '--exit-after', '0.5')
 }
+
+if ($LayoutOnly) { Get-ChildItem $Out -Filter layout-*.png | ForEach-Object { $_.Name }; return }
 
 # ---- states for the blind comparison (1600x900 whole window)
 $S = Join-Path $Work 'states.ini'

@@ -46,6 +46,7 @@
 
 #ifdef __WXMSW__
 #include <windows.h>
+#include <wx/msw/private.h>
 #endif
 
 namespace rm {
@@ -113,6 +114,12 @@ std::string SectionsJson(const std::vector<Section>& secs)
     return o.str();
 }
 
+// Switches made by the script, timed from outside the switch itself: from the click until the window has
+// drawn the new song and the message queue is empty (every follow-up the switch posted has run). This is
+// the wait a user sees; switch.memoryMs is only the switch call.
+struct Settled { double ms; bool fromMemory; };
+std::vector<Settled> g_settled;
+
 std::string Report(MainFrame& f)
 {
     SongLibrary* lib = f.library();
@@ -127,13 +134,32 @@ std::string Report(MainFrame& f)
       << ",\"widthDip\":" << f.songList()->expandedWidthDip() << ",\"widthPx\":" << f.songList()->GetSize().x
       << ",\"ellipsized\":" << f.songList()->lastEllipsized() << "},\n\"rightColumn\":{\"shown\":" << B(pp->sideColumnShown())
       << ",\"panelOnScreen\":" << B(pp->loopControls()->sidePanel()->IsShownOnScreen()) << "},\n\"waveformWidthPx\":"
-      << pp->waveform()->GetSize().x << ",\n\"memoryMB\":" << N(double(lib->memoryBytes()) / 1048576.0, 1) << ",\"capMB\":"
+      << pp->waveform()->GetSize().x << ",\"waveformHeightPx\":" << pp->waveform()->waveArea().height
+      << ",\n\"statusStrip\":{\"mode\":"
+      << Q(std::string(pp->waveform()->statusStacked() ? "stacked" : pp->waveform()->statusTwoTier() ? "two-tier" : "one-tier"))
+      << ",\"levelSlotShown\":" << B(!pp->waveform()->statusSlotRect().IsEmpty()) << ",\"readoutsDropped\":"
+      << pp->waveform()->statusReadoutsDropped() << "},\n\"memoryMB\":" << N(double(lib->memoryBytes()) / 1048576.0, 1) << ",\"capMB\":"
       << N(double(lib->memoryCapBytes()) / 1048576.0, 0) << ",\n\"switch\":{\"count\":" << st.count << ",\"fromMemory\":"
       << st.fromMemory << ",\"lastMs\":" << N(st.lastMs, 2) << ",\"lastFromMemory\":" << B(st.lastFromMemory)
       << ",\"lastFaded\":" << B(st.lastFaded) << ",\"maxMemoryMs\":" << N(st.maxMemoryMs, 2) << ",\"maxDecodeMs\":"
       << N(st.maxDecodeMs, 2) << ",\"memoryMs\":[";
     for (size_t i = 0; i < st.memoryMs.size(); ++i) o << (i ? "," : "") << N(st.memoryMs[i], 2);
-    o << "]},\n\"lastMessage\":{\"text\":" << Q(lib->lastMessage().text) << ",\"offeredRemoval\":" << B(lib->lastMessage().offeredRemoval)
+    {
+        double mx = 0, sum = 0;
+        int n = 0;
+        o << "],\"settledMemoryMs\":[";
+        for (const Settled& x : g_settled) {
+            if (!x.fromMemory) continue;
+            o << (n ? "," : "") << N(x.ms, 2);
+            mx = std::max(mx, x.ms);
+            sum += x.ms;
+            ++n;
+        }
+        o << "],\"maxSettledMemoryMs\":" << N(mx, 2) << ",\"meanSettledMemoryMs\":" << N(n ? sum / n : 0.0, 2);
+    }
+    o << ",\"analysisPasses\":" << pp->loopControls()->analysisPasses() << ",\"analysisReused\":"
+      << pp->loopControls()->analysisReuses() << ",\"analysisTakenOver\":" << pp->loopControls()->analysisTakeovers();
+    o << "},\n\"lastMessage\":{\"text\":" << Q(lib->lastMessage().text) << ",\"offeredRemoval\":" << B(lib->lastMessage().offeredRemoval)
       << ",\"answer\":" << Q(lib->lastMessage().answer) << "},\n\"recent\":[";
     for (size_t i = 0; i < lib->recent().size(); ++i) o << (i ? "," : "") << Q(lib->recent()[i]);
     o << "],\n\"songs\":[";
@@ -203,6 +229,53 @@ void Pump(int ms)
         if (wxTheApp) wxTheApp->Yield(true);
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     } while (std::chrono::steady_clock::now() < end);
+}
+
+// A switch as the user sees it: the switch, then every event it posted and the repaint of the window.
+bool TimedSwitch(MainFrame& f, int index)
+{
+    const auto t0 = std::chrono::steady_clock::now();
+    const int before = f.library()->stats().count;
+    const bool ok = f.library()->switchTo(index);
+    const auto t1 = std::chrono::steady_clock::now();
+    double rounds[4][2] = {};
+#ifdef __WXMSW__
+    if (getenv("RIFFRIDER_PROFILE_SWITCH")) {   // dev: which events take the time after a switch
+        for (int k = 0; k < 200; ++k) {
+            const auto a = std::chrono::steady_clock::now();
+            if (wxTheApp) wxTheApp->ProcessPendingEvents();
+            const double pe = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a).count();
+            if (pe > 5) Log("profile: pending events %.1f ms", pe);
+            MSG m;
+            if (!PeekMessage(&m, nullptr, 0, 0, PM_REMOVE)) { if (pe < 0.5) break; continue; }
+            const auto b = std::chrono::steady_clock::now();
+            TranslateMessage(&m);
+            DispatchMessage(&m);
+            const double dm = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - b).count();
+            if (dm > 5) {
+                wxWindow* w = wxFindWinFromHandle(m.hwnd);
+                Log("profile: msg 0x%04x to %s %.1f ms", m.message, w ? (w->GetClassInfo()->GetClassName() + wxString(" ") + w->GetName()).utf8_str().data() : "?", dm);
+            }
+        }
+    }
+#endif
+    for (int i = 0; i < 4; ++i) {   // CallAfter chains: a few rounds of events + paint
+        const auto a = std::chrono::steady_clock::now();
+        if (wxTheApp) wxTheApp->Yield(true);
+        const auto b = std::chrono::steady_clock::now();
+        f.Update();
+        rounds[i][0] = std::chrono::duration<double, std::milli>(b - a).count();
+        rounds[i][1] = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - b).count();
+    }
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    Log("library: after the switch call (%.1f ms): events / paint %.1f/%.1f %.1f/%.1f %.1f/%.1f %.1f/%.1f ms",
+        std::chrono::duration<double, std::milli>(t1 - t0).count(), rounds[0][0], rounds[0][1], rounds[1][0], rounds[1][1],
+        rounds[2][0], rounds[2][1], rounds[3][0], rounds[3][1]);
+    if (ok && f.library()->stats().count > before) {
+        g_settled.push_back({ms, f.library()->stats().lastFromMemory});
+        Log("library: switch settled (drawn, queue empty) after %.1f ms", ms);
+    }
+    return ok;
 }
 
 // Plays the current song through the real device path (render-ahead thread + a device-paced consumer
@@ -409,9 +482,9 @@ bool Run(CliContext& c, const std::string& script)
         bool ok = true;
         if (cmd == "open") { if (!need(1)) return false; ok = lib->open(wxString::FromUTF8(a[1])); }
         else if (cmd == "add") { if (!need(1)) return false; lib->add({wxString::FromUTF8(a[1])}); }
-        else if (cmd == "select") { if (!need(1)) return false; ok = lib->switchTo(int(num(1)) - 1); }
-        else if (cmd == "next") ok = lib->switchBy(1);
-        else if (cmd == "prev") ok = lib->switchBy(-1);
+        else if (cmd == "select") { if (!need(1)) return false; ok = TimedSwitch(f, int(num(1)) - 1); }
+        else if (cmd == "next") ok = lib->current() + 1 < int(lib->songs().size()) && TimedSwitch(f, lib->current() + 1);
+        else if (cmd == "prev") ok = lib->current() > 0 && TimedSwitch(f, lib->current() - 1);
         else if (cmd == "remove") { if (!need(1)) return false; ok = lib->remove(int(num(1)) - 1); }
         else if (cmd == "remove-force") { if (!need(1)) return false; ok = lib->remove(int(num(1)) - 1, true); }
         else if (cmd == "recent") { if (!need(1)) return false; ok = lib->openRecent(int(num(1)) - 1); }

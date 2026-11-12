@@ -28,14 +28,14 @@ import time
 MEDIA = r"C:\dev\deps\riffrider\media"
 
 
-def run(exe, work, settings, script_lines, extra=(), name="run", timeout=300):
+def run(exe, work, settings, script_lines, extra=(), name="run", timeout=300, window="1600x900"):
     script = os.path.join(work, name + ".txt")
     with open(script, "w", encoding="utf-8") as f:
         f.write("\n".join(script_lines) + "\n")
     env = dict(os.environ)
     env["RIFFRIDER_CACHE"] = os.path.join(work, "cache")
     env.pop("RIFFRIDER_SETTINGS", None)
-    cmd = [exe, "--settings", settings, "--no-audio", "--window", "1600x900", "--library-script", "@" + script,
+    cmd = [exe, "--settings", settings, "--no-audio", "--window", window, "--library-script", "@" + script,
            "--exit-after", "0.5", "--log", os.path.join(work, name + ".log")] + list(extra)
     t0 = time.time()
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
@@ -128,15 +128,29 @@ def main():
     check("song 3 opens at its own defaults (speed 100 %, no isolate)", cur(s3)["state"]["speed"] == 1.0 and not cur(s3)["state"]["isolate"]["on"])
     # a2 timing
     rep = load(work, "after_render.json")
-    ms = rep["switch"]["memoryMs"]
-    check("switch-back of songs decoded this session < 1000 ms", ms and max(ms) < 1000,
-          f"{len(ms)} switches from memory: max {max(ms):.1f} ms, median {sorted(ms)[len(ms) // 2]:.1f} ms; first opens (decode) max {rep['switch']['maxDecodeMs']:.1f} ms")
+    ms = rep["switch"]["settledMemoryMs"]   # from the switch request until the window has drawn and the queue is empty
+    inner = rep["switch"]["memoryMs"]
+    check("switch-back of songs decoded this session < 1000 ms (until drawn and idle)", ms and max(ms) < 1000,
+          f"{len(ms)} switches from memory: max {max(ms):.1f} ms, mean {sum(ms) / len(ms):.1f} ms, median {sorted(ms)[len(ms) // 2]:.1f} ms "
+          f"(the switch call alone: max {max(inner):.1f} ms); first opens (decode) max {rep['switch']['maxDecodeMs']:.1f} ms")
+    sw = rep["switch"]
+    check("a song switched back to is not analyzed again", sw["analysisPasses"] <= 4 and sw["analysisReused"] + sw["analysisTakenOver"] >= len(ms),
+          f"{sw['analysisPasses']} analysis passes for 4 songs; on {len(ms)} switch-backs {sw['analysisReused']} reused a finished analysis, "
+          f"{sw['analysisTakenOver']} took over one still running")
     # a3 click check
     sr = json.load(open(W("switch.wav.json")))
     check("switch while playing: faded, no click", sr["ok"] and sr["faded"] and not sr["click"],
           f"max step near the switch {sr['maxStepAroundSwitch']:.4f} vs in the music {sr['maxStepMusic']:.4f}; "
           f"sound stops {sr['silenceAfterSwitchMs']:.1f} ms after the switch request; peak of the last 8 frames {sr['peakLast8Frames']:.5f}")
     r1 = load(work, "run1_end.json")
+
+    # ---------------------------------------------------------------- layout: 1280x720, song list and right column open
+    rc = run(exe, work, W("layout.ini"), [f"open {C}", "wait-analysis", "right-column open", "song-list open", "wait 300",
+                                          f"report {W('lay1280.json')}"], window="1280x720", name="layout1280")
+    L = load(work, "lay1280.json")
+    check("1280x720, list + column open: the strip keeps Duration, Level and every readout",
+          L["songList"]["shown"] and L["rightColumn"]["shown"] and L["statusStrip"]["levelSlotShown"] and L["statusStrip"]["readoutsDropped"] == 0,
+          f"strip {L['statusStrip']}, waveform {L['waveformWidthPx']} x {L['waveformHeightPx']} px")
 
     # ---------------------------------------------------------------- a4 restart
     rc = run(exe, work, S, [f"report {W('run2.json')}", "song-list open"], name="run2")
@@ -197,7 +211,8 @@ def main():
     check("fresh install: the open right column is remembered after a restart", load(work, "f_restart.json")["rightColumn"]["shown"])
 
     res = {"checks": checks, "passed": sum(c["pass"] for c in checks), "total": len(checks),
-           "switchBackMs": ms, "switchBackMaxMs": max(ms) if ms else None, "switchRender": sr}
+           "switchBackSettledMs": ms, "switchBackSettledMaxMs": max(ms) if ms else None,
+           "switchBackCallMs": inner, "switchRender": sr}
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1)

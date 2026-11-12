@@ -195,8 +195,19 @@ void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
         }
     }
     m_fileFrames = audio ? audio->frames() : -1;
+    m_fileAnalysisOk = false;
+    m_fileAnalysis = SongAnalysis{};
     const bool primed = audio && !m_primedPath.empty() && m_primedPath == path && m_primedFrames == audio->frames();
-    if (primed) {
+    if (primed && m_primedJob) {
+        // Its analysis was still running when the song was left: take it over (no second pass).
+        m_job = std::static_pointer_cast<Job>(m_primedJob);
+        m_primedJob.reset();
+        ++m_analysisTakeoverCount;
+        Log("loop: the analysis started earlier for this song is still running: taken over (no new pass)");
+        m_primedPath.clear();
+        m_primedFrames = -1;
+        if (m_job->done.load()) onAnalysisDone();
+    } else if (primed) {
         // Analyzed earlier this session (library): the same result, without the background pass.
         auto job = std::make_shared<Job>();
         job->result = std::move(m_primed);
@@ -205,9 +216,12 @@ void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
         m_primedPath.clear();
         m_primedFrames = -1;
         m_primed = SongAnalysis{};
+        m_analysisReused = true;
         onAnalysisDone();
+        m_analysisReused = false;
     } else if (audio) {
         m_primedPath.clear();
+        m_primedJob.reset();
         auto job = std::make_shared<Job>();
         m_job = job;
         std::thread([job, audio] {
@@ -295,12 +309,29 @@ void LoopControls::primeAnalysis(const std::string& path, int64_t frames, const 
     m_primedPath = path;
     m_primedFrames = frames;
     m_primed = a;
+    m_primedJob.reset();
 }
 
-bool LoopControls::analysisForReuse(SongAnalysis& out) const
+void LoopControls::primeRunningAnalysis(const std::string& path, int64_t frames, std::shared_ptr<void> job)
 {
-    if (!m_analysisReady || !m_audio || m_audio->frames() != m_fileFrames || m_path.empty()) return false;
-    out = m_analysis;
+    m_primedPath = path;
+    m_primedFrames = frames;
+    m_primed = SongAnalysis{};
+    m_primedJob = std::move(job);
+}
+
+std::shared_ptr<void> LoopControls::runningAnalysis() const
+{
+    if (m_analysisReady || !m_job) return nullptr;
+    return m_job;
+}
+
+bool LoopControls::analysisForReuse(SongAnalysis& out)
+{
+    // a background pass that finished since the last UI tick counts (a quick switch must not lose it)
+    if (m_job && !m_analysisReady && m_job->done.load()) onAnalysisDone();
+    if (!m_fileAnalysisOk) return false;
+    out = m_fileAnalysis;
     return true;
 }
 
@@ -329,13 +360,20 @@ void LoopControls::onAnalysisDone()
     m_analysis = std::move(m_job->result);
     m_job.reset();
     m_analysisReady = true;
+    // Every analysis job is of the file as decoded (onTrack starts it; edits wait for it first).
+    m_fileAnalysis = m_analysis;
+    m_fileAnalysisOk = true;
     if (const int ov = beatsPerBarOverride(); ov >= 2 && ov <= 7 && ov != m_analysis.beatsPerBar) {
         m_analysis.beatsPerBar = ov;
         m_analysis.downbeat %= m_analysis.beatsPerBar;
     }
     if (m_state.downbeat >= 0) m_analysis.downbeat = m_state.downbeat % std::max(1, m_analysis.beatsPerBar);
     rebuildGrid();
-    Log("loop: analysis %.2f s: %.1f BPM (onset cal %+.1f ms), %zu beats, %zu bars, %zu auto sections", m_analysis.seconds, m_analysis.bpm, m_analysis.onsetOffsetMs,
+    ++(m_analysisReused ? m_analysisReuseCount : m_analysisPassCount);
+    if (m_analysisReused)
+        Log("loop: analysis reused from earlier this session (no new pass): %.1f BPM, %zu beats, %zu bars", m_analysis.bpm,
+            m_analysis.beats.size(), m_bars.size());
+    else Log("loop: analysis %.2f s: %.1f BPM (onset cal %+.1f ms), %zu beats, %zu bars, %zu auto sections", m_analysis.seconds, m_analysis.bpm, m_analysis.onsetOffsetMs,
         m_analysis.beats.size(), m_bars.size(), m_analysis.sections.size());
     Log("loop: meter %d/4%s (detected %d/4, accent score 3/4 %.3f, 4/4 %.3f)", m_analysis.beatsPerBar,
         m_analysis.beatsPerBar != m_analysis.detectedBeatsPerBar ? " (set by you)" : "", m_analysis.detectedBeatsPerBar,

@@ -16,6 +16,10 @@
 
 namespace rm {
 
+namespace {
+constexpr int kSectionRowsDip = 84;   // the Sections list showing two rows whole
+}
+
 PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
 {
     SetBackgroundColour(ui::C(ui::pal::bg0));
@@ -71,12 +75,14 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     top->Add(m_focusStrip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     m_topRow = top;
     content->Add(top, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
-    m_stripRow = new wxBoxSizer(wxHORIZONTAL);
-    content->Add(m_stripRow, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 0);
     content->AddSpacer(FromDIP(10));
     // Loop piece: bar/section lane directly above the waveform (shared x axis), sections panel at the right.
     auto* waveCol = new wxBoxSizer(wxVERTICAL);
     m_waveCol = waveCol;
+    // Round 8 iteration 2: the guitar focus strip's own row (when it fits neither the tool row nor the column)
+    // sits at the top of the waveform's column, so the right column keeps its full height.
+    m_stripRow = new wxBoxSizer(wxHORIZONTAL);
+    waveCol->Add(m_stripRow, 0, wxEXPAND | wxBOTTOM, 0);
     waveCol->Add(m_loop->lane(), 0, wxEXPAND);
     waveCol->Add(m_wave, 1, wxEXPAND);
     waveCol->Add(m_isoPanel, 0, wxEXPAND | wxTOP, FromDIP(8));
@@ -190,9 +196,19 @@ void PracticePanel::placeFocusStrip()
     if (!m_topRow || !m_sideCol || !m_stripRow) return;
     const int pad = FromDIP(ui::sp::l);
     auto* fs = static_cast<wxBoxSizer*>(m_focusStrip->GetSizer());
-    const int stripW = m_focusCaption->GetBestSize().x + FromDIP(10) +
-                       (m_focus->IsShown() ? m_focus->GetBestSize().x : m_isolate->GetBestSize().x);
-    const int where = GetClientSize().x >= toolRowNeed() ? 0 : m_sideShown ? 1 : 2;
+    // Round 8 iteration 2: the column takes the strip only when it is tall enough to keep two section rows
+    // readable under it (a 1280x720 window with the song list open is not); else the strip gets its own row.
+    bool columnRoom = false;
+    if (m_sideShown) {
+        const int bodyH = GetClientSize().y - m_topRow->CalcMin().y - 2 * pad - FromDIP(10);
+        // the strip in the column: caption above the toggle / button
+        const int stripH = m_focusCaption->GetBestSize().y + FromDIP(6) +
+                           (m_focus->IsShown() ? m_focus->GetBestSize().y : m_isolate->GetBestSize().y);
+        // the side panel's own minimum holds a 120-DIP Sections list; two rows are enough here
+        const int sideNeed = m_loop->sidePanel()->GetBestSize().y - FromDIP(120) + FromDIP(kSectionRowsDip);
+        columnRoom = bodyH >= sideNeed + stripH + FromDIP(10);
+    }
+    const int where = GetClientSize().x >= toolRowNeed() ? 0 : m_sideShown && columnRoom ? 1 : 2;
     if (where == m_stripWhere) return;
     if (m_stripWhere == 0) m_topRow->Detach(m_focusStrip);
     else if (m_stripWhere == 1) m_sideCol->Detach(m_focusStrip);
@@ -211,7 +227,7 @@ void PracticePanel::placeFocusStrip()
         fs->GetItem(m_focusCaption)->SetFlag(wxALIGN_CENTER_VERTICAL | wxRIGHT);
         fs->GetItem(m_focusCaption)->SetBorder(FromDIP(10));
     }
-    if (wxSizerItem* it = m_content ? m_content->GetItem(m_stripRow) : nullptr) it->SetBorder(where == 2 ? pad / 2 : 0);
+    if (wxSizerItem* it = m_waveCol ? m_waveCol->GetItem(m_stripRow) : nullptr) it->SetBorder(where == 2 ? FromDIP(8) : 0);
     m_focusStrip->Layout();
     Layout();
     // The side panel lays out its children again at its final size (the strip just left or joined its column).

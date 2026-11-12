@@ -122,7 +122,11 @@ public:
     static wxColour StatusBackground();   // ground color of the status strip
     // When the slot leaves too little room beside it for the full readouts (a 1280 px window), the strip
     // grows one row and the readouts (Zoom, Cursor + note, Amplitude, Spectrum) move to that row, whole.
+    // Narrower still (a 1280 px window with the song list and the right column open), the buttons cannot
+    // share a row with the table and the slot either: the strip stacks two tiers, table + slot on top,
+    // readouts + buttons below (statusStacked()).
     bool statusTwoTier() const;
+    bool statusStacked() const;
     int statusReadoutsDropped() const { return m_statusDropped; }   // tokens left out at the last paint (0 = all shown)
     wxString statusButtonLabel(int index) const;                   // for the self-test: button labels as laid out
 
@@ -325,11 +329,15 @@ private:
         int readX = 0;
         bool twoTier = false;   // readouts on their own row under the table / slot / buttons
         int readRowY = 0;
+        bool stacked = false;   // narrow panel: table + slot on top, readouts + buttons on a tier below
+        int tierY = 0;          // top of that lower tier
     };
     StatusGeom statusGeom(const Layout& L) const;
     int m_slotW = 0;
     bool twoTierFor(int width) const;
-    mutable int m_oneTierMinW = -1, m_oneTierKey = -1;   // panel width the one-tier strip needs (lazy)
+    bool stackedFor(int width) const;
+    mutable int m_oneTierMinW = -1, m_oneTierKey = -1;
+    mutable int m_stackMinW = -1;   // below this panel width the buttons cannot share the table's tier   // panel width the one-tier strip needs (lazy)
     mutable int m_statusDropped = 0;
 };
 

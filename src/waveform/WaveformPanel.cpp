@@ -514,12 +514,18 @@ void WaveformPanel::centerOnPlayhead()
 
 // ---------------------------------------------------------------- geometry
 
+namespace {
+constexpr int kTableRightDip = 348;   // right edge of the Selection/View table (col 264 - 4 + field 88)
+constexpr int kTierDip = 58;          // the table's tier (and the one-tier strip)
+constexpr int kStackedH = 112;        // stacked strip: table tier + readouts / buttons tier
+}
+
 WaveformPanel::Layout WaveformPanel::layout() const
 {
     Layout L;
     const wxSize sz = GetClientSize();
     const int ovH = FromDIP(46), rulerH = FromDIP(34), gutterW = FromDIP(50);
-    const int statusH = twoTierFor(sz.x) ? FromDIP(76) : FromDIP(58);
+    const int statusH = stackedFor(sz.x) ? FromDIP(kStackedH) : twoTierFor(sz.x) ? FromDIP(76) : FromDIP(58);
     L.waveW = std::max(1, sz.x - gutterW);
     L.overview = wxRect(0, 0, L.waveW, ovH);
     L.ruler = wxRect(0, ovH, L.waveW, rulerH);
@@ -581,15 +587,18 @@ wxRect WaveformPanel::statusSlotRect() const { return statusGeom(layout()).slot;
 // When the readouts would not fit whole between the slot and the buttons (a 1280 px window), the
 // strip is two-tier: table | slot | buttons on top, all readouts on one row of their own below.
 // Nothing is shortened or dropped to make room.
-namespace {
-constexpr int kTableRightDip = 348;   // right edge of the Selection/View table (col 264 - 4 + field 88)
-}
 
 bool WaveformPanel::statusTwoTier() const { return statusGeom(layout()).twoTier; }
+bool WaveformPanel::statusStacked() const { return statusGeom(layout()).stacked; }
+
+bool WaveformPanel::stackedFor(int width) const
+{
+    twoTierFor(width);   // fills both thresholds
+    return m_stackMinW > 0 && width < m_stackMinW;
+}
 
 bool WaveformPanel::twoTierFor(int width) const
 {
-    if (m_slotW <= 0) return false;
     const int key = FromDIP(1000) ^ (m_slotW << 12);
     if (key != m_oneTierKey) {
         // widest readouts the one-tier strip must hold whole (cursor row over the spectrum)
@@ -604,15 +613,18 @@ bool WaveformPanel::twoTierFor(int width) const
         const int readW = std::max({row0, row1, row2});
         // button rows' span: lay them out against a wide dummy strip
         Layout d;
-        d.status = wxRect(0, 0, FromDIP(4000), FromDIP(58));
+        d.status = wxRect(0, 0, FromDIP(4000), FromDIP(kTierDip));
         int bx = d.status.GetRight();
         for (const Button& b : buttons(d)) bx = std::min(bx, b.r.x);
         const int btnSpan = d.status.GetRight() - bx;
-        m_oneTierMinW = FromDIP(kTableRightDip) + FromDIP(12) + m_slotW + FromDIP(14) + readW + FromDIP(8) + btnSpan;
+        m_oneTierMinW = m_slotW > 0 ? FromDIP(kTableRightDip) + FromDIP(12) + m_slotW + FromDIP(14) + readW + FromDIP(8) + btnSpan : 0;
+        // table | slot | buttons on one tier (the readouts may go to a row below)
+        m_stackMinW = FromDIP(kTableRightDip) + FromDIP(12) + (m_slotW > 0 ? m_slotW + FromDIP(12) : FromDIP(8)) + btnSpan;
         m_oneTierKey = key;
         m_btnCacheKey = -1;
     }
-    return width < m_oneTierMinW;
+    if (m_slotW <= 0) return false;
+    return width < m_oneTierMinW && width >= m_stackMinW;
 }
 
 WaveformPanel::StatusGeom WaveformPanel::statusGeom(const Layout& L) const
@@ -624,6 +636,16 @@ WaveformPanel::StatusGeom WaveformPanel::statusGeom(const Layout& L) const
     g.fieldW = FromDIP(88);
     const int tableRight = FromDIP(kTableRightDip);
     g.readX = tableRight + FromDIP(20);
+    if (L.status.height >= FromDIP(kStackedH - 2)) {
+        // stacked (layout() gave the strip its two tiers): the slot shares the top tier with the table only
+        g.stacked = true;
+        g.tierY = L.status.y + FromDIP(kTierDip);
+        g.readX = FromDIP(10);
+        const int x = tableRight + FromDIP(12);
+        if (m_slotW > 0 && x + m_slotW + FromDIP(8) <= L.status.GetRight())
+            g.slot = wxRect(x, L.status.y + 1, m_slotW, FromDIP(kTierDip) - 1);
+        return g;
+    }
     if (m_slotW > 0 && L.status.height >= FromDIP(40)) {
         g.twoTier = twoTierFor(L.status.width) && L.status.height >= FromDIP(70);
         const int topH = g.twoTier ? FromDIP(58) : L.status.height;
@@ -1056,8 +1078,10 @@ std::vector<WaveformPanel::Button> WaveformPanel::buttons(const Layout& L) const
             x -= seg ? 0 : FromDIP(4) + FromDIP(defs[i].gapBefore);
         }
     };
-    rowOut(row1, int(std::size(row1)), L.status.y + FromDIP(6));
-    rowOut(row2, int(std::size(row2)), L.status.y + FromDIP(31));
+    // a stacked strip (see statusGeom) keeps its buttons on the lower tier
+    const int by = L.status.height >= FromDIP(kStackedH - 2) ? L.status.y + FromDIP(kTierDip) : L.status.y;
+    rowOut(row1, int(std::size(row1)), by + FromDIP(6));
+    rowOut(row2, int(std::size(row2)), by + FromDIP(31));
     m_btnCache = out;
     m_btnCacheRect = L.status;
     m_btnCacheKey = cacheKey;
@@ -1201,10 +1225,13 @@ void WaveformPanel::drawButtons(wxDC& dc, const Layout& L)
     int x0 = sz.x;
     for (const Button& b : bs) x0 = std::min(x0, b.r.x);
     x0 = std::max(0, x0 - FromDIP(2));
-    // two-tier strip: the buttons own the top tier only (the readouts row lies below them)
-    const int h = statusGeom(L).twoTier ? std::min(sz.y, FromDIP(58)) : sz.y;
+    // two-tier strip: the buttons own the top tier only (the readouts row lies below them);
+    // stacked: they own the lower tier only (the table and the slot are above them)
+    const StatusGeom g = statusGeom(L);
+    const int y0 = g.stacked ? FromDIP(kTierDip) : 0;
+    const int h = g.twoTier ? std::min(sz.y, FromDIP(kTierDip)) : sz.y - y0;
     wxMemoryDC src(m_btnBmp);
-    dc.Blit(x0, L.status.y, sz.x - x0, h, &src, x0, 0);
+    dc.Blit(x0, L.status.y + y0, sz.x - x0, h, &src, x0, y0);
 }
 
 // ---- Selection / View table (an audio editor's Selection/View panel, inline)
@@ -1414,6 +1441,10 @@ void WaveformPanel::drawStatus(wxDC& dc, const Layout& L)
         row[0] = row[1] = row[2] = g.readRowY + 1 + (r.GetBottom() - g.readRowY - ch) / 2;
         dc.SetPen(wxPen(wc::kGridMajor));
         dc.DrawLine(FromDIP(10), g.readRowY, r.GetRight() - FromDIP(8), g.readRowY);
+    } else if (g.stacked) {
+        for (int i = 0; i < 3; ++i) row[i] += g.tierY - r.y;
+        dc.SetPen(wxPen(wc::kGridMajor));
+        dc.DrawLine(FromDIP(10), g.tierY, r.GetRight() - FromDIP(8), g.tierY);
     }
     int bx = r.GetRight();
     if (g.twoTier) bx = r.GetRight() + 1;

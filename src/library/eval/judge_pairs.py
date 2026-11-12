@@ -1,5 +1,5 @@
-"""Blind comparison images for round 8 (dev-only): our whole-window screenshots (side B) next to the reference
-images (side A), cropped so neither side can be identified: the title bar (window caption with the product name)
+"""Blind comparison images for round 8 (dev-only): our whole-window screenshots (side A) next to the reference
+images (side B), cropped so neither side can be identified: the title bar (window caption with the product name)
 is cut off both sides, our logo and name in the top bar are painted over, and on the reference side menu items
 naming the maker's other products are painted over. Files are named neutrally; README.md only says what each
 pair shows.
@@ -47,8 +47,8 @@ def main():
         d = ImageDraw.Draw(rb)
         # our logo + name at the left of the top bar (menu bar 20 px, then the 64 px top bar)
         d.rectangle((8, 20 + 6, 140, 20 + 58), fill=rb.getpixel((4, 20 + 32)))
-        ra.save(os.path.join(a.out, f"A-{n}.png"))
-        rb.save(os.path.join(a.out, f"B-{n}.png"))
+        rb.save(os.path.join(a.out, f"A-{n}.png"))   # ours
+        ra.save(os.path.join(a.out, f"B-{n}.png"))   # the reference
         lines.append(f"- A-{n}.png / B-{n}.png: {what}")
     lines.append("")
     with open(os.path.join(a.out, "README.md"), "w", encoding="utf-8") as f:

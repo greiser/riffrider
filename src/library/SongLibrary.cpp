@@ -251,6 +251,9 @@ bool SongLibrary::switchTo(int i)
     if (wasPlaying) faded = eng.pauseFaded();   // before the leaving hook: fade, never a cut
     if (e->session.hasAnalysis && !e->path.empty())
         m_frame->practice()->loopControls()->primeAnalysis(e->path, audio->frames(), e->session.analysis);
+    else if (e->session.runningAnalysis && !e->path.empty())
+        m_frame->practice()->loopControls()->primeRunningAnalysis(e->path, audio->frames(), e->session.runningAnalysis);
+    e->session.runningAnalysis.reset();
     m_pendingKey = key;
     const auto t1 = clk::now();
     AppContext::Get().setTrack(audio, e->path);
@@ -313,7 +316,8 @@ void SongLibrary::onLeaving()
     if (auto* iso = pp->isolate()) { s.iso = iso->params(); s.isoGuiding = iso->guiding(); }
     s.isoShown = pp->isolateShown();
     SongAnalysis a;
-    if (lc->analysisForReuse(a)) { s.analysis = std::move(a); s.hasAnalysis = true; }
+    if (lc->analysisForReuse(a)) { s.analysis = std::move(a); s.hasAnalysis = true; s.runningAnalysis.reset(); }
+    else if (!s.hasAnalysis) s.runningAnalysis = lc->runningAnalysis();   // left before its analysis finished
     // what the list shows while the song is not on screen
     e.sections = int(lc->sections().size());
     e.savedLoop = lc->hasRegion();

@@ -1,5 +1,6 @@
 #include "ui/Theme.h"
 
+#include <unordered_map>
 #include <wx/app.h>
 #include <wx/checkbox.h>
 #include <wx/fontenum.h>
@@ -185,19 +186,29 @@ wxGraphicsContext* CreateGc(wxDC& dc)
     return wxGraphicsContext::CreateFromUnknownDC(dc);
 }
 
+// UI thread only. Round 8 iteration 2: one measuring context for the whole session (creating a graphics context
+// per call cost a few ms, and a paint measures many strings), and the measures of recent strings are kept.
 wxSize TextExtent(const wxFont& font, const wxString& text)
 {
     static wxBitmap bmp(8, 8);
     static wxMemoryDC mdc(bmp);
-    std::unique_ptr<wxGraphicsContext> gc(CreateGc(mdc));
+    static wxGraphicsContext* gc = CreateGc(mdc);   // kept to the end (never torn down after the toolkit)
+    static std::unordered_map<std::wstring, wxSize> cache;
     if (!gc) {
         mdc.SetFont(font);
         return mdc.GetTextExtent(text);
     }
+    std::wstring key = font.GetNativeFontInfoDesc().ToStdWstring();
+    key += L'';
+    key += text.ToStdWstring();
+    if (auto it = cache.find(key); it != cache.end()) return it->second;
     gc->SetFont(font, *wxBLACK);
     double w = 0, h = 0;
     gc->GetTextExtent(text.empty() ? wxString("Ag") : text, &w, &h);
-    return wxSize(text.empty() ? 0 : int(std::ceil(w)), int(std::ceil(h)));
+    const wxSize r(text.empty() ? 0 : int(std::ceil(w)), int(std::ceil(h)));
+    if (cache.size() > 8192) cache.clear();
+    cache.emplace(std::move(key), r);
+    return r;
 }
 
 void FillRoundRect(wxGraphicsContext* gc, const wxRect& r, double radius, const wxColour& fill, const wxColour& border,

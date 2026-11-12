@@ -52,6 +52,7 @@ struct SongSession {
     isolate::Params iso;
     bool isoShown = false, isoGuiding = true;
     bool hasAnalysis = false;
+    std::shared_ptr<void> runningAnalysis;   // its beat analysis, still running when the song was left
     SongAnalysis analysis;
     std::shared_ptr<Editor::Parked> parked;   // edits + history while switched away
 };

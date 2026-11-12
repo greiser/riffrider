@@ -210,9 +210,17 @@ public:
     // The analysis of a song already analyzed this session: the next onTrack for exactly this path
     // and length uses it instead of analyzing again (switching back to a song is instant).
     void primeAnalysis(const std::string& path, int64_t frames, const SongAnalysis& a);
-    // The current song's analysis when it is finished and belongs to the file as it is on disk
-    // (false while analyzing or after an edit changed the audio).
-    bool analysisForReuse(SongAnalysis& out) const;
+    // ... or the background analysis that was still running when the song was left (it keeps running; the
+    // next onTrack for this path and length takes it over instead of starting another one).
+    void primeRunningAnalysis(const std::string& path, int64_t frames, std::shared_ptr<void> job);
+    // The analysis of the current song's file as decoded (kept through edits of its audio), once finished.
+    bool analysisForReuse(SongAnalysis& out);
+    // The current song's analysis while it is still running (null when finished or none): hand it to
+    // primeRunningAnalysis on the way back.
+    std::shared_ptr<void> runningAnalysis() const;
+    int analysisPasses() const { return m_analysisPassCount; }   // background analysis passes finished this session
+    int analysisReuses() const { return m_analysisReuseCount; }  // songs switched back to with their analysis kept
+    int analysisTakeovers() const { return m_analysisTakeoverCount; }   // ... with their analysis still running
 
 private:
     void onTrack(const AudioDataPtr& audio, const std::string& path);
@@ -240,6 +248,11 @@ private:
     std::string m_primedPath;
     int64_t m_primedFrames = -1;
     SongAnalysis m_primed;
+    bool m_analysisReused = false;
+    std::shared_ptr<void> m_primedJob;   // a running analysis handed back (primeRunningAnalysis)
+    SongAnalysis m_fileAnalysis;         // the file's analysis as computed (before any meter override or edit)
+    bool m_fileAnalysisOk = false;
+    int m_analysisPassCount = 0, m_analysisReuseCount = 0, m_analysisTakeoverCount = 0;      // onAnalysisDone is handing over a primed (earlier) result
     int64_t m_fileFrames = -1;           // length of the audio onTrack was given (the file's decode)               // CLI --time-sig for this song only (-1 = none, 0 = detected)
     SongAnalysis m_analysis;
     std::vector<int64_t> m_bars, m_beats;
