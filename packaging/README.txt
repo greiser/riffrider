@@ -32,8 +32,17 @@ Getting started
 ---------------
 - Open a song with "Open song" or drag an audio file onto the window.
   WAV, MP3 and FLAC open directly.
-- Drag across the waveform to set a loop, or type exact start and end times
-  in the Loop Range panel.
+- Every song you open is added to the song list on the left; click a song
+  (or press Alt+Up / Alt+Down) to switch. Each song keeps its own loop,
+  sections, zoom, speed, pitch and position. Ctrl+B hides or shows the list.
+- File > Open Recent lists the songs you opened lately.
+- Drag across the waveform to set a loop. For exact start and end times and
+  the list of sections, open the Loop & sections panel (button at the top
+  right, or Ctrl+R); it starts hidden to give the waveform room.
+- Focus mode (the Focus button, View > Focus Mode, or F11) hides the panels
+  and toolbars so the waveform gets the window, while play, loop, position,
+  speed and pitch stay. The strip at the left edge brings back one piece at
+  a time; press F11 again to get your previous layout back.
 - Change the speed (pitch is kept) and the pitch at the bottom right.
 - Song sections (intro, verse, chorus, solo and so on) are found
   automatically and always start on a bar line. Sections you edit or save
