@@ -670,7 +670,7 @@ const std::vector<Group>& Groups()
                       {"Z", "Zoom to the selection"},
                       {"Shift+C", "Center on the playhead"},
                       {"P", "Follow the playhead on / off"}}},
-        {"Loop", {{"L", "Loop on / off"},
+        {"Loop", {{"L / Esc", "Loop on / off / clear the loop"},
                   {"[ / ]", "Set loop start / end at the playhead"},
                   {"B / Shift+B", "Loop this bar / this section"},
                   {"Ctrl+\xE2\x86\x90 / \xE2\x86\x92", "Nudge the start a beat (+Shift: the end)"},

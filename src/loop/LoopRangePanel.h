@@ -47,10 +47,12 @@ public:
     wxString fieldText(RangeEdge e, RangeUnit u) const;
     // Leave a typed-but-uncommitted value in a field with the caret in it (screenshots).
     void showTyping(RangeEdge e, RangeUnit u, const wxString& text);
+    wxWindow* clearButton() const;   // "Clear loop" (CLI clicks it)
 
     class Field;
     void showStatus(const wxString& msg, bool error);   // hint line / error line
-    // Short windows: 0 = full card, 1 = without the Samples row, 2 = also without the Nudge row
+    // Short windows: 0 = full card, 1 = without the Samples row, 2 = also without the Nudge row,
+    // 3 = also without the key hint under the buttons (messages still show)
     // (Up/Down still nudge by the last step). Keeps the Sections list readable at 1280x720.
     void setCompact(int level);
     int compact() const { return m_compact; }
@@ -67,6 +69,7 @@ private:
     ui::Button* m_loopBtn = nullptr;     // loop on/off (L)
     ui::Button* m_toolsBtn = nullptr;    // "Loop tools" menu
     ui::Button* m_saveBtn = nullptr;     // the one "Save as section" action
+    ui::Button* m_clearBtn = nullptr;    // "Clear loop" (beside Save as section)
     ui::Caption* m_state = nullptr; // "on · pass 3" next to the title
     wxStaticText* m_msg = nullptr;
     bool m_error = false;

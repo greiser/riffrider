@@ -22,6 +22,9 @@
 #include "library/LibraryPanel.h"
 #include "library/SongLibrary.h"
 #include "loop/LoopControls.h"
+#include "loop/LoopLane.h"
+#include "loop/LoopRangePanel.h"
+#include "loop/LoopSidePanel.h"
 #include "loop/LoopStore.h"
 #include "rt/RtThread.h"
 #include "stretch/SpeedControl.h"
@@ -489,6 +492,7 @@ bool PressKeys(MainFrame& f, const std::string& spec)
     if (key.size() == 1 && std::isalnum(static_cast<unsigned char>(key[0]))) vk = UINT(std::toupper(static_cast<unsigned char>(key[0])));
     else if (key == "up") vk = VK_UP; else if (key == "down") vk = VK_DOWN; else if (key == "enter") vk = VK_RETURN;
     else if (key == "delete") vk = VK_DELETE; else if (key == "home") vk = VK_HOME; else if (key == "end") vk = VK_END;
+    else if (key == "escape") vk = VK_ESCAPE;
     else if (key == "space") vk = VK_SPACE; else if (key == "comma") vk = VK_OEM_COMMA; else if (key == "period") vk = VK_OEM_PERIOD;
     else if (key.size() >= 2 && key[0] == 'f' && std::isdigit(static_cast<unsigned char>(key[1])) && std::atoi(key.c_str() + 1) >= 1 &&
              std::atoi(key.c_str() + 1) <= 12)
@@ -759,6 +763,35 @@ bool Run(CliContext& c, const std::string& script)
                         es->GetEventHandler()->ProcessEvent(ev);
                     }
                 }
+            } else if (a[1] == "loop-clear" || a[1] == "section-remove" || a[1] == "sections-clear-all") {
+                // the Loop pane's "Clear loop" button / the Sections' "Remove section" button (a click, as a user's);
+                // "Clear all" without its question (a script cannot answer it): what Yes does
+                auto* side = static_cast<LoopSidePanel*>(pp->loopControls()->sidePanel());
+                wxWindow* b = a[1] == "loop-clear" ? side->range()->clearButton()
+                              : a[1] == "section-remove" ? side->removeSectionButton() : side->clearSectionsButton();
+                if (!b->IsShownOnScreen() || !b->IsEnabled()) {
+                    Log("library-script: %s is not shown or not enabled (shown %d, enabled %d)", a[1].c_str(), int(b->IsShownOnScreen()),
+                        int(b->IsEnabled()));
+                    ok = false;
+                } else if (a[1] == "sections-clear-all") pp->loopControls()->clearSections();
+                else {
+                    wxCommandEvent ev(wxEVT_BUTTON, b->GetId());
+                    ev.SetEventObject(b);
+                    b->GetEventHandler()->ProcessEvent(ev);
+                }
+            } else if (a[1] == "detect-sections") {
+                // the empty strip's "Detect sections" chip: a press and release at its center, through the lane's mouse handlers
+                auto* lane = static_cast<LoopLane*>(pp->loopControls()->lane());
+                const wxRect r = lane->detectRect();
+                if (r.IsEmpty() || !lane->IsShownOnScreen()) { Log("library-script: %s is not shown", a[1].c_str()); ok = false; }
+                else
+                    for (auto type : {wxEVT_MOTION, wxEVT_LEFT_DOWN, wxEVT_LEFT_UP}) {
+                        wxMouseEvent ev(type);
+                        ev.SetPosition(wxPoint(r.x + r.width / 2, r.y + r.height / 2));
+                        ev.SetEventObject(lane);
+                        if (type == wxEVT_LEFT_DOWN) ev.SetLeftDown(true);
+                        lane->GetEventHandler()->ProcessEvent(ev);
+                    }
             } else { c.fail("--library-script: unknown click target " + a[1]); return false; }
         }
         else if (cmd == "menu") {

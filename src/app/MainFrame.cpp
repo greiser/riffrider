@@ -42,7 +42,7 @@ namespace {
 
 enum {
     ID_PlayPause = wxID_HIGHEST + 1, ID_Stop, ID_Slower, ID_Faster, ID_NormalSpeed, ID_PitchDown, ID_PitchUp,
-    ID_TabPractice, ID_TabStems, ID_Shortcuts, ID_CountIn, ID_CountInSettings,
+    ID_TabPractice, ID_TabStems, ID_Shortcuts, ID_CountIn, ID_CountInSettings, ID_ClearLoop, ID_DetectSections, ID_RemoveSection, ID_ClearSections,
     ID_SongList, ID_RightColumn, ID_FocusMode, ID_PrevSong, ID_NextSong, ID_AddSongs, ID_ClearRecent, ID_NoRecent,
     ID_Recent0,   // .. ID_Recent0 + SongLibrary::kMaxRecent - 1
 };
@@ -448,6 +448,11 @@ void MainFrame::buildMenu()
     play->Append(ID_CountIn, "&Count-in on / off  (C)");
     play->Append(ID_CountInSettings, "Count-in se&ttings...");
     play->AppendSeparator();
+    play->Append(ID_ClearLoop, "Clear L&oop  (Esc)", "Remove the loop and its marks from the waveform");
+    play->Append(ID_DetectSections, "Detect S&ections", "Find the song's sections automatically; sections you made stay as they are");
+    play->Append(ID_RemoveSection, "&Remove Selected Section", "Remove the section that is selected (looping)");
+    play->Append(ID_ClearSections, "Clear &All Sections...", "Remove every section of this song (asks first; the loop stays)");
+    play->AppendSeparator();
     play->Append(ID_Slower, "S&lower 5 %  (,)");
     play->Append(ID_Faster, "&Faster 5 %  (.)");
     play->Append(ID_NormalSpeed, "&Normal speed  (/)");
@@ -506,6 +511,13 @@ void MainFrame::buildMenu()
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { stop(); }, ID_Stop);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_countIn) m_countIn->toggle(); }, ID_CountIn);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (m_countIn) m_countIn->showSettings(m_transport->countInButton()); }, ID_CountInSettings);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { if (LoopControls* lc = m_practice->loopControls(); lc->hasRegion()) lc->clear(); }, ID_ClearLoop);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_practice->loopControls()->detectSections(); }, ID_DetectSections);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) {
+        LoopControls* lc = m_practice->loopControls();
+        if (const int i = lc->activeSection(); i >= 0) lc->removeSection(i);
+    }, ID_RemoveSection);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_practice->loopControls()->clearSectionsAsk(this); }, ID_ClearSections);
     Bind(wxEVT_MENU, [speedBy](wxCommandEvent&) { speedBy(-5); }, ID_Slower);
     Bind(wxEVT_MENU, [speedBy](wxCommandEvent&) { speedBy(5); }, ID_Faster);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { m_speed->setSpeed(1.0); }, ID_NormalSpeed);

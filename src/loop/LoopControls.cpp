@@ -39,7 +39,7 @@ struct LoopControls::Job {
 namespace {
 enum {
     ID_Toggle = wxID_HIGHEST + 400, ID_SetA, ID_SetB, ID_Bar, ID_Bars2, ID_Bars4, ID_Section, ID_NudgeAL, ID_NudgeAR,
-    ID_NudgeBL, ID_NudgeBR, ID_Double, ID_Halve, ID_Prev, ID_Next, ID_AddSection, ID_Detect, ID_DetectAll, ID_BarOne, ID_ClearLoop,
+    ID_NudgeBL, ID_NudgeBR, ID_Double, ID_Halve, ID_Prev, ID_Next, ID_AddSection, ID_Detect, ID_DetectAll, ID_BarOne, ID_ClearLoop, ID_ClearSections,
 };
 constexpr int64_t kMinLoop = kEngineSampleRate / 20;   // 50 ms
 } // namespace
@@ -379,8 +379,9 @@ void LoopControls::onAnalysisDone()
         m_analysis.beatsPerBar != m_analysis.detectedBeatsPerBar ? " (set by you)" : "", m_analysis.detectedBeatsPerBar,
         m_analysis.meterScore3, m_analysis.meterScore4);
     if (!m_state.analyzed) {
+        // Sections are never detected on their own (user feedback 2026-11-12: players mark their own): the bar grid
+        // is ready now, and Detect sections (the strip's chip, the panel's button or the loop menu) finds them on request.
         m_state.analyzed = true;
-        if (m_state.sections.empty()) detectSections(true);
         scheduleSave();
     }
     applyTrainer();
@@ -585,6 +586,27 @@ void LoopControls::removeSection(int i)
     m_state.sections.erase(m_state.sections.begin() + i);
     scheduleSave();
     sync();
+}
+
+void LoopControls::clearSections()
+{
+    if (m_state.sections.empty()) return;
+    m_state.sections.clear();
+    scheduleSave();
+    sync();
+}
+
+bool LoopControls::clearSectionsAsk(wxWindow* parent)
+{
+    const size_t n = m_state.sections.size();
+    if (n == 0) return false;
+    const wxString q = n == 1 ? wxString("Remove the song's only section?")
+                              : wxString::Format("Remove all %zu sections of this song, also the ones you made?", n);
+    if (wxMessageBox(q + "\n\nThis can't be undone. Your loop stays.", "Clear all sections",
+                     wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, parent ? parent : this) != wxYES)
+        return false;
+    clearSections();
+    return true;
 }
 
 void LoopControls::loopSection(int i, bool seekToStart)
@@ -1173,6 +1195,7 @@ void LoopControls::onCharHook(wxKeyEvent& e)
     const bool ctrl = e.ControlDown(), shift = e.ShiftDown(), alt = e.AltDown();
     const bool plain = !ctrl && !alt;
     if (plain && !shift && (k == 'L')) setEnabled(!enabled());
+    else if (plain && !shift && k == WXK_ESCAPE && hasRegion()) clear();   // the loop and everything drawn for it go away
     else if (plain && k == '[') setEdgeAtPlayhead(false);
     else if (plain && k == ']') setEdgeAtPlayhead(true);
     else if (plain && k == 'B') { if (shift) loopCurrentSection(); else loopCurrentBar(1); }
@@ -1186,12 +1209,12 @@ void LoopControls::onCharHook(wxKeyEvent& e)
     else e.Skip();
 }
 
-void LoopControls::showMenu(wxWindow* anchor)
+void LoopControls::showMenu(wxWindow* anchor, wxPoint at)
 {
     if (!anchor) anchor = this;
     wxMenu m;
     m.AppendCheckItem(ID_Toggle, "Loop on/off\tL")->Check(enabled());
-    m.Append(ID_ClearLoop, "Clear loop")->Enable(hasRegion());
+    m.Append(ID_ClearLoop, "Clear loop\tEsc")->Enable(hasRegion());
     m.AppendSeparator();
     m.Append(ID_Bar, "Loop current bar\tB");
     m.Append(ID_Bars2, "Loop 2 bars from here");
@@ -1211,8 +1234,9 @@ void LoopControls::showMenu(wxWindow* anchor)
     m.AppendSeparator();
     // Song grid and sections (saving the loop as a section is the card's "Save as section" button, M).
     m.Append(ID_BarOne, "Bar 1 starts at playhead");
-    m.Append(ID_Detect, "Re-detect sections (keeps yours)");
+    m.Append(ID_Detect, "Detect sections (keeps yours)")->Enable(m_analysisReady);
     m.Append(ID_DetectAll, "Replace all sections with detected ones...");
+    m.Append(ID_ClearSections, "Clear all sections...")->Enable(!m_state.sections.empty());
     m.Bind(wxEVT_MENU, [this](wxCommandEvent& ev) {
         switch (ev.GetId()) {
         case ID_Toggle: setEnabled(!enabled()); break;
@@ -1238,9 +1262,10 @@ void LoopControls::showMenu(wxWindow* anchor)
                 detectSections(true);
             break;
         case ID_BarOne: setBarOneAt(playhead()); break;
+        case ID_ClearSections: clearSectionsAsk(this); break;
         }
     });
-    anchor->PopupMenu(&m, 0, anchor->GetClientSize().y);
+    anchor->PopupMenu(&m, at == wxDefaultPosition ? wxPoint(0, anchor->GetClientSize().y) : at);
 }
 
 std::string LoopControls::sectionLabel(int i) const

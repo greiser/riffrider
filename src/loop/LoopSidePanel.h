@@ -36,6 +36,9 @@ public:
     wxString countInLengthShown();
     void clickTrainerSwitch(int which);
     void chooseCountInLength(int index);
+    // The sections' "Remove" (the selected section) and "Clear all" buttons (CLI clicks them).
+    wxWindow* removeSectionButton() const;
+    wxWindow* clearSectionsButton() const;
 
 private:
     void refresh();
@@ -46,6 +49,9 @@ private:
     SectionList* m_list = nullptr;
     LoopRangePanel* m_range = nullptr;
     wxStaticText* m_count = nullptr;
+    wxStaticText* m_empty = nullptr;   // "No sections yet ..." (shown while the song has none)
+    ui::Button* m_removeSec = nullptr;   // header: Remove (the selected section) / Clear all,
+    ui::Button* m_clearSecs = nullptr;   // shown while the song has sections
     ui::Switch* m_countIn = nullptr;
     wxChoice* m_countLen = nullptr;
     ui::Switch* m_countEvery = nullptr;

@@ -6,7 +6,8 @@
 // Mouse: drag a handle to move an edge, drag inside the bracket to move the
 // whole loop, drag anywhere else to select a new loop, click a section chip to
 // loop it, double-click a chip to rename, right-click for a menu. Snapping as
-// in LoopControls::snap (hold Alt to bypass).
+// in LoopControls::snap (hold Alt to bypass). With no sections the chip row
+// shows a "Detect sections" chip (sections are only ever detected on request).
 #include "audio/AudioTypes.h"
 
 #include <wx/colour.h>
@@ -29,6 +30,9 @@ public:
     // Section whose chip is drawn on top at client x (-1 = none). Paint, clicks and
     // the self-test all use this one rule, so what you see is what you hit.
     int chipAtX(int x) const;
+    // The empty strip's "Detect sections" chip (empty while there are sections or no bar grid yet),
+    // in client coordinates.
+    wxRect detectRect() const;
 
 private:
     enum class Drag { None, Pending, NewLoop, EdgeA, EdgeB, Move };
@@ -52,6 +56,8 @@ private:
     int64_t m_downFrame = 0, m_origA = 0, m_origB = 0;
     int64_t m_guide = -1;                                 // snapped position being dragged
     int m_hoverSection = -1;
+    bool m_hoverDetect = false;
+    bool m_downOnDetect = false;
 };
 
 } // namespace rm

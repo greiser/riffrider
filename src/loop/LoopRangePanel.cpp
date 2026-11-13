@@ -293,7 +293,7 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     m_nudgeRow = nr;
     m_sizer = s;
 
-    // Edge behavior + the one save action: (o) Snap  (o) Zero-cross ........ [Save as section]
+    // Edge behavior: (o) Snap  (o) Zero-cross
     auto* br = new wxBoxSizer(wxHORIZONTAL);
     m_snap = new ui::Switch(this, wxID_ANY, "Snap");
     m_snap->SetToolTip("Snap dragged loop edges to bars, beats, sections and the playhead (hold Alt to bypass)");
@@ -301,13 +301,22 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     m_zero = new ui::Switch(this, wxID_ANY, "Zero-cross");
     m_zero->SetToolTip("Move loop and section edges to the nearest zero crossing (within 10 ms)");
     br->Add(m_zero, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(12));
-    br->AddStretchSpacer();
-    auto* save = m_saveBtn = new ui::Button(this, wxID_ANY, "Save as section", ui::Icon::Bookmark, ui::Button::Kind::Ghost);
-    save->setHeight(FromDIP(28));
+    s->Add(br, 0, wxEXPAND | wxTOP, FromDIP(6));
+
+    // The two loop actions, side by side and full size: [x Clear loop] [Save as section]
+    // (user feedback 2026-11-12: clearing a loop needs a plain, prominent button).
+    auto* ar = new wxBoxSizer(wxHORIZONTAL);
+    m_clearBtn = new ui::Button(this, wxID_ANY, "Clear loop", ui::Icon::Close, ui::Button::Kind::Secondary);
+    m_clearBtn->setHeight(FromDIP(30));
+    m_clearBtn->setIconSize(FromDIP(14));
+    m_clearBtn->SetToolTip("Remove the loop and its marks from the waveform (Esc)");
+    ar->Add(m_clearBtn, 1, wxALIGN_CENTER_VERTICAL);
+    auto* save = m_saveBtn = new ui::Button(this, wxID_ANY, "Save as section", ui::Icon::Bookmark, ui::Button::Kind::Secondary);
+    save->setHeight(FromDIP(30));
     save->setIconSize(FromDIP(14));
     save->SetToolTip("Save this exact loop range as a named section in the list below (M)");
-    br->Add(save, 0, wxALIGN_CENTER_VERTICAL);
-    s->Add(br, 0, wxEXPAND | wxTOP, FromDIP(6));
+    ar->Add(save, 1, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
+    s->Add(ar, 0, wxEXPAND | wxTOP, FromDIP(8));
 
     m_msg = new wxStaticText(this, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, wxST_NO_AUTORESIZE | wxST_ELLIPSIZE_END);
     m_msg->SetFont(ui::Font(ui::Type::Small));
@@ -319,6 +328,7 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     m_snap->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) { m_loop->setSnapOn(m_snap->GetValue()); });
     m_loopBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->setEnabled(!m_loop->enabled()); });
     m_toolsBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->showMenu(m_toolsBtn); });
+    m_clearBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (m_loop->hasRegion()) m_loop->clear(); });
     m_step->Bind(wxEVT_RADIOBUTTON, [this](wxCommandEvent& e) { m_loop->setNudgeStep(LoopControls::NudgeStep(e.GetInt())); });
     save->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
         const int i = m_loop->addLoopAsSection();
@@ -328,15 +338,18 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     refresh();
 }
 
+wxWindow* LoopRangePanel::clearButton() const { return m_clearBtn; }
+
 void LoopRangePanel::setCompact(int level)
 {
-    level = std::clamp(level, 0, 2);
+    level = std::clamp(level, 0, 3);
     if (level == m_compact) return;
     m_compact = level;
-    const bool samples = level < 1, nudge = level < 2;
+    const bool samples = level < 1, nudge = level < 2, hint = level < 3;
     m_unitLbl[int(RangeUnit::Samples)]->Show(samples);
     for (int e = 0; e < 3; ++e) m_fields[int(RangeUnit::Samples)][e]->Show(samples);
     m_sizer->Show(m_nudgeRow, nudge, true);
+    m_msg->Show(hint || m_error);   // level 3: the key hint goes (an error message still shows)
     Layout();
 }
 
@@ -350,6 +363,11 @@ void LoopRangePanel::showStatus(const wxString& msg, bool error)
     else hint = wxString::FromUTF8("Enter applies \xC2\xB7 \xE2\x86\x91\xE2\x86\x93 nudge \xC2\xB7 Shift bar \xC2\xB7 Alt 1 sample");
     m_msg->SetLabel(hint);
     m_msg->Refresh();
+    // Compact level 3 has no room for the key hint, but a message (a typing error) still shows.
+    if (m_compact >= 3 && m_msg->IsShown() != (error || !msg.empty())) {
+        m_msg->Show(error || !msg.empty());
+        if (GetParent()) GetParent()->Layout();
+    }
 }
 
 void LoopRangePanel::refresh()
@@ -371,6 +389,7 @@ void LoopRangePanel::refresh()
     if (m_snap->GetValue() != m_loop->snapOn()) m_snap->SetValue(m_loop->snapOn());
     if (m_loopBtn->checked() != m_loop->enabled()) m_loopBtn->setChecked(m_loop->enabled());
     m_saveBtn->Enable(has);
+    m_clearBtn->Enable(has);
     const wxString st = wxString::FromUTF8(m_loop->loopStateText());
     if (m_state->GetLabel() != st) {
         m_state->SetLabel(st);

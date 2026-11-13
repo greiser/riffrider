@@ -21,6 +21,8 @@ const wxColour kLoop(255, 184, 48);
 const wxColour kLoopOff(150, 150, 150);
 const wxColour kPlayhead(255, 82, 82);
 constexpr int64_t kMinLoop = kEngineSampleRate / 20;
+const char* const kDetectLabel = "Detect sections";
+const char* const kEmptyHint = "or loop a part and press M to save it as a section";
 } // namespace
 
 wxString FormatClock(int64_t frames, bool fine)
@@ -81,6 +83,15 @@ void LoopLane::tick()
 int64_t LoopLane::xToFrame(int x) const { return m_loop->waveform()->xToFrame(x); }
 int LoopLane::frameToX(int64_t f) const { return m_loop->waveform()->frameToX(f); }
 int LoopLane::chipHeight() const { return FromDIP(18); }
+
+wxRect LoopLane::detectRect() const
+{
+    if (!m_loop->sections().empty() || !m_loop->analysisReady() || m_loop->length() <= 0) return {};
+    int tw = 0, th = 0;
+    const wxFont f = GetFont().Scaled(0.85f).Bold();
+    GetTextExtent(kDetectLabel, &tw, &th, nullptr, nullptr, &f);
+    return wxRect(FromDIP(4), FromDIP(1), tw + FromDIP(16), chipHeight() - FromDIP(1));
+}
 
 int LoopLane::sectionAtX(int x, int y) const
 {
@@ -256,6 +267,22 @@ void LoopLane::onPaint(wxPaintEvent&)
         dc.SetTextForeground(wxColour(20, 20, 20));
     }
 
+    // No sections yet: a "Detect sections" chip and how to make your own (nothing is detected unasked).
+    if (const wxRect dr = detectRect(); !dr.IsEmpty()) {
+        const wxColour acc(0, 172, 193);
+        dc.SetBrush(wxBrush(m_hoverDetect ? acc : wxColour(acc.Red() * 4 / 10 + 14, acc.Green() * 4 / 10 + 16, acc.Blue() * 4 / 10 + 20)));
+        dc.SetPen(m_hoverDetect ? wxPen(wxColour(255, 255, 255), FromDIP(1)) : *wxTRANSPARENT_PEN);
+        dc.DrawRoundedRectangle(dr, FromDIP(4));
+        dc.SetFont(smallBold);
+        dc.SetTextForeground(wxColour(255, 255, 255));
+        const wxSize ts = dc.GetTextExtent(kDetectLabel);
+        dc.DrawText(kDetectLabel, dr.x + (dr.width - ts.x) / 2, dr.y + (dr.height - ts.y) / 2);
+        dc.SetFont(small);
+        dc.SetTextForeground(kText);
+        const wxSize hs = dc.GetTextExtent(kEmptyHint);
+        if (dr.GetRight() + FromDIP(10) + hs.x < sz.x) dc.DrawText(kEmptyHint, dr.GetRight() + FromDIP(10), dr.y + (dr.height - hs.y) / 2);
+    }
+
     if (m_guide >= 0) {
         const int gx = frameToX(m_guide);
         dc.SetPen(wxPen(wxColour(255, 255, 255, 200), 1, wxPENSTYLE_SHORT_DASH));
@@ -276,6 +303,13 @@ void LoopLane::onDown(wxMouseEvent& e)
     m_downFrame = xToFrame(e.GetX());
     m_origA = m_loop->loopA();
     m_origB = m_loop->loopB();
+    // The Detect chip acts on release (over the chip), like a button.
+    m_downOnDetect = detectRect().Contains(e.GetPosition());
+    if (m_downOnDetect) {
+        m_drag = Drag::None;
+        if (!HasCapture()) CaptureMouse();
+        return;
+    }
     m_pendingKind = hitTest(e.GetX(), e.GetY());
     m_drag = Drag::Pending;
     if (!HasCapture()) CaptureMouse();
@@ -284,8 +318,19 @@ void LoopLane::onDown(wxMouseEvent& e)
 void LoopLane::onMove(wxMouseEvent& e)
 {
     if (m_drag == Drag::None) {
+        const bool onDetect = detectRect().Contains(e.GetPosition());
+        if (onDetect != m_hoverDetect) {
+            m_hoverDetect = onDetect;
+            SetToolTip(onDetect ? wxString("Find the song's sections automatically (intro, verse, chorus, solo...). "
+                                           "Sections you make yourself always stay.")
+                                : wxString("Drag: select a loop. Drag the orange handles to adjust (snaps to bars/beats; hold Alt for free). "
+                                           "Click a section to loop it, double-click to rename, right-click for more."));
+            Refresh(false);
+        }
+        if (HasCapture()) return;   // pressed on the chip: wait for the release
         const Drag h = hitTest(e.GetX(), e.GetY());
-        SetCursor(h == Drag::EdgeA || h == Drag::EdgeB ? wxCursor(wxCURSOR_SIZEWE)
+        SetCursor(onDetect ? wxCursor(wxCURSOR_HAND)
+                  : h == Drag::EdgeA || h == Drag::EdgeB ? wxCursor(wxCURSOR_SIZEWE)
                   : h == Drag::Move ? wxCursor(wxCURSOR_HAND) : wxNullCursor);
         const int s = sectionAtX(e.GetX(), e.GetY());
         if (s != m_hoverSection) { m_hoverSection = s; Refresh(false); }
@@ -333,6 +378,13 @@ void LoopLane::onMove(wxMouseEvent& e)
 void LoopLane::onUp(wxMouseEvent& e)
 {
     if (HasCapture()) ReleaseMouse();
+    if (m_downOnDetect) {
+        const bool detect = detectRect().Contains(e.GetPosition());
+        m_downOnDetect = m_hoverDetect = false;
+        if (detect) m_loop->detectSections();
+        Refresh(false);
+        return;
+    }
     const Drag d = m_drag;
     m_drag = Drag::None;
     m_guide = -1;
@@ -360,6 +412,7 @@ void LoopLane::onRight(wxMouseEvent& e)
 {
     const int s = sectionAtX(e.GetX(), e.GetY());
     if (s >= 0) m_loop->showSectionMenu(this, s);
+    else m_loop->showMenu(this, e.GetPosition());   // the ruler / loop: every loop action, Clear loop and the sections ones
 }
 
 } // namespace rm

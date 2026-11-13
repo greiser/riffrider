@@ -12,18 +12,48 @@
 #include <wx/checkbox.h>
 #include <wx/choice.h>
 #include <wx/dc.h>
+#include <wx/dcclient.h>
 #include <wx/settings.h>
 #include <wx/sizer.h>
 #include <wx/spinctrl.h>
 #include <wx/statbox.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
+#include <wx/tokenzr.h>
 #include <wx/vlbox.h>
 
 #include <algorithm>
 #include <cmath>
 
 namespace rm {
+namespace {
+// Sections are never detected unasked (user feedback 2026-11-12), so an empty list says how to make one.
+const char* const kEmptySections =
+    "No sections yet. Loop a part and press M (Save as section) to name it, or click Detect to find them automatically.";
+
+// Word-wraps kEmptySections to `width` px in the label's own font (wxStaticText::Wrap left this font's text on one
+// line) and sizes the label to its lines, with no width of its own (it must never widen the column).
+void WrapHint(wxStaticText* t, int width)
+{
+    wxClientDC dc(t);
+    dc.SetFont(t->GetFont());
+    wxString out, line;
+    wxStringTokenizer words(kEmptySections, " ");
+    int lines = 1;
+    while (words.HasMoreTokens()) {
+        const wxString w = words.GetNextToken();
+        const wxString tryLine = line.empty() ? w : line + " " + w;
+        if (!line.empty() && dc.GetTextExtent(tryLine).x > width) {
+            out += line + "\n";
+            line = w;
+            ++lines;
+        } else line = tryLine;
+    }
+    out += line;
+    if (t->GetLabel() != out) t->SetLabel(out);
+    t->SetMinSize(wxSize(width / 4, lines * dc.GetCharHeight()));
+}
+} // namespace
 
 // ---------------------------------------------------------------------------
 // SectionList: dark owner-drawn list of the song's sections. Each row shows
@@ -401,13 +431,37 @@ LoopSidePanel::LoopSidePanel(wxWindow* parent, LoopControls* loop) : wxPanel(par
     m_count->SetForegroundColour(ui::C(ui::pal::text3));
     head->Add(m_count, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, gap);
     head->AddStretchSpacer();
+    // SECTIONS n ........ [Remove] [Clear all] [Detect]: Remove = the selected section (also Del in the list),
+    // Clear all asks first. Both show while the song has sections.
+    m_removeSec = new ui::Button(this, wxID_ANY, "Remove", ui::Icon::Trash, ui::Button::Kind::Ghost);
+    m_removeSec->setHeight(FromDIP(28));
+    m_removeSec->setIconSize(FromDIP(14));
+    m_removeSec->SetToolTip("Remove the selected section (Del). Click a section in the list to select it.");
+    head->Add(m_removeSec, 0, wxALIGN_CENTER_VERTICAL);
+    m_clearSecs = new ui::Button(this, wxID_ANY, "Clear all", ui::Icon::None, ui::Button::Kind::Ghost);
+    m_clearSecs->setHeight(FromDIP(28));
+    m_clearSecs->SetToolTip("Remove every section of this song, yours and detected ones (asks first; your loop stays)");
+    head->Add(m_clearSecs, 0, wxALIGN_CENTER_VERTICAL);
+    m_removeSec->Hide();
+    m_clearSecs->Hide();
     auto* detect = new ui::Button(this, wxID_ANY, "Detect", ui::Icon::Wand, ui::Button::Kind::Ghost);
     detect->setHeight(FromDIP(28));
     detect->setIconSize(FromDIP(14));
-    detect->SetToolTip("Re-detect song sections automatically (sections you saved or edited stay as they are)");
+    detect->SetToolTip("Find the song's sections automatically (sections you saved or edited stay as they are)");
     head->Add(detect, 0, wxALIGN_CENTER_VERTICAL);
     s->Add(head, 0, wxEXPAND | wxLEFT | wxRIGHT, pad);
     s->AddSpacer(FromDIP(2));
+    // Sections are never detected unasked: with none yet, say how to make one.
+    m_empty = new wxStaticText(this, wxID_ANY, kEmptySections);   // rewrapped to the column's width in layoutFit
+    m_empty->SetFont(ui::Font(ui::Type::Small));
+    WrapHint(m_empty, FromDIP(280));
+    m_empty->SetForegroundColour(ui::C(ui::pal::text3));
+    s->Add(m_empty, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, pad);
+    m_removeSec->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        const int i = m_loop->activeSection();
+        if (i >= 0) m_loop->removeSection(i);
+    });
+    m_clearSecs->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_loop->clearSectionsAsk(this); });
 
     m_list = new SectionList(this, loop, m_range);
     s->Add(m_list, 1, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(6));
@@ -542,12 +596,18 @@ void LoopSidePanel::applyTrainerOpen()
     layoutFit();
 }
 
+wxWindow* LoopSidePanel::removeSectionButton() const { return m_removeSec; }
+wxWindow* LoopSidePanel::clearSectionsButton() const { return m_clearSecs; }
+
 void LoopSidePanel::layoutFit()
 {
-    // Short windows (1280x720): drop the Samples row, then the Nudge row, from the LOOP RANGE card
+    // Short windows (1280x720): drop the Samples row, then the Nudge row, then the key hint, from the LOOP RANGE card
     // before the Sections list would show fewer than three rows; and never show a half row.
     const int row = FromDIP(34);
-    for (int level = 0; level <= 2; ++level) {
+    // The empty-sections hint wraps to the panel's width, never wider than the column's other content
+    // (FromDIP(280)), so the hint can not widen the column itself.
+    if (m_empty && GetClientSize().x > FromDIP(60)) WrapHint(m_empty, std::min(GetClientSize().x - 2 * FromDIP(14), FromDIP(280)));
+    for (int level = 0; level <= 3; ++level) {
         m_range->setCompact(level);
         Layout();
         if (m_list->GetSize().y >= 3 * row) break;
@@ -631,6 +691,14 @@ void LoopSidePanel::refresh()
     m_list->sync();
     const size_t n = m_loop->sections().size();
     m_count->SetLabel(n ? wxString::Format("%zu", n) : wxString());
+    if (m_empty->IsShown() != (n == 0)) {
+        m_empty->Show(n == 0);
+        m_removeSec->Show(n > 0);
+        m_clearSecs->Show(n > 0);
+        Layout();
+        layoutFit();
+    }
+    m_removeSec->Enable(m_loop->activeSection() >= 0);
     const TrainerSettings t = m_loop->trainer();
     const int bpb = m_loop->analysisReady() ? m_loop->analysis().beatsPerBar : 4;
     m_countIn->SetValue(t.countInBeats > 0);

@@ -36,7 +36,8 @@ Getting started
   (or press Alt+Up / Alt+Down) to switch. Each song keeps its own loop,
   sections, zoom, speed, pitch and position. Ctrl+B hides or shows the list.
 - File > Open Recent lists the songs you opened lately.
-- Drag across the waveform to set a loop. For exact start and end times and
+- Drag across the waveform to set a loop. To remove it, click "Clear loop"
+  in the Loop & sections panel, press Esc, or use Playback > Clear Loop. For exact start and end times and
   the list of sections, open the Loop & sections panel (button at the top
   right, or Ctrl+R); it starts hidden to give the waveform room.
 - Focus mode (the Focus button, View > Focus Mode, or F11) hides the panels
@@ -44,9 +45,14 @@ Getting started
   speed and pitch stay. The strip at the left edge brings back one piece at
   a time; press F11 again to get your previous layout back.
 - Change the speed (pitch is kept) and the pitch at the bottom right.
-- Song sections (intro, verse, chorus, solo and so on) are found
-  automatically and always start on a bar line. Sections you edit or save
-  are yours; detecting again never overwrites them.
+- Mark your own song sections: loop a part and press M (Save as section),
+  then double-click its name to rename it. If you'd like a head start,
+  "Detect sections" (above the bar ruler, or Playback > Detect Sections)
+  finds the intro, verses, choruses, solo and so on; they always start on a
+  bar line. Sections you edit or save are yours; detecting again never
+  overwrites them. Nothing is detected until you ask. To delete sections,
+  select one and click "Remove" (or press Del), or click "Clear all" above
+  the Sections list.
 - "Isolate solo" turns down everything outside a region so a guitar solo
   stands out. Its map shows the loop by frequency (up and down) and stereo
   position (left to right), with the likely guitar in amber. Click a numbered

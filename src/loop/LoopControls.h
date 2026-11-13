@@ -98,6 +98,9 @@ public:
     int addLoopAsSection();
     void renameSection(int i, const std::string& name);
     void removeSection(int i);
+    void clearSections();                // every section of this song, yours and detected (the loop stays)
+    // "Clear all sections" as the buttons and menus do it: asks first (no undo), then clears. True when cleared.
+    bool clearSectionsAsk(wxWindow* parent);
     void loopSection(int i, bool seekToStart = true);
     int sectionAt(int64_t f) const;
     int activeSection() const;           // section matching the loop exactly, -1 if none
@@ -119,8 +122,9 @@ public:
     bool snapEnabled() const;            // the Snap switch is on and Alt is not held
     bool snapOn() const { return m_snapOn; }
     void setSnapOn(bool on) { m_snapOn = on; notify(); }
-    // The "Loop tools" menu (every loop action with its shortcut), dropped below `anchor`.
-    void showMenu(wxWindow* anchor);
+    // The "Loop tools" menu (every loop action with its shortcut), dropped below `anchor`, or at `at`
+    // (client coordinates of `anchor`: a right-click on the bar ruler).
+    void showMenu(wxWindow* anchor, wxPoint at = wxDefaultPosition);
     // Unique, informative label of section i for every view: a name used by more than one
     // section is numbered ("B1", "B2", "Verse 1", "Verse 2"); the stored name is unchanged.
     std::string sectionLabel(int i) const;
