@@ -36,10 +36,11 @@ Getting started
   (or press Alt+Up / Alt+Down) to switch. Each song keeps its own loop,
   sections, zoom, speed, pitch and position. Ctrl+B hides or shows the list.
 - File > Open Recent lists the songs you opened lately.
-- Drag across the waveform to set a loop. To remove it, click "Clear loop"
-  in the Loop & sections panel, press Esc, or use Playback > Clear Loop. For exact start and end times and
+- Drag across the waveform to set a loop. For exact start and end times and
   the list of sections, open the Loop & sections panel (button at the top
   right, or Ctrl+R); it starts hidden to give the waveform room.
+- To remove the loop, click "Clear loop" in the Loop & sections panel,
+  press Esc, or use Playback > Clear Loop.
 - Focus mode (the Focus button, View > Focus Mode, or F11) hides the panels
   and toolbars so the waveform gets the window, while play, loop, position,
   speed and pitch stay. The strip at the left edge brings back one piece at
