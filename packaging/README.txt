@@ -69,6 +69,8 @@ Getting started
   the guitar's tone.
 - The Stems tab splits a song into stems once; after that the stems load
   instantly. Use "Guitar only" or "Play along" (everything but the guitar).
+  A stem the split finds nothing for (for example no piano in a rock song)
+  is not shown.
 - Press ? in the app to see every keyboard shortcut.
 
 
