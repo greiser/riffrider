@@ -60,6 +60,26 @@ std::vector<std::string> DisplayOrder(std::vector<std::string> v)
     return v;
 }
 
+// True when a stem holds nothing worth showing: its loudest second stays below -60 dBFS RMS.
+// A stem the model found nothing for (no piano in a rock song) is near digital silence
+// (-85 to -120 dBFS); every stem with real content in the eval corpus peaks above -56 dBFS.
+// Hiding it loses nothing: the mixer plays mix - sum(stems) as the residual, so its few
+// leftover samples stay in the song.
+bool IsSilentStem(const AudioData& a)
+{
+    constexpr double kFloor = 1e-6;   // -60 dBFS, as mean square
+    const size_t ch = size_t(std::max(1, a.channels));
+    const size_t win = size_t(std::max(1, a.sampleRate)) * ch;
+    const size_t n = a.samples.size();
+    for (size_t i = 0; i < n; i += win) {
+        const size_t e = std::min(n, i + win);
+        double sum = 0;
+        for (size_t k = i; k < e; ++k) sum += double(a.samples[k]) * a.samples[k];
+        if (sum / double(e - i) >= kFloor) return false;
+    }
+    return true;
+}
+
 // Lag L (frames) such that track[n + L] ~= mix[n]; 0 when the decodes agree.
 int64_t FindOffset(const AudioData& track, const AudioData& mix)
 {
@@ -449,6 +469,7 @@ void StemsPanel::onAudioEdited(const AudioDataPtr& audio, bool matchesFile)
         m_mixer.reset();
         m_set.reset();
         m_peaks.clear();
+        m_hiddenStems.clear();
     }
     m_track = audio;
     m_hash.clear();
@@ -511,6 +532,7 @@ void StemsPanel::onTrack(const AudioDataPtr& audio, const std::string& path)
     m_pendingSeparate = false;
     m_mixer.reset();          // AppContext already pointed the engine at the new track
     m_peaks.clear();
+    m_hiddenStems.clear();
     m_set.reset();
     m_track = audio;
     m_path = path;
@@ -610,11 +632,23 @@ void StemsPanel::loadStemSet(const StemSet& set)
             return r.audio;
         };
         mix = load((W(set.dir) + wxFILE_SEP_PATH + "mix.wav").utf8_string());
+        std::vector<std::string> shown, silent;
+        std::vector<AudioDataPtr> quiet;   // kept only for the case that every stem is silent
         for (const auto& n : names) {
             if (!err.empty()) break;
             AudioDataPtr a = load(set.stemPath(n));
-            if (a) { peaks.push_back(LanePeaks::Build(*a)); stems.push_back(std::move(a)); }
+            if (!a) continue;
+            if (IsSilentStem(*a)) { silent.push_back(n); quiet.push_back(std::move(a)); continue; }
+            peaks.push_back(LanePeaks::Build(*a));
+            stems.push_back(std::move(a));
+            shown.push_back(n);
         }
+        if (err.empty() && stems.empty() && !quiet.empty()) {   // never an empty mixer: show them all
+            for (auto& a : quiet) { peaks.push_back(LanePeaks::Build(*a)); stems.push_back(std::move(a)); }
+            shown = silent;
+            silent.clear();
+        }
+        names = std::move(shown);
         int64_t offset = 0;
         if (err.empty() && track) offset = FindOffset(*track, *mix);
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
@@ -630,6 +664,12 @@ void StemsPanel::loadStemSet(const StemSet& set)
             }
             Log("stems: loaded %zu stems from %s in %.0f ms (timeline offset %lld frames)", stems.size(),
                 set.dir.c_str(), ms, static_cast<long long>(offset));
+            m_hiddenStems = silent;
+            if (!silent.empty()) {
+                std::string list;
+                for (const auto& n : silent) list += (list.empty() ? "" : ", ") + n;
+                Log("stems: hidden (no output): %s", list.c_str());
+            }
             const int64_t timeline = m_track ? m_track->frames() : mix->frames();
             auto mixer = std::make_shared<StemMixer>(mix, std::move(stems), names, timeline, offset, m_track);
             if (m_phase != Phase::Separating) m_phase = Phase::Ready;   // a forced re-split keeps going
@@ -738,6 +778,7 @@ bool StemsPanel::deleteCachedStems()
     restoreOriginalSource();
     m_mixer.reset();
     m_peaks.clear();
+    m_hiddenStems.clear();
     m_set.reset();
     const bool ok = StemCache::DeleteSong(m_hash);
     Log("stems: deleted cached stems for %s: %s", m_hash.c_str(), ok ? "ok" : "FAILED");
@@ -868,8 +909,14 @@ void StemsPanel::updateUi()
             // "(6 stems)" suffix is dropped: the count is already said once)
             wxString model = W(sep::FindModel(m_set->model) ? sep::FindModel(m_set->model)->title : m_set->model);
             if (model.EndsWith(" stems)") && model.Find(" (") != wxNOT_FOUND) model = model.BeforeLast('(').Trim();
-            m_subtitle->SetLabel(wxString::Format("%s - %zu stems, %s%s", Duration(m_track->durationSeconds()),
-                                                  m_set->sources.size(), model,
+            // Stems the model found nothing for are hidden: "4 stems (piano, other empty)".
+            wxString count = wxString::Format("%d stems", m_mixer ? m_mixer->stemCount() : int(m_set->sources.size()));
+            if (m_mixer && !m_hiddenStems.empty()) {
+                wxString none;
+                for (const auto& n : m_hiddenStems) none += (none.empty() ? "" : ", ") + W(n);
+                count += " (" + none + " empty)";
+            }
+            m_subtitle->SetLabel(wxString::Format("%s - %s, %s%s", Duration(m_track->durationSeconds()), count, model,
                                                   m_mixer && !m_mixer->playingOriginal() ? " - playing your stem mix"
                                                                                          : " - playing the original"));
         }

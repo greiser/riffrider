@@ -120,6 +120,7 @@ private:
     std::optional<StemSet> m_set;                    // loaded (or loading) stem set
     std::shared_ptr<StemMixer> m_mixer;
     std::vector<LanePeaks> m_peaks;                  // lane overviews for m_mixer
+    std::vector<std::string> m_hiddenStems;          // stems of m_set left out of m_mixer: no output (silent)
 
     void showQualityMenu();
     void updateOptionLabels();
