@@ -121,7 +121,7 @@ int LoopLane::chipAtX(int x) const
 
 LoopLane::Drag LoopLane::hitTest(int x, int y) const
 {
-    if (!m_loop->hasRegion()) return Drag::NewLoop;
+    if (!m_loop->hasRegion() || !m_loop->enabled()) return Drag::NewLoop;   // a loop that is off is not drawn
     const int xa = frameToX(m_loop->loopA()), xb = frameToX(m_loop->loopB());
     const int tol = FromDIP(6);
     if (std::abs(x - xb) <= tol && x >= xb - tol) return Drag::EdgeB;
@@ -228,7 +228,7 @@ void LoopLane::onPaint(wxPaintEvent&)
             dc.DrawLine(x, rulerY, x, sz.y);
             const wxString num = wxString::Format("%zu", i + 1);
             // Never put a bar number under a loop handle (the flag at A or B would cut it off).
-            if (m_loop->hasRegion()) {
+            if (m_loop->hasRegion() && m_loop->enabled()) {
                 const int lx0 = x + FromDIP(2), lx1 = x + FromDIP(4) + dc.GetTextExtent(num).x;
                 const int xa = frameToX(m_loop->loopA()), xb = frameToX(m_loop->loopB()), hw = FromDIP(9);
                 if ((lx1 > xa - FromDIP(2) && lx0 < xa + hw) || (lx1 > xb - hw && lx0 < xb + FromDIP(2))) continue;
@@ -239,8 +239,8 @@ void LoopLane::onPaint(wxPaintEvent&)
         dc.DrawText(m_loop->analysisReady() ? "no beat grid" : "detecting tempo...", FromDIP(6), rulerY + FromDIP(3));
     }
 
-    // --- loop bracket + handles ---
-    if (m_loop->hasRegion()) {
+    // --- loop bracket + handles (only while the loop is on: a loop that is off is not drawn) ---
+    if (m_loop->hasRegion() && m_loop->enabled()) {
         const bool on = m_loop->enabled();
         const wxColour lc = on ? kLoop : kLoopOff;
         const int xa = frameToX(m_loop->loopA()), xb = frameToX(m_loop->loopB());

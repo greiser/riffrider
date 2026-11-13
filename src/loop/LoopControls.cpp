@@ -87,11 +87,13 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     // after the waveform's own, so wx calls them first; we only consume the
     // events when the mouse is on a loop edge.
     auto nearEdge = [this](const wxPoint& p, bool& isB) {
+        // Only a loop that is on is drawn, so only its edges can be grabbed: on the channel
+        // lanes and on the ruler (where the handles are); the overview and the status strip
+        // keep their own gestures.
         if (!hasRegion() || !enabled()) return false;
-        // Only on the channel lanes: the overview, ruler and status buttons keep their own gestures.
-        if (!m_wave->waveArea().Contains(p)) return false;
+        if (!m_wave->waveArea().Contains(p) && !m_wave->rulerArea().Contains(p)) return false;
         const int x = p.x;
-        const int tol = FromDIP(5);
+        const int tol = FromDIP(8);
         const int xa = m_wave->frameToX(m_a), xb = m_wave->frameToX(m_b);
         if (std::abs(x - xb) <= tol) { isB = true; return true; }
         if (std::abs(x - xa) <= tol) { isB = false; return true; }
@@ -102,6 +104,7 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
         if (!nearEdge(e.GetPosition(), isB)) { e.Skip(); return; }
         m_edgeDrag = true;
         m_edgeDragB = isB;
+        m_edgeDragSel = m_wave->hasSelection() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b;
         m_wave->SetFocus();
         if (!m_wave->HasCapture()) m_wave->CaptureMouse();
     });
@@ -111,12 +114,12 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
             f = snap(f);
             if (m_edgeDragB) setRegion(m_a, std::max(f, m_a + kMinLoop), enabled());
             else setRegion(std::min(f, m_b - kMinLoop), m_b, enabled());
+            if (m_edgeDragSel) m_wave->setSelection(m_a, m_b);
             return;
         }
-        bool isB = false;
-        m_wave->SetCursor(nearEdge(e.GetPosition(), isB) ? wxCursor(wxCURSOR_SIZEWE) : wxNullCursor);
-        e.Skip();
+        e.Skip();   // the waveform shows the resize cursor through isLoopEdgeAt
     });
+    m_wave->isLoopEdgeAt = [nearEdge](const wxPoint& p) { bool isB = false; return nearEdge(p, isB); };
     m_wave->Bind(wxEVT_LEFT_UP, [this](wxMouseEvent& e) {
         if (!m_edgeDrag) { e.Skip(); return; }
         m_edgeDrag = false;
@@ -481,6 +484,7 @@ void LoopControls::setRegion(int64_t a, int64_t b, bool enable)
     if (b < a) std::swap(a, b);
     m_a = a;
     m_b = b;
+    m_selSerialSeen = m_wave->selectionSerial();   // a selection made before this loop is not newer than it
     m_ctrl->setRegion(a, b);
     m_ctrl->setEnabled(enable && b > a);
     sync();
@@ -494,6 +498,22 @@ void LoopControls::clear()
 
 void LoopControls::setEnabled(bool on)
 {
+    // Turning the loop on right after highlighting part of the waveform loops exactly what is
+    // highlighted (no grid snap; the zero-cross refinement only when it is switched on). An older
+    // highlight than the loop (the loop was set or moved since) leaves the loop as it is.
+    if (on && m_wave->hasSelection() && m_wave->selectionSerial() != m_selSerialSeen) {
+        int64_t a = std::clamp<int64_t>(refineEdge(m_wave->selectionStart()), 0, length());
+        int64_t b = std::clamp<int64_t>(refineEdge(m_wave->selectionEnd()), 0, length());
+        if (b - a >= kMinLoop) {
+            if (a != m_wave->selectionStart() || b != m_wave->selectionEnd()) m_wave->setSelection(a, b);
+            setRegion(a, b, true);
+            m_ctrl->resetPasses();
+            const int64_t ph = playhead();
+            if (ph < a || ph > b) AppContext::Get().engine().seek(a);
+            scheduleSave();
+            return;
+        }
+    }
     if (on && !hasRegion()) {
         // Nothing selected yet: loop the bar under the playhead.
         loopCurrentBar(1);
@@ -509,7 +529,7 @@ void LoopControls::setEnabled(bool on)
 
 void LoopControls::sync()
 {
-    m_wave->setLoopOverlay(m_a, m_b, hasRegion());
+    m_wave->setLoopOverlay(m_a, m_b, enabled());
     notify();
 }
 

@@ -269,6 +269,8 @@ private:
     bool m_speedUpSuspended = false;
     bool m_edgeDrag = false;
     bool m_edgeDragB = false;
+    bool m_edgeDragSel = false;       // the edit selection matched the loop when the edge drag began: it follows
+    uint64_t m_selSerialSeen = 0;     // waveform selection serial when the loop last changed
     NudgeStep m_nudgeStep = NudgeStep::Ms10;
     int m_lastEdited = -1;
     std::string m_lastEditNote;

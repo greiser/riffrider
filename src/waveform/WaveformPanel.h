@@ -85,7 +85,7 @@ public:
     int64_t viewStart() const { return int64_t(m_vs); }
     int64_t viewEnd() const { return int64_t(std::ceil(m_ve)); }
 
-    // Loop overlay (drawn semi-transparent). enabled=false hides it.
+    // Loop overlay (drawn semi-transparent). enabled=false (the loop is off) draws nothing.
     void setLoopOverlay(int64_t a, int64_t b, bool enabled);
 
     std::function<void(int64_t frame)> onSeek;
@@ -105,6 +105,12 @@ public:
     int64_t selectionStart() const { return m_selA; }
     int64_t selectionEnd() const { return m_selB; }
     void clearSelection();
+    // Bumped on every change of the edit selection, so the loop piece can tell whether the
+    // selection is newer than its loop (turning the loop on then loops what is highlighted).
+    uint64_t selectionSerial() const { return m_selSerial; }
+    // Set by the loop piece: true when `p` is on a loop edge it lets the user drag, so hovering
+    // there shows the resize cursor and a tip instead of the I-beam.
+    std::function<bool(const wxPoint& p)> isLoopEdgeAt;
 
     // Coordinate helpers (client pixels <-> source frames).
     int64_t xToFrame(int x) const;
@@ -113,6 +119,8 @@ public:
     // the area whose x maps to frames via xToFrame/frameToX. The navigator,
     // ruler, gutter and status strip lie outside.
     wxRect waveArea() const;
+    // Client rect of the time ruler above the lanes (where the loop handles are drawn).
+    wxRect rulerArea() const;
     // A slot in the status strip under the waveform for a control another piece owns (the edit
     // piece's Level control): reserves `width` px right of the Selection/View table (0 = none).
     // statusSlotRect() is the client rect to put that child window in (empty while the panel is too
@@ -281,6 +289,7 @@ private:
     bool m_loopOn = false;
     int64_t m_selA = 0, m_selB = 0;
     bool m_hasSel = false;
+    uint64_t m_selSerial = 0;
     bool m_linkLoop = false;
 
     Drag m_drag = Drag::None;

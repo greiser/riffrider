@@ -157,6 +157,38 @@ int RunLoopSelfTest(LoopControls& L)
     T.check(!L.enabled(), "L turns the loop off", L.enabled(), 0);
     T.key('L');
     T.check(L.enabled(), "L turns it back on", L.enabled(), 1);
+
+    // 7b. highlight part of the waveform, then turn the loop on: it loops exactly the highlight
+    {
+        const int64_t ha = bars[24] + int64_t(beat * 0.37), hb = bars[26] - int64_t(beat * 0.21);   // off the grid
+        T.key('L');                                   // loop off (the B loop stays drawn)
+        wave->setSelection(ha, hb);
+        T.key('L');
+        T.check(L.enabled() && L.loopA() == ha && L.loopB() == hb, "L after a highlight loops exactly the highlight",
+                L.loopA(), ha);
+        T.key('L');
+        T.key('L');
+        T.check(L.loopA() == ha && L.loopB() == hb, "L off / on again keeps that loop", L.loopA(), ha);
+        engine.seek(bars[20] + int64_t(beat * 1.5));
+        T.key('B');                                   // the loop changed after the highlight
+        T.key('L');
+        T.key('L');
+        T.check(L.loopA() == bars[20] && L.loopB() == bars[21], "an older highlight does not replace a newer loop", L.loopA(), bars[20]);
+        // the edges of a loop that is on can be dragged on the ruler handles and from 6 px away
+        const int ry = wave->rulerArea().y + wave->rulerArea().height / 2;
+        T.drag(wave, T.x(bars[21]), T.x(bars[22]) + 2, ry);
+        T.check(L.enabled() && L.loopB() == bars[22], "drag the end handle on the ruler", L.loopB(), bars[22]);
+        T.drag(wave, T.x(bars[20]) + 6, T.x(bars[19]) + 2, wy);
+        T.check(L.loopA() == bars[19], "grab the start edge 6 px off on the waveform", L.loopA(), bars[19]);
+        // a loop that is off is not drawn, so its edge cannot be grabbed: a drag there highlights instead
+        T.key('L');
+        T.drag(wave, T.x(bars[22]), T.x(bars[23]) + 2, wy);
+        T.check(!L.enabled() && L.loopA() == bars[19] && L.loopB() == bars[22] && wave->hasSelection(),
+                "a loop that is off is left alone by a drag at its old edge", L.loopB(), bars[22]);
+        T.key('L');
+        wave->clearSelection();
+        L.setRegion(bars[20], bars[21], true);
+    }
     engine.seek(bars[20]);
     T.key(']');
     // ']' at the current A would make an empty loop: it must be refused

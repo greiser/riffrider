@@ -397,7 +397,7 @@ void PracticePanel::showWaveOf(const AudioDataPtr& audio, bool guitar)
     m_wave->setAudio(audio);
     m_wave->setView(vs, ve);
     m_wave->setPlayhead(AppContext::Get().engine().position());
-    if (m_loop->hasRegion()) m_wave->setLoopOverlay(m_loop->loopA(), m_loop->loopB(), true);
+    if (m_loop->hasRegion()) m_wave->setLoopOverlay(m_loop->loopA(), m_loop->loopB(), m_loop->enabled());
     m_waveGuitar = guitar;
 }
 

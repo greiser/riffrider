@@ -255,6 +255,7 @@ void WaveformPanel::clearSelection()
     if (!m_hasSel) return;
     m_hasSel = false;
     m_selA = m_selB = 0;
+    ++m_selSerial;
     m_baseDirty = true;
     Refresh(false);
     if (onSelectionChanged) onSelectionChanged(0, 0);
@@ -294,7 +295,11 @@ void WaveformPanel::zoomToFit() { setViewExact(0, m_audio ? double(m_audio->fram
 
 void WaveformPanel::setLoopOverlay(int64_t a, int64_t b, bool enabled)
 {
-    m_loopA = a; m_loopB = b; m_loopOn = enabled && b > a;
+    // A loop that is off is not drawn at all (no tint, edges, handles or navigator bar):
+    // the waveform looks as if there were no loop. The loop piece still keeps it.
+    m_loopOn = enabled && b > a;
+    m_loopA = m_loopOn ? a : 0;
+    m_loopB = m_loopOn ? b : 0;
     m_baseDirty = true;
     Refresh(false);
 }
@@ -303,6 +308,7 @@ void WaveformPanel::setSelection(int64_t a, int64_t b)
 {
     m_selA = std::min(a, b); m_selB = std::max(a, b);
     m_hasSel = m_selB > m_selA;
+    ++m_selSerial;
     m_baseDirty = true;
     Refresh(false);
     if (onSelectionChanged) onSelectionChanged(m_hasSel ? m_selA : 0, m_hasSel ? m_selB : 0);
@@ -570,6 +576,8 @@ WaveformPanel::Hit WaveformPanel::hitTest(const wxPoint& p) const
 }
 
 wxRect WaveformPanel::waveArea() const { return layout().main; }
+
+wxRect WaveformPanel::rulerArea() const { return layout().ruler; }
 
 wxColour WaveformPanel::StatusBackground() { return wc::kPanel; }
 
@@ -1944,7 +1952,9 @@ void WaveformPanel::OnMouseMove(wxMouseEvent& e)
         wxStockCursor cur = wxCURSOR_ARROW;
         wxString tip;
         int hb = -1;
-        if (m_hoverHit == Hit::Lanes || m_hoverHit == Hit::Spec) cur = wxCURSOR_IBEAM;
+        const bool onLoopEdge = m_audio && isLoopEdgeAt && isLoopEdgeAt(p);
+        if (onLoopEdge) { cur = wxCURSOR_SIZEWE; hb = 200; tip = "Drag to move this end of the loop"; }
+        else if (m_hoverHit == Hit::Lanes || m_hoverHit == Hit::Spec) cur = wxCURSOR_IBEAM;
         else if (m_hoverHit == Hit::Ruler) cur = wxCURSOR_HAND;
         else if (m_hoverHit == Hit::Divider) cur = wxCURSOR_SIZENS;
         else if (m_hoverHit == Hit::Overview && m_audio) {
@@ -2021,6 +2031,7 @@ void WaveformPanel::OnMouseUp(wxMouseEvent& e)
     const bool moved = m_dragMoved;
     endDrag();
     if (d == Drag::Select) {
+        ++m_selSerial;
         if (!moved || m_selB <= m_selA) {
             const bool had = m_hasSel;
             m_hasSel = false;
