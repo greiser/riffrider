@@ -194,8 +194,9 @@ def main():
         "press ctrl+r", f"report {W('f7.json')}",
         "press ctrl+b", f"report {W('f8.json')}", "click song-list-chevron", f"report {W('f9.json')}",
         f"open {A}", "press alt+up", f"report {W('f10.json')}", "focus-list", "key down", "key enter", f"report {W('f11.json')}",
+        "focus-list", f"open {B}", f"report {W('f12.json')}",
     ], name="fresh")
-    F = [load(work, f"f{i}.json") for i in range(12)]
+    F = [load(work, f"f{i}.json") for i in range(13)]
     check("fresh install: right column hidden, song list open", not F[0]["rightColumn"]["shown"] and not F[1]["rightColumn"]["shown"] and
           not F[1]["rightColumn"]["panelOnScreen"] and F[1]["songList"]["shown"])
     check("fresh install: the toggle opens / closes it", F[2]["rightColumn"]["shown"] and F[2]["rightColumn"]["panelOnScreen"] and not F[3]["rightColumn"]["shown"])
@@ -207,6 +208,9 @@ def main():
           F[8]["waveformWidthPx"] > F[7]["waveformWidthPx"], f"waveform {F[7]['waveformWidthPx']} -> {F[8]['waveformWidthPx']} px")
     check("Alt+Up switches to the previous song", F[10]["current"] == 1, f"current {F[10]['current']}")
     check("keyboard in the list: Down + Enter switches", F[11]["current"] == 2, f"current {F[11]['current']}")
+    check("a song opened while the list has the focus is the one selected there",
+          F[12]["current"] == len(F[12]["songs"]) and F[12]["songList"]["cursor"] == F[12]["current"],
+          f"current {F[12]['current']}, list cursor {F[12]['songList']['cursor']}, focused {F[12]['songList']['focused']}")
     rc = run(exe, work, S2, [f"report {W('f_restart.json')}"], name="fresh_restart")
     check("fresh install: the open right column is remembered after a restart", load(work, "f_restart.json")["rightColumn"]["shown"])
 

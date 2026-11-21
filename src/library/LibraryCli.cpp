@@ -246,7 +246,8 @@ std::string Report(MainFrame& f)
     o << "{\n\"settings\":" << Q(SettingsLocation()) << ",\n\"cache\":" << Q(app.cacheDir())
       << ",\n\"current\":" << (lib->current() + 1) << ",\n\"songList\":{\"shown\":" << B(f.songListShown())
       << ",\"widthDip\":" << f.songList()->expandedWidthDip() << ",\"widthPx\":" << f.songList()->GetSize().x
-      << ",\"ellipsized\":" << f.songList()->lastEllipsized() << "},\n\"rightColumn\":{\"shown\":" << B(pp->sideColumnShown())
+      << ",\"ellipsized\":" << f.songList()->lastEllipsized() << ",\"cursor\":" << (f.songList()->cursor() + 1)
+      << ",\"focused\":" << B(f.songList()->HasFocus()) << "},\n\"rightColumn\":{\"shown\":" << B(pp->sideColumnShown())
       << ",\"panelOnScreen\":" << B(pp->loopControls()->sidePanel()->IsShownOnScreen()) << "},\n\"waveformWidthPx\":"
       << pp->waveform()->GetSize().x << ",\"waveformHeightPx\":" << pp->waveform()->waveArea().height
       << ",\n\"statusStrip\":{\"mode\":"

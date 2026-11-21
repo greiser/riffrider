@@ -70,6 +70,7 @@ private:
     bool m_holdLayout = false;
     int m_widthDip = 248;
     int m_hover = -1;
+    int m_lastCurrent = -1;   // the library's current song at the last change notice
     int m_cursor = -1;
     int m_scroll = 0;
     bool m_resizing = false;

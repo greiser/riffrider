@@ -77,7 +77,12 @@ LibraryPanel::LibraryPanel(wxWindow* parent, SongLibrary* lib)
     m_lib->addListener([this] {
         const int n = int(m_lib->songs().size());
         if (m_cursor >= n) m_cursor = n - 1;
-        if (m_lib->current() >= 0 && !HasFocus()) m_cursor = m_lib->current();
+        // A different song became the current one (opened, switched to, added and opened): the
+        // keyboard cursor goes with it, also while the list has the focus (after a click on + or
+        // a row), so the outline never stays on the song you left.
+        const int cur = m_lib->current();
+        if (cur >= 0 && (cur != m_lastCurrent || !HasFocus())) m_cursor = cur;
+        m_lastCurrent = cur;
         if (m_lib->current() >= 0) ensureVisible(m_lib->current());
         Refresh(false);
     });
