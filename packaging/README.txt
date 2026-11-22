@@ -56,6 +56,12 @@ Getting started
   never replaces the loop (a short note says so); click "Loop this" on it
   to loop it. Only a part you highlight while the loop is off becomes the
   loop when you press L.
+- Not sure what L will do? Rest the pointer on the Loop button: its tip
+  says what a click (or L) does right now, with the times, for example
+  "bring back the loop 1:00.071-1:03.952" or "loop exactly your highlight
+  1:30.014-1:35.005". The tips of "Loop this" and of the waveform say the
+  same, and turning the loop off while another part is highlighted shows
+  a short note that L brings the loop back.
 - For exact start and end times and the list of sections, open the Loop &
   sections panel (button at the top right, or Ctrl+R); it starts hidden to
   give the waveform room.

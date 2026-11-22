@@ -121,6 +121,12 @@ public:
     // Round 9 loop-feel: the "Loop this" chip drawn on a highlight that is not the loop. A click on
     // it calls onLoopHighlight (the loop piece loops exactly the highlight and plays it).
     std::function<void()> onLoopHighlight;
+    // Round 9 loop-feel i4: set by the loop piece, the "Loop this" chip's tip and the lanes' tip line for a drag
+    // while the loop is off, both saying what L does NOW (empty function: the built-in text).
+    std::function<wxString()> chipTipText, dragTipLoopOffText;
+    // Recompute the tip (and cursor) under a pointer that rests on the waveform: the state changed without the
+    // mouse moving (L, a click elsewhere, the loop timer). The tip shown is updated in place.
+    void refreshHoverTip();
     wxRect loopChipRect() const;          // client rect of the chip (empty = not shown)
     // A short message over the lanes for a few seconds (e.g. "the loop moved to your highlight").
     void showToast(const wxString& text, int ms = 3500);
@@ -282,6 +288,9 @@ private:
     void OnSize(wxSizeEvent&);
     void OnMouseDown(wxMouseEvent&);
     void OnMouseMove(wxMouseEvent&);
+    void updateHover(const wxPoint& p, bool fromTimer);   // cursor + tip for a pointer at rest at p (no drag)
+    void onDragMotion(wxMouseEvent& e, const wxPoint& p, const Layout& L);
+    int m_cursorNow = -1;
     void OnMouseUp(wxMouseEvent&);
     void OnDoubleClick(wxMouseEvent&);
     void OnOtherDown(wxMouseEvent&);

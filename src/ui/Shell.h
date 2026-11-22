@@ -57,6 +57,8 @@ public:
     void setRightControl(wxWindow* w);
     // ~30 Hz refresh.
     void update(bool hasTrack, bool playing, double posSec, double lenSec, bool loopOn, bool loopAvailable);
+    // Round 9 loop-feel i4: the Loop button's tip says what a click does now (set on every refresh; changed in place).
+    void setLoopTip(const wxString& tip);
 
     std::function<void()> onPlayPause;
     std::function<void()> onStop;

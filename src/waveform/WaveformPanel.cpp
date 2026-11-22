@@ -1916,9 +1916,13 @@ int WaveformPanel::defaultTipCode() const { return m_linkLoop ? 1001 : m_loopOn 
 wxString WaveformPanel::defaultTip() const
 {
     // What a drag does depends on the loop: said here, where the user drags.
-    const wxString drag = m_linkLoop ? "Drag: loop exactly the part you drag (Link is on; Ctrl+drag: highlight only)"
-                          : m_loopOn ? "Drag: the loop moves to the part you drag (Ctrl+drag: highlight only, the loop stays, also through L off / on). Drag its edges to resize it, its grip on the ruler to move it"
-                                     : "Drag: highlight a part, then click Loop this (or press L) to loop exactly it";
+    wxString drag;
+    if (m_linkLoop) drag = "Drag: loop exactly the part you drag (Link is on; Ctrl+drag: highlight only)";
+    else if (m_loopOn)
+        drag = "Drag: the loop moves to the part you drag (Ctrl+drag: highlight only, the loop stays, also through L off / on). "
+               "Drag its edges to resize it, its grip on the ruler to move it";
+    else if (dragTipLoopOffText) drag = dragTipLoopOffText();   // round 9 loop-feel i4: what L does now
+    else drag = "Drag: highlight a part, then click Loop this (or press L) to loop exactly it";
     return drag + "\nShift+click extends  |  Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  "
                   "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum";
 }
@@ -2104,16 +2108,41 @@ void WaveformPanel::OnMouseMove(wxMouseEvent& e)
     m_hoverHit = hitTest(p);
     if (m_chipDown) return;
     if (m_drag == Drag::None) {
+        (void)prevHit;
+        updateHover(p, false);
+        return;
+    }
+    if (std::abs(p.x - m_dragX0) >= FromDIP(3)) m_dragMoved = true;
+    onDragMotion(e, p, L);
+}
+
+void WaveformPanel::refreshHoverTip()
+{
+    if (m_drag != Drag::None || m_chipDown || !IsShownOnScreen()) return;
+    const wxPoint p = ScreenToClient(wxGetMousePosition());
+    if (!wxRect(GetClientSize()).Contains(p)) return;
+    if (wxFindWindowAtPoint(wxGetMousePosition()) != this) return;   // a popup or another window is on top
+    m_hoverX = p.x;
+    m_hoverY = p.y;
+    m_hoverHit = hitTest(p);
+    updateHover(p, true);
+}
+
+void WaveformPanel::updateHover(const wxPoint& p, bool fromTimer)
+{
+    const Layout L = layout();
+    {
         wxStockCursor cur = wxCURSOR_ARROW;
         wxString tip;
         int hb = -1;
         const wxRect chip = loopChipRect();
         const bool onChip = !chip.IsEmpty() && chip.Contains(p);
-        if (onChip != m_chipHover) { m_chipHover = onChip; }
+        const bool chipHoverChanged = onChip != m_chipHover;
+        if (chipHoverChanged) { m_chipHover = onChip; }
         const int loopHit = (m_audio && loopHitAt && !onChip) ? loopHitAt(p) : LoopHitNone;
         if (onChip) {
             cur = wxCURSOR_HAND; hb = 300;
-            tip = "Loop exactly this highlight and play it.\nL (or the Loop button) loops it without starting playback.";
+            tip = chipTipText ? chipTipText() : wxString("Loop exactly this highlight and play it.");
         } else if (loopHit == LoopHitStart || loopHit == LoopHitEnd) {
             cur = wxCURSOR_SIZEWE; hb = 200 + loopHit;
             tip = wxString(loopHit == LoopHitStart ? "Drag to move the start of the loop" : "Drag to move the end of the loop") +
@@ -2139,19 +2168,23 @@ void WaveformPanel::OnMouseMove(wxMouseEvent& e)
             tip = defaultTip();
             hb = defaultTipCode();
         }
-        if (hb != m_hoverButton) {
+        // Round 9 loop-feel i4: the text of a tip can change while the pointer rests (what L does now), so it is
+        // set again whenever it differs, not only when the pointer enters another zone; the tip on screen follows.
+        if (hb != m_hoverButton || tip != m_tipNow) {
             m_hoverButton = hb;
             SetToolTip(tip);
         }
         m_tipNow = tip;
         m_cursorName = cur == wxCURSOR_SIZEWE ? "resize" : cur == wxCURSOR_SIZING ? "move" : cur == wxCURSOR_IBEAM ? "ibeam"
                      : cur == wxCURSOR_HAND ? "hand" : cur == wxCURSOR_SIZENS ? "resize-vertical" : "arrow";
-        SetCursor(wxCursor(cur));
-        (void)prevHit;
-        Refresh(false);
-        return;
+        if (!fromTimer || int(cur) != m_cursorNow) SetCursor(wxCursor(cur));
+        m_cursorNow = int(cur);
+        if (!fromTimer || chipHoverChanged) Refresh(false);
     }
-    if (std::abs(p.x - m_dragX0) >= FromDIP(3)) m_dragMoved = true;
+}
+
+void WaveformPanel::onDragMotion(wxMouseEvent& e, const wxPoint& p, const Layout& L)
+{
     const double len = double(m_audio->frames());
     switch (m_drag) {
     case Drag::Select: {

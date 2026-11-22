@@ -218,9 +218,24 @@ int RunLoopSelfTest(LoopControls& L)
         // brings the same loop back and keeps the highlight (it never replaces the loop)
         {
             const int64_t sa = wave->selectionStart(), sb = wave->selectionEnd();
+            // round 9 loop-feel i4: every tip says what L does now; with the loop on it turns it off
+            T.check(L.turnOnAction() == LoopControls::TurnOn::AlreadyOn && L.loopButtonTip().StartsWith("Click (or L): turn the loop") &&
+                        L.chipTip().Contains("would turn the loop") && !L.chipTip().Contains("also loops it"),
+                    "loop on + Ctrl+drag highlight: the Loop button's and Loop this tips say L turns the loop off", 0, 0);
             T.key('L');
             T.check(!L.enabled() && L.loopA() == la && wave->hasSelection() && wave->selectionStart() == sa && wave->selectionEnd() == sb,
                     "L off keeps a Ctrl+drag highlight", wave->selectionStart(), sa);
+            {
+                int64_t wa = -1, wb = -1;
+                const auto act = L.turnOnAction(&wa, &wb);
+                const wxString tip = L.loopButtonTip(), chipT = L.chipTip(), dragT = L.dragTipLoopOffText();
+                T.check(act == LoopControls::TurnOn::RestoreKeepHighlight && wa == la && wb == lb &&
+                            tip.Contains("bring back the loop") && !tip.Contains("loop exactly your highlight") &&
+                            chipT.Contains("brings back the loop") && !chipT.Contains("also loops it") &&
+                            dragT.Contains("Now L brings back the loop") && wave->defaultTip().Contains("Now L brings back the loop") &&
+                            wave->toastText().Contains("L brings back the loop"),
+                        "loop off with that highlight: every tip and a note say L brings the loop back (not the highlight)", wa, la);
+            }
             T.key('L');
             T.check(L.enabled() && L.loopA() == la && L.loopB() == lb && wave->hasSelection() && wave->selectionStart() == sa &&
                         wave->selectionEnd() == sb && L.lastOn() == LoopControls::LastOn::Restored && !wave->toastText().empty(),
@@ -229,6 +244,13 @@ int RunLoopSelfTest(LoopControls& L)
             T.key('L');
             T.drag(wave, T.x(bars[22]) + 4, T.x(bars[23]) - 4, wy);
             const int64_t na = wave->selectionStart(), nb = wave->selectionEnd();
+            {
+                int64_t wa = -1, wb = -1;
+                const auto act = L.turnOnAction(&wa, &wb);
+                T.check(act == LoopControls::TurnOn::Highlight && wa == na && wb == nb && L.loopButtonTip().Contains("loop exactly your highlight") &&
+                            L.chipTip().Contains("also loops it") && !wave->defaultTip().Contains("Now L brings back"),
+                        "a highlight made while the loop is off: the tips say L loops exactly it", wa, na);
+            }
             T.key('L');
             T.check(L.enabled() && L.loopA() == na && L.loopB() == nb && L.lastOn() == LoopControls::LastOn::Highlight,
                     "a highlight made while the loop is off: L loops exactly it", L.loopA(), na);

@@ -13,7 +13,7 @@ param(
     [Parameter(Mandatory)] [string]$Out,
     [string]$Prefix = "B",
     [switch]$Reference,          # the 5999bbf build: no chip / live report; L is the loop step
-    [string]$Tasks = "T1,T2,T3,T4,X2,T5,T6,P,H"
+    [string]$Tasks = "T1,T2,T3,T4,X2,TT,T5,T6,P,H"
 )
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -122,7 +122,7 @@ function Step([string]$task, [string]$kind, [string]$what) {
     if ($s) {
         $o.loop = $s.loop; $o.selection = $s.selection; $o.playing = $s.playing; $o.playhead = $s.playhead
         $o.chipShown = $s.waveform.chipShown; $o.toast = $s.toast; $o.cursorApp = $s.pointer.cursor; $o.tip = $s.pointer.tip
-        $o.trackFrames = $s.trackFrames
+        $o.trackFrames = $s.trackFrames; $o.turnOnWould = $s.turnOnWould; $o.transportTip = $s.loopButtons.transportTip
     }
     [void]$steps.Add([pscustomobject]$o)
 }
@@ -247,6 +247,63 @@ if ($T -contains "X2") {
         oldLoopBack = ($on.loop.a -eq $s0.loop.a -and $on.loop.b -eq $s0.loop.b -and $on.loop.on);
         highlightKept = ($on.selection.a -eq $hl.selection.a -and $on.selection.b -eq $hl.selection.b); toast = $on.toast;
         playheadInside = ($on.playhead -ge $on.loop.a -and $on.playhead -le $on.loop.b); playing = $on.playing }
+}
+if ($T -contains "TT") {
+    # Round 9 loop-feel i4: the tool tips the user sees say what turning the loop on does NOW. Loop on and playing at
+    # 1:00-1:04, Ctrl+drag a highlight 1:30-1:35, then rest the pointer on the transport Loop button (tool tip shown),
+    # click it off, read its tip again, click it on; then on the Loop this chip with the loop off, L; then a click on it.
+    function Has($s, $txt) { return ([string]$s).Contains($txt) }
+    Key 0x1B; Start-Sleep -Milliseconds 200
+    Drag (XAt 60) $laneY (XAt 64) $laneY
+    Start-Sleep -Milliseconds 250
+    if (-not (State).loop.on) { Key 0x4C; Start-Sleep -Milliseconds 200 }
+    if (-not (State).playing) { Key 0x20; Start-Sleep -Milliseconds 300 }
+    $s0 = State
+    Drag (XAt 90) $laneY (XAt 95) $laneY -Ctrl
+    Start-Sleep -Milliseconds 300
+    $hl = State
+    $tb = $hl.loopButtons.transport
+    $bx = $tb.screenX + [int]($tb.w / 2); $by = $tb.screenY + [int]($tb.h / 2)
+    MoveTo $bx $by; Start-Sleep -Milliseconds 1500
+    Step "TT" "hover" "loop on and playing, Ctrl+drag highlight 1:30-1:35; pointer on the transport Loop button (tool tip)"
+    $tip1 = (State).loopButtons.transportTip
+    Down; Up; Start-Sleep -Milliseconds 400
+    MoveTo ($bx + 1) $by; Start-Sleep -Milliseconds 1500
+    Step "TT" "click" "clicked Loop: off; the tool tip again (pointer still on the button)"
+    $off = State; $tip2 = $off.loopButtons.transportTip
+    Down; Up; Start-Sleep -Milliseconds 500
+    MoveTo ($bx - 1) $by; Start-Sleep -Milliseconds 1500
+    Step "TT" "click" "clicked Loop: on again"
+    $on = State
+    Key 0x4C; Start-Sleep -Milliseconds 300
+    $s = State; $chip = $s.waveform.chip
+    MoveTo ($chip.screenX + [int]($chip.w / 2)) ($chip.screenY + [int]($chip.h / 2)); Start-Sleep -Milliseconds 1500
+    Step "TT" "hover" "L: loop off; pointer on the Loop this chip (tool tip)"
+    $chipState = State
+    Key 0x4C; Start-Sleep -Milliseconds 400
+    Step "TT" "key L" "L with the pointer on the chip: loop on"
+    $onChipL = State
+    Key 0x4C; Start-Sleep -Milliseconds 300
+    MoveTo ($chip.screenX + [int]($chip.w / 2)) ($laneY + 60); Start-Sleep -Milliseconds 1500
+    Step "TT" "hover" "L: loop off; pointer on the lanes (their tool tip)"
+    $laneState = State
+    Key 0x4C; Start-Sleep -Milliseconds 300
+    $s = State; $chip = $s.waveform.chip
+    Click ($chip.screenX + [int]($chip.w / 2)) ($chip.screenY + [int]($chip.h / 2)); Start-Sleep -Milliseconds 400
+    Park
+    Step "TT" "click" "clicked Loop this: the highlight is the loop"
+    $fin = State
+    $old = "{0}" -f $s0.loop.a
+    $result.tasks.TT = [ordered]@{
+        loopBefore = @($s0.loop.a, $s0.loop.b); highlight = @($hl.selection.a, $hl.selection.b); loopKeptByCtrlDrag = ($hl.loop.a -eq $s0.loop.a -and $hl.loop.b -eq $s0.loop.b);
+        tipOn = $tip1; tipOnSaysTurnOff = (Has $tip1 "Click (or L): turn the loop");
+        tipOff = $tip2; offWould = $off.turnOnWould; tipOffSaysBringBack = (Has $tip2 "bring back the loop"); tipOffDoesNotPromiseHighlight = -not (Has $tip2 "loop exactly your highlight");
+        afterClickOn = @($on.loop.a, $on.loop.b, $on.loop.on); lastTurnOn = $on.lastTurnOn; clickOnMatchesTip = ($on.loop.a -eq $off.turnOnWould.a -and $on.loop.b -eq $off.turnOnWould.b -and $on.loop.on);
+        highlightKept = ($on.selection.a -eq $hl.selection.a -and $on.selection.b -eq $hl.selection.b);
+        chipTip = $chipState.pointer.tip; chipTipSaysBringsBack = (Has $chipState.pointer.tip "brings back the loop"); chipTipNoFalseL = -not (Has $chipState.pointer.tip "also loops it");
+        afterLOnChip = @($onChipL.loop.a, $onChipL.loop.b, $onChipL.loop.on); lOnChipMatchesTip = ($onChipL.loop.a -eq $chipState.turnOnWould.a -and $onChipL.loop.b -eq $chipState.turnOnWould.b);
+        laneTip = $laneState.pointer.tip; laneTipSaysBringsBack = (Has $laneState.pointer.tip "Now L brings back the loop");
+        afterChipClick = @($fin.loop.a, $fin.loop.b, $fin.loop.on); chipClickLoopsHighlight = ($fin.loop.a -eq $hl.selection.a -and $fin.loop.b -eq $hl.selection.b -and $fin.loop.on) }
 }
 if ($T -contains "T5") {
     Key 0x1B

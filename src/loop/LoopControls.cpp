@@ -5,6 +5,7 @@
 #include "app/PracticePanel.h"
 #include "countin/CountIn.h"
 #include "loop/LoopLane.h"
+#include "loop/LoopRangePanel.h"
 #include "loop/LoopSidePanel.h"
 #include "stretch/SpeedControl.h"
 #include "ui/Widgets.h"
@@ -82,6 +83,9 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
         scheduleSave();
     };
     m_wave->onLoopHighlight = [this] { loopHighlight(true); };
+    // Round 9 loop-feel i4: the waveform's tips say what L does now (the same rule as setEnabled).
+    m_wave->chipTipText = [this] { return chipTip(); };
+    m_wave->dragTipLoopOffText = [this] { return dragTipLoopOffText(); };
 
     // Grab the loop directly on the waveform: its edges on the lanes and on the time ruler, the
     // whole loop (move) on the ruler between them. These handlers are bound after the waveform's
@@ -576,6 +580,118 @@ bool LoopControls::highlightNewerThanLoop() const
     return m_wave->hasSelection() && m_wave->selectionSerial() > m_selSerialSeen;
 }
 
+LoopControls::TurnOn LoopControls::turnOnAction(int64_t* pa, int64_t* pb) const
+{
+    // Exactly what setEnabled(true) does (it asks this): the tool tips state it for the state the song is in.
+    const auto out = [&](int64_t a, int64_t b) { if (pa) *pa = a; if (pb) *pb = b; };
+    out(m_a, m_b);
+    if (!m_audio || length() <= 0) return TurnOn::Nothing;
+    if (enabled()) return TurnOn::AlreadyOn;
+    if (m_wave->hasSelection() && (!hasRegion() || highlightNewerThanLoop())) {
+        const int64_t a = std::clamp<int64_t>(refineEdge(m_wave->selectionStart()), 0, length());
+        const int64_t b = std::clamp<int64_t>(refineEdge(m_wave->selectionEnd()), 0, length());
+        if (b - a >= kMinLoop) { out(a, b); return TurnOn::Highlight; }
+    }
+    if (!hasRegion()) return TurnOn::Bar;
+    const bool other = m_wave->hasSelection() && (m_wave->selectionStart() != m_a || m_wave->selectionEnd() != m_b);
+    return other ? TurnOn::RestoreKeepHighlight : TurnOn::Restore;
+}
+
+const char* LoopControls::turnOnName(TurnOn t)
+{
+    switch (t) {
+    case TurnOn::AlreadyOn: return "alreadyOn";
+    case TurnOn::Highlight: return "highlight";
+    case TurnOn::Restore: return "restore";
+    case TurnOn::RestoreKeepHighlight: return "restoreKeepHighlight";
+    case TurnOn::Bar: return "bar";
+    case TurnOn::Nothing: break;
+    }
+    return "nothing";
+}
+
+wxString LoopControls::loopButtonTip() const
+{
+    // The rule, said for NOW (round 9 loop-feel i4): the tip shows what a click (or L) does to this song's loop.
+    int64_t a = 0, b = 0;
+    const TurnOn t = turnOnAction(&a, &b);
+    const wxString sel = m_wave->hasSelection() ? fmtRange(m_wave->selectionStart(), m_wave->selectionEnd()) : wxString();
+    // The first line is what a click does (a tip near the screen edge may show only that much).
+    wxString s;
+    switch (t) {
+    case TurnOn::AlreadyOn:
+        s = "Click (or L): turn the loop " + fmtRange(m_a, m_b) + " off. Turning it on again brings this same loop back.\n"
+            "Off, the waveform looks as usual. While the loop is on, dragging a new part on the waveform moves the loop "
+            "there. Ctrl+drag only highlights (for cutting or copying): the loop stays, also through off and on; click "
+            "Loop this on that highlight to loop it.";
+        break;
+    case TurnOn::Highlight:
+        s = "Click (or L): loop exactly your highlight " + fmtRange(a, b) +
+            (hasRegion() ? wxString(", in place of the loop ") + fmtRange(m_a, m_b) : wxString()) + ".\n"
+            "A part you highlight while the loop is off becomes the loop when you turn it on.";
+        break;
+    case TurnOn::RestoreKeepHighlight:
+        s = "Click (or L): bring back the loop " + fmtRange(m_a, m_b) + ". Your highlight " + sel + " stays as it is.\n"
+            "That highlight was made while the loop was on (or before the loop last changed), so it is kept for editing "
+            "and does not become the loop. To loop it, click Loop this on it.";
+        break;
+    case TurnOn::Restore:
+        s = "Click (or L): bring back the loop " + fmtRange(m_a, m_b) + ".\n"
+            "To loop another part instead, highlight it on the waveform first, then click (or press L).";
+        break;
+    case TurnOn::Bar:
+        s = "Click (or L): loop the bar under the playhead (there is no loop yet).\n"
+            "To loop exactly a part, highlight it on the waveform first, then click (or press L).";
+        break;
+    case TurnOn::Nothing:
+        s = "Loop on/off (L).\nHighlight a part on the waveform, then click (or L) to loop exactly it.";
+        break;
+    }
+    return s;
+}
+
+wxString LoopControls::chipTip() const
+{
+    wxString s = "Loop exactly this highlight and play it.\n";
+    switch (turnOnAction()) {
+    case TurnOn::AlreadyOn:
+        s += "L (or the Loop button) would turn the loop " + fmtRange(m_a, m_b) + " off; it does not loop this highlight.";
+        break;
+    case TurnOn::Highlight:
+        s += "L (or the Loop button) also loops it, without starting playback.";
+        break;
+    case TurnOn::RestoreKeepHighlight:
+    case TurnOn::Restore:
+        s += "L (or the Loop button) brings back the loop " + fmtRange(m_a, m_b) +
+             " instead: this highlight was made while the loop was on (or before the loop last changed).";
+        break;
+    default:
+        break;
+    }
+    return s;
+}
+
+wxString LoopControls::dragTipLoopOffText() const
+{
+    wxString s = "Drag: highlight a part, then click Loop this (or press L) to loop exactly it";
+    switch (turnOnAction()) {
+    case TurnOn::Highlight:
+        if (hasRegion()) s += " (L now loops the highlight, in place of the loop " + fmtRange(m_a, m_b) + ")";
+        break;
+    case TurnOn::RestoreKeepHighlight:
+        s = "Drag: highlight a new part, then click Loop this (or press L) to loop exactly it.\n"
+            "Now L brings back the loop " + fmtRange(m_a, m_b) + ": the highlight shown was made while the "
+            "loop was on (Loop this loops it)";
+        break;
+    case TurnOn::Restore:
+        s += ". Without a new highlight, L brings back the loop " + fmtRange(m_a, m_b);
+        break;
+    default:
+        break;
+    }
+    return s;
+}
+
 wxString LoopControls::fmtRange(int64_t a, int64_t b) const
 {
     auto t = [](int64_t f) {
@@ -624,8 +740,9 @@ void LoopControls::setEnabled(bool on)
     // or there is no loop yet. A highlight made while the loop was on (Ctrl+drag: highlight only, the loop stays)
     // is an edit selection: L off / L on then brings the same loop back and keeps that highlight (round 9
     // loop-feel i3; "Loop this" on it makes it the loop).
-    if (on && m_wave->hasSelection() && (!hasRegion() || (!enabled() && highlightNewerThanLoop()))) {
-        const bool replaced = hasRegion() && !enabled();
+    // Round 9 loop-feel i4: the decision is turnOnAction(), which the tool tips also state.
+    if (on && !enabled() && turnOnAction() == TurnOn::Highlight) {
+        const bool replaced = hasRegion();
         const int64_t oldA = m_a, oldB = m_b;
         if (loopHighlight(false)) {
             m_selHiddenWithLoop = false;
@@ -642,6 +759,12 @@ void LoopControls::setEnabled(bool on)
         m_selHiddenWithLoop = true;
     }
     if (!on && enabled()) m_selSerialSeen = m_wave->selectionSerial();   // a highlight already shown is not newer
+    // Round 9 loop-feel i4: turning the loop off with a highlight of another part on screen says, on screen, what L
+    // will do next (bring this loop back) and how to loop the highlight instead.
+    if (!on && enabled() && hasRegion() && m_wave->hasSelection() &&
+        (m_wave->selectionStart() != m_a || m_wave->selectionEnd() != m_b))
+        m_wave->showToast(wxString::FromUTF8("Loop off  \xC2\xB7  L brings back the loop ") + fmtRange(m_a, m_b) +
+                              wxString::FromUTF8("  \xC2\xB7  Loop this loops your highlight"), 4000);
     const bool keptHighlight = on && !enabled() && hasRegion() && m_wave->hasSelection() &&
                                (m_wave->selectionStart() != m_a || m_wave->selectionEnd() != m_b);
     if (on && !hasRegion()) {
@@ -1350,6 +1473,12 @@ void LoopControls::onTimer(wxTimerEvent&)
     }
     m_lane->tick();
     m_side->tick();
+    // Round 9 loop-feel i4: tips that state what L / the Loop buttons do follow the state while they show.
+    if (const wxString tip = loopButtonTip(); tip != m_loopTip) {
+        m_loopTip = tip;
+        if (LoopRangePanel* rp = rangePanel()) rp->setLoopTip(tip);
+    }
+    m_wave->refreshHoverTip();
     writeLiveReport();
 }
 
@@ -1392,6 +1521,26 @@ std::string LoopControls::liveStateJson() const
         // what turning the loop on did last (round 9 loop-feel i3): "highlight", "restored", "bar" or "none"
         static const char* kOn[] = {"none", "highlight", "restored", "bar"};
         j += std::string("  \"lastTurnOn\": \"") + kOn[int(m_lastOn)] + "\",\n";
+        // round 9 loop-feel i4: what turning the loop on would do now, and the tips that say it
+        int64_t wa = 0, wb = 0;
+        const TurnOn t = turnOnAction(&wa, &wb);
+        std::snprintf(b, sizeof b, "  \"turnOnWould\": {\"action\": \"%s\", \"a\": %lld, \"b\": %lld},\n", turnOnName(t), (long long)wa,
+                      (long long)wb);
+        j += b;
+        j += "  \"tips\": {\"loopButton\": \"" + esc(loopButtonTip()) + "\", \"chip\": \"" + esc(chipTip()) +
+             "\", \"dragLoopOff\": \"" + esc(dragTipLoopOffText()) + "\"},\n";
+        // the two Loop buttons as the user sees them: where they are and the tool tip each carries now
+        j += "  \"loopButtons\": {\n";
+        auto btn = [&](const char* name, wxWindow* w) {
+            const bool shown = w && w->IsShownOnScreen();
+            if (w) rect(name, wxRect(wxPoint(0, 0), w->GetClientSize()), w->ClientToScreen(wxPoint(0, 0)));
+            j += std::string("    \"") + name + "Shown\": " + (shown ? "true" : "false") + ",\n";
+            j += std::string("    \"") + name + "Tip\": \"" + (w ? esc(w->GetToolTipText()) : std::string()) + "\",\n";
+        };
+        btn("transport", wxWindow::FindWindowByName("transportLoop", wxGetTopLevelParent(m_wave)));
+        LoopRangePanel* rp = rangePanel();
+        btn("panel", rp ? rp->loopButton() : nullptr);
+        j += "    \"end\": 0\n  },\n";
     }
     std::snprintf(b, sizeof b, "  \"link\": %s,\n  \"snapOn\": %s,\n  \"zeroCross\": %s,\n  \"sections\": %zu,\n",
                   m_wave->selectionLinkedToLoop() ? "true" : "false", m_snapOn ? "true" : "false", zeroCross() ? "true" : "false",

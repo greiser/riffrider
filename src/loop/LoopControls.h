@@ -78,6 +78,18 @@ public:
     // What the last turn-on did: none yet, looped the highlight, brought the loop back, looped the bar (live report).
     enum class LastOn { None, Highlight, Restored, Bar };
     LastOn lastOn() const { return m_lastOn; }
+    // Round 9 loop-feel i4: what turning the loop on would do NOW (setEnabled(true) follows exactly this), so every
+    // tool tip can say it: loop the highlight (a, b = the range it would loop), bring the loop back (KeepHighlight:
+    // a highlight of another part stays for editing), loop the bar under the playhead, or nothing (on already / no song).
+    enum class TurnOn { AlreadyOn, Highlight, Restore, RestoreKeepHighlight, Bar, Nothing };
+    TurnOn turnOnAction(int64_t* a = nullptr, int64_t* b = nullptr) const;
+    // The tool tip of both Loop buttons (transport bar, Loop & sections panel): the rule, stated for the state the
+    // song is in now (updated while it shows). chipTip / dragTipLoopOffText: the waveform's "Loop this" tip and its lanes' tip
+    // line for a drag while the loop is off, likewise for now.
+    wxString loopButtonTip() const;
+    wxString chipTip() const;
+    wxString dragTipLoopOffText() const;
+    static const char* turnOnName(TurnOn t);
     // What a press at client x of the waveform / lane grabs of a loop drawn from xa to xb: WaveformPanel::LoopHit
     // (start / end edge within kEdgeTolDip outside and up to a quarter of the loop inside, else move when
     // `moveZone`). The same tolerances on the waveform and on the bar ruler.
@@ -312,6 +324,7 @@ private:
     int64_t m_edgeGrab = 0;           // edge frame minus the frame under the pointer when the edge was grabbed
     bool m_selHiddenWithLoop = false;  // L turned the loop off and took its highlight along: L on brings it back
     std::string m_livePath, m_liveLast;
+    wxString m_loopTip;               // loopButtonTip() as last pushed to the Loop buttons (onTimer)
     long long m_liveWallMs = 0;
     void writeLiveReport();
     NudgeStep m_nudgeStep = NudgeStep::Ms10;
