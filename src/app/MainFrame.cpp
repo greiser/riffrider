@@ -651,6 +651,7 @@ void MainFrame::onTimer(wxTimerEvent&)
     const bool has = bool(app.track());
     m_transport->update(has, e.isPlaying(), e.positionSeconds(), FramesToSeconds(e.length(), e.sampleRate()),
                         lc->enabled(), lc->hasRegion() || lc->analysisReady());
+    m_transport->setLoopTip(lc->loopButtonTip());   // round 9 loop-feel i4: what a click on Loop does now
     if (has && !m_metaHasTempo && lc->analysisReady()) updateSongInfo();
 
     // Stems tab badge: live separation progress, or the stem count once they are ready.

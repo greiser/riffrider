@@ -50,10 +50,12 @@ private:
 
     LoopControls* m_loop;
     int64_t m_lastVs = -1, m_lastVe = -1, m_lastPh = -1;
+    int64_t m_lastPreviewA = -1, m_lastPreviewB = -1;   // the waveform drag drawn as the loop (round 9)
     Drag m_drag = Drag::None;
     Drag m_pendingKind = Drag::None;
     int m_downX = 0, m_downY = 0;
     int64_t m_downFrame = 0, m_origA = 0, m_origB = 0;
+    bool m_armedA = false, m_armedB = false;   // LoopControls::snapDrag
     int64_t m_guide = -1;                                 // snapped position being dragged
     int m_hoverSection = -1;
     bool m_hoverDetect = false;

@@ -147,7 +147,7 @@ bool WaveformPanel::ParseClock(const wxString& text, int sr, double& frames)
 
 WaveformPanel::WaveformPanel(wxWindow* parent)
     : wxWindow(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE | wxWANTS_CHARS),
-      m_anim(this), m_specTimer(this)
+      m_anim(this), m_specTimer(this), m_toastTimer(this)
 {
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetMinSize(FromDIP(wxSize(360, 260)));
@@ -167,6 +167,7 @@ WaveformPanel::WaveformPanel(wxWindow* parent)
     Bind(wxEVT_MOUSE_CAPTURE_LOST, &WaveformPanel::OnCaptureLost, this);
     Bind(wxEVT_TIMER, &WaveformPanel::OnAnimTimer, this, m_anim.GetId());
     Bind(wxEVT_TIMER, &WaveformPanel::OnSpecTimer, this, m_specTimer.GetId());
+    Bind(wxEVT_TIMER, [this](wxTimerEvent&) { m_toast.clear(); Refresh(false); }, m_toastTimer.GetId());
     if (EnableTouchEvents(wxTOUCH_ZOOM_GESTURE | wxTOUCH_PAN_GESTURES)) {
         Bind(wxEVT_GESTURE_ZOOM, &WaveformPanel::OnZoomGesture, this);
         Bind(wxEVT_GESTURE_PAN, &WaveformPanel::OnPanGesture, this);
@@ -179,6 +180,7 @@ WaveformPanel::~WaveformPanel()
 {
     m_anim.Stop();
     m_specTimer.Stop();
+    m_toastTimer.Stop();
 }
 
 // ---------------------------------------------------------------- model / view
@@ -300,6 +302,12 @@ void WaveformPanel::setLoopOverlay(int64_t a, int64_t b, bool enabled)
     m_loopOn = enabled && b > a;
     m_loopA = m_loopOn ? a : 0;
     m_loopB = m_loopOn ? b : 0;
+    // The tool tip says what a drag does, which depends on the loop: refresh it now when it is the one shown.
+    if (m_hoverButton >= 1001 && m_hoverButton != defaultTipCode()) {
+        m_hoverButton = defaultTipCode();
+        m_tipNow = defaultTip();
+        SetToolTip(m_tipNow);
+    }
     m_baseDirty = true;
     Refresh(false);
 }
@@ -777,12 +785,30 @@ bool WaveformPanel::ensureOverview(const Layout& L)
     return true;
 }
 
-WaveformPanel::WaveKey WaveformPanel::overlayKey(int w, int h) const
+void WaveformPanel::shownRanges(int64_t& la, int64_t& lb, int& loopMode, int64_t& sa, int64_t& sb) const
 {
+    // Round 9 loop-feel: one range per meaning. A select drag that will become the loop on release
+    // is drawn as the loop itself (the old loop is not drawn meanwhile), so the screen never shows
+    // the new part and the loop as two ranges of the same thing. A highlight equal to the loop is
+    // drawn only as the loop.
+    if (m_drag == Drag::Select && m_dragMoved && m_dragSetsLoop && m_selB > m_selA) {
+        la = m_selA; lb = m_selB; loopMode = 1; sa = sb = 0;
+        return;
+    }
+    la = m_loopA; lb = m_loopB;
+    loopMode = m_loopB > m_loopA ? (m_loopOn ? 1 : 2) : 0;
     const bool selIsLoop = m_hasSel && m_selA == m_loopA && m_selB == m_loopB;
     const bool showSel = (m_drag == Drag::Select && m_dragMoved) || (m_hasSel && !selIsLoop);
-    return WaveKey{m_vs, m_ve, w, h, int(m_style), m_vzoom, m_audio.get(),
-                   m_loopA, m_loopB, m_loopB > m_loopA ? (m_loopOn ? 1 : 2) : 0, showSel ? m_selA : 0, showSel ? m_selB : 0};
+    sa = showSel ? m_selA : 0;
+    sb = showSel ? m_selB : 0;
+}
+
+WaveformPanel::WaveKey WaveformPanel::overlayKey(int w, int h) const
+{
+    int64_t la, lb, sa, sb;
+    int mode;
+    shownRanges(la, lb, mode, sa, sb);
+    return WaveKey{m_vs, m_ve, w, h, int(m_style), m_vzoom, m_audio.get(), la, lb, mode, sa, sb};
 }
 
 void WaveformPanel::buildGridAndTint(int width, std::vector<uint8_t>& grid, std::vector<uint8_t>* tint) const
@@ -926,6 +952,9 @@ void WaveformPanel::drawRuler(wxDC& dc, const Layout& L)
                 const int xa = int(std::lround(frameToXD(double(m_loopA)))), xb = int(std::lround(frameToXD(double(m_loopB))));
                 const int hs = FromDIP(10);
                 if ((lx1 > xa - FromDIP(2) && lx0 < xa + hs) || (lx1 > xb - hs && lx0 < xb + FromDIP(2))) continue;
+                int g0 = xa, g1 = xb;
+                loopMoveGripX(xa, xb, g0, g1);
+                if (m_loopOn && lx1 > g0 && lx0 < g1) continue;   // nor under the move grip
             }
             dc.DrawText(label, x + FromDIP(4), textY);
             if (sampleLevel) {
@@ -1555,7 +1584,10 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
     const int top = L.ruler.y, mainTop = L.main.y, bottom = L.main.GetBottom() + 1;
     const int W = L.waveW;
     auto clampX = [&](double x) { return int(std::lround(std::clamp(x, -4.0, W + 4.0))); };
-    const wxColour loopCol = m_loopOn ? wc::kLoop : wxColour(128, 104, 64);
+    int64_t shLA, shLB, shSA, shSB;
+    int shMode;
+    shownRanges(shLA, shLB, shMode, shSA, shSB);
+    const wxColour loopCol = shMode == 1 ? wc::kLoop : wxColour(128, 104, 64);
 
     // ---- navigator: loop bar, visible-range box with two handles
     {
@@ -1564,8 +1596,8 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
         wxRect lh, rh;
         ovBox(L, ox0, ox1, lh, rh);
         const int oy = o.y + FromDIP(4), oh = o.height - FromDIP(8);
-        if (m_loopB > m_loopA) {
-            const int a = int(ovFrameToX(double(m_loopA), L)), b = int(std::ceil(ovFrameToX(double(m_loopB), L)));
+        if (shLB > shLA) {
+            const int a = int(ovFrameToX(double(shLA), L)), b = int(std::ceil(ovFrameToX(double(shLB), L)));
             dc.SetPen(*wxTRANSPARENT_PEN);
             dc.SetBrush(wxBrush(loopCol));
             dc.DrawRectangle(a, o.GetBottom() - FromDIP(3), std::max(2, b - a), FromDIP(3));
@@ -1600,8 +1632,8 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
     }
 
     // ---- loop region: bar + handles on the ruler, edge lines through the main area
-    if (m_loopB > m_loopA) {
-        const int a = clampX(frameToXD(double(m_loopA))), b = clampX(frameToXD(double(m_loopB)));
+    if (shLB > shLA) {
+        const int a = clampX(frameToXD(double(shLA))), b = clampX(frameToXD(double(shLB)));
         if (b > 0 && a < W) {
             dc.SetPen(*wxTRANSPARENT_PEN);
             dc.SetBrush(wxBrush(loopCol));
@@ -1614,13 +1646,33 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
             const wxPoint pb[] = {wxPoint(b - 1, ry), wxPoint(b - 1 - hs, ry), wxPoint(b - 1, ry + hs)};
             dc.DrawPolygon(3, pa);
             dc.DrawPolygon(3, pb);
+            // Round 9 loop-feel i2: the move grip on the ruler. A narrow loop gets a pill at least
+            // kLoopMoveMinDip wide (that is what a drag on the ruler grabs to move it); every loop shows
+            // grip lines in the middle of its ruler bar.
+            if (shMode == 1) {
+                int g0 = a, g1 = b;
+                loopMoveGripX(a, b, g0, g1);
+                const int gh = FromDIP(10), gy = L.ruler.GetBottom() - FromDIP(4) - gh + 1;
+                if (g1 - g0 > b - a) {
+                    dc.SetPen(wxPen(loopCol, 1));
+                    dc.SetBrush(wxBrush(wxColour(70, 52, 20)));
+                    dc.DrawRoundedRectangle(g0, gy, g1 - g0, gh + FromDIP(4), FromDIP(4));
+                    dc.SetPen(*wxTRANSPARENT_PEN);
+                    dc.SetBrush(wxBrush(loopCol));
+                    dc.DrawRectangle(a, L.ruler.GetBottom() - FromDIP(4) + 1, std::max(1, b - a), FromDIP(4));
+                }
+                if (g1 - g0 >= FromDIP(14)) {
+                    dc.SetPen(wxPen(g1 - g0 > b - a ? wxColour(255, 214, 140) : loopCol, 1));
+                    const int cx = (g0 + g1) / 2;
+                    for (int i = -1; i <= 1; ++i) dc.DrawLine(cx + i * FromDIP(3), gy + FromDIP(2), cx + i * FromDIP(3), gy + gh - FromDIP(1));
+                }
+            }
         }
     }
 
     // ---- selection: band on the ruler + edges (current drag, or last selection when it is not the loop)
-    const bool selIsLoop = m_hasSel && m_selA == m_loopA && m_selB == m_loopB;
-    if ((m_drag == Drag::Select && m_dragMoved) || (m_hasSel && !selIsLoop)) {
-        const int a = clampX(frameToXD(double(m_selA))), b = clampX(frameToXD(double(m_selB)));
+    if (shSB > shSA) {
+        const int a = clampX(frameToXD(double(shSA))), b = clampX(frameToXD(double(shSB)));
         dc.SetPen(*wxTRANSPARENT_PEN);
         dc.SetBrush(wxBrush(kSelBand));
         dc.DrawRectangle(a, L.ruler.GetBottom() - FromDIP(8) + 1, std::max(1, b - a), FromDIP(3));
@@ -1774,6 +1826,105 @@ void WaveformPanel::drawDynamic(wxDC& dc, const Layout& L)
         dc.SetPen(wxPen(wc::kPlayhead));
         dc.DrawPolygon(3, cap);
     }
+
+    // ---- round 9 loop-feel: what a drag does, the "Loop this" chip, a short message
+    wxFont lf = GetFont().Bold();
+    lf.SetPointSize(9);
+    dc.SetFont(lf);
+    auto pill = [&](const wxRect& r, const wxColour& fill, const wxColour& edge, const wxColour& text, const wxString& s, bool play) {
+        dc.SetPen(wxPen(edge, 1));
+        dc.SetBrush(wxBrush(fill));
+        dc.DrawRoundedRectangle(r, FromDIP(5));
+        const wxSize ts = dc.GetTextExtent(s);
+        int tx = r.x + FromDIP(9);
+        if (play) {
+            const int s3 = FromDIP(5), cy = r.y + r.height / 2;
+            dc.SetPen(*wxTRANSPARENT_PEN);
+            dc.SetBrush(wxBrush(text));
+            const wxPoint tri[] = {wxPoint(tx, cy - s3), wxPoint(tx, cy + s3), wxPoint(tx + s3 + FromDIP(3), cy)};
+            dc.DrawPolygon(3, tri);
+            tx += s3 + FromDIP(9);
+        }
+        dc.SetTextForeground(text);
+        dc.DrawText(s, tx, r.y + (r.height - ts.y) / 2);
+    };
+    if (selectDragActive() && m_selB > m_selA) {
+        wxString s;
+        if (m_dragSetsLoop) s = m_loopOn ? "New loop (Ctrl: highlight only)" : "New loop";
+        else if (m_loopOn) s = "Highlight only: the loop stays";
+        if (!s.empty()) {
+            const wxSize ts = dc.GetTextExtent(s);
+            const int w = ts.x + FromDIP(18), h = ts.y + FromDIP(8);
+            const int x0 = std::max(0, int(frameToXD(double(m_selA)))), x1 = std::min(W, int(frameToXD(double(m_selB))));
+            const int x = std::clamp((x0 + x1) / 2 - w / 2, FromDIP(4), std::max(FromDIP(4), W - w - FromDIP(4)));
+            const wxRect r(x, mainTop + FromDIP(8), w, h);
+            if (m_dragSetsLoop) pill(r, wxColour(60, 44, 14), wc::kLoop, wxColour(255, 214, 140), s, false);
+            else pill(r, wxColour(22, 34, 54), wxColour(120, 170, 240), wxColour(200, 222, 255), s, false);
+        }
+    }
+    if (const wxRect cr = loopChipRect(); !cr.IsEmpty()) {
+        pill(cr, m_chipHover ? wxColour(255, 184, 64) : wxColour(46, 36, 16), wc::kLoop,
+             m_chipHover ? wxColour(20, 16, 8) : wxColour(255, 214, 140), "Loop this", true);
+    }
+    if (!m_toast.empty()) {
+        const wxSize ts = dc.GetTextExtent(m_toast);
+        const int w = ts.x + FromDIP(20), h = ts.y + FromDIP(10);
+        const wxRect r(std::max(FromDIP(4), (W - w) / 2), std::max(mainTop + FromDIP(40), bottom - h - FromDIP(10)), w, h);
+        pill(r, wxColour(14, 16, 22), wxColour(255, 184, 64), wxColour(236, 240, 248), m_toast, false);
+    }
+}
+
+void WaveformPanel::loopMoveGripX(int xa, int xb, int& x0, int& x1) const
+{
+    const int minW = FromDIP(kLoopMoveMinDip);
+    if (xb - xa >= minW) { x0 = xa; x1 = xb; return; }
+    const int c = (xa + xb) / 2;
+    x0 = c - minW / 2;
+    x1 = x0 + minW;
+}
+
+wxRect WaveformPanel::loopChipRect() const
+{
+    if (!m_audio || !onLoopHighlight || !m_hasSel || m_selB <= m_selA) return {};
+    if (m_drag == Drag::Select && m_dragMoved) return {};
+    if (m_loopOn && m_selA == m_loopA && m_selB == m_loopB) return {};   // the highlight is the loop
+    const Layout L = layout();
+    if (L.main.height < FromDIP(48)) return {};
+    const int W = L.waveW;
+    const int x0 = std::max(0, int(std::floor(frameToXD(double(m_selA))))), x1 = std::min(W, int(std::ceil(frameToXD(double(m_selB)))));
+    if (x1 <= x0) return {};
+    wxFont lf = GetFont().Bold();
+    lf.SetPointSize(9);
+    int tw = 0, th = 0;
+    GetTextExtent("Loop this", &tw, &th, nullptr, nullptr, &lf);
+    const int w = tw + FromDIP(32), h = std::max(FromDIP(24), th + FromDIP(10));
+    const int x = std::clamp((x0 + x1) / 2 - w / 2, FromDIP(4), std::max(FromDIP(4), W - w - FromDIP(4)));
+    return wxRect(x, L.main.y + FromDIP(8), w, h);
+}
+
+void WaveformPanel::showToast(const wxString& text, int ms)
+{
+    m_toast = text;
+    m_toastTimer.StartOnce(std::max(200, ms));
+    Refresh(false);
+}
+
+wxString WaveformPanel::toastText() const { return m_toast; }
+
+int WaveformPanel::defaultTipCode() const { return m_linkLoop ? 1001 : m_loopOn ? 1002 : 1003; }
+
+wxString WaveformPanel::defaultTip() const
+{
+    // What a drag does depends on the loop: said here, where the user drags.
+    wxString drag;
+    if (m_linkLoop) drag = "Drag: loop exactly the part you drag (Link is on; Ctrl+drag: highlight only)";
+    else if (m_loopOn)
+        drag = "Drag: the loop moves to the part you drag (Ctrl+drag: highlight only, the loop stays, also through L off / on). "
+               "Drag its edges to resize it, its grip on the ruler to move it";
+    else if (dragTipLoopOffText) drag = dragTipLoopOffText();   // round 9 loop-feel i4: what L does now
+    else drag = "Drag: highlight a part, then click Loop this (or press L) to loop exactly it";
+    return drag + "\nShift+click extends  |  Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  "
+                  "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum";
 }
 
 void WaveformPanel::render(wxDC& dc)
@@ -1868,6 +2019,12 @@ void WaveformPanel::OnMouseDown(wxMouseEvent& e)
     m_dragVs0 = m_vs; m_dragVe0 = m_ve;
     m_dragMoved = false;
     m_dragFrame0 = xToFrameD(p.x);
+    if (const wxRect cr = loopChipRect(); !cr.IsEmpty() && cr.Contains(p)) {
+        // the "Loop this" chip acts on release over it, like a button
+        m_chipDown = true;
+        if (!HasCapture()) CaptureMouse();
+        return;
+    }
     switch (h) {
     case Hit::Status:
         for (const auto& fr : fieldRects(L)) if (fr.r.Contains(p)) { beginEdit(fr.f); return; }
@@ -1895,6 +2052,7 @@ void WaveformPanel::OnMouseDown(wxMouseEvent& e)
     case Hit::Lanes:
     case Hit::Spec:
         m_drag = Drag::Select;
+        m_dragSetsLoop = dragSetsLoop(e.ControlDown());
         if (e.ShiftDown()) {
             // Shift+click / Shift+drag extends the selection (from the playhead when there is none),
             // keeping the edge farther from the pointer as the anchor, as in desktop audio editors.
@@ -1948,12 +2106,51 @@ void WaveformPanel::OnMouseMove(wxMouseEvent& e)
     m_hoverX = p.x;
     m_hoverY = p.y;
     m_hoverHit = hitTest(p);
+    if (m_chipDown) return;
     if (m_drag == Drag::None) {
+        (void)prevHit;
+        updateHover(p, false);
+        return;
+    }
+    if (std::abs(p.x - m_dragX0) >= FromDIP(3)) m_dragMoved = true;
+    onDragMotion(e, p, L);
+}
+
+void WaveformPanel::refreshHoverTip()
+{
+    if (m_drag != Drag::None || m_chipDown || !IsShownOnScreen()) return;
+    const wxPoint p = ScreenToClient(wxGetMousePosition());
+    if (!wxRect(GetClientSize()).Contains(p)) return;
+    if (wxFindWindowAtPoint(wxGetMousePosition()) != this) return;   // a popup or another window is on top
+    m_hoverX = p.x;
+    m_hoverY = p.y;
+    m_hoverHit = hitTest(p);
+    updateHover(p, true);
+}
+
+void WaveformPanel::updateHover(const wxPoint& p, bool fromTimer)
+{
+    const Layout L = layout();
+    {
         wxStockCursor cur = wxCURSOR_ARROW;
         wxString tip;
         int hb = -1;
-        const bool onLoopEdge = m_audio && isLoopEdgeAt && isLoopEdgeAt(p);
-        if (onLoopEdge) { cur = wxCURSOR_SIZEWE; hb = 200; tip = "Drag to move this end of the loop"; }
+        const wxRect chip = loopChipRect();
+        const bool onChip = !chip.IsEmpty() && chip.Contains(p);
+        const bool chipHoverChanged = onChip != m_chipHover;
+        if (chipHoverChanged) { m_chipHover = onChip; }
+        const int loopHit = (m_audio && loopHitAt && !onChip) ? loopHitAt(p) : LoopHitNone;
+        if (onChip) {
+            cur = wxCURSOR_HAND; hb = 300;
+            tip = chipTipText ? chipTipText() : wxString("Loop exactly this highlight and play it.");
+        } else if (loopHit == LoopHitStart || loopHit == LoopHitEnd) {
+            cur = wxCURSOR_SIZEWE; hb = 200 + loopHit;
+            tip = wxString(loopHit == LoopHitStart ? "Drag to move the start of the loop" : "Drag to move the end of the loop") +
+                  " (snaps to bars, beats and sections when Snap is on; hold Alt to move freely)";
+        } else if (loopHit == LoopHitMove) {
+            cur = wxCURSOR_SIZING; hb = 210;
+            tip = "Drag to move the whole loop (its length stays; snaps to bars and beats, hold Alt to move freely). Click: play from here";
+        }
         else if (m_hoverHit == Hit::Lanes || m_hoverHit == Hit::Spec) cur = wxCURSOR_IBEAM;
         else if (m_hoverHit == Hit::Ruler) cur = wxCURSOR_HAND;
         else if (m_hoverHit == Hit::Divider) cur = wxCURSOR_SIZENS;
@@ -1967,21 +2164,31 @@ void WaveformPanel::OnMouseMove(wxMouseEvent& e)
                 if (fr.r.Contains(p)) { cur = wxCURSOR_IBEAM; hb = 100 + int(fr.f); tip = "Click to type an exact time (m:ss.fff, seconds, 120ms or #samples)"; }
             for (const Button& b : buttons(L)) if (b.r.Contains(p)) { cur = wxCURSOR_HAND; hb = b.id; tip = b.tip; }
         }
-        if (hb != m_hoverButton) {
-            m_hoverButton = hb;
-            if (hb >= 0) SetToolTip(tip);
-            else SetToolTip("Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  drag: select (Shift+click extends)  |  "
-                            "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum");
+        if (hb < 0) {
+            tip = defaultTip();
+            hb = defaultTipCode();
         }
-        SetCursor(wxCursor(cur));
-        (void)prevHit;
-        Refresh(false);
-        return;
+        // Round 9 loop-feel i4: the text of a tip can change while the pointer rests (what L does now), so it is
+        // set again whenever it differs, not only when the pointer enters another zone; the tip on screen follows.
+        if (hb != m_hoverButton || tip != m_tipNow) {
+            m_hoverButton = hb;
+            SetToolTip(tip);
+        }
+        m_tipNow = tip;
+        m_cursorName = cur == wxCURSOR_SIZEWE ? "resize" : cur == wxCURSOR_SIZING ? "move" : cur == wxCURSOR_IBEAM ? "ibeam"
+                     : cur == wxCURSOR_HAND ? "hand" : cur == wxCURSOR_SIZENS ? "resize-vertical" : "arrow";
+        if (!fromTimer || int(cur) != m_cursorNow) SetCursor(wxCursor(cur));
+        m_cursorNow = int(cur);
+        if (!fromTimer || chipHoverChanged) Refresh(false);
     }
-    if (std::abs(p.x - m_dragX0) >= FromDIP(3)) m_dragMoved = true;
+}
+
+void WaveformPanel::onDragMotion(wxMouseEvent& e, const wxPoint& p, const Layout& L)
+{
     const double len = double(m_audio->frames());
     switch (m_drag) {
     case Drag::Select: {
+        m_dragSetsLoop = dragSetsLoop(e.ControlDown());   // Ctrl can be pressed or let go during the drag
         const double f = std::clamp(xToFrameD(p.x), 0.0, len);
         m_selA = int64_t(std::llround(std::min(m_dragFrame0, f)));
         m_selB = int64_t(std::llround(std::max(m_dragFrame0, f)));
@@ -2026,6 +2233,16 @@ void WaveformPanel::OnMouseMove(wxMouseEvent& e)
 
 void WaveformPanel::OnMouseUp(wxMouseEvent& e)
 {
+    if (m_chipDown) {
+        m_chipDown = false;
+        if (HasCapture()) ReleaseMouse();
+        const wxRect cr = loopChipRect();
+        if (!cr.IsEmpty() && cr.Contains(e.GetPosition()) && onLoopHighlight) onLoopHighlight();
+        m_chipHover = false;
+        m_baseDirty = true;
+        Refresh(false);
+        return;
+    }
     if (m_drag == Drag::None) return;
     const Drag d = m_drag;
     const bool moved = m_dragMoved;
@@ -2040,10 +2257,18 @@ void WaveformPanel::OnMouseUp(wxMouseEvent& e)
         } else {
             m_hasSel = true;
             if (onSelectionChanged) onSelectionChanged(m_selA, m_selB);
-            if (m_linkLoop) {
-                if (onRangeSelected) onRangeSelected(m_selA, m_selB);
-            } else if (!AppContext::Get().engine().isPlaying() && onSeek) {
-                onSeek(m_selA);   // the cursor goes to the selection start (as in audio editors), so Space plays it
+            // Link on, or the loop is on (round 9: the loop follows the highlight): the drag becomes
+            // the loop, exactly. Ctrl held: a highlight only.
+            if (dragSetsLoop(e.ControlDown()) && onRangeSelected) {
+                const bool follows = m_loopOn && !m_linkLoop;
+                onRangeSelected(m_selA, m_selB);
+                if (follows && m_loopOn)
+                    showToast(wxString::FromUTF8("The loop moved to your highlight  \xC2\xB7  Ctrl+drag highlights without moving it"));
+            } else {
+                if (m_loopOn && !m_linkLoop)   // round 9 loop-feel i3: say how this highlight and the loop relate
+                    showToast(wxString::FromUTF8("Highlight only: the loop stays, also through L off / on  \xC2\xB7  Loop this loops the highlight"), 3500);
+                if (!AppContext::Get().engine().isPlaying() && onSeek)
+                    onSeek(m_selA);   // the cursor goes to the selection start (as in audio editors), so Space plays it
             }
         }
     } else if (d == Drag::RulerPan && !moved) {
@@ -2080,6 +2305,7 @@ void WaveformPanel::OnDoubleClick(wxMouseEvent& e)
 void WaveformPanel::OnLeave(wxMouseEvent&)
 {
     if (m_drag != Drag::None) return;
+    m_chipHover = false;
     m_hoverX = m_hoverY = -1;
     m_hoverHit = Hit::None;
     Refresh(false);
@@ -2167,6 +2393,7 @@ void WaveformPanel::OnKey(wxKeyEvent& e)
 void WaveformPanel::OnCaptureLost(wxMouseCaptureLostEvent&)
 {
     m_drag = Drag::None;
+    m_chipDown = false;
     m_baseDirty = true;
     Refresh(false);
 }
