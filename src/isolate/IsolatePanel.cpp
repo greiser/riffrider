@@ -848,6 +848,185 @@ private:
 };
 
 // ---------------------------------------------------------------------------
+// GuideCard (round 9, "iso-guided"): box 1 of the map in words, with one click to use it.
+// The blind first-time user of round 7 iteration 8 saw box 1 thin on the map, took it for a thin sound and widened it,
+// which let the band back in (+7.0 dB mean against +11.8 for box 1 as it was). While the map guides (a fresh load, no
+// box chosen yet) the control column says what box 1 is (its edges in Hz and stereo position), that it keeps the
+// guitar's tone, that it is narrow on purpose and what an octave wider costs (the readout's estimate), with a "Use box 1"
+// button. It stands in for the rows that describe the handles' default band (presets, Low / High, the band and notes
+// lines): that band is not drawn on the map while it guides, so those rows only told the player about a box they could not
+// see. "Presets, Hz" brings the rows back without choosing a box. Painted from the map at paint time (no state to sync).
+// ---------------------------------------------------------------------------
+class GuideCard : public wxWindow {
+public:
+    GuideCard(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_ANY), m_owner(owner)
+    {
+        SetBackgroundStyle(wxBG_STYLE_PAINT);
+        SetBackgroundColour(ui::C(ui::pal::bg2));   // the buttons' ground: the card's fill
+        m_use = new ui::Button(this, wxID_ANY, "Use box 1", ui::Icon::None, ui::Button::Kind::Primary);
+        m_use->SetToolTip("Keep just box 1 of the map (the box where the guitar sounds most alone and keeps its tone) and hear it. "
+                          "It is narrow on purpose: it holds the guitar's own notes, so it sounds full; a wider box lets the band back in.");
+        m_use->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_owner->useGuideBox(); });
+        m_more = new ui::Button(this, wxID_ANY, "Presets, Hz", ui::Icon::None, ui::Button::Kind::Ghost);
+        m_more->setFont(ui::Font(ui::Type::Small));
+        m_more->SetToolTip("Show the presets and the Low / High fields (the band of the handles) instead of this suggestion");
+        m_more->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_owner->setGuiding(false); });
+        Bind(wxEVT_PAINT, [this](wxPaintEvent&) {
+            wxAutoBufferedPaintDC dc(this);
+            paint(dc);
+        });
+        Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { place(); Refresh(false); e.Skip(); });
+    }
+    void setCompact(bool c)
+    {
+        if (c != m_compact) { m_compact = c; InvalidateBestSize(); }
+        place();
+        Refresh(false);
+    }
+    void setMinTextWidth(int w) { if (w != m_minW) { m_minW = w; InvalidateBestSize(); } }
+    // as tall as the rows it stands in for (normal / compact layout), so the panel keeps its height when it gives way
+    void setMinRowsHeight(int normal, int compact) { m_minH[0] = normal; m_minH[1] = compact; InvalidateBestSize(); }
+    ui::Button* use() const { return m_use; }
+    const std::vector<wxString>& shownLines() const { return m_shown; }
+    void sync()   // the map changed: the button is usable once the finished map has a box 1
+    {
+        IsolatePanel::GuideInfo g;
+        m_use->Enable(m_owner->guideInfo(g));
+        Refresh(false);
+    }
+    // What the card says now (also for the report): the line next to the button and the lines under it.
+    struct Line { std::vector<wxString> variants; ui::Rgb color; ui::Type type; };
+    std::vector<Line> content(bool& ready) const
+    {
+        std::vector<Line> l;
+        IsolatePanel::GuideInfo g;
+        ready = m_owner->guideInfo(g);
+        const auto map = m_owner->soloMap();
+        if (!ready) {
+            if (map && map->done)
+                l.push_back({{"No box here both isolates the guitar and keeps its tone:", "No box isolates and keeps the tone:"}, ui::pal::text2, ui::Type::Small});
+            else
+                l.push_back({{"Finding the box where the guitar sounds most alone...", "Finding the best box..."}, ui::pal::text2, ui::Type::Small});
+            if (map && map->done)
+                l.push_back({{"drag your own box around the brightest amber, or Fit to the solo", "drag a box around the brightest amber"}, ui::pal::text3, ui::Type::Small});
+            return l;
+        }
+        const MapSpot& s = g.spot;
+        const std::string pan = s.panLo <= -1.0 && s.panHi >= 1.0 ? std::string("the whole stereo width") : "stereo " + FormatPan(s.panLo) + " to " + FormatPan(s.panHi);
+        const std::string panS = s.panLo <= -1.0 && s.panHi >= 1.0 ? std::string("full width") : FormatPan(s.panLo) + " to " + FormatPan(s.panHi);
+        const wxString edges = wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + pan);
+        const wxString edgesS = wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + panS);
+        const bool full = std::round(s.keepDb) >= -9.0;   // as the card shows it (rounded)
+        const wxString tone = full ? "keeps its tone" : "keeps some of its tone";
+        const wxString keep = wxString::Format("Keeps %.0f dB of the guitar (-9 dB or better sounds full)", s.keepDb);
+        wxString advice, adviceS;
+        // "narrow" only for a box that looks narrow: an octave or less, or a fifth of the stereo width or less
+        const bool narrow = 12.0 * std::log2(s.highHz / s.lowHz) <= 12.0 + 1e-6 || s.panHi - s.panLo <= 0.4 + 1e-6;
+        const wxString use = narrow ? "Narrow but full: use it as it is" : "Use it as it is";
+        if (full && g.hasWider) {
+            advice = use + wxString::Format(". An octave wider: about %+.0f dB", g.widerGainDb);
+            adviceS = use + wxString::Format(" (an octave wider: %+.0f dB)", g.widerGainDb);
+        } else if (full) {
+            advice = use;
+            adviceS = advice;
+        } else {
+            advice = "If it sounds thin, widen it a semitone at a time and watch the estimate";
+            adviceS = "If it sounds thin, widen it a semitone at a time";
+        }
+        if (!m_compact) {   // the first line beside the button; Presets, Hz at the right of the third
+            l.push_back({{"Box 1: " + edges, "Box 1: " + edgesS, wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + panS)}, ui::pal::accentHi,
+                         ui::Type::BodyStrong});
+            l.push_back({{wxString::Format("About %+.0f dB guitar over the rest; %s", s.gainDb, tone), wxString::Format("%+.0f dB guitar over the rest; %s", s.gainDb, tone)},
+                         ui::pal::text, ui::Type::Body});
+            l.push_back({{keep, wxString::Format("Keeps %.0f dB of the guitar (-9 or better: full)", s.keepDb), wxString::Format("Keeps %.0f dB (-9 or better: full)", s.keepDb)},
+                         ui::pal::text2, ui::Type::Small});
+            l.push_back({{advice, adviceS, use}, full ? ui::pal::solo : ui::pal::text2, ui::Type::Small});
+        } else {
+            // compact (short windows): two rows, the keep in the first
+            l.push_back({{wxString::Format("Box 1: about %+.0f dB guitar over the rest, %s (%.0f dB)", s.gainDb, tone, s.keepDb),
+                          wxString::Format("Box 1: %+.0f dB over the rest, %s (%.0f dB)", s.gainDb, tone, s.keepDb), wxString::Format("Box 1: %+.0f dB, keeps %.0f dB", s.gainDb, s.keepDb)},
+                         ui::pal::accentHi, ui::Type::BodyStrong});
+            l.push_back({{edges + ". " + advice, edgesS + ". " + adviceS, edgesS + ". " + use, edgesS}, ui::pal::text, ui::Type::Small});
+        }
+        return l;
+    }
+
+protected:
+    wxSize DoGetBestSize() const override
+    {
+        const int pad = FromDIP(m_compact ? 5 : 6);
+        const int bh = m_use->GetBestSize().y;
+        const int hs = ui::TextExtent(ui::Font(ui::Type::Small), "Ag").y, hb = ui::TextExtent(ui::Font(ui::Type::Body), "Ag").y,
+                  hbs = ui::TextExtent(ui::Font(ui::Type::BodyStrong), "Ag").y;
+        (void)hbs;
+        const int h = m_compact ? pad + bh + FromDIP(2) + hs + pad : pad + bh + FromDIP(3) + hb + 2 * hs + pad;
+        return wxSize(std::max(m_minW, FromDIP(300)), std::max(h, m_minH[m_compact ? 1 : 0]));
+    }
+
+private:
+    void place()
+    {
+        const int pad = FromDIP(m_compact ? 5 : 6);
+        const int hs = ui::TextExtent(ui::Font(ui::Type::Small), "Ag").y, hb = ui::TextExtent(ui::Font(ui::Type::Body), "Ag").y;
+        m_more->setHeight(m_compact ? 0 : hs + FromDIP(2));   // normal: a small link on the third line's row
+        const wxSize ub = m_use->GetBestSize(), mb = m_more->GetBestSize();
+        m_use->SetSize(pad, pad, ub.x, ub.y);
+        if (m_compact) m_more->SetSize(std::max(pad + ub.x + FromDIP(8), GetClientSize().x - pad - mb.x), pad + (ub.y - mb.y) / 2, mb.x, mb.y);
+        else m_more->SetSize(std::max(pad + ub.x + FromDIP(8), GetClientSize().x - pad - mb.x), pad + ub.y + FromDIP(3) + hb - FromDIP(1), mb.x, mb.y);
+    }
+    void paint(wxDC& dc)
+    {
+        dc.SetBackground(wxBrush(ui::C(ui::pal::bg1)));
+        dc.Clear();
+        std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
+        if (!gc) return;
+        const wxSize sz = GetClientSize();
+        bool ready = false;
+        const std::vector<Line> lines = content(ready);
+        m_use->Enable(ready);
+        ui::FillRoundRect(gc.get(), wxRect(0, 0, sz.x, sz.y), FromDIP(6), ui::C(ui::pal::bg2), ui::C(ready ? ui::pal::accent : ui::pal::line, ready ? 150 : 255));
+        const int pad = FromDIP(m_compact ? 5 : 6);
+        const wxRect ub = m_use->GetRect(), mb = m_more->GetRect();
+        m_shown.clear();
+        auto fit = [&](const Line& ln, double avail) {
+            const wxFont f = ui::Font(ln.type);
+            for (const wxString& v : ln.variants)
+                if (ui::TextExtent(f, v).x <= avail) return v;
+            return ln.variants.back();
+        };
+        double y = ub.GetBottom() + 1 + FromDIP(m_compact ? 2 : 3);
+        size_t first = 0;
+        if (ready && !lines.empty()) {   // the first line beside the button
+            const Line& ln = lines[0];
+            const double x = ub.GetRight() + 1 + FromDIP(10), avail = (m_compact ? mb.x - FromDIP(8) : sz.x - pad) - x;
+            const wxString t = fit(ln, avail);
+            gc->SetFont(ui::Font(ln.type), ui::C(ln.color));
+            const double h = ui::TextExtent(ui::Font(ln.type), t).y;
+            gc->DrawText(t, x, ub.y + (ub.height - h) / 2);
+            m_shown.push_back(t);
+            first = 1;
+        }
+        for (size_t i = first; i < lines.size(); ++i) {
+            const Line& ln = lines[i];
+            const bool besideMore = !m_compact && i == 2;   // the Presets, Hz link at its right
+            const wxString t = fit(ln, (besideMore ? mb.x - FromDIP(8) : sz.x - pad) - pad - FromDIP(2));
+            gc->SetFont(ui::Font(ln.type), ui::C(ln.color));
+            gc->DrawText(t, pad + FromDIP(2), y);
+            y += ui::TextExtent(ui::Font(ln.type), t).y;
+            m_shown.push_back(t);
+        }
+    }
+
+    IsolatePanel* m_owner;
+    ui::Button* m_use = nullptr;
+    ui::Button* m_more = nullptr;
+    bool m_compact = false;
+    int m_minW = 0;
+    int m_minH[2] = {0, 0};
+    std::vector<wxString> m_shown;   // the lines as last painted
+};
+
+// ---------------------------------------------------------------------------
 // IsolatePanel
 // ---------------------------------------------------------------------------
 IsolatePanel::IsolatePanel(wxWindow* parent)
@@ -990,15 +1169,20 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_stemText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
 
     m_sub = sub;
+    m_guideCardW = new GuideCard(this, col);
+    m_presetsRow = presets;
+    m_hzRow = hz;
     auto* cs = new wxBoxSizer(wxVERTICAL);
     cs->Add(head, 0, wxEXPAND);
     cs->Add(sub, 0, wxTOP, FromDIP(2));
+    // round 9: the guidance card (shown while the map guides, in place of the presets, Hz and band rows)
+    m_guideItem = cs->Add(m_guideCardW, 0, wxEXPAND | wxTOP, FromDIP(6));
     m_gaps[0] = m_fitRowItem = cs->Add(fitRow, 0, wxEXPAND | wxTOP, FromDIP(8));
     cs->Add(m_fitText, 0, wxEXPAND | wxTOP, FromDIP(3));
-    cs->Add(presets, 0, wxTOP, FromDIP(6));
-    m_gaps[1] = cs->Add(hz, 0, wxTOP, FromDIP(8));
-    cs->Add(m_bandText, 0, wxEXPAND | wxTOP, FromDIP(4));
-    cs->Add(m_notesText, 0, wxEXPAND | wxTOP, FromDIP(1));
+    m_presetsItem = cs->Add(presets, 0, wxTOP, FromDIP(6));
+    m_hzItem = m_gaps[1] = cs->Add(hz, 0, wxTOP, FromDIP(8));
+    m_bandItem = cs->Add(m_bandText, 0, wxEXPAND | wxTOP, FromDIP(4));
+    m_notesItem = cs->Add(m_notesText, 0, wxEXPAND | wxTOP, FromDIP(1));
     m_gaps[2] = cs->Add(amt, 0, wxEXPAND | wxTOP, FromDIP(6));
     m_chipRowItem = cs->Add(chips, 0, wxTOP, FromDIP(4));
     // The switches in two rows: Fuller tone + stereo window, then the guitar stem.
@@ -1031,6 +1215,14 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_colItem = s->Add(col, 0, wxEXPAND | wxTOP | wxBOTTOM | wxRIGHT, FromDIP(12));
     SetSizer(s);
     m_mainSizer = s;
+    // round 9: the guidance card is as wide as the rows it stands in for (presets, Low / High), so the column and the map
+    // beside it keep their width when the card gives way to them
+    m_guideCardW->setMinTextWidth(std::max(hz->CalcMin().x, presets->CalcMin().x));
+    {   // and as tall: normal = presets, Low / High, the band and notes lines with their gaps; compact = presets, Low / High
+        const int line = ui::TextExtent(ui::Font(ui::Type::Small), "Ag").y + FromDIP(2);
+        const int rows = presets->CalcMin().y + hz->CalcMin().y;
+        m_guideCardW->setMinRowsHeight(rows + FromDIP(6 + 8 + 4 + 1) + 2 * line - FromDIP(8), rows + FromDIP(6 + 6) - FromDIP(6));
+    }
 
     m_onSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { setOn(e.GetInt() != 0); });
     m_close->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onClose) onClose(); });
@@ -1062,6 +1254,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_filter->setParams(m_p);
     AppContext::Get().engine().setSourceFilter(m_filter);
     setView(m_view);
+    syncGuideRows();
     syncControls();
     m_timer.Bind(wxEVT_TIMER, &IsolatePanel::onTimer, this);
     m_timer.Start(33);
@@ -1097,13 +1290,34 @@ void IsolatePanel::setParams(const Params& in, bool persist)
         const bool pw = p.panOn && (p.panLo > -1.0 || p.panHi < 1.0), ow = m_p.panOn && (m_p.panLo > -1.0 || m_p.panHi < 1.0);
         const bool moved = std::abs(p.lowHz - m_p.lowHz) > 1e-6 || std::abs(p.highHz - m_p.highHz) > 1e-6 || pw != ow ||
                            (pw && (std::abs(p.panLo - m_p.panLo) > 1e-9 || std::abs(p.panHi - m_p.panHi) > 1e-9));
-        if (moved && m_guide) { m_guide = false; if (m_map) m_map->Refresh(false); }
+        if (moved && m_guide) {
+            m_guide = false;
+            // round 9: a box drawn from the guidance is measured against box 1 (what the guidance offered)
+            if (!m_ref.valid)
+                if (const auto m = soloMap(); m && m->done && !m->spots.empty()) {
+                    const MapSpot& s1 = m->spots[0];
+                    m_ref = StepRef{true, s1.lowHz, s1.highHz, s1.panLo, s1.panHi, s1.gainDb, s1.keepDb, 0};
+                }
+            if (m_map) m_map->Refresh(false);
+            if (!m_liveDrag) syncGuideRows();   // during a map drag: at its end (no re-layout while dragging)
+        }
     }
     m_p = p;
     // ... and, after a fit from the mix alone, only where and when its analysis hears the guitar
     m_filter->setHarmShare(m_fit.ok ? m_fit.harmShare : nullptr);
     if (!m_spotListen) m_filter->setParams(p);   // while a spot is heard on its own the filter plays the spot
     if (persist) save();
+    if (!m_liveDrag) {   // round 9: the box a later widening is measured against, and the box before this change
+        const double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
+        if (guiding()) {
+            m_last = StepRef{};   // the handles' default band under the guidance is no box of the player's
+        } else if (!m_last.valid || std::abs(m_last.lowHz - m_p.lowHz) > 1e-6 || std::abs(m_last.highHz - m_p.highHz) > 1e-6 ||
+            std::abs(m_last.panLo - pl) > 1e-9 || std::abs(m_last.panHi - ph) > 1e-9) {
+            if (m_last.valid) m_prev = m_last;
+            m_last = StepRef{true, m_p.lowHz, m_p.highHz, pl, ph, 0, 0, -1};
+        }
+        settleRef();
+    }
     if (IsShownOnScreen()) analyzeNow();   // the stereo histogram follows the band
     syncControls();
     if (onChanged) onChanged();
@@ -1114,7 +1328,10 @@ void IsolatePanel::setLiveDrag(bool on)
     // While the region is dragged on the map the text readouts (each change re-lays out the column, ~5 ms)
     // wait for the end of the drag; the map and the filter follow every move.
     m_liveDrag = on;
-    if (!on) syncControls();
+    if (!on) {
+        syncGuideRows();   // round 9: the guidance card gives way once the drag that ended the guidance is over
+        syncControls();
+    }
 }
 
 void IsolatePanel::setOn(bool on)
@@ -1137,6 +1354,7 @@ bool IsolatePanel::applyPreset(const std::string& id)
     p.panHi = 1.0;
     p.on = true;
     setParams(p);
+    clearRef();   // round 9: a preset's band is not a box of the player's to step back to
     // Lead guitar solo with a loop or selection: fit the handles to the solo there (the preset's
     // handles are the starting point until the fit is done).
     if (std::string(pr->id) == "lead" && hasLoopOrSelection()) fitToSolo();
@@ -1276,6 +1494,7 @@ bool IsolatePanel::leadLineRange()
     p.highHz = hi;
     p.on = m_fitKeepsOff ? m_p.on : true;
     setParams(p);
+    clearRef();
     return true;
 }
 
@@ -1287,6 +1506,7 @@ bool IsolatePanel::playedNotes()
     p.highHz = m_fit.playedHighHz;
     p.on = m_fitKeepsOff ? m_p.on : true;
     setParams(p);
+    clearRef();
     return true;
 }
 
@@ -1323,6 +1543,7 @@ void IsolatePanel::applyFit(const FitResult& in)
         p.panHi = 1.0;
         p.on = m_fitKeepsOff ? m_p.on : true;
         setParams(p);
+        clearRef();   // round 9: nor a fit's
     } else if (r.detail != "canceled") {
         m_fit = r;
     }
@@ -1533,6 +1754,7 @@ void IsolatePanel::setCompact(bool compact)
     m_spec->SetMinSize(wxSize(FromDIP(420), FromDIP(compact ? 110 : 150)));
     m_pan->SetMinSize(wxSize(FromDIP(420), FromDIP(compact ? 48 : 64)));
     if (m_bigMap && m_view == View::Map) applyWide(true);
+    syncGuideRows();
     syncControls();
     m_col->Layout();
     Layout();
@@ -1585,7 +1807,9 @@ void IsolatePanel::syncControls()
     m_stemSw->SetToolTip(wxString("Inside the band, play the separated guitar stem instead of the full mix") +
                          (m_stemReady ? wxString(" (stems ready)") : wxString(" (needs the song's stems: split it on the Stems tab)")));
     const std::string match = matchingPreset();
-    for (size_t i = 0; i < m_presets.size(); ++i) m_presets[i]->setChecked(match == Presets()[i].id);
+    // round 9: not while the map guides (the handles' default band is not drawn then; it matched Lead guitar solo, and the lit
+    // chip read as the app's choice)
+    for (size_t i = 0; i < m_presets.size(); ++i) m_presets[i]->setChecked(!guiding() && match == Presets()[i].id);
     m_removedBtn->setChecked(m_p.removed);
     m_spec->Refresh(false);
     m_pan->Refresh(false);
@@ -1642,13 +1866,156 @@ void IsolatePanel::useDefaults()
     Params p;
     p.on = m_p.on;
     setParams(p, false);
-    m_guide = true;   // a fresh install: no box chosen yet
     m_bigMap = false;
+    setGuiding(true);   // a fresh install: no box chosen yet
 }
 
 void IsolatePanel::setGuiding(bool on)
 {
     m_guide = on;
+    if (on) clearRef();   // a new song / a fresh map: nothing to step back to
+    syncGuideRows();
+    if (m_guideCardW) m_guideCardW->sync();
+    syncControls();   // the presets' lit chip follows the guidance
+}
+
+// ---------------------------------------------------------------------------
+// Round 9 ("iso-guided"): the guidance card, and the warning when a box is widened past the point where it lets the
+// band back in, with one step back.
+// ---------------------------------------------------------------------------
+namespace {
+// kWarnDropDb: chosen on the 13 eval excerpts (guided_eval.py, box 1 widened 3 / 6 / 12 / 24 semitones against the true
+// gain): 3.0 warned 8 of the 12 widenings that cost at least 3 dB of true isolation, 2.5 warns 10 of 12 (and 8 of 40 that did
+// not; the readout's own error, about 4 dB, is the limit)
+constexpr double kWarnDropDb = 2.5;        // a box that kept the tone: warn once a wider one isolates this much less
+constexpr double kWarnDropThinDb = 6.0;    // ... a thin one (kept less than kWarnThinDb): widening it is the right move, warn later
+constexpr double kWarnThinDb = -12.0;
+constexpr double kWarnMinRefDb = 3.0;      // nothing to warn about when the box before isolated less than this
+constexpr double kWarnSettleDb = 1.0;      // a widening that costs more than this (but no warning yet) keeps the box before as the reference
+bool Wider(double lo, double hi, double pl, double ph, const IsolatePanel::StepRef& r)
+{
+    const double st = 12.0 * std::log2(hi / lo), rst = 12.0 * std::log2(r.highHz / r.lowHz);
+    return st > rst + 0.5 || (ph - pl) > (r.panHi - r.panLo) + 0.039;
+}
+} // namespace
+
+wxWindow* IsolatePanel::guideCard() const { return m_guideCardW; }
+ui::Button* IsolatePanel::guideUseButton() const { return m_guideCardW ? m_guideCardW->use() : nullptr; }
+std::vector<wxString> IsolatePanel::guideLines() const { return m_guideCardW && m_guideCardW->IsShownOnScreen() ? m_guideCardW->shownLines() : std::vector<wxString>{}; }
+
+bool IsolatePanel::guideInfo(GuideInfo& g) const
+{
+    g = GuideInfo{};
+    const auto m = soloMap();
+    if (!m || !m->done || m->spots.empty()) return false;
+    g.spot = m->spots[0];
+    // the same box an octave wider (half an octave each side), the stereo window kept: what widening it for tone costs
+    const double lo = std::max(kMapLoHz, g.spot.lowHz * std::exp2(-0.5)), hi = std::min(kMapHiHz, g.spot.highHz * std::exp2(0.5));
+    double wg = 0, wk = 0;
+    if (EstimateRegionGain(*m, lo, hi, g.spot.panLo, g.spot.panHi, wg, &wk)) {
+        g.widerGainDb = wg;
+        g.widerKeepDb = wk;
+        g.hasWider = wg <= g.spot.gainDb - 2.0;
+    }
+    return true;
+}
+
+bool IsolatePanel::useGuideBox()
+{
+    if (!applySpot(0)) return false;
+    if (m_map) m_map->SetFocus();   // the map's keys (edges, 1 2 3, Backspace) work from here
+    return true;
+}
+
+void IsolatePanel::syncGuideRows()
+{
+    if (!m_guideItem || !m_guideCardW) return;
+    const bool card = guiding() && !m_wide;
+    bool changed = false;
+    auto show = [&](wxSizerItem* it, bool on) {
+        if (it && it->IsShown() != on) { it->Show(on); changed = true; }
+    };
+    if (m_wide) {
+        show(m_guideItem, false);
+    } else {
+        show(m_guideItem, card);
+        show(m_presetsItem, !card);
+        show(m_hzItem, !card);
+        show(m_bandItem, !card && !m_compact);
+        show(m_notesItem, !card && !m_compact);
+    }
+    m_guideCardW->setCompact(m_compact);
+    if (changed) {
+        m_col->Layout();
+        Layout();
+    }
+}
+
+bool IsolatePanel::widenWarning(double* nowGainDb, double* nowKeepDb) const
+{
+    if (!m_ref.valid || guiding() || m_spotListen) return false;
+    const auto m = soloMap();
+    if (!m) return false;
+    const double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
+    double g = 0, k = 0;
+    if (!EstimateRegionGain(*m, m_p.lowHz, m_p.highHz, pl, ph, g, &k)) return false;
+    if (nowGainDb) *nowGainDb = g;
+    if (nowKeepDb) *nowKeepDb = k;
+    if (!Wider(m_p.lowHz, m_p.highHz, pl, ph, m_ref) || m_ref.gainDb < kWarnMinRefDb) return false;
+    return g <= m_ref.gainDb - (m_ref.keepDb >= kWarnThinDb ? kWarnDropDb : kWarnDropThinDb);
+}
+
+void IsolatePanel::settleRef()
+{
+    if (guiding() || m_spotListen) return;
+    const auto m = soloMap();
+    if (!m || !m->done) return;
+    const double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
+    double g = 0, k = 0;
+    if (!EstimateRegionGain(*m, m_p.lowHz, m_p.highHz, pl, ph, g, &k)) return;
+    if (m_ref.valid) {
+        if (widenWarning()) return;   // the warned box is measured against the box before it
+        if (Wider(m_p.lowHz, m_p.highHz, pl, ph, m_ref) && g < m_ref.gainDb - kWarnSettleDb) return;   // small steps add up
+    }
+    const bool same = m_ref.valid && std::abs(m_ref.lowHz - m_p.lowHz) < 1e-6 && std::abs(m_ref.highHz - m_p.highHz) < 1e-6 &&
+                      std::abs(m_ref.panLo - pl) < 1e-9 && std::abs(m_ref.panHi - ph) < 1e-9;
+    m_ref = StepRef{true, m_p.lowHz, m_p.highHz, pl, ph, g, k, same ? m_ref.spot : -1};
+}
+
+bool IsolatePanel::stepBack()
+{
+    // with the warning: the box it is measured against; without: the box before the last change (one step back)
+    const StepRef r = widenWarning() || !m_prev.valid ? m_ref : m_prev;
+    if (!r.valid) return false;
+    setRegion(r.lowHz, r.highHz, r.panLo, r.panHi);
+    Log("isolate: step back to %s - %s, stereo %s to %s (estimated %+.1f dB, keeps %.1f dB)", FormatHz(r.lowHz).c_str(), FormatHz(r.highHz).c_str(),
+        FormatPan(r.panLo).c_str(), FormatPan(r.panHi).c_str(), r.gainDb, r.keepDb);
+    if (m_map) m_map->Refresh(false);
+    return true;
+}
+
+void IsolatePanel::refreshRefEstimate()
+{
+    // a new or finished map: the reference box keeps its edges, its estimate is the new map's
+    if (!m_ref.valid) return;
+    const auto m = soloMap();
+    if (!m || !m->done) return;
+    double g = 0, k = 0;
+    if (EstimateRegionGain(*m, m_ref.lowHz, m_ref.highHz, m_ref.panLo, m_ref.panHi, g, &k)) {
+        m_ref.gainDb = g;
+        m_ref.keepDb = k;
+    } else {
+        clearRef();
+    }
+}
+
+void IsolatePanel::keepWider()
+{
+    const auto m = soloMap();
+    if (!m) return;
+    const double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
+    double g = 0, k = 0;
+    if (EstimateRegionGain(*m, m_p.lowHz, m_p.highHz, pl, ph, g, &k)) m_ref = StepRef{true, m_p.lowHz, m_p.highHz, pl, ph, g, k};
     if (m_map) m_map->Refresh(false);
 }
 
@@ -1775,7 +2142,12 @@ void IsolatePanel::tick()
     }
     if (m_view == View::Map) {
         requestMap();
-        if (m_mapBuilder.serial() != m_mapSeen) { m_mapSeen = m_mapBuilder.serial(); m_map->Refresh(false); }
+        if (m_mapBuilder.serial() != m_mapSeen) {
+            m_mapSeen = m_mapBuilder.serial();
+            m_map->Refresh(false);
+            if (m_guideCardW) m_guideCardW->sync();   // round 9: the card says what the finished map found
+            refreshRefEstimate();
+        }
         else if (AppContext::Get().engine().isPlaying()) m_map->Refresh(false);   // the time slice follows the playhead
     }
     const int64_t pos = AppContext::Get().engine().position();
@@ -1805,6 +2177,7 @@ void IsolatePanel::setView(View v)
         if (m_bigBtn) m_bigBtn->Show(v == View::Map);
         if (m_sub) m_sub->Show(v == View::Spectrum && !m_compact);
         Layout();
+        syncGuideRows();   // round 9: the guidance card belongs to the Map view
     }
     if (onLayoutWanted && m_bigMap) onLayoutWanted();
     if (m_persist)
@@ -1855,6 +2228,8 @@ SoloMap IsolatePanel::buildMapNow()
     SoloMap m = m_mapBuilder.waitBlocking(r);
     m_mapSeen = m_mapBuilder.serial();
     m_map->mapChanged();
+    if (m_guideCardW) m_guideCardW->sync();
+    refreshRefEstimate();
     return m;
 }
 
@@ -1897,12 +2272,16 @@ bool IsolatePanel::applySpot(int i)
     if (!m || i < 0 || i >= int(m->spots.size())) return false;
     const MapSpot& sp = m->spots[size_t(i)];
     setRegion(sp.lowHz, sp.highHz, sp.panLo, sp.panHi);
+    // round 9: the spot is the box a widening is measured against (its shown estimate, the readout's)
+    const Params& q = m_p;
+    m_ref = StepRef{true, q.lowHz, q.highHz, q.panOn ? q.panLo : -1.0, q.panOn ? q.panHi : 1.0, sp.gainDb, sp.keepDb, i};
     return true;
 }
 
 bool IsolatePanel::sendMapKey(int k, bool shift, bool ctrl)
 {
     if (!shift && !ctrl && k >= '1' && k < '1' + kMapSpots) return applySpot(k - '1');   // 1 / 2 / 3: that numbered spot
+    if (k == WXK_BACK && !shift && !ctrl) return stepBack();   // round 9: Backspace = one step back to the box before the widening
     const bool left = k == WXK_LEFT || k == WXK_NUMPAD_LEFT, right = k == WXK_RIGHT || k == WXK_NUMPAD_RIGHT;
     const bool up = k == WXK_UP || k == WXK_NUMPAD_UP, down = k == WXK_DOWN || k == WXK_NUMPAD_DOWN;
     if (k == WXK_TAB && !ctrl) {   // Tab: the next edge (Shift+Tab: the previous)

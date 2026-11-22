@@ -1183,6 +1183,104 @@ void SelfTest(CliContext& c)
                     std::snprintf(buf, sizeof buf, "readout during the drag %dx%d at %d,%d inside the plot and clear of the spots %d (over a spot %d); gone after %d; guiding after %d",
                                   ro.width, ro.height, ro.x, ro.y, int(during), int(overSpot), int(mv->readoutRect().IsEmpty()), int(ip->guiding()));
                     t.check(during && after, "solo map: the live readout shows while a box is drawn, the guidance ends with it", buf);
+                    // Round 9 ("iso-guided"): the guidance card while the map guides (in place of the presets and the Hz rows,
+                    // the map's width kept), "Use box 1" makes spot 1 the region; widening it so far that it lets the band
+                    // back in is warned about at once (in the readout during the drag, in a callout after it) and Step back
+                    // (the callout's button, or Backspace) gives box 1 back exactly; Keep wider accepts the wider box.
+                    if (!sm.spots.empty()) {
+                        Params d9;
+                        d9.on = true;
+                        ip->setParams(d9, false);
+                        ip->setFitRangeOverride(SecondsToFrames(60.0), SecondsToFrames(73.0));   // the same map as above, finished
+                        ip->buildMapNow();
+                        ip->setGuiding(true);
+                        pp->Layout();
+                        const int mapW0 = mv->GetSize().x, panelH0 = ip->GetSize().y;
+                        const bool cardShown = ip->guideCard() && ip->guideCard()->IsShown() && !ip->lowField()->IsShownOnScreen();
+                        bool presetLit = false;
+                        for (int i = 0; ip->presetChip(i); ++i) presetLit = presetLit || ip->presetChip(i)->checked();
+                        ui::Button* use = ip->guideUseButton();
+                        bool clicked = false;
+                        if (use) {
+                            ip->guideCard()->Refresh(false);
+                            ip->guideCard()->Update();   // the card enables its button when it paints the finished map's box 1
+                            wxCommandEvent ev(wxEVT_BUTTON, use->GetId());
+                            ev.SetEventObject(use);
+                            clicked = use->IsEnabled() && use->ProcessWindowEvent(ev);
+                        }
+                        pp->Layout();
+                        const Params u = ip->params();
+                        const MapSpot& s1 = sm.spots[0];
+                        const bool isSpot1 = u.lowHz == s1.lowHz && u.highHz == s1.highHz && (u.panOn ? u.panLo : -1.0) == s1.panLo && (u.panOn ? u.panHi : 1.0) == s1.panHi;
+                        const bool rowsBack = !ip->guideCard()->IsShown() && ip->lowField()->IsShownOnScreen() && !ip->guiding();
+                        const int mapW1 = mv->GetSize().x, panelH1 = ip->GetSize().y;
+                        std::snprintf(buf, sizeof buf, "card shown %d (Hz row hidden), a preset lit %d; Use box 1 clicked %d -> spot 1 %d, rows back %d; map width %d -> %d, panel height %d -> %d",
+                                      int(cardShown), int(presetLit), int(clicked), int(isSpot1), int(rowsBack), mapW0, mapW1, panelH0, panelH1);
+                        t.check(cardShown && !presetLit && clicked && isSpot1 && rowsBack && std::abs(mapW1 - mapW0) <= 2 && std::abs(panelH1 - panelH0) <= 2,
+                                "guidance card: shown on a fresh load, Use box 1 makes spot 1 the region, the panel keeps its size", buf);
+                        // widen box 1's high edge (a drag on the map) until the estimate says it lets the band back in
+                        int warnedAt = 0;
+                        bool liveWarn = false, calloutAfter = false, stepped = false, clearWarn = true;
+                        double g1 = 0, k1 = 0;
+                        for (int st : {6, 12, 24, 36}) {
+                            ip->applySpot(0);
+                            const double pan = 0.5 * (s1.panLo + s1.panHi);
+                            mv->simulatePress(s1.highHz, pan);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(st * k / 8.0 / 12.0), pan);
+                            liveWarn = ip->widenWarning(&g1, &k1);
+                            if (liveWarn) {
+                                mv->paintAt(wxSize(1600, 900));
+                                liveWarn = !mv->readoutRect().IsEmpty();   // the readout shows it during the drag
+                            }
+                            mv->simulateRelease();
+                            if (!ip->widenWarning()) continue;
+                            warnedAt = st;
+                            std::string sizes;
+                            for (const wxSize sz : {wxSize(760, 350), wxSize(560, 260), wxSize(1180, 600), wxSize(1600, 900)}) {
+                                mv->paintAt(sz);
+                                const wxRect w = mv->warnRect();
+                                // inside the plot, or (no free place there) the map's title row above the edge tags
+                                const bool where = mv->plotAt().Contains(w) || (w.y >= 0 && w.GetBottom() < mv->plotAt().y - mv->FromDIP(18) && w.x >= 0 && w.GetRight() < sz.x);
+                                bool ok = !w.IsEmpty() && !mv->stepButtonRect().IsEmpty() && w.Contains(mv->stepButtonRect()) && w.Contains(mv->keepButtonRect()) && where &&
+                                          !w.Intersects(mv->boxRect()) && (mv->captionRect().IsEmpty() || !w.Intersects(mv->captionRect()));
+                                for (const wxRect& r9 : mv->spotRects()) ok = ok && (r9.IsEmpty() || !r9.Intersects(w));
+                                for (const wxRect& r9 : mv->badgeRects()) ok = ok && (r9.IsEmpty() || !r9.Intersects(w));
+                                sizes += " " + std::to_string(sz.x) + "x" + std::to_string(sz.y) + (ok ? " clear" : " CROWDED");
+                                clearWarn = clearWarn && ok;
+                            }
+                            Log("isolate-selftest: widening warning callout at the map sizes:%s", sizes.c_str());
+                            mv->paintAt(mv->GetClientSize());
+                            calloutAfter = !mv->warnRect().IsEmpty() && mv->readoutRect().IsEmpty();
+                            stepped = mv->simulateWarnClick(true);
+                            break;
+                        }
+                        const Params b9 = ip->params();
+                        const bool back9 = b9.lowHz == s1.lowHz && b9.highHz == s1.highHz && !ip->widenWarning();
+                        std::snprintf(buf, sizeof buf, "warned at +%d semitones (estimate %+.1f dB, keeps %.1f, box 1 %+.1f), in the readout during the drag %d, callout after %d and clear at the map sizes %d; Step back -> box 1 %d",
+                                      warnedAt, g1, k1, s1.gainDb, int(liveWarn), int(calloutAfter), int(clearWarn), int(stepped && back9));
+                        t.check(warnedAt > 0 && liveWarn && calloutAfter && clearWarn && stepped && back9,
+                                "widening box 1 until it lets the band back in: warned during the drag and after it; Step back gives box 1 back", buf);
+                        // Backspace steps back too; Keep wider accepts the wider box (no warning, it becomes the reference)
+                        bool keyBack = false, kept = false;
+                        if (warnedAt > 0) {
+                            const double pan = 0.5 * (s1.panLo + s1.panHi);
+                            mv->simulatePress(s1.highHz, pan);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(warnedAt * k / 8.0 / 12.0), pan);
+                            mv->simulateRelease();
+                            const bool w1 = ip->widenWarning();
+                            ip->sendMapKey(WXK_BACK, false, false);
+                            keyBack = w1 && ip->params().highHz == s1.highHz && !ip->widenWarning();
+                            mv->simulatePress(s1.highHz, pan);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(warnedAt * k / 8.0 / 12.0), pan);
+                            mv->simulateRelease();
+                            const double wideHi = ip->params().highHz;
+                            const bool w2 = ip->widenWarning() && mv->simulateWarnClick(false);
+                            kept = w2 && !ip->widenWarning() && ip->params().highHz == wideHi && ip->stepRef().highHz == wideHi;
+                        }
+                        std::snprintf(buf, sizeof buf, "Backspace back to box 1 %d; Keep wider kept the wider box as the reference %d", int(keyBack), int(kept));
+                        t.check(keyBack && kept, "widening warning: Backspace steps back, Keep wider accepts the wider box", buf);
+                        ip->setFitRangeOverride(-1, -1);
+                    }
                 }
                 // iteration 5: Bigger map: the map takes the waveform's place, and gives it back
                 {
@@ -1393,6 +1491,10 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-removed", "Hear what's removed: on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-listen-spot", "hear just the spot HZ@PAN of the map (as the right button held there)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-spot", "click the solo map's numbered spot N (1 = the best guess): it becomes the region", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("isolate-guide-use", "round 9: press the guidance card's Use box 1 (spot 1 becomes the region)");
+    p.AddLongOption("isolate-map-widen", "round 9: drag the region's high edge up by S semitones on the map (negative: down): S[:steps]", wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("isolate-step-back", "round 9: click the widening warning's Step back (Backspace when the callout is not shown)");
+    p.AddLongSwitch("isolate-keep-wider", "round 9: click the widening warning's Keep wider");
     p.AddLongOption("isolate-drag-test", "latency of map changes during playback: region | stereo | removed | spot", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-drag-wav", "with --isolate-drag-test: write what the paced callbacks played (float WAV)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-share-dump", "dev: write the learned guitar share (and its features) of seconds A:B as raw float32: \"A:B=file\"",
@@ -1423,6 +1525,7 @@ std::string MapLayoutJson(CliContext& c, IsolatePanel* ip)
     return "{\"shown\": " + std::string(v->IsShownOnScreen() ? "true" : "false") + ", \"view\": " + toWin(wxRect(wxPoint(0, 0), v->GetClientSize())) +
            ", \"plot\": " + toWin(v->plot()) + ", \"badges\": " + badges + ", \"spotBoxes\": " + boxes + ", \"caption\": " + toWin(v->captionRect()) +
            ", \"readout\": " + toWin(v->readoutRect()) + ", \"hint\": " + toWin(v->hintRect()) + ", \"box\": " + toWin(v->boxRect()) +
+           ", \"warn\": " + toWin(v->warnRect()) + ", \"stepButton\": " + toWin(v->stepButtonRect()) + ", \"keepButton\": " + toWin(v->keepButtonRect()) +
            ", \"edgeSelected\": " + std::to_string(ip->selectedEdge()) + ", \"focus\": " + std::string(v->HasFocus() ? "true" : "false") + "}";
 }
 
@@ -1436,6 +1539,102 @@ std::string RegionEstimateJson(IsolatePanel* ip)
     char b[160];
     std::snprintf(b, sizeof b, "{\"gainDb\": %.3f, \"keepDb\": %.3f, \"source\": \"%s\"}", g, k, m->source.c_str());
     return b;
+}
+
+// Round 9: the guidance card (shown, where, its button, the lines it says) and the widening warning (the box before,
+// whether the region lets the band back in, the region's estimate).
+std::string JsonStr(const wxString& w)
+{
+    std::string o = "\"";
+    for (char ch : w.utf8_string()) {
+        if (ch == '"' || ch == '\\') o += '\\';
+        o += ch;
+    }
+    return o + "\"";
+}
+std::string WinRect(CliContext& c, wxWindow* w)
+{
+    if (!w || !w->IsShownOnScreen()) return "null";
+    const wxPoint a = c.frame.ScreenToClient(w->GetScreenPosition());
+    char b[96];
+    std::snprintf(b, sizeof b, "[%d, %d, %d, %d]", a.x, a.y, w->GetSize().x, w->GetSize().y);
+    return b;
+}
+std::string GuideJson(CliContext& c, IsolatePanel* ip)
+{
+    wxWindow* card = ip->guideCard();
+    if (card && card->IsShownOnScreen()) { card->Refresh(false); card->Update(); }   // paint now: the lines are what the last paint drew
+    std::string lines = "[";
+    const std::vector<wxString> shown = ip->guideLines();
+    for (size_t i = 0; i < shown.size(); ++i) lines += (i ? ", " : "") + JsonStr(shown[i]);
+    lines += "]";
+    IsolatePanel::GuideInfo g;
+    std::string info = "null";
+    if (ip->guideInfo(g)) {
+        char b[400];
+        std::snprintf(b, sizeof b, "{\"lowHz\": %.4f, \"highHz\": %.4f, \"panLo\": %.4f, \"panHi\": %.4f, \"gainDb\": %.3f, \"keepDb\": %.3f, "
+                      "\"widerGainDb\": %.3f, \"widerKeepDb\": %.3f, \"hasWider\": %s}",
+                      g.spot.lowHz, g.spot.highHz, g.spot.panLo, g.spot.panHi, g.spot.gainDb, g.spot.keepDb, g.widerGainDb, g.widerKeepDb, g.hasWider ? "true" : "false");
+        info = b;
+    }
+    ui::Button* use = ip->guideUseButton();
+    return "{\"cardShown\": " + std::string(card && card->IsShownOnScreen() ? "true" : "false") + ", \"card\": " + WinRect(c, card) +
+           ", \"useButton\": " + WinRect(c, use) + ", \"useEnabled\": " + std::string(use && use->IsEnabled() ? "true" : "false") +
+           ", \"lines\": " + lines + ", \"box1\": " + info + "}";
+}
+std::string StepBackJson(IsolatePanel* ip)
+{
+    const IsolatePanel::StepRef& r = ip->stepRef();
+    if (!r.valid) return "{\"ref\": null, \"warning\": false}";
+    double g = 0, k = 0;
+    const bool warn = ip->widenWarning(&g, &k);
+    char b[512];
+    std::snprintf(b, sizeof b, "{\"ref\": {\"lowHz\": %.4f, \"highHz\": %.4f, \"panLo\": %.4f, \"panHi\": %.4f, \"gainDb\": %.3f, \"keepDb\": %.3f}, "
+                  "\"warning\": %s, \"nowGainDb\": %.3f, \"nowKeepDb\": %.3f}",
+                  r.lowHz, r.highHz, r.panLo, r.panHi, r.gainDb, r.keepDb, warn ? "true" : "false", g, k);
+    return b;
+}
+// Round 9: every control of the Isolate panel that is on screen: one cut off by its parent or the panel ("clipped"), one
+// of the app's own controls smaller than it needs ("squeezed": its label would be cut), two siblings over each other
+// ("overlaps").
+std::string PanelFitJson(CliContext& c, IsolatePanel* ip)
+{
+    c.frame.Layout();
+    std::vector<std::string> clipped, squeezed, overlaps;
+    const wxRect panel(ip->GetScreenPosition(), ip->GetClientSize());
+    auto name = [](wxWindow* w) {
+        std::string n = w->GetClassInfo() ? std::string(wxString(w->GetClassInfo()->GetClassName()).utf8_string()) : std::string("window");
+        const wxString l = w->GetLabel();
+        if (!l.empty()) n += " '" + std::string(l.utf8_string()) + "'";
+        return n;
+    };
+    int controls = 0;
+    std::function<void(wxWindow*)> walk = [&](wxWindow* parent) {
+        std::vector<wxWindow*> kids;
+        for (wxWindow* w : parent->GetChildren())
+            if (w->IsShownOnScreen() && !w->IsTopLevel()) kids.push_back(w);
+        const wxRect pr(parent->GetScreenPosition(), parent->GetClientSize());
+        for (size_t i = 0; i < kids.size(); ++i) {
+            wxWindow* w = kids[i];
+            ++controls;
+            const wxRect r(w->GetScreenPosition(), w->GetSize());
+            if (!pr.Contains(r) || !panel.Contains(r)) clipped.push_back(name(w));
+            if (dynamic_cast<ui::Control*>(w) && (w->GetSize().x < w->GetBestSize().x - 1 || w->GetSize().y < w->GetBestSize().y - 1)) squeezed.push_back(name(w));
+            for (size_t j = i + 1; j < kids.size(); ++j) {
+                const wxRect q(kids[j]->GetScreenPosition(), kids[j]->GetSize());
+                if (r.Intersects(q)) overlaps.push_back(name(w) + " / " + name(kids[j]));
+            }
+            walk(w);
+        }
+    };
+    walk(ip);
+    auto arr = [](const std::vector<std::string>& v) {
+        std::string o = "[";
+        for (size_t i = 0; i < v.size(); ++i) o += (i ? ", " : "") + JsonStr(wxString::FromUTF8(v[i]));
+        return o + "]";
+    };
+    return "{\"controls\": " + std::to_string(controls) + ", \"clipped\": " + arr(clipped) + ", \"squeezed\": " + arr(squeezed) +
+           ", \"overlaps\": " + arr(overlaps) + ", \"panel\": " + WinRect(c, ip) + "}";
 }
 
 void Apply(CliContext& c)
@@ -1688,7 +1887,7 @@ void Apply(CliContext& c)
         ip->setMapStemOverride(r.audio, 0);
     }
     if (c.has("isolate-map") || c.has("isolate-map-dump") || c.has("isolate-map-drag") || c.has("isolate-drag-test") || c.has("isolate-listen-spot") ||
-        c.has("isolate-map-shot") || c.has("isolate-spot")) {
+        c.has("isolate-map-shot") || c.has("isolate-spot") || c.has("isolate-guide-use") || c.has("isolate-map-widen")) {
         if (!pp->isolateShown()) { const Params keep = ip->params(); pp->showIsolate(true); ip->setParams(keep, false); ip->filter().snap(); }
         if (!c.has("isolate-view")) ip->setView(IsolatePanel::View::Map);
         pp->Layout();
@@ -1757,6 +1956,19 @@ void Apply(CliContext& c)
         Log("isolate-spot: spot %d -> region %s - %s, stereo %s", int(n), FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
             q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width");
     }
+    if (c.has("isolate-guide-use")) {   // round 9: the guidance card's button, as a click
+        ui::Button* b = ip->guideUseButton();
+        pp->Layout();
+        wxTheApp->Yield(true);
+        if (!b || !b->IsShownOnScreen() || !b->IsEnabled()) { c.fail("--isolate-guide-use: the guidance card's Use box 1 is not shown (no spots, or a box is already chosen)"); return; }
+        wxCommandEvent ev(wxEVT_BUTTON, b->GetId());
+        ev.SetEventObject(b);
+        b->ProcessWindowEvent(ev);
+        ip->filter().snap();
+        const Params q = ip->params();
+        Log("isolate-guide-use: region %s - %s, stereo %s", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
+            q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width");
+    }
     if (auto s = c.str("isolate-map-drag")) {
         for (const auto& item : Split(*s, ",")) {
             std::string it = Trim(item);
@@ -1787,6 +1999,39 @@ void Apply(CliContext& c)
         Log("isolate-map-drag: region %s - %s, stereo %s (last gesture %d)", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
             q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width", int(ip->mapView()->lastDrag()));
     }
+    if (auto s = c.str("isolate-map-widen")) {
+        // round 9: the high edge dragged S semitones through the map's own handlers (Snap as set), pressed at the box's middle
+        double st = 0, steps = 12;
+        const auto colon = s->find(':');
+        if (!ParseNum(s->substr(0, colon), st) || st == 0 || (colon != std::string::npos && (!ParseNum(s->substr(colon + 1), steps) || steps < 1))) {
+            c.fail("--isolate-map-widen: S[:steps], S semitones (not 0)");
+            return;
+        }
+        if (ip->guiding()) { c.fail("--isolate-map-widen: no box drawn yet (add --isolate-spot 1 or --isolate-guide-use)"); return; }
+        const Params q0 = ip->params();
+        const double pan = q0.panOn ? 0.5 * (q0.panLo + q0.panHi) : 0.0;
+        ip->simulateMapDrag(q0.highHz, pan, q0.highHz * std::exp2(st / 12.0), pan, int(steps));
+        ip->filter().snap();
+        const Params q = ip->params();
+        double g = 0, k = 0;
+        const bool warn = ip->widenWarning(&g, &k);
+        Log("isolate-map-widen: high edge %s -> %s (gesture %d); region %s - %s, stereo %s; estimate %+.1f dB, keeps %.1f dB; widening warning %s",
+            FormatHz(q0.highHz).c_str(), FormatHz(q.highHz).c_str(), int(ip->mapView()->lastDrag()), FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
+            q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width", g, k, warn ? "SHOWN" : "not shown");
+    }
+    if (c.has("isolate-step-back") || c.has("isolate-keep-wider")) {
+        const bool back = c.has("isolate-step-back");
+        if (!ip->stepRef().valid) { c.fail("--isolate-step-back / --isolate-keep-wider: no box to step back to"); return; }
+        const bool clicked = ip->mapView()->simulateWarnClick(back);
+        if (!clicked) {   // no callout (no warning): Backspace / accept, the same functions
+            if (back) ip->sendMapKey(WXK_BACK, false, false);
+            else ip->keepWider();
+        }
+        ip->filter().snap();
+        const Params q = ip->params();
+        Log("isolate-%s: %s; region %s - %s, stereo %s", back ? "step-back" : "keep-wider", clicked ? "clicked the callout's button" : "no callout shown (key / call)",
+            FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(), q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width");
+    }
     if (auto s = c.str("isolate-map-keys")) {
         for (const auto& key : Split(*s, ",")) {
             std::string k = Trim(key);
@@ -1800,7 +2045,8 @@ void Apply(CliContext& c)
                 ip->selectEdge(k == "low" ? 0 : k == "high" ? 1 : k == "left-edge" ? 2 : 3);
                 continue;
             }
-            const int code = k == "left" ? WXK_LEFT : k == "right" ? WXK_RIGHT : k == "up" ? WXK_UP : k == "down" ? WXK_DOWN : k == "tab" ? WXK_TAB : 0;
+            const int code = k == "left" ? WXK_LEFT : k == "right" ? WXK_RIGHT : k == "up" ? WXK_UP : k == "down" ? WXK_DOWN : k == "tab" ? WXK_TAB
+                           : k == "backspace" ? WXK_BACK : (k.size() == 1 && k[0] >= '1' && k[0] <= '0' + kMapSpots) ? int(k[0]) : 0;
             if (!code || !ip->sendMapKey(code, shift, ctrl)) { c.fail("--isolate-map-keys: unknown key '" + key + "'"); return; }
         }
         ip->focusMap();
@@ -1898,6 +2144,7 @@ void Apply(CliContext& c)
           << ",\n  \"mapStage\": " << ip->mapView()->shownStage()
           << ",\n  \"guiding\": " << (ip->guiding() ? "true" : "false") << ",\n  \"bigMap\": " << (ip->bigMap() ? "true" : "false")
           << ",\n  \"layout\": " << MapLayoutJson(c, ip)
+          << ",\n  \"guide\": " << GuideJson(c, ip) << ",\n  \"stepBack\": " << StepBackJson(ip) << ",\n  \"panelFit\": " << PanelFitJson(c, ip)
           << ",\n  \"regionEstimate\": " << RegionEstimateJson(ip)
           << ",\n  \"snap\": " << (ip->snap() ? "true" : "false") << ",\n  \"band\": \"" << ip->bandSummary() << "\",\n  \"notesInBand\": \""
           << ip->notesSummary() << "\"";

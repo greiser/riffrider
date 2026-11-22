@@ -58,12 +58,21 @@ Getting started
   select one and click "Remove" (or press Del), or click "Clear all" above
   the Sections list.
 - "Isolate solo" turns down everything outside a region so a guitar solo
-  stands out. Its map shows the loop by frequency (up and down) and stereo
-  position (left to right), with the likely guitar in amber. Click a numbered
-  spot ("start here" is the best guess), or drag a box on the map; you hear
-  it live while dragging, and a readout shows roughly how much it isolates
-  and how much of the guitar it keeps. "Bigger map" enlarges it, and "Hear
-  removed" plays only what the box takes away.
+  stands out. Its map shows the loop by frequency (left to right) and stereo
+  position (top = left, bottom = right), with the likely guitar in amber.
+  When you open it, the panel names box 1, the app's best box (its edges in
+  Hz and stereo position, how much it isolates, how much of the guitar it
+  keeps and what a wider box would cost); click "Use box 1" or its number to
+  hear it. Box 1
+  is often narrow on purpose: it holds the guitar's own notes and sounds
+  full, so try it as it is. You can also drag a box on the map; you hear it
+  live while dragging, and a readout shows roughly how much it isolates and
+  how much of the guitar it keeps. If you widen a box so far that it lets
+  the band back in, the map says so at once; "Step back" (or Backspace)
+  returns to the box before, "Keep wider" keeps your wider box. "Presets, Hz"
+  shows the presets and the Low / High fields instead of the suggestion.
+  "Bigger map" enlarges the map, and "Hear removed" plays only what the box
+  takes away.
 - "Fit to the solo" picks a band from the current loop, "Played notes" puts
   the band on the notes the guitar plays, and "Keep harmonics" keeps more of
   the guitar's tone.
@@ -99,9 +108,9 @@ Known limitations in this beta:
 - "Fit to the solo" is a little stronger after the song has been split into
   stems once. On some songs it picks a narrow, thin-sounding band of
   overtones; use "Played notes" or drag the band's handles instead.
-- On the isolation map, a thin spot often isolates better than it looks;
-  try it before widening it, and watch the readout while you widen. The
-  readout is an estimate and can be off by several dB.
+- The isolation map's numbers (the readout, box 1's description and the
+  widening warning) are estimates and can be off by several dB; the warning
+  can also show for a wider box that in fact sounds about as isolated.
 - When a count-in starts in the middle of a bar, its accent falls on the first
   click rather than on the song's real downbeat. Turning on "Start on the
   nearest bar line" avoids this.

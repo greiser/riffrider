@@ -1,0 +1,48 @@
+# Guided hand-tuning as a first-time player meets it (round 9, iso-guided)
+
+No model (empty models folder), fresh cache and settings per run, the whole 25 s excerpt as the loop, the Isolate panel opened. See the docstring of guided_eval.py for the states.
+
+| check | result |
+|---|---|
+| fresh load: the guidance card shown with Use box 1 enabled (1600x900 / 1280x720) | 13 / 13 of 13 |
+| Use box 1 makes exactly the map's spot 1 the region | 13 of 13 |
+| box 1 widened an octave (high edge): warning shown during the drag / in the callout after it | 5 / 5 of 13 |
+| Step back gives box 1 back, no warning | 13 of 13 |
+| nothing crowds on the map and no Isolate control is cut off, squeezed or over another, in 10 states x 13 excerpts | 130 of 130 clear |
+| widening warning vs the truth (box 1 widened 3 / 6 / 12 / 24 semitones; true gain at least 3 dB below box 1 = lets the band back in) | 9 warned of 12 that let the band back in (recall 0.75); 8 warned of 40 that did not (precision 0.53) |
+
+## Per excerpt (box 1 = what the card and the map's guidance line describe; true = through the app's mask with the true stems)
+
+| excerpt | box 1 | est gain / keep | true gain / keep | an octave wider: est / true gain, warned | card lines |
+|---|---|---|---|---|---|
+| AlbumDB - An Evening To Myself | 165-906 Hz, 0.12..0.76 | +7.3 / -8.4 | +9.0 / -7.3 | +7.0 / +9.7, no | Box 1: 165 Hz - 906 Hz, stereo R 12% to R 76% / About +7 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Use it as it is |
+| AlbumDB - Diva | 208-539 Hz, -1.00..-0.12 | +7.1 / -8.3 | +8.9 / -9.1 | +6.7 / +8.3, no | Box 1: 208 Hz - 539 Hz, stereo L 100% to L 12% / About +7 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Use it as it is. An octave wider: about +5 dB |
+| AlbumDB - Extraordinary | 233-302 Hz, -0.52..0.28 | +6.0 / -7.5 | +8.5 / -6.4 | +3.5 / +3.4, no | Box 1: 233 Hz - 302 Hz, stereo L 52% to R 28% / About +6 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Narrow but full: use it as it is. An octave wider: about +4 dB |
+| AlbumDB - Great British Summer | 349-2489 Hz, -1.00..-0.20 | +11.7 / -8.5 | +14.8 / -10.6 | +11.5 / +14.6, no | Box 1: 349 Hz - 2.49 kHz, stereo L 100% to L 20% / About +12 dB guitar over the rest; keeps its tone / Keeps -9 dB of the guitar (-9 dB or better sounds full) / Use it as it is |
+| AlbumDB - It Aint Easy (To Mend A Heart) | 143-185 Hz, 0.04..0.92 | +11.3 / -8.4 | +6.5 / -9.5 | +5.6 / +5.3, yes | Box 1: 143 Hz - 185 Hz, stereo R 4% to R 92% / About +11 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Narrow but full: use it as it is. An octave wider: about +8 dB |
+| AlbumDB - Karma | 254-302 Hz, -1.00..0.52 | +10.4 / -7.6 | +7.2 / -10.7 | +1.8 / -0.3, yes | Box 1: 254 Hz - 302 Hz, stereo L 100% to R 52% / About +10 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Narrow but full: use it as it is. An octave wider: about +7 dB |
+| AlbumDB - Let The Light In | 1760-3047 Hz, -0.76..0.60 | +10.0 / -9.5 | +9.6 / -11.6 | +7.8 / +6.9, no | Box 1: 1.76 kHz - 3.05 kHz, stereo L 76% to R 60% / About +10 dB guitar over the rest; keeps some of its tone / Keeps -10 dB of the guitar (-9 dB or better sounds full) / If it sounds thin, widen it a semitone at a time and watch the estimate |
+| AlbumDB - Magistrates | 233-698 Hz, 0.12..0.84 | +6.9 / -7.5 | +12.4 / -5.9 | +6.2 / +12.7, no | Box 1: 233 Hz - 698 Hz, stereo R 12% to R 84% / About +7 dB guitar over the rest; keeps its tone / Keeps -7 dB of the guitar (-9 dB or better sounds full) / Use it as it is |
+| AlbumDB - No More Mr Nice Guy | 185-302 Hz, 0.04..0.68 | +8.9 / -7.9 | +10.8 / -8.1 | +6.9 / +9.2, no | Box 1: 185 Hz - 302 Hz, stereo R 4% to R 68% / About +9 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Narrow but full: use it as it is. An octave wider: about +6 dB |
+| AlbumDB - Take On The Seas | 254-302 Hz, -0.52..-0.12 | +11.5 / -7.6 | +18.8 / -10.1 | +8.8 / +12.0, yes | Box 1: 254 Hz - 302 Hz, stereo L 52% to L 12% / About +11 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Narrow but full: use it as it is. An octave wider: about +8 dB |
+| MedleyDB - Liz Nelson - Rainfall | 92-117 Hz, -0.20..0.04 | +28.3 / -8.0 | +29.7 / -9.7 | +13.6 / +13.2, yes | Box 1: 92 Hz - 117 Hz, stereo L 20% to R 4% / About +28 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Narrow but full: use it as it is. An octave wider: about +20 dB |
+| Surplus Stems - Harkee | 349-932 Hz, -0.12..0.12 | +8.7 / -7.0 | +8.4 / -6.7 | +8.0 / +9.0, no | Box 1: 349 Hz - 932 Hz, stereo L 12% to R 12% / About +9 dB guitar over the rest; keeps its tone / Keeps -7 dB of the guitar (-9 dB or better sounds full) / Narrow but full: use it as it is |
+| Surplus Stems - Lunar Yank | 605-3729 Hz, -1.00..1.00 | +16.2 / -7.7 | +8.4 / -7.4 | +12.5 / +6.1, yes | Box 1: 605 Hz - 3.73 kHz, the whole stereo width / About +16 dB guitar over the rest; keeps its tone / Keeps -8 dB of the guitar (-9 dB or better sounds full) / Use it as it is. An octave wider: about +14 dB |
+
+## Widening against the truth
+
+| excerpt | +3 st | +6 st | +12 st | +24 st |
+|---|---|---|---|---|
+| AlbumDB - An Evening To Myself | est +7.1, true +9.5 (drop -0.5), - | est +7.0, true +9.6 (drop -0.6), - | est +7.0, true +9.7 (drop -0.7), - | est +7.0, true +9.6 (drop -0.6), - |
+| AlbumDB - Diva | est +7.1, true +8.9 (drop +0.0), - | est +6.9, true +8.6 (drop +0.4), - | est +6.7, true +8.3 (drop +0.6), - | est +6.1, true +8.4 (drop +0.5), - |
+| AlbumDB - Extraordinary | est +5.2, true +7.5 (drop +1.0), - | est +4.7, true +6.4 (drop +2.1), - | est +3.5, true +3.4 (drop +5.1), - | est +1.6, true +1.1 (drop +7.4), WARNED |
+| AlbumDB - Great British Summer | est +11.7, true +14.9 (drop -0.1), - | est +11.6, true +14.8 (drop -0.0), - | est +11.5, true +14.6 (drop +0.2), - | est +10.7, true +12.9 (drop +1.9), - |
+| AlbumDB - It Aint Easy (To Mend A Heart) | est +10.0, true +7.6 (drop -1.1), - | est +8.1, true +7.4 (drop -0.9), WARNED | est +5.6, true +5.3 (drop +1.1), WARNED | est +3.1, true +3.2 (drop +3.3), WARNED |
+| AlbumDB - Karma | est +9.5, true +7.9 (drop -0.7), - | est +6.9, true +5.4 (drop +1.8), WARNED | est +1.8, true -0.3 (drop +7.5), WARNED | est -0.2, true -2.1 (drop +9.3), WARNED |
+| AlbumDB - Let The Light In | est +9.4, true +9.1 (drop +0.5), - | est +9.0, true +8.5 (drop +1.1), - | est +7.8, true +6.9 (drop +2.7), - | est +5.7, true +4.1 (drop +5.4), WARNED |
+| AlbumDB - Magistrates | est +6.5, true +12.8 (drop -0.4), - | est +6.4, true +12.7 (drop -0.3), - | est +6.2, true +12.7 (drop -0.3), - | est +6.3, true +12.5 (drop -0.1), - |
+| AlbumDB - No More Mr Nice Guy | est +8.5, true +10.3 (drop +0.5), - | est +8.2, true +9.9 (drop +0.8), - | est +6.9, true +9.2 (drop +1.5), - | est +5.6, true +8.3 (drop +2.5), WARNED |
+| AlbumDB - Take On The Seas | est +10.3, true +14.8 (drop +4.0), - | est +9.7, true +13.3 (drop +5.5), - | est +8.8, true +12.0 (drop +6.8), WARNED | est +8.1, true +10.7 (drop +8.1), WARNED |
+| MedleyDB - Liz Nelson - Rainfall | est +23.3, true +30.2 (drop -0.5), WARNED | est +19.1, true +29.9 (drop -0.2), WARNED | est +13.6, true +13.2 (drop +16.5), WARNED | est +6.6, true +5.9 (drop +23.7), WARNED |
+| Surplus Stems - Harkee | est +8.7, true +8.6 (drop -0.2), - | est +8.7, true +8.8 (drop -0.4), - | est +8.0, true +9.0 (drop -0.6), - | est +7.4, true +8.4 (drop +0.0), - |
+| Surplus Stems - Lunar Yank | est +15.5, true +7.6 (drop +0.8), - | est +14.6, true +7.0 (drop +1.4), - | est +12.5, true +6.1 (drop +2.3), WARNED | est +11.0, true +5.5 (drop +2.9), WARNED |

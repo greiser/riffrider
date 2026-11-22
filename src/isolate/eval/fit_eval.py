@@ -92,6 +92,8 @@ Usage:  evalvenv\\Scripts\\python.exe src\\isolate\\eval\\fit_eval.py --exe buil
             --cache <private RIFFRIDER_CACHE with the models junction> --out src\\isolate\\eval\\results
 """
 import argparse, json, os, shutil, subprocess, tempfile, time
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # map_pixels next to it, also under python -I
 import librosa
 import numpy as np
 import soundfile as sf

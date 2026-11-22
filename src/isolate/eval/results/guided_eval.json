@@ -1,0 +1,8530 @@
+[
+ {
+  "track": "AlbumDB - An Evening To Myself",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 165 Hz - 906 Hz, stereo R 12% to R 76%",
+     "About +7 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Use it as it is"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +7 dB guitar over the rest, keeps its tone (-8 dB)",
+     "165 Hz - 906 Hz, stereo R 12% to R 76%. Use it as it is"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     164.814,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 164.8138,
+      "highHz": 905.786,
+      "panLo": 0.12,
+      "panHi": 0.76,
+      "gainDb": 7.267,
+      "keepDb": -8.42
+     },
+     "warning": false,
+     "nowGainDb": 7.267,
+     "nowKeepDb": -8.42
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     164.814,
+     1760.0,
+     0.12,
+     0.76
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 164.8138,
+      "highHz": 1760.0,
+      "panLo": 0.12,
+      "panHi": 0.76,
+      "gainDb": 7.026,
+      "keepDb": -7.591
+     },
+     "warning": false,
+     "nowGainDb": 7.026,
+     "nowKeepDb": -7.591
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     164.814,
+     1760.0,
+     0.12,
+     0.76
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 164.8138,
+      "highHz": 1760.0,
+      "panLo": 0.12,
+      "panHi": 0.76,
+      "gainDb": 7.026,
+      "keepDb": -7.591
+     },
+     "warning": false,
+     "nowGainDb": 7.026,
+     "nowKeepDb": -7.591
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     164.814,
+     1760.0,
+     0.12,
+     0.76
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 164.8138,
+      "highHz": 1760.0,
+      "panLo": 0.12,
+      "panHi": 0.76,
+      "gainDb": 7.026,
+      "keepDb": -7.591
+     },
+     "warning": false,
+     "nowGainDb": 7.026,
+     "nowKeepDb": -7.591
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     164.814,
+     1760.0,
+     0.12,
+     0.76
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 164.8138,
+      "highHz": 1760.0,
+      "panLo": 0.12,
+      "panHi": 0.76,
+      "gainDb": 7.026,
+      "keepDb": -7.591
+     },
+     "warning": false,
+     "nowGainDb": 7.026,
+     "nowKeepDb": -7.591
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     164.814,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 164.8138,
+      "highHz": 905.786,
+      "panLo": 0.12,
+      "panHi": 0.76,
+      "gainDb": 7.267,
+      "keepDb": -8.42
+     },
+     "warning": false,
+     "nowGainDb": 7.267,
+     "nowKeepDb": -8.42
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     164.814,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 164.8138,
+     "highHz": 905.786,
+     "panLo": 0.12,
+     "panHi": 0.76,
+     "gainDb": 7.267,
+     "keepDb": -8.42,
+     "widerGainDb": 6.104,
+     "widerKeepDb": -7.406,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 164.8138,
+      "highHz": 905.786,
+      "panLo": 0.12,
+      "panHi": 0.76,
+      "gainDb": 7.267,
+      "keepDb": -8.42
+     },
+     "warning": false,
+     "nowGainDb": 7.267,
+     "nowKeepDb": -8.42
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 164.8138,
+   "highHz": 905.786,
+   "panLo": 0.12,
+   "panHi": 0.76,
+   "gainDb": 7.267,
+   "keepDb": -8.42,
+   "widerGainDb": 6.104,
+   "widerKeepDb": -7.406,
+   "hasWider": false
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 8.995759441856967,
+   "keep": -7.308457249921184,
+   "sisdr": -5.797926859849926
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     164.814,
+     1046.502,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 7.059,
+    "estKeepDb": -7.971,
+    "refGainDb": 7.059,
+    "true": {
+     "grr_gain": 9.540969032763064,
+     "keep": -6.570714064081073,
+     "sisdr": -5.136247354264489
+    },
+    "true_drop": -0.5452095909060972,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     164.814,
+     1244.508,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 7.014,
+    "estKeepDb": -7.745,
+    "refGainDb": 7.014,
+    "true": {
+     "grr_gain": 9.631782016079729,
+     "keep": -6.383992235784225,
+     "sisdr": -4.954020954101022
+    },
+    "true_drop": -0.6360225742227623,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     164.814,
+     1760.0,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 7.026,
+    "estKeepDb": -7.591,
+    "refGainDb": 7.026,
+    "true": {
+     "grr_gain": 9.68465856246259,
+     "keep": -6.245198052953354,
+     "sisdr": -4.791339195209931
+    },
+    "true_drop": -0.6888991206056225,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     164.814,
+     3520.0,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 6.951,
+    "estKeepDb": -7.55,
+    "refGainDb": 6.951,
+    "true": {
+     "grr_gain": 9.61649925875317,
+     "keep": -6.191908139333808,
+     "sisdr": -4.736558123442593
+    },
+    "true_drop": -0.6207398168962026,
+    "lets_band_in": false
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - Diva",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 208 Hz - 539 Hz, stereo L 100% to L 12%",
+     "About +7 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Use it as it is. An octave wider: about +5 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +7 dB guitar over the rest, keeps its tone (-8 dB)",
+     "208 Hz - 539 Hz, stereo L 100% to L 12%. Use it as it is. An octave wider: about +5 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     207.652,
+     538.584,
+     -1.0,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 207.6523,
+      "highHz": 538.5836,
+      "panLo": -1.0,
+      "panHi": -0.12,
+      "gainDb": 7.125,
+      "keepDb": -8.255
+     },
+     "warning": false,
+     "nowGainDb": 7.125,
+     "nowKeepDb": -8.255
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     207.652,
+     1046.502,
+     -1.0,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 207.6523,
+      "highHz": 1046.5023,
+      "panLo": -1.0,
+      "panHi": -0.12,
+      "gainDb": 6.682,
+      "keepDb": -7.763
+     },
+     "warning": false,
+     "nowGainDb": 6.682,
+     "nowKeepDb": -7.763
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     207.652,
+     1046.502,
+     -1.0,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 207.6523,
+      "highHz": 1046.5023,
+      "panLo": -1.0,
+      "panHi": -0.12,
+      "gainDb": 6.682,
+      "keepDb": -7.763
+     },
+     "warning": false,
+     "nowGainDb": 6.682,
+     "nowKeepDb": -7.763
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     207.652,
+     1046.502,
+     -1.0,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 207.6523,
+      "highHz": 1046.5023,
+      "panLo": -1.0,
+      "panHi": -0.12,
+      "gainDb": 6.682,
+      "keepDb": -7.763
+     },
+     "warning": false,
+     "nowGainDb": 6.682,
+     "nowKeepDb": -7.763
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     207.652,
+     1046.502,
+     -1.0,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 207.6523,
+      "highHz": 1046.5023,
+      "panLo": -1.0,
+      "panHi": -0.12,
+      "gainDb": 6.682,
+      "keepDb": -7.763
+     },
+     "warning": false,
+     "nowGainDb": 6.682,
+     "nowKeepDb": -7.763
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     207.652,
+     538.584,
+     -1.0,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 207.6523,
+      "highHz": 538.5836,
+      "panLo": -1.0,
+      "panHi": -0.12,
+      "gainDb": 7.125,
+      "keepDb": -8.255
+     },
+     "warning": false,
+     "nowGainDb": 7.125,
+     "nowKeepDb": -8.255
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     207.652,
+     538.584,
+     -1.0,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 207.6523,
+     "highHz": 538.5836,
+     "panLo": -1.0,
+     "panHi": -0.12,
+     "gainDb": 7.125,
+     "keepDb": -8.255,
+     "widerGainDb": 4.822,
+     "widerKeepDb": -6.615,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 207.6523,
+      "highHz": 538.5836,
+      "panLo": -1.0,
+      "panHi": -0.12,
+      "gainDb": 7.125,
+      "keepDb": -8.255
+     },
+     "warning": false,
+     "nowGainDb": 7.125,
+     "nowKeepDb": -8.255
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 207.6523,
+   "highHz": 538.5836,
+   "panLo": -1.0,
+   "panHi": -0.12,
+   "gainDb": 7.125,
+   "keepDb": -8.255,
+   "widerGainDb": 4.822,
+   "widerKeepDb": -6.615,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 8.937485015916073,
+   "keep": -9.06859150008912,
+   "sisdr": -8.508758131989172
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     207.652,
+     622.254,
+     -1.0,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 7.09,
+    "estKeepDb": -8.113,
+    "refGainDb": 7.09,
+    "true": {
+     "grr_gain": 8.904525554365053,
+     "keep": -8.9537685378123,
+     "sisdr": -8.448426536060905
+    },
+    "true_drop": 0.032959461551019587,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     207.652,
+     739.989,
+     -1.0,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 6.939,
+    "estKeepDb": -8.004,
+    "refGainDb": 6.939,
+    "true": {
+     "grr_gain": 8.58612051709603,
+     "keep": -8.924561450704378,
+     "sisdr": -8.569742216933184
+    },
+    "true_drop": 0.3513644988200433,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     207.652,
+     1046.502,
+     -1.0,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 6.682,
+    "estKeepDb": -7.763,
+    "refGainDb": 6.682,
+    "true": {
+     "grr_gain": 8.31800637444831,
+     "keep": -8.663820794656013,
+     "sisdr": -8.429629679082304
+    },
+    "true_drop": 0.6194786414677633,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     207.652,
+     2093.005,
+     -1.0,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 6.095,
+    "estKeepDb": -7.039,
+    "refGainDb": 7.125,
+    "true": {
+     "grr_gain": 8.41664589143344,
+     "keep": -7.495067305478744,
+     "sisdr": -7.20282665338328
+    },
+    "true_drop": 0.5208391244826327,
+    "lets_band_in": false
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - Extraordinary",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 233 Hz - 302 Hz, stereo L 52% to R 28%",
+     "About +6 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Narrow but full: use it as it is. An octave wider: about +4 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +6 dB guitar over the rest, keeps its tone (-8 dB)",
+     "233 Hz - 302 Hz, stereo L 52% to R 28%. Narrow but full: use it as it is. An octave wider: about +4 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     302.27,
+     -0.52,
+     0.28
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": 0.28,
+      "gainDb": 5.968,
+      "keepDb": -7.516
+     },
+     "warning": false,
+     "nowGainDb": 5.968,
+     "nowKeepDb": -7.516
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     587.33,
+     -0.52,
+     0.28
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": 0.28,
+      "gainDb": 5.968,
+      "keepDb": -7.516
+     },
+     "warning": false,
+     "nowGainDb": 3.547,
+     "nowKeepDb": -4.512
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     587.33,
+     -0.52,
+     0.28
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": 0.28,
+      "gainDb": 5.968,
+      "keepDb": -7.516
+     },
+     "warning": false,
+     "nowGainDb": 3.547,
+     "nowKeepDb": -4.512
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     622.254,
+     -0.52,
+     0.28
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": 0.28,
+      "gainDb": 5.968,
+      "keepDb": -7.516
+     },
+     "warning": true,
+     "nowGainDb": 3.234,
+     "nowKeepDb": -4.18
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     233.082,
+     587.33,
+     -0.52,
+     0.28
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": 0.28,
+      "gainDb": 5.968,
+      "keepDb": -7.516
+     },
+     "warning": false,
+     "nowGainDb": 3.547,
+     "nowKeepDb": -4.512
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     233.082,
+     302.27,
+     -0.52,
+     0.28
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": 0.28,
+      "gainDb": 5.968,
+      "keepDb": -7.516
+     },
+     "warning": false,
+     "nowGainDb": 5.968,
+     "nowKeepDb": -7.516
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     302.27,
+     -0.52,
+     0.28
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": 0.28,
+     "gainDb": 5.968,
+     "keepDb": -7.516,
+     "widerGainDb": 3.784,
+     "widerKeepDb": -3.459,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": 0.28,
+      "gainDb": 5.968,
+      "keepDb": -7.516
+     },
+     "warning": false,
+     "nowGainDb": 5.968,
+     "nowKeepDb": -7.516
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 233.0819,
+   "highHz": 302.2698,
+   "panLo": -0.52,
+   "panHi": 0.28,
+   "gainDb": 5.968,
+   "keepDb": -7.516,
+   "widerGainDb": 3.784,
+   "widerKeepDb": -3.459,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 8.501210147863945,
+   "keep": -6.442691577125501,
+   "sisdr": -7.448626035913639
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     233.082,
+     349.228,
+     -0.52,
+     0.28
+    ],
+    "warning": false,
+    "estGainDb": 5.213,
+    "estKeepDb": -6.68,
+    "refGainDb": 5.213,
+    "true": {
+     "grr_gain": 7.534728541131359,
+     "keep": -5.737252285601304,
+     "sisdr": -7.732964641989598
+    },
+    "true_drop": 0.9664816067325868,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     233.082,
+     415.305,
+     -0.52,
+     0.28
+    ],
+    "warning": false,
+    "estGainDb": 4.677,
+    "estKeepDb": -5.928,
+    "refGainDb": 5.968,
+    "true": {
+     "grr_gain": 6.384721059177853,
+     "keep": -5.388980121302831,
+     "sisdr": -8.30404833832665
+    },
+    "true_drop": 2.1164890886860928,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     233.082,
+     587.33,
+     -0.52,
+     0.28
+    ],
+    "warning": false,
+    "estGainDb": 3.547,
+    "estKeepDb": -4.512,
+    "refGainDb": 5.968,
+    "true": {
+     "grr_gain": 3.3637542055592533,
+     "keep": -4.720053984338948,
+     "sisdr": -10.101950206181712
+    },
+    "true_drop": 5.137455942304692,
+    "lets_band_in": true
+   },
+   {
+    "semis": 24,
+    "region": [
+     233.082,
+     1174.659,
+     -0.52,
+     0.28
+    ],
+    "warning": true,
+    "estGainDb": 1.616,
+    "estKeepDb": -2.831,
+    "refGainDb": 5.968,
+    "true": {
+     "grr_gain": 1.131777281760158,
+     "keep": -3.262466887942902,
+     "sisdr": -10.75547806671992
+    },
+    "true_drop": 7.369432866103788,
+    "lets_band_in": true
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - Great British Summer",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 349 Hz - 2.49 kHz, stereo L 100% to L 20%",
+     "About +12 dB guitar over the rest; keeps its tone",
+     "Keeps -9 dB of the guitar (-9 dB or better sounds full)",
+     "Use it as it is"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +12 dB guitar over the rest, keeps its tone (-9 dB)",
+     "349 Hz - 2.49 kHz, stereo L 100% to L 20%. Use it as it is"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     2489.016,
+     -1.0,
+     -0.2
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 2489.0159,
+      "panLo": -1.0,
+      "panHi": -0.2,
+      "gainDb": 11.706,
+      "keepDb": -8.543
+     },
+     "warning": false,
+     "nowGainDb": 11.706,
+     "nowKeepDb": -8.543
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     4978.032,
+     -1.0,
+     -0.2
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 4978.0317,
+      "panLo": -1.0,
+      "panHi": -0.2,
+      "gainDb": 11.472,
+      "keepDb": -8.268
+     },
+     "warning": false,
+     "nowGainDb": 11.472,
+     "nowKeepDb": -8.268
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     4978.032,
+     -1.0,
+     -0.2
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 4978.0317,
+      "panLo": -1.0,
+      "panHi": -0.2,
+      "gainDb": 11.472,
+      "keepDb": -8.268
+     },
+     "warning": false,
+     "nowGainDb": 11.472,
+     "nowKeepDb": -8.268
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     4978.032,
+     -1.0,
+     -0.2
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 4978.0317,
+      "panLo": -1.0,
+      "panHi": -0.2,
+      "gainDb": 11.472,
+      "keepDb": -8.268
+     },
+     "warning": false,
+     "nowGainDb": 11.472,
+     "nowKeepDb": -8.268
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     349.228,
+     4978.032,
+     -1.0,
+     -0.2
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 4978.0317,
+      "panLo": -1.0,
+      "panHi": -0.2,
+      "gainDb": 11.472,
+      "keepDb": -8.268
+     },
+     "warning": false,
+     "nowGainDb": 11.472,
+     "nowKeepDb": -8.268
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     349.228,
+     2489.016,
+     -1.0,
+     -0.2
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 2489.0159,
+      "panLo": -1.0,
+      "panHi": -0.2,
+      "gainDb": 11.706,
+      "keepDb": -8.543
+     },
+     "warning": false,
+     "nowGainDb": 11.706,
+     "nowKeepDb": -8.543
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     2489.016,
+     -1.0,
+     -0.2
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 2489.0159,
+     "panLo": -1.0,
+     "panHi": -0.2,
+     "gainDb": 11.706,
+     "keepDb": -8.543,
+     "widerGainDb": 11.553,
+     "widerKeepDb": -7.474,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 2489.0159,
+      "panLo": -1.0,
+      "panHi": -0.2,
+      "gainDb": 11.706,
+      "keepDb": -8.543
+     },
+     "warning": false,
+     "nowGainDb": 11.706,
+     "nowKeepDb": -8.543
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 349.2282,
+   "highHz": 2489.0159,
+   "panLo": -1.0,
+   "panHi": -0.2,
+   "gainDb": 11.706,
+   "keepDb": -8.543,
+   "widerGainDb": 11.553,
+   "widerKeepDb": -7.474,
+   "hasWider": false
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 14.798987357344231,
+   "keep": -10.622919224087877,
+   "sisdr": -8.997525041320545
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     349.228,
+     2959.955,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 11.682,
+    "estKeepDb": -8.39,
+    "refGainDb": 11.682,
+    "true": {
+     "grr_gain": 14.861700005159097,
+     "keep": -10.437939188792038,
+     "sisdr": -8.778615105558472
+    },
+    "true_drop": -0.06271264781486607,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     349.228,
+     3520.0,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 11.621,
+    "estKeepDb": -8.296,
+    "refGainDb": 11.621,
+    "true": {
+     "grr_gain": 14.810137484972305,
+     "keep": -10.31888597887191,
+     "sisdr": -8.726981798859535
+    },
+    "true_drop": -0.011150127628074102,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     349.228,
+     4978.032,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 11.472,
+    "estKeepDb": -8.268,
+    "refGainDb": 11.472,
+    "true": {
+     "grr_gain": 14.566020071673279,
+     "keep": -10.247806204535745,
+     "sisdr": -8.734555898525118
+    },
+    "true_drop": 0.23296728567095215,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     349.228,
+     9956.063,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 10.706,
+    "estKeepDb": -8.266,
+    "refGainDb": 11.706,
+    "true": {
+     "grr_gain": 12.893843299967264,
+     "keep": -10.169040197864685,
+     "sisdr": -9.223432482078064
+    },
+    "true_drop": 1.9051440573769671,
+    "lets_band_in": false
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 143 Hz - 185 Hz, stereo R 4% to R 92%",
+     "About +11 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Narrow but full: use it as it is. An octave wider: about +8 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +11 dB guitar over the rest, keeps its tone (-8 dB)",
+     "143 Hz - 185 Hz, stereo R 4% to R 92%. Narrow but full: use it as it is. An octave wider: about +8 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     142.652,
+     184.997,
+     0.04,
+     0.92
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 142.6524,
+      "highHz": 184.9972,
+      "panLo": 0.04,
+      "panHi": 0.92,
+      "gainDb": 11.294,
+      "keepDb": -8.398
+     },
+     "warning": false,
+     "nowGainDb": 11.294,
+     "nowKeepDb": -8.398
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     142.652,
+     369.994,
+     0.04,
+     0.92
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 142.6524,
+      "highHz": 184.9972,
+      "panLo": 0.04,
+      "panHi": 0.92,
+      "gainDb": 11.294,
+      "keepDb": -8.398
+     },
+     "warning": true,
+     "nowGainDb": 5.617,
+     "nowKeepDb": -4.574
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     142.652,
+     369.994,
+     0.04,
+     0.92
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 142.6524,
+      "highHz": 184.9972,
+      "panLo": 0.04,
+      "panHi": 0.92,
+      "gainDb": 11.294,
+      "keepDb": -8.398
+     },
+     "warning": true,
+     "nowGainDb": 5.617,
+     "nowKeepDb": -4.574
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     142.652,
+     369.994,
+     0.04,
+     0.92
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 142.6524,
+      "highHz": 184.9972,
+      "panLo": 0.04,
+      "panHi": 0.92,
+      "gainDb": 11.294,
+      "keepDb": -8.398
+     },
+     "warning": true,
+     "nowGainDb": 5.617,
+     "nowKeepDb": -4.574
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     142.652,
+     369.994,
+     0.04,
+     0.92
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 142.6524,
+      "highHz": 184.9972,
+      "panLo": 0.04,
+      "panHi": 0.92,
+      "gainDb": 11.294,
+      "keepDb": -8.398
+     },
+     "warning": true,
+     "nowGainDb": 5.617,
+     "nowKeepDb": -4.574
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     142.652,
+     184.997,
+     0.04,
+     0.92
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 142.6524,
+      "highHz": 184.9972,
+      "panLo": 0.04,
+      "panHi": 0.92,
+      "gainDb": 11.294,
+      "keepDb": -8.398
+     },
+     "warning": false,
+     "nowGainDb": 11.294,
+     "nowKeepDb": -8.398
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     142.652,
+     184.997,
+     0.04,
+     0.92
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 142.6524,
+     "highHz": 184.9972,
+     "panLo": 0.04,
+     "panHi": 0.92,
+     "gainDb": 11.294,
+     "keepDb": -8.398,
+     "widerGainDb": 7.521,
+     "widerKeepDb": -4.633,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 142.6524,
+      "highHz": 184.9972,
+      "panLo": 0.04,
+      "panHi": 0.92,
+      "gainDb": 11.294,
+      "keepDb": -8.398
+     },
+     "warning": false,
+     "nowGainDb": 11.294,
+     "nowKeepDb": -8.398
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 142.6524,
+   "highHz": 184.9972,
+   "panLo": 0.04,
+   "panHi": 0.92,
+   "gainDb": 11.294,
+   "keepDb": -8.398,
+   "widerGainDb": 7.521,
+   "widerKeepDb": -4.633,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 6.465903150927572,
+   "keep": -9.531387182826293,
+   "sisdr": -7.401139244746949
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     142.652,
+     220.0,
+     0.04,
+     0.92
+    ],
+    "warning": false,
+    "estGainDb": 10.048,
+    "estKeepDb": -6.932,
+    "refGainDb": 11.294,
+    "true": {
+     "grr_gain": 7.589078445007038,
+     "keep": -5.97380204036882,
+     "sisdr": -4.246251813303613
+    },
+    "true_drop": -1.1231752940794664,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     142.652,
+     261.626,
+     0.04,
+     0.92
+    ],
+    "warning": true,
+    "estGainDb": 8.058,
+    "estKeepDb": -5.937,
+    "refGainDb": 11.294,
+    "true": {
+     "grr_gain": 7.375456770326895,
+     "keep": -5.034986963450584,
+     "sisdr": -3.6594955452319624
+    },
+    "true_drop": -0.9095536193993237,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     142.652,
+     369.994,
+     0.04,
+     0.92
+    ],
+    "warning": true,
+    "estGainDb": 5.617,
+    "estKeepDb": -4.574,
+    "refGainDb": 11.294,
+    "true": {
+     "grr_gain": 5.349733461074794,
+     "keep": -3.870566493594167,
+     "sisdr": -3.21620345623524
+    },
+    "true_drop": 1.1161696898527778,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     142.652,
+     739.989,
+     0.04,
+     0.92
+    ],
+    "warning": true,
+    "estGainDb": 3.132,
+    "estKeepDb": -4.306,
+    "refGainDb": 11.294,
+    "true": {
+     "grr_gain": 3.163974056917561,
+     "keep": -3.658217973608498,
+     "sisdr": -4.283421001175073
+    },
+    "true_drop": 3.301929094010011,
+    "lets_band_in": true
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - Karma",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 254 Hz - 302 Hz, stereo L 100% to R 52%",
+     "About +10 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Narrow but full: use it as it is. An octave wider: about +7 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +10 dB guitar over the rest, keeps its tone (-8 dB)",
+     "254 Hz - 302 Hz, stereo L 100% to R 52%. Narrow but full: use it as it is. An octave wider: about +7 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     302.27,
+     -1.0,
+     0.52
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -1.0,
+      "panHi": 0.52,
+      "gainDb": 10.364,
+      "keepDb": -7.591
+     },
+     "warning": false,
+     "nowGainDb": 10.364,
+     "nowKeepDb": -7.591
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     587.33,
+     -1.0,
+     0.52
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -1.0,
+      "panHi": 0.52,
+      "gainDb": 10.364,
+      "keepDb": -7.591
+     },
+     "warning": true,
+     "nowGainDb": 1.805,
+     "nowKeepDb": -5.139
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     587.33,
+     -1.0,
+     0.52
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -1.0,
+      "panHi": 0.52,
+      "gainDb": 10.364,
+      "keepDb": -7.591
+     },
+     "warning": true,
+     "nowGainDb": 1.805,
+     "nowKeepDb": -5.139
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     622.254,
+     -1.0,
+     0.52
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -1.0,
+      "panHi": 0.52,
+      "gainDb": 10.364,
+      "keepDb": -7.591
+     },
+     "warning": true,
+     "nowGainDb": 1.398,
+     "nowKeepDb": -5.104
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     254.178,
+     587.33,
+     -1.0,
+     0.52
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -1.0,
+      "panHi": 0.52,
+      "gainDb": 10.364,
+      "keepDb": -7.591
+     },
+     "warning": true,
+     "nowGainDb": 1.805,
+     "nowKeepDb": -5.139
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     254.178,
+     302.27,
+     -1.0,
+     0.52
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -1.0,
+      "panHi": 0.52,
+      "gainDb": 10.364,
+      "keepDb": -7.591
+     },
+     "warning": false,
+     "nowGainDb": 10.364,
+     "nowKeepDb": -7.591
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     302.27,
+     -1.0,
+     0.52
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -1.0,
+     "panHi": 0.52,
+     "gainDb": 10.364,
+     "keepDb": -7.591,
+     "widerGainDb": 6.967,
+     "widerKeepDb": -0.581,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -1.0,
+      "panHi": 0.52,
+      "gainDb": 10.364,
+      "keepDb": -7.591
+     },
+     "warning": false,
+     "nowGainDb": 10.364,
+     "nowKeepDb": -7.591
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 254.1776,
+   "highHz": 302.2698,
+   "panLo": -1.0,
+   "panHi": 0.52,
+   "gainDb": 10.364,
+   "keepDb": -7.591,
+   "widerGainDb": 6.967,
+   "widerKeepDb": -0.581,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 7.191067170577946,
+   "keep": -10.683341769037293,
+   "sisdr": -8.78754338799249
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     254.178,
+     349.228,
+     -1.0,
+     0.52
+    ],
+    "warning": false,
+    "estGainDb": 9.477,
+    "estKeepDb": -6.149,
+    "refGainDb": 9.477,
+    "true": {
+     "grr_gain": 7.936626741922044,
+     "keep": -8.206915428606834,
+     "sisdr": -8.001027281071051
+    },
+    "true_drop": -0.7455595713440983,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     254.178,
+     415.305,
+     -1.0,
+     0.52
+    ],
+    "warning": true,
+    "estGainDb": 6.923,
+    "estKeepDb": -5.607,
+    "refGainDb": 10.364,
+    "true": {
+     "grr_gain": 5.3829677723254346,
+     "keep": -7.572758535708573,
+     "sisdr": -9.37867963286148
+    },
+    "true_drop": 1.8080993982525113,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     254.178,
+     587.33,
+     -1.0,
+     0.52
+    ],
+    "warning": true,
+    "estGainDb": 1.805,
+    "estKeepDb": -5.139,
+    "refGainDb": 10.364,
+    "true": {
+     "grr_gain": -0.3329609151318653,
+     "keep": -7.157604852210222,
+     "sisdr": -13.418282665104309
+    },
+    "true_drop": 7.524028085709811,
+    "lets_band_in": true
+   },
+   {
+    "semis": 24,
+    "region": [
+     254.178,
+     1174.659,
+     -1.0,
+     0.52
+    ],
+    "warning": true,
+    "estGainDb": -0.16,
+    "estKeepDb": -4.924,
+    "refGainDb": 10.364,
+    "true": {
+     "grr_gain": -2.0957347431773528,
+     "keep": -6.776983337701806,
+     "sisdr": -14.82397536491866
+    },
+    "true_drop": 9.286801913755298,
+    "lets_band_in": true
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - Let The Light In",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 1.76 kHz - 3.05 kHz, stereo L 76% to R 60%",
+     "About +10 dB guitar over the rest; keeps some of its tone",
+     "Keeps -10 dB of the guitar (-9 dB or better sounds full)",
+     "If it sounds thin, widen it a semitone at a time and watch the estimate"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: +10 dB over the rest, keeps some of its tone (-10 dB)",
+     "1.76 kHz - 3.05 kHz, stereo L 76% to R 60%. If it sounds thin, widen it a semitone at a time and watch the estimate"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     1760.0,
+     3046.689,
+     -0.76,
+     0.6
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 1760.0,
+      "highHz": 3046.6887,
+      "panLo": -0.76,
+      "panHi": 0.6,
+      "gainDb": 9.968,
+      "keepDb": -9.528
+     },
+     "warning": false,
+     "nowGainDb": 9.968,
+     "nowKeepDb": -9.528
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     1760.0,
+     5919.911,
+     -0.76,
+     0.6
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 1760.0,
+      "highHz": 3046.6887,
+      "panLo": -0.76,
+      "panHi": 0.6,
+      "gainDb": 9.968,
+      "keepDb": -9.528
+     },
+     "warning": false,
+     "nowGainDb": 7.837,
+     "nowKeepDb": -9.276
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     1760.0,
+     5919.911,
+     -0.76,
+     0.6
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 1760.0,
+      "highHz": 3046.6887,
+      "panLo": -0.76,
+      "panHi": 0.6,
+      "gainDb": 9.968,
+      "keepDb": -9.528
+     },
+     "warning": false,
+     "nowGainDb": 7.837,
+     "nowKeepDb": -9.276
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     1760.0,
+     6271.927,
+     -0.76,
+     0.6
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 1760.0,
+      "highHz": 3046.6887,
+      "panLo": -0.76,
+      "panHi": 0.6,
+      "gainDb": 9.968,
+      "keepDb": -9.528
+     },
+     "warning": false,
+     "nowGainDb": 7.577,
+     "nowKeepDb": -9.276
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     1760.0,
+     5919.911,
+     -0.76,
+     0.6
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 1760.0,
+      "highHz": 3046.6887,
+      "panLo": -0.76,
+      "panHi": 0.6,
+      "gainDb": 9.968,
+      "keepDb": -9.528
+     },
+     "warning": false,
+     "nowGainDb": 7.837,
+     "nowKeepDb": -9.276
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     1760.0,
+     3046.689,
+     -0.76,
+     0.6
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 1760.0,
+      "highHz": 3046.6887,
+      "panLo": -0.76,
+      "panHi": 0.6,
+      "gainDb": 9.968,
+      "keepDb": -9.528
+     },
+     "warning": false,
+     "nowGainDb": 9.968,
+     "nowKeepDb": -9.528
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     1760.0,
+     3046.689,
+     -0.76,
+     0.6
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 1760.0,
+     "highHz": 3046.6887,
+     "panLo": -0.76,
+     "panHi": 0.6,
+     "gainDb": 9.968,
+     "keepDb": -9.528,
+     "widerGainDb": 6.963,
+     "widerKeepDb": -8.144,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 1760.0,
+      "highHz": 3046.6887,
+      "panLo": -0.76,
+      "panHi": 0.6,
+      "gainDb": 9.968,
+      "keepDb": -9.528
+     },
+     "warning": false,
+     "nowGainDb": 9.968,
+     "nowKeepDb": -9.528
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 1760.0,
+   "highHz": 3046.6887,
+   "panLo": -0.76,
+   "panHi": 0.6,
+   "gainDb": 9.968,
+   "keepDb": -9.528,
+   "widerGainDb": 6.963,
+   "widerKeepDb": -8.144,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 9.575682089961509,
+   "keep": -11.555973943226444,
+   "sisdr": -12.975309739637698
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     1760.0,
+     3520.0,
+     -0.76,
+     0.6
+    ],
+    "warning": false,
+    "estGainDb": 9.438,
+    "estKeepDb": -9.332,
+    "refGainDb": 9.438,
+    "true": {
+     "grr_gain": 9.086243930292685,
+     "keep": -11.264466928834471,
+     "sisdr": -13.115347191936905
+    },
+    "true_drop": 0.48943815966882376,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     1760.0,
+     4186.009,
+     -0.76,
+     0.6
+    ],
+    "warning": false,
+    "estGainDb": 9.006,
+    "estKeepDb": -9.293,
+    "refGainDb": 9.006,
+    "true": {
+     "grr_gain": 8.493019180981527,
+     "keep": -11.152069052323824,
+     "sisdr": -13.37291378251078
+    },
+    "true_drop": 1.082662908979982,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     1760.0,
+     5919.911,
+     -0.76,
+     0.6
+    ],
+    "warning": false,
+    "estGainDb": 7.837,
+    "estKeepDb": -9.276,
+    "refGainDb": 9.968,
+    "true": {
+     "grr_gain": 6.856726638402231,
+     "keep": -11.13939770209482,
+     "sisdr": -14.384934947434296
+    },
+    "true_drop": 2.718955451559278,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     1760.0,
+     11839.822,
+     -0.76,
+     0.6
+    ],
+    "warning": true,
+    "estGainDb": 5.697,
+    "estKeepDb": -9.275,
+    "refGainDb": 9.968,
+    "true": {
+     "grr_gain": 4.126294623960741,
+     "keep": -11.132980507890178,
+     "sisdr": -16.378423434395998
+    },
+    "true_drop": 5.4493874660007675,
+    "lets_band_in": true
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - Magistrates",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 233 Hz - 698 Hz, stereo R 12% to R 84%",
+     "About +7 dB guitar over the rest; keeps its tone",
+     "Keeps -7 dB of the guitar (-9 dB or better sounds full)",
+     "Use it as it is"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +7 dB guitar over the rest, keeps its tone (-7 dB)",
+     "233 Hz - 698 Hz, stereo R 12% to R 84%. Use it as it is"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     698.456,
+     0.12,
+     0.84
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 698.4565,
+      "panLo": 0.12,
+      "panHi": 0.84,
+      "gainDb": 6.911,
+      "keepDb": -7.49
+     },
+     "warning": false,
+     "nowGainDb": 6.911,
+     "nowKeepDb": -7.49
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     1396.913,
+     0.12,
+     0.84
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 1396.9129,
+      "panLo": 0.12,
+      "panHi": 0.84,
+      "gainDb": 6.158,
+      "keepDb": -6.768
+     },
+     "warning": false,
+     "nowGainDb": 6.158,
+     "nowKeepDb": -6.768
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     1396.913,
+     0.12,
+     0.84
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 1396.9129,
+      "panLo": 0.12,
+      "panHi": 0.84,
+      "gainDb": 6.158,
+      "keepDb": -6.768
+     },
+     "warning": false,
+     "nowGainDb": 6.158,
+     "nowKeepDb": -6.768
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     1396.913,
+     0.12,
+     0.84
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 1396.9129,
+      "panLo": 0.12,
+      "panHi": 0.84,
+      "gainDb": 6.158,
+      "keepDb": -6.768
+     },
+     "warning": false,
+     "nowGainDb": 6.158,
+     "nowKeepDb": -6.768
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     233.082,
+     1396.913,
+     0.12,
+     0.84
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 1396.9129,
+      "panLo": 0.12,
+      "panHi": 0.84,
+      "gainDb": 6.158,
+      "keepDb": -6.768
+     },
+     "warning": false,
+     "nowGainDb": 6.158,
+     "nowKeepDb": -6.768
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     233.082,
+     698.456,
+     0.12,
+     0.84
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 698.4565,
+      "panLo": 0.12,
+      "panHi": 0.84,
+      "gainDb": 6.911,
+      "keepDb": -7.49
+     },
+     "warning": false,
+     "nowGainDb": 6.911,
+     "nowKeepDb": -7.49
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     233.082,
+     698.456,
+     0.12,
+     0.84
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 233.0819,
+     "highHz": 698.4565,
+     "panLo": 0.12,
+     "panHi": 0.84,
+     "gainDb": 6.911,
+     "keepDb": -7.49,
+     "widerGainDb": 6.203,
+     "widerKeepDb": -6.747,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 233.0819,
+      "highHz": 698.4565,
+      "panLo": 0.12,
+      "panHi": 0.84,
+      "gainDb": 6.911,
+      "keepDb": -7.49
+     },
+     "warning": false,
+     "nowGainDb": 6.911,
+     "nowKeepDb": -7.49
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 233.0819,
+   "highHz": 698.4565,
+   "panLo": 0.12,
+   "panHi": 0.84,
+   "gainDb": 6.911,
+   "keepDb": -7.49,
+   "widerGainDb": 6.203,
+   "widerKeepDb": -6.747,
+   "hasWider": false
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 12.387243076993379,
+   "keep": -5.864653689176028,
+   "sisdr": -4.7844256362434185
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     233.082,
+     830.609,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.543,
+    "estKeepDb": -7.269,
+    "refGainDb": 6.543,
+    "true": {
+     "grr_gain": 12.78508067705583,
+     "keep": -5.075733229294606,
+     "sisdr": -3.687404013096854
+    },
+    "true_drop": -0.39783760006245217,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     233.082,
+     987.767,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.397,
+    "estKeepDb": -6.961,
+    "refGainDb": 6.397,
+    "true": {
+     "grr_gain": 12.654891389416587,
+     "keep": -4.816445845565859,
+     "sisdr": -3.1345430813618713
+    },
+    "true_drop": -0.2676483124232085,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     233.082,
+     1396.913,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.158,
+    "estKeepDb": -6.768,
+    "refGainDb": 6.158,
+    "true": {
+     "grr_gain": 12.658856134473979,
+     "keep": -4.35139783390285,
+     "sisdr": -2.845797978993898
+    },
+    "true_drop": -0.27161305748060016,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     233.082,
+     2793.826,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.285,
+    "estKeepDb": -6.332,
+    "refGainDb": 6.285,
+    "true": {
+     "grr_gain": 12.5182090206173,
+     "keep": -4.031953138471306,
+     "sisdr": -2.450333392041425
+    },
+    "true_drop": -0.1309659436239219,
+    "lets_band_in": false
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - No More Mr Nice Guy",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 185 Hz - 302 Hz, stereo R 4% to R 68%",
+     "About +9 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Narrow but full: use it as it is. An octave wider: about +6 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +9 dB guitar over the rest, keeps its tone (-8 dB)",
+     "185 Hz - 302 Hz, stereo R 4% to R 68%. Narrow but full: use it as it is. An octave wider: about +6 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     184.997,
+     302.27,
+     0.04,
+     0.68
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 184.9972,
+      "highHz": 302.2698,
+      "panLo": 0.04,
+      "panHi": 0.68,
+      "gainDb": 8.858,
+      "keepDb": -7.904
+     },
+     "warning": false,
+     "nowGainDb": 8.858,
+     "nowKeepDb": -7.904
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     184.997,
+     587.33,
+     0.04,
+     0.68
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 184.9972,
+      "highHz": 302.2698,
+      "panLo": 0.04,
+      "panHi": 0.68,
+      "gainDb": 8.858,
+      "keepDb": -7.904
+     },
+     "warning": false,
+     "nowGainDb": 6.876,
+     "nowKeepDb": -6.947
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     184.997,
+     587.33,
+     0.04,
+     0.68
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 184.9972,
+      "highHz": 302.2698,
+      "panLo": 0.04,
+      "panHi": 0.68,
+      "gainDb": 8.858,
+      "keepDb": -7.904
+     },
+     "warning": false,
+     "nowGainDb": 6.876,
+     "nowKeepDb": -6.947
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     184.997,
+     622.254,
+     0.04,
+     0.68
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 184.9972,
+      "highHz": 302.2698,
+      "panLo": 0.04,
+      "panHi": 0.68,
+      "gainDb": 8.858,
+      "keepDb": -7.904
+     },
+     "warning": false,
+     "nowGainDb": 6.511,
+     "nowKeepDb": -6.899
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     184.997,
+     587.33,
+     0.04,
+     0.68
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 184.9972,
+      "highHz": 302.2698,
+      "panLo": 0.04,
+      "panHi": 0.68,
+      "gainDb": 8.858,
+      "keepDb": -7.904
+     },
+     "warning": false,
+     "nowGainDb": 6.876,
+     "nowKeepDb": -6.947
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     184.997,
+     302.27,
+     0.04,
+     0.68
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 184.9972,
+      "highHz": 302.2698,
+      "panLo": 0.04,
+      "panHi": 0.68,
+      "gainDb": 8.858,
+      "keepDb": -7.904
+     },
+     "warning": false,
+     "nowGainDb": 8.858,
+     "nowKeepDb": -7.904
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     184.997,
+     302.27,
+     0.04,
+     0.68
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 184.9972,
+     "highHz": 302.2698,
+     "panLo": 0.04,
+     "panHi": 0.68,
+     "gainDb": 8.858,
+     "keepDb": -7.904,
+     "widerGainDb": 6.2,
+     "widerKeepDb": -6.875,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 184.9972,
+      "highHz": 302.2698,
+      "panLo": 0.04,
+      "panHi": 0.68,
+      "gainDb": 8.858,
+      "keepDb": -7.904
+     },
+     "warning": false,
+     "nowGainDb": 8.858,
+     "nowKeepDb": -7.904
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 184.9972,
+   "highHz": 302.2698,
+   "panLo": 0.04,
+   "panHi": 0.68,
+   "gainDb": 8.858,
+   "keepDb": -7.904,
+   "widerGainDb": 6.2,
+   "widerKeepDb": -6.875,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 10.755606558313437,
+   "keep": -8.14512801170845,
+   "sisdr": -8.435473588648069
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     184.997,
+     349.228,
+     0.04,
+     0.68
+    ],
+    "warning": false,
+    "estGainDb": 8.473,
+    "estKeepDb": -7.309,
+    "refGainDb": 8.473,
+    "true": {
+     "grr_gain": 10.295011464463553,
+     "keep": -7.401774316780253,
+     "sisdr": -8.578759660092878
+    },
+    "true_drop": 0.46059509384988395,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     184.997,
+     415.305,
+     0.04,
+     0.68
+    ],
+    "warning": false,
+    "estGainDb": 8.199,
+    "estKeepDb": -7.189,
+    "refGainDb": 8.199,
+    "true": {
+     "grr_gain": 9.914068774147472,
+     "keep": -7.308644237865489,
+     "sisdr": -8.684283432493093
+    },
+    "true_drop": 0.8415377841659648,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     184.997,
+     587.33,
+     0.04,
+     0.68
+    ],
+    "warning": false,
+    "estGainDb": 6.876,
+    "estKeepDb": -6.947,
+    "refGainDb": 8.858,
+    "true": {
+     "grr_gain": 9.24134280653058,
+     "keep": -6.863175234822276,
+     "sisdr": -8.594167743421808
+    },
+    "true_drop": 1.514263751782856,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     184.997,
+     1174.659,
+     0.04,
+     0.68
+    ],
+    "warning": true,
+    "estGainDb": 5.575,
+    "estKeepDb": -6.369,
+    "refGainDb": 8.858,
+    "true": {
+     "grr_gain": 8.294738321429255,
+     "keep": -6.52495002402479,
+     "sisdr": -8.758847682526834
+    },
+    "true_drop": 2.460868236884181,
+    "lets_band_in": false
+   }
+  ]
+ },
+ {
+  "track": "AlbumDB - Take On The Seas",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 254 Hz - 302 Hz, stereo L 52% to L 12%",
+     "About +11 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Narrow but full: use it as it is. An octave wider: about +8 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +11 dB guitar over the rest, keeps its tone (-8 dB)",
+     "254 Hz - 302 Hz, stereo L 52% to L 12%. Narrow but full: use it as it is. An octave wider: about +8 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     302.27,
+     -0.52,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": -0.12,
+      "gainDb": 11.479,
+      "keepDb": -7.595
+     },
+     "warning": false,
+     "nowGainDb": 11.479,
+     "nowKeepDb": -7.595
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     587.33,
+     -0.52,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": -0.12,
+      "gainDb": 11.479,
+      "keepDb": -7.595
+     },
+     "warning": true,
+     "nowGainDb": 8.751,
+     "nowKeepDb": -6.203
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     587.33,
+     -0.52,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": -0.12,
+      "gainDb": 11.479,
+      "keepDb": -7.595
+     },
+     "warning": true,
+     "nowGainDb": 8.751,
+     "nowKeepDb": -6.203
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     622.254,
+     -0.52,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": -0.12,
+      "gainDb": 11.479,
+      "keepDb": -7.595
+     },
+     "warning": true,
+     "nowGainDb": 8.618,
+     "nowKeepDb": -6.16
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     254.178,
+     587.33,
+     -0.52,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": -0.12,
+      "gainDb": 11.479,
+      "keepDb": -7.595
+     },
+     "warning": true,
+     "nowGainDb": 8.751,
+     "nowKeepDb": -6.203
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     254.178,
+     302.27,
+     -0.52,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": -0.12,
+      "gainDb": 11.479,
+      "keepDb": -7.595
+     },
+     "warning": false,
+     "nowGainDb": 11.479,
+     "nowKeepDb": -7.595
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     254.178,
+     302.27,
+     -0.52,
+     -0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 254.1776,
+     "highHz": 302.2698,
+     "panLo": -0.52,
+     "panHi": -0.12,
+     "gainDb": 11.479,
+     "keepDb": -7.595,
+     "widerGainDb": 8.348,
+     "widerKeepDb": -5.631,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 254.1776,
+      "highHz": 302.2698,
+      "panLo": -0.52,
+      "panHi": -0.12,
+      "gainDb": 11.479,
+      "keepDb": -7.595
+     },
+     "warning": false,
+     "nowGainDb": 11.479,
+     "nowKeepDb": -7.595
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 254.1776,
+   "highHz": 302.2698,
+   "panLo": -0.52,
+   "panHi": -0.12,
+   "gainDb": 11.479,
+   "keepDb": -7.595,
+   "widerGainDb": 8.348,
+   "widerKeepDb": -5.631,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 18.819866411091063,
+   "keep": -10.071573224697158,
+   "sisdr": -6.883810501878784
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     254.178,
+     349.228,
+     -0.52,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 10.272,
+    "estKeepDb": -6.885,
+    "refGainDb": 11.479,
+    "true": {
+     "grr_gain": 14.78591572769326,
+     "keep": -9.308523824191216,
+     "sisdr": -6.526806636345775
+    },
+    "true_drop": 4.033950683397803,
+    "lets_band_in": true
+   },
+   {
+    "semis": 6,
+    "region": [
+     254.178,
+     415.305,
+     -0.52,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 9.713,
+    "estKeepDb": -6.386,
+    "refGainDb": 11.479,
+    "true": {
+     "grr_gain": 13.33851779483442,
+     "keep": -8.825341260591214,
+     "sisdr": -6.557140739296158
+    },
+    "true_drop": 5.481348616256643,
+    "lets_band_in": true
+   },
+   {
+    "semis": 12,
+    "region": [
+     254.178,
+     587.33,
+     -0.52,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 8.751,
+    "estKeepDb": -6.203,
+    "refGainDb": 11.479,
+    "true": {
+     "grr_gain": 12.026583037516495,
+     "keep": -8.569861612416648,
+     "sisdr": -6.6914162274140025
+    },
+    "true_drop": 6.7932833735745675,
+    "lets_band_in": true
+   },
+   {
+    "semis": 24,
+    "region": [
+     254.178,
+     1174.659,
+     -0.52,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 8.129,
+    "estKeepDb": -5.855,
+    "refGainDb": 11.479,
+    "true": {
+     "grr_gain": 10.720158525431494,
+     "keep": -8.26619134104066,
+     "sisdr": -6.795216055138815
+    },
+    "true_drop": 8.09970788565957,
+    "lets_band_in": true
+   }
+  ]
+ },
+ {
+  "track": "MedleyDB - Liz Nelson - Rainfall",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 92 Hz - 117 Hz, stereo L 20% to R 4%",
+     "About +28 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Narrow but full: use it as it is. An octave wider: about +20 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +28 dB guitar over the rest, keeps its tone (-8 dB)",
+     "92 Hz - 117 Hz, stereo L 20% to R 4%. Narrow but full: use it as it is. An octave wider: about +20 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     92.499,
+     116.541,
+     -0.2,
+     0.04
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 92.4986,
+      "highHz": 116.5409,
+      "panLo": -0.2,
+      "panHi": 0.04,
+      "gainDb": 28.271,
+      "keepDb": -8.0
+     },
+     "warning": false,
+     "nowGainDb": 28.271,
+     "nowKeepDb": -8.0
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     92.499,
+     233.082,
+     -0.2,
+     0.04
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 92.4986,
+      "highHz": 116.5409,
+      "panLo": -0.2,
+      "panHi": 0.04,
+      "gainDb": 28.271,
+      "keepDb": -8.0
+     },
+     "warning": true,
+     "nowGainDb": 13.631,
+     "nowKeepDb": -2.856
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     92.499,
+     233.082,
+     -0.2,
+     0.04
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 92.4986,
+      "highHz": 116.5409,
+      "panLo": -0.2,
+      "panHi": 0.04,
+      "gainDb": 28.271,
+      "keepDb": -8.0
+     },
+     "warning": true,
+     "nowGainDb": 13.631,
+     "nowKeepDb": -2.856
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     92.499,
+     233.082,
+     -0.2,
+     0.04
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 92.4986,
+      "highHz": 116.5409,
+      "panLo": -0.2,
+      "panHi": 0.04,
+      "gainDb": 28.271,
+      "keepDb": -8.0
+     },
+     "warning": true,
+     "nowGainDb": 13.631,
+     "nowKeepDb": -2.856
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     92.499,
+     233.082,
+     -0.2,
+     -0.071
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 92.4986,
+      "highHz": 116.5409,
+      "panLo": -0.2,
+      "panHi": 0.04,
+      "gainDb": 28.271,
+      "keepDb": -8.0
+     },
+     "warning": true,
+     "nowGainDb": 13.949,
+     "nowKeepDb": -7.746
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     92.499,
+     116.541,
+     -0.2,
+     0.04
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 92.4986,
+      "highHz": 116.5409,
+      "panLo": -0.2,
+      "panHi": 0.04,
+      "gainDb": 28.271,
+      "keepDb": -8.0
+     },
+     "warning": false,
+     "nowGainDb": 28.271,
+     "nowKeepDb": -8.0
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     92.499,
+     116.541,
+     -0.2,
+     0.04
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 92.4986,
+     "highHz": 116.5409,
+     "panLo": -0.2,
+     "panHi": 0.04,
+     "gainDb": 28.271,
+     "keepDb": -8.0,
+     "widerGainDb": 19.527,
+     "widerKeepDb": -3.924,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 92.4986,
+      "highHz": 116.5409,
+      "panLo": -0.2,
+      "panHi": 0.04,
+      "gainDb": 28.271,
+      "keepDb": -8.0
+     },
+     "warning": false,
+     "nowGainDb": 28.271,
+     "nowKeepDb": -8.0
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 92.4986,
+   "highHz": 116.5409,
+   "panLo": -0.2,
+   "panHi": 0.04,
+   "gainDb": 28.271,
+   "keepDb": -8.0,
+   "widerGainDb": 19.527,
+   "widerKeepDb": -3.924,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 29.659018986925137,
+   "keep": -9.66582696251493,
+   "sisdr": -2.7982346326158645
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     92.499,
+     138.591,
+     -0.2,
+     0.04
+    ],
+    "warning": true,
+    "estGainDb": 23.305,
+    "estKeepDb": -6.853,
+    "refGainDb": 28.271,
+    "true": {
+     "grr_gain": 30.184343111624617,
+     "keep": -8.300108581803844,
+     "sisdr": -2.2372531276637924
+    },
+    "true_drop": -0.5253241246994804,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     92.499,
+     164.814,
+     -0.2,
+     0.04
+    ],
+    "warning": true,
+    "estGainDb": 19.104,
+    "estKeepDb": -5.502,
+    "refGainDb": 28.271,
+    "true": {
+     "grr_gain": 29.90111245176307,
+     "keep": -7.052778793720788,
+     "sisdr": -0.7575271512749038
+    },
+    "true_drop": -0.24209346483793226,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     92.499,
+     233.082,
+     -0.2,
+     0.04
+    ],
+    "warning": true,
+    "estGainDb": 13.631,
+    "estKeepDb": -2.856,
+    "refGainDb": 28.271,
+    "true": {
+     "grr_gain": 13.152648459881506,
+     "keep": -3.293335262492143,
+     "sisdr": 3.2944058781838397
+    },
+    "true_drop": 16.50637052704363,
+    "lets_band_in": true
+   },
+   {
+    "semis": 24,
+    "region": [
+     92.499,
+     466.164,
+     -0.2,
+     0.04
+    ],
+    "warning": true,
+    "estGainDb": 6.591,
+    "estKeepDb": -2.464,
+    "refGainDb": 28.271,
+    "true": {
+     "grr_gain": 5.947001438223841,
+     "keep": -3.0040127010007813,
+     "sisdr": 2.355193515988387
+    },
+    "true_drop": 23.712017548701297,
+    "lets_band_in": true
+   }
+  ]
+ },
+ {
+  "track": "Surplus Stems - Harkee",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 349 Hz - 932 Hz, stereo L 12% to R 12%",
+     "About +9 dB guitar over the rest; keeps its tone",
+     "Keeps -7 dB of the guitar (-9 dB or better sounds full)",
+     "Narrow but full: use it as it is"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +9 dB guitar over the rest, keeps its tone (-7 dB)",
+     "349 Hz - 932 Hz, stereo L 12% to R 12%. Narrow but full: use it as it is"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     932.328,
+     -0.12,
+     0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 932.3275,
+      "panLo": -0.12,
+      "panHi": 0.12,
+      "gainDb": 8.692,
+      "keepDb": -7.04
+     },
+     "warning": false,
+     "nowGainDb": 8.692,
+     "nowKeepDb": -7.04
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     1864.655,
+     -0.12,
+     0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 1864.655,
+      "panLo": -0.12,
+      "panHi": 0.12,
+      "gainDb": 8.027,
+      "keepDb": -5.243
+     },
+     "warning": false,
+     "nowGainDb": 8.027,
+     "nowKeepDb": -5.243
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     1864.655,
+     -0.12,
+     0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 1864.655,
+      "panLo": -0.12,
+      "panHi": 0.12,
+      "gainDb": 8.027,
+      "keepDb": -5.243
+     },
+     "warning": false,
+     "nowGainDb": 8.027,
+     "nowKeepDb": -5.243
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     1864.655,
+     -0.12,
+     0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 1864.655,
+      "panLo": -0.12,
+      "panHi": 0.12,
+      "gainDb": 8.027,
+      "keepDb": -5.243
+     },
+     "warning": false,
+     "nowGainDb": 8.027,
+     "nowKeepDb": -5.243
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     349.228,
+     1864.655,
+     -0.12,
+     0.01
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 1864.655,
+      "panLo": -0.12,
+      "panHi": 0.0101,
+      "gainDb": 7.836,
+      "keepDb": -9.456
+     },
+     "warning": false,
+     "nowGainDb": 7.836,
+     "nowKeepDb": -9.456
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     349.228,
+     932.328,
+     -0.12,
+     0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 932.3275,
+      "panLo": -0.12,
+      "panHi": 0.12,
+      "gainDb": 8.692,
+      "keepDb": -7.04
+     },
+     "warning": false,
+     "nowGainDb": 8.692,
+     "nowKeepDb": -7.04
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     349.228,
+     932.328,
+     -0.12,
+     0.12
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 349.2282,
+     "highHz": 932.3275,
+     "panLo": -0.12,
+     "panHi": 0.12,
+     "gainDb": 8.692,
+     "keepDb": -7.04,
+     "widerGainDb": 6.882,
+     "widerKeepDb": -4.316,
+     "hasWider": false
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 349.2282,
+      "highHz": 932.3275,
+      "panLo": -0.12,
+      "panHi": 0.12,
+      "gainDb": 8.692,
+      "keepDb": -7.04
+     },
+     "warning": false,
+     "nowGainDb": 8.692,
+     "nowKeepDb": -7.04
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 349.2282,
+   "highHz": 932.3275,
+   "panLo": -0.12,
+   "panHi": 0.12,
+   "gainDb": 8.692,
+   "keepDb": -7.04,
+   "widerGainDb": 6.882,
+   "widerKeepDb": -4.316,
+   "hasWider": false
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 8.445882616039203,
+   "keep": -6.653127460551131,
+   "sisdr": -5.098071468603131
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     349.228,
+     1108.731,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 8.744,
+    "estKeepDb": -6.4,
+    "refGainDb": 8.744,
+    "true": {
+     "grr_gain": 8.597414475668039,
+     "keep": -6.256196353162315,
+     "sisdr": -4.653010347570989
+    },
+    "true_drop": -0.15153185962883597,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     349.228,
+     1318.51,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 8.662,
+    "estKeepDb": -5.929,
+    "refGainDb": 8.662,
+    "true": {
+     "grr_gain": 8.80981936500897,
+     "keep": -5.79705579276832,
+     "sisdr": -4.059323492075476
+    },
+    "true_drop": -0.3639367489697669,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     349.228,
+     1864.655,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 8.027,
+    "estKeepDb": -5.243,
+    "refGainDb": 8.027,
+    "true": {
+     "grr_gain": 9.013681536315516,
+     "keep": -5.093038738951336,
+     "sisdr": -3.187432919012805
+    },
+    "true_drop": -0.5677989202763136,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     349.228,
+     3729.31,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 7.351,
+    "estKeepDb": -4.684,
+    "refGainDb": 8.692,
+    "true": {
+     "grr_gain": 8.436735869259607,
+     "keep": -4.525299712338821,
+     "sisdr": -2.410186596364823
+    },
+    "true_drop": 0.009146746779595816,
+    "lets_band_in": false
+   }
+  ]
+ },
+ {
+  "track": "Surplus Stems - Lunar Yank",
+  "states": {
+   "fresh": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 25,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: 605 Hz - 3.73 kHz, the whole stereo width",
+     "About +16 dB guitar over the rest; keeps its tone",
+     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "Use it as it is. An octave wider: about +14 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "fresh1280": {
+    "size": "1280x720",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 21,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": true,
+    "cardLines": [
+     "Box 1: about +16 dB guitar over the rest, keeps its tone (-8 dB)",
+     "605 Hz - 3.73 kHz, the whole stereo width. Use it as it is. An octave wider: about +14 dB"
+    ],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "freshbig": {
+    "size": "1600x900",
+    "guiding": true,
+    "region": [
+     250.0,
+     3150.0,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": null,
+     "warning": false
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": false,
+     "caption": true
+    }
+   },
+   "use": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     604.54,
+     3729.31,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 604.5396,
+      "highHz": 3729.3101,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "gainDb": 16.153,
+      "keepDb": -7.749
+     },
+     "warning": false,
+     "nowGainDb": 16.153,
+     "nowKeepDb": -7.749
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenlive": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     604.54,
+     7458.62,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 604.5396,
+      "highHz": 3729.3101,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "gainDb": 16.153,
+      "keepDb": -7.749
+     },
+     "warning": true,
+     "nowGainDb": 12.512,
+     "nowKeepDb": -7.552
+    },
+    "shown": {
+     "readout": true,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     604.54,
+     7458.62,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 604.5396,
+      "highHz": 3729.3101,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "gainDb": 16.153,
+      "keepDb": -7.749
+     },
+     "warning": true,
+     "nowGainDb": 12.512,
+     "nowKeepDb": -7.552
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widenbig": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     604.54,
+     7458.62,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 9,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      134,
+      1308,
+      662
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 604.5396,
+      "highHz": 3729.3101,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "gainDb": 16.153,
+      "keepDb": -7.749
+     },
+     "warning": true,
+     "nowGainDb": 12.512,
+     "nowKeepDb": -7.552
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "widen1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     604.54,
+     7458.62,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 604.5396,
+      "highHz": 3729.3101,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "gainDb": 16.153,
+      "keepDb": -7.749
+     },
+     "warning": true,
+     "nowGainDb": 12.512,
+     "nowKeepDb": -7.552
+    },
+    "shown": {
+     "readout": false,
+     "warn": true,
+     "stepButton": true,
+     "box": true,
+     "caption": false
+    }
+   },
+   "use1280": {
+    "size": "1280x720",
+    "guiding": false,
+    "region": [
+     604.54,
+     3729.31,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 29,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      64,
+      429,
+      1200,
+      187
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 604.5396,
+      "highHz": 3729.3101,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "gainDb": 16.153,
+      "keepDb": -7.749
+     },
+     "warning": false,
+     "nowGainDb": 16.153,
+     "nowKeepDb": -7.749
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   },
+   "stepback": {
+    "size": "1600x900",
+    "guiding": false,
+    "region": [
+     604.54,
+     3729.31,
+     -1.0,
+     1.0
+    ],
+    "layout_problems": [],
+    "panel": {
+     "controls": 35,
+     "clipped": [],
+     "squeezed": [],
+     "overlaps": [],
+     "panel": [
+      276,
+      429,
+      1308,
+      367
+     ]
+    },
+    "card": false,
+    "cardLines": [],
+    "useEnabled": true,
+    "box1": {
+     "lowHz": 604.5396,
+     "highHz": 3729.3101,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "gainDb": 16.153,
+     "keepDb": -7.749,
+     "widerGainDb": 13.846,
+     "widerKeepDb": -6.772,
+     "hasWider": true
+    },
+    "stepBack": {
+     "ref": {
+      "lowHz": 604.5396,
+      "highHz": 3729.3101,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "gainDb": 16.153,
+      "keepDb": -7.749
+     },
+     "warning": false,
+     "nowGainDb": 16.153,
+     "nowKeepDb": -7.749
+    },
+    "shown": {
+     "readout": false,
+     "warn": false,
+     "stepButton": false,
+     "box": true,
+     "caption": false
+    }
+   }
+  },
+  "box1": {
+   "lowHz": 604.5396,
+   "highHz": 3729.3101,
+   "panLo": -1.0,
+   "panHi": 1.0,
+   "gainDb": 16.153,
+   "keepDb": -7.749,
+   "widerGainDb": 13.846,
+   "widerKeepDb": -6.772,
+   "hasWider": true
+  },
+  "use_is_box1": true,
+  "stepback_is_box1": true,
+  "box1_true": {
+   "grr_gain": 8.401317215246193,
+   "keep": -7.441113518008771,
+   "sisdr": -6.239433192906247
+  },
+  "widen": [
+   {
+    "semis": 3,
+    "region": [
+     604.54,
+     4434.922,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 15.516,
+    "estKeepDb": -7.641,
+    "refGainDb": 15.516,
+    "true": {
+     "grr_gain": 7.581564785016617,
+     "keep": -7.369786849873666,
+     "sisdr": -6.22406756818555
+    },
+    "true_drop": 0.8197524302295758,
+    "lets_band_in": false
+   },
+   {
+    "semis": 6,
+    "region": [
+     604.54,
+     5274.041,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 14.583,
+    "estKeepDb": -7.6,
+    "refGainDb": 16.153,
+    "true": {
+     "grr_gain": 6.9720568851932665,
+     "keep": -7.355773637695453,
+     "sisdr": -6.238998330678223
+    },
+    "true_drop": 1.4292603300529265,
+    "lets_band_in": false
+   },
+   {
+    "semis": 12,
+    "region": [
+     604.54,
+     7458.62,
+     -1.0,
+     1.0
+    ],
+    "warning": true,
+    "estGainDb": 12.512,
+    "estKeepDb": -7.552,
+    "refGainDb": 16.153,
+    "true": {
+     "grr_gain": 6.097375458949948,
+     "keep": -7.340453820168214,
+     "sisdr": -6.279953654326675
+    },
+    "true_drop": 2.303941756296245,
+    "lets_band_in": false
+   },
+   {
+    "semis": 24,
+    "region": [
+     604.54,
+     14917.24,
+     -1.0,
+     1.0
+    ],
+    "warning": true,
+    "estGainDb": 11.037,
+    "estKeepDb": -7.53,
+    "refGainDb": 16.153,
+    "true": {
+     "grr_gain": 5.482163943482044,
+     "keep": -7.340285655581803,
+     "sisdr": -6.324638955296896
+    },
+    "true_drop": 2.9191532717641486,
+    "lets_band_in": false
+   }
+  ]
+ }
+]

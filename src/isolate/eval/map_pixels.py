@@ -98,6 +98,25 @@ def layout_problems(layout, min_gap=6, near=8, margin=10):
         for nm, o in [("caption", C)] + [("number %d" % (i + 1), b) for i, b in enumerate(B)]:
             if o and inter(R, o):
                 out.append("readout over %s" % nm)
+    # round 9: the widening warning's callout (after the gesture) and its buttons: inside the plot (or, with no free place
+    # there, the map's title row), over neither the box, a spot, a number, the caption, the hint nor the readout; the buttons
+    # inside the callout
+    W = layout.get("warn")
+    if W:
+        for nm, o in [("box", X), ("caption", C), ("hint", H), ("readout", R)] + [("number %d" % (i + 1), b) for i, b in enumerate(B)] + \
+                     [("box %d" % (j + 1), s) for j, s in enumerate(S)]:
+            if o and inter(W, o):
+                out.append("warning over %s" % nm)
+        V = layout.get("view")
+        in_plot = P and not (W[0] < P[0] or W[1] < P[1] or W[0] + W[2] > P[0] + P[2] or W[1] + W[3] > P[1] + P[3])
+        # or, when the plot has no free place, the map's title row: inside the map, above the edge tags (plot top - 19)
+        in_title = P and V and W[1] >= V[1] and W[1] + W[3] <= P[1] - 19 and W[0] >= V[0] and W[0] + W[2] <= V[0] + V[2]
+        if not (in_plot or in_title):
+            out.append("warning outside the plot and the title row")
+        for nm in ("stepButton", "keepButton"):
+            q = layout.get(nm)
+            if not q or inter(W, q) < q[2] * q[3]:
+                out.append("warning without its %s inside" % nm)
     for j, s in enumerate(S):
         if j > 0 and inter(C, s):
             out.append("caption over box %d" % (j + 1))

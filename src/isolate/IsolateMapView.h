@@ -33,6 +33,11 @@
 //     stereo range) and estimate; the spots appear with the finished map (they never move once shown); once a box is drawn
 //     the spot it covers is not drawn over its handles, and while it is being drawn the spots are faint, unnumbered
 //     outlines. Bigger map also takes the panel's width (IsolatePanel::applyWide).
+//   - round 9 ("iso-guided"): the guidance says to use box 1 as it is (its caption "use as is"; the line above the plot gives
+//     its edges, its estimate and what an octave wider costs; the panel's guidance card says it too, with "Use box 1"). A box
+//     widened so far that it lets the band back in (wider than the box before it and, by the readout's estimate, at least
+//     3 dB less isolation; 6 dB for a box that was thin) is flagged at once in the readout during the drag and, after it, in a
+//     callout with Step back (Backspace) and Keep wider (IsolatePanel::widenWarning / stepBack / keepWider).
 #include <wx/bitmap.h>
 #include <wx/dc.h>
 #include <wx/window.h>
@@ -83,6 +88,12 @@ public:
     // Iteration 8: where the fine-adjust hint and the drawn box were last painted (empty = not shown / no box drawn).
     wxRect hintRect() const { return m_hint; }
     wxRect boxRect() const { return m_box; }
+    // Round 9: the widening warning's callout after the gesture and its two buttons (empty = not shown); a click on
+    // Step back / Keep wider through the mouse handler (false: the button is not shown).
+    wxRect warnRect() const { return m_warn; }
+    wxRect stepButtonRect() const { return m_stepBtn; }
+    wxRect keepButtonRect() const { return m_keepBtn; }
+    bool simulateWarnClick(bool stepBack);
     // Paint once at `size` into a bitmap (self-test); plotAt() is that paint's plot rectangle.
     void paintAt(wxSize size);
     wxRect plotAt() const { return m_lastPlot; }
@@ -120,6 +131,7 @@ private:
     int m_pendingSpot = -1;         // pressed on this spot's number: a click picks it, a drag draws a region
     bool m_forceReadout = false;
     wxRect m_readout, m_caption, m_lastPlot, m_hint, m_box;
+    wxRect m_warn, m_stepBtn, m_keepBtn;   // round 9
     bool m_captionClear = true;
     std::vector<wxRect> m_spotRects;   // iteration 6: the spots' boxes as last painted (empty = not drawn)
     int spotAt(int x, int y) const;

@@ -40,6 +40,7 @@ class SpectrumView;
 class PanView;
 class MapView;
 class HzField;
+class GuideCard;
 
 // UI-thread analysis of the audio at the playhead: 4096-point spectrum with a
 // stereo position per bin (for the display and the pan histogram).
@@ -164,6 +165,29 @@ public:
     ui::Button* bigMapChip() const { return m_bigBtn; }
     std::function<void()> onLayoutWanted;             // the panel wants another share of the column (Bigger map)
     bool removed() const { return m_p.removed; }
+    // Round 9 ("iso-guided"): the fresh-load guidance says what box 1 is and what widening it costs, and a box widened
+    // past the point where it lets the band back in is warned about at once, with one step back.
+    // What the guidance shows for box 1 (false while the map has no spots).
+    struct GuideInfo {
+        MapSpot spot;                 // box 1 (its estimate = the readout's)
+        double widerGainDb = 0;       // the same box an octave wider (half an octave each side), estimated
+        double widerKeepDb = 0;
+        bool hasWider = false;        // the wider box isolates clearly less (at least 2 dB): worth saying
+    };
+    bool guideInfo(GuideInfo& g) const;
+    wxWindow* guideCard() const;                      // the guidance card in the control column (shown while guiding)
+    ui::Button* guideUseButton() const;               // its "Use box 1"
+    std::vector<wxString> guideLines() const;         // what the card said when it was last painted
+    bool useGuideBox();                               // "Use box 1": spot 1 becomes the region
+    // The box a widening is measured against (the last box that was not warned about: a spot picked, a box drawn,
+    // nudged or moved without a warning) and the warning itself.
+    struct StepRef { bool valid = false; double lowHz = 0, highHz = 0, panLo = -1, panHi = 1, gainDb = 0, keepDb = 0; int spot = -1; };   // spot: it is that numbered spot (0 = box 1)
+    const StepRef& stepRef() const { return m_ref; }
+    // True when the region is wider than the reference box and isolates clearly less (by the readout's estimate):
+    // it lets the band back in. nowGainDb / nowKeepDb: the region's estimate.
+    bool widenWarning(double* nowGainDb = nullptr, double* nowKeepDb = nullptr) const;
+    bool stepBack();                                  // the reference box again (false: nothing to step back to)
+    void keepWider();                                 // accept the wider box (the warning goes, it becomes the reference)
     MapView* mapView() const { return m_map; }
     ui::Button* removedChip() const { return m_removedBtn; }
     // Synthetic map drags through the real handlers: from (hz, pan) to (hz, pan) in `steps` moves.
@@ -278,6 +302,21 @@ private:
     wxSizerItem* m_chipRowItem = nullptr;
     bool m_guide = true;
     bool m_bigMap = false;
+    // round 9: the guidance card and the rows it stands in for while guiding; the widening reference
+    GuideCard* m_guideCardW = nullptr;
+    wxSizerItem* m_guideItem = nullptr;
+    wxSizerItem* m_presetsItem = nullptr;
+    wxSizerItem* m_hzItem = nullptr;
+    wxSizerItem* m_bandItem = nullptr;
+    wxSizerItem* m_notesItem = nullptr;
+    wxBoxSizer* m_hzRow = nullptr;
+    wxBoxSizer* m_presetsRow = nullptr;
+    StepRef m_ref;
+    StepRef m_prev, m_last;   // the region before the last change (Backspace without a warning) and the last settled one
+    void syncGuideRows();
+    void settleRef();                     // after a change of the region that is not a drag in progress
+    void clearRef() { m_ref = m_prev = m_last = StepRef{}; }
+    void refreshRefEstimate();
     bool m_wide = false;                  // iteration 6: the Bigger map layout (the map across the whole panel)
     wxBoxSizer* m_mainSizer = nullptr;
     wxBoxSizer* m_colSizer = nullptr;
