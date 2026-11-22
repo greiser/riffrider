@@ -57,7 +57,7 @@ LoopLane::LoopLane(wxWindow* parent, LoopControls* loop)
 {
     SetBackgroundStyle(wxBG_STYLE_PAINT);
     SetMinSize(wxSize(-1, FromDIP(42)));
-    SetToolTip("Drag: select a loop. Drag the orange handles to resize it, its middle to move it (snaps to bars/beats; hold Alt for free). "
+    SetToolTip("Drag: select a loop. Drag the orange handles to resize it, its grip (the middle) to move it (snaps to bars/beats; hold Alt for free). "
                "Click a section to loop it, double-click to rename, right-click for more.");
     Bind(wxEVT_PAINT, &LoopLane::onPaint, this);
     Bind(wxEVT_LEFT_DOWN, &LoopLane::onDown, this);
@@ -271,6 +271,23 @@ void LoopLane::onPaint(wxPaintEvent&)
         };
         handle(xa, true);
         handle(xb, false);
+        // Round 9 loop-feel i2: the move grip, as on the time ruler (a pill at least kLoopMoveMinDip wide for a
+        // narrow loop; grip lines in the middle of every loop).
+        if (!preview) {
+            int g0 = xa, g1 = xb;
+            m_loop->waveform()->loopMoveGripX(xa, xb, g0, g1);
+            const int gh = std::max(FromDIP(6), rulerH - FromDIP(6)), gy = rulerY + (rulerH - gh) / 2;
+            if (g1 - g0 > xb - xa) {
+                dc.SetPen(wxPen(lc, 1));
+                dc.SetBrush(wxBrush(wxColour(70, 52, 20, 200)));
+                dc.DrawRoundedRectangle(g0, gy, g1 - g0, gh, FromDIP(4));
+            }
+            if (g1 - g0 >= FromDIP(14)) {
+                dc.SetPen(wxPen(g1 - g0 > xb - xa ? wxColour(255, 214, 140) : lc, 1));
+                const int cx = (g0 + g1) / 2;
+                for (int i = -1; i <= 1; ++i) dc.DrawLine(cx + i * FromDIP(3), gy + FromDIP(3), cx + i * FromDIP(3), gy + gh - FromDIP(3));
+            }
+        }
         // A / B letters
         dc.SetFont(smallBold);
         dc.SetTextForeground(wxColour(20, 20, 20));
@@ -312,6 +329,7 @@ void LoopLane::onDown(wxMouseEvent& e)
     m_downFrame = xToFrame(e.GetX());
     m_origA = m_loop->loopA();
     m_origB = m_loop->loopB();
+    m_armedA = m_armedB = false;
     // The Detect chip acts on release (over the chip), like a button.
     m_downOnDetect = detectRect().Contains(e.GetPosition());
     if (m_downOnDetect) {
@@ -332,7 +350,7 @@ void LoopLane::onMove(wxMouseEvent& e)
             m_hoverDetect = onDetect;
             SetToolTip(onDetect ? wxString("Find the song's sections automatically (intro, verse, chorus, solo...). "
                                            "Sections you make yourself always stay.")
-                                : wxString("Drag: select a loop. Drag the orange handles to resize it, its middle to move it (snaps to bars/beats; hold Alt for free). "
+                                : wxString("Drag: select a loop. Drag the orange handles to resize it, its grip (the middle) to move it (snaps to bars/beats; hold Alt for free). "
                                            "Click a section to loop it, double-click to rename, right-click for more."));
             Refresh(false);
         }
@@ -354,13 +372,13 @@ void LoopLane::onMove(wxMouseEvent& e)
     const bool on = m_loop->enabled() || m_drag == Drag::NewLoop;
     switch (m_drag) {
     case Drag::EdgeA: {
-        const int64_t a = std::min(m_loop->snap(std::clamp<int64_t>(f + (m_origA - m_downFrame), 0, len)), m_origB - kMinLoop);
+        const int64_t a = std::min(m_loop->snapDrag(std::clamp<int64_t>(f + (m_origA - m_downFrame), 0, len), m_origA, m_armedA, m_origB), m_origB - kMinLoop);
         m_guide = a;
         m_loop->setRegion(a, m_origB, on);
         break;
     }
     case Drag::EdgeB: {
-        const int64_t b = std::max(m_loop->snap(std::clamp<int64_t>(f + (m_origB - m_downFrame), 0, len)), m_origA + kMinLoop);
+        const int64_t b = std::max(m_loop->snapDrag(std::clamp<int64_t>(f + (m_origB - m_downFrame), 0, len), m_origB, m_armedB, m_origA), m_origA + kMinLoop);
         m_guide = b;
         m_loop->setRegion(m_origA, b, on);
         break;
@@ -368,8 +386,12 @@ void LoopLane::onMove(wxMouseEvent& e)
     case Drag::Move: {
         const int64_t w = m_origB - m_origA;
         int64_t a = std::clamp<int64_t>(m_origA + (f - m_downFrame), 0, len - w);
-        const int64_t sa = m_loop->snap(a);
-        a = std::clamp<int64_t>(sa, 0, len - w);
+        // snap whichever edge lands nearer a snap target (as on the waveform's ruler)
+        const int64_t sa = m_loop->snapDrag(a, m_origA, m_armedA), sb = m_loop->snapDrag(a + w, m_origB, m_armedB);
+        const int64_t da = sa - a, db = sb - (a + w);
+        if (da != 0 && (db == 0 || std::llabs(da) <= std::llabs(db))) a = sa;
+        else if (db != 0) a = sb - w;
+        a = std::clamp<int64_t>(a, 0, len - w);
         m_guide = a;
         m_loop->setRegion(a, a + w, on);
         break;
@@ -414,7 +436,12 @@ void LoopLane::onUp(wxMouseEvent& e)
 void LoopLane::onDClick(wxMouseEvent& e)
 {
     const int s = sectionAtX(e.GetX(), e.GetY());
-    if (s >= 0 && m_loop->onRenameRequest) m_loop->onRenameRequest(s);
+    if (s >= 0 && m_loop->onRenameRequest) { m_loop->onRenameRequest(s); return; }
+    // a quick second press on the loop's edges or grip grabs them (as a first press does)
+    if (s < 0 && e.GetY() > chipHeight()) {
+        const Drag h = hitTest(e.GetX(), e.GetY());
+        if (h == Drag::EdgeA || h == Drag::EdgeB || h == Drag::Move) onDown(e);
+    }
 }
 
 void LoopLane::onRight(wxMouseEvent& e)

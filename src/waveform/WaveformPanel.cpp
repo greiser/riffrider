@@ -952,6 +952,9 @@ void WaveformPanel::drawRuler(wxDC& dc, const Layout& L)
                 const int xa = int(std::lround(frameToXD(double(m_loopA)))), xb = int(std::lround(frameToXD(double(m_loopB))));
                 const int hs = FromDIP(10);
                 if ((lx1 > xa - FromDIP(2) && lx0 < xa + hs) || (lx1 > xb - hs && lx0 < xb + FromDIP(2))) continue;
+                int g0 = xa, g1 = xb;
+                loopMoveGripX(xa, xb, g0, g1);
+                if (m_loopOn && lx1 > g0 && lx0 < g1) continue;   // nor under the move grip
             }
             dc.DrawText(label, x + FromDIP(4), textY);
             if (sampleLevel) {
@@ -1643,6 +1646,27 @@ void WaveformPanel::drawOverlays(wxDC& dc, const Layout& L)
             const wxPoint pb[] = {wxPoint(b - 1, ry), wxPoint(b - 1 - hs, ry), wxPoint(b - 1, ry + hs)};
             dc.DrawPolygon(3, pa);
             dc.DrawPolygon(3, pb);
+            // Round 9 loop-feel i2: the move grip on the ruler. A narrow loop gets a pill at least
+            // kLoopMoveMinDip wide (that is what a drag on the ruler grabs to move it); every loop shows
+            // grip lines in the middle of its ruler bar.
+            if (shMode == 1) {
+                int g0 = a, g1 = b;
+                loopMoveGripX(a, b, g0, g1);
+                const int gh = FromDIP(10), gy = L.ruler.GetBottom() - FromDIP(4) - gh + 1;
+                if (g1 - g0 > b - a) {
+                    dc.SetPen(wxPen(loopCol, 1));
+                    dc.SetBrush(wxBrush(wxColour(70, 52, 20)));
+                    dc.DrawRoundedRectangle(g0, gy, g1 - g0, gh + FromDIP(4), FromDIP(4));
+                    dc.SetPen(*wxTRANSPARENT_PEN);
+                    dc.SetBrush(wxBrush(loopCol));
+                    dc.DrawRectangle(a, L.ruler.GetBottom() - FromDIP(4) + 1, std::max(1, b - a), FromDIP(4));
+                }
+                if (g1 - g0 >= FromDIP(14)) {
+                    dc.SetPen(wxPen(g1 - g0 > b - a ? wxColour(255, 214, 140) : loopCol, 1));
+                    const int cx = (g0 + g1) / 2;
+                    for (int i = -1; i <= 1; ++i) dc.DrawLine(cx + i * FromDIP(3), gy + FromDIP(2), cx + i * FromDIP(3), gy + gh - FromDIP(1));
+                }
+            }
         }
     }
 
@@ -1850,6 +1874,15 @@ void WaveformPanel::drawDynamic(wxDC& dc, const Layout& L)
     }
 }
 
+void WaveformPanel::loopMoveGripX(int xa, int xb, int& x0, int& x1) const
+{
+    const int minW = FromDIP(kLoopMoveMinDip);
+    if (xb - xa >= minW) { x0 = xa; x1 = xb; return; }
+    const int c = (xa + xb) / 2;
+    x0 = c - minW / 2;
+    x1 = x0 + minW;
+}
+
 wxRect WaveformPanel::loopChipRect() const
 {
     if (!m_audio || !onLoopHighlight || !m_hasSel || m_selB <= m_selA) return {};
@@ -1884,7 +1917,7 @@ wxString WaveformPanel::defaultTip() const
 {
     // What a drag does depends on the loop: said here, where the user drags.
     const wxString drag = m_linkLoop ? "Drag: loop exactly the part you drag (Link is on; Ctrl+drag: highlight only)"
-                          : m_loopOn ? "Drag: the loop moves to the part you drag (Ctrl+drag: highlight only, the loop stays)"
+                          : m_loopOn ? "Drag: the loop moves to the part you drag (Ctrl+drag: highlight only, the loop stays). Drag its edges to resize it, its grip on the ruler to move it"
                                      : "Drag: highlight a part, then click Loop this (or press L) to loop exactly it";
     return drag + "\nShift+click extends  |  Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  "
                   "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum";

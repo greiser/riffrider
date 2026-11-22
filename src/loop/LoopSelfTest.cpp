@@ -244,9 +244,61 @@ int RunLoopSelfTest(LoopControls& L)
         L.setSnapOn(snapWas);
         // narrow loops keep a middle to move them; edges are grabbed from 8 DIP outside
         const int t8 = wave->FromDIP(LoopControls::kEdgeTolDip);
-        T.check(L.loopHitX(107, 100, 114, true) == WaveformPanel::LoopHitMove && L.loopHitX(100 - t8, 100, 114, true) == WaveformPanel::LoopHitStart &&
-                    L.loopHitX(114 + t8, 100, 114, true) == WaveformPanel::LoopHitEnd && L.loopHitX(114 + t8 + 1, 100, 114, true) == 0,
-                "hit zones: 14 px loop keeps its middle for moving, edges from 8 DIP outside", L.loopHitX(107, 100, 114, true), 3);
+        T.check(L.loopHitX(100 - t8, 100, 114, false) == WaveformPanel::LoopHitStart &&
+                    L.loopHitX(114 + t8, 100, 114, false) == WaveformPanel::LoopHitEnd && L.loopHitX(114 + t8 + 1, 100, 114, false) == 0 &&
+                    L.loopHitX(107, 100, 114, false) == 0,
+                "hit zones on the lanes: edges from 8 DIP outside, a drag inside highlights", L.loopHitX(100 - t8, 100, 114, false), 1);
+        // round 9 loop-feel i2: on the rulers a narrow loop has a move grip of kLoopMoveMinDip centered on it
+        {
+            const int gw = wave->FromDIP(WaveformPanel::kLoopMoveMinDip), n3 = wave->FromDIP(LoopControls::kEdgeNearDip);
+            int g0 = 0, g1 = 0;
+            wave->loopMoveGripX(100, 114, g0, g1);
+            int moves = 0;
+            for (int x = 40; x < 180; ++x) moves += L.loopHitX(x, 100, 114, true) == WaveformPanel::LoopHitMove;
+            T.check(g1 - g0 == gw && L.loopHitX(107, 100, 114, true) == WaveformPanel::LoopHitMove &&
+                        L.loopHitX(g0, 100, 114, true) == WaveformPanel::LoopHitMove && L.loopHitX(g1, 100, 114, true) == WaveformPanel::LoopHitMove &&
+                        L.loopHitX(100 - n3, 100, 114, true) == WaveformPanel::LoopHitStart && L.loopHitX(114 + n3, 100, 114, true) == WaveformPanel::LoopHitEnd &&
+                        moves >= gw - 2 * (2 * n3 + 2),
+                    "ruler grip: a 14 px loop is moved by a 40 DIP grip, its edges near their lines", moves, gw);
+            wave->loopMoveGripX(100, 300, g0, g1);
+            T.check(g0 == 100 && g1 == 300 && L.loopHitX(200, 100, 300, true) == WaveformPanel::LoopHitMove,
+                    "ruler grip: a wide loop is moved by its whole bar", g1 - g0, 200);
+        }
+        // round 9 loop-feel i2: stopped, Snap on, the playhead on the loop start (after L or Stop): a small drag of
+        // the start edge moves it (it is not pulled back to the playhead or to where it was)
+        {
+            const bool snapWas2 = L.snapOn();
+            L.setSnapOn(true);
+            engine.pause();
+            const int64_t a0 = bars[12] + int64_t(beat * 2.5), sb0 = bars[14] + int64_t(beat * 0.41);
+            const int xa = T.x(a0);
+            int unmoved = 0;
+            for (int d : {3, 6, -3, -6}) {
+                L.setRegion(a0, sb0, true);
+                engine.seek(a0);
+                T.drag(wave, xa - 3, xa - 3 + d, wy);
+                if (L.loopA() == a0) ++unmoved;
+                Log("selftest: start edge drag %+d px: %lld -> %lld", d, (long long)a0, (long long)L.loopA());
+            }
+            int64_t lastA = 0;
+            {   // and with no grid in reach (beats / bars too close to snap to): exactly by the pointer
+                const int64_t vs = wave->viewStart(), ve = wave->viewEnd();
+                wave->setView(0, L.length());
+                const int64_t a1 = bars[12] + int64_t(beat * 0.5), b1 = bars[20];
+                L.setRegion(a1, b1, true);
+                engine.seek(a1);
+                const int gx1 = T.x(a1);
+                T.drag(wave, gx1 - 3, gx1 + 3, wy);
+                const int64_t want2 = a1 + (wave->xToFrame(gx1 + 3) - wave->xToFrame(gx1 - 3));
+                lastA = L.loopA() - want2;
+                if (std::llabs(lastA) > int64_t(L.framesPerPixel()) + 1) ++unmoved;
+                wave->setView(vs, ve);
+            }
+            T.check(unmoved == 0, "stopped with the playhead on the start: small drags move the start edge (no snap back)", unmoved, 0);
+            L.setSnapOn(snapWas2);
+            L.setRegion(bars[12], bars[14], true);
+            wave->setSelection(bars[12], bars[14]);
+        }
         // Esc removes the loop and the highlight that was it
         T.key(WXK_ESCAPE);
         T.check(!L.hasRegion() && !wave->hasSelection(), "Esc removes the loop and its highlight", L.hasRegion(), 0);

@@ -55,6 +55,7 @@ private:
     Drag m_pendingKind = Drag::None;
     int m_downX = 0, m_downY = 0;
     int64_t m_downFrame = 0, m_origA = 0, m_origB = 0;
+    bool m_armedA = false, m_armedB = false;   // LoopControls::snapDrag
     int64_t m_guide = -1;                                 // snapped position being dragged
     int m_hoverSection = -1;
     bool m_hoverDetect = false;

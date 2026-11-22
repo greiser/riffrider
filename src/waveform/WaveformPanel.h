@@ -114,6 +114,10 @@ public:
     // shows the resize / move cursor and a tip instead of the I-beam.
     enum LoopHit { LoopHitNone = 0, LoopHitStart = 1, LoopHitEnd = 2, LoopHitMove = 3 };
     std::function<int(const wxPoint& p)> loopHitAt;
+    // Round 9 loop-feel i2: on the time ruler and the bar ruler, a loop narrower than this is moved by a grip
+    // this wide, centered on it (drawn as a pill); a wider loop is moved by its whole bar between the edges.
+    static constexpr int kLoopMoveMinDip = 40;
+    void loopMoveGripX(int xa, int xb, int& x0, int& x1) const;   // that ruler span (client x) for a loop xa..xb
     // Round 9 loop-feel: the "Loop this" chip drawn on a highlight that is not the loop. A click on
     // it calls onLoopHighlight (the loop piece loops exactly the highlight and plays it).
     std::function<void()> onLoopHighlight;

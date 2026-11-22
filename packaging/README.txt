@@ -44,9 +44,12 @@ Getting started
   while dragging to highlight a part without moving the loop, for example
   to cut or copy it.
 - Drag the loop's edges (on the waveform or the handles on the time ruler)
-  to resize it, and drag the loop's bar on the time ruler to move the whole
-  loop; the pointer shows a resize or move arrow where you can grab. Edges
-  snap to bars and beats when Snap is on (hold Alt to move freely).
+  to resize it, and drag the loop's bar on the time ruler or the bar ruler
+  to move the whole loop (a short loop gets a wider grip there, so it is
+  easy to hit); the pointer shows a resize or move arrow where you can grab.
+  Edges snap to bars and beats when Snap is on (hold Alt to move freely);
+  an edge always follows a small drag and is never pulled back to where it
+  started.
 - L turns the loop off and on. A loop that is off is not drawn, so the
   waveform looks as usual; press L again to bring it back.
 - For exact start and end times and the list of sections, open the Loop &

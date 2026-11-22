@@ -94,7 +94,9 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
         if (const wxRect chip = m_wave->loopChipRect(); !chip.IsEmpty() && chip.Contains(p)) return int(WaveformPanel::LoopHitNone);
         return loopHitX(p.x, m_wave->frameToX(m_a), m_wave->frameToX(m_b), onRuler);
     };
-    m_wave->Bind(wxEVT_LEFT_DOWN, [this, hitAt](wxMouseEvent& e) {
+    // A second press soon after a click is a double-click to wx: on the loop's edges or grip it grabs them all the
+    // same (round 9 loop-feel i2: a quick re-grab of an edge never zooms instead).
+    const auto grab = [this, hitAt](wxMouseEvent& e) {
         const int hit = hitAt(e.GetPosition());
         if (hit == WaveformPanel::LoopHitNone) { e.Skip(); return; }
         const int64_t down = m_wave->xToFrame(e.GetX());
@@ -112,14 +114,19 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
             // keep the grab offset: the edge moves by what the pointer moves, it never jumps to the pointer
             m_edgeGrab = (m_edgeDragB ? m_b : m_a) - down;
         }
+        m_dragOrigA = m_a;
+        m_dragOrigB = m_b;
+        m_armedA = m_armedB = false;
         m_edgeDragSel = m_wave->hasSelection() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b;
         m_wave->SetFocus();
         if (!m_wave->HasCapture()) m_wave->CaptureMouse();
-    });
+    };
+    m_wave->Bind(wxEVT_LEFT_DOWN, grab);
+    m_wave->Bind(wxEVT_LEFT_DCLICK, grab);
     m_wave->Bind(wxEVT_MOTION, [this](wxMouseEvent& e) {
         if (m_edgeDrag) {
             int64_t f = std::clamp<int64_t>(m_wave->xToFrame(e.GetX()) + m_edgeGrab, 0, length());
-            f = snap(f);
+            f = m_edgeDragB ? snapDrag(f, m_dragOrigB, m_armedB, m_a) : snapDrag(f, m_dragOrigA, m_armedA, m_b);
             if (m_edgeDragB) setRegion(m_a, std::max(f, m_a + kMinLoop), enabled());
             else setRegion(std::min(f, m_b - kMinLoop), m_b, enabled());
             if (m_edgeDragSel) m_wave->setSelection(m_a, m_b);
@@ -130,7 +137,7 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
             const int64_t w = m_moveOrigB - m_moveOrigA, len = length();
             const int64_t a0 = std::clamp<int64_t>(m_moveOrigA + (m_wave->xToFrame(e.GetX()) - m_moveDownFrame), 0, len - w);
             // snap whichever edge lands nearer a snap target
-            const int64_t sa = snap(a0), sb = snap(a0 + w);
+            const int64_t sa = snapDrag(a0, m_dragOrigA, m_armedA), sb = snapDrag(a0 + w, m_dragOrigB, m_armedB);
             const int64_t da = sa - a0, db = sb - (a0 + w);
             int64_t a = a0;
             if (da != 0 && (db == 0 || std::llabs(da) <= std::llabs(db))) a = sa;
@@ -577,6 +584,18 @@ int LoopControls::loopHitX(int x, int xa, int xb, bool moveZone) const
     // its middle for moving it).
     const int tol = FromDIP(kEdgeTolDip);
     const int inner = edgeInsidePx(xb - xa);
+    if (moveZone) {
+        // Round 9 loop-feel i2: on the rulers a narrow loop has a move grip of at least kLoopMoveMinDip, centered
+        // on it (drawn as a pill). Inside that grip the edges are grabbed near their lines only.
+        int g0 = xa, g1 = xb;
+        m_wave->loopMoveGripX(xa, xb, g0, g1);
+        if (g1 - g0 > xb - xa) {
+            const int nearPx = FromDIP(kEdgeNearDip);
+            if (x >= xb - inner && x <= xb + nearPx) return WaveformPanel::LoopHitEnd;
+            if (x >= xa - nearPx && x <= xa + inner) return WaveformPanel::LoopHitStart;
+            if (x >= g0 && x <= g1) return WaveformPanel::LoopHitMove;
+        }
+    }
     if (x >= xb - inner && x <= xb + tol) return WaveformPanel::LoopHitEnd;
     if (x >= xa - tol && x <= xa + inner) return WaveformPanel::LoopHitStart;
     if (moveZone && x > xa && x < xb) return WaveformPanel::LoopHitMove;
@@ -805,7 +824,15 @@ double LoopControls::framesPerPixel() const
 
 bool LoopControls::snapEnabled() const { return m_snapOn && !wxGetKeyState(WXK_ALT); }
 
-int64_t LoopControls::snap(int64_t f, int tolPx, bool atPlayhead) const
+int64_t LoopControls::snapDrag(int64_t f, int64_t origin, bool& armed, int64_t other) const
+{
+    // The farthest a target pulls is tol / 0.5 (bar lines); past that from the start position the edge has
+    // left it, and the start position snaps again like any other target.
+    if (!armed && std::abs(double(f - origin)) > FromDIP(9) * 2.0 * framesPerPixel()) armed = true;
+    return snap(f, 9, false, armed ? -1 : origin, other);
+}
+
+int64_t LoopControls::snap(int64_t f, int tolPx, bool atPlayhead, int64_t ignore, int64_t ignore2) const
 {
     if (!snapEnabled()) return refineEdge(f);
     const double fpp = framesPerPixel();
@@ -813,6 +840,8 @@ int64_t LoopControls::snap(int64_t f, int tolPx, bool atPlayhead) const
     int64_t best = f;
     double bestScore = tol;
     auto consider = [&](int64_t c, double weight) {
+        if (ignore >= 0 && std::abs(double(c - ignore)) <= std::max(1.0, fpp)) return;
+        if (ignore2 >= 0 && std::abs(double(c - ignore2)) <= std::max(1.0, fpp)) return;
         const double d = std::abs(double(c - f)) * weight;
         if (d < bestScore) { bestScore = d; best = c; }
     };
@@ -1347,6 +1376,8 @@ std::string LoopControls::liveStateJson() const
     const wxPoint wo = m_wave->ClientToScreen(wxPoint(0, 0));
     const int xa = m_wave->frameToX(m_a), xb = m_wave->frameToX(m_b);
     const int tol = FromDIP(kEdgeTolDip), inner = edgeInsidePx(xb - xa);
+    int g0 = xa, g1 = xb;
+    m_wave->loopMoveGripX(xa, xb, g0, g1);
     j += "  \"waveform\": {\n";
     rect("client", wxRect(wxPoint(0, 0), m_wave->GetClientSize()), wo);
     rect("lanes", m_wave->waveArea(), wo);
@@ -1355,9 +1386,11 @@ std::string LoopControls::liveStateJson() const
     std::snprintf(b, sizeof b,
                   "    \"chipShown\": %s,\n    \"viewStart\": %lld,\n    \"viewEnd\": %lld,\n    \"framesPerPixel\": %.4f,\n"
                   "    \"loopX\": {\"a\": %d, \"b\": %d, \"screenA\": %d, \"screenB\": %d},\n"
-                  "    \"hit\": {\"edgeOutsidePx\": %d, \"edgeInsidePx\": %d, \"moveOnRulerPx\": [%d, %d]}\n  },\n",
+                  "    \"hit\": {\"edgeOutsidePx\": %d, \"edgeInsidePx\": %d, \"moveOnRulerPx\": [%d, %d], \"moveGripPx\": [%d, %d], "
+                  "\"edgeNearOnGripPx\": %d}\n  },\n",
                   m_wave->loopChipRect().IsEmpty() ? "false" : "true", (long long)m_wave->viewStart(), (long long)m_wave->viewEnd(),
-                  framesPerPixel(), xa, xb, xa + wo.x, xb + wo.x, tol, inner, xa + inner + 1, xb - inner - 1);
+                  framesPerPixel(), xa, xb, xa + wo.x, xb + wo.x, tol, inner, xa + inner + 1, xb - inner - 1, g0, g1,
+                  g1 - g0 > xb - xa ? FromDIP(kEdgeNearDip) : tol);
     j += b;
     if (m_lane) {
         const wxPoint lo = m_lane->ClientToScreen(wxPoint(0, 0));

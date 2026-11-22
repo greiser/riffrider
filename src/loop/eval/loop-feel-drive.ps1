@@ -1,4 +1,4 @@
-﻿# Round 9 loop-feel: drive the app with REAL mouse and keyboard input (SetCursorPos + mouse_event, keybd_event)
+# Round 9 loop-feel: drive the app with REAL mouse and keyboard input (SetCursorPos + mouse_event, keybd_event)
 # through tasks T1-T6 and the hit-zone sweep; screenshot every step (whole window) and record the app's live
 # state (--loop-live-report) after each step. Dev-only; never ships.
 #
@@ -13,7 +13,7 @@ param(
     [Parameter(Mandatory)] [string]$Out,
     [string]$Prefix = "B",
     [switch]$Reference,          # the 5999bbf build: no chip / live report; L is the loop step
-    [string]$Tasks = "T1,T2,T3,T4,T5,T6,H"
+    [string]$Tasks = "T1,T2,T3,T4,T5,T6,P,H"
 )
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -33,14 +33,25 @@ public static class U {
   [StructLayout(LayoutKind.Sequential)] public struct CURSORINFO { public int cbSize; public int flags; public IntPtr hCursor; public POINT pt; }
   [DllImport("user32.dll")] public static extern bool GetCursorInfo(ref CURSORINFO ci);
   [DllImport("user32.dll")] public static extern IntPtr LoadCursor(IntPtr inst, int id);
-  public static IntPtr Cursor() { var c = new CURSORINFO(); c.cbSize = Marshal.SizeOf(c); GetCursorInfo(ref c); return c.hCursor; }
+  [DllImport("user32.dll")] public static extern IntPtr GetCursor();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
+  // The system cursor; when it is hidden (no mouse attached / remote session: flags 0, hCursor 0) the cursor the
+  // app's UI thread has set, read with AttachThreadInput + GetCursor.
+  public static IntPtr Cursor(IntPtr hwnd) {
+    var c = new CURSORINFO(); c.cbSize = Marshal.SizeOf(c); GetCursorInfo(ref c);
+    if (c.hCursor != IntPtr.Zero || hwnd == IntPtr.Zero) return c.hCursor;
+    uint me = GetCurrentThreadId(), app = GetWindowThreadProcessId(hwnd, IntPtr.Zero);
+    AttachThreadInput(me, app, true); IntPtr h = GetCursor(); AttachThreadInput(me, app, false); return h;
+  }
 }
 '@
 $cursorNames = @{}
 foreach ($p in @(@(32512,"arrow"),@(32513,"ibeam"),@(32644,"resize"),@(32646,"move"),@(32649,"hand"),@(32645,"resize-vertical"))) {
     $cursorNames[[int64][U]::LoadCursor([IntPtr]::Zero, $p[0])] = $p[1]
 }
-function CursorNow { $h = [int64][U]::Cursor(); if ($cursorNames.ContainsKey($h)) { $cursorNames[$h] } else { "other" } }
+function CursorNow { $h = [int64][U]::Cursor($script:hwnd); if ($cursorNames.ContainsKey($h)) { $cursorNames[$h] } else { "other" } }
 
 $live = Join-Path $Out "live.json"
 $log = Join-Path $Out "app.log"
@@ -219,17 +230,57 @@ if ($T -contains "T6") {
         framesBefore = $s0.trackFrames; framesAfterCut = $cut.trackFrames; cutFrames = $s0.trackFrames - $cut.trackFrames;
         selectionFrames = $sel.selection.b - $sel.selection.a; framesAfterUndo = $s.trackFrames }
 }
+if ($T -contains "P") {
+    # Precise edge drags with Snap on (the default): grab 3 px outside an edge, drag d px, record how far the edge
+    # moved against how far the pointer moved. Stopped with the playhead on the loop start (a drag that becomes
+    # the loop while stopped puts it there), then while playing.
+    $prec = @()
+    foreach ($mode in "stopped", "playing") {
+        foreach ($edge in "start", "end") {
+            foreach ($d in 3, 6, 9, 12, -6) {
+                $s = State
+                if ($s.playing) { Key 0x20; Start-Sleep -Milliseconds 200 }
+                Key 0x1B; Start-Sleep -Milliseconds 200   # Esc: no loop, so the drag below can not grab an old edge
+                Drag (XAt 60) $laneY (XAt 64) $laneY
+                Start-Sleep -Milliseconds 250
+                $s = State
+                if (-not $s.loop.on) { Key 0x4C; Start-Sleep -Milliseconds 200; $s = State }
+                if ($mode -eq "playing" -and -not $s.playing) { Key 0x20; Start-Sleep -Milliseconds 300; $s = State }
+                $a0 = $s.loop.a; $b0 = $s.loop.b; $ph0 = $s.playhead
+                $fpp = $s.waveform.framesPerPixel
+                $x0 = if ($edge -eq "start") { (XFrame $a0) - 3 } else { (XFrame $b0) + 3 }
+                MoveTo $x0 $laneY; Start-Sleep -Milliseconds 150
+                $cur = (State).pointer.cursor; $curOs = CursorNow
+                Drag $x0 $laneY ($x0 + $d) $laneY 6
+                Start-Sleep -Milliseconds 150
+                $s = State
+                $moved = if ($edge -eq "start") { $s.loop.a - $a0 } else { $s.loop.b - $b0 }
+                $pointer = [math]::Round($d * $fpp)
+                $prec += [pscustomobject]@{ mode = $mode; edge = $edge; dPx = $d; cursorApp = $cur; cursorOs = $curOs; playheadOnStart = ($ph0 -eq $a0);
+                    pointerSec = [math]::Round($pointer / $sr, 3); edgeMovedSec = [math]::Round($moved / $sr, 3);
+                    errPx = [math]::Round(($moved - $pointer) / $fpp, 2);
+                    otherEdgeKept = $(if ($edge -eq "start") { $s.loop.b -eq $b0 } else { $s.loop.a -eq $a0 }) }
+            }
+        }
+    }
+    if ((State).playing) { Key 0x20 }
+    $prec | Export-Csv (Join-Path $Out "$Prefix-precision.csv") -NoTypeInformation
+    $result.precision = $prec
+}
 if ($T -contains "H") {
     # hit zones: put a loop on at 1:00-1:04, sweep the pointer across each edge on the lanes and the ruler,
     # and record what the app and the OS cursor say at every pixel
+    Key 0x1B; Start-Sleep -Milliseconds 200
     Drag (XAt 60) $laneY (XAt 64) $laneY
-    Key 0x4C
+    Start-Sleep -Milliseconds 300
+    if (-not (State).loop.on) { Key 0x4C }
     Start-Sleep -Milliseconds 300
     $s = State
     $xa = XFrame $s.loop.a; $xb = XFrame $s.loop.b
     $sweep = @()
-    foreach ($row in @(@("lanes", $laneY), @("ruler", $rulerY))) {
-        for ($x = $xa - 14; $x -le $xb + 14; ++$x) {
+    $ln = $s.lane; $barY = [int]($ln.screenY + 18 + ($ln.h - 18) / 2)
+    foreach ($row in @(@("lanes", $laneY), @("ruler", $rulerY), @("bar", $barY))) {
+        for ($x = $xa - 30; $x -le $xb + 30; ++$x) {
             MoveTo $x $row[1]; Start-Sleep -Milliseconds 30
             $sweep += [pscustomobject]@{ row = $row[0]; dx = $x - $xa; dxB = $x - $xb; os = (CursorNow); app = (State).pointer.cursor }
         }
@@ -239,9 +290,14 @@ if ($T -contains "H") {
     MoveTo ([int](($xa + $xb) / 2)) $rulerY; Start-Sleep -Milliseconds 600
     Step "H" "hover" "middle of the loop on the ruler (move cursor)"
     function Zone($rows, $kinds) { $z = $rows | Where-Object { $kinds -contains $_.os }; if ($z) { @(($z | Measure-Object dx -Minimum).Minimum, ($z | Measure-Object dx -Maximum).Maximum) } else { $null } }
-    $lan = $sweep | Where-Object row -eq "lanes"; $rul = $sweep | Where-Object row -eq "ruler"
+    $lan = $sweep | Where-Object row -eq "lanes"; $rul = $sweep | Where-Object row -eq "ruler"; $bar = $sweep | Where-Object row -eq "bar"
     $result.hit = [ordered]@{ loopPx = $xb - $xa; edgeOutsidePx = $s.waveform.hit.edgeOutsidePx; edgeInsidePx = $s.waveform.hit.edgeInsidePx;
         lanesResizeAtDx = (Zone $lan @("resize")); rulerResizeAtDx = (Zone $rul @("resize")); rulerMoveAtDx = (Zone $rul @("move"));
+        barResizeAtDx = (Zone $bar @("resize")); barMoveAtDx = (Zone $bar @("move"));
+        lanesResizePx = @($lan | Where-Object { $_.os -eq "resize" }).Count; lanesMovePx = @($lan | Where-Object { $_.os -eq "move" }).Count;
+        rulerResizePx = @($rul | Where-Object { $_.os -eq "resize" }).Count; rulerMovePx = @($rul | Where-Object { $_.os -eq "move" }).Count;
+        barResizePx = @($bar | Where-Object { $_.os -eq "resize" }).Count; barMovePx = @($bar | Where-Object { $_.os -eq "move" }).Count;
+        rulerH = $s.waveform.ruler.h; barRulerH = $s.lane.h - 18;
         osAgreesWithApp = (($sweep | Where-Object { $_.os -ne $_.app }).Count) }
     $sweep | Export-Csv (Join-Path $Out "$Prefix-hit-sweep.csv") -NoTypeInformation
 }

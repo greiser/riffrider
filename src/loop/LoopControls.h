@@ -78,6 +78,10 @@ public:
     int loopHitX(int x, int xa, int xb, bool moveZone) const;
     int edgeInsidePx(int widthPx) const;   // how far inside a loop of this width its edges are grabbed
     static constexpr int kEdgeTolDip = 8;
+    // On the rulers (time ruler, bar ruler) the move grip of a loop is at least WaveformPanel::kLoopMoveMinDip wide,
+    // centered on the loop; where it reaches past a narrow loop, its edges are grabbed within kEdgeNearDip of their
+    // lines there (on the lanes, from kEdgeTolDip outside as always).
+    static constexpr int kEdgeNearDip = 3;
     // --loop-live-report: rewrite this JSON file whenever the loop, the highlight or what the pointer shows changes.
     void setLiveReport(const std::string& path) { m_livePath = path; m_liveLast.clear(); }
     std::string liveStateJson() const;
@@ -131,7 +135,14 @@ public:
     void scaleLength(bool doubleIt);
     void shiftLoop(int dir);
     // Snap a frame to bars/beats/section edges/playhead within `tolPx` screen pixels.
-    int64_t snap(int64_t f, int tolPx = 9, bool atPlayhead = false) const;   // atPlayhead: f is the playhead (keys [ ])
+    // `ignore` (>= 0): targets within one pixel of that frame are skipped (a dragged edge's own start position).
+    int64_t snap(int64_t f, int tolPx = 9, bool atPlayhead = false, int64_t ignore = -1, int64_t ignore2 = -1) const;   // atPlayhead: f is the playhead (keys [ ])
+    // Snap for a mouse drag of a loop edge that started at `origin` (round 9 loop-feel, precise drags): what sits
+    // at the edge's own start position (the playhead after L or Stop, the bar or section it was on) does not pull
+    // it back until the pointer has once left that position by more than the snap reach (`armed` remembers that
+    // for this drag; start it false). Other targets snap as usual.
+    // `other` (>= 0): the loop's other edge; what sits there (the playhead on the loop start) is never a target for this one.
+    int64_t snapDrag(int64_t f, int64_t origin, bool& armed, int64_t other = -1) const;
     bool snapEnabled() const;            // the Snap switch is on and Alt is not held
     bool snapOn() const { return m_snapOn; }
     void setSnapOn(bool on) { m_snapOn = on; notify(); }
@@ -288,7 +299,9 @@ private:
     int m_moveDownX = 0;
     int64_t m_moveDownFrame = 0, m_moveOrigA = 0, m_moveOrigB = 0;
     bool m_moveWasInside = false;
-    int64_t m_edgeGrab = 0;            // edge frame minus the frame under the pointer when the edge was grabbed
+    int64_t m_dragOrigA = 0, m_dragOrigB = 0;   // the loop when an edge / move drag began (snapDrag)
+    bool m_armedA = false, m_armedB = false;
+    int64_t m_edgeGrab = 0;           // edge frame minus the frame under the pointer when the edge was grabbed
     bool m_selHiddenWithLoop = false;  // L turned the loop off and took its highlight along: L on brings it back
     std::string m_livePath, m_liveLast;
     void writeLiveReport();
