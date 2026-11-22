@@ -1,0 +1,24 @@
+﻿{"pts": 564, "bad": 95, "bad_warned": 91, "ok1": 330, "ok1_warned": 20, "mid": 139, "mid_warned": 63}
+sweeps that reach a >=3 dB true drop: 13; warned at or before that step: 11; late: 2; never: 0
+   AlbumDB - Take On The Seas hi: lets the band in from 2, first warned at 5
+   AlbumDB - Take On The Seas both: lets the band in from 4, first warned at 5
+box 1 truth (gain / keep):
+  AlbumDB - An Evening To Myself              +9.0 /  -7.3   est  +7.3 /  -8.4
+  AlbumDB - Diva                              +8.9 /  -9.1   est  +7.1 /  -8.3
+  AlbumDB - Extraordinary                     +8.5 /  -6.4   est  +6.0 /  -7.5
+  AlbumDB - Great British Summer             +14.8 / -10.6   est +11.7 /  -8.5
+  AlbumDB - It Aint Easy (To Mend A Heart)    +6.5 /  -9.5   est +11.3 /  -8.4
+  AlbumDB - Karma                             +7.2 / -10.7   est +10.4 /  -7.6
+  AlbumDB - Let The Light In                  +9.6 / -11.6   est +10.0 /  -9.5
+  AlbumDB - Magistrates                      +12.4 /  -5.9   est  +6.9 /  -7.5
+  AlbumDB - No More Mr Nice Guy              +10.8 /  -8.1   est  +8.9 /  -7.9
+  AlbumDB - Take On The Seas                 +18.8 / -10.1   est +11.5 /  -7.6
+  MedleyDB - Liz Nelson - Rainfall           +29.7 /  -9.7   est +28.3 /  -8.0
+  Surplus Stems - Harkee                      +8.4 /  -6.7   est  +8.7 /  -7.0
+  Surplus Stems - Lunar Yank                  +8.4 /  -7.4   est +16.2 /  -7.7
+missed points (true drop >= 3, no warning):
+  AlbumDB - Take On The Seas                 hi   k=2  drop  +3.4 score 1.2 est +10.8
+  AlbumDB - Take On The Seas                 hi   k=3  drop  +4.7 score 2.1 est +10.3
+  AlbumDB - Take On The Seas                 hi   k=4  drop  +5.2 score 2.2 est +10.2
+  AlbumDB - Take On The Seas                 both k=4  drop  +3.4 score 1.9 est +10.4
+

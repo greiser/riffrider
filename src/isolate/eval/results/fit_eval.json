@@ -79,9 +79,9 @@
   "fit_spectrum": {
    "lowHz": 184.9972,
    "highHz": 293.6648,
-   "seconds": 3.39,
-   "firstSeconds": 0.28,
-   "wall": 7.196577310562134,
+   "seconds": 1.16,
+   "firstSeconds": 0.06,
+   "wall": 6.803421974182129,
    "source": "spectrum",
    "band": "Band F#3 to D4, 8 semitones",
    "notesInBand": "Loop notes in the band: G3 A3 A#3 C4 D4; overtones of E2 F2 F#2 G2 ...",
@@ -107,7 +107,7 @@
    "lowHz": 184.9972,
    "highHz": 293.6648,
    "source": "spectrum",
-   "seconds": 2.17
+   "seconds": 1.29
   },
   "fund": {
    "in_band": [
@@ -173,20 +173,20 @@
    "amber_fixed_o": 0.11616161616161616,
    "auc_nomodel_ready": 0.834016304300542,
    "source_nomodel": "learned share",
-   "energy_s": 0.09,
-   "ready_s": 0.8835,
-   "final_s": 2.4112,
+   "energy_s": 0.0727,
+   "ready_s": 0.4798,
+   "final_s": 1.0467,
    "auc_stem": 0.9901773984461323,
    "amber_stem_g": 0.9638242894056848,
    "amber_stem_o": 0.05218855218855219,
    "source_stem": "guitar stem",
-   "stem_s": 0.1865,
+   "stem_s": 0.1578,
    "auc_13s": 0.8168684077969259,
    "auc_13s_nocontrast": 0.8168684077969259,
    "amber_13s_g": 0.760932944606414,
    "amber_13s_o": 0.343804537521815,
-   "ready_13s": 0.5143,
-   "final_13s": 0.8907,
+   "ready_13s": 0.3695,
+   "final_13s": 0.675,
    "spots_nomodel": [
     {
      "lowHz": 164.8138,
@@ -207,7 +207,7 @@
      "keepDb": -7.499
     }
    ],
-   "spot_s": 0.0841,
+   "spot_s": 0.0286,
    "auc_pixels_nomodel": 0.8402935470118933,
    "plot_nomodel": [
     306,
@@ -491,9 +491,9 @@
   "fit_spectrum": {
    "lowHz": 329.6276,
    "highHz": 349.2282,
-   "seconds": 2.08,
+   "seconds": 1.15,
    "firstSeconds": 0.07,
-   "wall": 10.063155889511108,
+   "wall": 6.004364252090454,
    "source": "spectrum",
    "band": "Band E4 to F4, 1 semitone",
    "notesInBand": "Band on the overtones of E2 F2 A2 A#2 E3 F3",
@@ -511,7 +511,7 @@
    "lowHz": 329.6276,
    "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 2.9
+   "seconds": 1.15
   },
   "fund": {
    "in_band": [],
@@ -571,20 +571,20 @@
    "amber_fixed_o": 0.07724719101123595,
    "auc_nomodel_ready": 0.8088024535656959,
    "source_nomodel": "learned share",
-   "energy_s": 0.0865,
-   "ready_s": 0.7479,
-   "final_s": 1.9946,
+   "energy_s": 0.0551,
+   "ready_s": 0.4042,
+   "final_s": 0.9461,
    "auc_stem": 0.9928342123366201,
    "amber_stem_g": 0.9872448979591837,
    "amber_stem_o": 0.06460674157303371,
    "source_stem": "guitar stem",
-   "stem_s": 0.2017,
+   "stem_s": 0.117,
    "auc_13s": 0.8988809014362021,
    "auc_13s_nocontrast": 0.8988809014362021,
    "amber_13s_g": 0.8946015424164524,
    "amber_13s_o": 0.27095808383233533,
-   "ready_13s": 0.4397,
-   "final_13s": 0.8685,
+   "ready_13s": 0.3378,
+   "final_13s": 0.6765,
    "spots_nomodel": [
     {
      "lowHz": 207.6523,
@@ -613,7 +613,7 @@
      "keepDb": -7.476
     }
    ],
-   "spot_s": 0.0452,
+   "spot_s": 0.0227,
    "auc_pixels_nomodel": 0.8438807756248567,
    "plot_nomodel": [
     306,
@@ -624,7 +624,7 @@
    "guiding_nomodel": true,
    "layout_nomodel": [],
    "spots_shown_nomodel": 2,
-   "auc_pixels_stem": 0.9834183673469388,
+   "auc_pixels_stem": 0.9834291160284339,
    "plot_stem": [
     306,
     479,
@@ -913,9 +913,9 @@
   "fit_spectrum": {
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
-   "seconds": 3.29,
-   "firstSeconds": 0.32,
-   "wall": 10.534606456756592,
+   "seconds": 1.12,
+   "firstSeconds": 0.06,
+   "wall": 5.843539714813232,
    "source": "spectrum",
    "band": "Band C7 to D#7, 3 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
@@ -926,7 +926,7 @@
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 4.85
+   "seconds": 1.12
   },
   "fund": {
    "in_band": [],
@@ -986,20 +986,20 @@
    "amber_fixed_o": 0.02952029520295203,
    "auc_nomodel_ready": 0.7977079015122645,
    "source_nomodel": "learned share",
-   "energy_s": 0.0991,
-   "ready_s": 2.1582,
-   "final_s": 6.3859,
+   "energy_s": 0.0629,
+   "ready_s": 0.4062,
+   "final_s": 0.8419,
    "auc_stem": 0.9848820024724176,
    "amber_stem_g": 0.9924433249370277,
    "amber_stem_o": 0.0996309963099631,
    "source_stem": "guitar stem",
-   "stem_s": 0.6108,
+   "stem_s": 0.1112,
    "auc_13s": 0.8439653018241531,
    "auc_13s_nocontrast": 0.8439653018241531,
    "amber_13s_g": 0.8073394495412844,
    "amber_13s_o": 0.30544747081712065,
-   "ready_13s": 1.6553,
-   "final_13s": 3.0261,
+   "ready_13s": 0.3184,
+   "final_13s": 0.5815,
    "spots_nomodel": [
     {
      "lowHz": 233.0819,
@@ -1020,7 +1020,7 @@
      "keepDb": -7.42
     }
    ],
-   "spot_s": 0.0384,
+   "spot_s": 0.0179,
    "auc_pixels_nomodel": 0.8218883322334483,
    "plot_nomodel": [
     306,
@@ -1031,7 +1031,7 @@
    "guiding_nomodel": true,
    "layout_nomodel": [],
    "spots_shown_nomodel": 1,
-   "auc_pixels_stem": 0.9664271705689349,
+   "auc_pixels_stem": 0.9663226040320857,
    "plot_stem": [
     306,
     479,
@@ -1316,9 +1316,9 @@
   "fit_spectrum": {
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
-   "seconds": 6.02,
-   "firstSeconds": 0.3,
-   "wall": 15.752132654190063,
+   "seconds": 1.1,
+   "firstSeconds": 0.07,
+   "wall": 5.9610230922698975,
    "source": "spectrum",
    "band": "Band B6 to D#7, 4 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
@@ -1329,7 +1329,7 @@
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 6.19
+   "seconds": 1.1
   },
   "fund": {
    "in_band": [],
@@ -1389,20 +1389,20 @@
    "amber_fixed_o": 0.003663003663003663,
    "auc_nomodel_ready": 0.8512710465500165,
    "source_nomodel": "learned share",
-   "energy_s": 0.1071,
-   "ready_s": 1.911,
-   "final_s": 3.4207,
+   "energy_s": 0.0552,
+   "ready_s": 0.3793,
+   "final_s": 0.8385,
    "auc_stem": 0.9915853102548382,
    "amber_stem_g": 0.9914163090128756,
    "amber_stem_o": 0.0695970695970696,
    "source_stem": "guitar stem",
-   "stem_s": 0.6028,
+   "stem_s": 0.1228,
    "auc_13s": 0.9445235670243384,
    "auc_13s_nocontrast": 0.9445235670243384,
    "amber_13s_g": 0.8997772828507795,
    "amber_13s_o": 0.15939278937381404,
-   "ready_13s": 0.7874,
-   "final_13s": 1.6029,
+   "ready_13s": 0.3181,
+   "final_13s": 0.5868,
    "spots_nomodel": [
     {
      "lowHz": 349.2282,
@@ -1431,7 +1431,7 @@
      "keepDb": -7.192
     }
    ],
-   "spot_s": 0.0592,
+   "spot_s": 0.0247,
    "auc_pixels_nomodel": 0.9135932022198118,
    "plot_nomodel": [
     306,
@@ -1442,7 +1442,7 @@
    "guiding_nomodel": true,
    "layout_nomodel": [],
    "spots_shown_nomodel": 2,
-   "auc_pixels_stem": 0.9677620305302709,
+   "auc_pixels_stem": 0.9677757864453144,
    "plot_stem": [
     306,
     479,
@@ -1748,9 +1748,9 @@
   "fit_spectrum": {
    "lowHz": 130.8128,
    "highHz": 220.0,
-   "seconds": 3.92,
-   "firstSeconds": 0.24,
-   "wall": 13.52666974067688,
+   "seconds": 1.13,
+   "firstSeconds": 0.06,
+   "wall": 6.407423973083496,
    "source": "spectrum",
    "band": "Band C3 to A3, 9 semitones",
    "notesInBand": "Loop notes in the band: D3 E3 F#3 G#3 A3; overtones of E2 F#2 G2 G#2 ...",
@@ -1772,7 +1772,7 @@
    "lowHz": 130.8128,
    "highHz": 220.0,
    "source": "spectrum",
-   "seconds": 3.71
+   "seconds": 1.13
   },
   "fund": {
    "in_band": [
@@ -1845,20 +1845,20 @@
    "amber_fixed_o": 0.18536009445100354,
    "auc_nomodel_ready": 0.5799874148398975,
    "source_nomodel": "learned share",
-   "energy_s": 0.0872,
-   "ready_s": 1.1039,
-   "final_s": 2.2957,
+   "energy_s": 0.0462,
+   "ready_s": 0.3592,
+   "final_s": 0.6963,
    "auc_stem": 0.9916140467831521,
    "amber_stem_g": 0.9709762532981531,
    "amber_stem_o": 0.047225501770956316,
    "source_stem": "guitar stem",
-   "stem_s": 0.4149,
+   "stem_s": 0.119,
    "auc_13s": 0.6471956771901737,
    "auc_13s_nocontrast": 0.6471956771901737,
    "amber_13s_g": 0.644927536231884,
    "amber_13s_o": 0.45454545454545453,
-   "ready_13s": 1.3161,
-   "final_13s": 2.327,
+   "ready_13s": 0.3312,
+   "final_13s": 0.5362,
    "spots_nomodel": [
     {
      "lowHz": 142.6524,
@@ -1879,7 +1879,7 @@
      "keepDb": -6.941
     }
    ],
-   "spot_s": 0.048,
+   "spot_s": 0.0171,
    "auc_pixels_nomodel": 0.6004601059770165,
    "plot_nomodel": [
     306,
@@ -1890,7 +1890,7 @@
    "guiding_nomodel": true,
    "layout_nomodel": [],
    "spots_shown_nomodel": 1,
-   "auc_pixels_stem": 0.9757361851389196,
+   "auc_pixels_stem": 0.9757097064604859,
    "plot_stem": [
     306,
     479,
@@ -2201,9 +2201,9 @@
   "fit_spectrum": {
    "lowHz": 261.6256,
    "highHz": 311.127,
-   "seconds": 4.54,
-   "firstSeconds": 0.11,
-   "wall": 9.25163984298706,
+   "seconds": 1.09,
+   "firstSeconds": 0.06,
+   "wall": 6.174375295639038,
    "source": "spectrum",
    "band": "Band C4 to D#4, 3 semitones",
    "notesInBand": "Loop notes in the band: C4 D4; overtones of F2 G2 C3 D3",
@@ -2221,7 +2221,7 @@
    "lowHz": 261.6256,
    "highHz": 311.127,
    "source": "spectrum",
-   "seconds": 4.38
+   "seconds": 1.09
   },
   "fund": {
    "in_band": [
@@ -2287,20 +2287,20 @@
    "amber_fixed_o": 0.04780876494023904,
    "auc_nomodel_ready": 0.8323320474714897,
    "source_nomodel": "learned share",
-   "energy_s": 0.1423,
-   "ready_s": 2.2797,
-   "final_s": 3.6172,
+   "energy_s": 0.0512,
+   "ready_s": 0.3511,
+   "final_s": 0.7194,
    "auc_stem": 0.98632981302304,
    "amber_stem_g": 0.9682539682539683,
    "amber_stem_o": 0.0451527224435591,
    "source_stem": "guitar stem",
-   "stem_s": 0.2012,
+   "stem_s": 0.1244,
    "auc_13s": 0.9183267761610359,
    "auc_13s_nocontrast": 0.9183267761610359,
    "amber_13s_g": 0.9850746268656716,
    "amber_13s_o": 0.3305439330543933,
-   "ready_13s": 1.2246,
-   "final_13s": 1.987,
+   "ready_13s": 0.2911,
+   "final_13s": 0.5361,
    "spots_nomodel": [
     {
      "lowHz": 254.1776,
@@ -2337,7 +2337,7 @@
      "keepDb": -5.648
     }
    ],
-   "spot_s": 0.05,
+   "spot_s": 0.0201,
    "auc_pixels_nomodel": 0.8040009275069037,
    "plot_nomodel": [
     306,
@@ -2629,9 +2629,9 @@
   "fit_spectrum": {
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
-   "seconds": 1.93,
-   "firstSeconds": 0.12,
-   "wall": 9.234975814819336,
+   "seconds": 1.08,
+   "firstSeconds": 0.07,
+   "wall": 6.640284299850464,
    "source": "spectrum",
    "band": "Band C7 to D#7, 3 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
@@ -2642,7 +2642,7 @@
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 1.95
+   "seconds": 1.08
   },
   "fund": {
    "in_band": [],
@@ -2702,20 +2702,20 @@
    "amber_fixed_o": 0.017356475300400534,
    "auc_nomodel_ready": 0.7783153101878201,
    "source_nomodel": "learned share",
-   "energy_s": 0.0844,
-   "ready_s": 0.6903,
-   "final_s": 1.4594,
+   "energy_s": 0.0503,
+   "ready_s": 0.349,
+   "final_s": 0.8379,
    "auc_stem": 0.990106330352821,
    "amber_stem_g": 0.9960159362549801,
    "amber_stem_o": 0.06008010680907877,
    "source_stem": "guitar stem",
-   "stem_s": 0.2014,
+   "stem_s": 0.1156,
    "auc_13s": 0.8489486703772418,
    "auc_13s_nocontrast": 0.8489486703772418,
    "amber_13s_g": 0.9177489177489178,
    "amber_13s_o": 0.3628571428571429,
-   "ready_13s": 0.7133,
-   "final_13s": 1.1871,
+   "ready_13s": 0.3046,
+   "final_13s": 0.6263,
    "spots_nomodel": [
     {
      "lowHz": 1760.0,
@@ -2752,7 +2752,7 @@
      "keepDb": -5.931
     }
    ],
-   "spot_s": 0.0546,
+   "spot_s": 0.0282,
    "auc_pixels_nomodel": 0.8052994962739163,
    "plot_nomodel": [
     306,
@@ -3059,9 +3059,9 @@
   "fit_spectrum": {
    "lowHz": 311.127,
    "highHz": 349.2282,
-   "seconds": 1.97,
-   "firstSeconds": 0.12,
-   "wall": 7.0157246589660645,
+   "seconds": 1.5,
+   "firstSeconds": 0.13,
+   "wall": 6.0956971645355225,
    "source": "spectrum",
    "band": "Band D#4 to F4, 2 semitones",
    "notesInBand": "Band on the overtones of E2 G#2 A2 A#2 E3",
@@ -3078,7 +3078,7 @@
    "lowHz": 311.127,
    "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 2.61
+   "seconds": 1.46
   },
   "fund": {
    "in_band": [
@@ -3140,20 +3140,20 @@
    "amber_fixed_o": 0.00473186119873817,
    "auc_nomodel_ready": 0.802541363548574,
    "source_nomodel": "learned share",
-   "energy_s": 0.1643,
-   "ready_s": 1.1649,
-   "final_s": 2.3579,
+   "energy_s": 0.0964,
+   "ready_s": 0.4972,
+   "final_s": 1.0428,
    "auc_stem": 0.9908662203051568,
    "amber_stem_g": 0.9770408163265306,
    "amber_stem_o": 0.05993690851735016,
    "source_stem": "guitar stem",
-   "stem_s": 0.2182,
+   "stem_s": 0.2032,
    "auc_13s": 0.8573911421595224,
    "auc_13s_nocontrast": 0.8573911421595224,
    "amber_13s_g": 0.8350515463917526,
    "amber_13s_o": 0.28618421052631576,
-   "ready_13s": 0.8019,
-   "final_13s": 1.4676,
+   "ready_13s": 0.4241,
+   "final_13s": 0.6827,
    "spots_nomodel": [
     {
      "lowHz": 233.0819,
@@ -3174,7 +3174,7 @@
      "keepDb": -7.499
     }
    ],
-   "spot_s": 0.0436,
+   "spot_s": 0.0489,
    "auc_pixels_nomodel": 0.8478903785488958,
    "plot_nomodel": [
     306,
@@ -3185,7 +3185,7 @@
    "guiding_nomodel": true,
    "layout_nomodel": [],
    "spots_shown_nomodel": 1,
-   "auc_pixels_stem": 0.9747996201635228,
+   "auc_pixels_stem": 0.9748378452327303,
    "plot_stem": [
     306,
     479,
@@ -3485,9 +3485,9 @@
   "fit_spectrum": {
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
-   "seconds": 2.6,
-   "firstSeconds": 0.12,
-   "wall": 9.800796747207642,
+   "seconds": 1.64,
+   "firstSeconds": 0.16,
+   "wall": 7.292280197143555,
    "source": "spectrum",
    "band": "Band B6 to D#7, 4 semitones",
    "notesInBand": "Band on the overtones of E4",
@@ -3500,7 +3500,7 @@
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 2.69
+   "seconds": 1.51
   },
   "fund": {
    "in_band": [],
@@ -3560,20 +3560,20 @@
    "amber_fixed_o": 0.04602510460251046,
    "auc_nomodel_ready": 0.8500207199860975,
    "source_nomodel": "learned share",
-   "energy_s": 0.0983,
-   "ready_s": 1.0766,
-   "final_s": 2.4983,
+   "energy_s": 0.1066,
+   "ready_s": 0.4812,
+   "final_s": 1.0674,
    "auc_stem": 0.9352934885772721,
    "amber_stem_g": 0.6198083067092651,
    "amber_stem_o": 0.010460251046025104,
    "source_stem": "guitar stem",
-   "stem_s": 0.2303,
+   "stem_s": 0.2271,
    "auc_13s": 0.8567479962281943,
    "auc_13s_nocontrast": 0.8567479962281943,
    "amber_13s_g": 0.9285714285714286,
    "amber_13s_o": 0.3584158415841584,
-   "ready_13s": 0.6058,
-   "final_13s": 1.1187,
+   "ready_13s": 0.416,
+   "final_13s": 0.7677,
    "spots_nomodel": [
     {
      "lowHz": 184.9972,
@@ -3610,8 +3610,8 @@
      "keepDb": -5.998
     }
    ],
-   "spot_s": 0.0589,
-   "auc_pixels_nomodel": 0.8301863461975483,
+   "spot_s": 0.0566,
+   "auc_pixels_nomodel": 0.8281878701191064,
    "plot_nomodel": [
     306,
     479,
@@ -3917,9 +3917,9 @@
   "fit_spectrum": {
    "lowHz": 246.9417,
    "highHz": 349.2282,
-   "seconds": 3.07,
-   "firstSeconds": 0.12,
-   "wall": 11.292497158050537,
+   "seconds": 1.54,
+   "firstSeconds": 0.13,
+   "wall": 6.954030752182007,
    "source": "spectrum",
    "band": "Band B3 to F4, 6 semitones",
    "notesInBand": "Loop notes in the band: C#4 F4; overtones of E2 F2 F#2 G#2 ...",
@@ -3941,7 +3941,7 @@
    "lowHz": 246.9417,
    "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 2.23
+   "seconds": 1.53
   },
   "fund": {
    "in_band": [
@@ -4008,20 +4008,20 @@
    "amber_fixed_o": 0.0,
    "auc_nomodel_ready": 0.9079225923761283,
    "source_nomodel": "learned share",
-   "energy_s": 0.1316,
-   "ready_s": 1.0243,
-   "final_s": 2.199,
+   "energy_s": 0.0998,
+   "ready_s": 0.5135,
+   "final_s": 1.053,
    "auc_stem": 0.9957854406130269,
    "amber_stem_g": 0.9796610169491525,
    "amber_stem_o": 0.04789272030651341,
    "source_stem": "guitar stem",
-   "stem_s": 0.184,
+   "stem_s": 0.2107,
    "auc_13s": 0.9101488629200406,
    "auc_13s_nocontrast": 0.9101488629200406,
    "amber_13s_g": 0.9094076655052264,
    "amber_13s_o": 0.2664015904572565,
-   "ready_13s": 0.8184,
-   "final_13s": 1.7662,
+   "ready_13s": 0.3878,
+   "final_13s": 0.6992,
    "spots_nomodel": [
     {
      "lowHz": 254.1776,
@@ -4050,8 +4050,8 @@
      "keepDb": -7.415
     }
    ],
-   "spot_s": 0.0692,
-   "auc_pixels_nomodel": 0.872530683810637,
+   "spot_s": 0.0467,
+   "auc_pixels_nomodel": 0.8719851938437562,
    "plot_nomodel": [
     306,
     479,
@@ -4061,7 +4061,7 @@
    "guiding_nomodel": true,
    "layout_nomodel": [],
    "spots_shown_nomodel": 2,
-   "auc_pixels_stem": 0.9688129099292162,
+   "auc_pixels_stem": 0.9687544645756218,
    "plot_stem": [
     306,
     479,
@@ -4344,9 +4344,9 @@
   "fit_spectrum": {
    "lowHz": 87.3071,
    "highHz": 123.4708,
-   "seconds": 1.75,
-   "firstSeconds": 0.11,
-   "wall": 4.298900604248047,
+   "seconds": 1.54,
+   "firstSeconds": 0.15,
+   "wall": 7.481552362442017,
    "source": "spectrum",
    "band": "Band F2 to B2, 6 semitones",
    "notesInBand": "Loop notes in the band: F2 G2 A2 B2",
@@ -4362,7 +4362,7 @@
    "lowHz": 87.3071,
    "highHz": 123.4708,
    "source": "spectrum",
-   "seconds": 2.39
+   "seconds": 1.43
   },
   "fund": {
    "in_band": [
@@ -4431,20 +4431,20 @@
    "amber_fixed_o": 0.0766721044045677,
    "auc_nomodel_ready": 0.8597233550842849,
    "source_nomodel": "learned share",
-   "energy_s": 0.0878,
-   "ready_s": 0.917,
-   "final_s": 1.6489,
+   "energy_s": 0.0673,
+   "ready_s": 0.3727,
+   "final_s": 0.6383,
    "auc_stem": 0.9972471451876019,
    "amber_stem_g": 0.9895833333333334,
    "amber_stem_o": 0.02773246329526917,
    "source_stem": "guitar stem",
-   "stem_s": 0.2425,
+   "stem_s": 0.0972,
    "auc_13s": 0.8953822206848842,
    "auc_13s_nocontrast": 0.8953822206848842,
    "amber_13s_g": 0.9387755102040817,
    "amber_13s_o": 0.4271186440677966,
-   "ready_13s": 1.8436,
-   "final_13s": 2.4964,
+   "ready_13s": 0.2991,
+   "final_13s": 0.4839,
    "spots_nomodel": [
     {
      "lowHz": 92.4986,
@@ -4481,7 +4481,7 @@
      "keepDb": -5.989
     }
    ],
-   "spot_s": 0.0594,
+   "spot_s": 0.0329,
    "auc_pixels_nomodel": 0.7227773246329527,
    "plot_nomodel": [
     306,
@@ -4779,9 +4779,9 @@
   "fit_spectrum": {
    "lowHz": 698.4565,
    "highHz": 783.9909,
-   "seconds": 1.88,
-   "firstSeconds": 0.18,
-   "wall": 6.856076955795288,
+   "seconds": 1.11,
+   "firstSeconds": 0.09,
+   "wall": 5.9765143394470215,
    "source": "spectrum",
    "band": "Band F5 to G5, 2 semitones",
    "notesInBand": "Band on the overtones of A#2 B2 C3 C#3 D3 D#3 F#3 ...",
@@ -4802,7 +4802,7 @@
    "lowHz": 698.4565,
    "highHz": 783.9909,
    "source": "spectrum",
-   "seconds": 1.84
+   "seconds": 1.14
   },
   "fund": {
    "in_band": [],
@@ -4862,20 +4862,20 @@
    "amber_fixed_o": 0.18114602587800369,
    "auc_nomodel_ready": 0.8611154087307727,
    "source_nomodel": "learned share",
-   "energy_s": 0.0557,
-   "ready_s": 0.5219,
-   "final_s": 1.4072,
+   "energy_s": 0.0525,
+   "ready_s": 0.3833,
+   "final_s": 1.0136,
    "auc_stem": 0.9908962844137549,
    "amber_stem_g": 0.9515418502202643,
    "amber_stem_o": 0.038817005545286505,
    "source_stem": "guitar stem",
-   "stem_s": 0.1569,
+   "stem_s": 0.1937,
    "auc_13s": 0.9597030945840231,
    "auc_13s_nocontrast": 0.9597030945840231,
    "amber_13s_g": 0.9904306220095693,
    "amber_13s_o": 0.3060836501901141,
-   "ready_13s": 0.6342,
-   "final_13s": 1.1049,
+   "ready_13s": 0.4013,
+   "final_13s": 0.7228,
    "spots_nomodel": [
     {
      "lowHz": 349.2282,
@@ -4912,8 +4912,8 @@
      "keepDb": -5.954
     }
    ],
-   "spot_s": 0.0598,
-   "auc_pixels_nomodel": 0.8223391174770168,
+   "spot_s": 0.0324,
+   "auc_pixels_nomodel": 0.8209914744273535,
    "plot_nomodel": [
     306,
     479,
@@ -4923,7 +4923,7 @@
    "guiding_nomodel": true,
    "layout_nomodel": [],
    "spots_shown_nomodel": 2,
-   "auc_pixels_stem": 0.954978136425448,
+   "auc_pixels_stem": 0.9546361363765908,
    "plot_stem": [
     306,
     479,
@@ -5217,9 +5217,9 @@
   "fit_spectrum": {
    "lowHz": 293.6648,
    "highHz": 311.127,
-   "seconds": 2.82,
-   "firstSeconds": 0.13,
-   "wall": 10.062342882156372,
+   "seconds": 1.42,
+   "firstSeconds": 0.12,
+   "wall": 6.934223890304565,
    "source": "spectrum",
    "band": "Band D4 to D#4, 1 semitone",
    "notesInBand": "Loop notes in the band: D#4; overtones of G2 G#2 D3 D#3",
@@ -5236,7 +5236,7 @@
    "lowHz": 293.6648,
    "highHz": 311.127,
    "source": "spectrum",
-   "seconds": 1.9
+   "seconds": 1.21
   },
   "fund": {
    "in_band": [
@@ -5300,20 +5300,20 @@
    "amber_fixed_o": 0.918552036199095,
    "auc_nomodel_ready": 0.9549080090875756,
    "source_nomodel": "learned share",
-   "energy_s": 0.1019,
-   "ready_s": 0.9727,
-   "final_s": 2.7366,
+   "energy_s": 0.0619,
+   "ready_s": 0.4019,
+   "final_s": 1.0135,
    "auc_stem": 0.9998790339347615,
    "amber_stem_g": 0.9983291562238931,
    "amber_stem_o": 0.013574660633484163,
    "source_stem": "guitar stem",
-   "stem_s": 0.2481,
+   "stem_s": 0.1002,
    "auc_13s": 0.9586290542117134,
    "auc_13s_nocontrast": 0.9586290542117134,
    "amber_13s_g": 0.8363148479427549,
    "amber_13s_o": 0.021739130434782608,
-   "ready_13s": 0.5635,
-   "final_13s": 1.396,
+   "ready_13s": 0.3914,
+   "final_13s": 0.8755,
    "spots_nomodel": [
     {
      "lowHz": 604.5396,
@@ -5358,8 +5358,8 @@
      "keepDb": -5.945
     }
    ],
-   "spot_s": 0.0524,
-   "auc_pixels_nomodel": 0.8799808722409341,
+   "spot_s": 0.0289,
+   "auc_pixels_nomodel": 0.8799657514827793,
    "plot_nomodel": [
     306,
     479,
@@ -5369,7 +5369,7 @@
    "guiding_nomodel": true,
    "layout_nomodel": [],
    "spots_shown_nomodel": 3,
-   "auc_pixels_stem": 0.9840683911891343,
+   "auc_pixels_stem": 0.9872513107807226,
    "plot_stem": [
     306,
     479,

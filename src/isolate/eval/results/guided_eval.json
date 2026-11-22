@@ -28,7 +28,7 @@
     "cardLines": [
      "Box 1: 165 Hz - 906 Hz, stereo R 12% to R 76%",
      "About +7 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
@@ -206,7 +206,9 @@
      "nowKeepDb": -8.42,
      "nowPlainDb": 4.076895,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -268,7 +270,9 @@
      "nowKeepDb": -7.591,
      "nowPlainDb": 4.004443,
      "score": 0.35,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.044,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -330,7 +334,9 @@
      "nowKeepDb": -7.591,
      "nowPlainDb": 4.004443,
      "score": 0.35,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.044,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -392,7 +398,9 @@
      "nowKeepDb": -7.591,
      "nowPlainDb": 4.004443,
      "score": 0.35,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.044,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -454,7 +462,9 @@
      "nowKeepDb": -7.591,
      "nowPlainDb": 4.004443,
      "score": 0.35,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.044,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -516,7 +526,9 @@
      "nowKeepDb": -8.42,
      "nowPlainDb": 4.076895,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -578,7 +590,9 @@
      "nowKeepDb": -8.42,
      "nowPlainDb": 4.076895,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -616,7 +630,7 @@
     "estGainDb": 6.144,
     "estKeepDb": -8.079,
     "score": 1.734,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.267,
     "ref": [
      164.8138,
@@ -645,7 +659,7 @@
     "estGainDb": 5.807,
     "estKeepDb": -8.045,
     "score": 2.303,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.267,
     "ref": [
      164.8138,
@@ -674,7 +688,7 @@
     "estGainDb": 6.577,
     "estKeepDb": -7.66,
     "score": 1.061,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.267,
     "ref": [
      164.8138,
@@ -703,7 +717,7 @@
     "estGainDb": 7.014,
     "estKeepDb": -7.745,
     "score": 0.354,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.253,
     "ref": [
      164.8138,
@@ -732,7 +746,7 @@
     "estGainDb": 6.144,
     "estKeepDb": -8.079,
     "score": 1.734,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.267,
     "ref": [
      164.8138,
@@ -761,7 +775,7 @@
     "estGainDb": 7.021,
     "estKeepDb": -7.697,
     "score": 0.363,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.267,
     "ref": [
      164.8138,
@@ -790,7 +804,7 @@
     "estGainDb": 6.144,
     "estKeepDb": -8.079,
     "score": 1.734,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.267,
     "ref": [
      164.8138,
@@ -819,7 +833,7 @@
     "estGainDb": 7.266,
     "estKeepDb": -8.417,
     "score": 0.0,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.267,
     "ref": [
      164.8138,
@@ -856,7 +870,7 @@
     "estKeepDb": -7.971,
     "refGainDb": 7.267,
     "score": 0.309,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 9.540969032763064,
@@ -880,7 +894,7 @@
     "estKeepDb": -7.745,
     "refGainDb": 7.267,
     "score": 0.375,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 9.631782016079729,
@@ -904,7 +918,7 @@
     "estKeepDb": -7.591,
     "refGainDb": 7.267,
     "score": 0.35,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 9.68465856246259,
@@ -928,7 +942,7 @@
     "estKeepDb": -7.55,
     "refGainDb": 7.267,
     "score": 0.472,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 9.61649925875317,
@@ -970,7 +984,7 @@
     "cardLines": [
      "Box 1: 208 Hz - 539 Hz, stereo L 100% to L 12%",
      "About +7 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Use it as it is. An octave wider: about +5 dB"
     ],
     "useEnabled": true,
@@ -1148,7 +1162,9 @@
      "nowKeepDb": -8.255,
      "nowPlainDb": 4.106766,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -1210,7 +1226,9 @@
      "nowKeepDb": -7.763,
      "nowPlainDb": 3.802492,
      "score": 0.899,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.208,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -1272,7 +1290,9 @@
      "nowKeepDb": -7.763,
      "nowPlainDb": 3.802492,
      "score": 0.899,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.208,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -1334,7 +1354,9 @@
      "nowKeepDb": -7.763,
      "nowPlainDb": 3.802492,
      "score": 0.899,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.208,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -1396,7 +1418,9 @@
      "nowKeepDb": -7.763,
      "nowPlainDb": 3.802492,
      "score": 0.899,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.208,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -1458,7 +1482,9 @@
      "nowKeepDb": -8.255,
      "nowPlainDb": 4.106766,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -1520,7 +1546,9 @@
      "nowKeepDb": -8.255,
      "nowPlainDb": 4.106766,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -1558,7 +1586,7 @@
     "estGainDb": 4.84,
     "estKeepDb": -6.801,
     "score": 3.679,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.125,
     "ref": [
      207.6523,
@@ -1587,7 +1615,7 @@
     "estGainDb": 4.038,
     "estKeepDb": -6.656,
     "score": 5.227,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.125,
     "ref": [
      207.6523,
@@ -1616,7 +1644,7 @@
     "estGainDb": 5.582,
     "estKeepDb": -7.008,
     "score": 2.437,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.125,
     "ref": [
      207.6523,
@@ -1645,7 +1673,7 @@
     "estGainDb": 6.939,
     "estKeepDb": -8.004,
     "score": 0.371,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.113,
     "ref": [
      207.6523,
@@ -1674,7 +1702,7 @@
     "estGainDb": 4.84,
     "estKeepDb": -6.801,
     "score": 3.679,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.125,
     "ref": [
      207.6523,
@@ -1703,7 +1731,7 @@
     "estGainDb": 6.915,
     "estKeepDb": -7.997,
     "score": 0.446,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.125,
     "ref": [
      207.6523,
@@ -1728,11 +1756,11 @@
      -0.596,
      -0.516
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 7.143,
     "estKeepDb": -28.556,
     "score": -2.49,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.802,
     "ref": [
      174.4812,
@@ -1761,7 +1789,7 @@
     "estGainDb": 4.76,
     "estKeepDb": -2.846,
     "score": 4.602,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 7.125,
     "ref": [
      207.6523,
@@ -1798,7 +1826,7 @@
     "estKeepDb": -8.113,
     "refGainDb": 7.125,
     "score": 0.092,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 8.904525554365053,
@@ -1822,7 +1850,7 @@
     "estKeepDb": -8.004,
     "refGainDb": 7.125,
     "score": 0.399,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 8.58612051709603,
@@ -1846,7 +1874,7 @@
     "estKeepDb": -7.763,
     "refGainDb": 7.125,
     "score": 0.899,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 8.31800637444831,
@@ -1870,7 +1898,7 @@
     "estKeepDb": -7.039,
     "refGainDb": 7.125,
     "score": 1.903,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 8.41664589143344,
@@ -1912,7 +1940,7 @@
     "cardLines": [
      "Box 1: 233 Hz - 302 Hz, stereo L 52% to R 28%",
      "About +6 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Narrow on purpose: use it as it is. An octave wider: about +4 dB"
     ],
     "useEnabled": true,
@@ -2090,7 +2118,9 @@
      "nowKeepDb": -7.516,
      "nowPlainDb": 3.420078,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -2152,7 +2182,9 @@
      "nowKeepDb": -4.512,
      "nowPlainDb": 2.234589,
      "score": 4.199,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.893,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -2214,7 +2246,9 @@
      "nowKeepDb": -4.512,
      "nowPlainDb": 2.234589,
      "score": 4.199,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.893,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -2276,7 +2310,9 @@
      "nowKeepDb": -4.18,
      "nowPlainDb": 2.078286,
      "score": 4.747,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.015,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -2338,7 +2374,9 @@
      "nowKeepDb": -4.512,
      "nowPlainDb": 2.234589,
      "score": 4.199,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.893,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -2400,7 +2438,9 @@
      "nowKeepDb": -7.516,
      "nowPlainDb": 3.420078,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -2462,7 +2502,9 @@
      "nowKeepDb": -7.516,
      "nowPlainDb": 3.420078,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -2500,7 +2542,7 @@
     "estGainDb": 4.06,
     "estKeepDb": -4.406,
     "score": 3.632,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.968,
     "ref": [
      233.0819,
@@ -2529,7 +2571,7 @@
     "estGainDb": 3.322,
     "estKeepDb": -3.206,
     "score": 4.752,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.968,
     "ref": [
      233.0819,
@@ -2558,7 +2600,7 @@
     "estGainDb": 4.349,
     "estKeepDb": -4.323,
     "score": 3.127,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.968,
     "ref": [
      233.0819,
@@ -2587,7 +2629,7 @@
     "estGainDb": 4.677,
     "estKeepDb": -5.928,
     "score": 2.136,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.968,
     "ref": [
      233.0819,
@@ -2616,7 +2658,7 @@
     "estGainDb": 4.06,
     "estKeepDb": -4.406,
     "score": 3.632,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.968,
     "ref": [
      233.0819,
@@ -2645,7 +2687,7 @@
     "estGainDb": 4.644,
     "estKeepDb": -5.76,
     "score": 2.206,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.968,
     "ref": [
      233.0819,
@@ -2674,7 +2716,7 @@
     "estGainDb": 4.06,
     "estKeepDb": -4.406,
     "score": 3.632,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.968,
     "ref": [
      233.0819,
@@ -2703,7 +2745,7 @@
     "estGainDb": 5.963,
     "estKeepDb": -7.47,
     "score": 0.0,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 5.968,
     "ref": [
      233.0819,
@@ -2740,7 +2782,7 @@
     "estKeepDb": -6.68,
     "refGainDb": 5.968,
     "score": 1.209,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 7.534728541131359,
@@ -2764,7 +2806,7 @@
     "estKeepDb": -5.928,
     "refGainDb": 5.968,
     "score": 2.136,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 6.384721059177853,
@@ -2788,7 +2830,7 @@
     "estKeepDb": -4.512,
     "refGainDb": 5.968,
     "score": 4.199,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 3.3637542055592533,
@@ -2812,7 +2854,7 @@
     "estKeepDb": -2.831,
     "refGainDb": 5.968,
     "score": 7.283,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 1.131777281760158,
@@ -2854,7 +2896,7 @@
     "cardLines": [
      "Box 1: 349 Hz - 2.49 kHz, stereo L 100% to L 20%",
      "About +12 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -9 dB of the guitar (estimate)",
+     "Keeps about -9 dB of the guitar. Estimates, can be 4 dB off",
      "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
@@ -3032,7 +3074,9 @@
      "nowKeepDb": -8.543,
      "nowPlainDb": 7.012756,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -3094,7 +3138,9 @@
      "nowKeepDb": -8.268,
      "nowPlainDb": 6.878387,
      "score": 0.436,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.102,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -3156,7 +3202,9 @@
      "nowKeepDb": -8.268,
      "nowPlainDb": 6.878387,
      "score": 0.436,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.102,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -3218,7 +3266,9 @@
      "nowKeepDb": -8.268,
      "nowPlainDb": 6.878387,
      "score": 0.436,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.102,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -3280,7 +3330,9 @@
      "nowKeepDb": -8.268,
      "nowPlainDb": 6.878387,
      "score": 0.436,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.102,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -3342,7 +3394,9 @@
      "nowKeepDb": -8.543,
      "nowPlainDb": 7.012756,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -3404,7 +3458,9 @@
      "nowKeepDb": -8.543,
      "nowPlainDb": 7.012756,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -3442,7 +3498,7 @@
     "estGainDb": 11.618,
     "estKeepDb": -7.677,
     "score": 0.085,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.706,
     "ref": [
      349.2282,
@@ -3471,7 +3527,7 @@
     "estGainDb": 10.564,
     "estKeepDb": -6.228,
     "score": 1.938,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.706,
     "ref": [
      349.2282,
@@ -3500,7 +3556,7 @@
     "estGainDb": 11.688,
     "estKeepDb": -7.742,
     "score": -0.038,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.706,
     "ref": [
      349.2282,
@@ -3529,7 +3585,7 @@
     "estGainDb": 11.621,
     "estKeepDb": -8.296,
     "score": 0.134,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.706,
     "ref": [
      349.2282,
@@ -3558,7 +3614,7 @@
     "estGainDb": 11.618,
     "estKeepDb": -7.677,
     "score": 0.085,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.706,
     "ref": [
      349.2282,
@@ -3587,7 +3643,7 @@
     "estGainDb": 11.621,
     "estKeepDb": -8.296,
     "score": 0.134,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.706,
     "ref": [
      349.2282,
@@ -3616,7 +3672,7 @@
     "estGainDb": 3.671,
     "estKeepDb": -36.154,
     "score": -2.293,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 2.109,
     "ref": [
      293.4413,
@@ -3645,7 +3701,7 @@
     "estGainDb": 4.464,
     "estKeepDb": -2.496,
     "score": 13.286,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.706,
     "ref": [
      349.2282,
@@ -3682,7 +3738,7 @@
     "estKeepDb": -8.39,
     "refGainDb": 11.706,
     "score": 0.03,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 14.861700005159097,
@@ -3706,7 +3762,7 @@
     "estKeepDb": -8.296,
     "refGainDb": 11.706,
     "score": 0.134,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 14.810137484972305,
@@ -3730,7 +3786,7 @@
     "estKeepDb": -8.268,
     "refGainDb": 11.706,
     "score": 0.436,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 14.566020071673279,
@@ -3749,12 +3805,12 @@
      -1.0,
      -0.2
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 10.706,
     "estKeepDb": -8.266,
     "refGainDb": 11.706,
     "score": 2.208,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 12.893843299967264,
@@ -3796,7 +3852,7 @@
     "cardLines": [
      "Box 1: 143 Hz - 185 Hz, stereo R 4% to R 92%",
      "About +11 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Narrow on purpose: use it as it is. An octave wider: about +8 dB"
     ],
     "useEnabled": true,
@@ -3974,7 +4030,9 @@
      "nowKeepDb": -8.398,
      "nowPlainDb": 4.436639,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -4036,7 +4094,9 @@
      "nowKeepDb": -4.574,
      "nowPlainDb": 2.982723,
      "score": 7.858,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.714,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -4098,7 +4158,9 @@
      "nowKeepDb": -4.574,
      "nowPlainDb": 2.982723,
      "score": 7.858,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.714,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -4160,7 +4222,9 @@
      "nowKeepDb": -4.574,
      "nowPlainDb": 2.982723,
      "score": 7.858,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.714,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -4222,7 +4286,9 @@
      "nowKeepDb": -4.574,
      "nowPlainDb": 2.982723,
      "score": 7.858,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.714,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -4284,7 +4350,9 @@
      "nowKeepDb": -8.398,
      "nowPlainDb": 4.436639,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -4346,7 +4414,9 @@
      "nowKeepDb": -8.398,
      "nowPlainDb": 4.436639,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -4380,11 +4450,11 @@
      0.04,
      0.92
     ],
-    "warning": true,
+    "warning": false,
     "estGainDb": 8.668,
     "estKeepDb": -6.311,
     "score": 3.392,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.294,
     "ref": [
      142.6524,
@@ -4413,7 +4483,7 @@
     "estGainDb": 7.064,
     "estKeepDb": -6.288,
     "score": 5.703,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.294,
     "ref": [
      142.6524,
@@ -4442,7 +4512,7 @@
     "estGainDb": 9.045,
     "estKeepDb": -5.711,
     "score": 2.938,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.294,
     "ref": [
      142.6524,
@@ -4471,7 +4541,7 @@
     "estGainDb": 8.058,
     "estKeepDb": -5.937,
     "score": 4.33,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.294,
     "ref": [
      142.6524,
@@ -4500,7 +4570,7 @@
     "estGainDb": 9.094,
     "estKeepDb": -6.592,
     "score": 2.833,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.294,
     "ref": [
      142.6524,
@@ -4529,7 +4599,7 @@
     "estGainDb": 8.058,
     "estKeepDb": -5.937,
     "score": 4.33,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.294,
     "ref": [
      142.6524,
@@ -4554,11 +4624,11 @@
      0.04,
      0.92
     ],
-    "warning": true,
+    "warning": false,
     "estGainDb": 8.668,
     "estKeepDb": -6.311,
     "score": 3.392,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.294,
     "ref": [
      142.6524,
@@ -4587,7 +4657,7 @@
     "estGainDb": 11.294,
     "estKeepDb": -8.398,
     "score": 0.0,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.294,
     "ref": [
      142.6524,
@@ -4624,7 +4694,7 @@
     "estKeepDb": -6.932,
     "refGainDb": 11.294,
     "score": 1.616,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 7.589078445007038,
@@ -4648,7 +4718,7 @@
     "estKeepDb": -5.937,
     "refGainDb": 11.294,
     "score": 4.33,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 7.375456770326895,
@@ -4672,7 +4742,7 @@
     "estKeepDb": -4.574,
     "refGainDb": 11.294,
     "score": 7.858,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 5.349733461074794,
@@ -4696,7 +4766,7 @@
     "estKeepDb": -4.306,
     "refGainDb": 11.294,
     "score": 12.094,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 3.163974056917561,
@@ -4738,7 +4808,7 @@
     "cardLines": [
      "Box 1: 254 Hz - 302 Hz, stereo L 100% to R 52%",
      "About +10 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Narrow on purpose: use it as it is. An octave wider: about +7 dB"
     ],
     "useEnabled": true,
@@ -4916,7 +4986,9 @@
      "nowKeepDb": -7.591,
      "nowPlainDb": 6.335284,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -4978,7 +5050,9 @@
      "nowKeepDb": -5.139,
      "nowPlainDb": 0.478705,
      "score": 17.344,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 4.267,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -5040,7 +5114,9 @@
      "nowKeepDb": -5.139,
      "nowPlainDb": 0.478705,
      "score": 17.344,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 4.267,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -5102,7 +5178,9 @@
      "nowKeepDb": -5.104,
      "nowPlainDb": 0.174082,
      "score": 18.207,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 4.525,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -5164,7 +5242,9 @@
      "nowKeepDb": -5.139,
      "nowPlainDb": 0.478705,
      "score": 17.344,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 4.267,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -5226,7 +5306,9 @@
      "nowKeepDb": -7.591,
      "nowPlainDb": 6.335284,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -5288,7 +5370,9 @@
      "nowKeepDb": -7.591,
      "nowPlainDb": 6.335284,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -5326,7 +5410,7 @@
     "estGainDb": 7.707,
     "estKeepDb": -1.119,
     "score": 4.556,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 10.364,
     "ref": [
      254.1776,
@@ -5355,7 +5439,7 @@
     "estGainDb": 4.784,
     "estKeepDb": -0.914,
     "score": 9.77,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 10.364,
     "ref": [
      254.1776,
@@ -5384,7 +5468,7 @@
     "estGainDb": 8.944,
     "estKeepDb": -2.617,
     "score": 2.471,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 10.364,
     "ref": [
      254.1776,
@@ -5413,7 +5497,7 @@
     "estGainDb": 6.923,
     "estKeepDb": -5.607,
     "score": 6.49,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 10.364,
     "ref": [
      254.1776,
@@ -5442,7 +5526,7 @@
     "estGainDb": 8.507,
     "estKeepDb": -1.902,
     "score": 2.53,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.971,
     "ref": [
      246.9417,
@@ -5471,7 +5555,7 @@
     "estGainDb": 6.569,
     "estKeepDb": -5.587,
     "score": 7.228,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 10.364,
     "ref": [
      254.1776,
@@ -5500,7 +5584,7 @@
     "estGainDb": 7.707,
     "estKeepDb": -1.119,
     "score": 4.556,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 10.364,
     "ref": [
      254.1776,
@@ -5529,7 +5613,7 @@
     "estGainDb": 10.364,
     "estKeepDb": -7.591,
     "score": 0.0,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 10.364,
     "ref": [
      254.1776,
@@ -5566,7 +5650,7 @@
     "estKeepDb": -6.149,
     "refGainDb": 10.364,
     "score": 1.567,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 7.936626741922044,
@@ -5590,7 +5674,7 @@
     "estKeepDb": -5.607,
     "refGainDb": 10.364,
     "score": 6.49,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 5.3829677723254346,
@@ -5614,7 +5698,7 @@
     "estKeepDb": -5.139,
     "refGainDb": 10.364,
     "score": 17.344,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": -0.3329609151318653,
@@ -5638,7 +5722,7 @@
     "estKeepDb": -4.924,
     "refGainDb": 10.364,
     "score": 21.222,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": -2.0957347431773528,
@@ -5680,7 +5764,7 @@
     "cardLines": [
      "Box 1: 1.76 kHz - 3.05 kHz, stereo L 76% to R 60%",
      "About +10 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -10 dB of the guitar (estimate)",
+     "Keeps about -10 dB of the guitar. Estimates, can be 4 dB off",
      "Narrow on purpose: use it as it is. An octave wider: about +7 dB"
     ],
     "useEnabled": true,
@@ -5858,7 +5942,9 @@
      "nowKeepDb": -9.528,
      "nowPlainDb": 5.292631,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -5920,7 +6006,9 @@
      "nowKeepDb": -9.276,
      "nowPlainDb": 3.768257,
      "score": 4.417,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.167,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -5982,7 +6070,9 @@
      "nowKeepDb": -9.276,
      "nowPlainDb": 3.768257,
      "score": 4.417,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.167,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -6044,7 +6134,9 @@
      "nowKeepDb": -9.276,
      "nowPlainDb": 3.535645,
      "score": 5.027,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.352,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -6106,7 +6198,9 @@
      "nowKeepDb": -9.276,
      "nowPlainDb": 3.768257,
      "score": 4.417,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.167,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -6168,7 +6262,9 @@
      "nowKeepDb": -9.528,
      "nowPlainDb": 5.292631,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -6230,7 +6326,9 @@
      "nowKeepDb": -9.528,
      "nowPlainDb": 5.292631,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -6268,7 +6366,7 @@
     "estGainDb": 7.356,
     "estKeepDb": -8.327,
     "score": 4.707,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.968,
     "ref": [
      1760.0,
@@ -6297,7 +6395,7 @@
     "estGainDb": 4.518,
     "estKeepDb": -7.606,
     "score": 10.331,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.968,
     "ref": [
      1760.0,
@@ -6326,7 +6424,7 @@
     "estGainDb": 7.963,
     "estKeepDb": -8.598,
     "score": 3.598,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.968,
     "ref": [
      1760.0,
@@ -6355,7 +6453,7 @@
     "estGainDb": 9.006,
     "estKeepDb": -9.293,
     "score": 1.836,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.968,
     "ref": [
      1760.0,
@@ -6384,7 +6482,7 @@
     "estGainDb": 7.356,
     "estKeepDb": -8.327,
     "score": 4.707,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.968,
     "ref": [
      1760.0,
@@ -6409,11 +6507,11 @@
      -0.76,
      0.6
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 8.932,
     "estKeepDb": -9.288,
     "score": 1.994,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.968,
     "ref": [
      1760.0,
@@ -6442,7 +6540,7 @@
     "estGainDb": 7.356,
     "estKeepDb": -8.327,
     "score": 4.707,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.968,
     "ref": [
      1760.0,
@@ -6471,7 +6569,7 @@
     "estGainDb": 9.966,
     "estKeepDb": -9.526,
     "score": 0.003,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 9.968,
     "ref": [
      1760.0,
@@ -6508,7 +6606,7 @@
     "estKeepDb": -9.332,
     "refGainDb": 9.968,
     "score": 0.964,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 9.086243930292685,
@@ -6532,7 +6630,7 @@
     "estKeepDb": -9.293,
     "refGainDb": 9.968,
     "score": 1.836,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 8.493019180981527,
@@ -6556,7 +6654,7 @@
     "estKeepDb": -9.276,
     "refGainDb": 9.968,
     "score": 4.417,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 6.856726638402231,
@@ -6580,7 +6678,7 @@
     "estKeepDb": -9.275,
     "refGainDb": 9.968,
     "score": 9.443,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 4.126294623960741,
@@ -6622,7 +6720,7 @@
     "cardLines": [
      "Box 1: 233 Hz - 698 Hz, stereo R 12% to R 84%",
      "About +7 dB guitar over the rest; keeps its tone",
-     "Keeps about -7 dB of the guitar (estimate)",
+     "Keeps about -7 dB of the guitar. Estimates, can be 4 dB off",
      "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
@@ -6800,7 +6898,9 @@
      "nowKeepDb": -7.49,
      "nowPlainDb": 4.152836,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -6862,7 +6962,9 @@
      "nowKeepDb": -6.768,
      "nowPlainDb": 3.75329,
      "score": 1.352,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.315,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -6924,7 +7026,9 @@
      "nowKeepDb": -6.768,
      "nowPlainDb": 3.75329,
      "score": 1.352,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.315,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -6986,7 +7090,9 @@
      "nowKeepDb": -6.768,
      "nowPlainDb": 3.75329,
      "score": 1.352,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.315,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -7048,7 +7154,9 @@
      "nowKeepDb": -6.768,
      "nowPlainDb": 3.75329,
      "score": 1.352,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.315,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -7110,7 +7218,9 @@
      "nowKeepDb": -7.49,
      "nowPlainDb": 4.152836,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -7172,7 +7282,9 @@
      "nowKeepDb": -7.49,
      "nowPlainDb": 4.152836,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -7210,7 +7322,7 @@
     "estGainDb": 6.639,
     "estKeepDb": -7.249,
     "score": 0.417,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 6.911,
     "ref": [
      233.0819,
@@ -7239,7 +7351,7 @@
     "estGainDb": 6.368,
     "estKeepDb": -7.193,
     "score": 0.925,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 6.911,
     "ref": [
      233.0819,
@@ -7268,7 +7380,7 @@
     "estGainDb": 6.457,
     "estKeepDb": -7.055,
     "score": 0.715,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 6.911,
     "ref": [
      233.0819,
@@ -7297,7 +7409,7 @@
     "estGainDb": 6.397,
     "estKeepDb": -6.961,
     "score": 0.935,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 6.911,
     "ref": [
      233.0819,
@@ -7326,7 +7438,7 @@
     "estGainDb": 6.639,
     "estKeepDb": -7.249,
     "score": 0.417,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 6.911,
     "ref": [
      233.0819,
@@ -7355,7 +7467,7 @@
     "estGainDb": 6.397,
     "estKeepDb": -6.961,
     "score": 0.935,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 6.911,
     "ref": [
      233.0819,
@@ -7384,7 +7496,7 @@
     "estGainDb": 6.639,
     "estKeepDb": -7.249,
     "score": 0.417,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 6.911,
     "ref": [
      233.0819,
@@ -7413,7 +7525,7 @@
     "estGainDb": 6.911,
     "estKeepDb": -7.49,
     "score": 0.0,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 6.911,
     "ref": [
      233.0819,
@@ -7450,7 +7562,7 @@
     "estKeepDb": -7.269,
     "refGainDb": 6.911,
     "score": 0.63,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 12.78508067705583,
@@ -7474,7 +7586,7 @@
     "estKeepDb": -6.961,
     "refGainDb": 6.911,
     "score": 0.935,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 12.654891389416587,
@@ -7498,7 +7610,7 @@
     "estKeepDb": -6.768,
     "refGainDb": 6.911,
     "score": 1.352,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 12.658856134473979,
@@ -7522,7 +7634,7 @@
     "estKeepDb": -6.332,
     "refGainDb": 6.911,
     "score": 1.153,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 12.5182090206173,
@@ -7564,7 +7676,7 @@
     "cardLines": [
      "Box 1: 185 Hz - 302 Hz, stereo R 4% to R 68%",
      "About +9 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Narrow on purpose: use it as it is. An octave wider: about +6 dB"
     ],
     "useEnabled": true,
@@ -7742,7 +7854,9 @@
      "nowKeepDb": -7.904,
      "nowPlainDb": 5.034868,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -7804,7 +7918,9 @@
      "nowKeepDb": -6.947,
      "nowPlainDb": 3.82008,
      "score": 3.804,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.908,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -7866,7 +7982,9 @@
      "nowKeepDb": -6.947,
      "nowPlainDb": 3.82008,
      "score": 3.804,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.908,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -7928,7 +8046,9 @@
      "nowKeepDb": -6.899,
      "nowPlainDb": 3.589316,
      "score": 4.516,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.087,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -7990,7 +8110,9 @@
      "nowKeepDb": -6.947,
      "nowPlainDb": 3.82008,
      "score": 3.804,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.908,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -8052,7 +8174,9 @@
      "nowKeepDb": -7.904,
      "nowPlainDb": 5.034868,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -8114,7 +8238,9 @@
      "nowKeepDb": -7.904,
      "nowPlainDb": 5.034868,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -8152,7 +8278,7 @@
     "estGainDb": 6.313,
     "estKeepDb": -7.559,
     "score": 4.104,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.858,
     "ref": [
      184.9972,
@@ -8181,7 +8307,7 @@
     "estGainDb": 4.256,
     "estKeepDb": -7.476,
     "score": 7.788,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.858,
     "ref": [
      184.9972,
@@ -8206,11 +8332,11 @@
      0.04,
      0.68
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 7.252,
     "estKeepDb": -7.077,
     "score": 2.546,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.858,
     "ref": [
      184.9972,
@@ -8239,7 +8365,7 @@
     "estGainDb": 8.199,
     "estKeepDb": -7.189,
     "score": 1.17,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.858,
     "ref": [
      184.9972,
@@ -8268,7 +8394,7 @@
     "estGainDb": 6.313,
     "estKeepDb": -7.559,
     "score": 4.104,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.858,
     "ref": [
      184.9972,
@@ -8297,7 +8423,7 @@
     "estGainDb": 8.159,
     "estKeepDb": -7.168,
     "score": 1.247,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.858,
     "ref": [
      184.9972,
@@ -8326,7 +8452,7 @@
     "estGainDb": 6.313,
     "estKeepDb": -7.559,
     "score": 4.104,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.858,
     "ref": [
      184.9972,
@@ -8355,7 +8481,7 @@
     "estGainDb": 8.858,
     "estKeepDb": -7.904,
     "score": 0.0,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.858,
     "ref": [
      184.9972,
@@ -8392,7 +8518,7 @@
     "estKeepDb": -7.309,
     "refGainDb": 8.858,
     "score": 0.667,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 10.295011464463553,
@@ -8416,7 +8542,7 @@
     "estKeepDb": -7.189,
     "refGainDb": 8.858,
     "score": 1.17,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 9.914068774147472,
@@ -8440,7 +8566,7 @@
     "estKeepDb": -6.947,
     "refGainDb": 8.858,
     "score": 3.804,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 9.24134280653058,
@@ -8464,7 +8590,7 @@
     "estKeepDb": -6.369,
     "refGainDb": 8.858,
     "score": 6.136,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 8.294738321429255,
@@ -8506,7 +8632,7 @@
     "cardLines": [
      "Box 1: 254 Hz - 302 Hz, stereo L 52% to L 12%",
      "About +11 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Narrow on purpose: use it as it is. An octave wider: about +8 dB"
     ],
     "useEnabled": true,
@@ -8684,7 +8810,9 @@
      "nowKeepDb": -7.595,
      "nowPlainDb": 6.824782,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -8746,7 +8874,9 @@
      "nowKeepDb": -6.203,
      "nowPlainDb": 5.364348,
      "score": 4.918,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.01,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -8808,7 +8938,9 @@
      "nowKeepDb": -6.203,
      "nowPlainDb": 5.364348,
      "score": 4.918,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.01,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -8870,7 +9002,9 @@
      "nowKeepDb": -6.16,
      "nowPlainDb": 5.295395,
      "score": 5.154,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.06,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -8932,7 +9066,9 @@
      "nowKeepDb": -6.203,
      "nowPlainDb": 5.364348,
      "score": 4.918,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 1.01,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -8994,7 +9130,9 @@
      "nowKeepDb": -7.595,
      "nowPlainDb": 6.824782,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -9056,7 +9194,9 @@
      "nowKeepDb": -7.595,
      "nowPlainDb": 6.824782,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -9094,7 +9234,7 @@
     "estGainDb": 8.943,
     "estKeepDb": -6.629,
     "score": 4.409,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.479,
     "ref": [
      254.1776,
@@ -9123,7 +9263,7 @@
     "estGainDb": 8.22,
     "estKeepDb": -6.615,
     "score": 5.755,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.479,
     "ref": [
      254.1776,
@@ -9148,11 +9288,11 @@
      -0.52,
      -0.12
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 9.868,
     "estKeepDb": -6.146,
     "score": 2.748,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.479,
     "ref": [
      254.1776,
@@ -9181,7 +9321,7 @@
     "estGainDb": 9.713,
     "estKeepDb": -6.386,
     "score": 3.072,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.479,
     "ref": [
      254.1776,
@@ -9206,11 +9346,11 @@
      -0.52,
      -0.12
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 9.6,
     "estKeepDb": -6.658,
     "score": 2.988,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.332,
     "ref": [
      246.9417,
@@ -9239,7 +9379,7 @@
     "estGainDb": 9.699,
     "estKeepDb": -6.38,
     "score": 3.097,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.479,
     "ref": [
      254.1776,
@@ -9268,7 +9408,7 @@
     "estGainDb": 8.943,
     "estKeepDb": -6.629,
     "score": 4.409,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.479,
     "ref": [
      254.1776,
@@ -9297,7 +9437,7 @@
     "estGainDb": 9.905,
     "estKeepDb": -3.034,
     "score": 2.315,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 11.479,
     "ref": [
      254.1776,
@@ -9334,7 +9474,7 @@
     "estKeepDb": -6.885,
     "refGainDb": 11.479,
     "score": 2.053,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 14.78591572769326,
@@ -9358,7 +9498,7 @@
     "estKeepDb": -6.386,
     "refGainDb": 11.479,
     "score": 3.072,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 13.33851779483442,
@@ -9382,7 +9522,7 @@
     "estKeepDb": -6.203,
     "refGainDb": 11.479,
     "score": 4.918,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 12.026583037516495,
@@ -9406,7 +9546,7 @@
     "estKeepDb": -5.855,
     "refGainDb": 11.479,
     "score": 6.032,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 10.720158525431494,
@@ -9448,7 +9588,7 @@
     "cardLines": [
      "Box 1: 92 Hz - 117 Hz, stereo L 20% to R 4%",
      "About +28 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Narrow on purpose: use it as it is. An octave wider: about +20 dB"
     ],
     "useEnabled": true,
@@ -9626,7 +9766,9 @@
      "nowKeepDb": -8.0,
      "nowPlainDb": 7.602292,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -9688,7 +9830,9 @@
      "nowKeepDb": -2.856,
      "nowPlainDb": 4.706039,
      "score": 4.344,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.614,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -9750,7 +9894,9 @@
      "nowKeepDb": -2.856,
      "nowPlainDb": 4.706039,
      "score": 4.344,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.614,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -9812,7 +9958,9 @@
      "nowKeepDb": -2.856,
      "nowPlainDb": 4.706039,
      "score": 4.344,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.614,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -9874,7 +10022,9 @@
      "nowKeepDb": -7.746,
      "nowPlainDb": 4.850571,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -9936,7 +10086,9 @@
      "nowKeepDb": -8.0,
      "nowPlainDb": 7.602292,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -9998,7 +10150,9 @@
      "nowKeepDb": -8.0,
      "nowPlainDb": 7.602292,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -10036,7 +10190,7 @@
     "estGainDb": 23.39,
     "estKeepDb": -5.499,
     "score": 1.179,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 28.271,
     "ref": [
      92.4986,
@@ -10065,7 +10219,7 @@
     "estGainDb": 21.357,
     "estKeepDb": -5.448,
     "score": 1.35,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 28.271,
     "ref": [
      92.4986,
@@ -10094,7 +10248,7 @@
     "estGainDb": 23.274,
     "estKeepDb": -4.844,
     "score": 1.787,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 28.271,
     "ref": [
      92.4986,
@@ -10123,7 +10277,7 @@
     "estGainDb": 19.104,
     "estKeepDb": -5.502,
     "score": 2.89,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 28.271,
     "ref": [
      92.4986,
@@ -10152,7 +10306,7 @@
     "estGainDb": 23.39,
     "estKeepDb": -5.499,
     "score": 1.179,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 28.271,
     "ref": [
      92.4986,
@@ -10181,7 +10335,7 @@
     "estGainDb": 19.104,
     "estKeepDb": -5.502,
     "score": 2.89,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 28.271,
     "ref": [
      92.4986,
@@ -10210,7 +10364,7 @@
     "estGainDb": 23.39,
     "estKeepDb": -5.499,
     "score": 1.179,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 28.271,
     "ref": [
      92.4986,
@@ -10239,7 +10393,7 @@
     "estGainDb": 28.065,
     "estKeepDb": -7.627,
     "score": 0.097,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 28.271,
     "ref": [
      92.4986,
@@ -10276,7 +10430,7 @@
     "estKeepDb": -6.853,
     "refGainDb": 28.271,
     "score": 1.461,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 30.184343111624617,
@@ -10300,7 +10454,7 @@
     "estKeepDb": -5.502,
     "refGainDb": 28.271,
     "score": 2.89,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 29.90111245176307,
@@ -10324,7 +10478,7 @@
     "estKeepDb": -2.856,
     "refGainDb": 28.271,
     "score": 4.344,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 13.152648459881506,
@@ -10348,7 +10502,7 @@
     "estKeepDb": -2.464,
     "refGainDb": 28.271,
     "score": 11.853,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 5.947001438223841,
@@ -10390,7 +10544,7 @@
     "cardLines": [
      "Box 1: 349 Hz - 932 Hz, stereo L 12% to R 12%",
      "About +9 dB guitar over the rest; keeps its tone",
-     "Keeps about -7 dB of the guitar (estimate)",
+     "Keeps about -7 dB of the guitar. Estimates, can be 4 dB off",
      "Narrow on purpose: use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
@@ -10568,7 +10722,9 @@
      "nowKeepDb": -7.04,
      "nowPlainDb": 3.38456,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -10630,7 +10786,9 @@
      "nowKeepDb": -5.243,
      "nowPlainDb": 2.993949,
      "score": 1.251,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.091,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -10692,7 +10850,9 @@
      "nowKeepDb": -5.243,
      "nowPlainDb": 2.993949,
      "score": 1.251,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.091,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -10754,7 +10914,9 @@
      "nowKeepDb": -5.243,
      "nowPlainDb": 2.993949,
      "score": 1.251,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.091,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -10816,7 +10978,9 @@
      "nowKeepDb": -9.456,
      "nowPlainDb": 2.936319,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -10878,7 +11042,9 @@
      "nowKeepDb": -7.04,
      "nowPlainDb": 3.38456,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -10940,7 +11106,9 @@
      "nowKeepDb": -7.04,
      "nowPlainDb": 3.38456,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -10978,7 +11146,7 @@
     "estGainDb": 6.632,
     "estKeepDb": -5.051,
     "score": 2.524,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.692,
     "ref": [
      349.2282,
@@ -11007,7 +11175,7 @@
     "estGainDb": 4.999,
     "estKeepDb": -2.512,
     "score": 5.106,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.692,
     "ref": [
      349.2282,
@@ -11036,7 +11204,7 @@
     "estGainDb": 7.841,
     "estKeepDb": -5.391,
     "score": 1.015,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.692,
     "ref": [
      349.2282,
@@ -11065,7 +11233,7 @@
     "estGainDb": 8.662,
     "estKeepDb": -5.929,
     "score": 0.164,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.692,
     "ref": [
      349.2282,
@@ -11094,7 +11262,7 @@
     "estGainDb": 6.632,
     "estKeepDb": -5.051,
     "score": 2.524,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.692,
     "ref": [
      349.2282,
@@ -11123,7 +11291,7 @@
     "estGainDb": 8.662,
     "estKeepDb": -5.929,
     "score": 0.164,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.692,
     "ref": [
      349.2282,
@@ -11152,7 +11320,7 @@
     "estGainDb": 6.632,
     "estKeepDb": -5.051,
     "score": 2.524,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.692,
     "ref": [
      349.2282,
@@ -11181,7 +11349,7 @@
     "estGainDb": 8.597,
     "estKeepDb": -7.033,
     "score": 0.126,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 8.692,
     "ref": [
      349.2282,
@@ -11218,7 +11386,7 @@
     "estKeepDb": -6.4,
     "refGainDb": 8.692,
     "score": 0.009,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 8.597414475668039,
@@ -11242,7 +11410,7 @@
     "estKeepDb": -5.929,
     "refGainDb": 8.692,
     "score": 0.164,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 8.80981936500897,
@@ -11266,7 +11434,7 @@
     "estKeepDb": -5.243,
     "refGainDb": 8.692,
     "score": 1.251,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 9.013681536315516,
@@ -11290,7 +11458,7 @@
     "estKeepDb": -4.684,
     "refGainDb": 8.692,
     "score": 2.375,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 8.436735869259607,
@@ -11332,7 +11500,7 @@
     "cardLines": [
      "Box 1: 605 Hz - 3.73 kHz, the whole stereo width",
      "About +16 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar (estimate)",
+     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
      "Use it as it is. An octave wider: about +14 dB"
     ],
     "useEnabled": true,
@@ -11510,7 +11678,9 @@
      "nowKeepDb": -7.749,
      "nowPlainDb": 2.812557,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -11572,7 +11742,9 @@
      "nowKeepDb": -7.552,
      "nowPlainDb": 2.562307,
      "score": 0.375,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.039,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": true,
@@ -11634,7 +11806,9 @@
      "nowKeepDb": -7.552,
      "nowPlainDb": 2.562307,
      "score": 0.375,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.039,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -11696,7 +11870,9 @@
      "nowKeepDb": -7.552,
      "nowPlainDb": 2.562307,
      "score": 0.375,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.039,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -11758,7 +11934,9 @@
      "nowKeepDb": -7.552,
      "nowPlainDb": 2.562307,
      "score": 0.375,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.039,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -11820,7 +11998,9 @@
      "nowKeepDb": -7.749,
      "nowPlainDb": 2.812557,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -11882,7 +12062,9 @@
      "nowKeepDb": -7.749,
      "nowPlainDb": 2.812557,
      "score": 0.0,
-     "threshold": 3.0
+     "threshold": 3.5,
+     "shareScore": 0.0,
+     "shareThreshold": 0.46
     },
     "shown": {
      "readout": false,
@@ -11920,7 +12102,7 @@
     "estGainDb": 14.847,
     "estKeepDb": -6.895,
     "score": 0.099,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 16.153,
     "ref": [
      604.5396,
@@ -11949,7 +12131,7 @@
     "estGainDb": 13.586,
     "estKeepDb": -4.656,
     "score": -0.114,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 16.153,
     "ref": [
      604.5396,
@@ -11978,7 +12160,7 @@
     "estGainDb": 14.673,
     "estKeepDb": -7.396,
     "score": 0.178,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 16.153,
     "ref": [
      604.5396,
@@ -12007,7 +12189,7 @@
     "estGainDb": 14.583,
     "estKeepDb": -7.6,
     "score": 0.179,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 16.153,
     "ref": [
      604.5396,
@@ -12036,7 +12218,7 @@
     "estGainDb": 14.858,
     "estKeepDb": -6.993,
     "score": 0.097,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 16.073,
     "ref": [
      587.3295,
@@ -12065,7 +12247,7 @@
     "estGainDb": 14.583,
     "estKeepDb": -7.6,
     "score": 0.179,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 16.153,
     "ref": [
      604.5396,
@@ -12090,11 +12272,11 @@
      -0.036,
      0.044
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 8.681,
     "estKeepDb": -25.23,
     "score": -4.549,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "refGainDb": 4.712,
     "ref": [
      507.9683,
@@ -12131,7 +12313,7 @@
     "estKeepDb": -7.641,
     "refGainDb": 16.153,
     "score": 0.074,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+3",
     "true": {
      "grr_gain": 7.581564785016617,
@@ -12155,7 +12337,7 @@
     "estKeepDb": -7.6,
     "refGainDb": 16.153,
     "score": 0.179,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+6",
     "true": {
      "grr_gain": 6.9720568851932665,
@@ -12179,7 +12361,7 @@
     "estKeepDb": -7.552,
     "refGainDb": 16.153,
     "score": 0.375,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+12",
     "true": {
      "grr_gain": 6.097375458949948,
@@ -12203,7 +12385,7 @@
     "estKeepDb": -7.53,
     "refGainDb": 16.153,
     "score": 1.489,
-    "threshold": 3.0,
+    "threshold": 3.5,
     "gesture": "hi+24",
     "true": {
      "grr_gain": 5.482163943482044,
