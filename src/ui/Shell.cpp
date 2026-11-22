@@ -337,7 +337,8 @@ TransportBar::TransportBar(wxWindow* parent) : wxPanel(parent)
     m_loop->setHeight(FromDIP(38));
     m_loop->setIconSize(FromDIP(18));
     m_loop->setAccent(C(pal::loop));
-    m_loop->SetToolTip("Loop on/off (L)");
+    m_loop->SetToolTip("Loop on/off (L). Turning it on with part of the waveform highlighted loops exactly the highlight. "
+                       "While the loop is on, dragging a new part on the waveform moves the loop there (Ctrl+drag: highlight only).");
     m_scrub = new Scrubber(this);
     m_scrub->SetToolTip("Song position - click or drag to seek");
     m_countIn = new Button(this, wxID_ANY, "1 bar", Icon::Metronome, Button::Kind::Toggle);

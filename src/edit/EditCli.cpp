@@ -474,31 +474,43 @@ void RunUiSelfTest(MainFrame& frame, Editor& ed, LoopControls* lc, SelfTest& T)
     wave->Update();
     const wxRect area = wave->waveArea();
     const int y = area.y + area.height / 4;
-    auto mouse = [&](wxEventType t, int x, bool shift = false) {
+    auto mouse = [&](wxEventType t, int x, bool shift = false, bool ctrl = false) {
         wxMouseEvent e(t);
         e.SetPosition(wxPoint(x, y));
         e.SetEventObject(wave);
         e.m_leftDown = t != wxEVT_LEFT_UP;
         e.m_shiftDown = shift;
+        e.m_controlDown = ctrl;
         wave->GetEventHandler()->ProcessEvent(e);
     };
-    auto drag = [&](int x0, int x1, bool shift = false) {
-        mouse(wxEVT_LEFT_DOWN, x0, shift);
-        for (int k = 1; k <= 6; ++k) mouse(wxEVT_MOTION, x0 + (x1 - x0) * k / 6, shift);
-        mouse(wxEVT_LEFT_UP, x1, shift);
+    auto drag = [&](int x0, int x1, bool shift = false, bool ctrl = false) {
+        mouse(wxEVT_LEFT_DOWN, x0, shift, ctrl);
+        for (int k = 1; k <= 6; ++k) mouse(wxEVT_MOTION, x0 + (x1 - x0) * k / 6, shift, ctrl);
+        mouse(wxEVT_LEFT_UP, x1, shift, ctrl);
     };
     auto xAt = [&](double sec) { return wave->frameToX(SecondsToFrames(sec, sr)); };
 
-    // 1. unlinked (default): a drag selects for editing and leaves the loop alone
+    // 1. unlinked (default): with the loop off a drag selects for editing and leaves the loop alone;
+    //    with the loop on, Ctrl+drag does (round 9 loop-feel: a plain drag then moves the loop, exactly)
     ed.setLinkedToLoop(false);
+    lc->setRegion(100 * sr, 110 * sr, false);
+    int64_t la = lc->loopA(), lb = lc->loopB();
+    drag(xAt(20), xAt(25));
+    std::snprintf(d, sizeof d, "loop off: selection %.3f..%.3f s, loop still %.3f..%.3f s (%s)", FramesToSeconds(ed.selA()),
+                  FramesToSeconds(ed.selB()), FramesToSeconds(lc->loopA()), FramesToSeconds(lc->loopB()), lc->enabled() ? "on" : "off");
+    T.check("drag_selects_independently_of_loop_off", ed.hasSelection() && lc->loopA() == la && lc->loopB() == lb && !lc->enabled(), d);
     lc->setRegion(100 * sr, 110 * sr, true);
-    const int64_t la = lc->loopA(), lb = lc->loopB();
+    la = lc->loopA(); lb = lc->loopB();
+    drag(xAt(40), xAt(50), false, true);
+    std::snprintf(d, sizeof d, "loop on, Ctrl+drag: selection %.3f..%.3f s, loop still %.3f..%.3f s", FramesToSeconds(ed.selA()),
+                  FramesToSeconds(ed.selB()), FramesToSeconds(lc->loopA()), FramesToSeconds(lc->loopB()));
+    T.check("ctrl_drag_selects_independently_of_loop", ed.hasSelection() && lc->loopA() == la && lc->loopB() == lb && lc->enabled(), d);
     drag(xAt(30), xAt(60));
     const int64_t fa = wave->xToFrame(xAt(30)), fb = wave->xToFrame(xAt(60));
-    std::snprintf(d, sizeof d, "selection %.3f..%.3f s, loop still %.3f..%.3f s", FramesToSeconds(ed.selA()), FramesToSeconds(ed.selB()),
+    std::snprintf(d, sizeof d, "loop on, drag: selection %.3f..%.3f s, loop %.3f..%.3f s", FramesToSeconds(ed.selA()), FramesToSeconds(ed.selB()),
                   FramesToSeconds(lc->loopA()), FramesToSeconds(lc->loopB()));
-    T.check("drag_selects_independently_of_loop", ed.hasSelection() && std::llabs(ed.selA() - fa) <= 2 && std::llabs(ed.selB() - fb) <= 2 &&
-            lc->loopA() == la && lc->loopB() == lb && lc->enabled(), d);
+    T.check("drag_with_loop_on_moves_loop_exactly", ed.hasSelection() && std::llabs(ed.selA() - fa) <= 2 && std::llabs(ed.selB() - fb) <= 2 &&
+            lc->loopA() == ed.selA() && lc->loopB() == ed.selB() && lc->enabled(), d);
     // 2. Shift+click extends the selection to the pointer
     mouse(wxEVT_LEFT_DOWN, xAt(80), true);
     mouse(wxEVT_LEFT_UP, xAt(80), true);

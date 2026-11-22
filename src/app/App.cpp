@@ -73,6 +73,7 @@ void RiffRiderApp::registerOptions(wxCmdLineParser& p)
     p.AddLongOption("window-frame", "size of the whole visible window WxH (title bar included), at the top-left of the screen", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("exit-after", "quit after N seconds", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("no-audio", "do not open an audio output device");
+    p.AddLongSwitch("audio", "open the audio output device in a scripted run (--exit-after) without starting playback (real-input checks)");
     p.AddLongOption("log", "also write log lines to this file", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("settings", "private settings file for this run (also RIFFRIDER_SETTINGS); the user's own settings are never read or written", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("zoom-loop", "zoom the Practice waveform and the stem lanes to the loop (what Z does)");
@@ -137,7 +138,7 @@ bool RiffRiderApp::OnInit()
         if (!sz) { Log("error: --window expects WxH, got %s", v.utf8_str().data()); SetErrorExitCode(3); return false; }
         m_frame->SetClientSize(wxSize(sz->first, sz->second));
     }
-    const bool wantDevice = !m_cli->Found("no-audio") && (!automated || m_cli->Found("play"));
+    const bool wantDevice = !m_cli->Found("no-audio") && (!automated || m_cli->Found("play") || m_cli->Found("audio"));
     if (wantDevice) AppContext::Get().engine().openDevice();
 
     if (automated) m_frame->Move(0, 0);

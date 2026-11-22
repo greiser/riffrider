@@ -18,6 +18,7 @@
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
 #include <wx/utils.h>
+#include <wx/filefn.h>
 
 #include <algorithm>
 #include <cctype>
@@ -61,15 +62,12 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     engine.setLoopController(m_ctrl);
 
 
-    // Drag-select on the waveform defines a new loop (snapped).
+    // A drag on the waveform that becomes the loop (Link on, or the loop is on: round 9 loop-feel, the
+    // loop follows the highlight) loops EXACTLY the dragged part: no grid snap, so the loop and the
+    // highlight are one range (zero-crossing refinement only when the user switched it on).
     m_wave->onRangeSelected = [this](int64_t a, int64_t b) {
-        a = snap(a);
-        b = snap(b);
-        if (b - a < kMinLoop) return;
-        setRegion(a, b, true);
-        const int64_t ph = playhead();
-        if (ph < a || ph > b) AppContext::Get().engine().seek(a);
-        scheduleSave();
+        if (!m_wave->hasSelection() || m_wave->selectionStart() != a || m_wave->selectionEnd() != b) m_wave->setSelection(a, b);
+        loopHighlight(false);
     };
     // A selection typed into the waveform's Selection fields is exact: no grid snap
     // (zero-crossing refinement only when the user switched it on, as for typed loop fields).
@@ -82,52 +80,86 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
         if (ph < a || ph > b) AppContext::Get().engine().seek(a);
         scheduleSave();
     };
+    m_wave->onLoopHighlight = [this] { loopHighlight(true); };
 
-    // Grab the loop edges directly on the waveform. These handlers are bound
-    // after the waveform's own, so wx calls them first; we only consume the
-    // events when the mouse is on a loop edge.
-    auto nearEdge = [this](const wxPoint& p, bool& isB) {
-        // Only a loop that is on is drawn, so only its edges can be grabbed: on the channel
-        // lanes and on the ruler (where the handles are); the overview and the status strip
-        // keep their own gestures.
-        if (!hasRegion() || !enabled()) return false;
-        if (!m_wave->waveArea().Contains(p) && !m_wave->rulerArea().Contains(p)) return false;
-        const int x = p.x;
-        const int tol = FromDIP(8);
-        const int xa = m_wave->frameToX(m_a), xb = m_wave->frameToX(m_b);
-        if (std::abs(x - xb) <= tol) { isB = true; return true; }
-        if (std::abs(x - xa) <= tol) { isB = false; return true; }
-        return false;
+    // Grab the loop directly on the waveform: its edges on the lanes and on the time ruler, the
+    // whole loop (move) on the ruler between them. These handlers are bound after the waveform's
+    // own, so wx calls them first; we only consume the events when the mouse is on the loop.
+    auto hitAt = [this](const wxPoint& p) {
+        // Only a loop that is on is drawn, so only it can be grabbed; the overview and the status
+        // strip keep their own gestures, and the "Loop this" chip stays a button.
+        if (!hasRegion() || !enabled()) return int(WaveformPanel::LoopHitNone);
+        const bool onRuler = m_wave->rulerArea().Contains(p);
+        if (!onRuler && !m_wave->waveArea().Contains(p)) return int(WaveformPanel::LoopHitNone);
+        if (const wxRect chip = m_wave->loopChipRect(); !chip.IsEmpty() && chip.Contains(p)) return int(WaveformPanel::LoopHitNone);
+        return loopHitX(p.x, m_wave->frameToX(m_a), m_wave->frameToX(m_b), onRuler);
     };
-    m_wave->Bind(wxEVT_LEFT_DOWN, [this, nearEdge](wxMouseEvent& e) {
-        bool isB = false;
-        if (!nearEdge(e.GetPosition(), isB)) { e.Skip(); return; }
-        m_edgeDrag = true;
-        m_edgeDragB = isB;
+    m_wave->Bind(wxEVT_LEFT_DOWN, [this, hitAt](wxMouseEvent& e) {
+        const int hit = hitAt(e.GetPosition());
+        if (hit == WaveformPanel::LoopHitNone) { e.Skip(); return; }
+        const int64_t down = m_wave->xToFrame(e.GetX());
+        if (hit == WaveformPanel::LoopHitMove) {
+            m_movePending = true;
+            m_moveDownX = e.GetX();
+            m_moveDownFrame = down;
+            m_moveOrigA = m_a;
+            m_moveOrigB = m_b;
+            const int64_t ph = playhead();
+            m_moveWasInside = ph >= m_a && ph <= m_b;
+        } else {
+            m_edgeDrag = true;
+            m_edgeDragB = hit == WaveformPanel::LoopHitEnd;
+            // keep the grab offset: the edge moves by what the pointer moves, it never jumps to the pointer
+            m_edgeGrab = (m_edgeDragB ? m_b : m_a) - down;
+        }
         m_edgeDragSel = m_wave->hasSelection() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b;
         m_wave->SetFocus();
         if (!m_wave->HasCapture()) m_wave->CaptureMouse();
     });
-    m_wave->Bind(wxEVT_MOTION, [this, nearEdge](wxMouseEvent& e) {
+    m_wave->Bind(wxEVT_MOTION, [this](wxMouseEvent& e) {
         if (m_edgeDrag) {
-            int64_t f = std::clamp<int64_t>(m_wave->xToFrame(e.GetX()), 0, length());
+            int64_t f = std::clamp<int64_t>(m_wave->xToFrame(e.GetX()) + m_edgeGrab, 0, length());
             f = snap(f);
             if (m_edgeDragB) setRegion(m_a, std::max(f, m_a + kMinLoop), enabled());
             else setRegion(std::min(f, m_b - kMinLoop), m_b, enabled());
             if (m_edgeDragSel) m_wave->setSelection(m_a, m_b);
             return;
         }
-        e.Skip();   // the waveform shows the resize cursor through isLoopEdgeAt
+        if (m_movePending && std::abs(e.GetX() - m_moveDownX) >= FromDIP(3)) { m_movePending = false; m_moveDrag = true; }
+        if (m_moveDrag) {
+            const int64_t w = m_moveOrigB - m_moveOrigA, len = length();
+            const int64_t a0 = std::clamp<int64_t>(m_moveOrigA + (m_wave->xToFrame(e.GetX()) - m_moveDownFrame), 0, len - w);
+            // snap whichever edge lands nearer a snap target
+            const int64_t sa = snap(a0), sb = snap(a0 + w);
+            const int64_t da = sa - a0, db = sb - (a0 + w);
+            int64_t a = a0;
+            if (da != 0 && (db == 0 || std::llabs(da) <= std::llabs(db))) a = sa;
+            else if (db != 0) a = sb - w;
+            a = std::clamp<int64_t>(a, 0, len - w);
+            setRegion(a, a + w, enabled());
+            if (m_edgeDragSel) m_wave->setSelection(m_a, m_b);
+            return;
+        }
+        if (m_movePending) return;
+        e.Skip();   // the waveform shows the resize / move cursor through loopHitAt
     });
-    m_wave->isLoopEdgeAt = [nearEdge](const wxPoint& p) { bool isB = false; return nearEdge(p, isB); };
+    m_wave->loopHitAt = hitAt;
     m_wave->Bind(wxEVT_LEFT_UP, [this](wxMouseEvent& e) {
-        if (!m_edgeDrag) { e.Skip(); return; }
-        m_edgeDrag = false;
+        if (!m_edgeDrag && !m_moveDrag && !m_movePending) { e.Skip(); return; }
         if (m_wave->HasCapture()) m_wave->ReleaseMouse();
+        if (m_movePending) {
+            // a click on the loop's ruler bar: play from there, as a click on the ruler does
+            AppContext::Get().engine().seek(std::clamp<int64_t>(m_wave->xToFrame(e.GetX()), 0, length()));
+        } else if (m_moveDrag) {
+            m_ctrl->resetPasses();
+            const int64_t ph = playhead();
+            if (m_moveWasInside && (ph < m_a || ph > m_b)) AppContext::Get().engine().seek(m_a);
+        }
+        m_edgeDrag = m_moveDrag = m_movePending = false;
         scheduleSave();
     });
     m_wave->Bind(wxEVT_MOUSE_CAPTURE_LOST, [this](wxMouseCaptureLostEvent& e) {
-        if (m_edgeDrag) m_edgeDrag = false; else e.Skip();
+        if (m_edgeDrag || m_moveDrag || m_movePending) m_edgeDrag = m_moveDrag = m_movePending = false; else e.Skip();
     });
 
     AppContext::Get().addTrackListener([this](const AudioDataPtr& a, const std::string& p) { onTrack(a, p); });
@@ -174,7 +206,14 @@ void LoopControls::notify()
 // ---------------------------------------------------------------------------
 void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
 {
-    if (m_saveTimer.IsRunning()) { m_saveTimer.Stop(); if (!m_path.empty()) SaveSongLoopState(m_path, m_state); }
+    if (m_saveTimer.IsRunning()) {
+        // A song left within 0.4 s of a loop change keeps that loop (the pending save had only the sections).
+        m_saveTimer.Stop();
+        if (!m_path.empty()) {
+            m_state.loopA = m_a; m_state.loopB = m_b; m_state.loopOn = enabled();
+            SaveSongLoopState(m_path, m_state);
+        }
+    }
     m_audio = audio;
     if ((audio ? path : std::string()) != m_path) m_sessionBpb = -1;   // a CLI time signature belongs to its song
     m_path = audio ? path : std::string();
@@ -482,37 +521,80 @@ void LoopControls::setRegion(int64_t a, int64_t b, bool enable)
     const int64_t len = length();
     if (len > 0) { a = std::clamp<int64_t>(a, 0, len); b = std::clamp<int64_t>(b, 0, len); }
     if (b < a) std::swap(a, b);
+    // A highlight that is the loop stays the loop: it follows every change of the region (edge and move
+    // drags, keys, typed values), so the screen never shows it and the loop as two ranges.
+    const bool selFollows = m_b > m_a && b > a && m_wave->hasSelection() && m_wave->selectionStart() == m_a &&
+                            m_wave->selectionEnd() == m_b && (a != m_a || b != m_b);
     m_a = a;
     m_b = b;
     m_selSerialSeen = m_wave->selectionSerial();   // a selection made before this loop is not newer than it
     m_ctrl->setRegion(a, b);
     m_ctrl->setEnabled(enable && b > a);
+    if (selFollows) m_wave->setSelection(a, b);
     sync();
 }
 
 void LoopControls::clear()
 {
+    // The highlight that was this loop goes with it (Clear loop / Esc remove what was drawn for the loop);
+    // a highlight of another part stays (it is the edit selection).
+    const bool selIsLoop = hasRegion() && m_wave->hasSelection() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b;
     setRegion(0, 0, false);
+    if (selIsLoop) m_wave->clearSelection();
     scheduleSave();
+}
+
+bool LoopControls::loopHighlight(bool play)
+{
+    if (!m_wave->hasSelection()) return false;
+    const int64_t a = std::clamp<int64_t>(refineEdge(m_wave->selectionStart()), 0, length());
+    const int64_t b = std::clamp<int64_t>(refineEdge(m_wave->selectionEnd()), 0, length());
+    if (b - a < kMinLoop) return false;
+    if (a != m_wave->selectionStart() || b != m_wave->selectionEnd()) m_wave->setSelection(a, b);   // one range, never two
+    setRegion(a, b, true);
+    m_ctrl->resetPasses();
+    auto& engine = AppContext::Get().engine();
+    const int64_t ph = playhead();
+    // Playing: stay where it is when that is inside the new loop, else jump to its start at once.
+    // Stopped: the cursor goes to the start, so Space plays the loop from its beginning.
+    if (!engine.isPlaying() || ph < a || ph > b) engine.seek(a);
+    if (play && !engine.isPlaying()) engine.play();
+    scheduleSave();
+    return true;
+}
+
+int LoopControls::edgeInsidePx(int widthPx) const
+{
+    // Inside the loop an edge reaches a quarter of what the loop has beyond 16 px (1 px for a loop narrower than
+    // 20 px, at most kEdgeTolDip): a 12 px loop (4 s of a 7-minute song at 1280x720) is 10 px of move zone, its
+    // edges are grabbed from outside.
+    return std::clamp((widthPx - FromDIP(16)) / 4, 1, FromDIP(kEdgeTolDip));
+}
+
+int LoopControls::loopHitX(int x, int xa, int xb, bool moveZone) const
+{
+    // Outside the loop an edge is grabbed up to kEdgeTolDip away; inside, see edgeInsidePx (a narrow loop keeps
+    // its middle for moving it).
+    const int tol = FromDIP(kEdgeTolDip);
+    const int inner = edgeInsidePx(xb - xa);
+    if (x >= xb - inner && x <= xb + tol) return WaveformPanel::LoopHitEnd;
+    if (x >= xa - tol && x <= xa + inner) return WaveformPanel::LoopHitStart;
+    if (moveZone && x > xa && x < xb) return WaveformPanel::LoopHitMove;
+    return WaveformPanel::LoopHitNone;
 }
 
 void LoopControls::setEnabled(bool on)
 {
-    // Turning the loop on right after highlighting part of the waveform loops exactly what is
-    // highlighted (no grid snap; the zero-cross refinement only when it is switched on). An older
-    // highlight than the loop (the loop was set or moved since) leaves the loop as it is.
-    if (on && m_wave->hasSelection() && m_wave->selectionSerial() != m_selSerialSeen) {
-        int64_t a = std::clamp<int64_t>(refineEdge(m_wave->selectionStart()), 0, length());
-        int64_t b = std::clamp<int64_t>(refineEdge(m_wave->selectionEnd()), 0, length());
-        if (b - a >= kMinLoop) {
-            if (a != m_wave->selectionStart() || b != m_wave->selectionEnd()) m_wave->setSelection(a, b);
-            setRegion(a, b, true);
-            m_ctrl->resetPasses();
-            const int64_t ph = playhead();
-            if (ph < a || ph > b) AppContext::Get().engine().seek(a);
-            scheduleSave();
-            return;
-        }
+    // Turning the loop on while part of the waveform is highlighted loops exactly what is highlighted
+    // (no grid snap; the zero-cross refinement only when it is switched on): the visible highlight
+    // wins over a loop that is off (and so not drawn). Turning it off keeps the region (and the
+    // highlight, so L brings back the same loop).
+    if (on && m_wave->hasSelection() && loopHighlight(false)) { m_selHiddenWithLoop = false; return; }
+    // Off: the waveform looks as if there were no loop, so the highlight that was the loop goes too (L brings
+    // both back exactly).
+    if (!on && enabled() && hasRegion() && m_wave->hasSelection() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b) {
+        m_wave->clearSelection();
+        m_selHiddenWithLoop = true;
     }
     if (on && !hasRegion()) {
         // Nothing selected yet: loop the bar under the playhead.
@@ -521,6 +603,8 @@ void LoopControls::setEnabled(bool on)
     }
     m_ctrl->setEnabled(on && hasRegion());
     if (on) m_ctrl->resetPasses();
+    if (on && m_selHiddenWithLoop && hasRegion() && !m_wave->hasSelection()) m_wave->setSelection(m_a, m_b);
+    if (on) m_selHiddenWithLoop = false;
     const int64_t ph = playhead();
     if (on && (ph < m_a || ph > m_b)) AppContext::Get().engine().seek(m_a);
     sync();
@@ -721,7 +805,7 @@ double LoopControls::framesPerPixel() const
 
 bool LoopControls::snapEnabled() const { return m_snapOn && !wxGetKeyState(WXK_ALT); }
 
-int64_t LoopControls::snap(int64_t f, int tolPx) const
+int64_t LoopControls::snap(int64_t f, int tolPx, bool atPlayhead) const
 {
     if (!snapEnabled()) return refineEdge(f);
     const double fpp = framesPerPixel();
@@ -741,7 +825,9 @@ int64_t LoopControls::snap(int64_t f, int tolPx) const
     if (bf / fpp >= FromDIP(4) * 4) nearIn(m_bars, 0.5);
     if (bf / fpp >= FromDIP(6)) nearIn(m_beats, 1.0);
     for (auto& s : m_state.sections) { consider(s.a, 0.6); consider(s.b, 0.6); }
-    consider(playhead(), 0.8);
+    // The playhead is a snap target only while stopped: during playback it runs through the loop, and an edge
+    // being dragged would jump to it (round 9 loop-feel: precise drags while the loop plays).
+    if (atPlayhead || !AppContext::Get().engine().isPlaying()) consider(atPlayhead ? f : playhead(), 0.8);
     consider(0, 0.8);
     consider(length(), 0.8);
     return refineEdge(best);
@@ -775,7 +861,7 @@ void LoopControls::loopCurrentSection()
 
 void LoopControls::setEdgeAtPlayhead(bool endEdge)
 {
-    const int64_t ph = snap(playhead());
+    const int64_t ph = snap(playhead(), 9, true);
     if (endEdge) {
         if (ph - m_a < kMinLoop) return;
         setRegion(m_a, ph, true);
@@ -1201,6 +1287,107 @@ void LoopControls::onTimer(wxTimerEvent&)
     }
     m_lane->tick();
     m_side->tick();
+    writeLiveReport();
+}
+
+// ---------------------------------------------------------------------------
+// --loop-live-report: the live state as JSON (for checks driven by real mouse / keyboard input)
+// ---------------------------------------------------------------------------
+std::string LoopControls::liveStateJson() const
+{
+    auto& engine = AppContext::Get().engine();
+    char b[512];
+    std::string j = "{\n";
+    auto rect = [&](const char* name, const wxRect& r, const wxPoint& org) {
+        std::snprintf(b, sizeof b, "    \"%s\": {\"x\": %d, \"y\": %d, \"w\": %d, \"h\": %d, \"screenX\": %d, \"screenY\": %d},\n", name, r.x, r.y,
+                      r.width, r.height, r.x + org.x, r.y + org.y);
+        j += b;
+    };
+    auto esc = [](const wxString& s) {
+        std::string o;
+        for (char c : s.utf8_string()) {
+            if (c == '"' || c == '\\') { o += '\\'; o += c; }
+            else if (c == '\n') o += "\\n";
+            else if (static_cast<unsigned char>(c) >= 0x20) o += c;
+        }
+        return o;
+    };
+    std::snprintf(b, sizeof b, "  \"sampleRate\": %d,\n  \"trackFrames\": %lld,\n  \"playing\": %s,\n  \"playhead\": %lld,\n  \"speed\": %.4f,\n",
+                  int(kEngineSampleRate), (long long)length(), engine.isPlaying() ? "true" : "false", (long long)playhead(), engine.speed());
+    j += b;
+    std::snprintf(b, sizeof b, "  \"loop\": {\"hasRegion\": %s, \"on\": %s, \"drawn\": %s, \"a\": %lld, \"b\": %lld, \"passes\": %d},\n",
+                  hasRegion() ? "true" : "false", enabled() ? "true" : "false", hasRegion() && enabled() ? "true" : "false", (long long)m_a,
+                  (long long)m_b, m_ctrl->passes());
+    j += b;
+    const bool sel = m_wave->hasSelection();
+    std::snprintf(b, sizeof b, "  \"selection\": {\"has\": %s, \"a\": %lld, \"b\": %lld, \"isLoop\": %s},\n", sel ? "true" : "false",
+                  (long long)(sel ? m_wave->selectionStart() : 0), (long long)(sel ? m_wave->selectionEnd() : 0),
+                  sel && hasRegion() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b ? "true" : "false");
+    j += b;
+    std::snprintf(b, sizeof b, "  \"link\": %s,\n  \"snapOn\": %s,\n  \"zeroCross\": %s,\n  \"sections\": %zu,\n",
+                  m_wave->selectionLinkedToLoop() ? "true" : "false", m_snapOn ? "true" : "false", zeroCross() ? "true" : "false",
+                  m_state.sections.size());
+    j += b;
+    std::snprintf(b, sizeof b, "  \"analysisReady\": %s,\n  \"beatFrames\": %.3f,\n  \"beatsPerBar\": %d,\n  \"bars\": %zu,\n",
+                  m_analysisReady ? "true" : "false", beatFrames(), m_analysisReady ? m_analysis.beatsPerBar : 4, m_bars.size());
+    j += b;
+    {
+        // the bar lines around the loop (for "move by one bar" checks)
+        j += "  \"barsNearLoop\": [";
+        const int i0 = hasRegion() ? std::max(0, barIndexAt(m_a) - 2) : 0;
+        for (int k = 0; k < 8 && size_t(i0 + k) < m_bars.size(); ++k) j += (k ? ", " : "") + std::to_string(m_bars[size_t(i0 + k)]);
+        j += "],\n";
+    }
+    j += "  \"song\": \"" + esc(wxString::FromUTF8(m_path)) + "\",\n";
+    j += "  \"pointer\": {\"cursor\": \"" + esc(m_wave->hoverCursorName()) + "\", \"tip\": \"" + esc(m_wave->hoverTip()) + "\"},\n";
+    j += "  \"toast\": \"" + esc(m_wave->toastText()) + "\",\n";
+    std::snprintf(b, sizeof b, "  \"drag\": {\"active\": %s, \"setsLoop\": %s},\n", m_wave->selectDragActive() ? "true" : "false",
+                  m_wave->selectDragSetsLoop() ? "true" : "false");
+    j += b;
+    const wxPoint wo = m_wave->ClientToScreen(wxPoint(0, 0));
+    const int xa = m_wave->frameToX(m_a), xb = m_wave->frameToX(m_b);
+    const int tol = FromDIP(kEdgeTolDip), inner = edgeInsidePx(xb - xa);
+    j += "  \"waveform\": {\n";
+    rect("client", wxRect(wxPoint(0, 0), m_wave->GetClientSize()), wo);
+    rect("lanes", m_wave->waveArea(), wo);
+    rect("ruler", m_wave->rulerArea(), wo);
+    rect("chip", m_wave->loopChipRect(), wo);
+    std::snprintf(b, sizeof b,
+                  "    \"chipShown\": %s,\n    \"viewStart\": %lld,\n    \"viewEnd\": %lld,\n    \"framesPerPixel\": %.4f,\n"
+                  "    \"loopX\": {\"a\": %d, \"b\": %d, \"screenA\": %d, \"screenB\": %d},\n"
+                  "    \"hit\": {\"edgeOutsidePx\": %d, \"edgeInsidePx\": %d, \"moveOnRulerPx\": [%d, %d]}\n  },\n",
+                  m_wave->loopChipRect().IsEmpty() ? "false" : "true", (long long)m_wave->viewStart(), (long long)m_wave->viewEnd(),
+                  framesPerPixel(), xa, xb, xa + wo.x, xb + wo.x, tol, inner, xa + inner + 1, xb - inner - 1);
+    j += b;
+    if (m_lane) {
+        const wxPoint lo = m_lane->ClientToScreen(wxPoint(0, 0));
+        const wxSize ls = m_lane->GetClientSize();
+        std::snprintf(b, sizeof b, "  \"lane\": {\"screenX\": %d, \"screenY\": %d, \"w\": %d, \"h\": %d, \"shown\": %s}\n", lo.x, lo.y, ls.x, ls.y,
+                      m_lane->IsShownOnScreen() ? "true" : "false");
+        j += b;
+    } else {
+        j += "  \"lane\": null\n";
+    }
+    j += "}\n";
+    return j;
+}
+
+void LoopControls::writeLiveReport()
+{
+    if (m_livePath.empty()) return;
+    std::string s = liveStateJson();
+    if (s == m_liveLast) return;
+    const wxString path = wxString::FromUTF8(m_livePath), tmp = path + ".tmp";
+    FILE* f = nullptr;
+#ifdef _WIN32
+    f = _wfopen(tmp.wc_str(), L"wb");
+#else
+    f = std::fopen(tmp.utf8_string().c_str(), "wb");
+#endif
+    if (!f) return;
+    const bool ok = std::fwrite(s.data(), 1, s.size(), f) == s.size();
+    std::fclose(f);
+    if (ok && wxRenameFile(tmp, path, true)) m_liveLast = std::move(s);
 }
 
 void LoopControls::onCharHook(wxKeyEvent& e)
@@ -1216,6 +1403,7 @@ void LoopControls::onCharHook(wxKeyEvent& e)
     const bool plain = !ctrl && !alt;
     if (plain && !shift && (k == 'L')) setEnabled(!enabled());
     else if (plain && !shift && k == WXK_ESCAPE && hasRegion()) clear();   // the loop and everything drawn for it go away
+    else if (plain && !shift && k == WXK_ESCAPE && m_wave->hasSelection()) m_wave->clearSelection();   // no loop: Esc drops the highlight
     else if (plain && k == '[') setEdgeAtPlayhead(false);
     else if (plain && k == ']') setEdgeAtPlayhead(true);
     else if (plain && k == 'B') { if (shift) loopCurrentSection(); else loopCurrentBar(1); }

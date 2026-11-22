@@ -50,6 +50,7 @@ private:
 
     LoopControls* m_loop;
     int64_t m_lastVs = -1, m_lastVe = -1, m_lastPh = -1;
+    int64_t m_lastPreviewA = -1, m_lastPreviewB = -1;   // the waveform drag drawn as the loop (round 9)
     Drag m_drag = Drag::None;
     Drag m_pendingKind = Drag::None;
     int m_downX = 0, m_downY = 0;

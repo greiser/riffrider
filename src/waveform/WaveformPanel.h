@@ -97,8 +97,10 @@ public:
     // a == b). Fired for every change, linked to the loop or not.
     std::function<void(int64_t a, int64_t b)> onSelectionChanged;
     // Linked: a drag / typed selection also sets the practice loop (onRangeSelected /
-    // onRangeTyped, the pre-edit behavior). Unlinked (default): the selection is only the
-    // edit selection; the loop changes through the loop lane, sections, keys or "Loop selection".
+    // onRangeTyped, the pre-edit behavior). Unlinked (default): a drag sets the loop only while
+    // the loop is on (round 9 loop-feel: the loop follows the highlight; Ctrl+drag highlights
+    // without moving it); with the loop off the selection is only the edit selection and the
+    // "Loop this" chip on it (or L, the Loop button) makes it the loop.
     void setSelectionLinkedToLoop(bool on) { m_linkLoop = on; }
     bool selectionLinkedToLoop() const { return m_linkLoop; }
     bool hasSelection() const { return m_hasSel; }
@@ -108,9 +110,34 @@ public:
     // Bumped on every change of the edit selection, so the loop piece can tell whether the
     // selection is newer than its loop (turning the loop on then loops what is highlighted).
     uint64_t selectionSerial() const { return m_selSerial; }
-    // Set by the loop piece: true when `p` is on a loop edge it lets the user drag, so hovering
-    // there shows the resize cursor and a tip instead of the I-beam.
-    std::function<bool(const wxPoint& p)> isLoopEdgeAt;
+    // Set by the loop piece: what a press at `p` grabs of the loop (LoopHit), so hovering there
+    // shows the resize / move cursor and a tip instead of the I-beam.
+    enum LoopHit { LoopHitNone = 0, LoopHitStart = 1, LoopHitEnd = 2, LoopHitMove = 3 };
+    std::function<int(const wxPoint& p)> loopHitAt;
+    // Round 9 loop-feel: the "Loop this" chip drawn on a highlight that is not the loop. A click on
+    // it calls onLoopHighlight (the loop piece loops exactly the highlight and plays it).
+    std::function<void()> onLoopHighlight;
+    wxRect loopChipRect() const;          // client rect of the chip (empty = not shown)
+    // A short message over the lanes for a few seconds (e.g. "the loop moved to your highlight").
+    void showToast(const wxString& text, int ms = 3500);
+    wxString toastText() const;           // the message shown now (empty = none)
+    wxString defaultTip() const;          // the lanes' tool tip: what a drag does now (depends on the loop and Link)
+    int defaultTipCode() const;
+    // What a drag started now would do: true = it becomes the loop (Link on, or the loop is on and
+    // Ctrl is not held); the drag is then previewed as the new loop.
+    bool dragSetsLoop(bool ctrl) const { return !ctrl && (m_linkLoop || m_loopOn); }
+    // Live state for --loop-live-report: the cursor and tool tip the pointer shows now, the drag.
+    wxString hoverCursorName() const { return m_cursorName; }
+    wxString hoverTip() const { return m_tipNow; }
+    bool selectDragActive() const { return m_drag == Drag::Select && m_dragMoved; }
+    bool selectDragSetsLoop() const { return m_dragSetsLoop; }
+    // The range a select drag in progress will make the loop (false when none): the loop lane draws it as the loop too.
+    bool loopPreview(int64_t& a, int64_t& b) const
+    {
+        if (!(m_drag == Drag::Select && m_dragMoved && m_dragSetsLoop && m_selB > m_selA)) return false;
+        a = m_selA; b = m_selB;
+        return true;
+    }
 
     // Coordinate helpers (client pixels <-> source frames).
     int64_t xToFrame(int x) const;
@@ -291,6 +318,16 @@ private:
     bool m_hasSel = false;
     uint64_t m_selSerial = 0;
     bool m_linkLoop = false;
+    // round 9 loop-feel
+    bool m_dragSetsLoop = false;              // the select drag in progress becomes the loop on release
+    bool m_chipDown = false;                  // pressed on the "Loop this" chip (acts on release)
+    bool m_chipHover = false;
+    wxString m_toast;
+    long long m_toastUntilMs = 0;
+    wxTimer m_toastTimer;
+    wxString m_cursorName, m_tipNow;
+    // The loop and selection as drawn: a select drag that will become the loop is drawn as the loop.
+    void shownRanges(int64_t& la, int64_t& lb, int& loopMode, int64_t& sa, int64_t& sb) const;
 
     Drag m_drag = Drag::None;
     int m_dragX0 = 0, m_dragY0 = 0;

@@ -616,7 +616,7 @@ bool Run(CliContext& c, const std::string& script)
         else if (cmd == "remove-force") { if (!need(1)) return false; ok = lib->remove(int(num(1)) - 1, true); }
         else if (cmd == "recent") { if (!need(1)) return false; ok = lib->openRecent(int(num(1)) - 1); }
         else if (cmd == "clear-recent") lib->clearRecent();
-        else if (cmd == "loop") { if (!need(2)) return false; pp->loopControls()->setRegion(fr(num(1)), fr(num(2)), true); }
+        else if (cmd == "loop") { if (!need(2)) return false; pp->loopControls()->setRegion(fr(num(1)), fr(num(2)), true); pp->loopControls()->commit(); }
         else if (cmd == "section") {
             if (!need(3)) return false;
             pp->loopControls()->waitForAnalysis();

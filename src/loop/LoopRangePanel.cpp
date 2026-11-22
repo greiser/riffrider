@@ -243,8 +243,9 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     m_loopBtn->setAccent(ui::C(ui::pal::loop));
     m_loopBtn->setHeight(FromDIP(28));
     m_loopBtn->setIconSize(FromDIP(14));
-    m_loopBtn->SetToolTip("Loop on/off (L). With no loop yet it loops the bar under the playhead. "
-                          "Drag on the bar ruler or click a section to set one; Ctrl+L loops the waveform selection.");
+    m_loopBtn->SetToolTip("Loop on/off (L). Turning it on with part of the waveform highlighted loops exactly the highlight; "
+                          "with nothing highlighted and no loop yet it loops the bar under the playhead. While the loop is on, "
+                          "dragging a new part on the waveform moves the loop there (Ctrl+drag: highlight only).");
     head->Add(m_loopBtn, 0, wxALIGN_CENTER_VERTICAL);
     m_toolsBtn = new ui::Button(this, wxID_ANY, "Loop tools", ui::Icon::None, ui::Button::Kind::Secondary);
     m_toolsBtn->setDropdown(true);
@@ -359,7 +360,7 @@ void LoopRangePanel::showStatus(const wxString& msg, bool error)
     m_msg->SetForegroundColour(error ? ui::C(ui::pal::danger) : ui::C(ui::pal::text3));
     wxString hint;
     if (error || !msg.empty()) hint = msg;
-    else if (!m_loop->hasRegion()) hint = "No loop yet: drag on the bar ruler, click a section, or press B";
+    else if (!m_loop->hasRegion()) hint = "No loop yet: highlight part of the waveform and press L, click a section, or press B";
     else hint = wxString::FromUTF8("Enter applies \xC2\xB7 \xE2\x86\x91\xE2\x86\x93 nudge \xC2\xB7 Shift bar \xC2\xB7 Alt 1 sample");
     m_msg->SetLabel(hint);
     m_msg->Refresh();

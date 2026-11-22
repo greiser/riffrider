@@ -68,6 +68,19 @@ public:
     void setRegion(int64_t a, int64_t b, bool enable);
     void clear();
     void setEnabled(bool on);
+    // Round 9 loop-feel: make the waveform highlight the loop, exactly (zero-cross refinement only when it
+    // is on), and turn the loop on; `play` also starts playback at its start (the "Loop this" chip).
+    // False when there is no highlight of at least 50 ms.
+    bool loopHighlight(bool play);
+    // What a press at client x of the waveform / lane grabs of a loop drawn from xa to xb: WaveformPanel::LoopHit
+    // (start / end edge within kEdgeTolDip outside and up to a quarter of the loop inside, else move when
+    // `moveZone`). The same tolerances on the waveform and on the bar ruler.
+    int loopHitX(int x, int xa, int xb, bool moveZone) const;
+    int edgeInsidePx(int widthPx) const;   // how far inside a loop of this width its edges are grabbed
+    static constexpr int kEdgeTolDip = 8;
+    // --loop-live-report: rewrite this JSON file whenever the loop, the highlight or what the pointer shows changes.
+    void setLiveReport(const std::string& path) { m_livePath = path; m_liveLast.clear(); }
+    std::string liveStateJson() const;
     bool enabled() const { return m_ctrl->enabled(); }
     bool hasRegion() const { return m_b > m_a; }
     int64_t loopA() const { return m_a; }
@@ -118,7 +131,7 @@ public:
     void scaleLength(bool doubleIt);
     void shiftLoop(int dir);
     // Snap a frame to bars/beats/section edges/playhead within `tolPx` screen pixels.
-    int64_t snap(int64_t f, int tolPx = 9) const;
+    int64_t snap(int64_t f, int tolPx = 9, bool atPlayhead = false) const;   // atPlayhead: f is the playhead (keys [ ])
     bool snapEnabled() const;            // the Snap switch is on and Alt is not held
     bool snapOn() const { return m_snapOn; }
     void setSnapOn(bool on) { m_snapOn = on; notify(); }
@@ -271,6 +284,14 @@ private:
     bool m_edgeDragB = false;
     bool m_edgeDragSel = false;       // the edit selection matched the loop when the edge drag began: it follows
     uint64_t m_selSerialSeen = 0;     // waveform selection serial when the loop last changed
+    bool m_moveDrag = false, m_movePending = false;   // drag of the whole loop on the waveform's ruler
+    int m_moveDownX = 0;
+    int64_t m_moveDownFrame = 0, m_moveOrigA = 0, m_moveOrigB = 0;
+    bool m_moveWasInside = false;
+    int64_t m_edgeGrab = 0;            // edge frame minus the frame under the pointer when the edge was grabbed
+    bool m_selHiddenWithLoop = false;  // L turned the loop off and took its highlight along: L on brings it back
+    std::string m_livePath, m_liveLast;
+    void writeLiveReport();
     NudgeStep m_nudgeStep = NudgeStep::Ms10;
     int m_lastEdited = -1;
     std::string m_lastEditNote;
