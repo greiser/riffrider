@@ -94,6 +94,14 @@ bool ABLoopController::countInBeforeJump(int64_t from, int64_t to) noexcept
     return from == b && to == a;
 }
 
+int64_t ABLoopController::countInStopAt() const noexcept
+{
+    if (!(m_ciEveryPass.load() && m_ciBeats.load() > 0) || !m_enabled.load()) return -1;
+    int64_t a, b;
+    readRegion(a, b);
+    return b > a ? b : -1;
+}
+
 LoopDecision ABLoopController::decide(int64_t pos, int64_t maxFrames) noexcept
 {
     int64_t a, b;

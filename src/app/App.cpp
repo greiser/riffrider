@@ -8,6 +8,7 @@
 #include "app/MainFrame.h"
 #include "app/PracticePanel.h"
 #include "countin/CountIn.h"
+#include "countin/CountInControls.h"
 #include "loop/LoopControls.h"
 #include "stems/StemsPanel.h"
 #include "waveform/WaveformPanel.h"
@@ -198,7 +199,14 @@ void RiffRiderApp::runAutomation()
             FramesToSeconds(b, engine.sampleRate()), FramesToSeconds(pad, engine.sampleRate()) * 1000.0);
     }
     if (p.Found("tab", &v) && !m_frame->selectTab(v)) { Log("error: unknown tab '%s'", v.utf8_str().data()); finish(3); return; }
-    if (auto s = ctx.number("seek")) engine.seekSeconds(*s);
+    if (auto s = ctx.number("seek")) {
+        engine.seekSeconds(*s);
+        // --count-in-preview (screenshots): show the count-in a start HERE gets (the count-in CLI ran before the seek).
+        if (CountIn::Get().generator()->previewing()) {
+            engine.countInFramesForStart();
+            if (m_frame->countIn()) m_frame->countIn()->tick();
+        }
+    }
     if (ctx.exitCode) { finish(ctx.exitCode); return; }
 
     wxString wavPath;

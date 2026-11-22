@@ -12,11 +12,12 @@
 //                         77 BPM). Round 9: the clicks are the song's own beat grid
 //                         continued backwards from where the music comes in (the
 //                         entry): g = the song's beat at or before the entry, P = the
-//                         song's local beat there (a line through its beats), clicks
-//                         at source positions g, g - P, g - 2P, ... (P = one beat).
-//                         The beat AT the entry is never clicked (the music plays it),
-//                         and a beat less than one click (40 ms of output) before the
-//                         entry is skipped, so no click is cut off. Click k is at output
+//                         song's mean beat over the N beats the count-in counts (from
+//                         the detected beat N before g to g; the median beat if those
+//                         are not steady), clicks at source positions g, g - P, g - 2P,
+//                         ... The beat AT the entry is never clicked (the music plays
+//                         it), and a beat less than kSkipMs (50 ms) of the song before
+//                         the entry is skipped, at any speed. Click k is at output
 //                         frame musicStart - round((entry - pos_k) / speed): within half
 //                         a sample of the grid at any speed. The accent (higher, louder
 //                         click) is on the clicks that are beat 1 of a bar of the song's
@@ -83,6 +84,8 @@ struct CountInLayout {
     int64_t anchor = 0;                // the song's beat at or before the entry (source frame)
     bool entryOnBeat = false;          // the entry is a beat of the song's grid
     bool gridKnown = false;            // false: no beat analysis, the entry is taken as a downbeat
+    int periodBeats = 0;               // beats the period was measured over (the N beats before the entry), 0 = the median beat
+    double skipSource = 0;             // a beat less than this (source frames) before the entry is not clicked
     int beatsPerBar = 4;
     int64_t at[kMax] = {};             // output frame of click k
     double src[kMax] = {};             // its position on the song's grid (source frames, may be < 0)
@@ -139,6 +142,9 @@ public:
     // Is click `click` (0-based) of a `beats`-click count-in that enters ON A DOWNBEAT accented?
     // Counted back from the music (the general case: CountInLayout::accent).
     static bool Accented(int click, int beats, int beatsPerBar) noexcept;
+    // A start less than this many ms of the song after a beat does not click that beat (at any speed up to
+    // 125 %; faster, the threshold is one click of output so no click is cut off by the music).
+    static constexpr int kSkipMs = 50;
     static float ClickSample(int64_t offsetInBeat, bool accent, float gain, int64_t beatFrames) noexcept;
 
 private:

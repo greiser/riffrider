@@ -76,6 +76,7 @@ public:
     void onJump(int64_t from, int64_t to) noexcept override;
     void processRead(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept override;
     bool countInBeforeJump(int64_t from, int64_t to) noexcept override;
+    int64_t countInStopAt() const noexcept override;
     void startsAfterCountIn(int64_t pos) noexcept override { m_expected = pos; m_headDone = m_headLen = 0; }
 
 private:

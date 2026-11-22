@@ -53,9 +53,10 @@ Getting started
   are the song's own beats leading up to where you start, at your practice
   speed, with beat 1 of each bar of the song accented, so starting on beat 3
   in 4/4 counts "3 4 1 2". The music comes in exactly where you start, also
-  between two beats (a beat less than 40 ms before your start is not
-  clicked). "Start on the nearest bar line" in its settings moves a start in
-  the middle of a bar to the closest downbeat instead.
+  between two beats: the beat you start in is clicked too, unless you start
+  less than 50 ms of the song after it (the same at every speed up to 125%).
+  "Start on the nearest bar line" in its settings moves a start in the
+  middle of a bar to the closest downbeat instead.
 - Mark your own song sections: loop a part and press M (Save as section),
   then double-click its name to rename it. If you'd like a head start,
   "Detect sections" (above the bar ruler, or Playback > Detect Sections)

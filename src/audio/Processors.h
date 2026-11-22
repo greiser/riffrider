@@ -100,6 +100,10 @@ public:
     // silence, on the downbeat): it is not a seek inside running audio, so no
     // de-click fade-in is wanted.
     virtual void startsAfterCountIn(int64_t pos) noexcept {}
+    // Any thread, real-time safe. The source frame (B) where the read head will stop for a count-in
+    // before the next pass (countInBeforeJump), or -1 when no pass ends with one. Lets the render-ahead
+    // thread fill further ahead before the drain at B (round 9).
+    virtual int64_t countInStopAt() const noexcept { return -1; }
 };
 using LoopControllerPtr = std::shared_ptr<ILoopController>;
 

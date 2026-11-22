@@ -211,7 +211,8 @@ ui::Popover* CountInControls::showSettings(wxWindow* anchor)
     align->SetToolTip("Starting in the middle of a bar: begin on the closest downbeat instead, so the music comes in on beat 1. "
                      "When this is off, the music comes in exactly where you start, on a beat or between beats; the clicks "
                      "are the song's own beats before that point, so they stay in time with the song, and the accent is on "
-                     "the song's beat 1. A beat less than 40 ms before your start is not clicked.");
+                     "the song's beat 1. Starting less than 50 ms of the song after a beat (the same at every speed up to 125 %) "
+                     "does not click that beat: the music comes in with it.");
     v->Add(align, 0, wxLEFT | wxRIGHT, pad);
     v->AddSpacer(p->FromDIP(10));
     auto* note = new ui::Caption(p, "", ui::pal::text3, ui::Type::Small);

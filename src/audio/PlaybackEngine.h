@@ -61,6 +61,8 @@ class PlaybackEngine {
 public:
     static constexpr size_t kMaxBlock = 4096;          // max frames per internal process() call
     static constexpr double kDefaultAheadMs = 60.0;    // render-ahead FIFO target
+    static constexpr double kCountInAheadMs = 300.0;   // ... around an every-pass count-in (capped by the FIFO size)
+    static constexpr double kCountInLeadSec = 0.6;     // ... from this much output before the read head stops at B
 
     PlaybackEngine();
     ~PlaybackEngine();
@@ -175,6 +177,7 @@ public:
     // Render-ahead: frames currently queued, and the fill the render thread aims for.
     int64_t aheadFrames() const noexcept { return m_fifoFrames.load(std::memory_order_relaxed); }
     int64_t aheadTarget() const noexcept;
+    int64_t fillTarget() const noexcept;     // render thread: aheadTarget(), more while counting in
     // Render-ahead: the smallest FIFO fill (frames) seen at the start of a
     // callback while playing steadily (not waiting after play()/a seek) since
     // the last call; INT64_MAX if none. Resets it.
@@ -245,6 +248,7 @@ private:
     size_t m_blockFrames = kMaxBlock;               // frames per graph call (device callback / render block / offline chunk)
     int64_t m_ciTotal = 0, m_ciDone = 0;
     std::atomic<int64_t> m_ciRemainingPub{0};
+    std::atomic<bool> m_nearCountIn{false};           // render thread: the read head stops at B for a count-in soon
     std::atomic<int64_t> m_ciHeard{-1};               // count-in frames heard (see countInHeard())
     int64_t m_ciAfterChunk = -1;                      // count-in frames done after the last chunk (-1: none)
     std::atomic<int> m_ciPendingTrigger{0};

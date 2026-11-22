@@ -123,21 +123,19 @@ void CountInGenerator::layoutLocked(int64_t entry, double speed, int clicks, int
             g = double(*it);
         }
         barIdx0 = m_barIndex0 >= 0 ? m_barIndex0 : ig;
-        // The song's local tempo at the entry: a least-squares line through its beats from two bars before
-        // the entry's beat to one bar after (the song's own timing drifts against its median tempo, and a
-        // single detected beat can be tens of ms off, so the clicks follow the line, not each beat).
-        const int64_t span = std::max<int64_t>(8, 2 * int64_t(bpb));
-        const int64_t lo = std::max<int64_t>(0, ig - span), hi = std::min<int64_t>(gn - 1, ig + span / 2);
-        if (hi - lo >= 4) {
-            double sx = 0, sy = 0, sxx = 0, sxy = 0;
-            const double m = double(hi - lo + 1);
-            for (int64_t i = lo; i <= hi; ++i) {
-                const double x = double(i - lo), y = double(G[size_t(i)] - G[size_t(lo)]);
-                sx += x; sy += y; sxx += x * x; sxy += x * y;
-            }
-            const double den = m * sxx - sx * sx;
-            const double slope = den > 0 ? (m * sxy - sx * sy) / den : Pmed;
-            if (std::abs(slope - Pmed) < 0.1 * Pmed) P = slope;
+        // The count's beat (round 9 i2): the song's mean beat over the beats the count-in counts, from the
+        // detected beat N beats before g to g itself (N = clicks; fewer near the song's start). The clicks
+        // then start on the song's own beat N beats back and land on g, with the song's tempo of exactly
+        // those beats (only what comes BEFORE the entry: what follows it does not pull the clicks). If those
+        // beats are not steady (a missed or doubled beat: one interval 35 % off the song's median, or their
+        // mean 10 % off), the song's median beat through g is used instead.
+        if (ig >= 1 && ig < gn && L.n > 0) {
+            const int64_t np = std::min<int64_t>(L.n, ig);
+            const double Pm = double(G[size_t(ig)] - G[size_t(ig - np)]) / double(np);
+            bool steady = std::abs(Pm - Pmed) < 0.1 * Pmed;
+            for (int64_t i = ig - np + 1; i <= ig && steady; ++i)
+                steady = std::abs(double(G[size_t(i)] - G[size_t(i - 1)]) - Pmed) < 0.35 * Pmed;
+            if (steady) { P = Pm; L.periodBeats = int(np); }
         }
     }
     L.period = P;
@@ -147,15 +145,33 @@ void CountInGenerator::layoutLocked(int64_t entry, double speed, int clicks, int
     const double phi = std::max(0.0, double(entry) - g);
     L.entryOnBeat = phi < 0.5;
     L.anchor = std::llround(g);
-    // The beat at the entry is the music's own; a beat too close before it to fit a whole click is skipped.
-    const int64_t m0 = (L.entryOnBeat || std::llround(phi / speed) < L.clickLen) ? 1 : 0;
+    // The beat at the entry is the music's own. A beat less than kSkipMs of the SONG before the entry is
+    // skipped too (the same start counts the same at every speed); above 125 % speed the threshold grows to
+    // one click of output, so a click is never cut off by the music.
+    const double skipSrc = std::max(double(kSkipMs) * kEngineSampleRate / 1000.0, double(L.clickLen) * speed);
+    L.skipSource = skipSrc;
+    const int64_t m0 = (L.entryOnBeat || phi < skipSrc) ? 1 : 0;
     for (int k = 0; k < L.n; ++k) {
         const int64_t m = m0 + int64_t(L.n - 1 - k);
         L.index[k] = ig - m;
-        L.src[k] = g - double(m) * P;                  // the song's beat ig - m on its local grid
-        const int64_t ph = ((L.index[k] - barIdx0) % bpb + bpb) % bpb;   // no analysis: the entry is a downbeat
-        L.beatOfBar[k] = int(ph) + 1;
-        L.accent[k] = ph == 0;
+        L.src[k] = g - double(m) * P;                  // the song's beat ig - m on the count's grid
+        const int64_t idx = L.index[k];
+        if (L.gridKnown && idx >= 0 && idx < gn && !m_barStarts.empty()) {
+            // A detected beat: accented exactly when it is in the song's bar list.
+            const int64_t b = G[size_t(idx)];
+            L.accent[k] = std::binary_search(m_barStarts.begin(), m_barStarts.end(), b);
+            int64_t ph = ((idx - barIdx0) % bpb + bpb) % bpb;
+            const auto bl = std::upper_bound(m_barStarts.begin(), m_barStarts.end(), b);
+            if (bl != m_barStarts.begin()) {
+                const auto gi = std::lower_bound(G.begin(), G.end(), *(bl - 1));
+                if (gi != G.end() && *gi == *(bl - 1)) ph = idx - int64_t(gi - G.begin());
+            }
+            L.beatOfBar[k] = L.accent[k] ? 1 : int(std::max<int64_t>(1, ph)) + 1;
+        } else {
+            const int64_t ph = ((idx - barIdx0) % bpb + bpb) % bpb;   // no analysis: the entry is a downbeat
+            L.beatOfBar[k] = int(ph) + 1;
+            L.accent[k] = ph == 0;
+        }
     }
     L.frames = L.n > 0 ? std::llround((double(entry) - L.src[0]) / speed) : 0;
     for (int k = 0; k < L.n; ++k) L.at[k] = L.frames - std::llround((double(entry) - L.src[k]) / speed);
@@ -433,7 +449,8 @@ std::string CountInLayoutJson(const CountInLayout& l, int64_t outBase, const std
     j << "{\"entrySourceFrame\": " << l.entry << ", \"speed\": " << l.speed << ", \"periodSourceFrames\": " << l.period
       << ", \"beatOutputFrames\": " << l.beatOut << ", \"clickFrames\": " << l.clickLen << ", \"beatsPerBar\": " << l.beatsPerBar
       << ", \"anchorSourceFrame\": " << l.anchor << ", \"entryOnBeat\": " << (l.entryOnBeat ? "true" : "false")
-      << ", \"gridKnown\": " << (l.gridKnown ? "true" : "false") << ", \"countInOutputFrame\": " << outBase
+      << ", \"gridKnown\": " << (l.gridKnown ? "true" : "false") << ", \"periodBeats\": " << l.periodBeats
+      << ", \"skipSourceFrames\": " << l.skipSource << ", \"countInOutputFrame\": " << outBase
       << ", \"countInFrames\": " << l.frames << ", \"musicOutputFrame\": " << outBase + l.frames << ", \"clicks\": [";
     for (int k = 0; k < l.n; ++k) {
         // Where the grid puts this click in the output: the music's first frame minus the source distance / speed.
