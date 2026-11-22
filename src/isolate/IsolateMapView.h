@@ -35,9 +35,11 @@
 //     outlines. Bigger map also takes the panel's width (IsolatePanel::applyWide).
 //   - round 9 ("iso-guided"): the guidance says to use box 1 as it is (its caption "use as is"; the line above the plot gives
 //     its edges, its estimate and what an octave wider costs; the panel's guidance card says it too, with "Use box 1"). A box
-//     widened so far that it lets the band back in (wider than the box before it and, by the readout's estimate, at least
-//     3 dB less isolation; 6 dB for a box that was thin) is flagged at once in the readout during the drag and, after it, in a
-//     callout with Step back (Backspace) and Keep wider (IsolatePanel::widenWarning / stepBack / keepWider).
+//     widened so far that it lets the band back in is flagged at once in the readout during the drag and, after it, in a
+//     callout with Step back (Backspace) and Keep wider (IsolatePanel::widenWarning / stepBack / keepWider). Iteration 2: the
+//     box is measured against an anchor (box 1 or the box last picked, drawn elsewhere or kept), not the box before each
+//     step, by a score of the readout's drop (capped) and the plain share's (IsolatePanel.cpp kWarnScoreDb); a readout or
+//     callout with no free place in the plot goes to the map's title row (it never covers a spot or a number).
 #include <wx/bitmap.h>
 #include <wx/dc.h>
 #include <wx/window.h>

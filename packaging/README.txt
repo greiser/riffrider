@@ -63,13 +63,14 @@ Getting started
   When you open it, the panel names box 1, the app's best box (its edges in
   Hz and stereo position, how much it isolates, how much of the guitar it
   keeps and what a wider box would cost); click "Use box 1" or its number to
-  hear it. Box 1
-  is often narrow on purpose: it holds the guitar's own notes and sounds
-  full, so try it as it is. You can also drag a box on the map; you hear it
-  live while dragging, and a readout shows roughly how much it isolates and
-  how much of the guitar it keeps. If you widen a box so far that it lets
-  the band back in, the map says so at once; "Step back" (or Backspace)
-  returns to the box before, "Keep wider" keeps your wider box. "Presets, Hz"
+  hear it. Box 1 is often narrow on purpose: it holds the guitar's own
+  notes, so try it as it is before widening it. You can also drag a box on
+  the map; you hear it live while dragging, and a readout shows roughly how
+  much it isolates and how much of the guitar it keeps. If you widen box 1
+  (or a box you picked or drew) so far that it lets the band back in, the
+  map says so at once, also when you widen it a little at a time; "Step
+  back" (or Backspace) returns to that box, "Keep wider" keeps your wider
+  box. "Presets, Hz"
   shows the presets and the Low / High fields instead of the suggestion.
   "Bigger map" enlarges the map, and "Hear removed" plays only what the box
   takes away.
@@ -109,8 +110,9 @@ Known limitations in this beta:
   stems once. On some songs it picks a narrow, thin-sounding band of
   overtones; use "Played notes" or drag the band's handles instead.
 - The isolation map's numbers (the readout, box 1's description and the
-  widening warning) are estimates and can be off by several dB; the warning
-  can also show for a wider box that in fact sounds about as isolated.
+  widening warning) are estimates and can be off by several dB. The warning
+  can show for a wider box that in fact sounds about as isolated, and on a
+  few songs it misses a small widening that does let the band back in.
 - When a count-in starts in the middle of a bar, its accent falls on the first
   click rather than on the song's real downbeat. Turning on "Start on the
   nearest bar line" avoids this.

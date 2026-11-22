@@ -864,8 +864,8 @@ public:
         SetBackgroundStyle(wxBG_STYLE_PAINT);
         SetBackgroundColour(ui::C(ui::pal::bg2));   // the buttons' ground: the card's fill
         m_use = new ui::Button(this, wxID_ANY, "Use box 1", ui::Icon::None, ui::Button::Kind::Primary);
-        m_use->SetToolTip("Keep just box 1 of the map (the box where the guitar sounds most alone and keeps its tone) and hear it. "
-                          "It is narrow on purpose: it holds the guitar's own notes, so it sounds full; a wider box lets the band back in.");
+        m_use->SetToolTip("Keep just box 1 of the map (the box where the guitar sounds most alone and keeps its notes) and hear it. "
+                          "It is narrow on purpose: it holds the guitar's own notes; a wider box lets the band back in.");
         m_use->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_owner->useGuideBox(); });
         m_more = new ui::Button(this, wxID_ANY, "Presets, Hz", ui::Icon::None, ui::Button::Kind::Ghost);
         m_more->setFont(ui::Font(ui::Type::Small));
@@ -916,31 +916,34 @@ public:
         const std::string panS = s.panLo <= -1.0 && s.panHi >= 1.0 ? std::string("full width") : FormatPan(s.panLo) + " to " + FormatPan(s.panHi);
         const wxString edges = wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + pan);
         const wxString edgesS = wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + panS);
-        const bool full = std::round(s.keepDb) >= -9.0;   // as the card shows it (rounded)
-        const wxString tone = full ? "keeps its tone" : "keeps some of its tone";
-        const wxString keep = wxString::Format("Keeps %.0f dB of the guitar (-9 dB or better sounds full)", s.keepDb);
+        // Iteration 2: what the card promises holds for what the box does. Iteration 1 said "keeps its tone" for an estimated
+        // keep of -9 dB or better, and 6 of those 12 boxes truly kept less (the estimate reads about 1.5 dB high): the tone
+        // is promised only at kGuideToneKeepDb or better, the rest keep the notes, a little thinner. The numbers are said to be
+        // estimates ("about", "(estimate)"; the gain's error on the eval excerpts: 3 dB on average). And the advice is the same for every box 1: use it as
+        // it is (iteration 1 told the player of a thinner box 1 to widen it a semitone at a time, which let the band back in).
+        const bool full = s.keepDb >= kGuideToneKeepDb;
+        const wxString tone = full ? "keeps its tone" : "keeps its notes, a little thinner";
+        const wxString keep = wxString::Format("Keeps about %.0f dB of the guitar (estimate)", s.keepDb);
         wxString advice, adviceS;
         // "narrow" only for a box that looks narrow: an octave or less, or a fifth of the stereo width or less
         const bool narrow = 12.0 * std::log2(s.highHz / s.lowHz) <= 12.0 + 1e-6 || s.panHi - s.panLo <= 0.4 + 1e-6;
-        const wxString use = narrow ? "Narrow but full: use it as it is" : "Use it as it is";
-        if (full && g.hasWider) {
+        const wxString use = narrow ? "Narrow on purpose: use it as it is" : "Use it as it is";
+        if (g.hasWider) {
             advice = use + wxString::Format(". An octave wider: about %+.0f dB", g.widerGainDb);
             adviceS = use + wxString::Format(" (an octave wider: %+.0f dB)", g.widerGainDb);
-        } else if (full) {
-            advice = use;
-            adviceS = advice;
         } else {
-            advice = "If it sounds thin, widen it a semitone at a time and watch the estimate";
-            adviceS = "If it sounds thin, widen it a semitone at a time";
+            advice = use + ". Wider lets the band back in";
+            adviceS = use;
         }
         if (!m_compact) {   // the first line beside the button; Presets, Hz at the right of the third
             l.push_back({{"Box 1: " + edges, "Box 1: " + edgesS, wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + panS)}, ui::pal::accentHi,
                          ui::Type::BodyStrong});
-            l.push_back({{wxString::Format("About %+.0f dB guitar over the rest; %s", s.gainDb, tone), wxString::Format("%+.0f dB guitar over the rest; %s", s.gainDb, tone)},
+            l.push_back({{wxString::Format("About %+.0f dB guitar over the rest; %s", s.gainDb, tone), wxString::Format("%+.0f dB guitar over the rest; %s", s.gainDb, tone),
+                          wxString::Format("%+.0f dB over the rest; %s", s.gainDb, tone)},
                          ui::pal::text, ui::Type::Body});
-            l.push_back({{keep, wxString::Format("Keeps %.0f dB of the guitar (-9 or better: full)", s.keepDb), wxString::Format("Keeps %.0f dB (-9 or better: full)", s.keepDb)},
+            l.push_back({{keep, wxString::Format("Keeps about %.0f dB of the guitar", s.keepDb), wxString::Format("Keeps %.0f dB (estimate)", s.keepDb)},
                          ui::pal::text2, ui::Type::Small});
-            l.push_back({{advice, adviceS, use}, full ? ui::pal::solo : ui::pal::text2, ui::Type::Small});
+            l.push_back({{advice, adviceS, use}, ui::pal::solo, ui::Type::Small});
         } else {
             // compact (short windows): two rows, the keep in the first
             l.push_back({{wxString::Format("Box 1: about %+.0f dB guitar over the rest, %s (%.0f dB)", s.gainDb, tone, s.keepDb),
@@ -1297,6 +1300,7 @@ void IsolatePanel::setParams(const Params& in, bool persist)
                 if (const auto m = soloMap(); m && m->done && !m->spots.empty()) {
                     const MapSpot& s1 = m->spots[0];
                     m_ref = StepRef{true, s1.lowHz, s1.highHz, s1.panLo, s1.panHi, s1.gainDb, s1.keepDb, 0};
+                    fillEstimates(m_ref);
                 }
             if (m_map) m_map->Refresh(false);
             if (!m_liveDrag) syncGuideRows();   // during a map drag: at its end (no re-layout while dragging)
@@ -1584,6 +1588,7 @@ void IsolatePanel::syncFitText()
     m_lineBtn->Enable(!m_fit.notes.empty());
     m_playedBtn->Enable(m_fit.ok && m_fit.playedLowHz > 0);
     m_fitBtn->GetParent()->Layout();
+    fitToContent();   // iteration 2: its row may not fit the panel as fitted
 }
 
 std::string IsolatePanel::bandSummary() const
@@ -1884,18 +1889,51 @@ void IsolatePanel::setGuiding(bool on)
 // band back in, with one step back.
 // ---------------------------------------------------------------------------
 namespace {
-// kWarnDropDb: chosen on the 13 eval excerpts (guided_eval.py, box 1 widened 3 / 6 / 12 / 24 semitones against the true
-// gain): 3.0 warned 8 of the 12 widenings that cost at least 3 dB of true isolation, 2.5 warns 10 of 12 (and 8 of 40 that did
-// not; the readout's own error, about 4 dB, is the limit)
-constexpr double kWarnDropDb = 2.5;        // a box that kept the tone: warn once a wider one isolates this much less
-constexpr double kWarnDropThinDb = 6.0;    // ... a thin one (kept less than kWarnThinDb): widening it is the right move, warn later
-constexpr double kWarnThinDb = -12.0;
-constexpr double kWarnMinRefDb = 3.0;      // nothing to warn about when the box before isolated less than this
-constexpr double kWarnSettleDb = 1.0;      // a widening that costs more than this (but no warning yet) keeps the box before as the reference
-bool Wider(double lo, double hi, double pl, double ph, const IsolatePanel::StepRef& r)
+// Iteration 2: the warning's score. Iteration 1 warned when the readout's estimate fell 2.5 dB below the box before each
+// step; on the 13 eval excerpts that missed 3 of the 12 high-edge widenings that cost at least 3 dB of true isolation and
+// 9 of 16 by other gestures, warned 8 of 40 that did not, and a widening a semitone at a time escaped it (the box before
+// crept along). Now the box is measured against an anchor (StepRef) and the score adds the drop by the UNsharpened learned
+// share (where the sharpened readout and the plain share disagree the trees are unsure, and the plain share was the better
+// witness of the band coming back) to the readout's drop, the readout capped at kWarnCapDb (above it the readout is a
+// ratio of small numbers: a +28 dB box widened a semitone read 5 dB lower while it truly isolated more). Chosen on box 1
+// of every excerpt widened 1 to 24 semitones by either edge or both, and its stereo window widened 0.04 to 1.0 (1452
+// widenings, the static-mask model of the true stems): at 3.5 it warned 95 % of those that cost at least 3 dB of true
+// isolation and 3 % of those that cost less than 1 dB; through the app with the true stems (../eval/results/guided_eval.md,
+// 152 widenings of box 1 by every gesture) 3.5 warned 25 of 32 that cost at least 3 dB and 3.0 warns 29 of 32, with the
+// same 8 of 78 that cost less than 1 dB (23 of 120 that cost less than 3 dB, against 21): 3.0. With the guitar stem (no
+// plain share) the readout alone, at kWarnDropStemDb.
+constexpr double kWarnCapDb = 12.0;
+constexpr double kWarnPlainW = 1.5;
+constexpr double kWarnScoreDb = 3.0;
+constexpr double kWarnDropStemDb = 2.5;
+constexpr double kWarnMinRefDb = 3.0;      // nothing to warn about when the anchor isolated less than this
+constexpr double kCover = 0.8;             // "widens it": the region covers at least this much of the anchor (band and stereo)
+double PanW(const IsolatePanel::StepRef& r) { return r.panHi - r.panLo; }
+double Octs(double lo, double hi) { return std::log2(std::max(hi, lo * 1.0000001) / lo); }
+// how much of b (its band in octaves, its stereo window) lies inside a, 0..1 each
+double CoverBand(const IsolatePanel::StepRef& a, const IsolatePanel::StepRef& b)
 {
-    const double st = 12.0 * std::log2(hi / lo), rst = 12.0 * std::log2(r.highHz / r.lowHz);
-    return st > rst + 0.5 || (ph - pl) > (r.panHi - r.panLo) + 0.039;
+    const double ov = Octs(std::max(a.lowHz, b.lowHz), std::max(std::min(a.highHz, b.highHz), std::max(a.lowHz, b.lowHz)));
+    return ov / std::max(1e-9, Octs(b.lowHz, b.highHz));
+}
+double CoverPan(const IsolatePanel::StepRef& a, const IsolatePanel::StepRef& b)
+{
+    const double ov = std::max(0.0, std::min(a.panHi, b.panHi) - std::max(a.panLo, b.panLo));
+    return ov / std::max(1e-9, PanW(b));
+}
+bool Wider(const IsolatePanel::StepRef& now, const IsolatePanel::StepRef& r)
+{
+    return 12.0 * Octs(now.lowHz, now.highHz) > 12.0 * Octs(r.lowHz, r.highHz) + 0.5 || PanW(now) > PanW(r) + 0.039;
+}
+// the region widens the anchor: wider, and over most of it (a box drawn elsewhere, or moved away, is a new box)
+bool Widens(const IsolatePanel::StepRef& now, const IsolatePanel::StepRef& r)
+{
+    return Wider(now, r) && CoverBand(now, r) >= kCover && CoverPan(now, r) >= kCover;
+}
+// the region lies within the anchor (narrowed, or the anchor itself): the anchor stays
+bool Within(const IsolatePanel::StepRef& now, const IsolatePanel::StepRef& r)
+{
+    return CoverBand(r, now) >= 0.999 && CoverPan(r, now) >= 0.999;
 }
 } // namespace
 
@@ -1948,45 +1986,82 @@ void IsolatePanel::syncGuideRows()
     if (changed) {
         m_col->Layout();
         Layout();
+        fitToContent();
     }
 }
 
-bool IsolatePanel::widenWarning(double* nowGainDb, double* nowKeepDb) const
+void IsolatePanel::fitToContent()
 {
+    // Iteration 2: rows that appear after the panel was fitted (the guidance giving way to the presets and Hz rows, a fit's
+    // status line, the Spectrum view's subtitle) made the column taller than the panel, and its last row (Use the guitar
+    // stem) was cut off at 1600x900. The Practice column fits the panel again (fitIsolate) when it no longer holds them.
+    if (m_fitting || !onLayoutWanted || !IsShown() || m_liveDrag) return;
+    InvalidateBestSize();
+    if (GetBestSize().y <= GetSize().y) return;
+    m_fitting = true;
+    onLayoutWanted();
+    m_fitting = false;
+}
+
+void IsolatePanel::fillEstimates(StepRef& r) const
+{
+    const auto m = soloMap();
+    r.gainDb = r.keepDb = r.plainDb = 0;
+    r.hasPlain = false;
+    if (!m) return;
+    double g = 0, k = 0, p = 0;
+    if (EstimateRegionGain(*m, r.lowHz, r.highHz, r.panLo, r.panHi, g, &k)) { r.gainDb = g; r.keepDb = k; }
+    if (EstimateRegionGainPlain(*m, r.lowHz, r.highHz, r.panLo, r.panHi, p)) { r.plainDb = p; r.hasPlain = true; }
+}
+
+IsolatePanel::StepRef IsolatePanel::boxNow() const
+{
+    StepRef r{true, m_p.lowHz, m_p.highHz, m_p.panOn ? m_p.panLo : -1.0, m_p.panOn ? m_p.panHi : 1.0, 0, 0, -1};
+    fillEstimates(r);
+    return r;
+}
+
+bool IsolatePanel::widenWarning(double* nowGainDb, double* nowKeepDb, double* score, double* threshold) const
+{
+    if (score) *score = 0;
+    if (threshold) *threshold = 0;
     if (!m_ref.valid || guiding() || m_spotListen) return false;
     const auto m = soloMap();
     if (!m) return false;
-    const double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
+    const StepRef now = boxNow();
     double g = 0, k = 0;
-    if (!EstimateRegionGain(*m, m_p.lowHz, m_p.highHz, pl, ph, g, &k)) return false;
+    if (!EstimateRegionGain(*m, now.lowHz, now.highHz, now.panLo, now.panHi, g, &k)) return false;
     if (nowGainDb) *nowGainDb = g;
     if (nowKeepDb) *nowKeepDb = k;
-    if (!Wider(m_p.lowHz, m_p.highHz, pl, ph, m_ref) || m_ref.gainDb < kWarnMinRefDb) return false;
-    return g <= m_ref.gainDb - (m_ref.keepDb >= kWarnThinDb ? kWarnDropDb : kWarnDropThinDb);
+    const bool plain = m_ref.hasPlain && now.hasPlain;
+    const double s = plain ? std::min(m_ref.gainDb, kWarnCapDb) - std::min(g, kWarnCapDb) + kWarnPlainW * (m_ref.plainDb - now.plainDb)
+                           : m_ref.gainDb - g;
+    const double t = plain ? kWarnScoreDb : kWarnDropStemDb;
+    if (score) *score = s;
+    if (threshold) *threshold = t;
+    if (!Widens(now, m_ref) || m_ref.gainDb < kWarnMinRefDb) return false;
+    return s >= t;
 }
 
 void IsolatePanel::settleRef()
 {
+    // the anchor: kept while the region widens it or lies within it; anything else (a box drawn or moved elsewhere)
+    // becomes the new anchor
     if (guiding() || m_spotListen) return;
     const auto m = soloMap();
     if (!m || !m->done) return;
-    const double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
-    double g = 0, k = 0;
-    if (!EstimateRegionGain(*m, m_p.lowHz, m_p.highHz, pl, ph, g, &k)) return;
-    if (m_ref.valid) {
-        if (widenWarning()) return;   // the warned box is measured against the box before it
-        if (Wider(m_p.lowHz, m_p.highHz, pl, ph, m_ref) && g < m_ref.gainDb - kWarnSettleDb) return;   // small steps add up
-    }
-    const bool same = m_ref.valid && std::abs(m_ref.lowHz - m_p.lowHz) < 1e-6 && std::abs(m_ref.highHz - m_p.highHz) < 1e-6 &&
-                      std::abs(m_ref.panLo - pl) < 1e-9 && std::abs(m_ref.panHi - ph) < 1e-9;
-    m_ref = StepRef{true, m_p.lowHz, m_p.highHz, pl, ph, g, k, same ? m_ref.spot : -1};
+    const StepRef now = boxNow();
+    if (m_ref.valid && (Widens(now, m_ref) || Within(now, m_ref))) return;
+    m_ref = now;
 }
 
 bool IsolatePanel::stepBack()
 {
-    // with the warning: the box it is measured against; without: the box before the last change (one step back)
-    const StepRef r = widenWarning() || !m_prev.valid ? m_ref : m_prev;
+    // with the warning, or (iteration 2) while the region widens the anchor at all: the anchor (box 1 after any widening
+    // of it, warned or not); else the box before the last change (one step back)
+    StepRef r = widenWarning() || !m_prev.valid || (m_ref.valid && Widens(boxNow(), m_ref)) ? m_ref : m_prev;
     if (!r.valid) return false;
+    fillEstimates(r);
     setRegion(r.lowHz, r.highHz, r.panLo, r.panHi);
     Log("isolate: step back to %s - %s, stereo %s to %s (estimated %+.1f dB, keeps %.1f dB)", FormatHz(r.lowHz).c_str(), FormatHz(r.highHz).c_str(),
         FormatPan(r.panLo).c_str(), FormatPan(r.panHi).c_str(), r.gainDb, r.keepDb);
@@ -1996,26 +2071,19 @@ bool IsolatePanel::stepBack()
 
 void IsolatePanel::refreshRefEstimate()
 {
-    // a new or finished map: the reference box keeps its edges, its estimate is the new map's
+    // a new or finished map: the anchor keeps its edges, its estimate is the new map's
     if (!m_ref.valid) return;
     const auto m = soloMap();
     if (!m || !m->done) return;
     double g = 0, k = 0;
-    if (EstimateRegionGain(*m, m_ref.lowHz, m_ref.highHz, m_ref.panLo, m_ref.panHi, g, &k)) {
-        m_ref.gainDb = g;
-        m_ref.keepDb = k;
-    } else {
-        clearRef();
-    }
+    if (EstimateRegionGain(*m, m_ref.lowHz, m_ref.highHz, m_ref.panLo, m_ref.panHi, g, &k)) fillEstimates(m_ref);
+    else clearRef();
 }
 
 void IsolatePanel::keepWider()
 {
-    const auto m = soloMap();
-    if (!m) return;
-    const double pl = m_p.panOn ? m_p.panLo : -1.0, ph = m_p.panOn ? m_p.panHi : 1.0;
-    double g = 0, k = 0;
-    if (EstimateRegionGain(*m, m_p.lowHz, m_p.highHz, pl, ph, g, &k)) m_ref = StepRef{true, m_p.lowHz, m_p.highHz, pl, ph, g, k};
+    if (!soloMap()) return;
+    m_ref = boxNow();
     if (m_map) m_map->Refresh(false);
 }
 
@@ -2178,6 +2246,7 @@ void IsolatePanel::setView(View v)
         if (m_sub) m_sub->Show(v == View::Spectrum && !m_compact);
         Layout();
         syncGuideRows();   // round 9: the guidance card belongs to the Map view
+        fitToContent();    // iteration 2: the Spectrum view's rows may need more height
     }
     if (onLayoutWanted && m_bigMap) onLayoutWanted();
     if (m_persist)
@@ -2272,9 +2341,9 @@ bool IsolatePanel::applySpot(int i)
     if (!m || i < 0 || i >= int(m->spots.size())) return false;
     const MapSpot& sp = m->spots[size_t(i)];
     setRegion(sp.lowHz, sp.highHz, sp.panLo, sp.panHi);
-    // round 9: the spot is the box a widening is measured against (its shown estimate, the readout's)
-    const Params& q = m_p;
-    m_ref = StepRef{true, q.lowHz, q.highHz, q.panOn ? q.panLo : -1.0, q.panOn ? q.panHi : 1.0, sp.gainDb, sp.keepDb, i};
+    // round 9: the spot is the anchor a widening is measured against (its shown estimate, the readout's)
+    m_ref = boxNow();
+    m_ref.spot = i;
     return true;
 }
 

@@ -134,6 +134,15 @@ struct MapRequest {
 // Estimated guitar-to-rest gain (dB over the plain mix) of a region on this map's estimate; false while the
 // map has no guitar estimate yet. keepDb: the estimated share of the guitar kept.
 bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb, double* keepDb = nullptr);
+// Round 9 iteration 2: the same gain by the UNsharpened learned share (plainG; the rest is the mix less it). The widening
+// warning weighs it with the readout's own (IsolatePanel.cpp, kWarnPlainW): where the two disagree the trees are unsure.
+// False without it (a map from the guitar stem has no separate plain share).
+bool EstimateRegionGainPlain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb);
+// Round 9 iteration 2: what the guidance may call "keeps its tone". On the 13 eval excerpts the readout's keep for box 1
+// read about 1.5 dB above the true one (mean -7.9 against -8.7 dB, up to 3 dB), so only a box estimated at this or better
+// is said to keep the tone (its true keep was -6.7 dB or better on all three that qualified); the rest are said to keep
+// the notes, a little thinner.
+inline constexpr double kGuideToneKeepDb = -7.5;
 // The spot search (exposed for the self-test): fills m.spots from m.spotG / m.spotR.
 void FindSpots(SoloMap& m);
 // The no-model highlight as displayed (iteration 3): `share` stretched by its quantiles over m's visible cells.

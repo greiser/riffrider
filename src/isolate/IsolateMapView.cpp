@@ -64,9 +64,9 @@ MapView::MapView(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_
     Bind(wxEVT_SET_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
     Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
     SetToolTip("Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud; "
-               "amber = likely guitar. The numbered boxes are where a box isolates the guitar AND keeps its tone (1 = the best "
+               "amber = likely guitar. The numbered boxes are where a box isolates the guitar AND keeps its notes (1 = the best "
                "guess): click a number (or press 1, 2, 3, or Use box 1) to keep just that box. Box 1 is narrow on purpose: it holds the "
-               "guitar's own notes and keeps its tone, so use it as it is; a wider box lets the band back in. Or drag your own box; drag its edges "
+               "guitar's own notes, so use it as it is; a wider box lets the band back in. Or drag your own box; drag its edges "
                "or drag inside it to move it (Ctrl+drag: a new box) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then "
                "Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge "
                "(Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. "
@@ -744,11 +744,11 @@ void MapView::paint(wxDC& dc)
                 gc->SetFont(small, ui::C(ui::pal::text2));
                 // iteration 6: as many numbers as there are spots (1 to 3)
                 const wxString nums = map->spots.size() == 1 ? "lit box 1" : map->spots.size() == 2 ? "lit boxes 1 2" : "lit boxes 1 2 3";
-                wxString sl = nums + " = where a box isolates the guitar and keeps its tone: use 1 as it is";
+                wxString sl = nums + " = where the guitar sounds most alone: use 1 as it is, narrow on purpose";
                 double sw, sh;
                 gc->GetTextExtent(sl, &sw, &sh);
                 if (x + FromDIP(14) + sw > limit) {
-                    sl = nums + " = isolate and keep the tone: use 1 as is";
+                    sl = nums + " = guitar most alone: use 1 as is";
                     gc->GetTextExtent(sl, &sw, &sh);
                 }
                 if (x + FromDIP(14) + sw > limit) {
@@ -956,6 +956,11 @@ void MapView::paint(wxDC& dc)
             gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
             double cw, chh;
             gc->GetTextExtent(cap, &cw, &chh);
+            {   // iteration 2: the caption's box keeps round 7's width (it covers the same cells of the map as before)
+                double w0, h0;
+                gc->GetTextExtent("start here", &w0, &h0);
+                cw = std::max(cw, w0);
+            }
             const wxRect b1 = m_badges[0];
             const double bx = b1.x + b1.width / 2.0, by = b1.y + b1.height / 2.0;
             const double gap = FromDIP(4), pad = FromDIP(4);
@@ -1025,13 +1030,14 @@ void MapView::paint(wxDC& dc)
                 // Round 9: it says to use box 1 as it is (narrow on purpose) and, when it is so, what an octave wider costs.
                 const wxString t1 = wxString::FromUTF8("Box 1, use it as it is: " + edges);
                 IsolatePanel::GuideInfo gi;
-                const bool wider = m_owner->guideInfo(gi) && gi.hasWider && std::round(s1.keepDb) >= -9.0;
-                const wxString tone = std::round(s1.keepDb) >= -9.0 ? wxString("keeps the guitar's tone") : wxString::Format("keeps %.0f dB of the guitar", s1.keepDb);
+                // Iteration 2: "keeps the guitar's tone" only where the estimate leaves room for its bias (kGuideToneKeepDb)
+                const bool wider = m_owner->guideInfo(gi) && gi.hasWider;
+                const wxString tone = s1.keepDb >= kGuideToneKeepDb ? wxString("keeps the guitar's tone") : wxString("keeps its notes, a little thinner");
                 const wxString t2[4] = {
                     wider ? wxString::Format(": about %+.0f dB guitar over the rest, %s (estimate); an octave wider lets the band back in (%+.0f dB)", s1.gainDb, tone, gi.widerGainDb)
                           : wxString::Format(": about %+.0f dB guitar over the rest, %s (estimate)%s", s1.gainDb, tone,
-                                             std::round(s1.keepDb) >= -9.0 && (12.0 * std::log2(s1.highHz / s1.lowHz) <= 12.0 + 1e-6 || s1.panHi - s1.panLo <= 0.4 + 1e-6)
-                                                 ? "; narrow but full" : ""),
+                                             (12.0 * std::log2(s1.highHz / s1.lowHz) <= 12.0 + 1e-6 || s1.panHi - s1.panLo <= 0.4 + 1e-6)
+                                                 ? "; narrow on purpose" : ""),
                     wxString::Format(": about %+.0f dB guitar over the rest, %s (estimate)", s1.gainDb, tone),
                     wxString::Format(": %+.0f dB, %s (estimate)", s1.gainDb, tone),
                     wxString::Format(": %+.0f dB, keeps %.0f dB (estimate)", s1.gainDb, s1.keepDb)};
@@ -1050,7 +1056,7 @@ void MapView::paint(wxDC& dc)
     // Iteration 6: until the spots are found (they come with the finished map, about a second) the guidance line says so;
     // when no box keeps the tone and isolates, it says what to do instead.
     if (guide && map && !map->highlight.empty() && map->spots.empty()) {
-        const wxString t = map->done ? "No box here both isolates the guitar and keeps its tone: drag your own box around the brightest amber"
+        const wxString t = map->done ? "No box here both isolates the guitar and keeps its notes: drag your own box around the brightest amber"
                                      : "Finding the boxes where the guitar sounds most alone...";
         gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text2));
         gc->DrawText(t, pr.x - FromDIP(20), pr.y - FromDIP(19));
@@ -1217,17 +1223,51 @@ void MapView::paint(wxDC& dc)
                 const Place a2 = placeWH(s1.x, s1.y);
                 if (a2.cost < at.cost) { at = a2; fi = 1; }
             }
-            const Form& fm = forms[fi];
-            const double pad = pads[fi];
-            m_readout = wxRect(int(at.x), int(at.y), int(at.w), int(at.h));
-            ui::FillRoundRect(gc.get(), m_readout, FromDIP(5), wxColour(6, 7, 10, 228), ui::C(v.color, 200), warn ? FromDIP(2) : 1.0);
-            double ty = at.y + pad;
-            for (int k = 0; k < fm.n; ++k) {
-                const bool isVerdict = (fi == 0 && k == 2) || (fi == 1 && k == 1);
-                const bool faintLine = fi == 0 && k == fm.n - 1;
-                gc->SetFont(k == 0 ? big : sm, ui::C(isVerdict ? v.color : faintLine ? ui::pal::text3 : ui::pal::text));
-                gc->DrawText(fm.l[k], at.x + pad, ty);
-                ty += lh[fi][k] + FromDIP(2);
+            if (at.cost >= 1.0) {
+                // Iteration 2: no free place in the plot for either form (a small map at 1280x720 with spots around the box,
+                // the warning's longer lines): one line in the map's title row instead, as the warning's callout does, so
+                // the readout never covers a spot, a number or the box.
+                const double bx = pr.x - FromDIP(26), by = FromDIP(1), bh = std::max(double(FromDIP(14)), double(pr.y - FromDIP(21)) - by);
+                const double bw = pr.GetRight() + FromDIP(40) - FromDIP(2) - bx, pad = FromDIP(6);
+                const wxString texts[4] = {
+                    warn ? wxString::Format("Wider lets the band back in: %+.0f dB guitar over the rest (%s %+.0f), keeps %.0f dB: Backspace steps back", gdb, refName, ref.gainDb, kdb)
+                         : wxString::Format("This box: %+.0f dB guitar over the rest, keeps %.0f dB of the guitar: %s", gdb, kdb, shortV),
+                    warn ? wxString::Format("Wider lets the band back in: %+.0f dB (%s %+.0f), Backspace steps back", gdb, refName, ref.gainDb)
+                         : wxString::Format("This box: %+.0f dB, keeps %.0f dB: %s", gdb, kdb, shortV),
+                    warn ? wxString::Format("Lets the band back in: %+.0f dB (was %+.0f)", gdb, ref.gainDb) : wxString::Format("This box: %+.0f dB, keeps %.0f dB", gdb, kdb),
+                    warn ? wxString("Lets the band back in") : wxString::Format("%+.0f dB, keeps %.0f dB", gdb, kdb)};
+                wxString t = texts[3];
+                gc->SetFont(sm, ui::C(v.color));
+                for (const wxString& tv : texts) {
+                    double tw, th;
+                    gc->GetTextExtent(tv, &tw, &th);
+                    if (2 * pad + tw <= bw) { t = tv; break; }
+                }
+                gc->SetPen(*wxTRANSPARENT_PEN);
+                gc->SetBrush(wxBrush(ui::C(ui::pal::bg1)));
+                gc->DrawRectangle(0, 0, size().x, pr.y - FromDIP(20));
+                m_hint = wxRect();
+                m_readout = wxRect(int(bx), int(by), int(bw), int(bh));
+                ui::FillRoundRect(gc.get(), m_readout, FromDIP(4), wxColour(6, 7, 10, 235), ui::C(v.color, 200), warn ? FromDIP(1.5) : 1.0);
+                double tw, th;
+                gc->SetFont(sm, ui::C(v.color));
+                gc->GetTextExtent(t, &tw, &th);
+                gc->DrawText(t, bx + pad, by + (bh - th) / 2);
+                fi = -1;
+            }
+            if (fi >= 0) {   // in the plot (fi < 0: drawn in the title row above)
+                const Form& fm = forms[fi];
+                const double pad = pads[fi];
+                m_readout = wxRect(int(at.x), int(at.y), int(at.w), int(at.h));
+                ui::FillRoundRect(gc.get(), m_readout, FromDIP(5), wxColour(6, 7, 10, 228), ui::C(v.color, 200), warn ? FromDIP(2) : 1.0);
+                double ty = at.y + pad;
+                for (int k = 0; k < fm.n; ++k) {
+                    const bool isVerdict = (fi == 0 && k == 2) || (fi == 1 && k == 1);
+                    const bool faintLine = fi == 0 && k == fm.n - 1;
+                    gc->SetFont(k == 0 ? big : sm, ui::C(isVerdict ? v.color : faintLine ? ui::pal::text3 : ui::pal::text));
+                    gc->DrawText(fm.l[k], at.x + pad, ty);
+                    ty += lh[fi][k] + FromDIP(2);
+                }
             }
         }
     } else if (warn && !m_owner->spotListening()) {

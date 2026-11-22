@@ -79,9 +79,9 @@
   "fit_spectrum": {
    "lowHz": 184.9972,
    "highHz": 293.6648,
-   "seconds": 1.2,
-   "firstSeconds": 0.07,
-   "wall": 2.8753061294555664,
+   "seconds": 3.39,
+   "firstSeconds": 0.28,
+   "wall": 7.196577310562134,
    "source": "spectrum",
    "band": "Band F#3 to D4, 8 semitones",
    "notesInBand": "Loop notes in the band: G3 A3 A#3 C4 D4; overtones of E2 F2 F#2 G2 ...",
@@ -107,7 +107,7 @@
    "lowHz": 184.9972,
    "highHz": 293.6648,
    "source": "spectrum",
-   "seconds": 1.21
+   "seconds": 2.17
   },
   "fund": {
    "in_band": [
@@ -173,20 +173,20 @@
    "amber_fixed_o": 0.11616161616161616,
    "auc_nomodel_ready": 0.834016304300542,
    "source_nomodel": "learned share",
-   "energy_s": 0.0838,
-   "ready_s": 0.5543,
-   "final_s": 1.2713,
+   "energy_s": 0.09,
+   "ready_s": 0.8835,
+   "final_s": 2.4112,
    "auc_stem": 0.9901773984461323,
    "amber_stem_g": 0.9638242894056848,
    "amber_stem_o": 0.05218855218855219,
    "source_stem": "guitar stem",
-   "stem_s": 0.1809,
+   "stem_s": 0.1865,
    "auc_13s": 0.8168684077969259,
    "auc_13s_nocontrast": 0.8168684077969259,
    "amber_13s_g": 0.760932944606414,
    "amber_13s_o": 0.343804537521815,
-   "ready_13s": 0.4767,
-   "final_13s": 0.9563,
+   "ready_13s": 0.5143,
+   "final_13s": 0.8907,
    "spots_nomodel": [
     {
      "lowHz": 164.8138,
@@ -207,7 +207,7 @@
      "keepDb": -7.499
     }
    ],
-   "spot_s": 0.0404,
+   "spot_s": 0.0841,
    "auc_pixels_nomodel": 0.8402935470118933,
    "plot_nomodel": [
     306,
@@ -262,6 +262,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 10.007704668022281,
+   "keep": -5.788954180610929,
+   "sisdr": -3.546581995390537,
+   "spec": "f=169.5141-208.9979,amount=-40,pan=-0.5875..0.6250",
+   "est": {
+    "gainDb": 7.214,
+    "keepDb": -5.483,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -393,19 +404,7 @@
    "lowHz": 174.6141,
    "highHz": 220.0
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 10.007704668022281,
-   "keep": -5.788954180610929,
-   "sisdr": -3.546581995390537,
-   "spec": "f=169.5141-208.9979,amount=-40,pan=-0.5875..0.6250",
-   "est": {
-    "gainDb": 7.214,
-    "keepDb": -5.483,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - Diva",
@@ -492,9 +491,9 @@
   "fit_spectrum": {
    "lowHz": 329.6276,
    "highHz": 349.2282,
-   "seconds": 1.89,
-   "firstSeconds": 0.1,
-   "wall": 3.7234809398651123,
+   "seconds": 2.08,
+   "firstSeconds": 0.07,
+   "wall": 10.063155889511108,
    "source": "spectrum",
    "band": "Band E4 to F4, 1 semitone",
    "notesInBand": "Band on the overtones of E2 F2 A2 A#2 E3 F3",
@@ -512,7 +511,7 @@
    "lowHz": 329.6276,
    "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 1.97
+   "seconds": 2.9
   },
   "fund": {
    "in_band": [],
@@ -572,20 +571,20 @@
    "amber_fixed_o": 0.07724719101123595,
    "auc_nomodel_ready": 0.8088024535656959,
    "source_nomodel": "learned share",
-   "energy_s": 0.1206,
-   "ready_s": 0.6219,
-   "final_s": 1.3825,
+   "energy_s": 0.0865,
+   "ready_s": 0.7479,
+   "final_s": 1.9946,
    "auc_stem": 0.9928342123366201,
    "amber_stem_g": 0.9872448979591837,
    "amber_stem_o": 0.06460674157303371,
    "source_stem": "guitar stem",
-   "stem_s": 0.2022,
+   "stem_s": 0.2017,
    "auc_13s": 0.8988809014362021,
    "auc_13s_nocontrast": 0.8988809014362021,
    "amber_13s_g": 0.8946015424164524,
    "amber_13s_o": 0.27095808383233533,
-   "ready_13s": 0.3974,
-   "final_13s": 0.8306,
+   "ready_13s": 0.4397,
+   "final_13s": 0.8685,
    "spots_nomodel": [
     {
      "lowHz": 207.6523,
@@ -614,7 +613,7 @@
      "keepDb": -7.476
     }
    ],
-   "spot_s": 0.0826,
+   "spot_s": 0.0452,
    "auc_pixels_nomodel": 0.8438807756248567,
    "plot_nomodel": [
     306,
@@ -669,6 +668,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 6.090734838078025,
+   "keep": -5.473355556834731,
+   "sisdr": -6.139254225245296,
+   "spec": "f=146.7206-489.9570,amount=-40,pan=-1.0000..-0.0500",
+   "est": {
+    "gainDb": 3.707,
+    "keepDb": -5.69,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -811,19 +821,7 @@
    "lowHz": 174.6141,
    "highHz": 233.0819
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 6.090734838078025,
-   "keep": -5.473355556834731,
-   "sisdr": -6.139254225245296,
-   "spec": "f=146.7206-489.9570,amount=-40,pan=-1.0000..-0.0500",
-   "est": {
-    "gainDb": 3.707,
-    "keepDb": -5.69,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - Extraordinary",
@@ -915,9 +913,9 @@
   "fit_spectrum": {
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
-   "seconds": 1.26,
-   "firstSeconds": 0.06,
-   "wall": 2.9874398708343506,
+   "seconds": 3.29,
+   "firstSeconds": 0.32,
+   "wall": 10.534606456756592,
    "source": "spectrum",
    "band": "Band C7 to D#7, 3 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
@@ -928,7 +926,7 @@
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 1.25
+   "seconds": 4.85
   },
   "fund": {
    "in_band": [],
@@ -988,20 +986,20 @@
    "amber_fixed_o": 0.02952029520295203,
    "auc_nomodel_ready": 0.7977079015122645,
    "source_nomodel": "learned share",
-   "energy_s": 0.0943,
-   "ready_s": 0.5273,
-   "final_s": 1.1399,
+   "energy_s": 0.0991,
+   "ready_s": 2.1582,
+   "final_s": 6.3859,
    "auc_stem": 0.9848820024724176,
    "amber_stem_g": 0.9924433249370277,
    "amber_stem_o": 0.0996309963099631,
    "source_stem": "guitar stem",
-   "stem_s": 0.1831,
+   "stem_s": 0.6108,
    "auc_13s": 0.8439653018241531,
    "auc_13s_nocontrast": 0.8439653018241531,
    "amber_13s_g": 0.8073394495412844,
    "amber_13s_o": 0.30544747081712065,
-   "ready_13s": 0.429,
-   "final_13s": 0.761,
+   "ready_13s": 1.6553,
+   "final_13s": 3.0261,
    "spots_nomodel": [
     {
      "lowHz": 233.0819,
@@ -1022,7 +1020,7 @@
      "keepDb": -7.42
     }
    ],
-   "spot_s": 0.0503,
+   "spot_s": 0.0384,
    "auc_pixels_nomodel": 0.8218883322334483,
    "plot_nomodel": [
     306,
@@ -1077,6 +1075,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 8.16820123119315,
+   "keep": -5.430869002780373,
+   "sisdr": -7.438162473704373,
+   "spec": "f=227.9138-312.0146,amount=-40,pan=-1.0000..0.8000",
+   "est": {
+    "gainDb": 5.215,
+    "keepDb": -6.665,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -1206,19 +1215,7 @@
    "lowHz": 2093.0045,
    "highHz": 2489.0159
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 8.16820123119315,
-   "keep": -5.430869002780373,
-   "sisdr": -7.438162473704373,
-   "spec": "f=227.9138-312.0146,amount=-40,pan=-1.0000..0.8000",
-   "est": {
-    "gainDb": 5.215,
-    "keepDb": -6.665,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - Great British Summer",
@@ -1319,9 +1316,9 @@
   "fit_spectrum": {
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
-   "seconds": 1.14,
-   "firstSeconds": 0.07,
-   "wall": 3.285537004470825,
+   "seconds": 6.02,
+   "firstSeconds": 0.3,
+   "wall": 15.752132654190063,
    "source": "spectrum",
    "band": "Band B6 to D#7, 4 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
@@ -1332,7 +1329,7 @@
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 1.17
+   "seconds": 6.19
   },
   "fund": {
    "in_band": [],
@@ -1392,20 +1389,20 @@
    "amber_fixed_o": 0.003663003663003663,
    "auc_nomodel_ready": 0.8512710465500165,
    "source_nomodel": "learned share",
-   "energy_s": 0.0969,
-   "ready_s": 0.7056,
-   "final_s": 1.686,
+   "energy_s": 0.1071,
+   "ready_s": 1.911,
+   "final_s": 3.4207,
    "auc_stem": 0.9915853102548382,
    "amber_stem_g": 0.9914163090128756,
    "amber_stem_o": 0.0695970695970696,
    "source_stem": "guitar stem",
-   "stem_s": 0.2125,
+   "stem_s": 0.6028,
    "auc_13s": 0.9445235670243384,
    "auc_13s_nocontrast": 0.9445235670243384,
    "amber_13s_g": 0.8997772828507795,
    "amber_13s_o": 0.15939278937381404,
-   "ready_13s": 0.4187,
-   "final_13s": 0.764,
+   "ready_13s": 0.7874,
+   "final_13s": 1.6029,
    "spots_nomodel": [
     {
      "lowHz": 349.2282,
@@ -1434,7 +1431,7 @@
      "keepDb": -7.192
     }
    ],
-   "spot_s": 0.0629,
+   "spot_s": 0.0592,
    "auc_pixels_nomodel": 0.9135932022198118,
    "plot_nomodel": [
     306,
@@ -1489,6 +1486,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 9.661559128537789,
+   "keep": -5.646973845667254,
+   "sisdr": -5.573501401279176,
+   "spec": "f=195.8486-1421.2748,amount=-40,pan=-1.0000..-0.0625",
+   "est": {
+    "gainDb": 6.367,
+    "keepDb": -4.443,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -1635,19 +1643,7 @@
    "lowHz": 1975.5332,
    "highHz": 2489.0159
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 9.661559128537789,
-   "keep": -5.646973845667254,
-   "sisdr": -5.573501401279176,
-   "spec": "f=195.8486-1421.2748,amount=-40,pan=-1.0000..-0.0625",
-   "est": {
-    "gainDb": 6.367,
-    "keepDb": -4.443,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
@@ -1752,9 +1748,9 @@
   "fit_spectrum": {
    "lowHz": 130.8128,
    "highHz": 220.0,
-   "seconds": 1.19,
-   "firstSeconds": 0.06,
-   "wall": 3.0155606269836426,
+   "seconds": 3.92,
+   "firstSeconds": 0.24,
+   "wall": 13.52666974067688,
    "source": "spectrum",
    "band": "Band C3 to A3, 9 semitones",
    "notesInBand": "Loop notes in the band: D3 E3 F#3 G#3 A3; overtones of E2 F#2 G2 G#2 ...",
@@ -1776,7 +1772,7 @@
    "lowHz": 130.8128,
    "highHz": 220.0,
    "source": "spectrum",
-   "seconds": 1.21
+   "seconds": 3.71
   },
   "fund": {
    "in_band": [
@@ -1849,20 +1845,20 @@
    "amber_fixed_o": 0.18536009445100354,
    "auc_nomodel_ready": 0.5799874148398975,
    "source_nomodel": "learned share",
-   "energy_s": 0.1099,
-   "ready_s": 0.6385,
-   "final_s": 1.2053,
+   "energy_s": 0.0872,
+   "ready_s": 1.1039,
+   "final_s": 2.2957,
    "auc_stem": 0.9916140467831521,
    "amber_stem_g": 0.9709762532981531,
    "amber_stem_o": 0.047225501770956316,
    "source_stem": "guitar stem",
-   "stem_s": 0.1959,
+   "stem_s": 0.4149,
    "auc_13s": 0.6471956771901737,
    "auc_13s_nocontrast": 0.6471956771901737,
    "amber_13s_g": 0.644927536231884,
    "amber_13s_o": 0.45454545454545453,
-   "ready_13s": 0.6405,
-   "final_13s": 1.0872,
+   "ready_13s": 1.3161,
+   "final_13s": 2.327,
    "spots_nomodel": [
     {
      "lowHz": 142.6524,
@@ -1883,7 +1879,7 @@
      "keepDb": -6.941
     }
    ],
-   "spot_s": 0.0448,
+   "spot_s": 0.048,
    "auc_pixels_nomodel": 0.6004601059770165,
    "plot_nomodel": [
     306,
@@ -1938,6 +1934,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 9.13789073887275,
+   "keep": -5.650285084195258,
+   "sisdr": -2.0082309572301127,
+   "spec": "f=168.9032-209.7538,amount=-40,pan=-0.5875..0.9375",
+   "est": {
+    "gainDb": 8.11,
+    "keepDb": -6.198,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -2081,19 +2088,7 @@
    "lowHz": 146.8324,
    "highHz": 220.0
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 9.13789073887275,
-   "keep": -5.650285084195258,
-   "sisdr": -2.0082309572301127,
-   "spec": "f=168.9032-209.7538,amount=-40,pan=-0.5875..0.9375",
-   "est": {
-    "gainDb": 8.11,
-    "keepDb": -6.198,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - Karma",
@@ -2206,9 +2201,9 @@
   "fit_spectrum": {
    "lowHz": 261.6256,
    "highHz": 311.127,
-   "seconds": 1.17,
-   "firstSeconds": 0.07,
-   "wall": 2.9117939472198486,
+   "seconds": 4.54,
+   "firstSeconds": 0.11,
+   "wall": 9.25163984298706,
    "source": "spectrum",
    "band": "Band C4 to D#4, 3 semitones",
    "notesInBand": "Loop notes in the band: C4 D4; overtones of F2 G2 C3 D3",
@@ -2226,7 +2221,7 @@
    "lowHz": 261.6256,
    "highHz": 311.127,
    "source": "spectrum",
-   "seconds": 1.24
+   "seconds": 4.38
   },
   "fund": {
    "in_band": [
@@ -2292,20 +2287,20 @@
    "amber_fixed_o": 0.04780876494023904,
    "auc_nomodel_ready": 0.8323320474714897,
    "source_nomodel": "learned share",
-   "energy_s": 0.0862,
-   "ready_s": 0.6802,
-   "final_s": 1.4597,
+   "energy_s": 0.1423,
+   "ready_s": 2.2797,
+   "final_s": 3.6172,
    "auc_stem": 0.98632981302304,
    "amber_stem_g": 0.9682539682539683,
    "amber_stem_o": 0.0451527224435591,
    "source_stem": "guitar stem",
-   "stem_s": 0.1961,
+   "stem_s": 0.2012,
    "auc_13s": 0.9183267761610359,
    "auc_13s_nocontrast": 0.9183267761610359,
    "amber_13s_g": 0.9850746268656716,
    "amber_13s_o": 0.3305439330543933,
-   "ready_13s": 0.4875,
-   "final_13s": 0.8196,
+   "ready_13s": 1.2246,
+   "final_13s": 1.987,
    "spots_nomodel": [
     {
      "lowHz": 254.1776,
@@ -2342,7 +2337,7 @@
      "keepDb": -5.648
     }
    ],
-   "spot_s": 0.045,
+   "spot_s": 0.05,
    "auc_pixels_nomodel": 0.8040009275069037,
    "plot_nomodel": [
     306,
@@ -2397,6 +2392,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 6.185794752286036,
+   "keep": -5.396458866007782,
+   "sisdr": -6.595175815442453,
+   "spec": "f=216.6809-361.7907,amount=-40,pan=-0.4375..0.9000",
+   "est": {
+    "gainDb": 8.945,
+    "keepDb": -2.617,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -2543,19 +2549,7 @@
    "lowHz": 220.0,
    "highHz": 349.2282
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 6.185794752286036,
-   "keep": -5.396458866007782,
-   "sisdr": -6.595175815442453,
-   "spec": "f=216.6809-361.7907,amount=-40,pan=-0.4375..0.9000",
-   "est": {
-    "gainDb": 8.945,
-    "keepDb": -2.617,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - Let The Light In",
@@ -2635,9 +2629,9 @@
   "fit_spectrum": {
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
-   "seconds": 1.15,
-   "firstSeconds": 0.06,
-   "wall": 3.2001826763153076,
+   "seconds": 1.93,
+   "firstSeconds": 0.12,
+   "wall": 9.234975814819336,
    "source": "spectrum",
    "band": "Band C7 to D#7, 3 semitones",
    "notesInBand": "None of the loop's notes or their overtones are in the band",
@@ -2648,7 +2642,7 @@
    "lowHz": 2093.0045,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 1.14
+   "seconds": 1.95
   },
   "fund": {
    "in_band": [],
@@ -2708,20 +2702,20 @@
    "amber_fixed_o": 0.017356475300400534,
    "auc_nomodel_ready": 0.7783153101878201,
    "source_nomodel": "learned share",
-   "energy_s": 0.0919,
-   "ready_s": 0.562,
-   "final_s": 1.1855,
+   "energy_s": 0.0844,
+   "ready_s": 0.6903,
+   "final_s": 1.4594,
    "auc_stem": 0.990106330352821,
    "amber_stem_g": 0.9960159362549801,
    "amber_stem_o": 0.06008010680907877,
    "source_stem": "guitar stem",
-   "stem_s": 0.2009,
+   "stem_s": 0.2014,
    "auc_13s": 0.8489486703772418,
    "auc_13s_nocontrast": 0.8489486703772418,
    "amber_13s_g": 0.9177489177489178,
    "amber_13s_o": 0.3628571428571429,
-   "ready_13s": 0.4518,
-   "final_13s": 0.815,
+   "ready_13s": 0.7133,
+   "final_13s": 1.1871,
    "spots_nomodel": [
     {
      "lowHz": 1760.0,
@@ -2758,7 +2752,7 @@
      "keepDb": -5.931
     }
    ],
-   "spot_s": 0.0459,
+   "spot_s": 0.0546,
    "auc_pixels_nomodel": 0.8052994962739163,
    "plot_nomodel": [
     306,
@@ -2813,6 +2807,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 5.175975373807886,
+   "keep": -5.6860120954866,
+   "sisdr": -8.639373127387135,
+   "spec": "f=95.1366-134.5434,amount=-40,pan=-1.0000..0.9000",
+   "est": {
+    "gainDb": -2.976,
+    "keepDb": -12.962,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -2958,19 +2963,7 @@
    "lowHz": 2093.0045,
    "highHz": 2489.0159
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 5.175975373807886,
-   "keep": -5.6860120954866,
-   "sisdr": -8.639373127387135,
-   "spec": "f=95.1366-134.5434,amount=-40,pan=-1.0000..0.9000",
-   "est": {
-    "gainDb": -2.976,
-    "keepDb": -12.962,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - Magistrates",
@@ -3066,9 +3059,9 @@
   "fit_spectrum": {
    "lowHz": 311.127,
    "highHz": 349.2282,
-   "seconds": 1.25,
-   "firstSeconds": 0.06,
-   "wall": 2.834317684173584,
+   "seconds": 1.97,
+   "firstSeconds": 0.12,
+   "wall": 7.0157246589660645,
    "source": "spectrum",
    "band": "Band D#4 to F4, 2 semitones",
    "notesInBand": "Band on the overtones of E2 G#2 A2 A#2 E3",
@@ -3085,7 +3078,7 @@
    "lowHz": 311.127,
    "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 1.32
+   "seconds": 2.61
   },
   "fund": {
    "in_band": [
@@ -3147,20 +3140,20 @@
    "amber_fixed_o": 0.00473186119873817,
    "auc_nomodel_ready": 0.802541363548574,
    "source_nomodel": "learned share",
-   "energy_s": 0.0871,
-   "ready_s": 0.5572,
-   "final_s": 1.1195,
+   "energy_s": 0.1643,
+   "ready_s": 1.1649,
+   "final_s": 2.3579,
    "auc_stem": 0.9908662203051568,
    "amber_stem_g": 0.9770408163265306,
    "amber_stem_o": 0.05993690851735016,
    "source_stem": "guitar stem",
-   "stem_s": 0.1947,
+   "stem_s": 0.2182,
    "auc_13s": 0.8573911421595224,
    "auc_13s_nocontrast": 0.8573911421595224,
    "amber_13s_g": 0.8350515463917526,
    "amber_13s_o": 0.28618421052631576,
-   "ready_13s": 0.4308,
-   "final_13s": 0.7123,
+   "ready_13s": 0.8019,
+   "final_13s": 1.4676,
    "spots_nomodel": [
     {
      "lowHz": 233.0819,
@@ -3181,7 +3174,7 @@
      "keepDb": -7.499
     }
    ],
-   "spot_s": 0.0366,
+   "spot_s": 0.0436,
    "auc_pixels_nomodel": 0.8478903785488958,
    "plot_nomodel": [
     306,
@@ -3236,6 +3229,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 14.249510058378133,
+   "keep": -5.531457476922351,
+   "sisdr": -3.5888627413842515,
+   "spec": "f=246.7537-1045.7059,amount=-40,pan=0.1625..0.7375",
+   "est": {
+    "gainDb": 6.402,
+    "keepDb": -8.496,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -3382,19 +3386,7 @@
    "lowHz": 2217.461,
    "highHz": 2489.0159
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 14.249510058378133,
-   "keep": -5.531457476922351,
-   "sisdr": -3.5888627413842515,
-   "spec": "f=246.7537-1045.7059,amount=-40,pan=0.1625..0.7375",
-   "est": {
-    "gainDb": 6.402,
-    "keepDb": -8.496,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - No More Mr Nice Guy",
@@ -3493,9 +3485,9 @@
   "fit_spectrum": {
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
-   "seconds": 1.19,
-   "firstSeconds": 0.06,
-   "wall": 2.896394968032837,
+   "seconds": 2.6,
+   "firstSeconds": 0.12,
+   "wall": 9.800796747207642,
    "source": "spectrum",
    "band": "Band B6 to D#7, 4 semitones",
    "notesInBand": "Band on the overtones of E4",
@@ -3508,7 +3500,7 @@
    "lowHz": 1975.5332,
    "highHz": 2489.0159,
    "source": "spectrum",
-   "seconds": 1.2
+   "seconds": 2.69
   },
   "fund": {
    "in_band": [],
@@ -3568,20 +3560,20 @@
    "amber_fixed_o": 0.04602510460251046,
    "auc_nomodel_ready": 0.8500207199860975,
    "source_nomodel": "learned share",
-   "energy_s": 0.0847,
-   "ready_s": 0.5508,
-   "final_s": 1.1397,
+   "energy_s": 0.0983,
+   "ready_s": 1.0766,
+   "final_s": 2.4983,
    "auc_stem": 0.9352934885772721,
    "amber_stem_g": 0.6198083067092651,
    "amber_stem_o": 0.010460251046025104,
    "source_stem": "guitar stem",
-   "stem_s": 0.2162,
+   "stem_s": 0.2303,
    "auc_13s": 0.8567479962281943,
    "auc_13s_nocontrast": 0.8567479962281943,
    "amber_13s_g": 0.9285714285714286,
    "amber_13s_o": 0.3584158415841584,
-   "ready_13s": 0.4448,
-   "final_13s": 0.7808,
+   "ready_13s": 0.6058,
+   "final_13s": 1.1187,
    "spots_nomodel": [
     {
      "lowHz": 184.9972,
@@ -3618,7 +3610,7 @@
      "keepDb": -5.998
     }
    ],
-   "spot_s": 0.0546,
+   "spot_s": 0.0589,
    "auc_pixels_nomodel": 0.8301863461975483,
    "plot_nomodel": [
     306,
@@ -3673,6 +3665,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 10.748717513081278,
+   "keep": -5.806309022872983,
+   "sisdr": -7.748226030157589,
+   "spec": "f=1636.1562-4213.1340,amount=-40,pan=-0.7125..0.4250",
+   "est": {
+    "gainDb": 6.211,
+    "keepDb": -8.494,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -3823,19 +3826,7 @@
    "lowHz": 277.1826,
    "highHz": 311.127
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 10.748717513081278,
-   "keep": -5.806309022872983,
-   "sisdr": -7.748226030157589,
-   "spec": "f=1636.1562-4213.1340,amount=-40,pan=-0.7125..0.4250",
-   "est": {
-    "gainDb": 6.211,
-    "keepDb": -8.494,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "AlbumDB - Take On The Seas",
@@ -3926,9 +3917,9 @@
   "fit_spectrum": {
    "lowHz": 246.9417,
    "highHz": 349.2282,
-   "seconds": 1.31,
-   "firstSeconds": 0.09,
-   "wall": 2.9158904552459717,
+   "seconds": 3.07,
+   "firstSeconds": 0.12,
+   "wall": 11.292497158050537,
    "source": "spectrum",
    "band": "Band B3 to F4, 6 semitones",
    "notesInBand": "Loop notes in the band: C#4 F4; overtones of E2 F2 F#2 G#2 ...",
@@ -3950,7 +3941,7 @@
    "lowHz": 246.9417,
    "highHz": 349.2282,
    "source": "spectrum",
-   "seconds": 1.4
+   "seconds": 2.23
   },
   "fund": {
    "in_band": [
@@ -4017,20 +4008,20 @@
    "amber_fixed_o": 0.0,
    "auc_nomodel_ready": 0.9079225923761283,
    "source_nomodel": "learned share",
-   "energy_s": 0.0893,
-   "ready_s": 0.4996,
-   "final_s": 1.0574,
+   "energy_s": 0.1316,
+   "ready_s": 1.0243,
+   "final_s": 2.199,
    "auc_stem": 0.9957854406130269,
    "amber_stem_g": 0.9796610169491525,
    "amber_stem_o": 0.04789272030651341,
    "source_stem": "guitar stem",
-   "stem_s": 0.1757,
+   "stem_s": 0.184,
    "auc_13s": 0.9101488629200406,
    "auc_13s_nocontrast": 0.9101488629200406,
    "amber_13s_g": 0.9094076655052264,
    "amber_13s_o": 0.2664015904572565,
-   "ready_13s": 0.4532,
-   "final_13s": 0.7982,
+   "ready_13s": 0.8184,
+   "final_13s": 1.7662,
    "spots_nomodel": [
     {
      "lowHz": 254.1776,
@@ -4059,7 +4050,7 @@
      "keepDb": -7.415
     }
    ],
-   "spot_s": 0.0469,
+   "spot_s": 0.0692,
    "auc_pixels_nomodel": 0.872530683810637,
    "plot_nomodel": [
     306,
@@ -4114,6 +4105,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 19.97785323839515,
+   "keep": -5.460804310077288,
+   "sisdr": -0.3421621023423679,
+   "spec": "f=268.1172-292.3838,amount=-40,pan=-0.5375..0.8125",
+   "est": {
+    "gainDb": 9.695,
+    "keepDb": -6.111,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -4251,19 +4253,7 @@
    "lowHz": 246.9417,
    "highHz": 311.127
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 19.97785323839515,
-   "keep": -5.460804310077288,
-   "sisdr": -0.3421621023423679,
-   "spec": "f=268.1172-292.3838,amount=-40,pan=-0.5375..0.8125",
-   "est": {
-    "gainDb": 9.695,
-    "keepDb": -6.111,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "MedleyDB - Liz Nelson - Rainfall",
@@ -4354,9 +4344,9 @@
   "fit_spectrum": {
    "lowHz": 87.3071,
    "highHz": 123.4708,
-   "seconds": 2.4,
-   "firstSeconds": 0.16,
-   "wall": 4.872540473937988,
+   "seconds": 1.75,
+   "firstSeconds": 0.11,
+   "wall": 4.298900604248047,
    "source": "spectrum",
    "band": "Band F2 to B2, 6 semitones",
    "notesInBand": "Loop notes in the band: F2 G2 A2 B2",
@@ -4372,7 +4362,7 @@
    "lowHz": 87.3071,
    "highHz": 123.4708,
    "source": "spectrum",
-   "seconds": 2.02
+   "seconds": 2.39
   },
   "fund": {
    "in_band": [
@@ -4441,20 +4431,20 @@
    "amber_fixed_o": 0.0766721044045677,
    "auc_nomodel_ready": 0.8597233550842849,
    "source_nomodel": "learned share",
-   "energy_s": 0.0868,
-   "ready_s": 0.5545,
-   "final_s": 0.9061,
+   "energy_s": 0.0878,
+   "ready_s": 0.917,
+   "final_s": 1.6489,
    "auc_stem": 0.9972471451876019,
    "amber_stem_g": 0.9895833333333334,
    "amber_stem_o": 0.02773246329526917,
    "source_stem": "guitar stem",
-   "stem_s": 0.2174,
+   "stem_s": 0.2425,
    "auc_13s": 0.8953822206848842,
    "auc_13s_nocontrast": 0.8953822206848842,
    "amber_13s_g": 0.9387755102040817,
    "amber_13s_o": 0.4271186440677966,
-   "ready_13s": 0.4308,
-   "final_13s": 0.6848,
+   "ready_13s": 1.8436,
+   "final_13s": 2.4964,
    "spots_nomodel": [
     {
      "lowHz": 92.4986,
@@ -4491,7 +4481,7 @@
      "keepDb": -5.989
     }
    ],
-   "spot_s": 0.0486,
+   "spot_s": 0.0594,
    "auc_pixels_nomodel": 0.7227773246329527,
    "plot_nomodel": [
     306,
@@ -4546,6 +4536,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 32.402374627906546,
+   "keep": -5.055530860973287,
+   "sisdr": -2.6011010488305746,
+   "spec": "f=75.5099-116.4523,amount=-40,pan=-0.1250..0.1375",
+   "est": {
+    "gainDb": 25.14,
+    "keepDb": -5.196,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -4690,19 +4691,7 @@
    "lowHz": 220.0,
    "highHz": 261.6256
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 32.402374627906546,
-   "keep": -5.055530860973287,
-   "sisdr": -2.6011010488305746,
-   "spec": "f=75.5099-116.4523,amount=-40,pan=-0.1250..0.1375",
-   "est": {
-    "gainDb": 25.14,
-    "keepDb": -5.196,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "Surplus Stems - Harkee",
@@ -4790,9 +4779,9 @@
   "fit_spectrum": {
    "lowHz": 698.4565,
    "highHz": 783.9909,
-   "seconds": 2.31,
-   "firstSeconds": 0.14,
-   "wall": 5.00241231918335,
+   "seconds": 1.88,
+   "firstSeconds": 0.18,
+   "wall": 6.856076955795288,
    "source": "spectrum",
    "band": "Band F5 to G5, 2 semitones",
    "notesInBand": "Band on the overtones of A#2 B2 C3 C#3 D3 D#3 F#3 ...",
@@ -4813,7 +4802,7 @@
    "lowHz": 698.4565,
    "highHz": 783.9909,
    "source": "spectrum",
-   "seconds": 2.39
+   "seconds": 1.84
   },
   "fund": {
    "in_band": [],
@@ -4873,20 +4862,20 @@
    "amber_fixed_o": 0.18114602587800369,
    "auc_nomodel_ready": 0.8611154087307727,
    "source_nomodel": "learned share",
-   "energy_s": 0.0948,
-   "ready_s": 0.5772,
-   "final_s": 1.2685,
+   "energy_s": 0.0557,
+   "ready_s": 0.5219,
+   "final_s": 1.4072,
    "auc_stem": 0.9908962844137549,
    "amber_stem_g": 0.9515418502202643,
    "amber_stem_o": 0.038817005545286505,
    "source_stem": "guitar stem",
-   "stem_s": 0.1906,
+   "stem_s": 0.1569,
    "auc_13s": 0.9597030945840231,
    "auc_13s_nocontrast": 0.9597030945840231,
    "amber_13s_g": 0.9904306220095693,
    "amber_13s_o": 0.3060836501901141,
-   "ready_13s": 0.3812,
-   "final_13s": 0.838,
+   "ready_13s": 0.6342,
+   "final_13s": 1.1049,
    "spots_nomodel": [
     {
      "lowHz": 349.2282,
@@ -4923,7 +4912,7 @@
      "keepDb": -5.954
     }
    ],
-   "spot_s": 0.0534,
+   "spot_s": 0.0598,
    "auc_pixels_nomodel": 0.8223391174770168,
    "plot_nomodel": [
     306,
@@ -4978,6 +4967,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 10.977514278420816,
+   "keep": -5.663859341597044,
+   "sisdr": -2.798617696232075,
+   "spec": "f=357.8935-2505.1445,amount=-40,pan=-0.0500..0.0500",
+   "est": {
+    "gainDb": 7.745,
+    "keepDb": -9.06,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -5129,19 +5129,7 @@
    "lowHz": 261.6256,
    "highHz": 349.2282
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 10.977514278420816,
-   "keep": -5.663859341597044,
-   "sisdr": -2.798617696232075,
-   "spec": "f=357.8935-2505.1445,amount=-40,pan=-0.0500..0.0500",
-   "est": {
-    "gainDb": 7.745,
-    "keepDb": -9.06,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  },
  {
   "track": "Surplus Stems - Lunar Yank",
@@ -5229,9 +5217,9 @@
   "fit_spectrum": {
    "lowHz": 293.6648,
    "highHz": 311.127,
-   "seconds": 1.26,
-   "firstSeconds": 0.07,
-   "wall": 2.9145970344543457,
+   "seconds": 2.82,
+   "firstSeconds": 0.13,
+   "wall": 10.062342882156372,
    "source": "spectrum",
    "band": "Band D4 to D#4, 1 semitone",
    "notesInBand": "Loop notes in the band: D#4; overtones of G2 G#2 D3 D#3",
@@ -5248,7 +5236,7 @@
    "lowHz": 293.6648,
    "highHz": 311.127,
    "source": "spectrum",
-   "seconds": 1.23
+   "seconds": 1.9
   },
   "fund": {
    "in_band": [
@@ -5312,20 +5300,20 @@
    "amber_fixed_o": 0.918552036199095,
    "auc_nomodel_ready": 0.9549080090875756,
    "source_nomodel": "learned share",
-   "energy_s": 0.0981,
-   "ready_s": 0.5441,
-   "final_s": 1.2421,
+   "energy_s": 0.1019,
+   "ready_s": 0.9727,
+   "final_s": 2.7366,
    "auc_stem": 0.9998790339347615,
    "amber_stem_g": 0.9983291562238931,
    "amber_stem_o": 0.013574660633484163,
    "source_stem": "guitar stem",
-   "stem_s": 0.1872,
+   "stem_s": 0.2481,
    "auc_13s": 0.9586290542117134,
    "auc_13s_nocontrast": 0.9586290542117134,
    "amber_13s_g": 0.8363148479427549,
    "amber_13s_o": 0.021739130434782608,
-   "ready_13s": 0.4455,
-   "final_13s": 0.9107,
+   "ready_13s": 0.5635,
+   "final_13s": 1.396,
    "spots_nomodel": [
     {
      "lowHz": 604.5396,
@@ -5370,7 +5358,7 @@
      "keepDb": -5.945
     }
    ],
-   "spot_s": 0.0626,
+   "spot_s": 0.0524,
    "auc_pixels_nomodel": 0.8799808722409341,
    "plot_nomodel": [
     306,
@@ -5425,6 +5413,17 @@
     "hint": true,
     "box": true,
     "caption": false
+   }
+  },
+  "p6": {
+   "grr_gain": 7.498590947790008,
+   "keep": -5.6008556519231085,
+   "sisdr": -3.82114585962717,
+   "spec": "f=352.7624-2460.3305,amount=-40",
+   "est": {
+    "gainDb": 13.965,
+    "keepDb": -6.064,
+    "source": "learned share"
    }
   },
   "s1": {
@@ -5582,18 +5581,6 @@
    "lowHz": 1864.655,
    "highHz": 2489.0159
   },
-  "carried": "r7i2/carry_i1.json",
-  "map_refreshed": "build",
-  "p6": {
-   "grr_gain": 7.498590947790008,
-   "keep": -5.6008556519231085,
-   "sisdr": -3.82114585962717,
-   "spec": "f=352.7624-2460.3305,amount=-40",
-   "est": {
-    "gainDb": 13.965,
-    "keepDb": -6.064,
-    "source": "learned share"
-   }
-  }
+  "carried": "results/fit_eval.json"
  }
 ]

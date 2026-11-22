@@ -57,7 +57,15 @@ $env:RIFFRIDER_CACHE = $cache
 $env:RIFFMASTER_CACHE = $cache   # names-check: legacy (a reference build from before the rename reads this name)
 $fails = @()
 
+$script:runNo = 0
 function Run([string]$exePath, [string[]]$argv) {
+    # round 9 iteration 2: every run gets its own fresh private settings file (never the user's settings; a scripted run
+    # without one already uses an empty in-memory store, this makes it explicit) and always --exit-after
+    $script:runNo++
+    $ini = Join-Path $Out ("run-settings-{0}.ini" -f $script:runNo)
+    if (Test-Path $ini) { Remove-Item $ini }
+    $argv = @($argv) + @('--settings', $ini)
+    if (-not ($argv -contains '--exit-after')) { $argv += @('--exit-after', '0.1') }
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $exePath
     $psi.Arguments = ($argv | ForEach-Object { if ("$_" -match '[\s"]') { '"' + $_ + '"' } else { "$_" } }) -join ' '
@@ -68,6 +76,7 @@ function Run([string]$exePath, [string[]]$argv) {
     $err = $p.StandardError.ReadToEndAsync()
     $null = $p.StandardOutput.ReadToEnd()
     $p.WaitForExit()
+    if (Test-Path $ini) { Remove-Item $ini }
     return @{ code = $p.ExitCode; log = $err.Result }
 }
 

@@ -1,4 +1,4 @@
-﻿// Isolate piece CLI flags (headless tests and measurements). Owned by: isolate piece.
+// Isolate piece CLI flags (headless tests and measurements). Owned by: isolate piece.
 //
 //   --isolate <spec>          switch Isolate on: "f=700-5000,amount=-40" (keys: f=LO-HI, low=, high=,
 //                             amount=<dB 0..-60>|mute, edge=<octaves>, pan=LO..HI, stem=on|off, off)
@@ -1279,6 +1279,32 @@ void SelfTest(CliContext& c)
                         }
                         std::snprintf(buf, sizeof buf, "Backspace back to box 1 %d; Keep wider kept the wider box as the reference %d", int(keyBack), int(kept));
                         t.check(keyBack && kept, "widening warning: Backspace steps back, Keep wider accepts the wider box", buf);
+                        // Iteration 2: a semitone at a time (the high edge's arrow key) is warned like one drag (the anchor stays
+                        // box 1; iteration 1's reference crept along with each step), Backspace then gives box 1 back; a box
+                        // drawn away from box 1 is a new box (no warning, it becomes the anchor)
+                        bool stepWarn = false, stepBack1 = false, newBoxQuiet = false;
+                        int presses = 0;
+                        if (warnedAt > 0) {
+                            ip->applySpot(0);
+                            ip->selectEdge(1);
+                            while (presses < warnedAt + 2 && !ip->widenWarning()) {
+                                ip->sendMapKey(WXK_RIGHT, false, false);
+                                ++presses;
+                            }
+                            stepWarn = ip->widenWarning() && ip->stepRef().spot == 0;
+                            ip->sendMapKey(WXK_BACK, false, false);
+                            const Params q9 = ip->params();
+                            stepBack1 = q9.lowHz == s1.lowHz && q9.highHz == s1.highHz && !ip->widenWarning();
+                            // a new box a fifth above box 1's high edge (outside it), drawn on the map
+                            const double h0 = s1.highHz * std::exp2(7.0 / 12.0);
+                            mv->simulatePress(h0, -0.4, false);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(h0 * std::exp2(k / 8.0), -0.4 + 0.8 * k / 8.0);
+                            mv->simulateRelease();
+                            newBoxQuiet = !ip->widenWarning() && ip->stepRef().valid && std::abs(ip->stepRef().lowHz - ip->params().lowHz) < 1e-6;
+                        }
+                        std::snprintf(buf, sizeof buf, "a semitone at a time: warned after %d presses (one drag: +%d) %d, anchor box 1 kept; Backspace -> box 1 %d; a box drawn elsewhere not warned, the new anchor %d",
+                                      presses, warnedAt, int(stepWarn), int(stepBack1), int(newBoxQuiet));
+                        t.check(stepWarn && stepBack1 && newBoxQuiet, "widening warning: a semitone at a time warned too, Backspace gives box 1 back; a box drawn elsewhere is a new box", buf);
                         ip->setFitRangeOverride(-1, -1);
                     }
                 }
@@ -1586,12 +1612,16 @@ std::string StepBackJson(IsolatePanel* ip)
 {
     const IsolatePanel::StepRef& r = ip->stepRef();
     if (!r.valid) return "{\"ref\": null, \"warning\": false}";
-    double g = 0, k = 0;
-    const bool warn = ip->widenWarning(&g, &k);
-    char b[512];
-    std::snprintf(b, sizeof b, "{\"ref\": {\"lowHz\": %.4f, \"highHz\": %.4f, \"panLo\": %.4f, \"panHi\": %.4f, \"gainDb\": %.3f, \"keepDb\": %.3f}, "
-                  "\"warning\": %s, \"nowGainDb\": %.3f, \"nowKeepDb\": %.3f}",
-                  r.lowHz, r.highHz, r.panLo, r.panHi, r.gainDb, r.keepDb, warn ? "true" : "false", g, k);
+    double g = 0, k = 0, s = 0, t = 0;
+    const bool warn = ip->widenWarning(&g, &k, &s, &t);
+    const IsolatePanel::StepRef now = ip->boxNow();
+    // iteration 2: ref is the anchor (with its spot number, -1 = none, and its plain-share gain); score / threshold: the
+    // warning's; nowPlainDb: the region's plain-share gain
+    char b[768];
+    std::snprintf(b, sizeof b, "{\"ref\": {\"lowHz\": %.4f, \"highHz\": %.4f, \"panLo\": %.4f, \"panHi\": %.4f, \"gainDb\": %.3f, \"keepDb\": %.3f, "
+                  "\"spot\": %d, \"plainDb\": %s}, \"warning\": %s, \"nowGainDb\": %.3f, \"nowKeepDb\": %.3f, \"nowPlainDb\": %s, \"score\": %.3f, \"threshold\": %.3f}",
+                  r.lowHz, r.highHz, r.panLo, r.panHi, r.gainDb, r.keepDb, r.spot, r.hasPlain ? std::to_string(r.plainDb).c_str() : "null",
+                  warn ? "true" : "false", g, k, now.hasPlain ? std::to_string(now.plainDb).c_str() : "null", s, t);
     return b;
 }
 // Round 9: every control of the Isolate panel that is on screen: one cut off by its parent or the panel ("clipped"), one
@@ -1936,6 +1966,9 @@ void Apply(CliContext& c)
                 o << ",\n  \"spotQ\": " << kSpotQ << ", \"spotBins\": " << kShareBins;
                 arrD("spotG", m.spotG);
                 arrD("spotR", m.spotR);
+                arrD("readG", m.readG);    // round 9: the readout's estimate and the unsharpened guitar (the widening warning's study)
+                arrD("readR", m.readR);
+                arrD("plainG", m.plainG);
             }
             o << "\n}\n";
             Log("isolate-map-dump: %s", out->c_str());
@@ -2019,19 +2052,6 @@ void Apply(CliContext& c)
             FormatHz(q0.highHz).c_str(), FormatHz(q.highHz).c_str(), int(ip->mapView()->lastDrag()), FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
             q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width", g, k, warn ? "SHOWN" : "not shown");
     }
-    if (c.has("isolate-step-back") || c.has("isolate-keep-wider")) {
-        const bool back = c.has("isolate-step-back");
-        if (!ip->stepRef().valid) { c.fail("--isolate-step-back / --isolate-keep-wider: no box to step back to"); return; }
-        const bool clicked = ip->mapView()->simulateWarnClick(back);
-        if (!clicked) {   // no callout (no warning): Backspace / accept, the same functions
-            if (back) ip->sendMapKey(WXK_BACK, false, false);
-            else ip->keepWider();
-        }
-        ip->filter().snap();
-        const Params q = ip->params();
-        Log("isolate-%s: %s; region %s - %s, stereo %s", back ? "step-back" : "keep-wider", clicked ? "clicked the callout's button" : "no callout shown (key / call)",
-            FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(), q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width");
-    }
     if (auto s = c.str("isolate-map-keys")) {
         for (const auto& key : Split(*s, ",")) {
             std::string k = Trim(key);
@@ -2055,6 +2075,20 @@ void Apply(CliContext& c)
         const Params q = ip->params();
         Log("isolate-map-keys: region %s - %s, stereo %s, edge %d selected", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
             q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width", ip->selectedEdge());
+    }
+    // iteration 2: after the map's keys (a widening by arrow keys, then Step back)
+    if (c.has("isolate-step-back") || c.has("isolate-keep-wider")) {
+        const bool back = c.has("isolate-step-back");
+        if (!ip->stepRef().valid) { c.fail("--isolate-step-back / --isolate-keep-wider: no box to step back to"); return; }
+        const bool clicked = ip->mapView()->simulateWarnClick(back);
+        if (!clicked) {   // no callout (no warning): Backspace / accept, the same functions
+            if (back) ip->sendMapKey(WXK_BACK, false, false);
+            else ip->keepWider();
+        }
+        ip->filter().snap();
+        const Params q = ip->params();
+        Log("isolate-%s: %s; region %s - %s, stereo %s", back ? "step-back" : "keep-wider", clicked ? "clicked the callout's button" : "no callout shown (key / call)",
+            FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(), q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width");
     }
     if (auto s = c.str("isolate-removed")) {
         if (*s != "on" && *s != "off") { c.fail("--isolate-removed: on | off"); return; }

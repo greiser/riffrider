@@ -27,9 +27,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 165 Hz - 906 Hz, stereo R 12% to R 76%",
-     "About +7 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
-     "Use it as it is"
+     "About +7 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
+     "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -79,8 +79,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +7 dB guitar over the rest, keeps its tone (-8 dB)",
-     "165 Hz - 906 Hz, stereo R 12% to R 76%. Use it as it is"
+     "Box 1: +7 dB over the rest, keeps its notes, a little thinner (-8 dB)",
+     "165 Hz - 906 Hz, stereo R 12% to R 76%. Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -197,11 +197,16 @@
       "panLo": 0.12,
       "panHi": 0.76,
       "gainDb": 7.267,
-      "keepDb": -8.42
+      "keepDb": -8.42,
+      "spot": 0,
+      "plainDb": 4.076895
      },
      "warning": false,
      "nowGainDb": 7.267,
-     "nowKeepDb": -8.42
+     "nowKeepDb": -8.42,
+     "nowPlainDb": 4.076895,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -250,15 +255,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 164.8138,
-      "highHz": 1760.0,
+      "highHz": 905.786,
       "panLo": 0.12,
       "panHi": 0.76,
-      "gainDb": 7.026,
-      "keepDb": -7.591
+      "gainDb": 7.267,
+      "keepDb": -8.42,
+      "spot": 0,
+      "plainDb": 4.076895
      },
      "warning": false,
      "nowGainDb": 7.026,
-     "nowKeepDb": -7.591
+     "nowKeepDb": -7.591,
+     "nowPlainDb": 4.004443,
+     "score": 0.35,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -307,15 +317,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 164.8138,
-      "highHz": 1760.0,
+      "highHz": 905.786,
       "panLo": 0.12,
       "panHi": 0.76,
-      "gainDb": 7.026,
-      "keepDb": -7.591
+      "gainDb": 7.267,
+      "keepDb": -8.42,
+      "spot": 0,
+      "plainDb": 4.076895
      },
      "warning": false,
      "nowGainDb": 7.026,
-     "nowKeepDb": -7.591
+     "nowKeepDb": -7.591,
+     "nowPlainDb": 4.004443,
+     "score": 0.35,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -364,15 +379,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 164.8138,
-      "highHz": 1760.0,
+      "highHz": 905.786,
       "panLo": 0.12,
       "panHi": 0.76,
-      "gainDb": 7.026,
-      "keepDb": -7.591
+      "gainDb": 7.267,
+      "keepDb": -8.42,
+      "spot": 0,
+      "plainDb": 4.076895
      },
      "warning": false,
      "nowGainDb": 7.026,
-     "nowKeepDb": -7.591
+     "nowKeepDb": -7.591,
+     "nowPlainDb": 4.004443,
+     "score": 0.35,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -421,15 +441,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 164.8138,
-      "highHz": 1760.0,
+      "highHz": 905.786,
       "panLo": 0.12,
       "panHi": 0.76,
-      "gainDb": 7.026,
-      "keepDb": -7.591
+      "gainDb": 7.267,
+      "keepDb": -8.42,
+      "spot": 0,
+      "plainDb": 4.076895
      },
      "warning": false,
      "nowGainDb": 7.026,
-     "nowKeepDb": -7.591
+     "nowKeepDb": -7.591,
+     "nowPlainDb": 4.004443,
+     "score": 0.35,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -482,11 +507,16 @@
       "panLo": 0.12,
       "panHi": 0.76,
       "gainDb": 7.267,
-      "keepDb": -8.42
+      "keepDb": -8.42,
+      "spot": 0,
+      "plainDb": 4.076895
      },
      "warning": false,
      "nowGainDb": 7.267,
-     "nowKeepDb": -8.42
+     "nowKeepDb": -8.42,
+     "nowPlainDb": 4.076895,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -539,11 +569,16 @@
       "panLo": 0.12,
       "panHi": 0.76,
       "gainDb": 7.267,
-      "keepDb": -8.42
+      "keepDb": -8.42,
+      "spot": 0,
+      "plainDb": 4.076895
      },
      "warning": false,
      "nowGainDb": 7.267,
-     "nowKeepDb": -8.42
+     "nowKeepDb": -8.42,
+     "nowPlainDb": 4.076895,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -567,6 +602,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     116.452,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 6.144,
+    "estKeepDb": -8.079,
+    "score": 1.734,
+    "threshold": 3.0,
+    "refGainDb": 7.267,
+    "ref": [
+     164.8138,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "true": {
+     "grr_gain": 7.882113789382009,
+     "keep": -6.945193280990912,
+     "sisdr": -6.181131878810621
+    },
+    "true_drop": 1.1136456524749576,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     82.344,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 5.807,
+    "estKeepDb": -8.045,
+    "score": 2.303,
+    "threshold": 3.0,
+    "refGainDb": 7.267,
+    "ref": [
+     164.8138,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "true": {
+     "grr_gain": 7.297985703542221,
+     "keep": -6.907129990910928,
+     "sisdr": -6.467200220188132
+    },
+    "true_drop": 1.697773738314746,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     138.486,
+     1076.347,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 6.577,
+    "estKeepDb": -7.66,
+    "score": 1.061,
+    "threshold": 3.0,
+    "refGainDb": 7.267,
+    "ref": [
+     164.8138,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "true": {
+     "grr_gain": 9.502365022046739,
+     "keep": -6.313929094498764,
+     "sisdr": -5.060565658164559
+    },
+    "true_drop": -0.5066055801897722,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     164.814,
+     1244.508,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 7.014,
+    "estKeepDb": -7.745,
+    "score": 0.354,
+    "threshold": 3.0,
+    "refGainDb": 7.253,
+    "ref": [
+     164.8138,
+     932.3275,
+     0.12,
+     0.76
+    ],
+    "true": {
+     "grr_gain": 9.631782016079729,
+     "keep": -6.383992235784225,
+     "sisdr": -4.954020954101022
+    },
+    "true_drop": -0.6360225742227623,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     116.541,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 6.144,
+    "estKeepDb": -8.079,
+    "score": 1.734,
+    "threshold": 3.0,
+    "refGainDb": 7.267,
+    "ref": [
+     164.8138,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "true": {
+     "grr_gain": 7.882113789382009,
+     "keep": -6.945193280990912,
+     "sisdr": -6.181131878810621
+    },
+    "true_drop": 1.1136456524749576,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     164.814,
+     1280.0,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 7.021,
+    "estKeepDb": -7.697,
+    "score": 0.363,
+    "threshold": 3.0,
+    "refGainDb": 7.267,
+    "ref": [
+     164.8138,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "true": {
+     "grr_gain": 9.639643956922448,
+     "keep": -6.367509001960954,
+     "sisdr": -4.910022885340022
+    },
+    "true_drop": -0.6438845150654817,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     116.452,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "warning": false,
+    "estGainDb": 6.144,
+    "estKeepDb": -8.079,
+    "score": 1.734,
+    "threshold": 3.0,
+    "refGainDb": 7.267,
+    "ref": [
+     164.8138,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "true": {
+     "grr_gain": 7.882113789382009,
+     "keep": -6.945193280990912,
+     "sisdr": -6.181131878810621
+    },
+    "true_drop": 1.1136456524749576,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     164.814,
+     905.786,
+     0.12,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 7.266,
+    "estKeepDb": -8.417,
+    "score": 0.0,
+    "threshold": 3.0,
+    "refGainDb": 7.267,
+    "ref": [
+     164.8138,
+     905.786,
+     0.12,
+     0.76
+    ],
+    "true": {
+     "grr_gain": 8.997284251061147,
+     "keep": -7.306803951216239,
+     "sisdr": -5.797058147945201
+    },
+    "true_drop": -0.0015248092041808547,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 8.995759441856967,
    "keep": -7.308457249921184,
@@ -584,14 +854,18 @@
     "warning": false,
     "estGainDb": 7.059,
     "estKeepDb": -7.971,
-    "refGainDb": 7.059,
+    "refGainDb": 7.267,
+    "score": 0.309,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 9.540969032763064,
      "keep": -6.570714064081073,
      "sisdr": -5.136247354264489
     },
     "true_drop": -0.5452095909060972,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -604,14 +878,18 @@
     "warning": false,
     "estGainDb": 7.014,
     "estKeepDb": -7.745,
-    "refGainDb": 7.014,
+    "refGainDb": 7.267,
+    "score": 0.375,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 9.631782016079729,
      "keep": -6.383992235784225,
      "sisdr": -4.954020954101022
     },
     "true_drop": -0.6360225742227623,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -624,14 +902,18 @@
     "warning": false,
     "estGainDb": 7.026,
     "estKeepDb": -7.591,
-    "refGainDb": 7.026,
+    "refGainDb": 7.267,
+    "score": 0.35,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 9.68465856246259,
      "keep": -6.245198052953354,
      "sisdr": -4.791339195209931
     },
     "true_drop": -0.6888991206056225,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -644,14 +926,18 @@
     "warning": false,
     "estGainDb": 6.951,
     "estKeepDb": -7.55,
-    "refGainDb": 6.951,
+    "refGainDb": 7.267,
+    "score": 0.472,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 9.61649925875317,
      "keep": -6.191908139333808,
      "sisdr": -4.736558123442593
     },
     "true_drop": -0.6207398168962026,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    }
   ]
  },
@@ -683,8 +969,8 @@
     "card": true,
     "cardLines": [
      "Box 1: 208 Hz - 539 Hz, stereo L 100% to L 12%",
-     "About +7 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "About +7 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
      "Use it as it is. An octave wider: about +5 dB"
     ],
     "useEnabled": true,
@@ -735,7 +1021,7 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +7 dB guitar over the rest, keeps its tone (-8 dB)",
+     "Box 1: +7 dB over the rest, keeps its notes, a little thinner (-8 dB)",
      "208 Hz - 539 Hz, stereo L 100% to L 12%. Use it as it is. An octave wider: about +5 dB"
     ],
     "useEnabled": true,
@@ -853,11 +1139,16 @@
       "panLo": -1.0,
       "panHi": -0.12,
       "gainDb": 7.125,
-      "keepDb": -8.255
+      "keepDb": -8.255,
+      "spot": 0,
+      "plainDb": 4.106766
      },
      "warning": false,
      "nowGainDb": 7.125,
-     "nowKeepDb": -8.255
+     "nowKeepDb": -8.255,
+     "nowPlainDb": 4.106766,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -906,15 +1197,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 207.6523,
-      "highHz": 1046.5023,
+      "highHz": 538.5836,
       "panLo": -1.0,
       "panHi": -0.12,
-      "gainDb": 6.682,
-      "keepDb": -7.763
+      "gainDb": 7.125,
+      "keepDb": -8.255,
+      "spot": 0,
+      "plainDb": 4.106766
      },
      "warning": false,
      "nowGainDb": 6.682,
-     "nowKeepDb": -7.763
+     "nowKeepDb": -7.763,
+     "nowPlainDb": 3.802492,
+     "score": 0.899,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -963,15 +1259,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 207.6523,
-      "highHz": 1046.5023,
+      "highHz": 538.5836,
       "panLo": -1.0,
       "panHi": -0.12,
-      "gainDb": 6.682,
-      "keepDb": -7.763
+      "gainDb": 7.125,
+      "keepDb": -8.255,
+      "spot": 0,
+      "plainDb": 4.106766
      },
      "warning": false,
      "nowGainDb": 6.682,
-     "nowKeepDb": -7.763
+     "nowKeepDb": -7.763,
+     "nowPlainDb": 3.802492,
+     "score": 0.899,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1020,15 +1321,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 207.6523,
-      "highHz": 1046.5023,
+      "highHz": 538.5836,
       "panLo": -1.0,
       "panHi": -0.12,
-      "gainDb": 6.682,
-      "keepDb": -7.763
+      "gainDb": 7.125,
+      "keepDb": -8.255,
+      "spot": 0,
+      "plainDb": 4.106766
      },
      "warning": false,
      "nowGainDb": 6.682,
-     "nowKeepDb": -7.763
+     "nowKeepDb": -7.763,
+     "nowPlainDb": 3.802492,
+     "score": 0.899,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1077,15 +1383,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 207.6523,
-      "highHz": 1046.5023,
+      "highHz": 538.5836,
       "panLo": -1.0,
       "panHi": -0.12,
-      "gainDb": 6.682,
-      "keepDb": -7.763
+      "gainDb": 7.125,
+      "keepDb": -8.255,
+      "spot": 0,
+      "plainDb": 4.106766
      },
      "warning": false,
      "nowGainDb": 6.682,
-     "nowKeepDb": -7.763
+     "nowKeepDb": -7.763,
+     "nowPlainDb": 3.802492,
+     "score": 0.899,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1138,11 +1449,16 @@
       "panLo": -1.0,
       "panHi": -0.12,
       "gainDb": 7.125,
-      "keepDb": -8.255
+      "keepDb": -8.255,
+      "spot": 0,
+      "plainDb": 4.106766
      },
      "warning": false,
      "nowGainDb": 7.125,
-     "nowKeepDb": -8.255
+     "nowKeepDb": -8.255,
+     "nowPlainDb": 4.106766,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1195,11 +1511,16 @@
       "panLo": -1.0,
       "panHi": -0.12,
       "gainDb": 7.125,
-      "keepDb": -8.255
+      "keepDb": -8.255,
+      "spot": 0,
+      "plainDb": 4.106766
      },
      "warning": false,
      "nowGainDb": 7.125,
-     "nowKeepDb": -8.255
+     "nowKeepDb": -8.255,
+     "nowPlainDb": 4.106766,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1223,6 +1544,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     146.721,
+     538.584,
+     -1.0,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 4.84,
+    "estKeepDb": -6.801,
+    "score": 3.679,
+    "threshold": 3.0,
+    "refGainDb": 7.125,
+    "ref": [
+     207.6523,
+     538.5836,
+     -1.0,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 7.946550299538778,
+     "keep": -7.053128571838981,
+     "sisdr": -6.7785694461375465
+    },
+    "true_drop": 0.9909347163772946,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     103.747,
+     538.584,
+     -1.0,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 4.038,
+    "estKeepDb": -6.656,
+    "score": 5.227,
+    "threshold": 3.0,
+    "refGainDb": 7.125,
+    "ref": [
+     207.6523,
+     538.5836,
+     -1.0,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 7.654680177429828,
+     "keep": -6.8856626662707345,
+     "sisdr": -6.796562676820522
+    },
+    "true_drop": 1.2828048384862445,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     174.481,
+     640.0,
+     -1.0,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 5.582,
+    "estKeepDb": -7.008,
+    "score": 2.437,
+    "threshold": 3.0,
+    "refGainDb": 7.125,
+    "ref": [
+     207.6523,
+     538.5836,
+     -1.0,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 8.086188767592649,
+     "keep": -8.053218489956816,
+     "sisdr": -7.5020142127709954
+    },
+    "true_drop": 0.8512962483234237,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     207.652,
+     739.989,
+     -1.0,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 6.939,
+    "estKeepDb": -8.004,
+    "score": 0.371,
+    "threshold": 3.0,
+    "refGainDb": 7.113,
+    "ref": [
+     207.6523,
+     554.3653,
+     -1.0,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 8.58612051709603,
+     "keep": -8.924561450704378,
+     "sisdr": -8.569742216933184
+    },
+    "true_drop": 0.3513644988200433,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     146.832,
+     538.584,
+     -1.0,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 4.84,
+    "estKeepDb": -6.801,
+    "score": 3.679,
+    "threshold": 3.0,
+    "refGainDb": 7.125,
+    "ref": [
+     207.6523,
+     538.5836,
+     -1.0,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 7.947555108468366,
+     "keep": -7.05796680723493,
+     "sisdr": -6.779230349726449
+    },
+    "true_drop": 0.9899299074477064,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     207.652,
+     761.093,
+     -1.0,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 6.915,
+    "estKeepDb": -7.997,
+    "score": 0.446,
+    "threshold": 3.0,
+    "refGainDb": 7.125,
+    "ref": [
+     207.6523,
+     538.5836,
+     -1.0,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 8.571518878222587,
+     "keep": -8.921460822088093,
+     "sisdr": -8.571793221642327
+    },
+    "true_drop": 0.3659661376934853,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     146.721,
+     184.856,
+     -0.596,
+     -0.516
+    ],
+    "warning": false,
+    "estGainDb": 7.143,
+    "estKeepDb": -28.556,
+    "score": -2.49,
+    "threshold": 3.0,
+    "refGainDb": 5.802,
+    "ref": [
+     174.4812,
+     184.8564,
+     -0.5964,
+     -0.5164
+    ],
+    "true": {
+     "grr_gain": 9.189249830347801,
+     "keep": -29.351964377445636,
+     "sisdr": -10.887422443104276
+    },
+    "true_drop": -0.2517648144317288,
+    "lets_band_in": false,
+    "wider": false
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     207.652,
+     538.584,
+     -1.0,
+     1.0
+    ],
+    "warning": true,
+    "estGainDb": 4.76,
+    "estKeepDb": -2.846,
+    "score": 4.602,
+    "threshold": 3.0,
+    "refGainDb": 7.125,
+    "ref": [
+     207.6523,
+     538.5836,
+     -1.0,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 2.614349406469902,
+     "keep": -4.630417565203593,
+     "sisdr": -9.47361251475585
+    },
+    "true_drop": 6.323135609446171,
+    "lets_band_in": true,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 8.937485015916073,
    "keep": -9.06859150008912,
@@ -1240,14 +1796,18 @@
     "warning": false,
     "estGainDb": 7.09,
     "estKeepDb": -8.113,
-    "refGainDb": 7.09,
+    "refGainDb": 7.125,
+    "score": 0.092,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 8.904525554365053,
      "keep": -8.9537685378123,
      "sisdr": -8.448426536060905
     },
     "true_drop": 0.032959461551019587,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -1260,14 +1820,18 @@
     "warning": false,
     "estGainDb": 6.939,
     "estKeepDb": -8.004,
-    "refGainDb": 6.939,
+    "refGainDb": 7.125,
+    "score": 0.399,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 8.58612051709603,
      "keep": -8.924561450704378,
      "sisdr": -8.569742216933184
     },
     "true_drop": 0.3513644988200433,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -1280,14 +1844,18 @@
     "warning": false,
     "estGainDb": 6.682,
     "estKeepDb": -7.763,
-    "refGainDb": 6.682,
+    "refGainDb": 7.125,
+    "score": 0.899,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 8.31800637444831,
      "keep": -8.663820794656013,
      "sisdr": -8.429629679082304
     },
     "true_drop": 0.6194786414677633,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -1301,13 +1869,17 @@
     "estGainDb": 6.095,
     "estKeepDb": -7.039,
     "refGainDb": 7.125,
+    "score": 1.903,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 8.41664589143344,
      "keep": -7.495067305478744,
      "sisdr": -7.20282665338328
     },
     "true_drop": 0.5208391244826327,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    }
   ]
  },
@@ -1339,9 +1911,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 233 Hz - 302 Hz, stereo L 52% to R 28%",
-     "About +6 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
-     "Narrow but full: use it as it is. An octave wider: about +4 dB"
+     "About +6 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
+     "Narrow on purpose: use it as it is. An octave wider: about +4 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -1391,8 +1963,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +6 dB guitar over the rest, keeps its tone (-8 dB)",
-     "233 Hz - 302 Hz, stereo L 52% to R 28%. Narrow but full: use it as it is. An octave wider: about +4 dB"
+     "Box 1: +6 dB over the rest, keeps its notes, a little thinner (-8 dB)",
+     "233 Hz - 302 Hz, stereo L 52% to R 28%. Narrow on purpose: use it as it is. An octave wider: about +4 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -1509,11 +2081,16 @@
       "panLo": -0.52,
       "panHi": 0.28,
       "gainDb": 5.968,
-      "keepDb": -7.516
+      "keepDb": -7.516,
+      "spot": 0,
+      "plainDb": 3.420078
      },
      "warning": false,
      "nowGainDb": 5.968,
-     "nowKeepDb": -7.516
+     "nowKeepDb": -7.516,
+     "nowPlainDb": 3.420078,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1566,11 +2143,16 @@
       "panLo": -0.52,
       "panHi": 0.28,
       "gainDb": 5.968,
-      "keepDb": -7.516
+      "keepDb": -7.516,
+      "spot": 0,
+      "plainDb": 3.420078
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 3.547,
-     "nowKeepDb": -4.512
+     "nowKeepDb": -4.512,
+     "nowPlainDb": 2.234589,
+     "score": 4.199,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -1623,16 +2205,21 @@
       "panLo": -0.52,
       "panHi": 0.28,
       "gainDb": 5.968,
-      "keepDb": -7.516
+      "keepDb": -7.516,
+      "spot": 0,
+      "plainDb": 3.420078
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 3.547,
-     "nowKeepDb": -4.512
+     "nowKeepDb": -4.512,
+     "nowPlainDb": 2.234589,
+     "score": 4.199,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": false,
-     "stepButton": false,
+     "warn": true,
+     "stepButton": true,
      "box": true,
      "caption": false
     }
@@ -1680,11 +2267,16 @@
       "panLo": -0.52,
       "panHi": 0.28,
       "gainDb": 5.968,
-      "keepDb": -7.516
+      "keepDb": -7.516,
+      "spot": 0,
+      "plainDb": 3.420078
      },
      "warning": true,
      "nowGainDb": 3.234,
-     "nowKeepDb": -4.18
+     "nowKeepDb": -4.18,
+     "nowPlainDb": 2.078286,
+     "score": 4.747,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1737,16 +2329,21 @@
       "panLo": -0.52,
       "panHi": 0.28,
       "gainDb": 5.968,
-      "keepDb": -7.516
+      "keepDb": -7.516,
+      "spot": 0,
+      "plainDb": 3.420078
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 3.547,
-     "nowKeepDb": -4.512
+     "nowKeepDb": -4.512,
+     "nowPlainDb": 2.234589,
+     "score": 4.199,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": false,
-     "stepButton": false,
+     "warn": true,
+     "stepButton": true,
      "box": true,
      "caption": false
     }
@@ -1794,11 +2391,16 @@
       "panLo": -0.52,
       "panHi": 0.28,
       "gainDb": 5.968,
-      "keepDb": -7.516
+      "keepDb": -7.516,
+      "spot": 0,
+      "plainDb": 3.420078
      },
      "warning": false,
      "nowGainDb": 5.968,
-     "nowKeepDb": -7.516
+     "nowKeepDb": -7.516,
+     "nowPlainDb": 3.420078,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1851,11 +2453,16 @@
       "panLo": -0.52,
       "panHi": 0.28,
       "gainDb": 5.968,
-      "keepDb": -7.516
+      "keepDb": -7.516,
+      "spot": 0,
+      "plainDb": 3.420078
      },
      "warning": false,
      "nowGainDb": 5.968,
-     "nowKeepDb": -7.516
+     "nowKeepDb": -7.516,
+     "nowPlainDb": 3.420078,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -1879,6 +2486,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     164.688,
+     302.27,
+     -0.52,
+     0.28
+    ],
+    "warning": true,
+    "estGainDb": 4.06,
+    "estKeepDb": -4.406,
+    "score": 3.632,
+    "threshold": 3.0,
+    "refGainDb": 5.968,
+    "ref": [
+     233.0819,
+     302.2698,
+     -0.52,
+     0.28
+    ],
+    "true": {
+     "grr_gain": 5.240906524220053,
+     "keep": -3.386742158695162,
+     "sisdr": -7.645802050380959
+    },
+    "true_drop": 3.2603036236438925,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     116.452,
+     302.27,
+     -0.52,
+     0.28
+    ],
+    "warning": true,
+    "estGainDb": 3.322,
+    "estKeepDb": -3.206,
+    "score": 4.752,
+    "threshold": 3.0,
+    "refGainDb": 5.968,
+    "ref": [
+     233.0819,
+     302.2698,
+     -0.52,
+     0.28
+    ],
+    "true": {
+     "grr_gain": 4.065469685550147,
+     "keep": -2.9673630552714747,
+     "sisdr": -8.442261205964979
+    },
+    "true_drop": 4.435740462313799,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     195.849,
+     359.188,
+     -0.52,
+     0.28
+    ],
+    "warning": true,
+    "estGainDb": 4.349,
+    "estKeepDb": -4.323,
+    "score": 3.127,
+    "threshold": 3.0,
+    "refGainDb": 5.968,
+    "ref": [
+     233.0819,
+     302.2698,
+     -0.52,
+     0.28
+    ],
+    "true": {
+     "grr_gain": 5.44033743226935,
+     "keep": -3.8229590117245897,
+     "sisdr": -7.968136313530966
+    },
+    "true_drop": 3.060872715594596,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     233.082,
+     415.305,
+     -0.52,
+     0.28
+    ],
+    "warning": false,
+    "estGainDb": 4.677,
+    "estKeepDb": -5.928,
+    "score": 2.136,
+    "threshold": 3.0,
+    "refGainDb": 5.968,
+    "ref": [
+     233.0819,
+     302.2698,
+     -0.52,
+     0.28
+    ],
+    "true": {
+     "grr_gain": 6.384721059177853,
+     "keep": -5.388980121302831,
+     "sisdr": -8.30404833832665
+    },
+    "true_drop": 2.1164890886860928,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     164.814,
+     302.27,
+     -0.52,
+     0.28
+    ],
+    "warning": true,
+    "estGainDb": 4.06,
+    "estKeepDb": -4.406,
+    "score": 3.632,
+    "threshold": 3.0,
+    "refGainDb": 5.968,
+    "ref": [
+     233.0819,
+     302.2698,
+     -0.52,
+     0.28
+    ],
+    "true": {
+     "grr_gain": 5.243497065084395,
+     "keep": -3.388810701048659,
+     "sisdr": -7.64440252463658
+    },
+    "true_drop": 3.25771308277955,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     233.082,
+     427.149,
+     -0.52,
+     0.28
+    ],
+    "warning": false,
+    "estGainDb": 4.644,
+    "estKeepDb": -5.76,
+    "score": 2.206,
+    "threshold": 3.0,
+    "refGainDb": 5.968,
+    "ref": [
+     233.0819,
+     302.2698,
+     -0.52,
+     0.28
+    ],
+    "true": {
+     "grr_gain": 6.154014786146487,
+     "keep": -5.344220913024499,
+     "sisdr": -8.419214015146391
+    },
+    "true_drop": 2.347195361717459,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     164.688,
+     302.27,
+     -0.52,
+     0.28
+    ],
+    "warning": true,
+    "estGainDb": 4.06,
+    "estKeepDb": -4.406,
+    "score": 3.632,
+    "threshold": 3.0,
+    "refGainDb": 5.968,
+    "ref": [
+     233.0819,
+     302.2698,
+     -0.52,
+     0.28
+    ],
+    "true": {
+     "grr_gain": 5.240906524220053,
+     "keep": -3.386742158695162,
+     "sisdr": -7.645802050380959
+    },
+    "true_drop": 3.2603036236438925,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     233.082,
+     302.27,
+     -0.52,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 5.963,
+    "estKeepDb": -7.47,
+    "score": 0.0,
+    "threshold": 3.0,
+    "refGainDb": 5.968,
+    "ref": [
+     233.0819,
+     302.2698,
+     -0.52,
+     0.28
+    ],
+    "true": {
+     "grr_gain": 8.626232710532861,
+     "keep": -6.242591380634222,
+     "sisdr": -7.30334625876802
+    },
+    "true_drop": -0.12502256266891543,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 8.501210147863945,
    "keep": -6.442691577125501,
@@ -1896,14 +2738,18 @@
     "warning": false,
     "estGainDb": 5.213,
     "estKeepDb": -6.68,
-    "refGainDb": 5.213,
+    "refGainDb": 5.968,
+    "score": 1.209,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 7.534728541131359,
      "keep": -5.737252285601304,
      "sisdr": -7.732964641989598
     },
     "true_drop": 0.9664816067325868,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -1917,13 +2763,17 @@
     "estGainDb": 4.677,
     "estKeepDb": -5.928,
     "refGainDb": 5.968,
+    "score": 2.136,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 6.384721059177853,
      "keep": -5.388980121302831,
      "sisdr": -8.30404833832665
     },
     "true_drop": 2.1164890886860928,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -1933,17 +2783,21 @@
      -0.52,
      0.28
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 3.547,
     "estKeepDb": -4.512,
     "refGainDb": 5.968,
+    "score": 4.199,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 3.3637542055592533,
      "keep": -4.720053984338948,
      "sisdr": -10.101950206181712
     },
     "true_drop": 5.137455942304692,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    },
    {
     "semis": 24,
@@ -1957,13 +2811,17 @@
     "estGainDb": 1.616,
     "estKeepDb": -2.831,
     "refGainDb": 5.968,
+    "score": 7.283,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 1.131777281760158,
      "keep": -3.262466887942902,
      "sisdr": -10.75547806671992
     },
     "true_drop": 7.369432866103788,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    }
   ]
  },
@@ -1995,9 +2853,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 349 Hz - 2.49 kHz, stereo L 100% to L 20%",
-     "About +12 dB guitar over the rest; keeps its tone",
-     "Keeps -9 dB of the guitar (-9 dB or better sounds full)",
-     "Use it as it is"
+     "About +12 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -9 dB of the guitar (estimate)",
+     "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -2047,8 +2905,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +12 dB guitar over the rest, keeps its tone (-9 dB)",
-     "349 Hz - 2.49 kHz, stereo L 100% to L 20%. Use it as it is"
+     "Box 1: +12 dB over the rest, keeps its notes, a little thinner (-9 dB)",
+     "349 Hz - 2.49 kHz, stereo L 100% to L 20%. Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -2165,11 +3023,16 @@
       "panLo": -1.0,
       "panHi": -0.2,
       "gainDb": 11.706,
-      "keepDb": -8.543
+      "keepDb": -8.543,
+      "spot": 0,
+      "plainDb": 7.012756
      },
      "warning": false,
      "nowGainDb": 11.706,
-     "nowKeepDb": -8.543
+     "nowKeepDb": -8.543,
+     "nowPlainDb": 7.012756,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -2218,15 +3081,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 349.2282,
-      "highHz": 4978.0317,
+      "highHz": 2489.0159,
       "panLo": -1.0,
       "panHi": -0.2,
-      "gainDb": 11.472,
-      "keepDb": -8.268
+      "gainDb": 11.706,
+      "keepDb": -8.543,
+      "spot": 0,
+      "plainDb": 7.012756
      },
      "warning": false,
      "nowGainDb": 11.472,
-     "nowKeepDb": -8.268
+     "nowKeepDb": -8.268,
+     "nowPlainDb": 6.878387,
+     "score": 0.436,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -2275,15 +3143,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 349.2282,
-      "highHz": 4978.0317,
+      "highHz": 2489.0159,
       "panLo": -1.0,
       "panHi": -0.2,
-      "gainDb": 11.472,
-      "keepDb": -8.268
+      "gainDb": 11.706,
+      "keepDb": -8.543,
+      "spot": 0,
+      "plainDb": 7.012756
      },
      "warning": false,
      "nowGainDb": 11.472,
-     "nowKeepDb": -8.268
+     "nowKeepDb": -8.268,
+     "nowPlainDb": 6.878387,
+     "score": 0.436,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -2332,15 +3205,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 349.2282,
-      "highHz": 4978.0317,
+      "highHz": 2489.0159,
       "panLo": -1.0,
       "panHi": -0.2,
-      "gainDb": 11.472,
-      "keepDb": -8.268
+      "gainDb": 11.706,
+      "keepDb": -8.543,
+      "spot": 0,
+      "plainDb": 7.012756
      },
      "warning": false,
      "nowGainDb": 11.472,
-     "nowKeepDb": -8.268
+     "nowKeepDb": -8.268,
+     "nowPlainDb": 6.878387,
+     "score": 0.436,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -2389,15 +3267,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 349.2282,
-      "highHz": 4978.0317,
+      "highHz": 2489.0159,
       "panLo": -1.0,
       "panHi": -0.2,
-      "gainDb": 11.472,
-      "keepDb": -8.268
+      "gainDb": 11.706,
+      "keepDb": -8.543,
+      "spot": 0,
+      "plainDb": 7.012756
      },
      "warning": false,
      "nowGainDb": 11.472,
-     "nowKeepDb": -8.268
+     "nowKeepDb": -8.268,
+     "nowPlainDb": 6.878387,
+     "score": 0.436,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -2450,11 +3333,16 @@
       "panLo": -1.0,
       "panHi": -0.2,
       "gainDb": 11.706,
-      "keepDb": -8.543
+      "keepDb": -8.543,
+      "spot": 0,
+      "plainDb": 7.012756
      },
      "warning": false,
      "nowGainDb": 11.706,
-     "nowKeepDb": -8.543
+     "nowKeepDb": -8.543,
+     "nowPlainDb": 7.012756,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -2507,11 +3395,16 @@
       "panLo": -1.0,
       "panHi": -0.2,
       "gainDb": 11.706,
-      "keepDb": -8.543
+      "keepDb": -8.543,
+      "spot": 0,
+      "plainDb": 7.012756
      },
      "warning": false,
      "nowGainDb": 11.706,
-     "nowKeepDb": -8.543
+     "nowKeepDb": -8.543,
+     "nowPlainDb": 7.012756,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -2535,6 +3428,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     246.754,
+     2489.016,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 11.618,
+    "estKeepDb": -7.677,
+    "score": 0.085,
+    "threshold": 3.0,
+    "refGainDb": 11.706,
+    "ref": [
+     349.2282,
+     2489.0159,
+     -1.0,
+     -0.2
+    ],
+    "true": {
+     "grr_gain": 14.590339901352998,
+     "keep": -10.054107395335802,
+     "sisdr": -8.472730525843374
+    },
+    "true_drop": 0.20864745599123324,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     174.481,
+     2489.016,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 10.564,
+    "estKeepDb": -6.228,
+    "score": 1.938,
+    "threshold": 3.0,
+    "refGainDb": 11.706,
+    "ref": [
+     349.2282,
+     2489.0159,
+     -1.0,
+     -0.2
+    ],
+    "true": {
+     "grr_gain": 14.230926632442252,
+     "keep": -8.126071472784668,
+     "sisdr": -6.177249715572554
+    },
+    "true_drop": 0.5680607249019793,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     293.441,
+     2957.703,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 11.688,
+    "estKeepDb": -7.742,
+    "score": -0.038,
+    "threshold": 3.0,
+    "refGainDb": 11.706,
+    "ref": [
+     349.2282,
+     2489.0159,
+     -1.0,
+     -0.2
+    ],
+    "true": {
+     "grr_gain": 14.744191116679502,
+     "keep": -10.021054298578019,
+     "sisdr": -8.434197472661628
+    },
+    "true_drop": 0.05479624066472866,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     349.228,
+     3520.0,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 11.621,
+    "estKeepDb": -8.296,
+    "score": 0.134,
+    "threshold": 3.0,
+    "refGainDb": 11.706,
+    "ref": [
+     349.2282,
+     2489.0159,
+     -1.0,
+     -0.2
+    ],
+    "true": {
+     "grr_gain": 14.810137484972305,
+     "keep": -10.31888597887191,
+     "sisdr": -8.726981798859535
+    },
+    "true_drop": -0.011150127628074102,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     246.942,
+     2489.016,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 11.618,
+    "estKeepDb": -7.677,
+    "score": 0.085,
+    "threshold": 3.0,
+    "refGainDb": 11.706,
+    "ref": [
+     349.2282,
+     2489.0159,
+     -1.0,
+     -0.2
+    ],
+    "true": {
+     "grr_gain": 14.59090253434412,
+     "keep": -10.054557764380101,
+     "sisdr": -8.47437386738966
+    },
+    "true_drop": 0.20808482300011022,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     349.228,
+     3517.321,
+     -1.0,
+     -0.2
+    ],
+    "warning": false,
+    "estGainDb": 11.621,
+    "estKeepDb": -8.296,
+    "score": 0.134,
+    "threshold": 3.0,
+    "refGainDb": 11.706,
+    "ref": [
+     349.2282,
+     2489.0159,
+     -1.0,
+     -0.2
+    ],
+    "true": {
+     "grr_gain": 14.810264385276774,
+     "keep": -10.319154600961195,
+     "sisdr": -8.727133995359258
+    },
+    "true_drop": -0.011277027932543149,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     246.754,
+     310.89,
+     -0.64,
+     -0.56
+    ],
+    "warning": false,
+    "estGainDb": 3.671,
+    "estKeepDb": -36.154,
+    "score": -2.293,
+    "threshold": 3.0,
+    "refGainDb": 2.109,
+    "ref": [
+     293.4413,
+     310.8902,
+     -0.64,
+     -0.56
+    ],
+    "true": {
+     "grr_gain": 1.1011343059197038,
+     "keep": -38.88454129272395,
+     "sisdr": -10.113604297877197
+    },
+    "true_drop": 13.697853051424527,
+    "lets_band_in": true,
+    "wider": false
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     349.228,
+     2489.016,
+     -1.0,
+     1.0
+    ],
+    "warning": true,
+    "estGainDb": 4.464,
+    "estKeepDb": -2.496,
+    "score": 13.286,
+    "threshold": 3.0,
+    "refGainDb": 11.706,
+    "ref": [
+     349.2282,
+     2489.0159,
+     -1.0,
+     -0.2
+    ],
+    "true": {
+     "grr_gain": 3.6410706843401366,
+     "keep": -3.6885358425381263,
+     "sisdr": -10.353234264423241
+    },
+    "true_drop": 11.157916673004095,
+    "lets_band_in": true,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 14.798987357344231,
    "keep": -10.622919224087877,
@@ -2552,14 +3680,18 @@
     "warning": false,
     "estGainDb": 11.682,
     "estKeepDb": -8.39,
-    "refGainDb": 11.682,
+    "refGainDb": 11.706,
+    "score": 0.03,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 14.861700005159097,
      "keep": -10.437939188792038,
      "sisdr": -8.778615105558472
     },
     "true_drop": -0.06271264781486607,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -2572,14 +3704,18 @@
     "warning": false,
     "estGainDb": 11.621,
     "estKeepDb": -8.296,
-    "refGainDb": 11.621,
+    "refGainDb": 11.706,
+    "score": 0.134,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 14.810137484972305,
      "keep": -10.31888597887191,
      "sisdr": -8.726981798859535
     },
     "true_drop": -0.011150127628074102,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -2592,14 +3728,18 @@
     "warning": false,
     "estGainDb": 11.472,
     "estKeepDb": -8.268,
-    "refGainDb": 11.472,
+    "refGainDb": 11.706,
+    "score": 0.436,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 14.566020071673279,
      "keep": -10.247806204535745,
      "sisdr": -8.734555898525118
     },
     "true_drop": 0.23296728567095215,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -2613,13 +3753,17 @@
     "estGainDb": 10.706,
     "estKeepDb": -8.266,
     "refGainDb": 11.706,
+    "score": 2.208,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 12.893843299967264,
      "keep": -10.169040197864685,
      "sisdr": -9.223432482078064
     },
     "true_drop": 1.9051440573769671,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    }
   ]
  },
@@ -2651,9 +3795,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 143 Hz - 185 Hz, stereo R 4% to R 92%",
-     "About +11 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
-     "Narrow but full: use it as it is. An octave wider: about +8 dB"
+     "About +11 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
+     "Narrow on purpose: use it as it is. An octave wider: about +8 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -2703,8 +3847,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +11 dB guitar over the rest, keeps its tone (-8 dB)",
-     "143 Hz - 185 Hz, stereo R 4% to R 92%. Narrow but full: use it as it is. An octave wider: about +8 dB"
+     "Box 1: +11 dB over the rest, keeps its notes, a little thinner (-8 dB)",
+     "143 Hz - 185 Hz, stereo R 4% to R 92%. Narrow on purpose: use it as it is. An octave wider: about +8 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -2821,11 +3965,16 @@
       "panLo": 0.04,
       "panHi": 0.92,
       "gainDb": 11.294,
-      "keepDb": -8.398
+      "keepDb": -8.398,
+      "spot": 0,
+      "plainDb": 4.436639
      },
      "warning": false,
      "nowGainDb": 11.294,
-     "nowKeepDb": -8.398
+     "nowKeepDb": -8.398,
+     "nowPlainDb": 4.436639,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -2878,11 +4027,16 @@
       "panLo": 0.04,
       "panHi": 0.92,
       "gainDb": 11.294,
-      "keepDb": -8.398
+      "keepDb": -8.398,
+      "spot": 0,
+      "plainDb": 4.436639
      },
      "warning": true,
      "nowGainDb": 5.617,
-     "nowKeepDb": -4.574
+     "nowKeepDb": -4.574,
+     "nowPlainDb": 2.982723,
+     "score": 7.858,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -2935,11 +4089,16 @@
       "panLo": 0.04,
       "panHi": 0.92,
       "gainDb": 11.294,
-      "keepDb": -8.398
+      "keepDb": -8.398,
+      "spot": 0,
+      "plainDb": 4.436639
      },
      "warning": true,
      "nowGainDb": 5.617,
-     "nowKeepDb": -4.574
+     "nowKeepDb": -4.574,
+     "nowPlainDb": 2.982723,
+     "score": 7.858,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -2992,11 +4151,16 @@
       "panLo": 0.04,
       "panHi": 0.92,
       "gainDb": 11.294,
-      "keepDb": -8.398
+      "keepDb": -8.398,
+      "spot": 0,
+      "plainDb": 4.436639
      },
      "warning": true,
      "nowGainDb": 5.617,
-     "nowKeepDb": -4.574
+     "nowKeepDb": -4.574,
+     "nowPlainDb": 2.982723,
+     "score": 7.858,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3049,11 +4213,16 @@
       "panLo": 0.04,
       "panHi": 0.92,
       "gainDb": 11.294,
-      "keepDb": -8.398
+      "keepDb": -8.398,
+      "spot": 0,
+      "plainDb": 4.436639
      },
      "warning": true,
      "nowGainDb": 5.617,
-     "nowKeepDb": -4.574
+     "nowKeepDb": -4.574,
+     "nowPlainDb": 2.982723,
+     "score": 7.858,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3106,11 +4275,16 @@
       "panLo": 0.04,
       "panHi": 0.92,
       "gainDb": 11.294,
-      "keepDb": -8.398
+      "keepDb": -8.398,
+      "spot": 0,
+      "plainDb": 4.436639
      },
      "warning": false,
      "nowGainDb": 11.294,
-     "nowKeepDb": -8.398
+     "nowKeepDb": -8.398,
+     "nowPlainDb": 4.436639,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3163,11 +4337,16 @@
       "panLo": 0.04,
       "panHi": 0.92,
       "gainDb": 11.294,
-      "keepDb": -8.398
+      "keepDb": -8.398,
+      "spot": 0,
+      "plainDb": 4.436639
      },
      "warning": false,
      "nowGainDb": 11.294,
-     "nowKeepDb": -8.398
+     "nowKeepDb": -8.398,
+     "nowPlainDb": 4.436639,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3191,6 +4370,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     100.794,
+     184.997,
+     0.04,
+     0.92
+    ],
+    "warning": true,
+    "estGainDb": 8.668,
+    "estKeepDb": -6.311,
+    "score": 3.392,
+    "threshold": 3.0,
+    "refGainDb": 11.294,
+    "ref": [
+     142.6524,
+     184.9972,
+     0.04,
+     0.92
+    ],
+    "true": {
+     "grr_gain": 5.035564156736359,
+     "keep": -7.983177376629783,
+     "sisdr": -6.655466465556051
+    },
+    "true_drop": 1.4303389941912128,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     71.272,
+     184.997,
+     0.04,
+     0.92
+    ],
+    "warning": true,
+    "estGainDb": 7.064,
+    "estKeepDb": -6.288,
+    "score": 5.703,
+    "threshold": 3.0,
+    "refGainDb": 11.294,
+    "ref": [
+     142.6524,
+     184.9972,
+     0.04,
+     0.92
+    ],
+    "true": {
+     "grr_gain": 4.319694728514807,
+     "keep": -7.930956956154873,
+     "sisdr": -6.98249061964442
+    },
+    "true_drop": 2.146208422412765,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     119.865,
+     219.833,
+     0.04,
+     0.92
+    ],
+    "warning": false,
+    "estGainDb": 9.045,
+    "estKeepDb": -5.711,
+    "score": 2.938,
+    "threshold": 3.0,
+    "refGainDb": 11.294,
+    "ref": [
+     142.6524,
+     184.9972,
+     0.04,
+     0.92
+    ],
+    "true": {
+     "grr_gain": 6.57023811119529,
+     "keep": -5.67212487593788,
+     "sisdr": -3.883896965879217
+    },
+    "true_drop": -0.10433496026771838,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     142.652,
+     261.626,
+     0.04,
+     0.92
+    ],
+    "warning": true,
+    "estGainDb": 8.058,
+    "estKeepDb": -5.937,
+    "score": 4.33,
+    "threshold": 3.0,
+    "refGainDb": 11.294,
+    "ref": [
+     142.6524,
+     184.9972,
+     0.04,
+     0.92
+    ],
+    "true": {
+     "grr_gain": 7.375456770326895,
+     "keep": -5.034986963450584,
+     "sisdr": -3.6594955452319624
+    },
+    "true_drop": -0.9095536193993237,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     103.826,
+     184.997,
+     0.04,
+     0.92
+    ],
+    "warning": false,
+    "estGainDb": 9.094,
+    "estKeepDb": -6.592,
+    "score": 2.833,
+    "threshold": 3.0,
+    "refGainDb": 11.294,
+    "ref": [
+     142.6524,
+     184.9972,
+     0.04,
+     0.92
+    ],
+    "true": {
+     "grr_gain": 5.0495282749853985,
+     "keep": -8.071710522779112,
+     "sisdr": -6.6434427940172815
+    },
+    "true_drop": 1.4163748759421733,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     142.652,
+     261.426,
+     0.04,
+     0.92
+    ],
+    "warning": true,
+    "estGainDb": 8.058,
+    "estKeepDb": -5.937,
+    "score": 4.33,
+    "threshold": 3.0,
+    "refGainDb": 11.294,
+    "ref": [
+     142.6524,
+     184.9972,
+     0.04,
+     0.92
+    ],
+    "true": {
+     "grr_gain": 7.38054777944892,
+     "keep": -5.036182733713527,
+     "sisdr": -3.6616358493762142
+    },
+    "true_drop": -0.9146446285213479,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     100.794,
+     184.997,
+     0.04,
+     0.92
+    ],
+    "warning": true,
+    "estGainDb": 8.668,
+    "estKeepDb": -6.311,
+    "score": 3.392,
+    "threshold": 3.0,
+    "refGainDb": 11.294,
+    "ref": [
+     142.6524,
+     184.9972,
+     0.04,
+     0.92
+    ],
+    "true": {
+     "grr_gain": 5.035564156736359,
+     "keep": -7.983177376629783,
+     "sisdr": -6.655466465556051
+    },
+    "true_drop": 1.4303389941912128,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     142.652,
+     184.997,
+     0.04,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 11.294,
+    "estKeepDb": -8.398,
+    "score": 0.0,
+    "threshold": 3.0,
+    "refGainDb": 11.294,
+    "ref": [
+     142.6524,
+     184.9972,
+     0.04,
+     0.92
+    ],
+    "true": {
+     "grr_gain": 6.466232179973279,
+     "keep": -9.530901067803205,
+     "sisdr": -7.401029057647794
+    },
+    "true_drop": -0.00032902904570697444,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 6.465903150927572,
    "keep": -9.531387182826293,
@@ -3209,13 +4623,17 @@
     "estGainDb": 10.048,
     "estKeepDb": -6.932,
     "refGainDb": 11.294,
+    "score": 1.616,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 7.589078445007038,
      "keep": -5.97380204036882,
      "sisdr": -4.246251813303613
     },
     "true_drop": -1.1231752940794664,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -3229,13 +4647,17 @@
     "estGainDb": 8.058,
     "estKeepDb": -5.937,
     "refGainDb": 11.294,
+    "score": 4.33,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 7.375456770326895,
      "keep": -5.034986963450584,
      "sisdr": -3.6594955452319624
     },
     "true_drop": -0.9095536193993237,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -3249,13 +4671,17 @@
     "estGainDb": 5.617,
     "estKeepDb": -4.574,
     "refGainDb": 11.294,
+    "score": 7.858,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 5.349733461074794,
      "keep": -3.870566493594167,
      "sisdr": -3.21620345623524
     },
     "true_drop": 1.1161696898527778,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -3269,13 +4695,17 @@
     "estGainDb": 3.132,
     "estKeepDb": -4.306,
     "refGainDb": 11.294,
+    "score": 12.094,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 3.163974056917561,
      "keep": -3.658217973608498,
      "sisdr": -4.283421001175073
     },
     "true_drop": 3.301929094010011,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    }
   ]
  },
@@ -3307,9 +4737,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 254 Hz - 302 Hz, stereo L 100% to R 52%",
-     "About +10 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
-     "Narrow but full: use it as it is. An octave wider: about +7 dB"
+     "About +10 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
+     "Narrow on purpose: use it as it is. An octave wider: about +7 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -3359,8 +4789,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +10 dB guitar over the rest, keeps its tone (-8 dB)",
-     "254 Hz - 302 Hz, stereo L 100% to R 52%. Narrow but full: use it as it is. An octave wider: about +7 dB"
+     "Box 1: +10 dB over the rest, keeps its notes, a little thinner (-8 dB)",
+     "254 Hz - 302 Hz, stereo L 100% to R 52%. Narrow on purpose: use it as it is. An octave wider: about +7 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -3477,11 +4907,16 @@
       "panLo": -1.0,
       "panHi": 0.52,
       "gainDb": 10.364,
-      "keepDb": -7.591
+      "keepDb": -7.591,
+      "spot": 0,
+      "plainDb": 6.335284
      },
      "warning": false,
      "nowGainDb": 10.364,
-     "nowKeepDb": -7.591
+     "nowKeepDb": -7.591,
+     "nowPlainDb": 6.335284,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3534,11 +4969,16 @@
       "panLo": -1.0,
       "panHi": 0.52,
       "gainDb": 10.364,
-      "keepDb": -7.591
+      "keepDb": -7.591,
+      "spot": 0,
+      "plainDb": 6.335284
      },
      "warning": true,
      "nowGainDb": 1.805,
-     "nowKeepDb": -5.139
+     "nowKeepDb": -5.139,
+     "nowPlainDb": 0.478705,
+     "score": 17.344,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -3591,11 +5031,16 @@
       "panLo": -1.0,
       "panHi": 0.52,
       "gainDb": 10.364,
-      "keepDb": -7.591
+      "keepDb": -7.591,
+      "spot": 0,
+      "plainDb": 6.335284
      },
      "warning": true,
      "nowGainDb": 1.805,
-     "nowKeepDb": -5.139
+     "nowKeepDb": -5.139,
+     "nowPlainDb": 0.478705,
+     "score": 17.344,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3648,11 +5093,16 @@
       "panLo": -1.0,
       "panHi": 0.52,
       "gainDb": 10.364,
-      "keepDb": -7.591
+      "keepDb": -7.591,
+      "spot": 0,
+      "plainDb": 6.335284
      },
      "warning": true,
      "nowGainDb": 1.398,
-     "nowKeepDb": -5.104
+     "nowKeepDb": -5.104,
+     "nowPlainDb": 0.174082,
+     "score": 18.207,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3705,11 +5155,16 @@
       "panLo": -1.0,
       "panHi": 0.52,
       "gainDb": 10.364,
-      "keepDb": -7.591
+      "keepDb": -7.591,
+      "spot": 0,
+      "plainDb": 6.335284
      },
      "warning": true,
      "nowGainDb": 1.805,
-     "nowKeepDb": -5.139
+     "nowKeepDb": -5.139,
+     "nowPlainDb": 0.478705,
+     "score": 17.344,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3762,11 +5217,16 @@
       "panLo": -1.0,
       "panHi": 0.52,
       "gainDb": 10.364,
-      "keepDb": -7.591
+      "keepDb": -7.591,
+      "spot": 0,
+      "plainDb": 6.335284
      },
      "warning": false,
      "nowGainDb": 10.364,
-     "nowKeepDb": -7.591
+     "nowKeepDb": -7.591,
+     "nowPlainDb": 6.335284,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3819,11 +5279,16 @@
       "panLo": -1.0,
       "panHi": 0.52,
       "gainDb": 10.364,
-      "keepDb": -7.591
+      "keepDb": -7.591,
+      "spot": 0,
+      "plainDb": 6.335284
      },
      "warning": false,
      "nowGainDb": 10.364,
-     "nowKeepDb": -7.591
+     "nowKeepDb": -7.591,
+     "nowPlainDb": 6.335284,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -3847,6 +5312,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     179.594,
+     302.27,
+     -1.0,
+     0.52
+    ],
+    "warning": true,
+    "estGainDb": 7.707,
+    "estKeepDb": -1.119,
+    "score": 4.556,
+    "threshold": 3.0,
+    "refGainDb": 10.364,
+    "ref": [
+     254.1776,
+     302.2698,
+     -1.0,
+     0.52
+    ],
+    "true": {
+     "grr_gain": 5.155922825722763,
+     "keep": -3.9145821650202435,
+     "sisdr": -6.219665894714589
+    },
+    "true_drop": 2.0351443448551825,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     126.992,
+     302.27,
+     -1.0,
+     0.52
+    ],
+    "warning": true,
+    "estGainDb": 4.784,
+    "estKeepDb": -0.914,
+    "score": 9.77,
+    "threshold": 3.0,
+    "refGainDb": 10.364,
+    "ref": [
+     254.1776,
+     302.2698,
+     -1.0,
+     0.52
+    ],
+    "true": {
+     "grr_gain": 4.310512048619447,
+     "keep": -1.5714827177451904,
+     "sisdr": -4.055367719662316
+    },
+    "true_drop": 2.8805551219584986,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     213.574,
+     359.188,
+     -1.0,
+     0.52
+    ],
+    "warning": false,
+    "estGainDb": 8.944,
+    "estKeepDb": -2.617,
+    "score": 2.471,
+    "threshold": 3.0,
+    "refGainDb": 10.364,
+    "ref": [
+     254.1776,
+     302.2698,
+     -1.0,
+     0.52
+    ],
+    "true": {
+     "grr_gain": 6.099840795064907,
+     "keep": -5.109959332848902,
+     "sisdr": -6.38999537947469
+    },
+    "true_drop": 1.0912263755130391,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     254.178,
+     415.305,
+     -1.0,
+     0.52
+    ],
+    "warning": true,
+    "estGainDb": 6.923,
+    "estKeepDb": -5.607,
+    "score": 6.49,
+    "threshold": 3.0,
+    "refGainDb": 10.364,
+    "ref": [
+     254.1776,
+     302.2698,
+     -1.0,
+     0.52
+    ],
+    "true": {
+     "grr_gain": 5.3829677723254346,
+     "keep": -7.572758535708573,
+     "sisdr": -9.37867963286148
+    },
+    "true_drop": 1.8080993982525113,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     184.997,
+     302.27,
+     -1.0,
+     0.52
+    ],
+    "warning": false,
+    "estGainDb": 8.507,
+    "estKeepDb": -1.902,
+    "score": 2.53,
+    "threshold": 3.0,
+    "refGainDb": 9.971,
+    "ref": [
+     246.9417,
+     302.2698,
+     -1.0,
+     0.52
+    ],
+    "true": {
+     "grr_gain": 5.175036159604588,
+     "keep": -3.970764773626766,
+     "sisdr": -6.239910278692066
+    },
+    "true_drop": 2.016031010973358,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     254.178,
+     427.149,
+     -1.0,
+     0.52
+    ],
+    "warning": true,
+    "estGainDb": 6.569,
+    "estKeepDb": -5.587,
+    "score": 7.228,
+    "threshold": 3.0,
+    "refGainDb": 10.364,
+    "ref": [
+     254.1776,
+     302.2698,
+     -1.0,
+     0.52
+    ],
+    "true": {
+     "grr_gain": 4.995907495813936,
+     "keep": -7.566155880989855,
+     "sisdr": -9.618476939935961
+    },
+    "true_drop": 2.1951596747640103,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     179.594,
+     302.27,
+     -1.0,
+     0.52
+    ],
+    "warning": true,
+    "estGainDb": 7.707,
+    "estKeepDb": -1.119,
+    "score": 4.556,
+    "threshold": 3.0,
+    "refGainDb": 10.364,
+    "ref": [
+     254.1776,
+     302.2698,
+     -1.0,
+     0.52
+    ],
+    "true": {
+     "grr_gain": 5.155922825722763,
+     "keep": -3.9145821650202435,
+     "sisdr": -6.219665894714589
+    },
+    "true_drop": 2.0351443448551825,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     254.178,
+     302.27,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 10.364,
+    "estKeepDb": -7.591,
+    "score": 0.0,
+    "threshold": 3.0,
+    "refGainDb": 10.364,
+    "ref": [
+     254.1776,
+     302.2698,
+     -1.0,
+     0.52
+    ],
+    "true": {
+     "grr_gain": 7.191156629265895,
+     "keep": -10.683321709770453,
+     "sisdr": -8.78748294772015
+    },
+    "true_drop": -8.945868794896228e-05,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 7.191067170577946,
    "keep": -10.683341769037293,
@@ -3864,14 +5564,18 @@
     "warning": false,
     "estGainDb": 9.477,
     "estKeepDb": -6.149,
-    "refGainDb": 9.477,
+    "refGainDb": 10.364,
+    "score": 1.567,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 7.936626741922044,
      "keep": -8.206915428606834,
      "sisdr": -8.001027281071051
     },
     "true_drop": -0.7455595713440983,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -3885,13 +5589,17 @@
     "estGainDb": 6.923,
     "estKeepDb": -5.607,
     "refGainDb": 10.364,
+    "score": 6.49,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 5.3829677723254346,
      "keep": -7.572758535708573,
      "sisdr": -9.37867963286148
     },
     "true_drop": 1.8080993982525113,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -3905,13 +5613,17 @@
     "estGainDb": 1.805,
     "estKeepDb": -5.139,
     "refGainDb": 10.364,
+    "score": 17.344,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": -0.3329609151318653,
      "keep": -7.157604852210222,
      "sisdr": -13.418282665104309
     },
     "true_drop": 7.524028085709811,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    },
    {
     "semis": 24,
@@ -3925,13 +5637,17 @@
     "estGainDb": -0.16,
     "estKeepDb": -4.924,
     "refGainDb": 10.364,
+    "score": 21.222,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": -2.0957347431773528,
      "keep": -6.776983337701806,
      "sisdr": -14.82397536491866
     },
     "true_drop": 9.286801913755298,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    }
   ]
  },
@@ -3963,9 +5679,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 1.76 kHz - 3.05 kHz, stereo L 76% to R 60%",
-     "About +10 dB guitar over the rest; keeps some of its tone",
-     "Keeps -10 dB of the guitar (-9 dB or better sounds full)",
-     "If it sounds thin, widen it a semitone at a time and watch the estimate"
+     "About +10 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -10 dB of the guitar (estimate)",
+     "Narrow on purpose: use it as it is. An octave wider: about +7 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -4015,8 +5731,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +10 dB over the rest, keeps some of its tone (-10 dB)",
-     "1.76 kHz - 3.05 kHz, stereo L 76% to R 60%. If it sounds thin, widen it a semitone at a time and watch the estimate"
+     "Box 1: +10 dB over the rest, keeps its notes, a little thinner (-10 dB)",
+     "1.76 kHz - 3.05 kHz, stereo L 76% to R 60%. Narrow on purpose: use it as it is. An octave wider: about +7 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -4133,11 +5849,16 @@
       "panLo": -0.76,
       "panHi": 0.6,
       "gainDb": 9.968,
-      "keepDb": -9.528
+      "keepDb": -9.528,
+      "spot": 0,
+      "plainDb": 5.292631
      },
      "warning": false,
      "nowGainDb": 9.968,
-     "nowKeepDb": -9.528
+     "nowKeepDb": -9.528,
+     "nowPlainDb": 5.292631,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -4190,11 +5911,16 @@
       "panLo": -0.76,
       "panHi": 0.6,
       "gainDb": 9.968,
-      "keepDb": -9.528
+      "keepDb": -9.528,
+      "spot": 0,
+      "plainDb": 5.292631
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 7.837,
-     "nowKeepDb": -9.276
+     "nowKeepDb": -9.276,
+     "nowPlainDb": 3.768257,
+     "score": 4.417,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -4247,16 +5973,21 @@
       "panLo": -0.76,
       "panHi": 0.6,
       "gainDb": 9.968,
-      "keepDb": -9.528
+      "keepDb": -9.528,
+      "spot": 0,
+      "plainDb": 5.292631
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 7.837,
-     "nowKeepDb": -9.276
+     "nowKeepDb": -9.276,
+     "nowPlainDb": 3.768257,
+     "score": 4.417,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": false,
-     "stepButton": false,
+     "warn": true,
+     "stepButton": true,
      "box": true,
      "caption": false
     }
@@ -4304,16 +6035,21 @@
       "panLo": -0.76,
       "panHi": 0.6,
       "gainDb": 9.968,
-      "keepDb": -9.528
+      "keepDb": -9.528,
+      "spot": 0,
+      "plainDb": 5.292631
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 7.577,
-     "nowKeepDb": -9.276
+     "nowKeepDb": -9.276,
+     "nowPlainDb": 3.535645,
+     "score": 5.027,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": false,
-     "stepButton": false,
+     "warn": true,
+     "stepButton": true,
      "box": true,
      "caption": false
     }
@@ -4361,16 +6097,21 @@
       "panLo": -0.76,
       "panHi": 0.6,
       "gainDb": 9.968,
-      "keepDb": -9.528
+      "keepDb": -9.528,
+      "spot": 0,
+      "plainDb": 5.292631
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 7.837,
-     "nowKeepDb": -9.276
+     "nowKeepDb": -9.276,
+     "nowPlainDb": 3.768257,
+     "score": 4.417,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": false,
-     "stepButton": false,
+     "warn": true,
+     "stepButton": true,
      "box": true,
      "caption": false
     }
@@ -4418,11 +6159,16 @@
       "panLo": -0.76,
       "panHi": 0.6,
       "gainDb": 9.968,
-      "keepDb": -9.528
+      "keepDb": -9.528,
+      "spot": 0,
+      "plainDb": 5.292631
      },
      "warning": false,
      "nowGainDb": 9.968,
-     "nowKeepDb": -9.528
+     "nowKeepDb": -9.528,
+     "nowPlainDb": 5.292631,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -4475,11 +6221,16 @@
       "panLo": -0.76,
       "panHi": 0.6,
       "gainDb": 9.968,
-      "keepDb": -9.528
+      "keepDb": -9.528,
+      "spot": 0,
+      "plainDb": 5.292631
      },
      "warning": false,
      "nowGainDb": 9.968,
-     "nowKeepDb": -9.528
+     "nowKeepDb": -9.528,
+     "nowPlainDb": 5.292631,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -4503,6 +6254,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     1243.561,
+     3046.689,
+     -0.76,
+     0.6
+    ],
+    "warning": true,
+    "estGainDb": 7.356,
+    "estKeepDb": -8.327,
+    "score": 4.707,
+    "threshold": 3.0,
+    "refGainDb": 9.968,
+    "ref": [
+     1760.0,
+     3046.6887,
+     -0.76,
+     0.6
+    ],
+    "true": {
+     "grr_gain": 5.100561140515231,
+     "keep": -10.945322380781992,
+     "sisdr": -15.441775405410416
+    },
+    "true_drop": 4.475120949446278,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     879.33,
+     3046.689,
+     -0.76,
+     0.6
+    ],
+    "warning": true,
+    "estGainDb": 4.518,
+    "estKeepDb": -7.606,
+    "score": 10.331,
+    "threshold": 3.0,
+    "refGainDb": 9.968,
+    "ref": [
+     1760.0,
+     3046.6887,
+     -0.76,
+     0.6
+    ],
+    "true": {
+     "grr_gain": 2.665696101115877,
+     "keep": -10.329222322568095,
+     "sisdr": -16.739432061521843
+    },
+    "true_drop": 6.909985988845632,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     1478.851,
+     3620.386,
+     -0.76,
+     0.6
+    ],
+    "warning": true,
+    "estGainDb": 7.963,
+    "estKeepDb": -8.598,
+    "score": 3.598,
+    "threshold": 3.0,
+    "refGainDb": 9.968,
+    "ref": [
+     1760.0,
+     3046.6887,
+     -0.76,
+     0.6
+    ],
+    "true": {
+     "grr_gain": 6.351736463103244,
+     "keep": -10.966184907706698,
+     "sisdr": -14.557493144493073
+    },
+    "true_drop": 3.2239456268582654,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     1760.0,
+     4186.009,
+     -0.76,
+     0.6
+    ],
+    "warning": false,
+    "estGainDb": 9.006,
+    "estKeepDb": -9.293,
+    "score": 1.836,
+    "threshold": 3.0,
+    "refGainDb": 9.968,
+    "ref": [
+     1760.0,
+     3046.6887,
+     -0.76,
+     0.6
+    ],
+    "true": {
+     "grr_gain": 8.493019180981527,
+     "keep": -11.152069052323824,
+     "sisdr": -13.37291378251078
+    },
+    "true_drop": 1.082662908979982,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     1244.508,
+     3046.689,
+     -0.76,
+     0.6
+    ],
+    "warning": true,
+    "estGainDb": 7.356,
+    "estKeepDb": -8.327,
+    "score": 4.707,
+    "threshold": 3.0,
+    "refGainDb": 9.968,
+    "ref": [
+     1760.0,
+     3046.6887,
+     -0.76,
+     0.6
+    ],
+    "true": {
+     "grr_gain": 5.106051495242066,
+     "keep": -10.945767540248285,
+     "sisdr": -15.438212316833376
+    },
+    "true_drop": 4.469630594719443,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     1760.0,
+     4305.389,
+     -0.76,
+     0.6
+    ],
+    "warning": false,
+    "estGainDb": 8.932,
+    "estKeepDb": -9.288,
+    "score": 1.994,
+    "threshold": 3.0,
+    "refGainDb": 9.968,
+    "ref": [
+     1760.0,
+     3046.6887,
+     -0.76,
+     0.6
+    ],
+    "true": {
+     "grr_gain": 8.401099074135665,
+     "keep": -11.150195848786275,
+     "sisdr": -13.42584408148351
+    },
+    "true_drop": 1.174583015825844,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     1243.561,
+     3046.689,
+     -0.76,
+     0.6
+    ],
+    "warning": true,
+    "estGainDb": 7.356,
+    "estKeepDb": -8.327,
+    "score": 4.707,
+    "threshold": 3.0,
+    "refGainDb": 9.968,
+    "ref": [
+     1760.0,
+     3046.6887,
+     -0.76,
+     0.6
+    ],
+    "true": {
+     "grr_gain": 5.100561140515231,
+     "keep": -10.945322380781992,
+     "sisdr": -15.441775405410416
+    },
+    "true_drop": 4.475120949446278,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     1760.0,
+     3046.689,
+     -0.76,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 9.966,
+    "estKeepDb": -9.526,
+    "score": 0.003,
+    "threshold": 3.0,
+    "refGainDb": 9.968,
+    "ref": [
+     1760.0,
+     3046.6887,
+     -0.76,
+     0.6
+    ],
+    "true": {
+     "grr_gain": 9.582039888504747,
+     "keep": -11.546138080998134,
+     "sisdr": -12.970736627908765
+    },
+    "true_drop": -0.006357798543238147,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 9.575682089961509,
    "keep": -11.555973943226444,
@@ -4520,14 +6506,18 @@
     "warning": false,
     "estGainDb": 9.438,
     "estKeepDb": -9.332,
-    "refGainDb": 9.438,
+    "refGainDb": 9.968,
+    "score": 0.964,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 9.086243930292685,
      "keep": -11.264466928834471,
      "sisdr": -13.115347191936905
     },
     "true_drop": 0.48943815966882376,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -4540,14 +6530,18 @@
     "warning": false,
     "estGainDb": 9.006,
     "estKeepDb": -9.293,
-    "refGainDb": 9.006,
+    "refGainDb": 9.968,
+    "score": 1.836,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 8.493019180981527,
      "keep": -11.152069052323824,
      "sisdr": -13.37291378251078
     },
     "true_drop": 1.082662908979982,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -4557,17 +6551,21 @@
      -0.76,
      0.6
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 7.837,
     "estKeepDb": -9.276,
     "refGainDb": 9.968,
+    "score": 4.417,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 6.856726638402231,
      "keep": -11.13939770209482,
      "sisdr": -14.384934947434296
     },
     "true_drop": 2.718955451559278,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -4581,13 +6579,17 @@
     "estGainDb": 5.697,
     "estKeepDb": -9.275,
     "refGainDb": 9.968,
+    "score": 9.443,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 4.126294623960741,
      "keep": -11.132980507890178,
      "sisdr": -16.378423434395998
     },
     "true_drop": 5.4493874660007675,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    }
   ]
  },
@@ -4620,8 +6622,8 @@
     "cardLines": [
      "Box 1: 233 Hz - 698 Hz, stereo R 12% to R 84%",
      "About +7 dB guitar over the rest; keeps its tone",
-     "Keeps -7 dB of the guitar (-9 dB or better sounds full)",
-     "Use it as it is"
+     "Keeps about -7 dB of the guitar (estimate)",
+     "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -4672,7 +6674,7 @@
     "card": true,
     "cardLines": [
      "Box 1: about +7 dB guitar over the rest, keeps its tone (-7 dB)",
-     "233 Hz - 698 Hz, stereo R 12% to R 84%. Use it as it is"
+     "233 Hz - 698 Hz, stereo R 12% to R 84%. Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -4789,11 +6791,16 @@
       "panLo": 0.12,
       "panHi": 0.84,
       "gainDb": 6.911,
-      "keepDb": -7.49
+      "keepDb": -7.49,
+      "spot": 0,
+      "plainDb": 4.152836
      },
      "warning": false,
      "nowGainDb": 6.911,
-     "nowKeepDb": -7.49
+     "nowKeepDb": -7.49,
+     "nowPlainDb": 4.152836,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -4842,15 +6849,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 233.0819,
-      "highHz": 1396.9129,
+      "highHz": 698.4565,
       "panLo": 0.12,
       "panHi": 0.84,
-      "gainDb": 6.158,
-      "keepDb": -6.768
+      "gainDb": 6.911,
+      "keepDb": -7.49,
+      "spot": 0,
+      "plainDb": 4.152836
      },
      "warning": false,
      "nowGainDb": 6.158,
-     "nowKeepDb": -6.768
+     "nowKeepDb": -6.768,
+     "nowPlainDb": 3.75329,
+     "score": 1.352,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -4899,15 +6911,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 233.0819,
-      "highHz": 1396.9129,
+      "highHz": 698.4565,
       "panLo": 0.12,
       "panHi": 0.84,
-      "gainDb": 6.158,
-      "keepDb": -6.768
+      "gainDb": 6.911,
+      "keepDb": -7.49,
+      "spot": 0,
+      "plainDb": 4.152836
      },
      "warning": false,
      "nowGainDb": 6.158,
-     "nowKeepDb": -6.768
+     "nowKeepDb": -6.768,
+     "nowPlainDb": 3.75329,
+     "score": 1.352,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -4956,15 +6973,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 233.0819,
-      "highHz": 1396.9129,
+      "highHz": 698.4565,
       "panLo": 0.12,
       "panHi": 0.84,
-      "gainDb": 6.158,
-      "keepDb": -6.768
+      "gainDb": 6.911,
+      "keepDb": -7.49,
+      "spot": 0,
+      "plainDb": 4.152836
      },
      "warning": false,
      "nowGainDb": 6.158,
-     "nowKeepDb": -6.768
+     "nowKeepDb": -6.768,
+     "nowPlainDb": 3.75329,
+     "score": 1.352,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -5013,15 +7035,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 233.0819,
-      "highHz": 1396.9129,
+      "highHz": 698.4565,
       "panLo": 0.12,
       "panHi": 0.84,
-      "gainDb": 6.158,
-      "keepDb": -6.768
+      "gainDb": 6.911,
+      "keepDb": -7.49,
+      "spot": 0,
+      "plainDb": 4.152836
      },
      "warning": false,
      "nowGainDb": 6.158,
-     "nowKeepDb": -6.768
+     "nowKeepDb": -6.768,
+     "nowPlainDb": 3.75329,
+     "score": 1.352,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -5074,11 +7101,16 @@
       "panLo": 0.12,
       "panHi": 0.84,
       "gainDb": 6.911,
-      "keepDb": -7.49
+      "keepDb": -7.49,
+      "spot": 0,
+      "plainDb": 4.152836
      },
      "warning": false,
      "nowGainDb": 6.911,
-     "nowKeepDb": -7.49
+     "nowKeepDb": -7.49,
+     "nowPlainDb": 4.152836,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -5131,11 +7163,16 @@
       "panLo": 0.12,
       "panHi": 0.84,
       "gainDb": 6.911,
-      "keepDb": -7.49
+      "keepDb": -7.49,
+      "spot": 0,
+      "plainDb": 4.152836
      },
      "warning": false,
      "nowGainDb": 6.911,
-     "nowKeepDb": -7.49
+     "nowKeepDb": -7.49,
+     "nowPlainDb": 4.152836,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -5159,6 +7196,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     164.688,
+     698.456,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.639,
+    "estKeepDb": -7.249,
+    "score": 0.417,
+    "threshold": 3.0,
+    "refGainDb": 6.911,
+    "ref": [
+     233.0819,
+     698.4565,
+     0.12,
+     0.84
+    ],
+    "true": {
+     "grr_gain": 11.833340240972912,
+     "keep": -5.669056460835518,
+     "sisdr": -4.737562435198638
+    },
+    "true_drop": 0.5539028360204661,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     116.452,
+     698.456,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.368,
+    "estKeepDb": -7.193,
+    "score": 0.925,
+    "threshold": 3.0,
+    "refGainDb": 6.911,
+    "ref": [
+     233.0819,
+     698.4565,
+     0.12,
+     0.84
+    ],
+    "true": {
+     "grr_gain": 11.735110758590253,
+     "keep": -5.6097990607200146,
+     "sisdr": -4.7408221921868545
+    },
+    "true_drop": 0.652132318403126,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     195.849,
+     829.977,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.457,
+    "estKeepDb": -7.055,
+    "score": 0.715,
+    "threshold": 3.0,
+    "refGainDb": 6.911,
+    "ref": [
+     233.0819,
+     698.4565,
+     0.12,
+     0.84
+    ],
+    "true": {
+     "grr_gain": 12.4049703101457,
+     "keep": -4.9742377297354015,
+     "sisdr": -3.782558529785154
+    },
+    "true_drop": -0.017727233152321276,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     233.082,
+     987.767,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.397,
+    "estKeepDb": -6.961,
+    "score": 0.935,
+    "threshold": 3.0,
+    "refGainDb": 6.911,
+    "ref": [
+     233.0819,
+     698.4565,
+     0.12,
+     0.84
+    ],
+    "true": {
+     "grr_gain": 12.654891389416587,
+     "keep": -4.816445845565859,
+     "sisdr": -3.1345430813618713
+    },
+    "true_drop": -0.2676483124232085,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     164.814,
+     698.456,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.639,
+    "estKeepDb": -7.249,
+    "score": 0.417,
+    "threshold": 3.0,
+    "refGainDb": 6.911,
+    "ref": [
+     233.0819,
+     698.4565,
+     0.12,
+     0.84
+    ],
+    "true": {
+     "grr_gain": 11.83419741740988,
+     "keep": -5.669496024109205,
+     "sisdr": -4.7376360224748195
+    },
+    "true_drop": 0.553045659583498,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     233.082,
+     987.015,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.397,
+    "estKeepDb": -6.961,
+    "score": 0.935,
+    "threshold": 3.0,
+    "refGainDb": 6.911,
+    "ref": [
+     233.0819,
+     698.4565,
+     0.12,
+     0.84
+    ],
+    "true": {
+     "grr_gain": 12.65190141904161,
+     "keep": -4.821465633995619,
+     "sisdr": -3.141804692488765
+    },
+    "true_drop": -0.26465834204823224,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     164.688,
+     698.456,
+     0.12,
+     0.84
+    ],
+    "warning": false,
+    "estGainDb": 6.639,
+    "estKeepDb": -7.249,
+    "score": 0.417,
+    "threshold": 3.0,
+    "refGainDb": 6.911,
+    "ref": [
+     233.0819,
+     698.4565,
+     0.12,
+     0.84
+    ],
+    "true": {
+     "grr_gain": 11.833340240972912,
+     "keep": -5.669056460835518,
+     "sisdr": -4.737562435198638
+    },
+    "true_drop": 0.5539028360204661,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     233.082,
+     698.456,
+     0.12,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 6.911,
+    "estKeepDb": -7.49,
+    "score": 0.0,
+    "threshold": 3.0,
+    "refGainDb": 6.911,
+    "ref": [
+     233.0819,
+     698.4565,
+     0.12,
+     0.84
+    ],
+    "true": {
+     "grr_gain": 12.387595711158301,
+     "keep": -5.864303921196466,
+     "sisdr": -4.7843043674703125
+    },
+    "true_drop": -0.00035263416492270494,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 12.387243076993379,
    "keep": -5.864653689176028,
@@ -5176,14 +7448,18 @@
     "warning": false,
     "estGainDb": 6.543,
     "estKeepDb": -7.269,
-    "refGainDb": 6.543,
+    "refGainDb": 6.911,
+    "score": 0.63,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 12.78508067705583,
      "keep": -5.075733229294606,
      "sisdr": -3.687404013096854
     },
     "true_drop": -0.39783760006245217,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -5196,14 +7472,18 @@
     "warning": false,
     "estGainDb": 6.397,
     "estKeepDb": -6.961,
-    "refGainDb": 6.397,
+    "refGainDb": 6.911,
+    "score": 0.935,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 12.654891389416587,
      "keep": -4.816445845565859,
      "sisdr": -3.1345430813618713
     },
     "true_drop": -0.2676483124232085,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -5216,14 +7496,18 @@
     "warning": false,
     "estGainDb": 6.158,
     "estKeepDb": -6.768,
-    "refGainDb": 6.158,
+    "refGainDb": 6.911,
+    "score": 1.352,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 12.658856134473979,
      "keep": -4.35139783390285,
      "sisdr": -2.845797978993898
     },
     "true_drop": -0.27161305748060016,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -5236,14 +7520,18 @@
     "warning": false,
     "estGainDb": 6.285,
     "estKeepDb": -6.332,
-    "refGainDb": 6.285,
+    "refGainDb": 6.911,
+    "score": 1.153,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 12.5182090206173,
      "keep": -4.031953138471306,
      "sisdr": -2.450333392041425
     },
     "true_drop": -0.1309659436239219,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    }
   ]
  },
@@ -5275,9 +7563,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 185 Hz - 302 Hz, stereo R 4% to R 68%",
-     "About +9 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
-     "Narrow but full: use it as it is. An octave wider: about +6 dB"
+     "About +9 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
+     "Narrow on purpose: use it as it is. An octave wider: about +6 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -5327,8 +7615,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +9 dB guitar over the rest, keeps its tone (-8 dB)",
-     "185 Hz - 302 Hz, stereo R 4% to R 68%. Narrow but full: use it as it is. An octave wider: about +6 dB"
+     "Box 1: +9 dB over the rest, keeps its notes, a little thinner (-8 dB)",
+     "185 Hz - 302 Hz, stereo R 4% to R 68%. Narrow on purpose: use it as it is. An octave wider: about +6 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -5445,11 +7733,16 @@
       "panLo": 0.04,
       "panHi": 0.68,
       "gainDb": 8.858,
-      "keepDb": -7.904
+      "keepDb": -7.904,
+      "spot": 0,
+      "plainDb": 5.034868
      },
      "warning": false,
      "nowGainDb": 8.858,
-     "nowKeepDb": -7.904
+     "nowKeepDb": -7.904,
+     "nowPlainDb": 5.034868,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -5502,11 +7795,16 @@
       "panLo": 0.04,
       "panHi": 0.68,
       "gainDb": 8.858,
-      "keepDb": -7.904
+      "keepDb": -7.904,
+      "spot": 0,
+      "plainDb": 5.034868
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 6.876,
-     "nowKeepDb": -6.947
+     "nowKeepDb": -6.947,
+     "nowPlainDb": 3.82008,
+     "score": 3.804,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -5559,16 +7857,21 @@
       "panLo": 0.04,
       "panHi": 0.68,
       "gainDb": 8.858,
-      "keepDb": -7.904
+      "keepDb": -7.904,
+      "spot": 0,
+      "plainDb": 5.034868
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 6.876,
-     "nowKeepDb": -6.947
+     "nowKeepDb": -6.947,
+     "nowPlainDb": 3.82008,
+     "score": 3.804,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": false,
-     "stepButton": false,
+     "warn": true,
+     "stepButton": true,
      "box": true,
      "caption": false
     }
@@ -5616,16 +7919,21 @@
       "panLo": 0.04,
       "panHi": 0.68,
       "gainDb": 8.858,
-      "keepDb": -7.904
+      "keepDb": -7.904,
+      "spot": 0,
+      "plainDb": 5.034868
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 6.511,
-     "nowKeepDb": -6.899
+     "nowKeepDb": -6.899,
+     "nowPlainDb": 3.589316,
+     "score": 4.516,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": false,
-     "stepButton": false,
+     "warn": true,
+     "stepButton": true,
      "box": true,
      "caption": false
     }
@@ -5673,16 +7981,21 @@
       "panLo": 0.04,
       "panHi": 0.68,
       "gainDb": 8.858,
-      "keepDb": -7.904
+      "keepDb": -7.904,
+      "spot": 0,
+      "plainDb": 5.034868
      },
-     "warning": false,
+     "warning": true,
      "nowGainDb": 6.876,
-     "nowKeepDb": -6.947
+     "nowKeepDb": -6.947,
+     "nowPlainDb": 3.82008,
+     "score": 3.804,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": false,
-     "stepButton": false,
+     "warn": true,
+     "stepButton": true,
      "box": true,
      "caption": false
     }
@@ -5730,11 +8043,16 @@
       "panLo": 0.04,
       "panHi": 0.68,
       "gainDb": 8.858,
-      "keepDb": -7.904
+      "keepDb": -7.904,
+      "spot": 0,
+      "plainDb": 5.034868
      },
      "warning": false,
      "nowGainDb": 8.858,
-     "nowKeepDb": -7.904
+     "nowKeepDb": -7.904,
+     "nowPlainDb": 5.034868,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -5787,11 +8105,16 @@
       "panLo": 0.04,
       "panHi": 0.68,
       "gainDb": 8.858,
-      "keepDb": -7.904
+      "keepDb": -7.904,
+      "spot": 0,
+      "plainDb": 5.034868
      },
      "warning": false,
      "nowGainDb": 8.858,
-     "nowKeepDb": -7.904
+     "nowKeepDb": -7.904,
+     "nowPlainDb": 5.034868,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -5815,6 +8138,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     130.713,
+     302.27,
+     0.04,
+     0.68
+    ],
+    "warning": true,
+    "estGainDb": 6.313,
+    "estKeepDb": -7.559,
+    "score": 4.104,
+    "threshold": 3.0,
+    "refGainDb": 8.858,
+    "ref": [
+     184.9972,
+     302.2698,
+     0.04,
+     0.68
+    ],
+    "true": {
+     "grr_gain": 9.825010082589511,
+     "keep": -7.6997107021934665,
+     "sisdr": -8.080603327545845
+    },
+    "true_drop": 0.9305964757239256,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     92.428,
+     302.27,
+     0.04,
+     0.68
+    ],
+    "warning": true,
+    "estGainDb": 4.256,
+    "estKeepDb": -7.476,
+    "score": 7.788,
+    "threshold": 3.0,
+    "refGainDb": 8.858,
+    "ref": [
+     184.9972,
+     302.2698,
+     0.04,
+     0.68
+    ],
+    "true": {
+     "grr_gain": 8.953193709427346,
+     "keep": -7.62423710203843,
+     "sisdr": -8.295908218895987
+    },
+    "true_drop": 1.8024128488860907,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     155.445,
+     359.188,
+     0.04,
+     0.68
+    ],
+    "warning": false,
+    "estGainDb": 7.252,
+    "estKeepDb": -7.077,
+    "score": 2.546,
+    "threshold": 3.0,
+    "refGainDb": 8.858,
+    "ref": [
+     184.9972,
+     302.2698,
+     0.04,
+     0.68
+    ],
+    "true": {
+     "grr_gain": 10.0136611691206,
+     "keep": -7.12304127177479,
+     "sisdr": -8.309368713951097
+    },
+    "true_drop": 0.7419453891928374,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     184.997,
+     415.305,
+     0.04,
+     0.68
+    ],
+    "warning": false,
+    "estGainDb": 8.199,
+    "estKeepDb": -7.189,
+    "score": 1.17,
+    "threshold": 3.0,
+    "refGainDb": 8.858,
+    "ref": [
+     184.9972,
+     302.2698,
+     0.04,
+     0.68
+    ],
+    "true": {
+     "grr_gain": 9.914068774147472,
+     "keep": -7.308644237865489,
+     "sisdr": -8.684283432493093
+    },
+    "true_drop": 0.8415377841659648,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     130.813,
+     302.27,
+     0.04,
+     0.68
+    ],
+    "warning": true,
+    "estGainDb": 6.313,
+    "estKeepDb": -7.559,
+    "score": 4.104,
+    "threshold": 3.0,
+    "refGainDb": 8.858,
+    "ref": [
+     184.9972,
+     302.2698,
+     0.04,
+     0.68
+    ],
+    "true": {
+     "grr_gain": 9.831172560581722,
+     "keep": -7.700308625118202,
+     "sisdr": -8.081026484737789
+    },
+    "true_drop": 0.9244339977317146,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     184.997,
+     427.149,
+     0.04,
+     0.68
+    ],
+    "warning": false,
+    "estGainDb": 8.159,
+    "estKeepDb": -7.168,
+    "score": 1.247,
+    "threshold": 3.0,
+    "refGainDb": 8.858,
+    "ref": [
+     184.9972,
+     302.2698,
+     0.04,
+     0.68
+    ],
+    "true": {
+     "grr_gain": 9.902136330564728,
+     "keep": -7.299269874763382,
+     "sisdr": -8.658059537432138
+    },
+    "true_drop": 0.8534702277487085,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     130.713,
+     302.27,
+     0.04,
+     0.68
+    ],
+    "warning": true,
+    "estGainDb": 6.313,
+    "estKeepDb": -7.559,
+    "score": 4.104,
+    "threshold": 3.0,
+    "refGainDb": 8.858,
+    "ref": [
+     184.9972,
+     302.2698,
+     0.04,
+     0.68
+    ],
+    "true": {
+     "grr_gain": 9.825010082589511,
+     "keep": -7.6997107021934665,
+     "sisdr": -8.080603327545845
+    },
+    "true_drop": 0.9305964757239256,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     184.997,
+     302.27,
+     0.04,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 8.858,
+    "estKeepDb": -7.904,
+    "score": 0.0,
+    "threshold": 3.0,
+    "refGainDb": 8.858,
+    "ref": [
+     184.9972,
+     302.2698,
+     0.04,
+     0.68
+    ],
+    "true": {
+     "grr_gain": 10.761325865525293,
+     "keep": -8.13592769372687,
+     "sisdr": -8.433038193939051
+    },
+    "true_drop": -0.005719307211856872,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 10.755606558313437,
    "keep": -8.14512801170845,
@@ -5832,14 +8390,18 @@
     "warning": false,
     "estGainDb": 8.473,
     "estKeepDb": -7.309,
-    "refGainDb": 8.473,
+    "refGainDb": 8.858,
+    "score": 0.667,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 10.295011464463553,
      "keep": -7.401774316780253,
      "sisdr": -8.578759660092878
     },
     "true_drop": 0.46059509384988395,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -5852,14 +8414,18 @@
     "warning": false,
     "estGainDb": 8.199,
     "estKeepDb": -7.189,
-    "refGainDb": 8.199,
+    "refGainDb": 8.858,
+    "score": 1.17,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 9.914068774147472,
      "keep": -7.308644237865489,
      "sisdr": -8.684283432493093
     },
     "true_drop": 0.8415377841659648,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -5869,17 +8435,21 @@
      0.04,
      0.68
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 6.876,
     "estKeepDb": -6.947,
     "refGainDb": 8.858,
+    "score": 3.804,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 9.24134280653058,
      "keep": -6.863175234822276,
      "sisdr": -8.594167743421808
     },
     "true_drop": 1.514263751782856,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -5893,13 +8463,17 @@
     "estGainDb": 5.575,
     "estKeepDb": -6.369,
     "refGainDb": 8.858,
+    "score": 6.136,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 8.294738321429255,
      "keep": -6.52495002402479,
      "sisdr": -8.758847682526834
     },
     "true_drop": 2.460868236884181,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    }
   ]
  },
@@ -5931,9 +8505,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 254 Hz - 302 Hz, stereo L 52% to L 12%",
-     "About +11 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
-     "Narrow but full: use it as it is. An octave wider: about +8 dB"
+     "About +11 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
+     "Narrow on purpose: use it as it is. An octave wider: about +8 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -5983,8 +8557,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +11 dB guitar over the rest, keeps its tone (-8 dB)",
-     "254 Hz - 302 Hz, stereo L 52% to L 12%. Narrow but full: use it as it is. An octave wider: about +8 dB"
+     "Box 1: +11 dB over the rest, keeps its notes, a little thinner (-8 dB)",
+     "254 Hz - 302 Hz, stereo L 52% to L 12%. Narrow on purpose: use it as it is. An octave wider: about +8 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -6101,11 +8675,16 @@
       "panLo": -0.52,
       "panHi": -0.12,
       "gainDb": 11.479,
-      "keepDb": -7.595
+      "keepDb": -7.595,
+      "spot": 0,
+      "plainDb": 6.824782
      },
      "warning": false,
      "nowGainDb": 11.479,
-     "nowKeepDb": -7.595
+     "nowKeepDb": -7.595,
+     "nowPlainDb": 6.824782,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6158,11 +8737,16 @@
       "panLo": -0.52,
       "panHi": -0.12,
       "gainDb": 11.479,
-      "keepDb": -7.595
+      "keepDb": -7.595,
+      "spot": 0,
+      "plainDb": 6.824782
      },
      "warning": true,
      "nowGainDb": 8.751,
-     "nowKeepDb": -6.203
+     "nowKeepDb": -6.203,
+     "nowPlainDb": 5.364348,
+     "score": 4.918,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -6215,11 +8799,16 @@
       "panLo": -0.52,
       "panHi": -0.12,
       "gainDb": 11.479,
-      "keepDb": -7.595
+      "keepDb": -7.595,
+      "spot": 0,
+      "plainDb": 6.824782
      },
      "warning": true,
      "nowGainDb": 8.751,
-     "nowKeepDb": -6.203
+     "nowKeepDb": -6.203,
+     "nowPlainDb": 5.364348,
+     "score": 4.918,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6272,11 +8861,16 @@
       "panLo": -0.52,
       "panHi": -0.12,
       "gainDb": 11.479,
-      "keepDb": -7.595
+      "keepDb": -7.595,
+      "spot": 0,
+      "plainDb": 6.824782
      },
      "warning": true,
      "nowGainDb": 8.618,
-     "nowKeepDb": -6.16
+     "nowKeepDb": -6.16,
+     "nowPlainDb": 5.295395,
+     "score": 5.154,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6329,11 +8923,16 @@
       "panLo": -0.52,
       "panHi": -0.12,
       "gainDb": 11.479,
-      "keepDb": -7.595
+      "keepDb": -7.595,
+      "spot": 0,
+      "plainDb": 6.824782
      },
      "warning": true,
      "nowGainDb": 8.751,
-     "nowKeepDb": -6.203
+     "nowKeepDb": -6.203,
+     "nowPlainDb": 5.364348,
+     "score": 4.918,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6386,11 +8985,16 @@
       "panLo": -0.52,
       "panHi": -0.12,
       "gainDb": 11.479,
-      "keepDb": -7.595
+      "keepDb": -7.595,
+      "spot": 0,
+      "plainDb": 6.824782
      },
      "warning": false,
      "nowGainDb": 11.479,
-     "nowKeepDb": -7.595
+     "nowKeepDb": -7.595,
+     "nowPlainDb": 6.824782,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6443,11 +9047,16 @@
       "panLo": -0.52,
       "panHi": -0.12,
       "gainDb": 11.479,
-      "keepDb": -7.595
+      "keepDb": -7.595,
+      "spot": 0,
+      "plainDb": 6.824782
      },
      "warning": false,
      "nowGainDb": 11.479,
-     "nowKeepDb": -7.595
+     "nowKeepDb": -7.595,
+     "nowPlainDb": 6.824782,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6471,6 +9080,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     179.594,
+     302.27,
+     -0.52,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 8.943,
+    "estKeepDb": -6.629,
+    "score": 4.409,
+    "threshold": 3.0,
+    "refGainDb": 11.479,
+    "ref": [
+     254.1776,
+     302.2698,
+     -0.52,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 15.134774288395318,
+     "keep": -8.931678144823215,
+     "sisdr": -6.072092367420893
+    },
+    "true_drop": 3.6850921226957443,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     126.992,
+     302.27,
+     -0.52,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 8.22,
+    "estKeepDb": -6.615,
+    "score": 5.755,
+    "threshold": 3.0,
+    "refGainDb": 11.479,
+    "ref": [
+     254.1776,
+     302.2698,
+     -0.52,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 14.157881643930958,
+     "keep": -8.916294151994277,
+     "sisdr": -6.252837993452742
+    },
+    "true_drop": 4.661984767160105,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     213.574,
+     359.188,
+     -0.52,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 9.868,
+    "estKeepDb": -6.146,
+    "score": 2.748,
+    "threshold": 3.0,
+    "refGainDb": 11.479,
+    "ref": [
+     254.1776,
+     302.2698,
+     -0.52,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 14.008522130182891,
+     "keep": -8.573593806982828,
+     "sisdr": -5.949256501339079
+    },
+    "true_drop": 4.8113442809081715,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     254.178,
+     415.305,
+     -0.52,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 9.713,
+    "estKeepDb": -6.386,
+    "score": 3.072,
+    "threshold": 3.0,
+    "refGainDb": 11.479,
+    "ref": [
+     254.1776,
+     302.2698,
+     -0.52,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 13.33851779483442,
+     "keep": -8.825341260591214,
+     "sisdr": -6.557140739296158
+    },
+    "true_drop": 5.481348616256643,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     184.997,
+     302.27,
+     -0.52,
+     -0.12
+    ],
+    "warning": false,
+    "estGainDb": 9.6,
+    "estKeepDb": -6.658,
+    "score": 2.988,
+    "threshold": 3.0,
+    "refGainDb": 11.332,
+    "ref": [
+     246.9417,
+     302.2698,
+     -0.52,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 15.17929301902135,
+     "keep": -8.939961546705486,
+     "sisdr": -6.067438291343901
+    },
+    "true_drop": 3.6405733920697134,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     254.178,
+     427.149,
+     -0.52,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 9.699,
+    "estKeepDb": -6.38,
+    "score": 3.097,
+    "threshold": 3.0,
+    "refGainDb": 11.479,
+    "ref": [
+     254.1776,
+     302.2698,
+     -0.52,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 13.149521832961232,
+     "keep": -8.765856583012352,
+     "sisdr": -6.561513986866048
+    },
+    "true_drop": 5.67034457812983,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     179.594,
+     302.27,
+     -0.52,
+     -0.12
+    ],
+    "warning": true,
+    "estGainDb": 8.943,
+    "estKeepDb": -6.629,
+    "score": 4.409,
+    "threshold": 3.0,
+    "refGainDb": 11.479,
+    "ref": [
+     254.1776,
+     302.2698,
+     -0.52,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 15.134774288395318,
+     "keep": -8.931678144823215,
+     "sisdr": -6.072092367420893
+    },
+    "true_drop": 3.6850921226957443,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     254.178,
+     302.27,
+     -0.52,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 9.905,
+    "estKeepDb": -3.034,
+    "score": 2.315,
+    "threshold": 3.0,
+    "refGainDb": 11.479,
+    "ref": [
+     254.1776,
+     302.2698,
+     -0.52,
+     -0.12
+    ],
+    "true": {
+     "grr_gain": 18.196825340189605,
+     "keep": -3.7997130522557327,
+     "sisdr": -0.2978690257502981
+    },
+    "true_drop": 0.6230410709014578,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 18.819866411091063,
    "keep": -10.071573224697158,
@@ -6489,13 +9333,17 @@
     "estGainDb": 10.272,
     "estKeepDb": -6.885,
     "refGainDb": 11.479,
+    "score": 2.053,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 14.78591572769326,
      "keep": -9.308523824191216,
      "sisdr": -6.526806636345775
     },
     "true_drop": 4.033950683397803,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    },
    {
     "semis": 6,
@@ -6505,17 +9353,21 @@
      -0.52,
      -0.12
     ],
-    "warning": false,
+    "warning": true,
     "estGainDb": 9.713,
     "estKeepDb": -6.386,
     "refGainDb": 11.479,
+    "score": 3.072,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 13.33851779483442,
      "keep": -8.825341260591214,
      "sisdr": -6.557140739296158
     },
     "true_drop": 5.481348616256643,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    },
    {
     "semis": 12,
@@ -6529,13 +9381,17 @@
     "estGainDb": 8.751,
     "estKeepDb": -6.203,
     "refGainDb": 11.479,
+    "score": 4.918,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 12.026583037516495,
      "keep": -8.569861612416648,
      "sisdr": -6.6914162274140025
     },
     "true_drop": 6.7932833735745675,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    },
    {
     "semis": 24,
@@ -6549,13 +9405,17 @@
     "estGainDb": 8.129,
     "estKeepDb": -5.855,
     "refGainDb": 11.479,
+    "score": 6.032,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 10.720158525431494,
      "keep": -8.26619134104066,
      "sisdr": -6.795216055138815
     },
     "true_drop": 8.09970788565957,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    }
   ]
  },
@@ -6587,9 +9447,9 @@
     "card": true,
     "cardLines": [
      "Box 1: 92 Hz - 117 Hz, stereo L 20% to R 4%",
-     "About +28 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
-     "Narrow but full: use it as it is. An octave wider: about +20 dB"
+     "About +28 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
+     "Narrow on purpose: use it as it is. An octave wider: about +20 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -6639,8 +9499,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +28 dB guitar over the rest, keeps its tone (-8 dB)",
-     "92 Hz - 117 Hz, stereo L 20% to R 4%. Narrow but full: use it as it is. An octave wider: about +20 dB"
+     "Box 1: +28 dB over the rest, keeps its notes, a little thinner (-8 dB)",
+     "92 Hz - 117 Hz, stereo L 20% to R 4%. Narrow on purpose: use it as it is. An octave wider: about +20 dB"
     ],
     "useEnabled": true,
     "box1": {
@@ -6757,11 +9617,16 @@
       "panLo": -0.2,
       "panHi": 0.04,
       "gainDb": 28.271,
-      "keepDb": -8.0
+      "keepDb": -8.0,
+      "spot": 0,
+      "plainDb": 7.602292
      },
      "warning": false,
      "nowGainDb": 28.271,
-     "nowKeepDb": -8.0
+     "nowKeepDb": -8.0,
+     "nowPlainDb": 7.602292,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6814,11 +9679,16 @@
       "panLo": -0.2,
       "panHi": 0.04,
       "gainDb": 28.271,
-      "keepDb": -8.0
+      "keepDb": -8.0,
+      "spot": 0,
+      "plainDb": 7.602292
      },
      "warning": true,
      "nowGainDb": 13.631,
-     "nowKeepDb": -2.856
+     "nowKeepDb": -2.856,
+     "nowPlainDb": 4.706039,
+     "score": 4.344,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -6871,11 +9741,16 @@
       "panLo": -0.2,
       "panHi": 0.04,
       "gainDb": 28.271,
-      "keepDb": -8.0
+      "keepDb": -8.0,
+      "spot": 0,
+      "plainDb": 7.602292
      },
      "warning": true,
      "nowGainDb": 13.631,
-     "nowKeepDb": -2.856
+     "nowKeepDb": -2.856,
+     "nowPlainDb": 4.706039,
+     "score": 4.344,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6928,11 +9803,16 @@
       "panLo": -0.2,
       "panHi": 0.04,
       "gainDb": 28.271,
-      "keepDb": -8.0
+      "keepDb": -8.0,
+      "spot": 0,
+      "plainDb": 7.602292
      },
      "warning": true,
      "nowGainDb": 13.631,
-     "nowKeepDb": -2.856
+     "nowKeepDb": -2.856,
+     "nowPlainDb": 4.706039,
+     "score": 4.344,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -6981,20 +9861,25 @@
     "stepBack": {
      "ref": {
       "lowHz": 92.4986,
-      "highHz": 116.5409,
+      "highHz": 233.0819,
       "panLo": -0.2,
-      "panHi": 0.04,
-      "gainDb": 28.271,
-      "keepDb": -8.0
+      "panHi": -0.0707,
+      "gainDb": 13.949,
+      "keepDb": -7.746,
+      "spot": -1,
+      "plainDb": 4.850571
      },
-     "warning": true,
+     "warning": false,
      "nowGainDb": 13.949,
-     "nowKeepDb": -7.746
+     "nowKeepDb": -7.746,
+     "nowPlainDb": 4.850571,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": true,
-     "stepButton": true,
+     "warn": false,
+     "stepButton": false,
      "box": true,
      "caption": false
     }
@@ -7042,11 +9927,16 @@
       "panLo": -0.2,
       "panHi": 0.04,
       "gainDb": 28.271,
-      "keepDb": -8.0
+      "keepDb": -8.0,
+      "spot": 0,
+      "plainDb": 7.602292
      },
      "warning": false,
      "nowGainDb": 28.271,
-     "nowKeepDb": -8.0
+     "nowKeepDb": -8.0,
+     "nowPlainDb": 7.602292,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -7099,11 +9989,16 @@
       "panLo": -0.2,
       "panHi": 0.04,
       "gainDb": 28.271,
-      "keepDb": -8.0
+      "keepDb": -8.0,
+      "spot": 0,
+      "plainDb": 7.602292
      },
      "warning": false,
      "nowGainDb": 28.271,
-     "nowKeepDb": -8.0
+     "nowKeepDb": -8.0,
+     "nowPlainDb": 7.602292,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -7127,6 +10022,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     65.357,
+     116.541,
+     -0.2,
+     0.04
+    ],
+    "warning": false,
+    "estGainDb": 23.39,
+    "estKeepDb": -5.499,
+    "score": 1.179,
+    "threshold": 3.0,
+    "refGainDb": 28.271,
+    "ref": [
+     92.4986,
+     116.5409,
+     -0.2,
+     0.04
+    ],
+    "true": {
+     "grr_gain": 32.24731276889582,
+     "keep": -5.312991199959533,
+     "sisdr": -2.634958767588339
+    },
+    "true_drop": -2.5882937819706804,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     46.214,
+     116.541,
+     -0.2,
+     0.04
+    ],
+    "warning": false,
+    "estGainDb": 21.357,
+    "estKeepDb": -5.448,
+    "score": 1.35,
+    "threshold": 3.0,
+    "refGainDb": 28.271,
+    "ref": [
+     92.4986,
+     116.5409,
+     -0.2,
+     0.04
+    ],
+    "true": {
+     "grr_gain": 32.086053611699704,
+     "keep": -5.298700631284544,
+     "sisdr": -2.6253078763544297
+    },
+    "true_drop": -2.427034624774567,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     77.723,
+     138.486,
+     -0.2,
+     0.04
+    ],
+    "warning": false,
+    "estGainDb": 23.274,
+    "estKeepDb": -4.844,
+    "score": 1.787,
+    "threshold": 3.0,
+    "refGainDb": 28.271,
+    "ref": [
+     92.4986,
+     116.5409,
+     -0.2,
+     0.04
+    ],
+    "true": {
+     "grr_gain": 32.27931481613401,
+     "keep": -4.74789522371844,
+     "sisdr": -1.8375583685129901
+    },
+    "true_drop": -2.6202958292088745,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     92.499,
+     164.814,
+     -0.2,
+     0.04
+    ],
+    "warning": false,
+    "estGainDb": 19.104,
+    "estKeepDb": -5.502,
+    "score": 2.89,
+    "threshold": 3.0,
+    "refGainDb": 28.271,
+    "ref": [
+     92.4986,
+     116.5409,
+     -0.2,
+     0.04
+    ],
+    "true": {
+     "grr_gain": 29.90111245176307,
+     "keep": -7.052778793720788,
+     "sisdr": -0.7575271512749038
+    },
+    "true_drop": -0.24209346483793226,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     65.406,
+     116.541,
+     -0.2,
+     0.04
+    ],
+    "warning": false,
+    "estGainDb": 23.39,
+    "estKeepDb": -5.499,
+    "score": 1.179,
+    "threshold": 3.0,
+    "refGainDb": 28.271,
+    "ref": [
+     92.4986,
+     116.5409,
+     -0.2,
+     0.04
+    ],
+    "true": {
+     "grr_gain": 32.249114543305225,
+     "keep": -5.313171035142742,
+     "sisdr": -2.6351486752795528
+    },
+    "true_drop": -2.5900955563800885,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     92.499,
+     164.688,
+     -0.2,
+     0.04
+    ],
+    "warning": false,
+    "estGainDb": 19.104,
+    "estKeepDb": -5.502,
+    "score": 2.89,
+    "threshold": 3.0,
+    "refGainDb": 28.271,
+    "ref": [
+     92.4986,
+     116.5409,
+     -0.2,
+     0.04
+    ],
+    "true": {
+     "grr_gain": 29.90456519909057,
+     "keep": -7.055193431276175,
+     "sisdr": -0.764412508675421
+    },
+    "true_drop": -0.24554621216543282,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     65.357,
+     116.541,
+     -0.2,
+     0.04
+    ],
+    "warning": false,
+    "estGainDb": 23.39,
+    "estKeepDb": -5.499,
+    "score": 1.179,
+    "threshold": 3.0,
+    "refGainDb": 28.271,
+    "ref": [
+     92.4986,
+     116.5409,
+     -0.2,
+     0.04
+    ],
+    "true": {
+     "grr_gain": 32.24731276889582,
+     "keep": -5.312991199959533,
+     "sisdr": -2.634958767588339
+    },
+    "true_drop": -2.5882937819706804,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     92.499,
+     116.541,
+     -0.2,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 28.065,
+    "estKeepDb": -7.627,
+    "score": 0.097,
+    "threshold": 3.0,
+    "refGainDb": 28.271,
+    "ref": [
+     92.4986,
+     116.5409,
+     -0.2,
+     0.04
+    ],
+    "true": {
+     "grr_gain": 29.882262164896233,
+     "keep": -9.356371724097688,
+     "sisdr": -2.793704831601706
+    },
+    "true_drop": -0.22324317797109572,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 29.659018986925137,
    "keep": -9.66582696251493,
@@ -7141,17 +10271,21 @@
      -0.2,
      0.04
     ],
-    "warning": true,
+    "warning": false,
     "estGainDb": 23.305,
     "estKeepDb": -6.853,
     "refGainDb": 28.271,
+    "score": 1.461,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 30.184343111624617,
      "keep": -8.300108581803844,
      "sisdr": -2.2372531276637924
     },
     "true_drop": -0.5253241246994804,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -7161,17 +10295,21 @@
      -0.2,
      0.04
     ],
-    "warning": true,
+    "warning": false,
     "estGainDb": 19.104,
     "estKeepDb": -5.502,
     "refGainDb": 28.271,
+    "score": 2.89,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 29.90111245176307,
      "keep": -7.052778793720788,
      "sisdr": -0.7575271512749038
     },
     "true_drop": -0.24209346483793226,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -7185,13 +10323,17 @@
     "estGainDb": 13.631,
     "estKeepDb": -2.856,
     "refGainDb": 28.271,
+    "score": 4.344,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 13.152648459881506,
      "keep": -3.293335262492143,
      "sisdr": 3.2944058781838397
     },
     "true_drop": 16.50637052704363,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    },
    {
     "semis": 24,
@@ -7205,13 +10347,17 @@
     "estGainDb": 6.591,
     "estKeepDb": -2.464,
     "refGainDb": 28.271,
+    "score": 11.853,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 5.947001438223841,
      "keep": -3.0040127010007813,
      "sisdr": 2.355193515988387
     },
     "true_drop": 23.712017548701297,
-    "lets_band_in": true
+    "lets_band_in": true,
+    "wider": true
    }
   ]
  },
@@ -7244,8 +10390,8 @@
     "cardLines": [
      "Box 1: 349 Hz - 932 Hz, stereo L 12% to R 12%",
      "About +9 dB guitar over the rest; keeps its tone",
-     "Keeps -7 dB of the guitar (-9 dB or better sounds full)",
-     "Narrow but full: use it as it is"
+     "Keeps about -7 dB of the guitar (estimate)",
+     "Narrow on purpose: use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -7296,7 +10442,7 @@
     "card": true,
     "cardLines": [
      "Box 1: about +9 dB guitar over the rest, keeps its tone (-7 dB)",
-     "349 Hz - 932 Hz, stereo L 12% to R 12%. Narrow but full: use it as it is"
+     "349 Hz - 932 Hz, stereo L 12% to R 12%. Narrow on purpose: use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -7413,11 +10559,16 @@
       "panLo": -0.12,
       "panHi": 0.12,
       "gainDb": 8.692,
-      "keepDb": -7.04
+      "keepDb": -7.04,
+      "spot": 0,
+      "plainDb": 3.38456
      },
      "warning": false,
      "nowGainDb": 8.692,
-     "nowKeepDb": -7.04
+     "nowKeepDb": -7.04,
+     "nowPlainDb": 3.38456,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -7466,15 +10617,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 349.2282,
-      "highHz": 1864.655,
+      "highHz": 932.3275,
       "panLo": -0.12,
       "panHi": 0.12,
-      "gainDb": 8.027,
-      "keepDb": -5.243
+      "gainDb": 8.692,
+      "keepDb": -7.04,
+      "spot": 0,
+      "plainDb": 3.38456
      },
      "warning": false,
      "nowGainDb": 8.027,
-     "nowKeepDb": -5.243
+     "nowKeepDb": -5.243,
+     "nowPlainDb": 2.993949,
+     "score": 1.251,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -7523,15 +10679,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 349.2282,
-      "highHz": 1864.655,
+      "highHz": 932.3275,
       "panLo": -0.12,
       "panHi": 0.12,
-      "gainDb": 8.027,
-      "keepDb": -5.243
+      "gainDb": 8.692,
+      "keepDb": -7.04,
+      "spot": 0,
+      "plainDb": 3.38456
      },
      "warning": false,
      "nowGainDb": 8.027,
-     "nowKeepDb": -5.243
+     "nowKeepDb": -5.243,
+     "nowPlainDb": 2.993949,
+     "score": 1.251,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -7580,15 +10741,20 @@
     "stepBack": {
      "ref": {
       "lowHz": 349.2282,
-      "highHz": 1864.655,
+      "highHz": 932.3275,
       "panLo": -0.12,
       "panHi": 0.12,
-      "gainDb": 8.027,
-      "keepDb": -5.243
+      "gainDb": 8.692,
+      "keepDb": -7.04,
+      "spot": 0,
+      "plainDb": 3.38456
      },
      "warning": false,
      "nowGainDb": 8.027,
-     "nowKeepDb": -5.243
+     "nowKeepDb": -5.243,
+     "nowPlainDb": 2.993949,
+     "score": 1.251,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -7641,11 +10807,16 @@
       "panLo": -0.12,
       "panHi": 0.0101,
       "gainDb": 7.836,
-      "keepDb": -9.456
+      "keepDb": -9.456,
+      "spot": -1,
+      "plainDb": 2.936319
      },
      "warning": false,
      "nowGainDb": 7.836,
-     "nowKeepDb": -9.456
+     "nowKeepDb": -9.456,
+     "nowPlainDb": 2.936319,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -7698,11 +10869,16 @@
       "panLo": -0.12,
       "panHi": 0.12,
       "gainDb": 8.692,
-      "keepDb": -7.04
+      "keepDb": -7.04,
+      "spot": 0,
+      "plainDb": 3.38456
      },
      "warning": false,
      "nowGainDb": 8.692,
-     "nowKeepDb": -7.04
+     "nowKeepDb": -7.04,
+     "nowPlainDb": 3.38456,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -7755,11 +10931,16 @@
       "panLo": -0.12,
       "panHi": 0.12,
       "gainDb": 8.692,
-      "keepDb": -7.04
+      "keepDb": -7.04,
+      "spot": 0,
+      "plainDb": 3.38456
      },
      "warning": false,
      "nowGainDb": 8.692,
-     "nowKeepDb": -7.04
+     "nowKeepDb": -7.04,
+     "nowPlainDb": 3.38456,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -7783,6 +10964,241 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     246.754,
+     932.328,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 6.632,
+    "estKeepDb": -5.051,
+    "score": 2.524,
+    "threshold": 3.0,
+    "refGainDb": 8.692,
+    "ref": [
+     349.2282,
+     932.3275,
+     -0.12,
+     0.12
+    ],
+    "true": {
+     "grr_gain": 6.100739725227794,
+     "keep": -4.909591903700447,
+     "sisdr": -3.0633803757488813
+    },
+    "true_drop": 2.3451428908114087,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     174.481,
+     932.328,
+     -0.12,
+     0.12
+    ],
+    "warning": true,
+    "estGainDb": 4.999,
+    "estKeepDb": -2.512,
+    "score": 5.106,
+    "threshold": 3.0,
+    "refGainDb": 8.692,
+    "ref": [
+     349.2282,
+     932.3275,
+     -0.12,
+     0.12
+    ],
+    "true": {
+     "grr_gain": 5.264524198569812,
+     "keep": -2.5754843217595096,
+     "sisdr": 0.9055316093679957
+    },
+    "true_drop": 3.181358417469391,
+    "lets_band_in": true,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     293.441,
+     1107.887,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 7.841,
+    "estKeepDb": -5.391,
+    "score": 1.015,
+    "threshold": 3.0,
+    "refGainDb": 8.692,
+    "ref": [
+     349.2282,
+     932.3275,
+     -0.12,
+     0.12
+    ],
+    "true": {
+     "grr_gain": 7.232176436060391,
+     "keep": -5.551865497780194,
+     "sisdr": -3.6277826082131224
+    },
+    "true_drop": 1.2137061799788116,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     349.228,
+     1318.51,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 8.662,
+    "estKeepDb": -5.929,
+    "score": 0.164,
+    "threshold": 3.0,
+    "refGainDb": 8.692,
+    "ref": [
+     349.2282,
+     932.3275,
+     -0.12,
+     0.12
+    ],
+    "true": {
+     "grr_gain": 8.80981936500897,
+     "keep": -5.79705579276832,
+     "sisdr": -4.059323492075476
+    },
+    "true_drop": -0.3639367489697669,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     246.942,
+     932.328,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 6.632,
+    "estKeepDb": -5.051,
+    "score": 2.524,
+    "threshold": 3.0,
+    "refGainDb": 8.692,
+    "ref": [
+     349.2282,
+     932.3275,
+     -0.12,
+     0.12
+    ],
+    "true": {
+     "grr_gain": 6.103495294325117,
+     "keep": -4.912394931784651,
+     "sisdr": -3.06657263540127
+    },
+    "true_drop": 2.342387321714086,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     349.228,
+     1317.507,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 8.662,
+    "estKeepDb": -5.929,
+    "score": 0.164,
+    "threshold": 3.0,
+    "refGainDb": 8.692,
+    "ref": [
+     349.2282,
+     932.3275,
+     -0.12,
+     0.12
+    ],
+    "true": {
+     "grr_gain": 8.808989056800542,
+     "keep": -5.798881892190922,
+     "sisdr": -4.061288815636851
+    },
+    "true_drop": -0.3631064407613387,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     246.754,
+     932.328,
+     -0.12,
+     0.12
+    ],
+    "warning": false,
+    "estGainDb": 6.632,
+    "estKeepDb": -5.051,
+    "score": 2.524,
+    "threshold": 3.0,
+    "refGainDb": 8.692,
+    "ref": [
+     349.2282,
+     932.3275,
+     -0.12,
+     0.12
+    ],
+    "true": {
+     "grr_gain": 6.100739725227794,
+     "keep": -4.909591903700447,
+     "sisdr": -3.0633803757488813
+    },
+    "true_drop": 2.3451428908114087,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "pan-full",
+    "region": [
+     349.228,
+     932.328,
+     -0.12,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 8.597,
+    "estKeepDb": -7.033,
+    "score": 0.126,
+    "threshold": 3.0,
+    "refGainDb": 8.692,
+    "ref": [
+     349.2282,
+     932.3275,
+     -0.12,
+     0.12
+    ],
+    "true": {
+     "grr_gain": 8.202567021091408,
+     "keep": -6.6445141046370875,
+     "sisdr": -5.109194533382988
+    },
+    "true_drop": 0.24331559494779498,
+    "lets_band_in": false,
+    "wider": true
+   }
+  ],
   "box1_true": {
    "grr_gain": 8.445882616039203,
    "keep": -6.653127460551131,
@@ -7800,14 +11216,18 @@
     "warning": false,
     "estGainDb": 8.744,
     "estKeepDb": -6.4,
-    "refGainDb": 8.744,
+    "refGainDb": 8.692,
+    "score": 0.009,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 8.597414475668039,
      "keep": -6.256196353162315,
      "sisdr": -4.653010347570989
     },
     "true_drop": -0.15153185962883597,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -7820,14 +11240,18 @@
     "warning": false,
     "estGainDb": 8.662,
     "estKeepDb": -5.929,
-    "refGainDb": 8.662,
+    "refGainDb": 8.692,
+    "score": 0.164,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 8.80981936500897,
      "keep": -5.79705579276832,
      "sisdr": -4.059323492075476
     },
     "true_drop": -0.3639367489697669,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -7840,14 +11264,18 @@
     "warning": false,
     "estGainDb": 8.027,
     "estKeepDb": -5.243,
-    "refGainDb": 8.027,
+    "refGainDb": 8.692,
+    "score": 1.251,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 9.013681536315516,
      "keep": -5.093038738951336,
      "sisdr": -3.187432919012805
     },
     "true_drop": -0.5677989202763136,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -7861,13 +11289,17 @@
     "estGainDb": 7.351,
     "estKeepDb": -4.684,
     "refGainDb": 8.692,
+    "score": 2.375,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 8.436735869259607,
      "keep": -4.525299712338821,
      "sisdr": -2.410186596364823
     },
     "true_drop": 0.009146746779595816,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    }
   ]
  },
@@ -7899,8 +11331,8 @@
     "card": true,
     "cardLines": [
      "Box 1: 605 Hz - 3.73 kHz, the whole stereo width",
-     "About +16 dB guitar over the rest; keeps its tone",
-     "Keeps -8 dB of the guitar (-9 dB or better sounds full)",
+     "About +16 dB guitar over the rest; keeps its notes, a little thinner",
+     "Keeps about -8 dB of the guitar (estimate)",
      "Use it as it is. An octave wider: about +14 dB"
     ],
     "useEnabled": true,
@@ -7951,7 +11383,7 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +16 dB guitar over the rest, keeps its tone (-8 dB)",
+     "Box 1: +16 dB over the rest, keeps its notes, a little thinner (-8 dB)",
      "605 Hz - 3.73 kHz, the whole stereo width. Use it as it is. An octave wider: about +14 dB"
     ],
     "useEnabled": true,
@@ -8069,11 +11501,16 @@
       "panLo": -1.0,
       "panHi": 1.0,
       "gainDb": 16.153,
-      "keepDb": -7.749
+      "keepDb": -7.749,
+      "spot": 0,
+      "plainDb": 2.812557
      },
      "warning": false,
      "nowGainDb": 16.153,
-     "nowKeepDb": -7.749
+     "nowKeepDb": -7.749,
+     "nowPlainDb": 2.812557,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -8126,11 +11563,16 @@
       "panLo": -1.0,
       "panHi": 1.0,
       "gainDb": 16.153,
-      "keepDb": -7.749
+      "keepDb": -7.749,
+      "spot": 0,
+      "plainDb": 2.812557
      },
-     "warning": true,
+     "warning": false,
      "nowGainDb": 12.512,
-     "nowKeepDb": -7.552
+     "nowKeepDb": -7.552,
+     "nowPlainDb": 2.562307,
+     "score": 0.375,
+     "threshold": 3.0
     },
     "shown": {
      "readout": true,
@@ -8183,16 +11625,21 @@
       "panLo": -1.0,
       "panHi": 1.0,
       "gainDb": 16.153,
-      "keepDb": -7.749
+      "keepDb": -7.749,
+      "spot": 0,
+      "plainDb": 2.812557
      },
-     "warning": true,
+     "warning": false,
      "nowGainDb": 12.512,
-     "nowKeepDb": -7.552
+     "nowKeepDb": -7.552,
+     "nowPlainDb": 2.562307,
+     "score": 0.375,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": true,
-     "stepButton": true,
+     "warn": false,
+     "stepButton": false,
      "box": true,
      "caption": false
     }
@@ -8240,16 +11687,21 @@
       "panLo": -1.0,
       "panHi": 1.0,
       "gainDb": 16.153,
-      "keepDb": -7.749
+      "keepDb": -7.749,
+      "spot": 0,
+      "plainDb": 2.812557
      },
-     "warning": true,
+     "warning": false,
      "nowGainDb": 12.512,
-     "nowKeepDb": -7.552
+     "nowKeepDb": -7.552,
+     "nowPlainDb": 2.562307,
+     "score": 0.375,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": true,
-     "stepButton": true,
+     "warn": false,
+     "stepButton": false,
      "box": true,
      "caption": false
     }
@@ -8297,16 +11749,21 @@
       "panLo": -1.0,
       "panHi": 1.0,
       "gainDb": 16.153,
-      "keepDb": -7.749
+      "keepDb": -7.749,
+      "spot": 0,
+      "plainDb": 2.812557
      },
-     "warning": true,
+     "warning": false,
      "nowGainDb": 12.512,
-     "nowKeepDb": -7.552
+     "nowKeepDb": -7.552,
+     "nowPlainDb": 2.562307,
+     "score": 0.375,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
-     "warn": true,
-     "stepButton": true,
+     "warn": false,
+     "stepButton": false,
      "box": true,
      "caption": false
     }
@@ -8354,11 +11811,16 @@
       "panLo": -1.0,
       "panHi": 1.0,
       "gainDb": 16.153,
-      "keepDb": -7.749
+      "keepDb": -7.749,
+      "spot": 0,
+      "plainDb": 2.812557
      },
      "warning": false,
      "nowGainDb": 16.153,
-     "nowKeepDb": -7.749
+     "nowKeepDb": -7.749,
+     "nowPlainDb": 2.812557,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -8411,11 +11873,16 @@
       "panLo": -1.0,
       "panHi": 1.0,
       "gainDb": 16.153,
-      "keepDb": -7.749
+      "keepDb": -7.749,
+      "spot": 0,
+      "plainDb": 2.812557
      },
      "warning": false,
      "nowGainDb": 16.153,
-     "nowKeepDb": -7.749
+     "nowKeepDb": -7.749,
+     "nowPlainDb": 2.812557,
+     "score": 0.0,
+     "threshold": 3.0
     },
     "shown": {
      "readout": false,
@@ -8439,6 +11906,212 @@
   },
   "use_is_box1": true,
   "stepback_is_box1": true,
+  "steps_stepback_is_box1": true,
+  "gestures": [
+   {
+    "gesture": "lo-6",
+    "region": [
+     427.149,
+     3729.31,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 14.847,
+    "estKeepDb": -6.895,
+    "score": 0.099,
+    "threshold": 3.0,
+    "refGainDb": 16.153,
+    "ref": [
+     604.5396,
+     3729.3101,
+     -1.0,
+     1.0
+    ],
+    "true": {
+     "grr_gain": 7.154079909060965,
+     "keep": -6.635847189018205,
+     "sisdr": -4.968462153346654
+    },
+    "true_drop": 1.2472373061852284,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "lo-12",
+    "region": [
+     302.04,
+     3729.31,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 13.586,
+    "estKeepDb": -4.656,
+    "score": -0.114,
+    "threshold": 3.0,
+    "refGainDb": 16.153,
+    "ref": [
+     604.5396,
+     3729.3101,
+     -1.0,
+     1.0
+    ],
+    "true": {
+     "grr_gain": 6.767605881237326,
+     "keep": -4.483610718776062,
+     "sisdr": -2.1232438219481673
+    },
+    "true_drop": 1.6337113340088667,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "both+6",
+    "region": [
+     507.968,
+     4431.547,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 14.673,
+    "estKeepDb": -7.396,
+    "score": 0.178,
+    "threshold": 3.0,
+    "refGainDb": 16.153,
+    "ref": [
+     604.5396,
+     3729.3101,
+     -1.0,
+     1.0
+    ],
+    "true": {
+     "grr_gain": 7.112023610436324,
+     "keep": -7.1908068209159035,
+     "sisdr": -5.970709173396191
+    },
+    "true_drop": 1.2892936048098687,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-hi+6",
+    "region": [
+     604.54,
+     5274.041,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 14.583,
+    "estKeepDb": -7.6,
+    "score": 0.179,
+    "threshold": 3.0,
+    "refGainDb": 16.153,
+    "ref": [
+     604.5396,
+     3729.3101,
+     -1.0,
+     1.0
+    ],
+    "true": {
+     "grr_gain": 6.9720568851932665,
+     "keep": -7.355773637695453,
+     "sisdr": -6.238998330678223
+    },
+    "true_drop": 1.4292603300529265,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "keys-lo-6",
+    "region": [
+     440.0,
+     3729.31,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 14.858,
+    "estKeepDb": -6.993,
+    "score": 0.097,
+    "threshold": 3.0,
+    "refGainDb": 16.073,
+    "ref": [
+     587.3295,
+     3729.3101,
+     -1.0,
+     1.0
+    ],
+    "true": {
+     "grr_gain": 7.200350836056197,
+     "keep": -6.869435967906695,
+     "sisdr": -5.278135167946941
+    },
+    "true_drop": 1.200966379189996,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-hi+6",
+    "region": [
+     604.54,
+     5270.027,
+     -1.0,
+     1.0
+    ],
+    "warning": false,
+    "estGainDb": 14.583,
+    "estKeepDb": -7.6,
+    "score": 0.179,
+    "threshold": 3.0,
+    "refGainDb": 16.153,
+    "ref": [
+     604.5396,
+     3729.3101,
+     -1.0,
+     1.0
+    ],
+    "true": {
+     "grr_gain": 6.974470962438668,
+     "keep": -7.355843543044847,
+     "sisdr": -6.2389715679849065
+    },
+    "true_drop": 1.4268462528075254,
+    "lets_band_in": false,
+    "wider": true
+   },
+   {
+    "gesture": "steps-lo-6",
+    "region": [
+     427.149,
+     538.174,
+     -0.036,
+     0.044
+    ],
+    "warning": false,
+    "estGainDb": 8.681,
+    "estKeepDb": -25.23,
+    "score": -4.549,
+    "threshold": 3.0,
+    "refGainDb": 4.712,
+    "ref": [
+     507.9683,
+     538.1737,
+     -0.0364,
+     0.0436
+    ],
+    "true": {
+     "grr_gain": 0.7863072441051173,
+     "keep": -28.593523753300133,
+     "sisdr": -9.249229015337958
+    },
+    "true_drop": 7.615009971141076,
+    "lets_band_in": true,
+    "wider": false
+   }
+  ],
   "box1_true": {
    "grr_gain": 8.401317215246193,
    "keep": -7.441113518008771,
@@ -8456,14 +12129,18 @@
     "warning": false,
     "estGainDb": 15.516,
     "estKeepDb": -7.641,
-    "refGainDb": 15.516,
+    "refGainDb": 16.153,
+    "score": 0.074,
+    "threshold": 3.0,
+    "gesture": "hi+3",
     "true": {
      "grr_gain": 7.581564785016617,
      "keep": -7.369786849873666,
      "sisdr": -6.22406756818555
     },
     "true_drop": 0.8197524302295758,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 6,
@@ -8477,13 +12154,17 @@
     "estGainDb": 14.583,
     "estKeepDb": -7.6,
     "refGainDb": 16.153,
+    "score": 0.179,
+    "threshold": 3.0,
+    "gesture": "hi+6",
     "true": {
      "grr_gain": 6.9720568851932665,
      "keep": -7.355773637695453,
      "sisdr": -6.238998330678223
     },
     "true_drop": 1.4292603300529265,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 12,
@@ -8493,17 +12174,21 @@
      -1.0,
      1.0
     ],
-    "warning": true,
+    "warning": false,
     "estGainDb": 12.512,
     "estKeepDb": -7.552,
     "refGainDb": 16.153,
+    "score": 0.375,
+    "threshold": 3.0,
+    "gesture": "hi+12",
     "true": {
      "grr_gain": 6.097375458949948,
      "keep": -7.340453820168214,
      "sisdr": -6.279953654326675
     },
     "true_drop": 2.303941756296245,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    },
    {
     "semis": 24,
@@ -8513,17 +12198,21 @@
      -1.0,
      1.0
     ],
-    "warning": true,
+    "warning": false,
     "estGainDb": 11.037,
     "estKeepDb": -7.53,
     "refGainDb": 16.153,
+    "score": 1.489,
+    "threshold": 3.0,
+    "gesture": "hi+24",
     "true": {
      "grr_gain": 5.482163943482044,
      "keep": -7.340285655581803,
      "sisdr": -6.324638955296896
     },
     "true_drop": 2.9191532717641486,
-    "lets_band_in": false
+    "lets_band_in": false,
+    "wider": true
    }
   ]
  }

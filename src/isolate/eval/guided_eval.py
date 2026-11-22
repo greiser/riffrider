@@ -13,6 +13,9 @@ the app lays it out), what the screen says and does:
   widen       box 1's high edge dragged an octave up on the map (--isolate-map-widen 12): whether the warning shows, in the
               readout during the drag (--isolate-map-readout on) and in its callout after it, normal, Bigger map and 1280x720
   stepback    the callout's Step back: box 1 again, no warning
+  gestures    (iteration 2) box 1 widened by the low edge (6, 12 semitones), both edges (3 each), the arrow keys (6 x a semitone,
+              either edge), six 1-semitone drags of either edge, the stereo edge to the whole width: each the warning and its
+              score against the true gain; and Step back after the six 1-semitone drags (box 1 again)
   warning     how well the warning tells a widening that lets the band back in: box 1 widened by 3, 6, 12 and 24 semitones
               (high edge), each the app's estimate and warning, against the TRUE gain of that box through the app's own
               mask with the true stems (fit_eval.batch); "lets the band back in" = the true gain at least 3 dB below box 1's
@@ -47,6 +50,33 @@ def region(rep):
     p = rep["params"]
     pl, ph = (p["panLo"], p["panHi"]) if p.get("panOn") else (-1.0, 1.0)
     return [p["lowHz"], p["highHz"], pl, ph]
+
+
+def gestures(b):
+    """Iteration 2: box 1 widened by every other gesture, through the map's own handlers (Shift held: no snap, as the
+    verifier's study did; the arrow keys snap as the app does by default)."""
+    lo, hi, pl, ph = b
+    pm = (pl + ph) / 2
+    mid = (lo * hi) ** 0.5
+    d = "%.3f@%.3f>%.3f@%.3f:12!"
+    g = {"lo-6": ["--isolate-map-drag", d % (lo, pm, lo * 2 ** -0.5, pm)],
+         "lo-12": ["--isolate-map-drag", d % (lo, pm, lo / 2, pm)],
+         "both+6": ["--isolate-map-drag", (d + "," + d) % (lo, pm, lo * 2 ** -0.25, pm, hi, pm, hi * 2 ** 0.25, pm)],
+         "keys-hi+6": ["--isolate-map-keys", "high" + ",right" * 6],
+         "keys-lo-6": ["--isolate-map-keys", "low" + ",left" * 6],
+         "steps-hi+6": ["--isolate-map-drag", ",".join("%.3f@%.3f>%.3f@%.3f:4!" % (hi * 2 ** (k / 12), pm, hi * 2 ** ((k + 1) / 12), pm) for k in range(6))],
+         "steps-lo-6": ["--isolate-map-drag", ",".join("%.3f@%.3f>%.3f@%.3f:4!" % (lo * 2 ** (-k / 12), pm, lo * 2 ** (-(k + 1) / 12), pm) for k in range(6))]}
+    if ph < 0.99:
+        g["pan-full"] = ["--isolate-map-drag", d % (mid, ph, mid, 1.0)]
+    elif pl > -0.99:
+        g["pan-full"] = ["--isolate-map-drag", d % (mid, pl, mid, -1.0)]
+    return g
+
+
+def wider(r, b):
+    """The verifier's test: more than half a semitone wider, or the stereo window wider by more than 0.039."""
+    import math
+    return bool(math.log2(r[1] / r[0]) * 12 > math.log2(b[1] / b[0]) * 12 + 0.5 or (r[3] - r[2]) > (b[3] - b[2]) + 0.039)
 
 
 def same_box(a, b, tol=1e-3):
@@ -120,15 +150,34 @@ def main():
             for s in WIDEN:
                 r, _ = run(["--isolate-guide-use", "--isolate-map-widen", str(s)])
                 ws.append(dict(semis=s, region=region(r), warning=r["stepBack"]["warning"], estGainDb=r["stepBack"].get("nowGainDb"),
-                               estKeepDb=r["stepBack"].get("nowKeepDb"), refGainDb=r["stepBack"]["ref"]["gainDb"] if r["stepBack"]["ref"] else None))
-            specs = [fe.rect_spec(*box1)] + [fe.rect_spec(*w["region"]) for w in ws] if box1 else []
+                               estKeepDb=r["stepBack"].get("nowKeepDb"), refGainDb=r["stepBack"]["ref"]["gainDb"] if r["stepBack"]["ref"] else None,
+                               score=r["stepBack"].get("score"), threshold=r["stepBack"].get("threshold")))
+            for w in ws:
+                w["gesture"] = "hi+%d" % w["semis"]
+            # iteration 2: every other way to widen box 1 (the round 9 verifier's study: the low edge, both edges, the arrow
+            # keys, the stereo edge to the whole width) and step by step (six 1-semitone drags, which escaped iteration 1's
+            # warning), each with the warning's score; then Step back after the step-by-step widening
+            gs = []
+            if box1:
+                for k, extra in gestures(box1).items():
+                    r, _ = run(["--isolate-guide-use"] + extra)
+                    sb = r["stepBack"]
+                    gs.append(dict(gesture=k, region=region(r), warning=sb["warning"], estGainDb=sb.get("nowGainDb"), estKeepDb=sb.get("nowKeepDb"),
+                                   score=sb.get("score"), threshold=sb.get("threshold"), refGainDb=sb["ref"]["gainDb"] if sb["ref"] else None,
+                                   ref=[sb["ref"]["lowHz"], sb["ref"]["highHz"], sb["ref"]["panLo"], sb["ref"]["panHi"]] if sb["ref"] else None))
+                r, _ = run(["--isolate-guide-use"] + gestures(box1)["steps-hi+6"] + ["--isolate-step-back"])
+                row["steps_stepback_is_box1"] = same_box(region(r), box1)
+            row["gestures"] = [g for g in gs if g["region"] != box1]
+            allw = ws + row["gestures"]
+            specs = [fe.rect_spec(*box1)] + [fe.rect_spec(*w["region"]) for w in allw] if box1 else []
             sc = fe.batch(app, tr, specs) if specs else {}
             if box1:
                 row["box1_true"] = sc[specs[0]]
-                for w, sp in zip(ws, specs[1:]):
+                for w, sp in zip(allw, specs[1:]):
                     w["true"] = sc[sp]
                     w["true_drop"] = float(row["box1_true"]["grr_gain"] - sc[sp]["grr_gain"])
                     w["lets_band_in"] = bool(w["true_drop"] >= 3.0)
+                    w["wider"] = wider(w["region"], box1)
             row["widen"] = ws
             rows.append(row)
             print("%-42s box1 %s true %+.1f / %.1f; warnings %s; true drops %s" % (
@@ -177,6 +226,18 @@ def write_md(rows, out):
     L.append("| widening warning vs the truth (box 1 widened 3 / 6 / 12 / 24 semitones; true gain at least 3 dB below box 1 = lets the band "
              "back in) | %d warned of %d that let the band back in (recall %.2f); %d warned of %d that did not (precision %.2f) |" % (
                  tp, tp + fn, tp / max(1, tp + fn), fp, fp + tn, tp / max(1, tp + fp)))
+    # iteration 2: the other gestures (only those that widen box 1, the verifier's test)
+    gw = [w for r in rows for w in r.get("gestures", []) if "true" in w and w.get("wider")]
+    for name, sel in (("other gestures (low edge, both edges, arrow keys, stereo edge, step by step)", gw),
+                      ("all widenings (high edge and other gestures)", ws + gw)):
+        tp = sum(1 for w in sel if w["warning"] and w["lets_band_in"])
+        fp = sum(1 for w in sel if w["warning"] and not w["lets_band_in"])
+        fn = sum(1 for w in sel if not w["warning"] and w["lets_band_in"])
+        tn = sum(1 for w in sel if not w["warning"] and not w["lets_band_in"])
+        fine = [w for w in sel if w["true_drop"] < 1.0]
+        L.append("| widening warning vs the truth, %s | %d warned of %d that let the band back in (recall %.2f); %d warned of %d that did not "
+                 "(%d of %d that cost less than 1 dB) |" % (name, tp, tp + fn, tp / max(1, tp + fn), fp, fp + tn, sum(1 for w in fine if w["warning"]), len(fine)))
+    L.append("| six 1-semitone drags of the high edge then Step back gives box 1 | %d of %d |" % (cnt(lambda r: r.get("steps_stepback_is_box1")), n))
     if bad:
         L += ["", "Layout problems:", ""] + ["- " + b for b in bad]
     L += ["", "## Per excerpt (box 1 = what the card and the map's guidance line describe; true = through the app's mask with the true stems)", "",
@@ -196,6 +257,17 @@ def write_md(rows, out):
         for w in r["widen"]:
             cells.append("est %+.1f, true %+.1f (drop %+.1f), %s" % (w["estGainDb"] or 0, w["true"]["grr_gain"], w["true_drop"], "WARNED" if w["warning"] else "-")
                          if "true" in w else "-")
+        L.append("| %s | %s |" % (r["track"], " | ".join(cells)))
+    gnames = ["lo-6", "lo-12", "both+6", "keys-hi+6", "keys-lo-6", "steps-hi+6", "steps-lo-6", "pan-full"]
+    L += ["", "## Other gestures against the truth (score / threshold = the warning's; not wider = the gesture did not widen box 1)", "",
+          "| excerpt | " + " | ".join(gnames) + " |", "|---|" + "---|" * len(gnames)]
+    for r in rows:
+        by = {g["gesture"]: g for g in r.get("gestures", [])}
+        cells = []
+        for k in gnames:
+            g = by.get(k)
+            cells.append("-" if not g or "true" not in g else "drop %+.1f, score %.1f/%.1f, %s%s" % (
+                g["true_drop"], g["score"] or 0, g["threshold"] or 0, "WARNED" if g["warning"] else "-", "" if g["wider"] else " (not wider)"))
         L.append("| %s | %s |" % (r["track"], " | ".join(cells)))
     open(os.path.join(out, "guided_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
 

@@ -179,13 +179,22 @@ public:
     ui::Button* guideUseButton() const;               // its "Use box 1"
     std::vector<wxString> guideLines() const;         // what the card said when it was last painted
     bool useGuideBox();                               // "Use box 1": spot 1 becomes the region
-    // The box a widening is measured against (the last box that was not warned about: a spot picked, a box drawn,
-    // nudged or moved without a warning) and the warning itself.
-    struct StepRef { bool valid = false; double lowHz = 0, highHz = 0, panLo = -1, panHi = 1, gainDb = 0, keepDb = 0; int spot = -1; };   // spot: it is that numbered spot (0 = box 1)
+    // The box a widening is measured against (iteration 2: an ANCHOR, not the box before each step: a spot picked, Use box
+    // 1, a box drawn or moved elsewhere, Keep wider; widening it a semitone at a time, or narrowing it, keeps the anchor) and
+    // the warning itself. plainDb: its gain by the unsharpened share (hasPlain: the map has one).
+    struct StepRef {
+        bool valid = false;
+        double lowHz = 0, highHz = 0, panLo = -1, panHi = 1, gainDb = 0, keepDb = 0;
+        int spot = -1;                // it is that numbered spot (0 = box 1)
+        double plainDb = 0;
+        bool hasPlain = false;
+    };
     const StepRef& stepRef() const { return m_ref; }
-    // True when the region is wider than the reference box and isolates clearly less (by the readout's estimate):
-    // it lets the band back in. nowGainDb / nowKeepDb: the region's estimate.
-    bool widenWarning(double* nowGainDb = nullptr, double* nowKeepDb = nullptr) const;
+    // True when the region widens the anchor (wider, and covers most of it) and the warning's score reaches its threshold
+    // (IsolatePanel.cpp, kWarnScoreDb): it lets the band back in. nowGainDb / nowKeepDb: the region's estimate; score /
+    // threshold: the warning's (dB, for the report).
+    bool widenWarning(double* nowGainDb = nullptr, double* nowKeepDb = nullptr, double* score = nullptr, double* threshold = nullptr) const;
+    StepRef boxNow() const;                           // the region as a StepRef with its estimates (spot -1)
     bool stepBack();                                  // the reference box again (false: nothing to step back to)
     void keepWider();                                 // accept the wider box (the warning goes, it becomes the reference)
     MapView* mapView() const { return m_map; }
@@ -317,7 +326,10 @@ private:
     void settleRef();                     // after a change of the region that is not a drag in progress
     void clearRef() { m_ref = m_prev = m_last = StepRef{}; }
     void refreshRefEstimate();
-    bool m_wide = false;                  // iteration 6: the Bigger map layout (the map across the whole panel)
+    void fillEstimates(StepRef& r) const;   // r's gain, keep and plain gain on the current map
+    void fitToContent();                    // iteration 2: the Practice column re-fits the panel when its rows grow
+    bool m_fitting = false;
+    bool m_wide = false;                 // iteration 6: the Bigger map layout (the map across the whole panel)
     wxBoxSizer* m_mainSizer = nullptr;
     wxBoxSizer* m_colSizer = nullptr;
     void applyWide(bool wide);

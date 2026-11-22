@@ -197,6 +197,31 @@ bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double pa
     return true;
 }
 
+bool EstimateRegionGainPlain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb)
+{
+    const size_t n = size_t(kSpotQ) * (kB + 1);
+    if (m.plainG.size() != n || m.spotG.size() != n || m.spotR.size() != n) return false;
+    double gt = 0, mt = 0;
+    for (int q = 0; q < kSpotQ; ++q) {
+        const size_t e = size_t(q) * (kB + 1) + kB;
+        gt += m.plainG[e];
+        mt += m.spotG[e] + m.spotR[e];
+    }
+    const double rt = mt - gt;
+    if (!(gt > 0 && rt > 0)) return false;
+    double cg[kSpotQ + 1], cs[kSpotQ + 1], cr[kSpotQ + 1];
+    const BandBins b = BandOf(lowHz, highHz);
+    BandColumn(m.plainG, b, cg);
+    BandColumn(m.spotG, b, cs);
+    BandColumn(m.spotR, b, cr);
+    const PanSteps p = PanOf(panLo, panHi);
+    const double sg = kRestPow * gt + PanSum(cg, p), sm = PanSum(cs, p) + PanSum(cr, p);
+    const double sr = kRestPow * rt + std::max(0.0, sm - PanSum(cg, p));
+    if (!(sr > 0)) return false;
+    gainDb = 10.0 * std::log10(sg / sr) - 10.0 * std::log10(gt / rt);
+    return true;
+}
+
 void FindSpots(SoloMap& m)
 {
     m.spots.clear();
