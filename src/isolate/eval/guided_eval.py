@@ -8,7 +8,8 @@ the app lays it out), what the screen says and does:
   fresh       the whole window at 1600x900 right after loading: the guidance card in the control column (shown, its
               lines, its "Use box 1"), the map's guidance, nothing crowding (map_pixels.layout_problems) and no control of the
               Isolate panel cut off, squeezed or over another (--isolate-report panelFit); also at 1280x720 and with the
-              Bigger map
+              Bigger map. Iteration 4: box 1 is on (ready to hear): Isolate on, the region exactly the map's spot 1, the
+              card's first line 'Box 1 is on' (--isolate-report guide.boxOn)
   use         "Use box 1" (--isolate-guide-use): the region is exactly the map's spot 1 (what the card described)
   widen       box 1's high edge dragged an octave up on the map (--isolate-map-widen 12): whether the warning shows, in the
               readout during the drag (--isolate-map-readout on) and in its callout after it, normal, Bigger map and 1280x720
@@ -133,7 +134,7 @@ def main():
                 row["states"][st] = dict(
                     size=size, guiding=r["guiding"], region=region(r), layout_problems=map_pixels.layout_problems(lay),
                     panel=r["panelFit"], card=r["guide"]["cardShown"], cardLines=r["guide"]["lines"], useEnabled=r["guide"]["useEnabled"],
-                    box1=r["guide"]["box1"], stepBack=r["stepBack"], shown={k: bool(lay.get(k)) for k in ("readout", "warn", "stepButton", "box", "caption")})
+                    box1=r["guide"]["box1"], stepBack=r["stepBack"], on=r["params"]["on"], boxOn=r["guide"].get("boxOn"), useLabel=r["guide"].get("useLabel"), shown={k: bool(lay.get(k)) for k in ("readout", "warn", "stepButton", "box", "caption")})
                 if st == "fresh" and a.user_dir:
                     img = "%02d.png" % (order[n - 1] + 1)
                     shutil.copyfile(shot, os.path.join(a.user_dir, img))
@@ -204,6 +205,10 @@ def write_md(rows, out):
     L += ["| check | result |", "|---|---|"]
     L.append("| fresh load: the guidance card shown with Use box 1 enabled (1600x900 / 1280x720) | %d / %d of %d |" % (
         cnt(lambda r: r["states"]["fresh"]["card"] and r["states"]["fresh"]["useEnabled"]), cnt(lambda r: r["states"]["fresh1280"]["card"]), n))
+    L.append("| fresh load (iteration 4): box 1 ready to hear: Isolate on, the region exactly the map's spot 1, the card says 'Box 1 is on' (1600x900 / 1280x720) | %d / %d of %d |" % (
+        cnt(lambda r: r["states"]["fresh"].get("boxOn") and r["states"]["fresh"]["on"] and same_box(r["states"]["fresh"]["region"], [r["box1"][k] for k in ("lowHz", "highHz", "panLo", "panHi")] if r["box1"] else None)
+            and r["states"]["fresh"]["cardLines"] and r["states"]["fresh"]["cardLines"][0].startswith("Box 1 is on")),
+        cnt(lambda r: r["states"]["fresh1280"].get("boxOn") and r["states"]["fresh1280"]["on"]), n))
     L.append("| Use box 1 makes exactly the map's spot 1 the region | %d of %d |" % (cnt(lambda r: r["use_is_box1"]), n))
     L.append("| box 1 widened an octave (high edge): warning shown during the drag / in the callout after it | %d / %d of %d |" % (
         cnt(lambda r: r["states"]["widenlive"]["stepBack"]["warning"] and r["states"]["widenlive"]["shown"]["readout"]),

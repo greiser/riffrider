@@ -119,7 +119,8 @@ void MapView::region(double& lo, double& hi, double& pl, double& ph) const
 
 MapView::Drag MapView::hit(int x, int y) const
 {
-    if (m_owner->guiding()) return Drag::None;   // no box yet: a drag draws one
+    // no box yet: a drag draws one (iteration 4: box 1 put on by the guidance is a box: its edges can be dragged)
+    if (m_owner->guiding() && !m_owner->guideBoxOn()) return Drag::None;
     double lo, hi, pl, ph;
     region(lo, hi, pl, ph);
     const wxRect pr = plot();
@@ -811,7 +812,7 @@ void MapView::paint(wxDC& dc)
     const bool wholeRegion = xl <= pr.x && xh >= pr.GetRight() && pl <= -1.0 && ph >= 1.0;
     const bool full = guide || wholeRegion;
     const bool dragging = m_drag != Drag::None && m_drag != Drag::SpotListen && m_pendingSpot < 0;
-    if (guide && !wholeRegion) {
+    if (guide && !wholeRegion && !m_owner->guideBoxOn()) {   // iteration 4: box 1 on: spot 1's own outline is the box
         gc->SetBrush(*wxTRANSPARENT_BRUSH);
         gc->SetPen(wxPen(A(ui::pal::text3, 150), 1, wxPENSTYLE_DOT));
         gc->DrawRectangle(xl, yt, xh - xl, yb - yt);
@@ -1035,19 +1036,21 @@ void MapView::paint(wxDC& dc)
                 const std::string panTxt = s1.panLo <= -1.0 && s1.panHi >= 1.0 ? std::string("full width") : FormatPan(s1.panLo) + " to " + FormatPan(s1.panHi);
                 const std::string edges = NoteName(s1.lowHz) + " - " + NoteName(s1.highHz) + " (" + FormatHz(s1.lowHz) + " - " + FormatHz(s1.highHz) + "), " + panTxt;
                 // Round 9: it says to use box 1 as it is (narrow on purpose) and, when it is so, what an octave wider costs.
-                const wxString t1 = wxString::FromUTF8("Box 1, use it as it is: " + edges);
+                // Iteration 4: "Box 1 is on" once the guidance put it on (ready to hear); no tone words (iteration 3's "keeps
+                // its notes, a little thinner" on 11 of 13 excerpts invited the player to widen it): narrow on purpose, a
+                // narrow box can sound full, and what an octave wider costs.
+                const bool boxOn = m_owner->guideBoxOn() && on;
+                const wxString t1 = wxString::FromUTF8((boxOn ? "Box 1 is on, use it as it is: " : "Box 1, use it as it is: ") + edges);
                 IsolatePanel::GuideInfo gi;
-                // Iteration 2: "keeps the guitar's tone" only where the estimate leaves room for its bias (kGuideToneKeepDb)
                 const bool wider = m_owner->guideInfo(gi) && gi.hasWider;
-                const wxString tone = s1.keepDb >= kGuideToneKeepDb ? wxString("keeps the guitar's tone") : wxString("keeps its notes, a little thinner");
+                const bool narrow = 12.0 * std::log2(s1.highHz / s1.lowHz) <= 12.0 + 1e-6 || s1.panHi - s1.panLo <= 0.4 + 1e-6;
+                const wxString nar = narrow ? "; narrow on purpose, it can sound full" : "";
                 const wxString t2[4] = {
-                    wider ? wxString::Format(": about %+.0f dB guitar over the rest, %s (estimate); an octave wider lets the band back in (%+.0f dB)", s1.gainDb, tone, gi.widerGainDb)
-                          : wxString::Format(": about %+.0f dB guitar over the rest, %s (estimate)%s", s1.gainDb, tone,
-                                             (12.0 * std::log2(s1.highHz / s1.lowHz) <= 12.0 + 1e-6 || s1.panHi - s1.panLo <= 0.4 + 1e-6)
-                                                 ? "; narrow on purpose" : ""),
-                    wxString::Format(": about %+.0f dB guitar over the rest, %s (estimate)", s1.gainDb, tone),
-                    wxString::Format(": %+.0f dB, %s (estimate)", s1.gainDb, tone),
-                    wxString::Format(": %+.0f dB, keeps %.0f dB (estimate)", s1.gainDb, s1.keepDb)};
+                    wider ? wxString::Format(": about %+.0f dB guitar over the rest (estimate)%s; an octave wider lets the band back in (%+.0f dB)", s1.gainDb, nar, gi.widerGainDb)
+                          : wxString::Format(": about %+.0f dB guitar over the rest (estimate)%s; wider lets the band back in", s1.gainDb, nar),
+                    wxString::Format(": about %+.0f dB guitar over the rest (estimate)%s", s1.gainDb, nar),
+                    wxString::Format(": about %+.0f dB guitar over the rest (estimate)", s1.gainDb),
+                    wxString::Format(": %+.0f dB (estimate)", s1.gainDb)};
                 gc->SetFont(ui::Font(ui::Type::Small), ui::C(v.color));
                 for (int k = 0; k < 4; ++k) {
                     double rw, rh;

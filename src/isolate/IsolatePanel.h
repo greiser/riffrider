@@ -178,7 +178,16 @@ public:
     wxWindow* guideCard() const;                      // the guidance card in the control column (shown while guiding)
     ui::Button* guideUseButton() const;               // its "Use box 1"
     std::vector<wxString> guideLines() const;         // what the card said when it was last painted
-    bool useGuideBox();                               // "Use box 1": spot 1 becomes the region
+    bool useGuideBox();                               // "Use box 1" / "Keep box 1": spot 1 becomes the region, the guidance ends
+    // Iteration 4: box 1 ready to hear. Once the finished map has a box 1 on a fresh load (guiding, nothing chosen, Isolate
+    // not switched off by the player while it guides), box 1 becomes the region and Isolate is on; the map still shows its
+    // guidance (the lit spots, "start here"), box 1's edges can be dragged, and the card says "Box 1 is on". Any change of
+    // the region ends the guidance as before. setGuideAuto(false): wait for "Use box 1" instead (CLI --isolate-guide-auto off).
+    bool guideBoxOn() const { return guiding() && m_guideOn; }
+    bool guideAutoApplied() const { return m_guideAutoApplied; }
+    void setGuideAuto(bool on) { m_guideAuto = on; }
+    bool guideAuto() const { return m_guideAuto; }
+    void maybeGuideBox();                             // apply box 1 now when the conditions above hold
     // The box a widening is measured against (iteration 2: an ANCHOR, not the box before each step: a spot picked, Use box
     // 1, a box drawn or moved elsewhere, Keep wider; widening it a semitone at a time, or narrowing it, keeps the anchor) and
     // the warning itself. plainDb: its gain by the unsharpened share (hasPlain: the map has one).
@@ -313,6 +322,11 @@ private:
     wxBoxSizer* m_chipRow = nullptr;
     wxSizerItem* m_chipRowItem = nullptr;
     bool m_guide = true;
+    bool m_guideOn = false;            // iteration 4: box 1 is the region, put there by the guidance (still guiding)
+    bool m_guideAuto = true;           // ... automatically once the map has a box 1
+    bool m_guideTried = false;         // ... tried for this fresh load (or the player switched Isolate off while guided)
+    bool m_guideApplying = false;      // setParams from maybeGuideBox: does not end the guidance
+    bool m_guideAutoApplied = false;   // for the report: box 1 was put on automatically on this load
     bool m_bigMap = false;
     // round 9: the guidance card and the rows it stands in for while guiding; the widening reference
     GuideCard* m_guideCardW = nullptr;

@@ -39,15 +39,15 @@ The true guitar and rest (mixture - guitar) through the app's own mask; stereo w
 | (a0h) mean retention >= (d)'s | PASS | -11.06 vs -15.48 dB |
 | (a0h) mean SI-SDR >= (d)'s | PASS | -6.57 vs -9.07 dB |
 | (a0h) mean gain at least +8 dB | PASS | +9.93 dB |
-| no-model fit final under 3 s per excerpt | PASS | max 1.64 s |
-| no-model fit first handles under 0.5 s per excerpt | PASS | max 0.16 s |
+| no-model fit final under 3 s per excerpt | PASS | max 1.12 s |
+| no-model fit first handles under 0.5 s per excerpt | PASS | max 0.10 s |
 | (a) mean at least +13.0 dB | PASS | +13.35 dB |
 | map: no-model mean AUC at least 0.80 (final highlight) | PASS | 0.868 |
 | map: no-model AUC at least 0.75 on >= 11 of 13 (final) | PASS | 12 of 13 (min 0.565) |
 | map: no-model mean AUC at least 0.80 (first highlight, as shown when ready) | PASS | 0.825 |
 | map: no-model AUC at least 0.75 on >= 11 of 13 (first highlight) | PASS | 12 of 13 (min 0.580) |
 | map: with stems mean AUC at least 0.90 | PASS | 0.987 (min 0.935) |
-| map: guitar highlight ready under 1 s per excerpt (25 s loop) | PASS | max 0.51 s |
+| map: guitar highlight ready under 1 s per excerpt (25 s loop) | PASS | max 0.43 s |
 | map visibility (no model): guitar-dominant cells painted at least half amber, mean at least 0.70 | PASS | 0.85 (other cells 0.30) |
 | map visibility (no model): at least half of the guitar-dominant cells half amber on >= 12 of 13 | PASS | 13 of 13 (min 0.52) |
 | map visibility (no model): other cells half amber at most 0.60 on every excerpt (no all-amber map) | PASS | max 0.49 |
@@ -64,12 +64,12 @@ The true guitar and rest (mixture - guitar) through the app's own mask; stereo w
 | (a0n) Played notes: readout names a true fundamental in the band | info | 13 of 13 |
 | (a0n) Played notes: mean gain / retention / SI-SDR | info | +7.91 / -5.75 / -6.36 dB |
 | (a0) vs the previous no-model fit (a0p), mean gain | info | +11.33 vs +7.45 dB |
-| map: finished (second pass) per excerpt, max | info | 1.07 s |
+| map: finished (second pass) per excerpt, max | info | 0.95 s |
 | map visibility, the fixed color scale of iteration 2 (no model): guitar / other cells half amber, mean | info | 0.44 / 0.13 (min guitar 0.04, max other 0.92) |
 | map visibility with stems: guitar / other cells half amber, mean | info | 0.95 / 0.05 |
 | map visibility, 13 s loop 6:19 (no model): guitar / other cells half amber, mean | info | 0.87 / 0.30 |
 | map: 13 s loop 6:19, no model, mean AUC with / without the contrast measured against the rest of the excerpt (since iteration 3 it does not weigh the highlight) | info | 0.874 / 0.874 |
-| map: 13 s loop, highlight ready / finished, max | info | 0.42 / 0.88 s |
+| map: 13 s loop, highlight ready / finished, max | info | 0.34 / 0.65 s |
 | (p) frequency x stereo oracle vs (d) frequency-only oracle vs (a0), mean gain | info | +19.62 vs +14.54 vs +11.33 dB |
 | (p6) oracle that keeps at least -6 dB vs (p) vs (d) vs (a0), mean gain (retention) | info | +11.56 (-5.55) vs +19.62 (-17.26) vs +14.54 vs +11.33 dB |
 | map: PIXEL AUC with stems, mean | info | 0.966 (min 0.885) |
@@ -79,7 +79,7 @@ The true guitar and rest (mixture - guitar) through the app's own mask; stereo w
 | live readout: guitar-kept estimate, mean error (spots / (p6) boxes) | info | 1.49 / 1.84 dB |
 | (s1) beats (a0) per excerpt | info | 6 of 13 |
 | (s3) best of the spots: mean / above +5 dB / within 3 dB of (p) | info | +11.76 dB / 13 of 13 / gap 7.85 dB |
-| map: spot search, max per excerpt | info | 0.057 s |
+| map: spot search, max per excerpt | info | 0.062 s |
 | listener rows (a, a1, ah, a+, l, b, c, a0p) | info | carried from results/fit_eval.json (code path unchanged; run without --fast to re-measure) |
 
 ## No-model fit per track (GRR gain dB / retention dB / SI-SDR dB)
@@ -104,19 +104,19 @@ The true guitar and rest (mixture - guitar) through the app's own mask; stereo w
 
 | track | true played fundamentals (share of frames) | in the (a0) band | named by the readout | readout | first / final result (s) | empty models: source |
 |---|---|---|---|---|---|---|
-| AlbumDB - An Evening To Myself | F2 8% F#2 12% G2 21% G#2 12% A2 15% A#2 21% B2 30% C3 19% C#3 17% E3 13% F3 22% F#3 46% G3 46% G#3 37% | F#3 G3 G#3 | G3 | Loop notes in the band: G3 A3 A#3 C4 D4; overtones of E2 F2 F#2 G2 ... | 0.06 / 1.16 | spectrum |
-| AlbumDB - Diva | G#2 15% A2 16% A#2 17% B2 9% C3 12% C#3 18% D3 20% D#3 44% E3 41% F3 40% F#3 13% G3 13% G#3 13% A3 9% B3 11% | none | none | Band on the overtones of E2 F2 A2 A#2 E3 F3 | 0.07 / 1.15 | spectrum |
-| AlbumDB - Extraordinary | C3 8% C#3 11% D3 11% D#3 23% E3 22% F3 18% F#3 15% G3 18% G#3 29% A3 25% A#3 42% B3 37% C4 42% C#4 33% D4 21% | none | none | None of the loop's notes or their overtones are in the band | 0.06 / 1.12 | spectrum |
-| AlbumDB - Great British Summer | G#2 17% A2 42% A#2 58% B2 44% C3 24% C#3 13% E3 19% F3 16% F#3 24% G3 32% G#3 29% A3 18% B3 13% C#4 12% D#4 9% E4 9% G#4 10% | none | none | None of the loop's notes or their overtones are in the band | 0.07 / 1.10 | spectrum |
-| AlbumDB - It Aint Easy (To Mend A Heart) | F#2 9% G2 11% G#2 23% A2 31% A#2 34% B2 19% C3 11% D#3 19% E3 26% F3 40% F#3 42% G3 29% G#3 15% A3 18% A#3 10% C4 9% C#4 11% D4 19% | D#3 E3 F3 F#3 G3 G#3 A3 | E3 F#3 G#3 A3 | Loop notes in the band: D3 E3 F#3 G#3 A3; overtones of E2 F#2 G2 G#2 ... | 0.06 / 1.13 | spectrum |
+| AlbumDB - An Evening To Myself | F2 8% F#2 12% G2 21% G#2 12% A2 15% A#2 21% B2 30% C3 19% C#3 17% E3 13% F3 22% F#3 46% G3 46% G#3 37% | F#3 G3 G#3 | G3 | Loop notes in the band: G3 A3 A#3 C4 D4; overtones of E2 F2 F#2 G2 ... | 0.06 / 1.11 | spectrum |
+| AlbumDB - Diva | G#2 15% A2 16% A#2 17% B2 9% C3 12% C#3 18% D3 20% D#3 44% E3 41% F3 40% F#3 13% G3 13% G#3 13% A3 9% B3 11% | none | none | Band on the overtones of E2 F2 A2 A#2 E3 F3 | 0.07 / 1.12 | spectrum |
+| AlbumDB - Extraordinary | C3 8% C#3 11% D3 11% D#3 23% E3 22% F3 18% F#3 15% G3 18% G#3 29% A3 25% A#3 42% B3 37% C4 42% C#4 33% D4 21% | none | none | None of the loop's notes or their overtones are in the band | 0.06 / 1.10 | spectrum |
+| AlbumDB - Great British Summer | G#2 17% A2 42% A#2 58% B2 44% C3 24% C#3 13% E3 19% F3 16% F#3 24% G3 32% G#3 29% A3 18% B3 13% C#4 12% D#4 9% E4 9% G#4 10% | none | none | None of the loop's notes or their overtones are in the band | 0.06 / 1.08 | spectrum |
+| AlbumDB - It Aint Easy (To Mend A Heart) | F#2 9% G2 11% G#2 23% A2 31% A#2 34% B2 19% C3 11% D#3 19% E3 26% F3 40% F#3 42% G3 29% G#3 15% A3 18% A#3 10% C4 9% C#4 11% D4 19% | D#3 E3 F3 F#3 G3 G#3 A3 | E3 F#3 G#3 A3 | Loop notes in the band: D3 E3 F#3 G#3 A3; overtones of E2 F#2 G2 G#2 ... | 0.07 / 1.12 | spectrum |
 | AlbumDB - Karma | E2 8% F2 14% F#2 21% G2 19% G#2 18% A2 13% A#2 30% B2 22% C3 14% C#3 23% D3 22% D#3 21% G#3 10% A3 10% A#3 15% B3 19% C4 22% C#4 11% D4 17% D#4 12% | C#4 D4 D#4 | D4 | Loop notes in the band: C4 D4; overtones of F2 G2 C3 D3 | 0.06 / 1.09 | spectrum |
-| AlbumDB - Let The Light In | G#2 34% A2 39% A#2 48% B2 24% C3 17% C#3 31% D3 44% D#3 47% E3 22% F3 17% F#3 12% G3 18% | none | none | None of the loop's notes or their overtones are in the band | 0.07 / 1.08 | spectrum |
-| AlbumDB - Magistrates | C#3 9% D3 10% D#3 21% E3 27% F3 24% G3 15% A#3 27% B3 45% C4 41% C#4 22% D4 37% D#4 22% E4 13% F4 12% F#4 23% G4 16% | E4 | none | Band on the overtones of E2 G#2 A2 A#2 E3 | 0.13 / 1.50 | spectrum |
-| AlbumDB - No More Mr Nice Guy | G2 8% G#2 9% A2 15% A#2 19% B2 13% C3 18% C#3 26% D3 23% D#3 24% E3 13% F3 16% F#3 22% G3 32% G#3 32% A3 19% A#3 11% C#4 9% D4 13% | none | none | Band on the overtones of E4 | 0.16 / 1.64 | spectrum |
-| AlbumDB - Take On The Seas | A2 10% A#2 16% B2 10% C3 19% C#3 37% D3 21% F3 9% F#3 12% G3 24% G#3 31% A3 18% C4 47% C#4 67% D4 48% E4 10% F4 18% | C4 C#4 D4 E4 | C#4 | Loop notes in the band: C#4 F4; overtones of E2 F2 F#2 G#2 ... | 0.13 / 1.54 | spectrum |
-| MedleyDB - Liz Nelson - Rainfall | F#2 44% G2 60% G#2 51% A2 31% A#2 22% B2 10% C3 15% C#3 24% D3 35% D#3 31% E3 25% F3 9% F#3 12% G3 20% G#3 17% | F#2 G2 G#2 A2 A#2 | G2 A2 | Loop notes in the band: F2 G2 A2 B2 | 0.15 / 1.54 | spectrum |
-| Surplus Stems - Harkee | D2 9% F#2 29% G2 40% G#2 45% A2 29% A#2 29% B2 14% C3 16% C#3 25% D3 37% D#3 20% F3 9% F#3 28% G3 24% G#3 20% | none | none | Band on the overtones of A#2 B2 C3 C#3 D3 D#3 F#3 ... | 0.09 / 1.11 | spectrum |
-| Surplus Stems - Lunar Yank | D#2 26% E2 32% F2 30% F#2 11% A#2 16% B2 23% C3 16% C#3 20% D3 21% D#3 33% E3 25% F3 32% F#3 21% G3 14% D4 9% D#4 13% | D#4 | D#4 | Loop notes in the band: D#4; overtones of G2 G#2 D3 D#3 | 0.12 / 1.42 | spectrum |
+| AlbumDB - Let The Light In | G#2 34% A2 39% A#2 48% B2 24% C3 17% C#3 31% D3 44% D#3 47% E3 22% F3 17% F#3 12% G3 18% | none | none | None of the loop's notes or their overtones are in the band | 0.06 / 1.11 | spectrum |
+| AlbumDB - Magistrates | C#3 9% D3 10% D#3 21% E3 27% F3 24% G3 15% A#3 27% B3 45% C4 41% C#4 22% D4 37% D#4 22% E4 13% F4 12% F#4 23% G4 16% | E4 | none | Band on the overtones of E2 G#2 A2 A#2 E3 | 0.06 / 1.07 | spectrum |
+| AlbumDB - No More Mr Nice Guy | G2 8% G#2 9% A2 15% A#2 19% B2 13% C3 18% C#3 26% D3 23% D#3 24% E3 13% F3 16% F#3 22% G3 32% G#3 32% A3 19% A#3 11% C#4 9% D4 13% | none | none | Band on the overtones of E4 | 0.07 / 1.06 | spectrum |
+| AlbumDB - Take On The Seas | A2 10% A#2 16% B2 10% C3 19% C#3 37% D3 21% F3 9% F#3 12% G3 24% G#3 31% A3 18% C4 47% C#4 67% D4 48% E4 10% F4 18% | C4 C#4 D4 E4 | C#4 | Loop notes in the band: C#4 F4; overtones of E2 F2 F#2 G#2 ... | 0.06 / 1.02 | spectrum |
+| MedleyDB - Liz Nelson - Rainfall | F#2 44% G2 60% G#2 51% A2 31% A#2 22% B2 10% C3 15% C#3 24% D3 35% D#3 31% E3 25% F3 9% F#3 12% G3 20% G#3 17% | F#2 G2 G#2 A2 A#2 | G2 A2 | Loop notes in the band: F2 G2 A2 B2 | 0.07 / 1.00 | spectrum |
+| Surplus Stems - Harkee | D2 9% F#2 29% G2 40% G#2 45% A2 29% A#2 29% B2 14% C3 16% C#3 25% D3 37% D#3 20% F3 9% F#3 28% G3 24% G#3 20% | none | none | Band on the overtones of A#2 B2 C3 C#3 D3 D#3 F#3 ... | 0.10 / 1.08 | spectrum |
+| Surplus Stems - Lunar Yank | D#2 26% E2 32% F2 30% F#2 11% A#2 16% B2 23% C3 16% C#3 20% D3 21% D#3 33% E3 25% F3 32% F#3 21% G3 14% D4 9% D#4 13% | D#4 | D#4 | Loop notes in the band: D#4; overtones of G2 G#2 D3 D#3 | 0.05 / 1.05 | spectrum |
 
 The no-model fit is progressive: the handles first jump to the stereo-coherence guess, then to the learned guitar share's band (first / final result, wall time of the analysis in the app).
 
@@ -142,19 +142,19 @@ The no-model fit is progressive: the handles first jump to the stereo-coherence 
 
 | track | cells shown | guitar-dominant | no model: final / first (ready s) | with stems | 13 s loop: contrast on / off | half amber: guitar / other (fixed scale of i2) | (p) rectangle | (p) | (d) |
 |---|---|---|---|---|---|---|---|---|---|
-| AlbumDB - An Evening To Myself | 981 | 387 | 0.875 / 0.834 (0.48 s) | 0.990 | 0.817 / 0.817 | 0.83 / 0.29 (0.67 / 0.12) | 845-949 Hz, 0.3000..0.9125 | +18.8 / -18.3 / -12.4 | +11.0 / -7.5 / -4.1 |
-| AlbumDB - Diva | 1104 | 392 | 0.878 / 0.809 (0.40 s) | 0.993 | 0.899 / 0.899 | 0.86 / 0.30 (0.54 / 0.08) | 306-1918 Hz, -1.0000..-0.5125 | +17.6 / -19.6 / -12.6 | +13.0 / -19.1 / -10.2 |
-| AlbumDB - Extraordinary | 939 | 397 | 0.834 / 0.798 (0.41 s) | 0.985 | 0.844 / 0.844 | 0.81 / 0.27 (0.20 / 0.03) | 836-2792 Hz, -1.0000..-0.4000 | +19.5 / -17.9 / -12.8 | +12.9 / -20.5 / -13.5 |
-| AlbumDB - Great British Summer | 1012 | 466 | 0.927 / 0.851 (0.38 s) | 0.992 | 0.945 / 0.945 | 0.88 / 0.17 (0.16 / 0.00) | 288-2365 Hz, -1.0000..-0.4375 | +20.3 / -17.0 / -12.0 | +12.9 / -20.2 / -14.1 |
-| AlbumDB - It Aint Easy (To Mend A Heart) | 1226 | 379 | 0.565 / 0.580 (0.36 s) | 0.992 | 0.647 / 0.647 | 0.52 / 0.49 (0.37 / 0.19) | 129-183 Hz, 0.7375..0.9250 | +13.7 / -24.0 / -12.5 | +9.7 / -9.7 / -3.7 |
+| AlbumDB - An Evening To Myself | 981 | 387 | 0.875 / 0.834 (0.41 s) | 0.990 | 0.817 / 0.817 | 0.83 / 0.29 (0.67 / 0.12) | 845-949 Hz, 0.3000..0.9125 | +18.8 / -18.3 / -12.4 | +11.0 / -7.5 / -4.1 |
+| AlbumDB - Diva | 1104 | 392 | 0.878 / 0.809 (0.42 s) | 0.993 | 0.899 / 0.899 | 0.86 / 0.30 (0.54 / 0.08) | 306-1918 Hz, -1.0000..-0.5125 | +17.6 / -19.6 / -12.6 | +13.0 / -19.1 / -10.2 |
+| AlbumDB - Extraordinary | 939 | 397 | 0.834 / 0.798 (0.43 s) | 0.985 | 0.844 / 0.844 | 0.81 / 0.27 (0.20 / 0.03) | 836-2792 Hz, -1.0000..-0.4000 | +19.5 / -17.9 / -12.8 | +12.9 / -20.5 / -13.5 |
+| AlbumDB - Great British Summer | 1012 | 466 | 0.927 / 0.851 (0.40 s) | 0.992 | 0.945 / 0.945 | 0.88 / 0.17 (0.16 / 0.00) | 288-2365 Hz, -1.0000..-0.4375 | +20.3 / -17.0 / -12.0 | +12.9 / -20.2 / -14.1 |
+| AlbumDB - It Aint Easy (To Mend A Heart) | 1226 | 379 | 0.565 / 0.580 (0.43 s) | 0.992 | 0.647 / 0.647 | 0.52 / 0.49 (0.37 / 0.19) | 129-183 Hz, 0.7375..0.9250 | +13.7 / -24.0 / -12.5 | +9.7 / -9.7 / -3.7 |
 | AlbumDB - Karma | 816 | 63 | 0.932 / 0.832 (0.35 s) | 0.986 | 0.918 / 0.918 | 1.00 / 0.46 (0.60 / 0.05) | 332-358 Hz, 0.0250..0.2000 | +13.4 / -23.3 / -11.8 | +11.4 / -21.3 / -11.6 |
 | AlbumDB - Let The Light In | 1000 | 251 | 0.832 / 0.778 (0.35 s) | 0.990 | 0.849 / 0.849 | 0.88 / 0.37 (0.11 / 0.02) | 2248-2905 Hz, -0.8500..-0.2625 | +18.2 / -18.5 / -12.6 | +15.1 / -19.1 / -12.7 |
-| AlbumDB - Magistrates | 1026 | 392 | 0.868 / 0.803 (0.50 s) | 0.991 | 0.857 / 0.857 | 0.87 / 0.27 (0.06 / 0.00) | 918-1061 Hz, 0.5500..0.9500 | +22.8 / -16.4 / -13.0 | +9.7 / -18.3 / -12.1 |
-| AlbumDB - No More Mr Nice Guy | 791 | 313 | 0.904 / 0.850 (0.48 s) | 0.935 | 0.857 / 0.857 | 0.90 / 0.24 (0.42 / 0.05) | 1406-1572 Hz, 0.1500..0.6375 | +22.3 / -14.8 / -11.1 | +15.4 / -14.8 / -11.1 |
-| AlbumDB - Take On The Seas | 817 | 295 | 0.906 / 0.908 (0.51 s) | 0.996 | 0.910 / 0.910 | 0.89 / 0.28 (0.04 / 0.00) | 268-292 Hz, -0.5250..-0.1875 | +20.6 / -14.0 / -8.4 | +20.2 / -7.1 / -0.4 |
-| MedleyDB - Liz Nelson - Rainfall | 709 | 96 | 0.852 / 0.860 (0.37 s) | 0.997 | 0.895 / 0.895 | 0.85 / 0.45 (0.62 / 0.08) | 68-118 Hz, -0.1250..0.1375 | +32.4 / -5.1 / -2.6 | +32.3 / -4.4 / -1.7 |
-| Surplus Stems - Harkee | 768 | 227 | 0.948 / 0.861 (0.38 s) | 0.991 | 0.960 / 0.960 | 0.97 / 0.30 (0.93 / 0.18) | 718-806 Hz, -0.0375..0.0500 | +15.4 / -17.0 / -11.3 | +13.3 / -19.3 / -11.1 |
-| Surplus Stems - Lunar Yank | 1418 | 1197 | 0.956 / 0.955 (0.40 s) | 1.000 | 0.959 / 0.959 | 0.70 / 0.00 (0.99 / 0.92) | 97-467 Hz, -1.0000..-0.6000 | +20.0 / -18.6 / -12.5 | +12.2 / -19.9 / -11.6 |
+| AlbumDB - Magistrates | 1026 | 392 | 0.868 / 0.803 (0.41 s) | 0.991 | 0.857 / 0.857 | 0.87 / 0.27 (0.06 / 0.00) | 918-1061 Hz, 0.5500..0.9500 | +22.8 / -16.4 / -13.0 | +9.7 / -18.3 / -12.1 |
+| AlbumDB - No More Mr Nice Guy | 791 | 313 | 0.904 / 0.850 (0.41 s) | 0.935 | 0.857 / 0.857 | 0.90 / 0.24 (0.42 / 0.05) | 1406-1572 Hz, 0.1500..0.6375 | +22.3 / -14.8 / -11.1 | +15.4 / -14.8 / -11.1 |
+| AlbumDB - Take On The Seas | 817 | 295 | 0.906 / 0.908 (0.37 s) | 0.996 | 0.910 / 0.910 | 0.89 / 0.28 (0.04 / 0.00) | 268-292 Hz, -0.5250..-0.1875 | +20.6 / -14.0 / -8.4 | +20.2 / -7.1 / -0.4 |
+| MedleyDB - Liz Nelson - Rainfall | 709 | 96 | 0.852 / 0.860 (0.32 s) | 0.997 | 0.895 / 0.895 | 0.85 / 0.45 (0.62 / 0.08) | 68-118 Hz, -0.1250..0.1375 | +32.4 / -5.1 / -2.6 | +32.3 / -4.4 / -1.7 |
+| Surplus Stems - Harkee | 768 | 227 | 0.948 / 0.861 (0.36 s) | 0.991 | 0.960 / 0.960 | 0.97 / 0.30 (0.93 / 0.18) | 718-806 Hz, -0.0375..0.0500 | +15.4 / -17.0 / -11.3 | +13.3 / -19.3 / -11.1 |
+| Surplus Stems - Lunar Yank | 1418 | 1197 | 0.956 / 0.955 (0.36 s) | 1.000 | 0.959 / 0.959 | 0.70 / 0.00 (0.99 / 0.92) | 97-467 Hz, -1.0000..-0.6000 | +20.0 / -18.6 / -12.5 | +12.2 / -19.9 / -11.6 |
 
 The app's cells agree with the ones recomputed here to within 3.9e-06 of the loudest cell (largest difference over all tracks).
 

@@ -863,9 +863,12 @@ public:
     {
         SetBackgroundStyle(wxBG_STYLE_PAINT);
         SetBackgroundColour(ui::C(ui::pal::bg2));   // the buttons' ground: the card's fill
-        m_use = new ui::Button(this, wxID_ANY, "Use box 1", ui::Icon::None, ui::Button::Kind::Primary);
-        m_use->SetToolTip("Keep just box 1 of the map (the box where the guitar sounds most alone and keeps its notes) and hear it. "
-                          "It is narrow on purpose: it holds the guitar's own notes; a wider box lets the band back in.");
+        // iteration 4: "Keep box 1" once the guidance has put box 1 on (the button keeps the same width either way)
+        m_use = new ui::Button(this, wxID_ANY, "Keep box 1", ui::Icon::None, ui::Button::Kind::Primary);
+        m_use->setMinWidth(m_use->GetBestSize().x);
+        m_use->SetLabel("Use box 1");
+        m_use->SetToolTip("Keep just box 1 of the map (the box where the guitar sounds most alone) and hear it. "
+                          "It is narrow on purpose: a narrow box can still sound full; a wider box lets the band back in.");
         m_use->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { m_owner->useGuideBox(); });
         m_more = new ui::Button(this, wxID_ANY, "Presets, Hz", ui::Icon::None, ui::Button::Kind::Ghost);
         m_more->setFont(ui::Font(ui::Type::Small));
@@ -892,6 +895,7 @@ public:
     {
         IsolatePanel::GuideInfo g;
         m_use->Enable(m_owner->guideInfo(g));
+        m_use->SetLabel(m_owner->guideBoxOn() && m_owner->isOn() ? "Keep box 1" : "Use box 1");
         Refresh(false);
     }
     // What the card says now (also for the report): the line next to the button and the lines under it.
@@ -923,36 +927,42 @@ public:
         // it is (iteration 1 told the player of a thinner box 1 to widen it a semitone at a time, which let the band back in).
         // Iteration 3: the same words as the readout (SoloMap.h ToneOf), and the isolation as an estimate with its error
         // (the verifier found "About +11 dB" read as a fact where the truth was +6.5).
-        const bool full = ToneOf(s.keepDb) == ToneKept::Full;
-        const wxString tone = full ? "keeps its tone" : "keeps its notes, a little thinner";
-        const wxString keep = wxString::Format("Keeps about %.0f dB of the guitar. Estimates, can be %.0f dB off", s.keepDb, kEstimateErrDb);
+        // Iteration 4: the card no longer judges the tone. Iteration 3 said "keeps its notes, a little thinner" for 11 of
+        // the 13 eval excerpts' box 1 (an estimated keep under -7.5 dB) and the verifier read that as an invitation to widen
+        // it: the failure this card exists to prevent. What it says now holds for every box 1: it is the box the map found
+        // (on, ready to hear, once the guidance has put it on), narrow on purpose, a narrow box can sound full (so hear it
+        // first), and what an octave wider costs. The isolation is an estimate with its error.
+        const bool on = m_owner->guideBoxOn() && m_owner->isOn();
+        const wxString head = on ? "Box 1 is on: " : "Box 1: ";
         wxString advice, adviceS;
         // "narrow" only for a box that looks narrow: an octave or less, or a fifth of the stereo width or less
         const bool narrow = 12.0 * std::log2(s.highHz / s.lowHz) <= 12.0 + 1e-6 || s.panHi - s.panLo <= 0.4 + 1e-6;
-        const wxString use = narrow ? "Narrow on purpose: use it as it is" : "Use it as it is";
+        const wxString use = "Use it as it is";
         if (g.hasWider) {
-            advice = use + wxString::Format(". An octave wider: about %+.0f dB", g.widerGainDb);
+            advice = use + wxString::Format(". An octave wider: about %+.0f dB, the band comes back", g.widerGainDb);
             adviceS = use + wxString::Format(" (an octave wider: %+.0f dB)", g.widerGainDb);
         } else {
             advice = use + ". Wider lets the band back in";
             adviceS = use;
         }
+        const wxString full = narrow ? "Narrow on purpose: a narrow box can still sound full. Hear it before you widen it"
+                                     : "The box the map found for the guitar. Hear it before you change it";
+        const wxString fullS = narrow ? "Narrow on purpose: it can still sound full. Hear it first" : "Hear it before you change it";
+        const wxString fullXs = narrow ? "Narrow on purpose, can sound full" : "Hear it first";
         if (!m_compact) {   // the first line beside the button; Presets, Hz at the right of the third
-            l.push_back({{"Box 1: " + edges, "Box 1: " + edgesS, wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + panS)}, ui::pal::accentHi,
+            l.push_back({{head + edges, head + edgesS, wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + panS)}, ui::pal::accentHi,
                          ui::Type::BodyStrong});
-            l.push_back({{wxString::Format("About %+.0f dB guitar over the rest; %s", s.gainDb, tone), wxString::Format("%+.0f dB guitar over the rest; %s", s.gainDb, tone),
-                          wxString::Format("%+.0f dB over the rest; %s", s.gainDb, tone)},
+            l.push_back({{wxString::Format("%sbout %+.0f dB guitar over the rest (estimate, +-%.0f dB)", on ? "Press Play: a" : "A", s.gainDb, kEstimateErrDb),
+                          wxString::Format("About %+.0f dB guitar over the rest (estimate)", s.gainDb), wxString::Format("%+.0f dB over the rest (estimate)", s.gainDb)},
                          ui::pal::text, ui::Type::Body});
-            l.push_back({{keep, wxString::Format("Keeps about %.0f dB of the guitar (estimates, +-%.0f dB)", s.keepDb, kEstimateErrDb),
-                          wxString::Format("Keeps about %.0f dB of the guitar (estimate)", s.keepDb), wxString::Format("Keeps %.0f dB (estimate)", s.keepDb)},
-                         ui::pal::text2, ui::Type::Small});
+            l.push_back({{full, fullS, fullXs}, ui::pal::text2, ui::Type::Small});
             l.push_back({{advice, adviceS, use}, ui::pal::solo, ui::Type::Small});
         } else {
-            // compact (short windows): two rows, the keep in the first
-            l.push_back({{wxString::Format("Box 1: about %+.0f dB guitar over the rest, %s (%.0f dB)", s.gainDb, tone, s.keepDb),
-                          wxString::Format("Box 1: %+.0f dB over the rest, %s (%.0f dB)", s.gainDb, tone, s.keepDb), wxString::Format("Box 1: %+.0f dB, keeps %.0f dB", s.gainDb, s.keepDb)},
+            // compact (short windows): two rows
+            l.push_back({{wxString::Format("%sabout %+.0f dB guitar over the rest (estimate)", head, s.gainDb),
+                          wxString::Format("%s%+.0f dB over the rest (estimate)", head, s.gainDb), wxString::Format("%s%+.0f dB", head, s.gainDb)},
                          ui::pal::accentHi, ui::Type::BodyStrong});
-            l.push_back({{edges + ". " + advice, edgesS + ". " + adviceS, edgesS + ". " + use, edgesS}, ui::pal::text, ui::Type::Small});
+            l.push_back({{edges + ". " + fullXs + ". " + advice, edgesS + ". " + fullXs + ". " + adviceS, edgesS + ". " + use, edgesS}, ui::pal::text, ui::Type::Small});
         }
         return l;
     }
@@ -990,6 +1000,7 @@ private:
         bool ready = false;
         const std::vector<Line> lines = content(ready);
         m_use->Enable(ready);
+        m_use->SetLabel(m_owner->guideBoxOn() && m_owner->isOn() ? "Keep box 1" : "Use box 1");
         ui::FillRoundRect(gc.get(), wxRect(0, 0, sz.x, sz.y), FromDIP(6), ui::C(ui::pal::bg2), ui::C(ready ? ui::pal::accent : ui::pal::line, ready ? 150 : 255));
         const int pad = FromDIP(m_compact ? 5 : 6);
         const wxRect ub = m_use->GetRect(), mb = m_more->GetRect();
@@ -1230,7 +1241,12 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
         m_guideCardW->setMinRowsHeight(rows + FromDIP(6 + 8 + 4 + 1) + 2 * line - FromDIP(8), rows + FromDIP(6 + 6) - FromDIP(6));
     }
 
-    m_onSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) { setOn(e.GetInt() != 0); });
+    m_onSw->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& e) {
+        // iteration 4: switched off by the player while the map guides: box 1 is not put on for them afterwards
+        if (e.GetInt() == 0 && m_guide) m_guideTried = true;
+        setOn(e.GetInt() != 0);
+        if (m_guideCardW) m_guideCardW->sync();
+    });
     m_close->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onClose) onClose(); });
     m_amount->Bind(wxEVT_SLIDER, [this](wxCommandEvent& e) {
         Params p = m_p;
@@ -1296,8 +1312,9 @@ void IsolatePanel::setParams(const Params& in, bool persist)
         const bool pw = p.panOn && (p.panLo > -1.0 || p.panHi < 1.0), ow = m_p.panOn && (m_p.panLo > -1.0 || m_p.panHi < 1.0);
         const bool moved = std::abs(p.lowHz - m_p.lowHz) > 1e-6 || std::abs(p.highHz - m_p.highHz) > 1e-6 || pw != ow ||
                            (pw && (std::abs(p.panLo - m_p.panLo) > 1e-9 || std::abs(p.panHi - m_p.panHi) > 1e-9));
-        if (moved && m_guide) {
+        if (moved && m_guide && !m_guideApplying) {
             m_guide = false;
+            m_guideOn = false;
             // round 9: a box drawn from the guidance is measured against box 1 (what the guidance offered)
             if (!m_ref.valid)
                 if (const auto m = soloMap(); m && m->done && !m->spots.empty()) {
@@ -1327,6 +1344,7 @@ void IsolatePanel::setParams(const Params& in, bool persist)
     }
     if (IsShownOnScreen()) analyzeNow();   // the stereo histogram follows the band
     syncControls();
+    if (m_guide && m_guideCardW) m_guideCardW->sync();   // iteration 4: "Box 1 is on" follows the On switch
     if (onChanged) onChanged();
 }
 
@@ -1881,7 +1899,12 @@ void IsolatePanel::useDefaults()
 void IsolatePanel::setGuiding(bool on)
 {
     m_guide = on;
-    if (on) clearRef();   // a new song / a fresh map: nothing to step back to
+    m_guideOn = false;
+    if (on) {
+        clearRef();   // a new song / a fresh map: nothing to step back to
+        m_guideTried = false;   // iteration 4: box 1 is put on again once this song's map has one
+        m_guideAutoApplied = false;
+    }
     syncGuideRows();
     if (m_guideCardW) m_guideCardW->sync();
     syncControls();   // the presets' lit chip follows the guidance
@@ -1975,6 +1998,39 @@ bool IsolatePanel::useGuideBox()
     if (!applySpot(0)) return false;
     if (m_map) m_map->SetFocus();   // the map's keys (edges, 1 2 3, Backspace) work from here
     return true;
+}
+
+void IsolatePanel::maybeGuideBox()
+{
+    // Iteration 4 ("ready to hear"): the i3 verifier found Isolate off on every fresh load, box 1 heard only after a click,
+    // and box 1 drawn as one of several outlines. Now the finished map's box 1 becomes the region and Isolate is on as
+    // soon as the map has it; the map keeps its guidance look (the lit spots, "start here": the same picture), the card
+    // says "Box 1 is on". Never while the player switched Isolate off during the guidance, a scripted run keeps it off
+    // (--isolate-off, the panel closed) or asked to wait (--isolate-guide-auto off).
+    if (!m_guide || m_guideOn || m_guideTried || !m_guideAuto || m_fitKeepsOff || m_spotListen || m_liveDrag) return;
+    if (m_view != View::Map || !IsShownOnScreen()) return;
+    const auto m = soloMap();
+    if (!m || !m->done || m->spots.empty()) return;
+    m_guideTried = true;
+    const MapSpot& s = m->spots[0];
+    Params p = m_p;
+    p.lowHz = std::min(s.lowHz, s.highHz);
+    p.highHz = std::max(s.lowHz, s.highHz);
+    p.panLo = std::clamp(std::min(s.panLo, s.panHi), -1.0, 1.0);
+    p.panHi = std::clamp(std::max(s.panLo, s.panHi), -1.0, 1.0);
+    p.panOn = !(p.panLo <= -1.0 && p.panHi >= 1.0);
+    if (!p.panOn) { p.panLo = -1.0; p.panHi = 1.0; }
+    p.on = true;
+    m_guideApplying = true;
+    setParams(p, false);   // a suggestion: the player's saved band is not overwritten until they keep a box
+    m_guideApplying = false;
+    m_guideOn = true;
+    m_guideAutoApplied = true;
+    Log("isolate: box 1 is on (%s - %s, stereo %s to %s), the map still guides", FormatHz(p.lowHz).c_str(), FormatHz(p.highHz).c_str(),
+        FormatPan(p.panOn ? p.panLo : -1.0).c_str(), FormatPan(p.panOn ? p.panHi : 1.0).c_str());
+    if (m_guideCardW) m_guideCardW->sync();
+    if (m_map) m_map->Refresh(false);
+    syncControls();
 }
 
 void IsolatePanel::syncGuideRows()
@@ -2229,11 +2285,18 @@ void IsolatePanel::tick()
         requestMap();
         if (m_mapBuilder.serial() != m_mapSeen) {
             m_mapSeen = m_mapBuilder.serial();
+            // iteration 4: a new map (another loop) while box 1 is on from the guidance: its own box 1 once it is finished
+            if (const auto nm = soloMap(); m_guideOn && m_guide && nm && nm->done && !nm->spots.empty() &&
+                                           (std::abs(nm->spots[0].lowHz - m_p.lowHz) > 1e-6 || std::abs(nm->spots[0].highHz - m_p.highHz) > 1e-6)) {
+                m_guideOn = false;
+                m_guideTried = false;
+            }
             m_map->Refresh(false);
             if (m_guideCardW) m_guideCardW->sync();   // round 9: the card says what the finished map found
             refreshRefEstimate();
         }
         else if (AppContext::Get().engine().isPlaying()) m_map->Refresh(false);   // the time slice follows the playhead
+        maybeGuideBox();
     }
     const int64_t pos = AppContext::Get().engine().position();
     if (pos != m_lastPos || !m_live.valid) {
@@ -2316,6 +2379,7 @@ SoloMap IsolatePanel::buildMapNow()
     m_map->mapChanged();
     if (m_guideCardW) m_guideCardW->sync();
     refreshRefEstimate();
+    maybeGuideBox();   // iteration 4: box 1 ready to hear, as the timer does in the app
     return m;
 }
 
@@ -2358,6 +2422,13 @@ bool IsolatePanel::applySpot(int i)
     if (!m || i < 0 || i >= int(m->spots.size())) return false;
     const MapSpot& sp = m->spots[size_t(i)];
     setRegion(sp.lowHz, sp.highHz, sp.panLo, sp.panHi);
+    if (m_guide) {   // iteration 4: box 1 was already the region (put on by the guidance): picking it ends the guidance too
+        m_guide = false;
+        m_guideOn = false;
+        if (m_map) m_map->Refresh(false);
+        syncGuideRows();
+        syncControls();
+    }
     // round 9: the spot is the anchor a widening is measured against (its shown estimate, the readout's)
     m_ref = boxNow();
     m_ref.spot = i;

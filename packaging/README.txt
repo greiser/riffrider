@@ -60,15 +60,17 @@ Getting started
 - "Isolate solo" turns down everything outside a region so a guitar solo
   stands out. Its map shows the loop by frequency (left to right) and stereo
   position (top = left, bottom = right), with the likely guitar in amber.
-  When you open it, the panel names box 1, the app's best box (its edges in
-  Hz and stereo position, how much it isolates, how much of the guitar it
-  keeps and what a wider box would cost); click "Use box 1" or its number to
-  hear it. Box 1 is often narrow on purpose: it holds the guitar's own
-  notes, so try it as it is before widening it. You can also drag a box on
+  When you open it, the app puts box 1, its best box, on as soon as the map
+  is ready ("Box 1 is on"): press Play to hear it. The panel gives its edges
+  in Hz and stereo position, about how much it isolates and what an octave
+  wider would cost. Box 1 is often narrow on purpose, and a narrow box can
+  still sound full, so hear it as it is before widening it. "Keep box 1"
+  keeps it and shows its edges; if you switch Isolate off while the map
+  guides, box 1 is not put on again ("Use box 1" does it). You can also drag a box on
   the map; you hear it live while dragging, and a readout shows roughly how
-  much it isolates and how much of the guitar it keeps. The panel and the
-  readout use the same words for the same box; their numbers are estimates
-  and can be about 4 dB off, so trust your ears. If you widen box 1
+  much it isolates and how much of the guitar it keeps. The numbers on the
+  panel and in the readout are estimates and can be about 4 dB off, so
+  trust your ears. If you widen box 1
   (or a box you picked or drew) so far that it lets the band back in, the
   map says so at once, also when you widen it a little at a time; "Step
   back" (or Backspace) returns to that box, "Keep wider" keeps your wider

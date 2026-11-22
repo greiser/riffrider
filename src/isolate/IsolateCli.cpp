@@ -1195,6 +1195,46 @@ void SelfTest(CliContext& c)
                         ip->buildMapNow();
                         ip->setGuiding(true);
                         pp->Layout();
+                        {   // Iteration 4: box 1 ready to hear on a fresh load (on, the map still guides, the card says so);
+                            // not after the player switched Isolate off while it guides; box 1's edge can be dragged (that
+                            // widens box 1: the guidance ends and the warning's anchor is box 1)
+                            const MapSpot& s1 = sm.spots[0];
+                            ip->maybeGuideBox();
+                            const Params a = ip->params();
+                            const bool autoOn = ip->guiding() && ip->guideBoxOn() && a.on && a.lowHz == s1.lowHz && a.highHz == s1.highHz &&
+                                                (a.panOn ? a.panLo : -1.0) == s1.panLo && (a.panOn ? a.panHi : 1.0) == s1.panHi;
+                            ip->guideCard()->Refresh(false);
+                            ip->guideCard()->Update();
+                            const std::vector<wxString> gl = ip->guideLines();
+                            const bool autoCard = ip->guideUseButton() && ip->guideUseButton()->GetLabel() == "Keep box 1" && !gl.empty() && gl[0].StartsWith("Box 1 is on");
+                            ip->setGuiding(true);
+                            {
+                                wxCommandEvent ev(wxEVT_CHECKBOX, ip->onSwitch()->GetId());
+                                ev.SetInt(0);
+                                ev.SetEventObject(ip->onSwitch());
+                                ip->onSwitch()->ProcessWindowEvent(ev);
+                            }
+                            ip->maybeGuideBox();
+                            const bool blocked = ip->guiding() && !ip->guideBoxOn() && !ip->params().on;
+                            ip->setGuiding(true);
+                            Params on9 = ip->params();
+                            on9.on = true;
+                            ip->setParams(on9, false);
+                            ip->maybeGuideBox();
+                            const double pan = 0.5 * (s1.panLo + s1.panHi);
+                            mv->simulatePress(s1.highHz, pan);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(3.0 * k / 8.0 / 12.0), pan);
+                            mv->simulateRelease();
+                            const Params w9 = ip->params();
+                            const bool edgeDrag = !ip->guiding() && w9.lowHz == s1.lowHz && w9.highHz > s1.highHz * 1.1 && ip->stepRef().valid &&
+                                                  ip->stepRef().lowHz == s1.lowHz && ip->stepRef().highHz == s1.highHz;
+                            std::snprintf(buf, sizeof buf, "box 1 on and the map guiding %d, card 'Keep box 1' / 'Box 1 is on' %d; switched off while guiding stays off %d; "
+                                          "box 1's high edge dragged 3 semitones: %s - %s, guidance over, anchor box 1 %d",
+                                          int(autoOn), int(autoCard), int(blocked), FormatHz(w9.lowHz).c_str(), FormatHz(w9.highHz).c_str(), int(edgeDrag));
+                            t.check(autoOn && autoCard && blocked && edgeDrag, "fresh load: box 1 is on, ready to hear, while the map guides; its edges can be dragged", buf);
+                            ip->setGuiding(true);
+                            pp->Layout();
+                        }
                         const int mapW0 = mv->GetSize().x, panelH0 = ip->GetSize().y;
                         const bool cardShown = ip->guideCard() && ip->guideCard()->IsShown() && !ip->lowField()->IsShownOnScreen();
                         bool presetLit = false;
@@ -1517,7 +1557,9 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-removed", "Hear what's removed: on | off", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-listen-spot", "hear just the spot HZ@PAN of the map (as the right button held there)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-spot", "click the solo map's numbered spot N (1 = the best guess): it becomes the region", wxCMD_LINE_VAL_STRING);
-    p.AddLongSwitch("isolate-guide-use", "round 9: press the guidance card's Use box 1 (spot 1 becomes the region)");
+    p.AddLongSwitch("isolate-guide-use", "round 9: press the guidance card's Use box 1 / Keep box 1 (spot 1 becomes the region, the guidance ends)");
+    p.AddLongOption("isolate-guide-auto", "round 9 iteration 4: on (default) = box 1 is put on as soon as the map has it on a fresh load; off = wait for Use box 1",
+                    wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-widen", "round 9: drag the region's high edge up by S semitones on the map (negative: down): S[:steps]", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-step-back", "round 9: click the widening warning's Step back (Backspace when the callout is not shown)");
     p.AddLongSwitch("isolate-keep-wider", "round 9: click the widening warning's Keep wider");
@@ -1606,6 +1648,8 @@ std::string GuideJson(CliContext& c, IsolatePanel* ip)
     ui::Button* use = ip->guideUseButton();
     return "{\"cardShown\": " + std::string(card && card->IsShownOnScreen() ? "true" : "false") + ", \"card\": " + WinRect(c, card) +
            ", \"useButton\": " + WinRect(c, use) + ", \"useEnabled\": " + std::string(use && use->IsEnabled() ? "true" : "false") +
+           ", \"useLabel\": " + JsonStr(use ? use->GetLabel() : wxString()) + ", \"boxOn\": " + std::string(ip->guideBoxOn() && ip->isOn() ? "true" : "false") +
+           ", \"autoApplied\": " + std::string(ip->guideAutoApplied() ? "true" : "false") + ", \"auto\": " + std::string(ip->guideAuto() ? "true" : "false") +
            ", \"lines\": " + lines + ", \"box1\": " + info + "}";
 }
 std::string StepBackJson(IsolatePanel* ip)
@@ -1680,6 +1724,10 @@ void Apply(CliContext& c)
                      c.has("isolate-region") || c.has("isolate-map") || c.has("isolate-map-drag") || c.has("isolate-drag-test") || c.has("isolate-spot");
     if (automated) ip->useDefaults();   // scripted runs never use or overwrite the user's saved settings
     ip->refreshStems();
+    if (auto s = c.str("isolate-guide-auto")) {
+        if (*s != "on" && *s != "off") { c.fail("--isolate-guide-auto: on | off"); return; }
+        ip->setGuideAuto(*s == "on");
+    }
 
     Params p = ip->params();
     std::string err;
@@ -1919,7 +1967,8 @@ void Apply(CliContext& c)
         ip->setMapStemOverride(r.audio, 0);
     }
     if (c.has("isolate-map") || c.has("isolate-map-dump") || c.has("isolate-map-drag") || c.has("isolate-drag-test") || c.has("isolate-listen-spot") ||
-        c.has("isolate-map-shot") || c.has("isolate-spot") || c.has("isolate-guide-use") || c.has("isolate-map-widen")) {
+        c.has("isolate-map-shot") || c.has("isolate-spot") || c.has("isolate-guide-use") || c.has("isolate-map-widen") ||
+        c.has("isolate-map-keys")) {   // iteration 4: the map's keys act on the finished map (box 1 on from the guidance)
         if (!pp->isolateShown()) { const Params keep = ip->params(); pp->showIsolate(true); ip->setParams(keep, false); ip->filter().snap(); }
         if (!c.has("isolate-view")) ip->setView(IsolatePanel::View::Map);
         pp->Layout();
@@ -2042,7 +2091,8 @@ void Apply(CliContext& c)
             c.fail("--isolate-map-widen: S[:steps], S semitones (not 0)");
             return;
         }
-        if (ip->guiding()) { c.fail("--isolate-map-widen: no box drawn yet (add --isolate-spot 1 or --isolate-guide-use)"); return; }
+        // iteration 4: box 1 on from the guidance is a box (its edge is dragged; that ends the guidance)
+        if (ip->guiding() && !ip->guideBoxOn()) { c.fail("--isolate-map-widen: no box drawn yet (add --isolate-spot 1 or --isolate-guide-use)"); return; }
         const Params q0 = ip->params();
         const double pan = q0.panOn ? 0.5 * (q0.panLo + q0.panHi) : 0.0;
         ip->simulateMapDrag(q0.highHz, pan, q0.highHz * std::exp2(st / 12.0), pan, int(steps));

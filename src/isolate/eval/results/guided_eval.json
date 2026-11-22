@@ -6,10 +6,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     164.814,
+     905.786,
+     0.12,
+     0.76
     ],
     "layout_problems": [],
     "panel": {
@@ -26,9 +26,9 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 165 Hz - 906 Hz, stereo R 12% to R 76%",
-     "About +7 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
+     "Box 1 is on: 165 Hz - 906 Hz, R 12% to R 76%",
+     "Press Play: about +7 dB guitar over the rest (estimate, +-4 dB)",
+     "Hear it before you change it",
      "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
@@ -47,6 +47,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -59,10 +62,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     164.814,
+     905.786,
+     0.12,
+     0.76
     ],
     "layout_problems": [],
     "panel": {
@@ -79,8 +82,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +7 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "165 Hz - 906 Hz, stereo R 12% to R 76%. Use it as it is. Wider lets the band back in"
+     "Box 1 is on: about +7 dB guitar over the rest (estimate)",
+     "165 Hz - 906 Hz, stereo R 12% to R 76%. Hear it first. Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -98,6 +101,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -110,10 +116,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     164.814,
+     905.786,
+     0.12,
+     0.76
     ],
     "layout_problems": [],
     "panel": {
@@ -146,6 +152,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -210,6 +219,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -274,6 +286,9 @@
      "shareScore": 0.044,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -338,6 +353,9 @@
      "shareScore": 0.044,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -402,6 +420,9 @@
      "shareScore": 0.044,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -466,6 +487,9 @@
      "shareScore": 0.044,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -530,6 +554,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -594,6 +621,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -962,10 +992,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     207.652,
+     538.584,
      -1.0,
-     1.0
+     -0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -982,10 +1012,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 208 Hz - 539 Hz, stereo L 100% to L 12%",
-     "About +7 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
-     "Use it as it is. An octave wider: about +5 dB"
+     "Box 1 is on: 208 Hz - 539 Hz, L 100% to L 12%",
+     "Press Play: about +7 dB guitar over the rest (estimate, +-4 dB)",
+     "Hear it before you change it",
+     "Use it as it is. An octave wider: about +5 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -1003,6 +1033,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1015,10 +1048,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     207.652,
+     538.584,
      -1.0,
-     1.0
+     -0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -1035,8 +1068,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +7 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "208 Hz - 539 Hz, stereo L 100% to L 12%. Use it as it is. An octave wider: about +5 dB"
+     "Box 1 is on: about +7 dB guitar over the rest (estimate)",
+     "208 Hz - 539 Hz, stereo L 100% to L 12%. Hear it first. Use it as it is. An octave wider: about +5 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -1054,6 +1087,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1066,10 +1102,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     207.652,
+     538.584,
      -1.0,
-     1.0
+     -0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -1102,6 +1138,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1166,6 +1205,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1230,6 +1272,9 @@
      "shareScore": 0.208,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -1294,6 +1339,9 @@
      "shareScore": 0.208,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1358,6 +1406,9 @@
      "shareScore": 0.208,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1422,6 +1473,9 @@
      "shareScore": 0.208,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1486,6 +1540,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1550,6 +1607,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1918,10 +1978,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     233.082,
+     302.27,
+     -0.52,
+     0.28
     ],
     "layout_problems": [],
     "panel": {
@@ -1938,10 +1998,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 233 Hz - 302 Hz, stereo L 52% to R 28%",
-     "About +6 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
-     "Narrow on purpose: use it as it is. An octave wider: about +4 dB"
+     "Box 1 is on: 233 Hz - 302 Hz, L 52% to R 28%",
+     "Press Play: about +6 dB guitar over the rest (estimate, +-4 dB)",
+     "Narrow on purpose: it can still sound full. Hear it first",
+     "Use it as it is. An octave wider: about +4 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -1959,6 +2019,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -1971,10 +2034,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     233.082,
+     302.27,
+     -0.52,
+     0.28
     ],
     "layout_problems": [],
     "panel": {
@@ -1991,8 +2054,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +6 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "233 Hz - 302 Hz, stereo L 52% to R 28%. Narrow on purpose: use it as it is. An octave wider: about +4 dB"
+     "Box 1 is on: about +6 dB guitar over the rest (estimate)",
+     "233 Hz - 302 Hz, L 52% to R 28%. Narrow on purpose, can sound full. Use it as it is (an octave wider: +4 dB)"
     ],
     "useEnabled": true,
     "box1": {
@@ -2010,6 +2073,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -2022,10 +2088,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     233.082,
+     302.27,
+     -0.52,
+     0.28
     ],
     "layout_problems": [],
     "panel": {
@@ -2058,6 +2124,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -2122,6 +2191,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -2186,6 +2258,9 @@
      "shareScore": 0.893,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -2250,6 +2325,9 @@
      "shareScore": 0.893,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -2314,6 +2392,9 @@
      "shareScore": 1.015,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -2378,6 +2459,9 @@
      "shareScore": 0.893,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -2442,6 +2526,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -2506,6 +2593,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -2874,10 +2964,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     349.228,
+     2489.016,
      -1.0,
-     1.0
+     -0.2
     ],
     "layout_problems": [],
     "panel": {
@@ -2894,9 +2984,9 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 349 Hz - 2.49 kHz, stereo L 100% to L 20%",
-     "About +12 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -9 dB of the guitar. Estimates, can be 4 dB off",
+     "Box 1 is on: 349 Hz - 2.49 kHz, L 100% to L 20%",
+     "Press Play: about +12 dB guitar over the rest (estimate, +-4 dB)",
+     "Hear it before you change it",
      "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
@@ -2915,6 +3005,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -2927,10 +3020,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     349.228,
+     2489.016,
      -1.0,
-     1.0
+     -0.2
     ],
     "layout_problems": [],
     "panel": {
@@ -2947,8 +3040,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +12 dB over the rest, keeps its notes, a little thinner (-9 dB)",
-     "349 Hz - 2.49 kHz, stereo L 100% to L 20%. Use it as it is. Wider lets the band back in"
+     "Box 1 is on: about +12 dB guitar over the rest (estimate)",
+     "349 Hz - 2.49 kHz, stereo L 100% to L 20%. Hear it first. Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -2966,6 +3059,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -2978,10 +3074,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     349.228,
+     2489.016,
      -1.0,
-     1.0
+     -0.2
     ],
     "layout_problems": [],
     "panel": {
@@ -3014,6 +3110,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3078,6 +3177,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3142,6 +3244,9 @@
      "shareScore": 0.102,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -3206,6 +3311,9 @@
      "shareScore": 0.102,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3270,6 +3378,9 @@
      "shareScore": 0.102,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3334,6 +3445,9 @@
      "shareScore": 0.102,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3398,6 +3512,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3462,6 +3579,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3830,10 +3950,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     142.652,
+     184.997,
+     0.04,
+     0.92
     ],
     "layout_problems": [],
     "panel": {
@@ -3850,10 +3970,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 143 Hz - 185 Hz, stereo R 4% to R 92%",
-     "About +11 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
-     "Narrow on purpose: use it as it is. An octave wider: about +8 dB"
+     "Box 1 is on: 143 Hz - 185 Hz, R 4% to R 92%",
+     "Press Play: about +11 dB guitar over the rest (estimate, +-4 dB)",
+     "Narrow on purpose: it can still sound full. Hear it first",
+     "Use it as it is. An octave wider: about +8 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -3871,6 +3991,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3883,10 +4006,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     142.652,
+     184.997,
+     0.04,
+     0.92
     ],
     "layout_problems": [],
     "panel": {
@@ -3903,8 +4026,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +11 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "143 Hz - 185 Hz, stereo R 4% to R 92%. Narrow on purpose: use it as it is. An octave wider: about +8 dB"
+     "Box 1 is on: about +11 dB guitar over the rest (estimate)",
+     "143 Hz - 185 Hz, R 4% to R 92%. Narrow on purpose, can sound full. Use it as it is (an octave wider: +8 dB)"
     ],
     "useEnabled": true,
     "box1": {
@@ -3922,6 +4045,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -3934,10 +4060,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     142.652,
+     184.997,
+     0.04,
+     0.92
     ],
     "layout_problems": [],
     "panel": {
@@ -3970,6 +4096,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -4034,6 +4163,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -4098,6 +4230,9 @@
      "shareScore": 0.714,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -4162,6 +4297,9 @@
      "shareScore": 0.714,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -4226,6 +4364,9 @@
      "shareScore": 0.714,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -4290,6 +4431,9 @@
      "shareScore": 0.714,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -4354,6 +4498,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -4418,6 +4565,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -4786,10 +4936,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     254.178,
+     302.27,
      -1.0,
-     1.0
+     0.52
     ],
     "layout_problems": [],
     "panel": {
@@ -4806,10 +4956,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 254 Hz - 302 Hz, stereo L 100% to R 52%",
-     "About +10 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
-     "Narrow on purpose: use it as it is. An octave wider: about +7 dB"
+     "Box 1 is on: 254 Hz - 302 Hz, L 100% to R 52%",
+     "Press Play: about +10 dB guitar over the rest (estimate, +-4 dB)",
+     "Narrow on purpose: it can still sound full. Hear it first",
+     "Use it as it is. An octave wider: about +7 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -4827,6 +4977,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -4839,10 +4992,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     254.178,
+     302.27,
      -1.0,
-     1.0
+     0.52
     ],
     "layout_problems": [],
     "panel": {
@@ -4859,8 +5012,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +10 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "254 Hz - 302 Hz, stereo L 100% to R 52%. Narrow on purpose: use it as it is. An octave wider: about +7 dB"
+     "Box 1 is on: about +10 dB guitar over the rest (estimate)",
+     "254 Hz - 302 Hz, L 100% to R 52%. Narrow on purpose, can sound full. Use it as it is (an octave wider: +7 dB)"
     ],
     "useEnabled": true,
     "box1": {
@@ -4878,6 +5031,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -4890,10 +5046,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     254.178,
+     302.27,
      -1.0,
-     1.0
+     0.52
     ],
     "layout_problems": [],
     "panel": {
@@ -4926,6 +5082,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -4990,6 +5149,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -5054,6 +5216,9 @@
      "shareScore": 4.267,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -5118,6 +5283,9 @@
      "shareScore": 4.267,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -5182,6 +5350,9 @@
      "shareScore": 4.525,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -5246,6 +5417,9 @@
      "shareScore": 4.267,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -5310,6 +5484,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -5374,6 +5551,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -5742,10 +5922,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     1760.0,
+     3046.689,
+     -0.76,
+     0.6
     ],
     "layout_problems": [],
     "panel": {
@@ -5762,10 +5942,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 1.76 kHz - 3.05 kHz, stereo L 76% to R 60%",
-     "About +10 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -10 dB of the guitar. Estimates, can be 4 dB off",
-     "Narrow on purpose: use it as it is. An octave wider: about +7 dB"
+     "Box 1 is on: 1.76 kHz - 3.05 kHz, L 76% to R 60%",
+     "Press Play: about +10 dB guitar over the rest (estimate, +-4 dB)",
+     "Narrow on purpose: it can still sound full. Hear it first",
+     "Use it as it is. An octave wider: about +7 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -5783,6 +5963,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -5795,10 +5978,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     1760.0,
+     3046.689,
+     -0.76,
+     0.6
     ],
     "layout_problems": [],
     "panel": {
@@ -5815,8 +5998,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +10 dB over the rest, keeps its notes, a little thinner (-10 dB)",
-     "1.76 kHz - 3.05 kHz, stereo L 76% to R 60%. Narrow on purpose: use it as it is. An octave wider: about +7 dB"
+     "Box 1 is on: about +10 dB guitar over the rest (estimate)",
+     "1.76 kHz - 3.05 kHz, L 76% to R 60%. Narrow on purpose, can sound full. Use it as it is (an octave wider: +7 dB)"
     ],
     "useEnabled": true,
     "box1": {
@@ -5834,6 +6017,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -5846,10 +6032,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     1760.0,
+     3046.689,
+     -0.76,
+     0.6
     ],
     "layout_problems": [],
     "panel": {
@@ -5882,6 +6068,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -5946,6 +6135,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -6010,6 +6202,9 @@
      "shareScore": 1.167,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -6074,6 +6269,9 @@
      "shareScore": 1.167,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -6138,6 +6336,9 @@
      "shareScore": 1.352,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -6202,6 +6403,9 @@
      "shareScore": 1.167,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -6266,6 +6470,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -6330,6 +6537,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -6698,10 +6908,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     233.082,
+     698.456,
+     0.12,
+     0.84
     ],
     "layout_problems": [],
     "panel": {
@@ -6718,9 +6928,9 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 233 Hz - 698 Hz, stereo R 12% to R 84%",
-     "About +7 dB guitar over the rest; keeps its tone",
-     "Keeps about -7 dB of the guitar. Estimates, can be 4 dB off",
+     "Box 1 is on: 233 Hz - 698 Hz, R 12% to R 84%",
+     "Press Play: about +7 dB guitar over the rest (estimate, +-4 dB)",
+     "Hear it before you change it",
      "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
@@ -6739,6 +6949,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -6751,10 +6964,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     233.082,
+     698.456,
+     0.12,
+     0.84
     ],
     "layout_problems": [],
     "panel": {
@@ -6771,8 +6984,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +7 dB guitar over the rest, keeps its tone (-7 dB)",
-     "233 Hz - 698 Hz, stereo R 12% to R 84%. Use it as it is. Wider lets the band back in"
+     "Box 1 is on: about +7 dB guitar over the rest (estimate)",
+     "233 Hz - 698 Hz, stereo R 12% to R 84%. Hear it first. Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -6790,6 +7003,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -6802,10 +7018,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     233.082,
+     698.456,
+     0.12,
+     0.84
     ],
     "layout_problems": [],
     "panel": {
@@ -6838,6 +7054,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -6902,6 +7121,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -6966,6 +7188,9 @@
      "shareScore": 0.315,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -7030,6 +7255,9 @@
      "shareScore": 0.315,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7094,6 +7322,9 @@
      "shareScore": 0.315,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7158,6 +7389,9 @@
      "shareScore": 0.315,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7222,6 +7456,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7286,6 +7523,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7654,10 +7894,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     184.997,
+     302.27,
+     0.04,
+     0.68
     ],
     "layout_problems": [],
     "panel": {
@@ -7674,10 +7914,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 185 Hz - 302 Hz, stereo R 4% to R 68%",
-     "About +9 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
-     "Narrow on purpose: use it as it is. An octave wider: about +6 dB"
+     "Box 1 is on: 185 Hz - 302 Hz, R 4% to R 68%",
+     "Press Play: about +9 dB guitar over the rest (estimate, +-4 dB)",
+     "Narrow on purpose: it can still sound full. Hear it first",
+     "Use it as it is. An octave wider: about +6 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -7695,6 +7935,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7707,10 +7950,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     184.997,
+     302.27,
+     0.04,
+     0.68
     ],
     "layout_problems": [],
     "panel": {
@@ -7727,8 +7970,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +9 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "185 Hz - 302 Hz, stereo R 4% to R 68%. Narrow on purpose: use it as it is. An octave wider: about +6 dB"
+     "Box 1 is on: about +9 dB guitar over the rest (estimate)",
+     "185 Hz - 302 Hz, R 4% to R 68%. Narrow on purpose, can sound full. Use it as it is (an octave wider: +6 dB)"
     ],
     "useEnabled": true,
     "box1": {
@@ -7746,6 +7989,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7758,10 +8004,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     184.997,
+     302.27,
+     0.04,
+     0.68
     ],
     "layout_problems": [],
     "panel": {
@@ -7794,6 +8040,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7858,6 +8107,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -7922,6 +8174,9 @@
      "shareScore": 0.908,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -7986,6 +8241,9 @@
      "shareScore": 0.908,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -8050,6 +8308,9 @@
      "shareScore": 1.087,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -8114,6 +8375,9 @@
      "shareScore": 0.908,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -8178,6 +8442,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -8242,6 +8509,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -8610,10 +8880,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     254.178,
+     302.27,
+     -0.52,
+     -0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -8630,10 +8900,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 254 Hz - 302 Hz, stereo L 52% to L 12%",
-     "About +11 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
-     "Narrow on purpose: use it as it is. An octave wider: about +8 dB"
+     "Box 1 is on: 254 Hz - 302 Hz, L 52% to L 12%",
+     "Press Play: about +11 dB guitar over the rest (estimate, +-4 dB)",
+     "Narrow on purpose: it can still sound full. Hear it first",
+     "Use it as it is. An octave wider: about +8 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -8651,6 +8921,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -8663,10 +8936,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     254.178,
+     302.27,
+     -0.52,
+     -0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -8683,8 +8956,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +11 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "254 Hz - 302 Hz, stereo L 52% to L 12%. Narrow on purpose: use it as it is. An octave wider: about +8 dB"
+     "Box 1 is on: about +11 dB guitar over the rest (estimate)",
+     "254 Hz - 302 Hz, L 52% to L 12%. Narrow on purpose, can sound full. Use it as it is (an octave wider: +8 dB)"
     ],
     "useEnabled": true,
     "box1": {
@@ -8702,6 +8975,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -8714,10 +8990,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     254.178,
+     302.27,
+     -0.52,
+     -0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -8750,6 +9026,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -8814,6 +9093,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -8878,6 +9160,9 @@
      "shareScore": 1.01,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -8942,6 +9227,9 @@
      "shareScore": 1.01,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -9006,6 +9294,9 @@
      "shareScore": 1.06,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -9070,6 +9361,9 @@
      "shareScore": 1.01,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -9134,6 +9428,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -9198,6 +9495,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -9566,10 +9866,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     92.499,
+     116.541,
+     -0.2,
+     0.04
     ],
     "layout_problems": [],
     "panel": {
@@ -9586,10 +9886,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 92 Hz - 117 Hz, stereo L 20% to R 4%",
-     "About +28 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
-     "Narrow on purpose: use it as it is. An octave wider: about +20 dB"
+     "Box 1 is on: 92 Hz - 117 Hz, stereo L 20% to R 4%",
+     "Press Play: about +28 dB guitar over the rest (estimate, +-4 dB)",
+     "Narrow on purpose: it can still sound full. Hear it first",
+     "Use it as it is. An octave wider: about +20 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -9607,6 +9907,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -9619,10 +9922,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     92.499,
+     116.541,
+     -0.2,
+     0.04
     ],
     "layout_problems": [],
     "panel": {
@@ -9639,8 +9942,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +28 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "92 Hz - 117 Hz, stereo L 20% to R 4%. Narrow on purpose: use it as it is. An octave wider: about +20 dB"
+     "Box 1 is on: about +28 dB guitar over the rest (estimate)",
+     "92 Hz - 117 Hz, L 20% to R 4%. Narrow on purpose, can sound full. Use it as it is (an octave wider: +20 dB)"
     ],
     "useEnabled": true,
     "box1": {
@@ -9658,6 +9961,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -9670,10 +9976,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     92.499,
+     116.541,
+     -0.2,
+     0.04
     ],
     "layout_problems": [],
     "panel": {
@@ -9706,6 +10012,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -9770,6 +10079,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -9834,6 +10146,9 @@
      "shareScore": 0.614,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -9898,6 +10213,9 @@
      "shareScore": 0.614,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -9962,6 +10280,9 @@
      "shareScore": 0.614,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": true,
@@ -10026,6 +10347,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10090,6 +10414,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10154,6 +10481,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10522,10 +10852,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     349.228,
+     932.328,
+     -0.12,
+     0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -10542,10 +10872,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 349 Hz - 932 Hz, stereo L 12% to R 12%",
-     "About +9 dB guitar over the rest; keeps its tone",
-     "Keeps about -7 dB of the guitar. Estimates, can be 4 dB off",
-     "Narrow on purpose: use it as it is. Wider lets the band back in"
+     "Box 1 is on: 349 Hz - 932 Hz, L 12% to R 12%",
+     "Press Play: about +9 dB guitar over the rest (estimate, +-4 dB)",
+     "Narrow on purpose: it can still sound full. Hear it first",
+     "Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -10563,6 +10893,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10575,10 +10908,10 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     349.228,
+     932.328,
+     -0.12,
+     0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -10595,8 +10928,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: about +9 dB guitar over the rest, keeps its tone (-7 dB)",
-     "349 Hz - 932 Hz, stereo L 12% to R 12%. Narrow on purpose: use it as it is. Wider lets the band back in"
+     "Box 1 is on: about +9 dB guitar over the rest (estimate)",
+     "349 Hz - 932 Hz, stereo L 12% to R 12%. Narrow on purpose, can sound full. Use it as it is. Wider lets the band back in"
     ],
     "useEnabled": true,
     "box1": {
@@ -10614,6 +10947,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10626,10 +10962,10 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
-     -1.0,
-     1.0
+     349.228,
+     932.328,
+     -0.12,
+     0.12
     ],
     "layout_problems": [],
     "panel": {
@@ -10662,6 +10998,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10726,6 +11065,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10790,6 +11132,9 @@
      "shareScore": 0.091,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -10854,6 +11199,9 @@
      "shareScore": 0.091,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10918,6 +11266,9 @@
      "shareScore": 0.091,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -10982,6 +11333,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11046,6 +11400,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11110,6 +11467,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11478,8 +11838,8 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     604.54,
+     3729.31,
      -1.0,
      1.0
     ],
@@ -11498,10 +11858,10 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: 605 Hz - 3.73 kHz, the whole stereo width",
-     "About +16 dB guitar over the rest; keeps its notes, a little thinner",
-     "Keeps about -8 dB of the guitar. Estimates, can be 4 dB off",
-     "Use it as it is. An octave wider: about +14 dB"
+     "Box 1 is on: 605 Hz - 3.73 kHz, full width",
+     "Press Play: about +16 dB guitar over the rest (estimate, +-4 dB)",
+     "Hear it before you change it",
+     "Use it as it is. An octave wider: about +14 dB, the band comes back"
     ],
     "useEnabled": true,
     "box1": {
@@ -11519,6 +11879,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11531,8 +11894,8 @@
     "size": "1280x720",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     604.54,
+     3729.31,
      -1.0,
      1.0
     ],
@@ -11551,8 +11914,8 @@
     },
     "card": true,
     "cardLines": [
-     "Box 1: +16 dB over the rest, keeps its notes, a little thinner (-8 dB)",
-     "605 Hz - 3.73 kHz, the whole stereo width. Use it as it is. An octave wider: about +14 dB"
+     "Box 1 is on: about +16 dB guitar over the rest (estimate)",
+     "605 Hz - 3.73 kHz, full width. Hear it first. Use it as it is (an octave wider: +14 dB)"
     ],
     "useEnabled": true,
     "box1": {
@@ -11570,6 +11933,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11582,8 +11948,8 @@
     "size": "1600x900",
     "guiding": true,
     "region": [
-     250.0,
-     3150.0,
+     604.54,
+     3729.31,
      -1.0,
      1.0
     ],
@@ -11618,6 +11984,9 @@
      "ref": null,
      "warning": false
     },
+    "on": true,
+    "boxOn": true,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11682,6 +12051,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11746,6 +12118,9 @@
      "shareScore": 0.039,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": true,
      "warn": false,
@@ -11810,6 +12185,9 @@
      "shareScore": 0.039,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11874,6 +12252,9 @@
      "shareScore": 0.039,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -11938,6 +12319,9 @@
      "shareScore": 0.039,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -12002,6 +12386,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,
@@ -12066,6 +12453,9 @@
      "shareScore": 0.0,
      "shareThreshold": 0.46
     },
+    "on": true,
+    "boxOn": false,
+    "useLabel": "Keep box 1",
     "shown": {
      "readout": false,
      "warn": false,

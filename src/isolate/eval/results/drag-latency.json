@@ -2,45 +2,45 @@
     {
         "kind":  "region",
         "exit":  0,
-        "mean_ms":  "4.02",
-        "p95_ms":  "15.35",
-        "max_ms":  "20.54",
+        "mean_ms":  "3.94",
+        "p95_ms":  "15.23",
+        "max_ms":  "19.54",
         "edge_clicks":  0,
         "hf_bursts":  0,
         "clean":  true,
-        "log":  "[riffrider] isolate-drag-test: region drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 4.02 ms, p95 15.35 ms, max 20.54 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 38.5 ms; RESULT PASS"
+        "log":  "[riffrider] isolate-drag-test: region drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 3.94 ms, p95 15.23 ms, max 19.54 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 34.6 ms; RESULT PASS"
     },
     {
         "kind":  "stereo",
         "exit":  0,
-        "mean_ms":  "4.02",
-        "p95_ms":  "15.97",
-        "max_ms":  "23.53",
+        "mean_ms":  "4.44",
+        "p95_ms":  "15.41",
+        "max_ms":  "20.72",
         "edge_clicks":  0,
         "hf_bursts":  0,
         "clean":  true,
-        "log":  "[riffrider] isolate-drag-test: stereo-range drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 4.02 ms, p95 15.97 ms, max 23.53 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 39.3 ms; RESULT PASS"
+        "log":  "[riffrider] isolate-drag-test: stereo-range drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 4.44 ms, p95 15.41 ms, max 20.72 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 42.1 ms; RESULT PASS"
     },
     {
         "kind":  "removed",
         "exit":  0,
-        "mean_ms":  "3.83",
-        "p95_ms":  "15.22",
-        "max_ms":  "17.74",
+        "mean_ms":  "3.60",
+        "p95_ms":  "15.54",
+        "max_ms":  "18.01",
         "edge_clicks":  0,
         "hf_bursts":  0,
         "clean":  true,
-        "log":  "[riffrider] isolate-drag-test: Hear removed toggle drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 3.83 ms, p95 15.22 ms, max 17.74 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 36.1 ms; RESULT PASS"
+        "log":  "[riffrider] isolate-drag-test: Hear removed toggle drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 3.60 ms, p95 15.54 ms, max 18.01 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 37.7 ms; RESULT PASS"
     },
     {
         "kind":  "spot",
         "exit":  0,
-        "mean_ms":  "4.01",
-        "p95_ms":  "15.10",
-        "max_ms":  "20.17",
+        "mean_ms":  "3.91",
+        "p95_ms":  "16.11",
+        "max_ms":  "19.73",
         "edge_clicks":  0,
         "hf_bursts":  0,
         "clean":  true,
-        "log":  "[riffrider] isolate-drag-test: spot listening drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 4.01 ms, p95 15.10 ms, max 20.17 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 39.6 ms; RESULT PASS"
+        "log":  "[riffrider] isolate-drag-test: spot listening drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 3.91 ms, p95 16.11 ms, max 19.73 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 43.0 ms; RESULT PASS"
     }
 ]

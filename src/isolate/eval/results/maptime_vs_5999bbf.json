@@ -1,470 +1,488 @@
 {
  "summary": {
   "ours": {
-   "energy_mean": 0.06652051282051281,
-   "ready_mean": 0.39799487179487186,
-   "ready_max": 0.4356,
-   "finished_mean": 0.8351205128205128,
-   "finished_max": 0.9673,
-   "median_of_track_medians_ready": 0.4007,
-   "median_of_track_medians_finished": 0.8265
+   "ready_mean": 0.3992307692307692,
+   "finished_mean": 0.8423333333333334,
+   "finished_max": 0.974
   },
   "ref": {
-   "energy_mean": 0.06627179487179487,
-   "ready_mean": 0.3918461538461539,
-   "ready_max": 0.4108,
-   "finished_mean": 0.8289256410256411,
-   "finished_max": 0.9457,
-   "median_of_track_medians_ready": 0.393,
-   "median_of_track_medians_finished": 0.837
+   "ready_mean": 0.3974871794871795,
+   "finished_mean": 0.8437692307692307,
+   "finished_max": 0.974
   }
  },
  "runs": {
-  "ours": {
-   "AlbumDB - An Evening To Myself": [
-    [
-     0.0601,
-     0.39,
-     0.9248
-    ],
-    [
-     0.0694,
-     0.4105,
-     0.952
-    ],
-    [
-     0.0698,
-     0.423,
-     0.9673
-    ]
-   ],
-   "AlbumDB - Diva": [
-    [
-     0.0739,
-     0.4144,
-     0.9516
-    ],
-    [
-     0.0684,
-     0.4003,
-     0.9538
-    ],
-    [
-     0.0597,
-     0.3852,
-     0.9259
-    ]
-   ],
-   "AlbumDB - Extraordinary": [
-    [
-     0.0607,
-     0.4029,
-     0.8327
-    ],
-    [
-     0.0657,
-     0.3935,
-     0.8265
-    ],
-    [
-     0.065,
-     0.3802,
-     0.8197
-    ]
-   ],
-   "AlbumDB - Great British Summer": [
-    [
-     0.0672,
-     0.404,
-     0.8736
-    ],
-    [
-     0.0659,
-     0.4057,
-     0.8763
-    ],
-    [
-     0.0635,
-     0.3965,
-     0.8614
-    ]
-   ],
-   "AlbumDB - It Aint Easy (To Mend A Heart)": [
-    [
-     0.0591,
-     0.3819,
-     0.7227
-    ],
-    [
-     0.0719,
-     0.4055,
-     0.7441
-    ],
-    [
-     0.0662,
-     0.4098,
-     0.7481
-    ]
-   ],
-   "AlbumDB - Karma": [
-    [
-     0.0693,
-     0.4066,
-     0.7795
-    ],
-    [
-     0.0645,
-     0.3919,
-     0.7607
-    ],
-    [
-     0.0677,
-     0.4096,
-     0.7778
-    ]
-   ],
-   "AlbumDB - Let The Light In": [
-    [
-     0.0597,
-     0.3775,
-     0.815
-    ],
-    [
-     0.0692,
-     0.401,
-     0.828
-    ],
-    [
-     0.05,
-     0.3665,
-     0.7962
-    ]
-   ],
-   "AlbumDB - Magistrates": [
-    [
-     0.0738,
-     0.4011,
-     0.791
-    ],
-    [
-     0.0672,
-     0.4076,
-     0.806
-    ],
-    [
-     0.0693,
-     0.3961,
-     0.7944
-    ]
-   ],
-   "AlbumDB - No More Mr Nice Guy": [
-    [
-     0.0606,
-     0.3834,
-     0.8388
-    ],
-    [
-     0.0699,
-     0.4114,
-     0.8647
-    ],
-    [
-     0.0722,
-     0.4066,
-     0.8643
-    ]
-   ],
-   "AlbumDB - Take On The Seas": [
-    [
-     0.0736,
-     0.4182,
-     0.8424
-    ],
-    [
-     0.0681,
-     0.3882,
-     0.8158
-    ],
-    [
-     0.062,
-     0.3831,
-     0.797
-    ]
-   ],
-   "MedleyDB - Liz Nelson - Rainfall": [
-    [
-     0.0615,
-     0.3697,
-     0.6132
-    ],
-    [
-     0.0785,
-     0.4134,
-     0.6595
-    ],
-    [
-     0.0659,
-     0.3867,
-     0.6387
-    ]
-   ],
-   "Surplus Stems - Harkee": [
-    [
-     0.0754,
-     0.4356,
-     0.9392
-    ],
-    [
-     0.0591,
-     0.3739,
-     0.8741
-    ],
-    [
-     0.0633,
-     0.3882,
-     0.8898
-    ]
-   ],
-   "Surplus Stems - Lunar Yank": [
-    [
-     0.0698,
-     0.4007,
-     0.9401
-    ],
-    [
-     0.0727,
-     0.4143,
-     0.9424
-    ],
-    [
-     0.0645,
-     0.3871,
-     0.9206
-    ]
-   ]
-  },
-  "ref": {
-   "AlbumDB - An Evening To Myself": [
-    [
-     0.072,
-     0.398,
-     0.9291
-    ],
-    [
-     0.0686,
-     0.3966,
-     0.9241
-    ],
-    [
-     0.0667,
-     0.3911,
-     0.9226
-    ]
-   ],
-   "AlbumDB - Diva": [
-    [
-     0.0597,
-     0.3965,
-     0.9288
-    ],
-    [
-     0.0662,
-     0.3956,
-     0.9457
-    ],
-    [
-     0.0639,
-     0.4026,
-     0.9431
-    ]
-   ],
-   "AlbumDB - Extraordinary": [
-    [
-     0.0573,
-     0.3998,
-     0.835
-    ],
-    [
-     0.0622,
-     0.39,
-     0.8278
-    ],
-    [
-     0.0642,
-     0.393,
-     0.8259
-    ]
-   ],
-   "AlbumDB - Great British Summer": [
-    [
-     0.0746,
-     0.407,
-     0.8757
-    ],
-    [
-     0.0735,
-     0.4103,
-     0.8653
-    ],
-    [
-     0.0698,
-     0.4021,
-     0.8703
-    ]
-   ],
-   "AlbumDB - It Aint Easy (To Mend A Heart)": [
-    [
-     0.063,
-     0.3885,
-     0.7276
-    ],
-    [
-     0.0575,
-     0.3798,
-     0.7256
-    ],
-    [
-     0.0737,
-     0.4055,
-     0.7536
-    ]
-   ],
-   "AlbumDB - Karma": [
-    [
-     0.0728,
-     0.3952,
-     0.7636
-    ],
-    [
-     0.0753,
-     0.4021,
-     0.7641
-    ],
-    [
-     0.0706,
-     0.4066,
-     0.7903
-    ]
-   ],
-   "AlbumDB - Let The Light In": [
-    [
-     0.068,
-     0.3998,
-     0.8516
-    ],
-    [
-     0.0729,
-     0.3827,
-     0.8244
-    ],
-    [
-     0.0717,
-     0.4108,
-     0.837
-    ]
-   ],
-   "AlbumDB - Magistrates": [
-    [
-     0.0615,
-     0.3822,
-     0.7858
-    ],
-    [
-     0.0623,
-     0.3893,
-     0.7889
-    ],
-    [
-     0.0758,
-     0.3987,
-     0.8037
-    ]
-   ],
-   "AlbumDB - No More Mr Nice Guy": [
-    [
-     0.0629,
-     0.3885,
-     0.8423
-    ],
-    [
-     0.0568,
-     0.3759,
-     0.8326
-    ],
-    [
-     0.052,
-     0.3889,
-     0.8447
-    ]
-   ],
-   "AlbumDB - Take On The Seas": [
-    [
-     0.0563,
-     0.3792,
-     0.806
-    ],
-    [
-     0.0597,
-     0.3709,
-     0.7777
-    ],
-    [
-     0.0675,
-     0.3855,
-     0.8075
-    ]
-   ],
-   "MedleyDB - Liz Nelson - Rainfall": [
-    [
-     0.0697,
-     0.3806,
-     0.6514
-    ],
-    [
-     0.0571,
-     0.3628,
-     0.6
-    ],
-    [
-     0.0627,
-     0.3789,
-     0.6231
-    ]
-   ],
-   "Surplus Stems - Harkee": [
-    [
-     0.0693,
-     0.4042,
-     0.9003
-    ],
-    [
-     0.0676,
-     0.3786,
-     0.8761
-    ],
-    [
-     0.0737,
-     0.3881,
-     0.8986
-    ]
-   ],
-   "Surplus Stems - Lunar Yank": [
-    [
-     0.0658,
-     0.3831,
-     0.9167
-    ],
-    [
-     0.0724,
-     0.3983,
-     0.917
-    ],
-    [
-     0.0673,
-     0.3947,
-     0.9245
-    ]
-   ]
-  }
+  "ours": [
+   {
+    "track": "AlbumDB - An Evening To Myself",
+    "round": 0,
+    "ready": 0.411,
+    "finished": 0.932
+   },
+   {
+    "track": "AlbumDB - Diva",
+    "round": 0,
+    "ready": 0.388,
+    "finished": 0.931
+   },
+   {
+    "track": "AlbumDB - Extraordinary",
+    "round": 0,
+    "ready": 0.41,
+    "finished": 0.853
+   },
+   {
+    "track": "AlbumDB - Great British Summer",
+    "round": 0,
+    "ready": 0.378,
+    "finished": 0.857
+   },
+   {
+    "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+    "round": 0,
+    "ready": 0.389,
+    "finished": 0.725
+   },
+   {
+    "track": "AlbumDB - Karma",
+    "round": 0,
+    "ready": 0.404,
+    "finished": 0.783
+   },
+   {
+    "track": "AlbumDB - Let The Light In",
+    "round": 0,
+    "ready": 0.386,
+    "finished": 0.839
+   },
+   {
+    "track": "AlbumDB - Magistrates",
+    "round": 0,
+    "ready": 0.413,
+    "finished": 0.827
+   },
+   {
+    "track": "AlbumDB - No More Mr Nice Guy",
+    "round": 0,
+    "ready": 0.392,
+    "finished": 0.851
+   },
+   {
+    "track": "AlbumDB - Take On The Seas",
+    "round": 0,
+    "ready": 0.411,
+    "finished": 0.84
+   },
+   {
+    "track": "MedleyDB - Liz Nelson - Rainfall",
+    "round": 0,
+    "ready": 0.373,
+    "finished": 0.622
+   },
+   {
+    "track": "Surplus Stems - Harkee",
+    "round": 0,
+    "ready": 0.404,
+    "finished": 0.903
+   },
+   {
+    "track": "Surplus Stems - Lunar Yank",
+    "round": 0,
+    "ready": 0.399,
+    "finished": 0.933
+   },
+   {
+    "track": "AlbumDB - An Evening To Myself",
+    "round": 1,
+    "ready": 0.419,
+    "finished": 0.942
+   },
+   {
+    "track": "AlbumDB - Diva",
+    "round": 1,
+    "ready": 0.416,
+    "finished": 0.974
+   },
+   {
+    "track": "AlbumDB - Extraordinary",
+    "round": 1,
+    "ready": 0.399,
+    "finished": 0.832
+   },
+   {
+    "track": "AlbumDB - Great British Summer",
+    "round": 1,
+    "ready": 0.425,
+    "finished": 0.908
+   },
+   {
+    "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+    "round": 1,
+    "ready": 0.419,
+    "finished": 0.757
+   },
+   {
+    "track": "AlbumDB - Karma",
+    "round": 1,
+    "ready": 0.4,
+    "finished": 0.766
+   },
+   {
+    "track": "AlbumDB - Let The Light In",
+    "round": 1,
+    "ready": 0.377,
+    "finished": 0.826
+   },
+   {
+    "track": "AlbumDB - Magistrates",
+    "round": 1,
+    "ready": 0.395,
+    "finished": 0.794
+   },
+   {
+    "track": "AlbumDB - No More Mr Nice Guy",
+    "round": 1,
+    "ready": 0.393,
+    "finished": 0.848
+   },
+   {
+    "track": "AlbumDB - Take On The Seas",
+    "round": 1,
+    "ready": 0.393,
+    "finished": 0.818
+   },
+   {
+    "track": "MedleyDB - Liz Nelson - Rainfall",
+    "round": 1,
+    "ready": 0.381,
+    "finished": 0.635
+   },
+   {
+    "track": "Surplus Stems - Harkee",
+    "round": 1,
+    "ready": 0.4,
+    "finished": 0.909
+   },
+   {
+    "track": "Surplus Stems - Lunar Yank",
+    "round": 1,
+    "ready": 0.401,
+    "finished": 0.936
+   },
+   {
+    "track": "AlbumDB - An Evening To Myself",
+    "round": 2,
+    "ready": 0.414,
+    "finished": 0.945
+   },
+   {
+    "track": "AlbumDB - Diva",
+    "round": 2,
+    "ready": 0.406,
+    "finished": 0.952
+   },
+   {
+    "track": "AlbumDB - Extraordinary",
+    "round": 2,
+    "ready": 0.404,
+    "finished": 0.847
+   },
+   {
+    "track": "AlbumDB - Great British Summer",
+    "round": 2,
+    "ready": 0.401,
+    "finished": 0.865
+   },
+   {
+    "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+    "round": 2,
+    "ready": 0.397,
+    "finished": 0.738
+   },
+   {
+    "track": "AlbumDB - Karma",
+    "round": 2,
+    "ready": 0.401,
+    "finished": 0.795
+   },
+   {
+    "track": "AlbumDB - Let The Light In",
+    "round": 2,
+    "ready": 0.421,
+    "finished": 0.903
+   },
+   {
+    "track": "AlbumDB - Magistrates",
+    "round": 2,
+    "ready": 0.382,
+    "finished": 0.803
+   },
+   {
+    "track": "AlbumDB - No More Mr Nice Guy",
+    "round": 2,
+    "ready": 0.394,
+    "finished": 0.875
+   },
+   {
+    "track": "AlbumDB - Take On The Seas",
+    "round": 2,
+    "ready": 0.377,
+    "finished": 0.792
+   },
+   {
+    "track": "MedleyDB - Liz Nelson - Rainfall",
+    "round": 2,
+    "ready": 0.396,
+    "finished": 0.654
+   },
+   {
+    "track": "Surplus Stems - Harkee",
+    "round": 2,
+    "ready": 0.406,
+    "finished": 0.905
+   },
+   {
+    "track": "Surplus Stems - Lunar Yank",
+    "round": 2,
+    "ready": 0.395,
+    "finished": 0.936
+   }
+  ],
+  "ref": [
+   {
+    "track": "AlbumDB - An Evening To Myself",
+    "round": 0,
+    "ready": 0.394,
+    "finished": 0.931
+   },
+   {
+    "track": "AlbumDB - Diva",
+    "round": 0,
+    "ready": 0.399,
+    "finished": 0.931
+   },
+   {
+    "track": "AlbumDB - Extraordinary",
+    "round": 0,
+    "ready": 0.409,
+    "finished": 0.862
+   },
+   {
+    "track": "AlbumDB - Great British Summer",
+    "round": 0,
+    "ready": 0.38,
+    "finished": 0.85
+   },
+   {
+    "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+    "round": 0,
+    "ready": 0.407,
+    "finished": 0.756
+   },
+   {
+    "track": "AlbumDB - Karma",
+    "round": 0,
+    "ready": 0.384,
+    "finished": 0.766
+   },
+   {
+    "track": "AlbumDB - Let The Light In",
+    "round": 0,
+    "ready": 0.389,
+    "finished": 0.825
+   },
+   {
+    "track": "AlbumDB - Magistrates",
+    "round": 0,
+    "ready": 0.401,
+    "finished": 0.81
+   },
+   {
+    "track": "AlbumDB - No More Mr Nice Guy",
+    "round": 0,
+    "ready": 0.402,
+    "finished": 0.861
+   },
+   {
+    "track": "AlbumDB - Take On The Seas",
+    "round": 0,
+    "ready": 0.402,
+    "finished": 0.817
+   },
+   {
+    "track": "MedleyDB - Liz Nelson - Rainfall",
+    "round": 0,
+    "ready": 0.384,
+    "finished": 0.649
+   },
+   {
+    "track": "Surplus Stems - Harkee",
+    "round": 0,
+    "ready": 0.414,
+    "finished": 0.921
+   },
+   {
+    "track": "Surplus Stems - Lunar Yank",
+    "round": 0,
+    "ready": 0.419,
+    "finished": 0.974
+   },
+   {
+    "track": "AlbumDB - An Evening To Myself",
+    "round": 1,
+    "ready": 0.398,
+    "finished": 0.931
+   },
+   {
+    "track": "AlbumDB - Diva",
+    "round": 1,
+    "ready": 0.417,
+    "finished": 0.967
+   },
+   {
+    "track": "AlbumDB - Extraordinary",
+    "round": 1,
+    "ready": 0.393,
+    "finished": 0.829
+   },
+   {
+    "track": "AlbumDB - Great British Summer",
+    "round": 1,
+    "ready": 0.396,
+    "finished": 0.869
+   },
+   {
+    "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+    "round": 1,
+    "ready": 0.393,
+    "finished": 0.732
+   },
+   {
+    "track": "AlbumDB - Karma",
+    "round": 1,
+    "ready": 0.42,
+    "finished": 0.785
+   },
+   {
+    "track": "AlbumDB - Let The Light In",
+    "round": 1,
+    "ready": 0.405,
+    "finished": 0.854
+   },
+   {
+    "track": "AlbumDB - Magistrates",
+    "round": 1,
+    "ready": 0.378,
+    "finished": 0.782
+   },
+   {
+    "track": "AlbumDB - No More Mr Nice Guy",
+    "round": 1,
+    "ready": 0.383,
+    "finished": 0.866
+   },
+   {
+    "track": "AlbumDB - Take On The Seas",
+    "round": 1,
+    "ready": 0.412,
+    "finished": 0.833
+   },
+   {
+    "track": "MedleyDB - Liz Nelson - Rainfall",
+    "round": 1,
+    "ready": 0.377,
+    "finished": 0.645
+   },
+   {
+    "track": "Surplus Stems - Harkee",
+    "round": 1,
+    "ready": 0.401,
+    "finished": 0.903
+   },
+   {
+    "track": "Surplus Stems - Lunar Yank",
+    "round": 1,
+    "ready": 0.402,
+    "finished": 0.952
+   },
+   {
+    "track": "AlbumDB - An Evening To Myself",
+    "round": 2,
+    "ready": 0.411,
+    "finished": 0.949
+   },
+   {
+    "track": "AlbumDB - Diva",
+    "round": 2,
+    "ready": 0.414,
+    "finished": 0.959
+   },
+   {
+    "track": "AlbumDB - Extraordinary",
+    "round": 2,
+    "ready": 0.4,
+    "finished": 0.859
+   },
+   {
+    "track": "AlbumDB - Great British Summer",
+    "round": 2,
+    "ready": 0.398,
+    "finished": 0.873
+   },
+   {
+    "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+    "round": 2,
+    "ready": 0.405,
+    "finished": 0.754
+   },
+   {
+    "track": "AlbumDB - Karma",
+    "round": 2,
+    "ready": 0.394,
+    "finished": 0.788
+   },
+   {
+    "track": "AlbumDB - Let The Light In",
+    "round": 2,
+    "ready": 0.398,
+    "finished": 0.879
+   },
+   {
+    "track": "AlbumDB - Magistrates",
+    "round": 2,
+    "ready": 0.386,
+    "finished": 0.821
+   },
+   {
+    "track": "AlbumDB - No More Mr Nice Guy",
+    "round": 2,
+    "ready": 0.409,
+    "finished": 0.87
+   },
+   {
+    "track": "AlbumDB - Take On The Seas",
+    "round": 2,
+    "ready": 0.381,
+    "finished": 0.802
+   },
+   {
+    "track": "MedleyDB - Liz Nelson - Rainfall",
+    "round": 2,
+    "ready": 0.383,
+    "finished": 0.651
+   },
+   {
+    "track": "Surplus Stems - Harkee",
+    "round": 2,
+    "ready": 0.368,
+    "finished": 0.871
+   },
+   {
+    "track": "Surplus Stems - Lunar Yank",
+    "round": 2,
+    "ready": 0.396,
+    "finished": 0.93
+   }
+  ]
  }
 }
