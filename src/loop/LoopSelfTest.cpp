@@ -491,14 +491,17 @@ int RunLoopSelfTest(LoopControls& L)
         T.check(L.controller()->passes() == 1, "the count-in pass is counted once", L.controller()->passes(), 1);
         if (int(clicks.size()) == 2 * bpb) {
             const int64_t second = clicks[size_t(bpb)].frame;
-            bool spacing = true;
-            for (int k = 0; k < bpb; ++k)
-                spacing = spacing && clicks[size_t(k)].frame == k * bf && clicks[size_t(bpb + k)].frame == second + k * bf &&
+            // (round 9) The clicks are the song's own beats before A, so they sit where the count-in's layout puts them.
+            const CountInLayout lay = CountIn::Get().generator()->layoutFor(a, 1.0);
+            bool spacing = lay.n == bpb;
+            for (int k = 0; k < bpb && spacing; ++k)
+                spacing = clicks[size_t(k)].frame == lay.at[k] && clicks[size_t(bpb + k)].frame == second + lay.at[k] &&
+                          std::llabs(lay.at[k] - k * bf) < bf / 20 &&
                           clicks[size_t(k)].accent == (k == 0) && clicks[size_t(bpb + k)].accent == (k == 0);
             T.check(spacing, "both count-ins: one beat apart, beat 1 accented", second, ci + (b - a));
             T.check(second - ci == b - a, "pass 2 count-in starts right where the pass ends (B)",
                     second - ci, b - a);
-            const int64_t m2 = second + bpb * bf;
+            const int64_t m2 = second + ci;
             double d = 0;
             for (int64_t k = 0; k < engine.sampleRate() && m2 + k < total; ++k)
                 for (int c = 0; c < kChannels; ++c)

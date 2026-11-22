@@ -49,6 +49,13 @@ Getting started
   speed and pitch stay. The strip at the left edge brings back one piece at
   a time; press F11 again to get your previous layout back.
 - Change the speed (pitch is kept) and the pitch at the bottom right.
+- The metronome button (or C) turns on a count-in before playback. The clicks
+  are the song's own beats leading up to where you start, at your practice
+  speed, with beat 1 of each bar of the song accented, so starting on beat 3
+  in 4/4 counts "3 4 1 2". The music comes in exactly where you start, also
+  between two beats (a beat less than 40 ms before your start is not
+  clicked). "Start on the nearest bar line" in its settings moves a start in
+  the middle of a bar to the closest downbeat instead.
 - Mark your own song sections: loop a part and press M (Save as section),
   then double-click its name to rename it. If you'd like a head start,
   "Detect sections" (above the bar ruler, or Playback > Detect Sections)
@@ -102,9 +109,6 @@ Known limitations in this beta:
 - On the isolation map, a thin spot often isolates better than it looks;
   try it before widening it, and watch the readout while you widen. The
   readout is an estimate and can be off by several dB.
-- When a count-in starts in the middle of a bar, its accent falls on the first
-  click rather than on the song's real downbeat. Turning on "Start on the
-  nearest bar line" avoids this.
 
 
 Licenses

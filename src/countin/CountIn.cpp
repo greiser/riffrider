@@ -6,7 +6,11 @@
 #include <wx/config.h>
 
 #include <cmath>
+#include <array>
 #include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <sstream>
 
 namespace rm {
 namespace {
@@ -70,6 +74,139 @@ void CountInGenerator::setTempo(double beatFramesSource, int beatsPerBar, std::v
     std::lock_guard lock(m_barsMutex);
     m_barStarts = std::move(bars);
     m_beatGrid = std::move(beats);
+    // Which beats are bar lines: the first beat of the grid that starts a bar whose next bar line is
+    // also a beat of the grid (the bar list and the beat grid share the detected beats exactly).
+    m_barIndex0 = -1;
+    const int bpb = m_bpb.load();
+    auto isBar = [&](size_t i) { return std::binary_search(m_barStarts.begin(), m_barStarts.end(), m_beatGrid[i]); };
+    for (size_t i = 0; i + size_t(bpb) < m_beatGrid.size(); ++i)
+        if (isBar(i) && isBar(i + size_t(bpb))) { m_barIndex0 = int64_t(i); break; }
+}
+
+void CountInGenerator::gridSnapshot(std::vector<int64_t>& beats, std::vector<int64_t>& bars, int64_t& barIndex0) const
+{
+    std::lock_guard lock(m_barsMutex);
+    beats = m_beatGrid;
+    bars = m_barStarts;
+    barIndex0 = m_barIndex0;
+}
+
+void CountInGenerator::layoutLocked(int64_t entry, double speed, int clicks, int bpb, bool useGrid, CountInLayout& L) const noexcept
+{
+    const double Pmed = m_beatSrc.load();
+    speed = std::max(0.05, speed);
+    bpb = std::max(1, bpb);
+    L = CountInLayout{};
+    L.n = std::clamp(clicks, 0, CountInLayout::kMax);
+    L.entry = entry;
+    L.speed = speed;
+    L.beatsPerBar = bpb;
+    // g = the song's beat at or before the entry (index ig on the grid, continued by the median beat past its ends).
+    double g = double(entry);
+    int64_t ig = 0, barIdx0 = 0;
+    const std::vector<int64_t>& G = m_beatGrid;
+    const int64_t gn = int64_t(G.size());
+    double P = Pmed;
+    if (useGrid && !G.empty()) {
+        L.gridKnown = true;
+        if (entry < G.front()) {
+            const int64_t k = int64_t(std::floor(double(entry - G.front()) / Pmed));
+            ig = k;
+            g = double(G.front()) + double(k) * Pmed;
+        } else if (entry >= G.back()) {
+            const int64_t k = int64_t(std::floor(double(entry - G.back()) / Pmed));
+            ig = gn - 1 + k;
+            g = double(G.back()) + double(k) * Pmed;
+        } else {
+            const auto it = std::upper_bound(G.begin(), G.end(), entry) - 1;
+            ig = int64_t(it - G.begin());
+            g = double(*it);
+        }
+        barIdx0 = m_barIndex0 >= 0 ? m_barIndex0 : ig;
+        // The song's local tempo at the entry: a least-squares line through its beats from two bars before
+        // the entry's beat to one bar after (the song's own timing drifts against its median tempo, and a
+        // single detected beat can be tens of ms off, so the clicks follow the line, not each beat).
+        const int64_t span = std::max<int64_t>(8, 2 * int64_t(bpb));
+        const int64_t lo = std::max<int64_t>(0, ig - span), hi = std::min<int64_t>(gn - 1, ig + span / 2);
+        if (hi - lo >= 4) {
+            double sx = 0, sy = 0, sxx = 0, sxy = 0;
+            const double m = double(hi - lo + 1);
+            for (int64_t i = lo; i <= hi; ++i) {
+                const double x = double(i - lo), y = double(G[size_t(i)] - G[size_t(lo)]);
+                sx += x; sy += y; sxx += x * x; sxy += x * y;
+            }
+            const double den = m * sxx - sx * sx;
+            const double slope = den > 0 ? (m * sxy - sx * sy) / den : Pmed;
+            if (std::abs(slope - Pmed) < 0.1 * Pmed) P = slope;
+        }
+    }
+    L.period = P;
+    L.beatOut = std::max<int64_t>(1, std::llround(P / speed));
+    L.clickLen = std::min<int64_t>(kEngineSampleRate * 40 / 1000, L.beatOut * 6 / 10);
+    // A beat counts as "at the entry" within half a sample (the grid is whole frames).
+    const double phi = std::max(0.0, double(entry) - g);
+    L.entryOnBeat = phi < 0.5;
+    L.anchor = std::llround(g);
+    // The beat at the entry is the music's own; a beat too close before it to fit a whole click is skipped.
+    const int64_t m0 = (L.entryOnBeat || std::llround(phi / speed) < L.clickLen) ? 1 : 0;
+    for (int k = 0; k < L.n; ++k) {
+        const int64_t m = m0 + int64_t(L.n - 1 - k);
+        L.index[k] = ig - m;
+        L.src[k] = g - double(m) * P;                  // the song's beat ig - m on its local grid
+        const int64_t ph = ((L.index[k] - barIdx0) % bpb + bpb) % bpb;   // no analysis: the entry is a downbeat
+        L.beatOfBar[k] = int(ph) + 1;
+        L.accent[k] = ph == 0;
+    }
+    L.frames = L.n > 0 ? std::llround((double(entry) - L.src[0]) / speed) : 0;
+    for (int k = 0; k < L.n; ++k) L.at[k] = L.frames - std::llround((double(entry) - L.src[k]) / speed);
+}
+
+CountInLayout CountInGenerator::layoutFor(int64_t entry, double speed) const
+{
+    const int bpb = m_bpb.load();
+    const int bars = m_bars.load();
+    const int beats = bars > 0 ? bars * bpb : m_beatsN.load();
+    CountInLayout L;
+    std::lock_guard lock(m_barsMutex);
+    layoutLocked(entry, speed, beats, bpb, true, L);
+    return L;
+}
+
+const CountInLayout* CountInGenerator::shown() const noexcept
+{
+    const int c = m_cur.load();
+    if (c >= 0) return &m_slots[c];
+    const int p = m_pub.load();
+    return p >= 0 ? &m_slots[p] : nullptr;
+}
+
+CountInLayout CountInGenerator::currentLayout() const
+{
+    const CountInLayout* l = shown();
+    return l ? *l : CountInLayout{};
+}
+
+int CountInGenerator::clickAt(int64_t f) const noexcept
+{
+    const CountInLayout* l = shown();
+    if (!l || l->n <= 0) return 0;
+    int k = 0;
+    while (k + 1 < l->n && l->at[k + 1] <= f) ++k;
+    return k;
+}
+
+int CountInGenerator::clickBeatOfBar(int i) const noexcept
+{
+    const CountInLayout* l = shown();
+    if (!l || i < 0 || i >= l->n) return 1;
+    return l->beatOfBar[i];
+}
+
+bool CountInGenerator::clickAccent(int i) const noexcept
+{
+    const CountInLayout* l = shown();
+    if (!l || i < 0 || i >= l->n) return false;
+    return l->accent[i];
 }
 
 namespace {
@@ -79,16 +216,6 @@ int64_t Nearest(const std::vector<int64_t>& grid, int64_t pos)
     int64_t best = it == grid.begin() ? *it : *(it - 1);
     if (it != grid.end() && std::llabs(*it - pos) < std::llabs(best - pos)) best = *it;
     return std::max<int64_t>(0, best);
-}
-// The last grid point at or before `pos` (before the first one: the grid continued backwards by `step`).
-int64_t AtOrBefore(const std::vector<int64_t>& grid, int64_t pos, double step)
-{
-    auto it = std::upper_bound(grid.begin(), grid.end(), pos);
-    if (it != grid.begin()) return *(it - 1);
-    if (step < 1.0) return pos;
-    const double k = std::ceil(double(grid.front() - pos) / step);
-    const int64_t b = grid.front() - int64_t(std::llround(k * step));
-    return b >= 0 ? b : pos;
 }
 } // namespace
 
@@ -116,27 +243,37 @@ ICountIn::Plan CountInGenerator::plan(Trigger t, int64_t pos, double speed) noex
     const int bpb = m_bpb.load();
     const int bars = m_bars.load();
     const int beats = bars > 0 ? bars * bpb : m_beatsN.load();
-    const int64_t beatOut = beatFramesAt(speed);
+    const bool rt = t == Trigger::LoopPass;           // the audio thread: never wait for the grid
 
     int64_t start = pos;
     // Play / Seek plans are made on the UI thread: ask the loop for its start now
     // (the timer-fed m_loopStart can lag a loop that was just set).
-    const int64_t loopStart = t != Trigger::LoopPass && m_loopStartQuery ? m_loopStartQuery() : m_loopStart.load();
-    if (t != Trigger::LoopPass && pos != loopStart) {
-        // The clicks are a beat grid ending one beat before the music, so the music must start ON a
-        // beat of the song or the song's beats fall between the clicks. Starting between beats moves
-        // the start back to the beat at or before it (or, with "start on the nearest bar line", the nearest bar
-        // line, so the music enters on a downbeat). The loop's own start (A) is never moved.
-        std::unique_lock lock(m_barsMutex, std::try_to_lock);
+    const int64_t loopStart = !rt && m_loopStartQuery ? m_loopStartQuery() : m_loopStart.load();
+    // Round 9: the music starts exactly where it was asked to, on a beat or between beats; the clicks are
+    // the song's own beats before it (see CountInLayout). Only "start on the nearest bar line" moves a
+    // Play / seek start (to the closest downbeat); the loop's own start (A) is never moved.
+    const int slot = rt ? 3 : [&] {
+        const int c = m_cur.load(), p = m_pub.load();
+        for (int s = 0; s < 3; ++s)
+            if (s != c && s != p) return s;
+        return 0;
+    }();
+    CountInLayout& L = m_slots[slot];
+    {
+        std::unique_lock lock(m_barsMutex, std::defer_lock);
+        if (rt) (void)lock.try_lock();
+        else lock.lock();
         if (lock.owns_lock()) {
-            // Between beats: the beat at or BEFORE the request, so nothing the user asked to hear (a
-            // pickup, a lick that starts just before a beat) is skipped; at most one beat more plays.
-            if (m_align.load() && !m_barStarts.empty()) start = Nearest(m_barStarts, pos);
-            else if (!m_beatGrid.empty()) start = AtOrBefore(m_beatGrid, pos, m_beatSrc.load());
+            if (!rt && pos != loopStart && m_align.load() && !m_barStarts.empty()) start = Nearest(m_barStarts, pos);
+            layoutLocked(start, speed, beats, bpb, true, L);
+        } else if (!(m_pub.load() == 3 && L.entry == start && L.speed == std::max(0.05, speed) && L.n == beats)) {
+            // (The grid is being replaced this instant: a whole-beat count with the entry as a downbeat.)
+            layoutLocked(start, speed, beats, bpb, false, L);
         }
     }
+    m_pub = slot;
 
-    m_planBeatFrames = beatOut;
+    m_planBeatFrames = L.beatOut;
     m_planBeats = beats;
     m_planBpb = bpb;
     m_curBeat = -1;
@@ -145,14 +282,14 @@ ICountIn::Plan CountInGenerator::plan(Trigger t, int64_t pos, double speed) noex
         m_info.speed = speed;
         m_info.beats = beats;
         m_info.beatsPerBar = bpb;
-        m_info.beatFrames = beatOut;
-        m_info.frames = int64_t(beats) * beatOut;
+        m_info.beatFrames = L.beatOut;           // the count tempo: the song's local tempo at the entry x speed
+        m_info.frames = L.frames;
         m_info.requestedPos = pos;
         m_info.startPos = start;
         m_info.trigger = int(t);
         if (t == Trigger::Play) m_startInfo = m_info;
     }
-    return {int64_t(beats) * beatOut, start};
+    return {L.frames, start};
 }
 
 CountInPlanInfo CountInGenerator::lastPlan() const
@@ -184,19 +321,23 @@ float CountInGenerator::ClickSample(int64_t off, bool accent, float gain, int64_
 
 void CountInGenerator::render(float* dst, int64_t offset, size_t frames) noexcept
 {
-    const int64_t beatOut = std::max<int64_t>(1, m_planBeatFrames.load());
-    const int bpb = std::max(1, m_planBpb.load());
-    const int beats = m_planBeats.load();
+    // A count-in starts at offset 0: it plays the latest plan from then on.
+    if (offset == 0) m_cur = m_pub.load();
+    std::memset(dst, 0, frames * kChannels * sizeof(float));
+    const int c = m_cur.load();
+    if (c < 0) { m_curBeat = -1; return; }
+    const CountInLayout& L = m_slots[c];
     const float gain = m_gain.load();
-    for (size_t i = 0; i < frames; ++i) {
-        const int64_t p = offset + int64_t(i);
-        const int64_t beat = p / beatOut, off = p % beatOut;
-        const float s = ClickSample(off, Accented(int(beat), beats, bpb), gain, beatOut);
-        dst[i * kChannels] = s;
-        dst[i * kChannels + 1] = s;
-    }
     const int64_t end = offset + int64_t(frames);
-    m_curBeat = end >= int64_t(beats) * beatOut ? -1 : int((end > 0 ? end - 1 : 0) / beatOut);
+    for (int k = 0; k < L.n; ++k) {
+        const int64_t a = std::max(offset, L.at[k]), b = std::min(end, L.at[k] + L.clickLen);
+        for (int64_t p = a; p < b; ++p) {
+            const float s = ClickSample(p - L.at[k], L.accent[k], gain, L.beatOut);
+            dst[size_t(p - offset) * kChannels] = s;
+            dst[size_t(p - offset) * kChannels + 1] = s;
+        }
+    }
+    m_curBeat = end >= L.frames ? -1 : clickAt(end > 0 ? end - 1 : 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -268,20 +409,97 @@ void CountIn::setSettings(const CountInSettings& in)
 
 std::string CountInPlanJson()
 {
-    const CountInPlanInfo p = CountIn::Get().generator()->lastPlan();
+    const auto gen = CountIn::Get().generator();
+    const CountInPlanInfo p = gen->lastPlan();
     const char* trig = p.trigger == int(ICountIn::Trigger::Play) ? "play" : p.trigger == int(ICountIn::Trigger::Seek) ? "seek" : "loop-pass";
     char b[640];
     std::snprintf(b, sizeof(b),
                   "{\"enabled\": %s, \"trigger\": \"%s\", \"sampleRate\": %d, \"songBpm\": %.6f, \"speed\": %.6f, "
                   "\"countBpm\": %.6f, \"beats\": %d, \"beatsPerBar\": %d, \"beatFrames\": %lld, \"beatSeconds\": %.9f, "
                   "\"frames\": %lld, \"musicStartOutputFrame\": %lld, \"requestedSourceFrame\": %lld, \"musicStartSourceFrame\": %lld, "
-                  "\"volume\": %d}",
+                  "\"volume\": %d, \"layout\": ",
                   CountIn::Get().settings().enabled ? "true" : "false", trig, kEngineSampleRate, p.bpm, p.speed,
                   p.bpm * p.speed, p.beats, p.beatsPerBar, static_cast<long long>(p.beatFrames),
                   double(p.beatFrames) / kEngineSampleRate, static_cast<long long>(p.frames), static_cast<long long>(p.frames),
                   static_cast<long long>(p.requestedPos), static_cast<long long>(p.startPos), CountIn::Get().settings().volume);
-    return b;
+    return std::string(b) + CountInLayoutJson(gen->layoutFor(p.startPos, p.speed), 0) + "}";
 }
+
+std::string CountInLayoutJson(const CountInLayout& l, int64_t outBase, const std::vector<int64_t>* beatGrid)
+{
+    std::ostringstream j;
+    j.precision(10);
+    const double sr = kEngineSampleRate;
+    j << "{\"entrySourceFrame\": " << l.entry << ", \"speed\": " << l.speed << ", \"periodSourceFrames\": " << l.period
+      << ", \"beatOutputFrames\": " << l.beatOut << ", \"clickFrames\": " << l.clickLen << ", \"beatsPerBar\": " << l.beatsPerBar
+      << ", \"anchorSourceFrame\": " << l.anchor << ", \"entryOnBeat\": " << (l.entryOnBeat ? "true" : "false")
+      << ", \"gridKnown\": " << (l.gridKnown ? "true" : "false") << ", \"countInOutputFrame\": " << outBase
+      << ", \"countInFrames\": " << l.frames << ", \"musicOutputFrame\": " << outBase + l.frames << ", \"clicks\": [";
+    for (int k = 0; k < l.n; ++k) {
+        // Where the grid puts this click in the output: the music's first frame minus the source distance / speed.
+        const double implied = double(l.frames) - (double(l.entry) - l.src[k]) / l.speed;
+        j << (k ? ", " : "") << "{\"outputFrame\": " << outBase + l.at[k] << ", \"sourceFrame\": " << l.src[k]
+          << ", \"gridIndex\": " << l.index[k] << ", \"beatOfBar\": " << l.beatOfBar[k]
+          << ", \"barLine\": " << (l.beatOfBar[k] == 1 ? "true" : "false") << ", \"accent\": " << (l.accent[k] ? "true" : "false")
+          << ", \"gridOffsetMs\": " << (double(l.at[k]) - implied) * 1000.0 / sr;
+        if (beatGrid && l.index[k] >= 0 && l.index[k] < int64_t(beatGrid->size()))
+            j << ", \"detectedBeatFrame\": " << (*beatGrid)[size_t(l.index[k])]
+              << ", \"detectedBeatOffsetMs\": " << (l.src[k] - double((*beatGrid)[size_t(l.index[k])])) * 1000.0 / sr;
+        j << "}";
+    }
+    j << "]}";
+    return j.str();
+}
+
+namespace {
+std::string g_reportPath;
+
+std::string TriggerName(int t)
+{
+    return t == int(ICountIn::Trigger::Play) ? "play" : t == int(ICountIn::Trigger::Seek) ? "seek" : "loop-pass";
+}
+
+void WriteCountInReport()
+{
+    if (g_reportPath.empty()) return;
+    auto& ci = CountIn::Get();
+    const auto gen = ci.generator();
+    const CountInSettings& s = ci.settings();
+    const CountInPlanInfo p = gen->startPlan();
+    std::vector<int64_t> beats, bars;
+    int64_t bar0 = -1;
+    gen->gridSnapshot(beats, bars, bar0);
+    const auto events = AppContext::Get().engine().countInEvents();
+    std::ostringstream j;
+    j.precision(10);
+    j << "{\n  \"sampleRate\": " << kEngineSampleRate << ",\n  \"settings\": {\"enabled\": " << (s.enabled ? "true" : "false")
+      << ", \"length\": \"" << s.lengthLabel() << "\", \"bars\": " << s.bars << ", \"beats\": " << s.beats
+      << ", \"volume\": " << s.volume << ", \"everyPass\": " << (s.everyPass ? "true" : "false")
+      << ", \"alignToBar\": " << (s.alignToBar ? "true" : "false") << "},\n";
+    j << "  \"song\": {\"bpm\": " << gen->bpm() << ", \"periodSourceFrames\": " << gen->beatFramesAt(1.0)
+      << ", \"beatsPerBar\": " << std::max(1, gen->beatsPerBar()) << ", \"barGridIndex0\": " << bar0 << "},\n";
+    j << "  \"startPlan\": {\"trigger\": \"" << TriggerName(p.trigger) << "\", \"requestedSourceFrame\": " << p.requestedPos
+      << ", \"musicStartSourceFrame\": " << p.startPos << ", \"speed\": " << p.speed << ", \"frames\": " << p.frames << "},\n";
+    j << "  \"events\": [\n";
+    for (size_t k = 0; k < events.size(); ++k) {
+        const auto& ev = events[k];
+        const CountInLayout l = gen->layoutFor(ev.sourceFrame, ev.speed);
+        j << "    {\"trigger\": \"" << TriggerName(ev.trigger) << "\", \"engineFrames\": " << ev.frames
+          << ", \"framesMatch\": " << (l.frames == ev.frames ? "true" : "false") << ", \"layout\": " << CountInLayoutJson(l, ev.outputFrame, &beats)
+          << "}" << (k + 1 < events.size() ? ",\n" : "\n");
+    }
+    j << "  ],\n  \"beatGrid\": [";
+    for (size_t i = 0; i < beats.size(); ++i) j << (i ? ", " : "") << beats[i];
+    j << "],\n  \"barLines\": [";
+    for (size_t i = 0; i < bars.size(); ++i) j << (i ? ", " : "") << bars[i];
+    j << "]\n}\n";
+    std::ofstream f(wxString::FromUTF8(g_reportPath).fn_str(), std::ios::binary);
+    f << j.str();
+    Log("count-in: report (%zu count-in(s)) -> %s", events.size(), g_reportPath.c_str());
+}
+} // namespace
+
+void SetCountInReportPath(std::string path) { g_reportPath = std::move(path); }
 
 std::vector<FoundClick> FindCountInClicks(const std::vector<float>& x, int64_t beatFrames, float gain)
 {
@@ -312,36 +530,40 @@ std::vector<FoundClick> FindCountInClicks(const std::vector<float>& x, int64_t b
 
 void LogCountInPlan(const char* what, bool start)
 {
+    if (start) WriteCountInReport();
     if (!CountIn::Get().settings().enabled) return;
     const auto gen = CountIn::Get().generator();
     const CountInPlanInfo p = start ? gen->startPlan() : gen->lastPlan();
     if (p.beats <= 0) return;
-    std::string clicks;
-    for (int i = 0; i < p.beats; ++i) clicks += (i ? "," : "") + std::to_string(int64_t(i) * p.beatFrames);
-    std::string acc;
-    for (int i = 0; i < p.beats; ++i)
-        if (CountInGenerator::Accented(i, p.beats, p.beatsPerBar)) acc += (acc.empty() ? "" : ",") + std::to_string(i + 1);
-    Log("count-in: %s: %d clicks, beat %lld frames = %.6f s (%.3f BPM = song %.3f BPM x speed %.3f), %d/4, accented click(s) %s; "
-        "clicks at output frames %s; music at output frame %lld = source frame %lld (asked %lld)",
-        what, p.beats, static_cast<long long>(p.beatFrames), double(p.beatFrames) / kEngineSampleRate,
-        60.0 * kEngineSampleRate / double(p.beatFrames), p.bpm, p.speed, p.beatsPerBar, acc.empty() ? "none" : acc.c_str(), clicks.c_str(),
-        static_cast<long long>(p.frames), static_cast<long long>(p.startPos), static_cast<long long>(p.requestedPos));
+    auto describe = [](const CountInLayout& l, int64_t base) {
+        std::string clicks, acc, bob;
+        for (int i = 0; i < l.n; ++i) {
+            clicks += (i ? "," : "") + std::to_string(base + l.at[i]);
+            bob += (i ? "," : "") + std::to_string(l.beatOfBar[i]);
+            if (l.accent[i]) acc += (acc.empty() ? "" : ",") + std::to_string(i + 1);
+        }
+        return std::array<std::string, 3>{clicks, acc.empty() ? std::string("none") : acc, bob};
+    };
+    const CountInLayout l = gen->layoutFor(p.startPos, p.speed);
+    const auto d = describe(l, 0);
+    Log("count-in: %s: %d clicks, beat %lld frames = %.6f s (%.3f BPM = song %.3f BPM x speed %.3f), %d/4, accented click(s) %s "
+        "(beats of the bar %s); clicks at output frames %s; music at output frame %lld = source frame %lld (asked %lld, %s)",
+        what, l.n, static_cast<long long>(l.beatOut), double(l.beatOut) / kEngineSampleRate,
+        60.0 * kEngineSampleRate / double(l.beatOut), p.bpm, p.speed, p.beatsPerBar, d[1].c_str(), d[2].c_str(), d[0].c_str(),
+        static_cast<long long>(l.frames), static_cast<long long>(p.startPos), static_cast<long long>(p.requestedPos),
+        l.entryOnBeat ? "on a beat" : "between beats");
     if (!start) return;
     // Every count-in the render played (start, seeks while playing, loop passes), where it is in the output.
     const auto events = AppContext::Get().engine().countInEvents();
     for (size_t k = 0; k < events.size(); ++k) {
         const auto& ev = events[k];
-        const int64_t bf = gen->beatFramesAt(ev.speed);
-        const int n = int(ev.frames / std::max<int64_t>(1, bf));
-        std::string evAcc;
-        for (int i = 0; i < n; ++i)
-            if (CountInGenerator::Accented(i, n, p.beatsPerBar)) evAcc += (evAcc.empty() ? "" : ",") + std::to_string(i + 1);
-        const char* trig = ev.trigger == int(ICountIn::Trigger::Play) ? "play" : ev.trigger == int(ICountIn::Trigger::Seek) ? "seek" : "loop pass";
-        Log("count-in: %s: count-in %zu (%s) at output frame %lld: %d clicks every %lld frames (%.3f BPM = song %.3f BPM x speed %.3f), "
-            "accented click(s) %s; music at output frame %lld = source frame %lld%s",
-            what, k + 1, trig, static_cast<long long>(ev.outputFrame), n, static_cast<long long>(bf), 60.0 * kEngineSampleRate / double(bf),
-            p.bpm, ev.speed, evAcc.empty() ? "none" : evAcc.c_str(), static_cast<long long>(ev.outputFrame + ev.frames),
-            static_cast<long long>(ev.sourceFrame),
+        const CountInLayout e = gen->layoutFor(ev.sourceFrame, ev.speed);
+        const auto de = describe(e, ev.outputFrame);
+        Log("count-in: %s: count-in %zu (%s) at output frame %lld: %d clicks (%.3f BPM = song %.3f BPM x speed %.3f) at %s, "
+            "accented click(s) %s (beats %s); music at output frame %lld = source frame %lld%s",
+            what, k + 1, TriggerName(ev.trigger).c_str(), static_cast<long long>(ev.outputFrame), e.n,
+            60.0 * kEngineSampleRate / double(e.beatOut), p.bpm, ev.speed, de[0].c_str(), de[1].c_str(), de[2].c_str(),
+            static_cast<long long>(ev.outputFrame + ev.frames), static_cast<long long>(ev.sourceFrame),
             k > 0 && ev.speed != events[0].speed && ev.trigger == int(ICountIn::Trigger::LoopPass)
                 ? " (speed from the song's loop trainer speed-up; --trainer off holds the speed)" : "");
     }

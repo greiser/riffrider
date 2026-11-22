@@ -87,7 +87,8 @@ void CountInControls::refreshTransport()
         tip = wxString::Format("Count-in on: %s at %s before playback. Click to turn it off (C); the arrow opens the settings.",
                                wxString::FromUTF8(s.lengthLabel()), tempo);
     else
-        tip = "Count-in before playback (C): clicks at the song tempo, at your practice speed. The arrow opens the settings.";
+        tip = "Count-in before playback (C): clicks on the song's own beats, at your practice speed, beat 1 of each bar accented. "
+              "The arrow opens the settings.";
     m_transport->setCountIn(s.enabled, counting, label, tip);
 }
 
@@ -104,8 +105,7 @@ void CountInControls::tick()
         // (integration) The beat being HEARD: with render-ahead the clicks are generated up to the FIFO
         // target (60 ms) before the device plays them, so the generator's own beat would run ahead.
         const int64_t heard = engine.countInHeard();
-        const int64_t beatOut = gen->lastPlan().beatFrames;
-        beat = heard >= 0 && beatOut > 0 ? std::min(int((heard > 0 ? heard - 1 : 0) / beatOut), std::max(1, gen->beats()) - 1) : -1;
+        beat = heard >= 0 ? std::min(gen->clickAt(heard > 0 ? heard - 1 : 0), std::max(1, gen->beats()) - 1) : -1;
     }
     // A live countdown only while playing (a paused count-in is dropped).
     if (beat >= 0 && !engine.isPlaying() && engine.countInRemaining() > 0) beat = -1;
@@ -122,7 +122,6 @@ void CountInControls::paintOverlay(wxDC& dc, const wxRect& area)
     const int beat = m_lastBeat;                    // what tick() showed on the transport too
     if (beat < 0 || area.IsEmpty()) return;
     const int beats = std::max(1, gen->beats());
-    const int bpb = std::max(1, gen->beatsPerBar());
     std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
     if (!gc) return;
 
@@ -131,9 +130,9 @@ void CountInControls::paintOverlay(wxDC& dc, const wxRect& area)
     const int w = std::max(m_wave->FromDIP(240), dotsW + m_wave->FromDIP(56));
     const int h = m_wave->FromDIP(176);
     const wxRect card(area.x + (area.width - w) / 2, area.y + (area.height - h) / 2, w, h);
-    // Beats of the bar counted back from the music, which enters on beat 1 (3 beats in 4/4: 2 3 4).
-    auto beatOfBar = [&](int i) { return ((i - beats) % bpb + bpb) % bpb; };
-    const bool accent = CountInGenerator::Accented(beat, beats, bpb);
+    // Each click's beat of the bar on the song's own bar grid (entering on beat 3 in 4/4, 1 bar: 3 4 1 2).
+    auto beatOfBar = [&](int i) { return gen->clickBeatOfBar(i) - 1; };
+    const bool accent = gen->clickAccent(beat);
     const ui::Rgb tone = accent ? ui::pal::loop : ui::pal::accent;
     ui::FillRoundRect(gc.get(), card, m_wave->FromDIP(16), ui::C(ui::pal::bg1, 248), ui::C(tone, 220), m_wave->FromDIP(2));
 
@@ -209,9 +208,10 @@ ui::Popover* CountInControls::showSettings(wxWindow* anchor)
     v->Add(every, 0, wxLEFT | wxRIGHT, pad);
     v->AddSpacer(p->FromDIP(8));
     auto* align = new ui::Switch(p, wxID_ANY, "Start on the nearest bar line");
-    align->SetToolTip("Starting in the middle of a bar: begin on the closest downbeat instead, so the count lands on beat 1. "
-                     "When this is off, playback starts on the beat at or just before where you started, so nothing is "
-                     "skipped and the song stays in time with the clicks.");
+    align->SetToolTip("Starting in the middle of a bar: begin on the closest downbeat instead, so the music comes in on beat 1. "
+                     "When this is off, the music comes in exactly where you start, on a beat or between beats; the clicks "
+                     "are the song's own beats before that point, so they stay in time with the song, and the accent is on "
+                     "the song's beat 1. A beat less than 40 ms before your start is not clicked.");
     v->Add(align, 0, wxLEFT | wxRIGHT, pad);
     v->AddSpacer(p->FromDIP(10));
     auto* note = new ui::Caption(p, "", ui::pal::text3, ui::Type::Small);
@@ -232,7 +232,7 @@ ui::Popover* CountInControls::showSettings(wxWindow* anchor)
         auto gen = CountIn::Get().generator();
         const double sp = AppContext::Get().engine().speed(), bpm = gen->bpm();
         const int bpb = m_loop->analysisReady() ? m_loop->analysis().beatsPerBar : 4;
-        note->SetLabel(wxString::Format("%d clicks at %.0f BPM: the song's %.0f BPM at %.0f%% speed, %d/4.\nBeat 1 is accented, counted back from where the music comes in.",
+        note->SetLabel(wxString::Format("%d clicks at %.0f BPM: the song's %.0f BPM at %.0f%% speed, %d/4.\nThe clicks are the song's beats before your start; its beat 1 is accented.",
                                         s.totalBeats(bpb), bpm * sp, bpm, sp * 100, bpb));
         p->Layout();
     };
