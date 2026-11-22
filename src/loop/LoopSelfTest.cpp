@@ -214,6 +214,27 @@ int RunLoopSelfTest(LoopControls& L)
         T.drag(wave, T.x(bars[20]) + 4, T.x(bars[21]) - 4, wy, true);
         T.check(L.enabled() && L.loopA() == la && L.loopB() == lb && wave->hasSelection() && wave->selectionStart() > bars[20],
                 "Ctrl+drag highlights without moving the loop", L.loopA(), la);
+        // round 9 loop-feel i3: that highlight is an edit selection made while the loop was on, so L off / L on
+        // brings the same loop back and keeps the highlight (it never replaces the loop)
+        {
+            const int64_t sa = wave->selectionStart(), sb = wave->selectionEnd();
+            T.key('L');
+            T.check(!L.enabled() && L.loopA() == la && wave->hasSelection() && wave->selectionStart() == sa && wave->selectionEnd() == sb,
+                    "L off keeps a Ctrl+drag highlight", wave->selectionStart(), sa);
+            T.key('L');
+            T.check(L.enabled() && L.loopA() == la && L.loopB() == lb && wave->hasSelection() && wave->selectionStart() == sa &&
+                        wave->selectionEnd() == sb && L.lastOn() == LoopControls::LastOn::Restored && !wave->toastText().empty(),
+                    "L on after a Ctrl+drag highlight brings the loop back (highlight kept, a note says so)", L.loopA(), la);
+            // a highlight made while the loop is off is newer: L loops it
+            T.key('L');
+            T.drag(wave, T.x(bars[22]) + 4, T.x(bars[23]) - 4, wy);
+            const int64_t na = wave->selectionStart(), nb = wave->selectionEnd();
+            T.key('L');
+            T.check(L.enabled() && L.loopA() == na && L.loopB() == nb && L.lastOn() == LoopControls::LastOn::Highlight,
+                    "a highlight made while the loop is off: L loops exactly it", L.loopA(), na);
+            L.setRegion(la, lb, true);
+            wave->setSelection(sa, sb);
+        }
         const wxRect chip = wave->loopChipRect();
         T.check(!chip.IsEmpty(), "a highlight that is not the loop shows the Loop this chip", chip.width, 1);
         if (!chip.IsEmpty()) {

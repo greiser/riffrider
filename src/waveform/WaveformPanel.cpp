@@ -1917,7 +1917,7 @@ wxString WaveformPanel::defaultTip() const
 {
     // What a drag does depends on the loop: said here, where the user drags.
     const wxString drag = m_linkLoop ? "Drag: loop exactly the part you drag (Link is on; Ctrl+drag: highlight only)"
-                          : m_loopOn ? "Drag: the loop moves to the part you drag (Ctrl+drag: highlight only, the loop stays). Drag its edges to resize it, its grip on the ruler to move it"
+                          : m_loopOn ? "Drag: the loop moves to the part you drag (Ctrl+drag: highlight only, the loop stays, also through L off / on). Drag its edges to resize it, its grip on the ruler to move it"
                                      : "Drag: highlight a part, then click Loop this (or press L) to loop exactly it";
     return drag + "\nShift+click extends  |  Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  "
                   "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum";
@@ -2231,8 +2231,11 @@ void WaveformPanel::OnMouseUp(wxMouseEvent& e)
                 onRangeSelected(m_selA, m_selB);
                 if (follows && m_loopOn)
                     showToast(wxString::FromUTF8("The loop moved to your highlight  \xC2\xB7  Ctrl+drag highlights without moving it"));
-            } else if (!AppContext::Get().engine().isPlaying() && onSeek) {
-                onSeek(m_selA);   // the cursor goes to the selection start (as in audio editors), so Space plays it
+            } else {
+                if (m_loopOn && !m_linkLoop)   // round 9 loop-feel i3: say how this highlight and the loop relate
+                    showToast(wxString::FromUTF8("Highlight only: the loop stays, also through L off / on  \xC2\xB7  Loop this loops the highlight"), 3500);
+                if (!AppContext::Get().engine().isPlaying() && onSeek)
+                    onSeek(m_selA);   // the cursor goes to the selection start (as in audio editors), so Space plays it
             }
         }
     } else if (d == Drag::RulerPan && !moved) {

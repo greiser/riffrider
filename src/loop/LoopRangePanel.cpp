@@ -243,8 +243,9 @@ LoopRangePanel::LoopRangePanel(wxWindow* parent, LoopControls* loop) : wxPanel(p
     m_loopBtn->setAccent(ui::C(ui::pal::loop));
     m_loopBtn->setHeight(FromDIP(28));
     m_loopBtn->setIconSize(FromDIP(14));
-    m_loopBtn->SetToolTip("Loop on/off (L). Turning it on with part of the waveform highlighted loops exactly the highlight; "
-                          "with nothing highlighted and no loop yet it loops the bar under the playhead. While the loop is on, "
+    m_loopBtn->SetToolTip("Loop on/off (L). Turning it on loops exactly a part you highlighted while the loop was off; "
+                          "otherwise it brings the last loop back (a highlight made with Ctrl+drag stays for editing). "
+                          "With nothing highlighted and no loop yet it loops the bar under the playhead. While the loop is on, "
                           "dragging a new part on the waveform moves the loop there (Ctrl+drag: highlight only).");
     head->Add(m_loopBtn, 0, wxALIGN_CENTER_VERTICAL);
     m_toolsBtn = new ui::Button(this, wxID_ANY, "Loop tools", ui::Icon::None, ui::Button::Kind::Secondary);

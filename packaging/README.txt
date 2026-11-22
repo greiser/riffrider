@@ -51,7 +51,11 @@ Getting started
   an edge always follows a small drag and is never pulled back to where it
   started.
 - L turns the loop off and on. A loop that is off is not drawn, so the
-  waveform looks as usual; press L again to bring it back.
+  waveform looks as usual; press L again to bring it back. A part you
+  highlighted with Ctrl+drag while the loop was on stays highlighted and
+  never replaces the loop (a short note says so); click "Loop this" on it
+  to loop it. Only a part you highlight while the loop is off becomes the
+  loop when you press L.
 - For exact start and end times and the list of sections, open the Loop &
   sections panel (button at the top right, or Ctrl+R); it starts hidden to
   give the waveform room.

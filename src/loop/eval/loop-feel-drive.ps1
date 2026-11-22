@@ -13,7 +13,7 @@ param(
     [Parameter(Mandatory)] [string]$Out,
     [string]$Prefix = "B",
     [switch]$Reference,          # the 5999bbf build: no chip / live report; L is the loop step
-    [string]$Tasks = "T1,T2,T3,T4,T5,T6,P,H"
+    [string]$Tasks = "T1,T2,T3,T4,X2,T5,T6,P,H"
 )
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -63,7 +63,21 @@ if (-not $Reference) { $appArgs += @("--loop-live-report", $live) } else { $appA
 $proc = Start-Process -FilePath $Exe -ArgumentList $appArgs -PassThru
 $steps = [System.Collections.ArrayList]::new()
 
-function State { if ($Reference) { return $null }; for ($i = 0; $i -lt 40; ++$i) { try { return Get-Content $live -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Start-Sleep -Milliseconds 50 } }; $null }
+# The live report carries wallMs (when the app wrote it); State waits for one written after the last input, so a step
+# never reads the state from before its own action on a loaded machine (up to 4 s, then the newest there is).
+$script:lastInput = 0
+function NowMs { [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+function Touch { $script:lastInput = NowMs }
+function State {
+    if ($Reference) { return $null }
+    $t0 = NowMs; $s = $null
+    while ($true) {
+        try { $s = Get-Content $live -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $s = $null }
+        if ($s -and (-not $s.wallMs -or [int64]$s.wallMs -ge $script:lastInput + 30)) { return $s }
+        if ((NowMs) - $t0 -gt 4000) { return $s }
+        Start-Sleep -Milliseconds 40
+    }
+}
 function Front {
     [U]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [U]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)   # Alt, so the foreground lock lets go
     [U]::SetForegroundWindow($script:hwnd) | Out-Null
@@ -81,21 +95,25 @@ function Shot([string]$name) {
     $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
     $file
 }
-function MoveTo([int]$x, [int]$y) { [U]::SetCursorPos($x, $y) | Out-Null; [U]::mouse_event(0x0001, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }
-function Down { [U]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }
-function Up { [U]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }
+function MoveTo([int]$x, [int]$y) { [U]::SetCursorPos($x, $y) | Out-Null; [U]::mouse_event(0x0001, 0, 0, 0, [UIntPtr]::Zero); Touch; Start-Sleep -Milliseconds 40 }
+function Down { [U]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero); Touch; Start-Sleep -Milliseconds 40 }
+function Up { [U]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero); Touch; Start-Sleep -Milliseconds 60 }
 function Click([int]$x, [int]$y) { MoveTo $x $y; Down; Up }
 function Key([byte]$vk, [switch]$Ctrl) {
     if ($Ctrl) { [U]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero) }
     [U]::keybd_event($vk, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 30; [U]::keybd_event($vk, 0, 2, [UIntPtr]::Zero)
     if ($Ctrl) { [U]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero) }
+    Touch
     Start-Sleep -Milliseconds 150
 }
 # drag with the button held (absolute moves in small steps so the app sees a drag); -Hold leaves the button down
-function Drag([int]$x0, [int]$y0, [int]$x1, [int]$y1, [int]$n = 12, [switch]$Hold) {
-    MoveTo $x0 $y0; Down
+function Drag([int]$x0, [int]$y0, [int]$x1, [int]$y1, [int]$n = 12, [switch]$Hold, [switch]$Ctrl) {
+    MoveTo $x0 $y0
+    if ($Ctrl) { [U]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }   # Ctrl held through the drag
+    Down
     for ($k = 1; $k -le $n; ++$k) { MoveTo ([int]($x0 + ($x1 - $x0) * $k / $n)) ([int]($y0 + ($y1 - $y0) * $k / $n)) }
     if (-not $Hold) { Up }
+    if ($Ctrl) { [U]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }
 }
 function Step([string]$task, [string]$kind, [string]$what) {
     $s = State
@@ -204,6 +222,31 @@ if ($T -contains "T4") {
     $result.tasks.T4 = [ordered]@{ steps = 2; actions = "L, L"; offOn = $off.loop.on; offDrawn = $off.loop.drawn; offPlaying = $off.playing;
         backOn = $s.loop.on; same = ($s.loop.a -eq $s0.loop.a -and $s.loop.b -eq $s0.loop.b); playing = $s.playing;
         playheadInside = ($s.playhead -ge $s.loop.a -and $s.playhead -le $s.loop.b) }
+}
+if ($T -contains "X2") {
+    # Round 9 loop-feel i3: with the loop on (and playing), Ctrl+drag a separate highlight 1:30-1:35 (an edit selection),
+    # then L off and L on: the loop must come back unchanged and the highlight must stay. Steps are part of T4's images.
+    $s0 = State
+    if (-not $s0.playing) { Key 0x20; Start-Sleep -Milliseconds 300; $s0 = State }
+    Drag (XAt 90) $laneY (XAt 95) $laneY -Ctrl
+    Start-Sleep -Milliseconds 300
+    Park
+    Step "T4" "Ctrl+drag" "Ctrl+dragged 1:30-1:35 while the loop plays: highlight only, the loop stays"
+    $hl = State
+    Key 0x4C; Start-Sleep -Milliseconds 300
+    Step "T4" "key L" "loop off with the separate highlight shown"
+    $off = State
+    Start-Sleep -Seconds 1
+    Key 0x4C; Start-Sleep -Milliseconds 300
+    Step "T4" "key L" "loop on again: the same loop, the highlight kept"
+    $on = State
+    $result.tasks.X2 = [ordered]@{ steps = 3; actions = "Ctrl+drag, L, L"; loopBefore = @($s0.loop.a, $s0.loop.b, $s0.loop.on);
+        loopAfterCtrlDrag = @($hl.loop.a, $hl.loop.b, $hl.loop.on); selAfterCtrlDrag = @($hl.selection.a, $hl.selection.b); ctrlDragToast = $hl.toast;
+        offLoop = @($off.loop.a, $off.loop.b, $off.loop.on, $off.loop.drawn); offSel = @($off.selection.has, $off.selection.a, $off.selection.b); offPlaying = $off.playing;
+        onLoop = @($on.loop.a, $on.loop.b, $on.loop.on); onSel = @($on.selection.has, $on.selection.a, $on.selection.b); lastTurnOn = $on.lastTurnOn;
+        oldLoopBack = ($on.loop.a -eq $s0.loop.a -and $on.loop.b -eq $s0.loop.b -and $on.loop.on);
+        highlightKept = ($on.selection.a -eq $hl.selection.a -and $on.selection.b -eq $hl.selection.b); toast = $on.toast;
+        playheadInside = ($on.playhead -ge $on.loop.a -and $on.playhead -le $on.loop.b); playing = $on.playing }
 }
 if ($T -contains "T5") {
     Key 0x1B

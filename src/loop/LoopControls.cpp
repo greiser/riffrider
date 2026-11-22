@@ -19,6 +19,7 @@
 #include <wx/textctrl.h>
 #include <wx/utils.h>
 #include <wx/filefn.h>
+#include <wx/time.h>
 
 #include <algorithm>
 #include <cctype>
@@ -534,10 +535,10 @@ void LoopControls::setRegion(int64_t a, int64_t b, bool enable)
                             m_wave->selectionEnd() == m_b && (a != m_a || b != m_b);
     m_a = a;
     m_b = b;
-    m_selSerialSeen = m_wave->selectionSerial();   // a selection made before this loop is not newer than it
     m_ctrl->setRegion(a, b);
     m_ctrl->setEnabled(enable && b > a);
     if (selFollows) m_wave->setSelection(a, b);
+    m_selSerialSeen = m_wave->selectionSerial();   // a selection made before this loop is not newer than it
     sync();
 }
 
@@ -568,6 +569,20 @@ bool LoopControls::loopHighlight(bool play)
     if (play && !engine.isPlaying()) engine.play();
     scheduleSave();
     return true;
+}
+
+bool LoopControls::highlightNewerThanLoop() const
+{
+    return m_wave->hasSelection() && m_wave->selectionSerial() > m_selSerialSeen;
+}
+
+wxString LoopControls::fmtRange(int64_t a, int64_t b) const
+{
+    auto t = [](int64_t f) {
+        const int64_t ms = (f * 1000 + kEngineSampleRate / 2) / kEngineSampleRate;
+        return wxString::Format("%lld:%02lld.%03lld", (long long)(ms / 60000), (long long)(ms / 1000 % 60), (long long)(ms % 1000));
+    };
+    return t(a) + wxString::FromUTF8("\xE2\x80\x93") + t(b);
 }
 
 int LoopControls::edgeInsidePx(int widthPx) const
@@ -604,23 +619,42 @@ int LoopControls::loopHitX(int x, int xa, int xb, bool moveZone) const
 
 void LoopControls::setEnabled(bool on)
 {
-    // Turning the loop on while part of the waveform is highlighted loops exactly what is highlighted
-    // (no grid snap; the zero-cross refinement only when it is switched on): the visible highlight
-    // wins over a loop that is off (and so not drawn). Turning it off keeps the region (and the
-    // highlight, so L brings back the same loop).
-    if (on && m_wave->hasSelection() && loopHighlight(false)) { m_selHiddenWithLoop = false; return; }
+    // Turning the loop on loops exactly the highlight (no grid snap; the zero-cross refinement only when it is
+    // switched on) when that highlight is NEWER than the loop: made after the loop last changed or was turned off,
+    // or there is no loop yet. A highlight made while the loop was on (Ctrl+drag: highlight only, the loop stays)
+    // is an edit selection: L off / L on then brings the same loop back and keeps that highlight (round 9
+    // loop-feel i3; "Loop this" on it makes it the loop).
+    if (on && m_wave->hasSelection() && (!hasRegion() || (!enabled() && highlightNewerThanLoop()))) {
+        const bool replaced = hasRegion() && !enabled();
+        const int64_t oldA = m_a, oldB = m_b;
+        if (loopHighlight(false)) {
+            m_selHiddenWithLoop = false;
+            m_lastOn = LastOn::Highlight;
+            if (replaced && (oldA != m_a || oldB != m_b))
+                m_wave->showToast(wxString::FromUTF8("Looping your highlight  \xC2\xB7  it replaced the loop ") + fmtRange(oldA, oldB), 4000);
+            return;
+        }
+    }
     // Off: the waveform looks as if there were no loop, so the highlight that was the loop goes too (L brings
     // both back exactly).
     if (!on && enabled() && hasRegion() && m_wave->hasSelection() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b) {
         m_wave->clearSelection();
         m_selHiddenWithLoop = true;
     }
+    if (!on && enabled()) m_selSerialSeen = m_wave->selectionSerial();   // a highlight already shown is not newer
+    const bool keptHighlight = on && !enabled() && hasRegion() && m_wave->hasSelection() &&
+                               (m_wave->selectionStart() != m_a || m_wave->selectionEnd() != m_b);
     if (on && !hasRegion()) {
         // Nothing selected yet: loop the bar under the playhead.
         loopCurrentBar(1);
+        m_lastOn = LastOn::Bar;
         return;
     }
+    if (on) m_lastOn = LastOn::Restored;
     m_ctrl->setEnabled(on && hasRegion());
+    if (keptHighlight)
+        m_wave->showToast(wxString::FromUTF8("Loop back on: ") + fmtRange(m_a, m_b) +
+                              wxString::FromUTF8("  \xC2\xB7  your highlight stays (Loop this loops it)"), 4000);
     if (on) m_ctrl->resetPasses();
     if (on && m_selHiddenWithLoop && hasRegion() && !m_wave->hasSelection()) m_wave->setSelection(m_a, m_b);
     if (on) m_selHiddenWithLoop = false;
@@ -1349,10 +1383,16 @@ std::string LoopControls::liveStateJson() const
                   (long long)m_b, m_ctrl->passes());
     j += b;
     const bool sel = m_wave->hasSelection();
-    std::snprintf(b, sizeof b, "  \"selection\": {\"has\": %s, \"a\": %lld, \"b\": %lld, \"isLoop\": %s},\n", sel ? "true" : "false",
-                  (long long)(sel ? m_wave->selectionStart() : 0), (long long)(sel ? m_wave->selectionEnd() : 0),
-                  sel && hasRegion() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b ? "true" : "false");
+    std::snprintf(b, sizeof b, "  \"selection\": {\"has\": %s, \"a\": %lld, \"b\": %lld, \"isLoop\": %s, \"newerThanLoop\": %s},\n",
+                  sel ? "true" : "false", (long long)(sel ? m_wave->selectionStart() : 0), (long long)(sel ? m_wave->selectionEnd() : 0),
+                  sel && hasRegion() && m_wave->selectionStart() == m_a && m_wave->selectionEnd() == m_b ? "true" : "false",
+                  highlightNewerThanLoop() ? "true" : "false");
     j += b;
+    {
+        // what turning the loop on did last (round 9 loop-feel i3): "highlight", "restored", "bar" or "none"
+        static const char* kOn[] = {"none", "highlight", "restored", "bar"};
+        j += std::string("  \"lastTurnOn\": \"") + kOn[int(m_lastOn)] + "\",\n";
+    }
     std::snprintf(b, sizeof b, "  \"link\": %s,\n  \"snapOn\": %s,\n  \"zeroCross\": %s,\n  \"sections\": %zu,\n",
                   m_wave->selectionLinkedToLoop() ? "true" : "false", m_snapOn ? "true" : "false", zeroCross() ? "true" : "false",
                   m_state.sections.size());
@@ -1409,7 +1449,12 @@ void LoopControls::writeLiveReport()
 {
     if (m_livePath.empty()) return;
     std::string s = liveStateJson();
-    if (s == m_liveLast) return;
+    // Round 9 loop-feel i3: "wallMs" (Unix ms when written) lets a driver wait for a report written after its input
+    // (input is handled before the timer that writes this); unchanged state is rewritten at most every 200 ms.
+    const long long now = wxGetUTCTimeMillis().GetValue();
+    if (s == m_liveLast && now - m_liveWallMs < 200) return;
+    std::string body = s;
+    s.insert(2, "  \"wallMs\": " + std::to_string(now) + ",\n");
     const wxString path = wxString::FromUTF8(m_livePath), tmp = path + ".tmp";
     FILE* f = nullptr;
 #ifdef _WIN32
@@ -1420,7 +1465,7 @@ void LoopControls::writeLiveReport()
     if (!f) return;
     const bool ok = std::fwrite(s.data(), 1, s.size(), f) == s.size();
     std::fclose(f);
-    if (ok && wxRenameFile(tmp, path, true)) m_liveLast = std::move(s);
+    if (ok && wxRenameFile(tmp, path, true)) { m_liveLast = std::move(body); m_liveWallMs = now; }
 }
 
 void LoopControls::onCharHook(wxKeyEvent& e)

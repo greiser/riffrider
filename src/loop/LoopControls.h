@@ -72,6 +72,12 @@ public:
     // is on), and turn the loop on; `play` also starts playback at its start (the "Loop this" chip).
     // False when there is no highlight of at least 50 ms.
     bool loopHighlight(bool play);
+    // Round 9 loop-feel i3: the highlight was made after the loop last changed or was turned off (so L on loops it);
+    // a highlight made while the loop was on (Ctrl+drag) is not, and L off / on brings the loop back instead.
+    bool highlightNewerThanLoop() const;
+    // What the last turn-on did: none yet, looped the highlight, brought the loop back, looped the bar (live report).
+    enum class LastOn { None, Highlight, Restored, Bar };
+    LastOn lastOn() const { return m_lastOn; }
     // What a press at client x of the waveform / lane grabs of a loop drawn from xa to xb: WaveformPanel::LoopHit
     // (start / end edge within kEdgeTolDip outside and up to a quarter of the loop inside, else move when
     // `moveZone`). The same tolerances on the waveform and on the bar ruler.
@@ -294,7 +300,9 @@ private:
     bool m_edgeDrag = false;
     bool m_edgeDragB = false;
     bool m_edgeDragSel = false;       // the edit selection matched the loop when the edge drag began: it follows
-    uint64_t m_selSerialSeen = 0;     // waveform selection serial when the loop last changed
+    uint64_t m_selSerialSeen = 0;     // waveform selection serial when the loop last changed or was turned off
+    LastOn m_lastOn = LastOn::None;
+    wxString fmtRange(int64_t a, int64_t b) const;   // "1:00.071-1:03.952" for messages
     bool m_moveDrag = false, m_movePending = false;   // drag of the whole loop on the waveform's ruler
     int m_moveDownX = 0;
     int64_t m_moveDownFrame = 0, m_moveOrigA = 0, m_moveOrigB = 0;
@@ -304,6 +312,7 @@ private:
     int64_t m_edgeGrab = 0;           // edge frame minus the frame under the pointer when the edge was grabbed
     bool m_selHiddenWithLoop = false;  // L turned the loop off and took its highlight along: L on brings it back
     std::string m_livePath, m_liveLast;
+    long long m_liveWallMs = 0;
     void writeLiveReport();
     NudgeStep m_nudgeStep = NudgeStep::Ms10;
     int m_lastEdited = -1;
