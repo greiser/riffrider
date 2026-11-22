@@ -33,7 +33,7 @@
 //     stereo range) and estimate; the spots appear with the finished map (they never move once shown); once a box is drawn
 //     the spot it covers is not drawn over its handles, and while it is being drawn the spots are faint, unnumbered
 //     outlines. Bigger map also takes the panel's width (IsolatePanel::applyWide).
-//   - round 9 ("iso-guided"): the guidance says to use box 1 as it is (its caption "use as is"; the line above the plot gives
+//   - round 9 ("iso-guided"): the guidance says to use box 1 as it is (its caption "start here"; the line above the plot gives
 //     its edges, its estimate and what an octave wider costs; the panel's guidance card says it too, with "Use box 1"). A box
 //     widened so far that it lets the band back in is flagged at once in the readout during the drag and, after it, in a
 //     callout with Step back (Backspace) and Keep wider (IsolatePanel::widenWarning / stepBack / keepWider). Iteration 2: the

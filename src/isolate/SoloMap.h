@@ -137,12 +137,26 @@ bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double pa
 // Round 9 iteration 2: the same gain by the UNsharpened learned share (plainG; the rest is the mix less it). The widening
 // warning weighs it with the readout's own (IsolatePanel.cpp, kWarnPlainW): where the two disagree the trees are unsure.
 // False without it (a map from the guitar stem has no separate plain share).
-bool EstimateRegionGainPlain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb);
+// Iteration 3: keepDb = the guitar kept by that share (dB of its total), mixDb = the mix power in the region (dB of the
+// loop's): the widening warning also weighs how much more mix a wider box takes than guitar (IsolatePanel.cpp kWarnShareDb).
+bool EstimateRegionGainPlain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb,
+                             double* keepDb = nullptr, double* mixDb = nullptr);
 // Round 9 iteration 2: what the guidance may call "keeps its tone". On the 13 eval excerpts the readout's keep for box 1
 // read about 1.5 dB above the true one (mean -7.9 against -8.7 dB, up to 3 dB), so only a box estimated at this or better
 // is said to keep the tone (its true keep was -6.7 dB or better on all three that qualified); the rest are said to keep
 // the notes, a little thinner.
 inline constexpr double kGuideToneKeepDb = -7.5;
+// Round 9 iteration 3: ONE wording of the guitar a box keeps, for the guidance card, the guidance line over the map and
+// the live readout (iteration 2's readout judged by -9 dB while the card judged by kGuideToneKeepDb, so the same box 1 was
+// "a little thin: widen it" in the readout and "use it as it is" on the card). Below kThinKeepDb a box is thin (most of the
+// guitar's tone is outside it); between the two it keeps the guitar's notes, a little thinner, and nothing tells the player
+// to widen it (widening is what let the band back in).
+inline constexpr double kThinKeepDb = -12.0;
+enum class ToneKept { Full, Notes, Thin };
+inline ToneKept ToneOf(double keepDb) { return keepDb >= kGuideToneKeepDb ? ToneKept::Full : keepDb >= kThinKeepDb ? ToneKept::Notes : ToneKept::Thin; }
+// The live readout's isolation estimate was this many dB off the true gain on average on the 13 eval excerpts (3.8 dB,
+// results/fit_eval.md): the guidance gives its numbers as estimates that can be this far off.
+inline constexpr double kEstimateErrDb = 4.0;
 // The spot search (exposed for the self-test): fills m.spots from m.spotG / m.spotR.
 void FindSpots(SoloMap& m);
 // The no-model highlight as displayed (iteration 3): `share` stretched by its quantiles over m's visible cells.

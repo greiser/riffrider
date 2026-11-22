@@ -188,12 +188,15 @@ public:
         int spot = -1;                // it is that numbered spot (0 = box 1)
         double plainDb = 0;
         bool hasPlain = false;
+        double plainKeepDb = 0, mixDb = 0;   // iteration 3: the guitar kept by the plain share, the mix power in it (dB)
     };
     const StepRef& stepRef() const { return m_ref; }
     // True when the region widens the anchor (wider, and covers most of it) and the warning's score reaches its threshold
     // (IsolatePanel.cpp, kWarnScoreDb): it lets the band back in. nowGainDb / nowKeepDb: the region's estimate; score /
-    // threshold: the warning's (dB, for the report).
-    bool widenWarning(double* nowGainDb = nullptr, double* nowKeepDb = nullptr, double* score = nullptr, double* threshold = nullptr) const;
+    // threshold: the warning's (dB, for the report); shareScore: iteration 3's second witness (more mix than guitar, dB).
+    static constexpr double kWarnShareDb = 0.46;   // iteration 3: the warning's second witness (IsolatePanel.cpp)
+    bool widenWarning(double* nowGainDb = nullptr, double* nowKeepDb = nullptr, double* score = nullptr, double* threshold = nullptr,
+                      double* shareScore = nullptr) const;
     StepRef boxNow() const;                           // the region as a StepRef with its estimates (spot -1)
     bool stepBack();                                  // the reference box again (false: nothing to step back to)
     void keepWider();                                 // accept the wider box (the warning goes, it becomes the reference)

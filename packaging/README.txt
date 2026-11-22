@@ -66,7 +66,9 @@ Getting started
   hear it. Box 1 is often narrow on purpose: it holds the guitar's own
   notes, so try it as it is before widening it. You can also drag a box on
   the map; you hear it live while dragging, and a readout shows roughly how
-  much it isolates and how much of the guitar it keeps. If you widen box 1
+  much it isolates and how much of the guitar it keeps. The panel and the
+  readout use the same words for the same box; their numbers are estimates
+  and can be about 4 dB off, so trust your ears. If you widen box 1
   (or a box you picked or drew) so far that it lets the band back in, the
   map says so at once, also when you widen it a little at a time; "Step
   back" (or Backspace) returns to that box, "Keep wider" keeps your wider

@@ -1612,16 +1612,18 @@ std::string StepBackJson(IsolatePanel* ip)
 {
     const IsolatePanel::StepRef& r = ip->stepRef();
     if (!r.valid) return "{\"ref\": null, \"warning\": false}";
-    double g = 0, k = 0, s = 0, t = 0;
-    const bool warn = ip->widenWarning(&g, &k, &s, &t);
+    double g = 0, k = 0, s = 0, t = 0, sh = 0;
+    const bool warn = ip->widenWarning(&g, &k, &s, &t, &sh);
     const IsolatePanel::StepRef now = ip->boxNow();
     // iteration 2: ref is the anchor (with its spot number, -1 = none, and its plain-share gain); score / threshold: the
-    // warning's; nowPlainDb: the region's plain-share gain
-    char b[768];
+    // warning's; nowPlainDb: the region's plain-share gain. Iteration 3: shareScore (how much more of the mix than of the
+    // guitar the region takes, dB) and its threshold
+    char b[1024];
     std::snprintf(b, sizeof b, "{\"ref\": {\"lowHz\": %.4f, \"highHz\": %.4f, \"panLo\": %.4f, \"panHi\": %.4f, \"gainDb\": %.3f, \"keepDb\": %.3f, "
-                  "\"spot\": %d, \"plainDb\": %s}, \"warning\": %s, \"nowGainDb\": %.3f, \"nowKeepDb\": %.3f, \"nowPlainDb\": %s, \"score\": %.3f, \"threshold\": %.3f}",
+                  "\"spot\": %d, \"plainDb\": %s}, \"warning\": %s, \"nowGainDb\": %.3f, \"nowKeepDb\": %.3f, \"nowPlainDb\": %s, \"score\": %.3f, \"threshold\": %.3f, "
+                  "\"shareScore\": %.3f, \"shareThreshold\": %.3f}",
                   r.lowHz, r.highHz, r.panLo, r.panHi, r.gainDb, r.keepDb, r.spot, r.hasPlain ? std::to_string(r.plainDb).c_str() : "null",
-                  warn ? "true" : "false", g, k, now.hasPlain ? std::to_string(now.plainDb).c_str() : "null", s, t);
+                  warn ? "true" : "false", g, k, now.hasPlain ? std::to_string(now.plainDb).c_str() : "null", s, t, sh, IsolatePanel::kWarnShareDb);
     return b;
 }
 // Round 9: every control of the Isolate panel that is on screen: one cut off by its parent or the panel ("clipped"), one

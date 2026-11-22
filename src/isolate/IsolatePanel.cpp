@@ -921,9 +921,11 @@ public:
         // is promised only at kGuideToneKeepDb or better, the rest keep the notes, a little thinner. The numbers are said to be
         // estimates ("about", "(estimate)"; the gain's error on the eval excerpts: 3 dB on average). And the advice is the same for every box 1: use it as
         // it is (iteration 1 told the player of a thinner box 1 to widen it a semitone at a time, which let the band back in).
-        const bool full = s.keepDb >= kGuideToneKeepDb;
+        // Iteration 3: the same words as the readout (SoloMap.h ToneOf), and the isolation as an estimate with its error
+        // (the verifier found "About +11 dB" read as a fact where the truth was +6.5).
+        const bool full = ToneOf(s.keepDb) == ToneKept::Full;
         const wxString tone = full ? "keeps its tone" : "keeps its notes, a little thinner";
-        const wxString keep = wxString::Format("Keeps about %.0f dB of the guitar (estimate)", s.keepDb);
+        const wxString keep = wxString::Format("Keeps about %.0f dB of the guitar. Estimates, can be %.0f dB off", s.keepDb, kEstimateErrDb);
         wxString advice, adviceS;
         // "narrow" only for a box that looks narrow: an octave or less, or a fifth of the stereo width or less
         const bool narrow = 12.0 * std::log2(s.highHz / s.lowHz) <= 12.0 + 1e-6 || s.panHi - s.panLo <= 0.4 + 1e-6;
@@ -941,7 +943,8 @@ public:
             l.push_back({{wxString::Format("About %+.0f dB guitar over the rest; %s", s.gainDb, tone), wxString::Format("%+.0f dB guitar over the rest; %s", s.gainDb, tone),
                           wxString::Format("%+.0f dB over the rest; %s", s.gainDb, tone)},
                          ui::pal::text, ui::Type::Body});
-            l.push_back({{keep, wxString::Format("Keeps about %.0f dB of the guitar", s.keepDb), wxString::Format("Keeps %.0f dB (estimate)", s.keepDb)},
+            l.push_back({{keep, wxString::Format("Keeps about %.0f dB of the guitar (estimates, +-%.0f dB)", s.keepDb, kEstimateErrDb),
+                          wxString::Format("Keeps about %.0f dB of the guitar (estimate)", s.keepDb), wxString::Format("Keeps %.0f dB (estimate)", s.keepDb)},
                          ui::pal::text2, ui::Type::Small});
             l.push_back({{advice, adviceS, use}, ui::pal::solo, ui::Type::Small});
         } else {
@@ -1904,7 +1907,16 @@ namespace {
 // plain share) the readout alone, at kWarnDropStemDb.
 constexpr double kWarnCapDb = 12.0;
 constexpr double kWarnPlainW = 1.5;
-constexpr double kWarnScoreDb = 3.0;
+// Iteration 3: kWarnScoreDb 3.0 -> 3.5, and a second witness: the wider box takes kWarnShareDb more of the mix (dB) than
+// of the guitar by the plain share (its guitar share of the box falls). Chosen on the i2 verifier's sweeps of box 1 (13
+// excerpts, high edge / low edge / both edges 1-12 semitones, stereo edge; the true drop through the app's mask; 564
+// widenings; study scripts in riffrider-judge/r9/iso-guided/i3/reports/builder-scripts): iteration 2's rule warned 86 of
+// the 95 that cost at least 3 dB, 19 of the 330 that cost less than 1 dB, and came late in 3 of the 13 sweeps that reach
+// a 3 dB loss; this one 91 of 95, 20 of 330, late in 2 (Take On The Seas by the high edge and both edges: the estimates
+// read the added band as guitar there). Fitted on these excerpts; nothing better was found with the map's estimates (a
+// warning on time in every sweep warned 46 of the 330).
+constexpr double kWarnScoreDb = 3.5;
+// kWarnShareDb (0.46 dB): IsolatePanel.h
 constexpr double kWarnDropStemDb = 2.5;
 constexpr double kWarnMinRefDb = 3.0;      // nothing to warn about when the anchor isolated less than this
 constexpr double kCover = 0.8;             // "widens it": the region covers at least this much of the anchor (band and stereo)
@@ -2006,12 +2018,13 @@ void IsolatePanel::fitToContent()
 void IsolatePanel::fillEstimates(StepRef& r) const
 {
     const auto m = soloMap();
-    r.gainDb = r.keepDb = r.plainDb = 0;
+    r.gainDb = r.keepDb = r.plainDb = r.plainKeepDb = r.mixDb = 0;
     r.hasPlain = false;
     if (!m) return;
     double g = 0, k = 0, p = 0;
     if (EstimateRegionGain(*m, r.lowHz, r.highHz, r.panLo, r.panHi, g, &k)) { r.gainDb = g; r.keepDb = k; }
-    if (EstimateRegionGainPlain(*m, r.lowHz, r.highHz, r.panLo, r.panHi, p)) { r.plainDb = p; r.hasPlain = true; }
+    double pk = 0, mx = 0;
+    if (EstimateRegionGainPlain(*m, r.lowHz, r.highHz, r.panLo, r.panHi, p, &pk, &mx)) { r.plainDb = p; r.plainKeepDb = pk; r.mixDb = mx; r.hasPlain = true; }
 }
 
 IsolatePanel::StepRef IsolatePanel::boxNow() const
@@ -2021,9 +2034,10 @@ IsolatePanel::StepRef IsolatePanel::boxNow() const
     return r;
 }
 
-bool IsolatePanel::widenWarning(double* nowGainDb, double* nowKeepDb, double* score, double* threshold) const
+bool IsolatePanel::widenWarning(double* nowGainDb, double* nowKeepDb, double* score, double* threshold, double* shareScore) const
 {
     if (score) *score = 0;
+    if (shareScore) *shareScore = 0;
     if (threshold) *threshold = 0;
     if (!m_ref.valid || guiding() || m_spotListen) return false;
     const auto m = soloMap();
@@ -2037,10 +2051,13 @@ bool IsolatePanel::widenWarning(double* nowGainDb, double* nowKeepDb, double* sc
     const double s = plain ? std::min(m_ref.gainDb, kWarnCapDb) - std::min(g, kWarnCapDb) + kWarnPlainW * (m_ref.plainDb - now.plainDb)
                            : m_ref.gainDb - g;
     const double t = plain ? kWarnScoreDb : kWarnDropStemDb;
+    // iteration 3: the second witness, how much more of the mix the wider box takes than of the guitar (plain share)
+    const double sh = plain ? (now.mixDb - m_ref.mixDb) - (now.plainKeepDb - m_ref.plainKeepDb) : 0.0;
     if (score) *score = s;
     if (threshold) *threshold = t;
+    if (shareScore) *shareScore = sh;
     if (!Widens(now, m_ref) || m_ref.gainDb < kWarnMinRefDb) return false;
-    return s >= t;
+    return s >= t || (plain && sh >= kWarnShareDb);
 }
 
 void IsolatePanel::settleRef()

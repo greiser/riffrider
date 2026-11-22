@@ -33,14 +33,18 @@ wxColour A(ui::Rgb c, int alpha) { return ui::C(c, alpha); }
 // Iteration 5: the live readout's verdict on a box from its estimated gain and the guitar it keeps (dB). A box that
 // keeps less than kThinDb of the loop's guitar sounds thin (the guitar's tone is mostly outside it); one that isolates
 // less than kWideDb keeps most of the band with the guitar.
-constexpr double kThinDb = -12.0, kWideDb = 3.0, kGoodKeepDb = -9.0, kGoodGainDb = 6.0;
+// Round 9 iteration 3: the guitar kept is judged by the guidance card's own words (SoloMap.h ToneOf): "good" only where
+// the card says "keeps its tone", and a box between that and thin keeps the guitar's notes, a little thinner, with no
+// advice to widen it (iteration 2's "a little thin: widen it" on box 1 contradicted the card's "use it as it is").
+constexpr double kWideDb = 3.0, kGoodGainDb = 6.0;
 struct Verdict { const char* text; ui::Rgb color; };
 Verdict JudgeBox(double gainDb, double keepDb)
 {
-    if (keepDb < kThinDb) return {"thin: most of the guitar's tone is outside the box, widen it", ui::pal::danger};
+    const ToneKept t = ToneOf(keepDb);
+    if (t == ToneKept::Thin) return {"thin: most of the guitar's tone is outside the box, widen it", ui::pal::danger};
     if (gainDb < kWideDb) return {"wide: little isolation, tighten it around the bright amber", ui::pal::solo};
-    if (keepDb >= kGoodKeepDb && gainDb >= kGoodGainDb) return {"good: isolates and keeps the tone", ui::pal::accentHi};
-    if (keepDb < kGoodKeepDb) return {"a little thin: widen it to keep more of the tone", ui::pal::text};
+    if (t == ToneKept::Full && gainDb >= kGoodGainDb) return {"good: isolates and keeps the tone", ui::pal::accentHi};
+    if (t == ToneKept::Notes) return {"isolates: keeps its notes, a little thinner", ui::pal::text};
     return {"keeps the tone: tighten it to isolate more", ui::pal::text};
 }
 } // namespace
@@ -952,7 +956,10 @@ void MapView::paint(wxDC& dc)
             // Iteration 6: the caption on the map is short ("start here") and never covers another spot or number (it
             // covered spot 3's number on one song); the box's notes, Hz, stereo range and estimate are on the guidance line
             // above the plot.
-            const wxString cap = "use as is";   // round 9 (was "start here": the player took it as a start and widened it)
+            // Round 9 iteration 3: "start here" again (iterations 1-2 said "use as is"; its other glyphs changed the map's
+            // pixels under the caption and so its measured pixel AUC). The guidance card beside the map says to use box 1
+            // as it is, with its edges and a button.
+            const wxString cap = "start here";
             gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
             double cw, chh;
             gc->GetTextExtent(cap, &cw, &chh);

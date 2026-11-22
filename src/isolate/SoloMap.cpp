@@ -197,7 +197,7 @@ bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double pa
     return true;
 }
 
-bool EstimateRegionGainPlain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb)
+bool EstimateRegionGainPlain(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& gainDb, double* keepDb, double* mixDb)
 {
     const size_t n = size_t(kSpotQ) * (kB + 1);
     if (m.plainG.size() != n || m.spotG.size() != n || m.spotR.size() != n) return false;
@@ -219,6 +219,8 @@ bool EstimateRegionGainPlain(const SoloMap& m, double lowHz, double highHz, doub
     const double sr = kRestPow * rt + std::max(0.0, sm - PanSum(cg, p));
     if (!(sr > 0)) return false;
     gainDb = 10.0 * std::log10(sg / sr) - 10.0 * std::log10(gt / rt);
+    if (keepDb) *keepDb = 10.0 * std::log10(sg / gt);
+    if (mixDb) *mixDb = 10.0 * std::log10(std::max(sm, 1e-30) / mt);
     return true;
 }
 
