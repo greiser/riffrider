@@ -9,6 +9,7 @@
 //   (--count-in / --count-in-every-pass moved to the count-in piece: src/countin/CountInCli.cpp)
 //   --trainer <S:STEP:N:T>    auto speed-up: start S%, +STEP% every N passes, up to T% ("off" disables)
 //   --loop-report <file>      write loop/grid/sections facts as JSON (frames + seconds)
+//   --loop-live-report <file> rewrite the live state (loop, highlight, chip, pointer cursor / tip, hit zones) as JSON on every change
 //   --loop-selftest           drive the loop UI with synthesized mouse/key events, log PASS/FAIL
 //   --loop-type <list>        type into the Loop range fields (then Enter), e.g.
 //                             "start.time=1:04.700,end.time=1:15.200" or "start.bars=33.2,length.bars=4"
@@ -74,6 +75,7 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("loop-range-check", "typed-range accuracy + seam check, outputs into <dir>", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("loop-analyze", "analyze a rendered WAV of the current loop", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("loop-report", "write loop/grid/sections facts to a JSON file", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("loop-live-report", "rewrite the live loop / highlight / pointer state as JSON to <file> whenever it changes", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("loop-selftest", "drive the loop UI with synthesized events and check the results");
     p.AddLongOption("sections-batch", "dev: analyze songs listed as '<audio>\t<out.json>' lines", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("sections-batch-features", "dev: include the beat features in the --sections-batch JSON");
@@ -250,6 +252,7 @@ void Apply(CliContext& c)
     }
     LoopControls* L = c.frame.practice()->loopControls();
     auto& engine = c.app.engine();
+    if (auto lr = c.str("loop-live-report")) { L->setLiveReport(*lr); Log("loop-live-report: %s", lr->c_str()); }
     if (!c.app.track()) {
         for (const char* f : {"loop", "loop-bars", "loop-section", "loop-save-section", "sections", "detect-sections", "loop-type", "section-type", "loop-range-check", "loop-analyze", "loop-edit-open"})
             if (c.has(f)) { c.fail(std::string("--") + f + " needs --load"); return; }

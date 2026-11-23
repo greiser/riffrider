@@ -337,7 +337,9 @@ TransportBar::TransportBar(wxWindow* parent) : wxPanel(parent)
     m_loop->setHeight(FromDIP(38));
     m_loop->setIconSize(FromDIP(18));
     m_loop->setAccent(C(pal::loop));
+    // Replaced on every refresh by what a click does now (setLoopTip, the loop piece's rule for this song).
     m_loop->SetToolTip("Loop on/off (L)");
+    m_loop->SetName("transportLoop");   // --loop-live-report finds it by this name (its rect and tool tip)
     m_scrub = new Scrubber(this);
     m_scrub->SetToolTip("Song position - click or drag to seek");
     m_countIn = new Button(this, wxID_ANY, "1 bar", Icon::Metronome, Button::Kind::Toggle);
@@ -434,6 +436,11 @@ void TransportBar::fitColumns()
         if (width <= 0 || GetSizer()->CalcMin().x <= width) break;
     }
     Layout();
+}
+
+void TransportBar::setLoopTip(const wxString& tip)
+{
+    if (!tip.empty() && m_loop->GetToolTipText() != tip) m_loop->SetToolTip(tip);
 }
 
 void TransportBar::update(bool hasTrack, bool playing, double posSec, double lenSec, bool loopOn, bool loopAvailable)

@@ -7,12 +7,23 @@
 //  * CountInSettings      what the user chose (on/off, 1 bar / 2 bars / N beats,
 //                         volume, every loop pass, start on the nearest bar line).
 //  * CountInGenerator     the engine's ICountIn: plans and renders the clicks in
-//                         the OUTPUT domain (after the stretcher). Beat length =
-//                         round(60 * sr / (BPM * speed)) output frames, i.e. the
-//                         detected tempo AT the practice speed (110 BPM at 70 %
-//                         counts at 77 BPM); the music's first frame follows the
-//                         last click by exactly one beat. Accented beat 1 of each
-//                         bar (higher, louder click). RT-safe render.
+//                         the OUTPUT domain (after the stretcher), at the detected
+//                         tempo AT the practice speed (110 BPM at 70 % counts at
+//                         77 BPM). Round 9: the clicks are the song's own beat grid
+//                         continued backwards from where the music comes in (the
+//                         entry): g = the song's beat at or before the entry, P = the
+//                         song's mean beat over the N beats the count-in counts (from
+//                         the detected beat N before g to g; the median beat if those
+//                         are not steady), clicks at source positions g, g - P, g - 2P,
+//                         ... The beat AT the entry is never clicked (the music plays
+//                         it), and a beat less than kSkipMs (50 ms) of the song before
+//                         the entry is skipped, at any speed. Click k is at output
+//                         frame musicStart - round((entry - pos_k) / speed): within half
+//                         a sample of the grid at any speed. The accent (higher, louder
+//                         click) is on the clicks that are beat 1 of a bar of the song's
+//                         own bar grid, whatever beat the entry is on. The entry is never
+//                         moved (except by "start on the nearest bar line"), so the music
+//                         starts exactly where it was asked to. RT-safe render.
 //  * CountIn (singleton)  UI-thread owner: settings (persisted globally in
 //                         wxConfig), the generator installed in the engine,
 //                         tempo/bar grid feed, change listeners, status for the
@@ -37,7 +48,7 @@ struct CountInSettings {
     int volume = 80;           // percent, separate from the music
     bool everyPass = false;    // also before every loop pass (trainer)
     bool alignToBar = false;   // starting mid-bar: start on the nearest bar line instead
-                               // (otherwise a start between beats moves back to the beat at or before it)
+                               // (otherwise the music starts exactly where asked, the clicks on the song's beats before it)
 
     int totalBeats(int beatsPerBar) const { return bars > 0 ? bars * std::max(1, beatsPerBar) : std::max(1, beats); }
     std::string lengthLabel() const;               // "1 bar", "2 bars", "3 beats"
@@ -59,14 +70,37 @@ struct CountInPlanInfo {
     int trigger = 0;           // ICountIn::Trigger
 };
 
+// Where the clicks of one count-in are (round 9): on the song's beat grid continued backwards from
+// the entry. Output frames are relative to the count-in's first click (frame 0).
+struct CountInLayout {
+    static constexpr int kMax = 16;
+    int n = 0;                         // clicks
+    int64_t frames = 0;                // count-in length = output frame of the music's first sample
+    int64_t entry = 0;                 // source frame the music starts at
+    double speed = 1;
+    double period = 22050;             // source frames per beat (the song's tempo)
+    int64_t beatOut = 22050;           // nominal output frames per beat, round(period / speed)
+    int64_t clickLen = 1764;           // output frames of one click
+    int64_t anchor = 0;                // the song's beat at or before the entry (source frame)
+    bool entryOnBeat = false;          // the entry is a beat of the song's grid
+    bool gridKnown = false;            // false: no beat analysis, the entry is taken as a downbeat
+    int periodBeats = 0;               // beats the period was measured over (the N beats before the entry), 0 = the median beat
+    double skipSource = 0;             // a beat less than this (source frames) before the entry is not clicked
+    int beatsPerBar = 4;
+    int64_t at[kMax] = {};             // output frame of click k
+    double src[kMax] = {};             // its position on the song's grid (source frames, may be < 0)
+    int64_t index[kMax] = {};          // its beat index on the song's grid (may be < 0 or past the end)
+    int beatOfBar[kMax] = {};          // 1..beatsPerBar
+    bool accent[kMax] = {};            // beat 1 of a bar of the song
+};
+
 class CountInGenerator final : public ICountIn {
 public:
     // ---- UI thread
     void setSettings(const CountInSettings& s);
     // Tempo: source frames per beat at 100 % (0 = unknown: 120 BPM), beats per
-    // bar, the bar starts (source frames) for "start on the nearest bar line" and
-    // the beat grid (source frames): a start that is not on a beat moves to the
-    // beat at or before it, so the music enters on the song's beat grid, in phase with the clicks.
+    // bar, the bar starts (source frames: "start on the nearest bar line", and which
+    // beats are bar lines) and the beat grid (source frames) the clicks are placed on.
     void setTempo(double beatFramesSource, int beatsPerBar, std::vector<int64_t> bars, std::vector<int64_t> beats = {});
     // Never moved by alignment (the enabled loop's start), -1 = none.
     void setLoopStart(int64_t a) { m_loopStart = a; }
@@ -85,6 +119,17 @@ public:
     // ---- status (any thread)
     // Current count-in beat 0..beats-1, or -1 when not counting.
     int currentBeat() const { const int p = m_preview.load(); return p >= 0 ? p : m_curBeat.load(); }
+    // The click sounding at output frame `f` of the count-in being played (or the last plan): 0..n-1.
+    int clickAt(int64_t f) const noexcept;
+    // Click `i` of the count-in being played (or the last plan): beat of the bar (1-based), accent.
+    int clickBeatOfBar(int i) const noexcept;
+    bool clickAccent(int i) const noexcept;
+    // The layout a count-in entering at `entry` at `speed` gets now (UI thread; what plan() renders).
+    CountInLayout layoutFor(int64_t entry, double speed) const;
+    // The layout of the count-in being played (or the last plan).
+    CountInLayout currentLayout() const;
+    // The grid the clicks are placed on (UI thread; for reports).
+    void gridSnapshot(std::vector<int64_t>& beats, std::vector<int64_t>& bars, int64_t& barIndex0) const;
     int beats() const { return m_planBeats.load(); }
     int beatsPerBar() const { return m_planBpb.load(); }
     CountInPlanInfo lastPlan() const;
@@ -94,8 +139,12 @@ public:
     double bpm() const;                                  // song tempo in use
     int64_t beatFramesAt(double speed) const;             // output frames per beat at `speed`
 
-    // Is click `click` (0-based) of a `beats`-click count-in accented? Counted back from the music.
+    // Is click `click` (0-based) of a `beats`-click count-in that enters ON A DOWNBEAT accented?
+    // Counted back from the music (the general case: CountInLayout::accent).
     static bool Accented(int click, int beats, int beatsPerBar) noexcept;
+    // A start less than this many ms of the song after a beat does not click that beat (at any speed up to
+    // 125 %; faster, the threshold is one click of output so no click is cut off by the music).
+    static constexpr int kSkipMs = 50;
     static float ClickSample(int64_t offsetInBeat, bool accent, float gain, int64_t beatFrames) noexcept;
 
 private:
@@ -107,8 +156,16 @@ private:
     std::atomic<int> m_bpb{4};
     std::atomic<int64_t> m_loopStart{-1};
     std::function<int64_t()> m_loopStartQuery;            // UI thread only
-    std::mutex m_barsMutex;                               // UI-thread only (alignment)
+    mutable std::mutex m_barsMutex;                       // setTempo / layoutFor (UI); try_lock on the audio thread
     std::vector<int64_t> m_barStarts, m_beatGrid;
+    int64_t m_barIndex0 = -1;                             // index in m_beatGrid of a bar line (-1 = none known)
+    // Layout for a count-in entering at `entry`; the caller holds m_barsMutex (or the grid is not used).
+    void layoutLocked(int64_t entry, double speed, int clicks, int bpb, bool useGrid, CountInLayout& out) const noexcept;
+    // Layouts: slots 0..2 are written by the UI thread, 3 by the audio thread (loop passes). m_pub is the
+    // latest plan, m_cur the one being rendered (taken from m_pub when a count-in starts, at offset 0).
+    CountInLayout m_slots[4];
+    std::atomic<int> m_pub{-1}, m_cur{-1};
+    const CountInLayout* shown() const noexcept;
 
     // current plan (written by plan(): UI thread before the engine picks it up,
     // or the audio thread for LoopPass)
@@ -154,6 +211,11 @@ private:
 void LogCountInPlan(const char* what, bool start = false);
 // The same facts as JSON (an object).
 std::string CountInPlanJson();
+// --count-in-report <json>: written by LogCountInPlan(.., true) after --render-wav. Every count-in of the
+// render with each click's output frame, grid position, beat of the bar and accent, plus the song's grid.
+void SetCountInReportPath(std::string path);
+// One layout as JSON (an object); `outBase` = the render's output frame of its first click.
+std::string CountInLayoutJson(const CountInLayout& l, int64_t outBase, const std::vector<int64_t>* beatGrid = nullptr);
 
 // Test helper: positions of count-in clicks in rendered output (exact match of
 // the synthesized click's first 48 samples on both channels, so music never

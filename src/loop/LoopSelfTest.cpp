@@ -40,12 +40,21 @@ struct Tester {
         e.SetEventObject(w);
         w->GetEventHandler()->ProcessEvent(e);
     }
-    void drag(wxWindow* w, int x0, int x1, int y)
+    void mouse(wxWindow* w, wxEventType t, int x, int y, bool ctrl)
     {
-        mouse(w, wxEVT_LEFT_DOWN, x0, y);
-        mouse(w, wxEVT_MOTION, (x0 + x1) / 2, y);
-        mouse(w, wxEVT_MOTION, x1, y);
-        mouse(w, wxEVT_LEFT_UP, x1, y);
+        wxMouseEvent e(t);
+        e.m_x = x;
+        e.m_y = y;
+        e.m_controlDown = ctrl;
+        e.SetEventObject(w);
+        w->GetEventHandler()->ProcessEvent(e);
+    }
+    void drag(wxWindow* w, int x0, int x1, int y, bool ctrl = false)
+    {
+        mouse(w, wxEVT_LEFT_DOWN, x0, y, ctrl);
+        mouse(w, wxEVT_MOTION, (x0 + x1) / 2, y, ctrl);
+        mouse(w, wxEVT_MOTION, x1, y, ctrl);
+        mouse(w, wxEVT_LEFT_UP, x1, y, ctrl);
     }
     void key(int code, bool ctrl = false, bool shift = false)
     {
@@ -129,9 +138,10 @@ int RunLoopSelfTest(LoopControls& L)
     T.drag(wave, T.x(bars[14]), T.x(bars[15]) + 2, wy);
     T.check(L.loopB() == bars[15], "drag loop edge on the waveform (snapped)", L.loopB(), bars[15]);
 
-    // 6. waveform drag-select callback (gesture owned by the waveform piece)
+    // 6. waveform drag-select callback (gesture owned by the waveform piece): the loop is exactly the drag
     wave->onRangeSelected(bars[18] + 300, bars[20] - 500);
-    T.check(L.loopA() == bars[18] && L.loopB() == bars[20], "waveform drag-select is snapped", L.loopA(), bars[18]);
+    T.check(L.loopA() == bars[18] + 300 && L.loopB() == bars[20] - 500 && wave->selectionStart() == L.loopA() && wave->selectionEnd() == L.loopB(),
+            "waveform drag-select loops exactly the dragged part (no snap; the highlight is the loop)", L.loopA(), bars[18] + 300);
 
     // 7. keyboard shortcuts
     L.setRegion(bars[12], bars[14], true);
@@ -173,7 +183,7 @@ int RunLoopSelfTest(LoopControls& L)
         T.key('B');                                   // the loop changed after the highlight
         T.key('L');
         T.key('L');
-        T.check(L.loopA() == bars[20] && L.loopB() == bars[21], "an older highlight does not replace a newer loop", L.loopA(), bars[20]);
+        T.check(L.loopA() == bars[20] && L.loopB() == bars[21], "a highlight that was the loop follows it (B), so L off / on keeps the new loop", L.loopA(), bars[20]);
         // the edges of a loop that is on can be dragged on the ruler handles and from 6 px away
         const int ry = wave->rulerArea().y + wave->rulerArea().height / 2;
         T.drag(wave, T.x(bars[21]), T.x(bars[22]) + 2, ry);
@@ -186,6 +196,163 @@ int RunLoopSelfTest(LoopControls& L)
         T.check(!L.enabled() && L.loopA() == bars[19] && L.loopB() == bars[22] && wave->hasSelection(),
                 "a loop that is off is left alone by a drag at its old edge", L.loopB(), bars[22]);
         T.key('L');
+        wave->clearSelection();
+        L.setRegion(bars[20], bars[21], true);
+    }
+
+    // 7c. round 9 loop-feel: the loop follows the highlight while it is on, Ctrl+drag highlights only,
+    //     the "Loop this" chip, moving the whole loop on the time ruler, Esc, narrow-loop hit zones
+    {
+        L.setRegion(bars[12], bars[14], true);
+        wave->clearSelection();
+        const int x0 = T.x(bars[16]) + 5, x1 = T.x(bars[18]) - 7;
+        T.drag(wave, x0, x1, wy);
+        T.check(L.enabled() && wave->hasSelection() && L.loopA() == wave->selectionStart() && L.loopB() == wave->selectionEnd() &&
+                    L.loopA() > bars[15] && L.loopB() < bars[18],
+                "loop on: one drag moves the loop to exactly the dragged part", L.loopA(), wave->selectionStart());
+        const int64_t la = L.loopA(), lb = L.loopB();
+        T.drag(wave, T.x(bars[20]) + 4, T.x(bars[21]) - 4, wy, true);
+        T.check(L.enabled() && L.loopA() == la && L.loopB() == lb && wave->hasSelection() && wave->selectionStart() > bars[20],
+                "Ctrl+drag highlights without moving the loop", L.loopA(), la);
+        // round 9 loop-feel i3: that highlight is an edit selection made while the loop was on, so L off / L on
+        // brings the same loop back and keeps the highlight (it never replaces the loop)
+        {
+            const int64_t sa = wave->selectionStart(), sb = wave->selectionEnd();
+            // round 9 loop-feel i4: every tip says what L does now; with the loop on it turns it off
+            T.check(L.turnOnAction() == LoopControls::TurnOn::AlreadyOn && L.loopButtonTip().StartsWith("Click (or L): turn the loop") &&
+                        L.chipTip().Contains("would turn the loop") && !L.chipTip().Contains("also loops it"),
+                    "loop on + Ctrl+drag highlight: the Loop button's and Loop this tips say L turns the loop off", 0, 0);
+            T.key('L');
+            T.check(!L.enabled() && L.loopA() == la && wave->hasSelection() && wave->selectionStart() == sa && wave->selectionEnd() == sb,
+                    "L off keeps a Ctrl+drag highlight", wave->selectionStart(), sa);
+            {
+                int64_t wa = -1, wb = -1;
+                const auto act = L.turnOnAction(&wa, &wb);
+                const wxString tip = L.loopButtonTip(), chipT = L.chipTip(), dragT = L.dragTipLoopOffText();
+                T.check(act == LoopControls::TurnOn::RestoreKeepHighlight && wa == la && wb == lb &&
+                            tip.Contains("bring back the loop") && !tip.Contains("loop exactly your highlight") &&
+                            chipT.Contains("brings back the loop") && !chipT.Contains("also loops it") &&
+                            dragT.Contains("Now L brings back the loop") && wave->defaultTip().Contains("Now L brings back the loop") &&
+                            wave->toastText().Contains("L brings back the loop"),
+                        "loop off with that highlight: every tip and a note say L brings the loop back (not the highlight)", wa, la);
+            }
+            T.key('L');
+            T.check(L.enabled() && L.loopA() == la && L.loopB() == lb && wave->hasSelection() && wave->selectionStart() == sa &&
+                        wave->selectionEnd() == sb && L.lastOn() == LoopControls::LastOn::Restored && !wave->toastText().empty(),
+                    "L on after a Ctrl+drag highlight brings the loop back (highlight kept, a note says so)", L.loopA(), la);
+            // a highlight made while the loop is off is newer: L loops it
+            T.key('L');
+            T.drag(wave, T.x(bars[22]) + 4, T.x(bars[23]) - 4, wy);
+            const int64_t na = wave->selectionStart(), nb = wave->selectionEnd();
+            {
+                int64_t wa = -1, wb = -1;
+                const auto act = L.turnOnAction(&wa, &wb);
+                T.check(act == LoopControls::TurnOn::Highlight && wa == na && wb == nb && L.loopButtonTip().Contains("loop exactly your highlight") &&
+                            L.chipTip().Contains("also loops it") && !wave->defaultTip().Contains("Now L brings back"),
+                        "a highlight made while the loop is off: the tips say L loops exactly it", wa, na);
+            }
+            T.key('L');
+            T.check(L.enabled() && L.loopA() == na && L.loopB() == nb && L.lastOn() == LoopControls::LastOn::Highlight,
+                    "a highlight made while the loop is off: L loops exactly it", L.loopA(), na);
+            L.setRegion(la, lb, true);
+            wave->setSelection(sa, sb);
+        }
+        const wxRect chip = wave->loopChipRect();
+        T.check(!chip.IsEmpty(), "a highlight that is not the loop shows the Loop this chip", chip.width, 1);
+        if (!chip.IsEmpty()) {
+            const wxPoint c(chip.x + chip.width / 2, chip.y + chip.height / 2);
+            T.mouse(wave, wxEVT_LEFT_DOWN, c.x, c.y);
+            T.mouse(wave, wxEVT_LEFT_UP, c.x, c.y);
+            engine.pause();
+            T.check(L.enabled() && L.loopA() == wave->selectionStart() && L.loopB() == wave->selectionEnd() &&
+                        wave->loopChipRect().IsEmpty(),
+                    "a click on Loop this loops exactly the highlight (the chip goes)", L.loopA(), wave->selectionStart());
+        }
+        // move the whole loop by one bar on the time ruler (its length stays; the highlight that is the loop follows)
+        L.setRegion(bars[12], bars[14], true);
+        wave->setSelection(bars[12], bars[14]);
+        const int ry = wave->rulerArea().y + wave->rulerArea().height / 2;
+        const int mx = (T.x(bars[12]) + T.x(bars[14])) / 2;
+        T.drag(wave, mx, mx + (T.x(bars[13]) - T.x(bars[12])) + 2, ry);
+        T.check(L.loopA() == bars[13] && L.loopB() - L.loopA() == bars[14] - bars[12] && wave->selectionStart() == L.loopA() &&
+                    wave->selectionEnd() == L.loopB(),
+                "drag the loop on the time ruler moves it one bar (highlight follows)", L.loopA(), bars[13]);
+        // an edge grabbed off its line keeps that offset (no jump to the pointer)
+        const int64_t b0 = L.loopB();
+        const bool snapWas = L.snapOn();
+        L.setSnapOn(false);
+        T.drag(wave, T.x(b0) + 5, T.x(b0) + 5 + 20, wy);
+        const int64_t want = b0 + (wave->xToFrame(T.x(b0) + 25) - wave->xToFrame(T.x(b0) + 5));
+        T.check(std::llabs(L.loopB() - want) <= int64_t(L.framesPerPixel()) + 1, "an edge drag keeps the grab offset (no jump)", L.loopB(), want);
+        L.setSnapOn(snapWas);
+        // narrow loops keep a middle to move them; edges are grabbed from 8 DIP outside
+        const int t8 = wave->FromDIP(LoopControls::kEdgeTolDip);
+        T.check(L.loopHitX(100 - t8, 100, 114, false) == WaveformPanel::LoopHitStart &&
+                    L.loopHitX(114 + t8, 100, 114, false) == WaveformPanel::LoopHitEnd && L.loopHitX(114 + t8 + 1, 100, 114, false) == 0 &&
+                    L.loopHitX(107, 100, 114, false) == 0,
+                "hit zones on the lanes: edges from 8 DIP outside, a drag inside highlights", L.loopHitX(100 - t8, 100, 114, false), 1);
+        // round 9 loop-feel i2: on the rulers a narrow loop has a move grip of kLoopMoveMinDip centered on it
+        {
+            const int gw = wave->FromDIP(WaveformPanel::kLoopMoveMinDip), n3 = wave->FromDIP(LoopControls::kEdgeNearDip);
+            int g0 = 0, g1 = 0;
+            wave->loopMoveGripX(100, 114, g0, g1);
+            int moves = 0;
+            for (int x = 40; x < 180; ++x) moves += L.loopHitX(x, 100, 114, true) == WaveformPanel::LoopHitMove;
+            T.check(g1 - g0 == gw && L.loopHitX(107, 100, 114, true) == WaveformPanel::LoopHitMove &&
+                        L.loopHitX(g0, 100, 114, true) == WaveformPanel::LoopHitMove && L.loopHitX(g1, 100, 114, true) == WaveformPanel::LoopHitMove &&
+                        L.loopHitX(100 - n3, 100, 114, true) == WaveformPanel::LoopHitStart && L.loopHitX(114 + n3, 100, 114, true) == WaveformPanel::LoopHitEnd &&
+                        moves >= gw - 2 * (2 * n3 + 2),
+                    "ruler grip: a 14 px loop is moved by a 40 DIP grip, its edges near their lines", moves, gw);
+            wave->loopMoveGripX(100, 300, g0, g1);
+            T.check(g0 == 100 && g1 == 300 && L.loopHitX(200, 100, 300, true) == WaveformPanel::LoopHitMove,
+                    "ruler grip: a wide loop is moved by its whole bar", g1 - g0, 200);
+        }
+        // round 9 loop-feel i2: stopped, Snap on, the playhead on the loop start (after L or Stop): a small drag of
+        // the start edge moves it (it is not pulled back to the playhead or to where it was)
+        {
+            const bool snapWas2 = L.snapOn();
+            L.setSnapOn(true);
+            engine.pause();
+            const int64_t a0 = bars[12] + int64_t(beat * 2.5), sb0 = bars[14] + int64_t(beat * 0.41);
+            const int xa = T.x(a0);
+            int unmoved = 0;
+            for (int d : {3, 6, -3, -6}) {
+                L.setRegion(a0, sb0, true);
+                engine.seek(a0);
+                T.drag(wave, xa - 3, xa - 3 + d, wy);
+                if (L.loopA() == a0) ++unmoved;
+                Log("selftest: start edge drag %+d px: %lld -> %lld", d, (long long)a0, (long long)L.loopA());
+            }
+            int64_t lastA = 0;
+            {   // and with no grid in reach (beats / bars too close to snap to): exactly by the pointer
+                const int64_t vs = wave->viewStart(), ve = wave->viewEnd();
+                wave->setView(0, L.length());
+                const int64_t a1 = bars[12] + int64_t(beat * 0.5), b1 = bars[20];
+                L.setRegion(a1, b1, true);
+                engine.seek(a1);
+                const int gx1 = T.x(a1);
+                T.drag(wave, gx1 - 3, gx1 + 3, wy);
+                const int64_t want2 = a1 + (wave->xToFrame(gx1 + 3) - wave->xToFrame(gx1 - 3));
+                lastA = L.loopA() - want2;
+                if (std::llabs(lastA) > int64_t(L.framesPerPixel()) + 1) ++unmoved;
+                wave->setView(vs, ve);
+            }
+            T.check(unmoved == 0, "stopped with the playhead on the start: small drags move the start edge (no snap back)", unmoved, 0);
+            L.setSnapOn(snapWas2);
+            L.setRegion(bars[12], bars[14], true);
+            wave->setSelection(bars[12], bars[14]);
+        }
+        // Esc removes the loop and the highlight that was it
+        T.key(WXK_ESCAPE);
+        T.check(!L.hasRegion() && !wave->hasSelection(), "Esc removes the loop and its highlight", L.hasRegion(), 0);
+        // turning the loop off and on keeps it, and a loop that is off is not drawn
+        wave->setSelection(bars[12] + 1234, bars[14] - 777);
+        T.key('L');
+        const int64_t ka = L.loopA(), kb = L.loopB();
+        T.key('L');
+        T.check(!L.enabled() && L.hasRegion(), "L turns it off (the region is kept)", L.enabled(), 0);
+        T.key('L');
+        T.check(L.enabled() && L.loopA() == ka && L.loopB() == kb && ka == bars[12] + 1234, "L on again: the same loop, exact", L.loopA(), ka);
         wave->clearSelection();
         L.setRegion(bars[20], bars[21], true);
     }
@@ -491,14 +658,17 @@ int RunLoopSelfTest(LoopControls& L)
         T.check(L.controller()->passes() == 1, "the count-in pass is counted once", L.controller()->passes(), 1);
         if (int(clicks.size()) == 2 * bpb) {
             const int64_t second = clicks[size_t(bpb)].frame;
-            bool spacing = true;
-            for (int k = 0; k < bpb; ++k)
-                spacing = spacing && clicks[size_t(k)].frame == k * bf && clicks[size_t(bpb + k)].frame == second + k * bf &&
+            // (round 9) The clicks are the song's own beats before A, so they sit where the count-in's layout puts them.
+            const CountInLayout lay = CountIn::Get().generator()->layoutFor(a, 1.0);
+            bool spacing = lay.n == bpb;
+            for (int k = 0; k < bpb && spacing; ++k)
+                spacing = clicks[size_t(k)].frame == lay.at[k] && clicks[size_t(bpb + k)].frame == second + lay.at[k] &&
+                          std::llabs(lay.at[k] - k * bf) < bf / 20 &&
                           clicks[size_t(k)].accent == (k == 0) && clicks[size_t(bpb + k)].accent == (k == 0);
             T.check(spacing, "both count-ins: one beat apart, beat 1 accented", second, ci + (b - a));
             T.check(second - ci == b - a, "pass 2 count-in starts right where the pass ends (B)",
                     second - ci, b - a);
-            const int64_t m2 = second + bpb * bf;
+            const int64_t m2 = second + ci;
             double d = 0;
             for (int64_t k = 0; k < engine.sampleRate() && m2 + k < total; ++k)
                 for (int c = 0; c < kChannels; ++c)

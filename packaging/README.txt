@@ -36,12 +36,35 @@ Getting started
   (or press Alt+Up / Alt+Down) to switch. Each song keeps its own loop,
   sections, zoom, speed, pitch and position. Ctrl+B hides or shows the list.
 - File > Open Recent lists the songs you opened lately.
-- Drag across the waveform to highlight a part, then press L (or click the
-  Loop button) to loop exactly that part. While the loop is on, drag its
-  edges, or the handles on the time ruler, to resize it. A loop that is off
-  is not drawn; press L again to bring it back. For exact start and end
-  times and the list of sections, open the Loop & sections panel (button at
-  the top right, or Ctrl+R); it starts hidden to give the waveform room.
+- Drag across the waveform to highlight a part, then click "Loop this" on
+  the highlight (loops it and plays it) or press L (or click the Loop
+  button) to loop exactly that part.
+- While the loop is on, dragging a new part on the waveform moves the loop
+  there at once, also while it plays (a short note says so). Hold Ctrl
+  while dragging to highlight a part without moving the loop, for example
+  to cut or copy it.
+- Drag the loop's edges (on the waveform or the handles on the time ruler)
+  to resize it, and drag the loop's bar on the time ruler or the bar ruler
+  to move the whole loop (a short loop gets a wider grip there, so it is
+  easy to hit); the pointer shows a resize or move arrow where you can grab.
+  Edges snap to bars and beats when Snap is on (hold Alt to move freely);
+  an edge always follows a small drag and is never pulled back to where it
+  started.
+- L turns the loop off and on. A loop that is off is not drawn, so the
+  waveform looks as usual; press L again to bring it back. A part you
+  highlighted with Ctrl+drag while the loop was on stays highlighted and
+  never replaces the loop (a short note says so); click "Loop this" on it
+  to loop it. Only a part you highlight while the loop is off becomes the
+  loop when you press L.
+- Not sure what L will do? Rest the pointer on the Loop button: its tip
+  says what a click (or L) does right now, with the times, for example
+  "bring back the loop 1:00.071-1:03.952" or "loop exactly your highlight
+  1:30.014-1:35.005". The tips of "Loop this" and of the waveform say the
+  same, and turning the loop off while another part is highlighted shows
+  a short note that L brings the loop back.
+- For exact start and end times and the list of sections, open the Loop &
+  sections panel (button at the top right, or Ctrl+R); it starts hidden to
+  give the waveform room.
 - To remove the loop, click "Clear loop" in the Loop & sections panel,
   press Esc, or use Playback > Clear Loop.
 - Focus mode (the Focus button, View > Focus Mode, or F11) hides the panels
@@ -49,6 +72,14 @@ Getting started
   speed and pitch stay. The strip at the left edge brings back one piece at
   a time; press F11 again to get your previous layout back.
 - Change the speed (pitch is kept) and the pitch at the bottom right.
+- The metronome button (or C) turns on a count-in before playback. The clicks
+  are the song's own beats leading up to where you start, at your practice
+  speed, with beat 1 of each bar of the song accented, so starting on beat 3
+  in 4/4 counts "3 4 1 2". The music comes in exactly where you start, also
+  between two beats: the beat you start in is clicked too, unless you start
+  less than 50 ms of the song after it (the same at every speed up to 125%).
+  "Start on the nearest bar line" in its settings moves a start in the
+  middle of a bar to the closest downbeat instead.
 - Mark your own song sections: loop a part and press M (Save as section),
   then double-click its name to rename it. If you'd like a head start,
   "Detect sections" (above the bar ruler, or Playback > Detect Sections)
@@ -117,9 +148,6 @@ Known limitations in this beta:
   widening warning) are estimates and can be off by several dB. The warning
   can show for a wider box that in fact sounds about as isolated, and on a
   few songs it misses a small widening that does let the band back in.
-- When a count-in starts in the middle of a bar, its accent falls on the first
-  click rather than on the song's real downbeat. Turning on "Start on the
-  nearest bar line" avoids this.
 
 
 Licenses

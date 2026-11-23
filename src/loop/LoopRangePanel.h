@@ -38,6 +38,8 @@ public:
     LoopRangePanel(wxWindow* parent, LoopControls* loop);
 
     void refresh();
+    void setLoopTip(const wxString& tip);   // the Loop button's tip (LoopControls::loopButtonTip, kept current)
+    wxWindow* loopButton() const;           // that button (live report)
 
     // Automation (CLI / self-test): exactly what a user does in the UI.
     // typeInto: focus the field, replace its text, press Enter.

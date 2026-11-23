@@ -215,6 +215,21 @@ int64_t PlaybackEngine::aheadTarget() const noexcept
     return std::min<int64_t>(std::max<int64_t>(want, 2 * cb + block), int64_t(kSlots - 2) * block);
 }
 
+int64_t PlaybackEngine::fillTarget() const noexcept
+{
+    // How far the render thread fills the FIFO. Around an every-pass count-in it runs further ahead
+    // (kCountInAheadMs): from shortly before the read head stops at B (the stretcher's whole tail is
+    // drained in one block there: ~45 ms of CPU at 50 % with a stem soloed, measured with --rt-bench-csv)
+    // through the clicks (cheap) to the music's cold start after them. Those blocks are then paid from
+    // that reserve instead of the 60 ms target. The device still starts after aheadTarget() (no added
+    // start latency); a speed / pitch change in that window is heard up to kCountInAheadMs later.
+    const int64_t t = aheadTarget();
+    if (m_ciRemainingPub.load(std::memory_order_relaxed) <= 0 && !m_nearCountIn.load(std::memory_order_relaxed)) return t;
+    const int sr = m_sampleRate.load();
+    const int64_t block = std::clamp<int64_t>(sr / 100, 64, kSlotFrames);
+    return std::min<int64_t>(std::max<int64_t>(t, int64_t(kCountInAheadMs * 0.001 * sr)), int64_t(kSlots - 2) * block);
+}
+
 void PlaybackEngine::setRenderTimingSink(float* buf, size_t cap, std::atomic<size_t>* n) noexcept
 {
     m_timingBuf = nullptr;
@@ -242,7 +257,7 @@ bool PlaybackEngine::workerWants() const noexcept
 {
     return m_playing.load() && !m_offline.load() && (m_pendingSeek.load() != kNoSeek || !m_endQueued.load()) &&
            m_slotW.load(std::memory_order_relaxed) - m_slotR.load(std::memory_order_acquire) < kSlots - 1 &&
-           m_fifoFrames.load() < aheadTarget();
+           m_fifoFrames.load() < fillTarget();
 }
 
 bool PlaybackEngine::renderSlot()
@@ -908,6 +923,15 @@ void PlaybackEngine::renderChunk(float* out, size_t frames, int64_t& playhead, b
     if (m_ciPendingFrames.load() != 0) playhead = -1;   // a new plan is waiting: keep the UI's position
     m_ciRemainingPub = m_ciTotal - m_ciDone;
     m_ciAfterChunk = m_ciTotal > 0 ? m_ciDone : -1;
+    // The read head is about to stop at B for an every-pass count-in (within kCountInLeadSec of output).
+    bool near = false;
+    if (m_loop && m_ciTotal == 0) {
+        const int64_t b = m_loop->countInStopAt();
+        if (b >= 0 && m_reader->pos <= b)
+            near = m_reader->barrier ||
+                   double(b - m_reader->pos) <= kCountInLeadSec * double(m_sampleRate.load()) * m_stretch->speed();
+    }
+    m_nearCountIn.store(near, std::memory_order_relaxed);
 }
 
 void PlaybackEngine::renderDirect(float* out, uint32_t frames) noexcept
