@@ -1,0 +1,136 @@
+"""Round 10 ("iso-stem"): every Isolate state, with and without the stems, for the layout and for what the screen says
+(dev-only).
+
+Three setups, each run with a private settings file, a private cache and --exit-after:
+  nomodel   RIFFRIDER_DEPS = an empty folder with an empty models folder, an empty cache: no stems, no model
+  model     RIFFRIDER_DEPS = C:/dev/deps/riffrider (the local model checkpoint, never a download), a cache with the model
+            prepared and no stems for the song: no stems yet, the separation can start here
+  stems     the cache with the app's own stems of the song
+In each, the whole window at 1600x900 and at 1280x720 for every state below (--screenshot), with --isolate-report:
+  layout    map_pixels.layout_problems (numbers, boxes, caption, readout, hint, warning callout) and panelFit (no control of
+            the Isolate panel cut off, squeezed or over another)
+  texts     every text the panel shows (the map's painted texts, the card's lines, the shown controls' labels) and every
+            tool tip of a shown control: none may claim that the guitar's tone or sound is kept, or show a guitar-kept number,
+            from the mix-only estimate (nomodel / model); every isolation number from it must say it is an estimate
+            ("estimate", "+-4 dB", "can be 4 dB off")
+  stem      the stem state, the map's source, the separation control (exactly one shown without the stems, none with them)
+
+Usage: evalvenv\\Scripts\\python.exe -I src\\isolate\\eval\\stem_states.py --exe build\\riffrider.exe --stems-cache <cache with stems>
+         --model-cache <cache with the model only> --out <dir> [--track "AlbumDB - Karma"] [--shots <dir>]
+"""
+import argparse, json, os, re, shutil, sys, tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stem_eval as se   # noqa: E402
+import map_pixels        # noqa: E402
+
+NOSTEM = [
+    ("fresh", []),
+    ("spot2", ["--isolate-spot", "2"]),
+    ("drawing", ["--isolate-map-drag", "300@-0.6>1500@0.4", "--isolate-map-readout", "on"]),
+    ("widen", ["--isolate-spot", "1", "--isolate-map-widen", "12"]),
+    ("widenlive", ["--isolate-spot", "1", "--isolate-map-widen", "12", "--isolate-map-readout", "on"]),
+    ("stepback", ["--isolate-spot", "1", "--isolate-map-widen", "12", "--isolate-step-back"]),
+    ("keys", ["--isolate-spot", "1", "--isolate-map-keys", "high,right"]),
+    ("big", ["--isolate-map-big", "on"]),
+    ("bigbox", ["--isolate-map-big", "on", "--isolate-spot", "1"]),
+    ("spectrum", ["--isolate-view", "spectrum"]),
+    ("rows", ["--isolate-guide-use"]),
+    ("removed", ["--isolate-spot", "1", "--isolate-removed", "on"]),
+]
+MODEL = [("fresh", []), ("separating", ["--isolate-separate", "--screenshot-delay", "9000"]), ("rows", ["--isolate-guide-use"]),
+         ("big", ["--isolate-map-big", "on"])]
+STEMS = [
+    ("fresh", []),
+    ("spot1", ["--isolate-spot", "1"]),
+    ("drawing", ["--isolate-map-drag", "300@-0.6>1500@0.4", "--isolate-map-readout", "on"]),
+    ("stepback", ["--isolate-spot", "1", "--isolate-step-back"]),
+    ("keys", ["--isolate-spot", "1", "--isolate-map-keys", "high,right"]),
+    ("big", ["--isolate-map-big", "on"]),
+    ("bigbox", ["--isolate-map-big", "on", "--isolate-spot", "1"]),
+    ("spectrum", ["--isolate-view", "spectrum"]),
+    ("kept", ["--isolate-guide-use"]),
+    ("removed", ["--isolate-removed", "on"]),
+    ("stemoff", ["--isolate-stem", "off", "--isolate-map"]),
+]
+# what no text may say without the stems (the mix-only estimate cannot back it)
+TONE = re.compile(r"(keeps?|kept|keeping)[^.;:]{0,40}\b(tone|sound|body|notes)\b|\b(tone|sound)\b[^.;:]{0,20}\b(kept|keeps)\b|sounds? (full|thin)|can (still )?sound full|"
+                  r"\bthin\b|keeps -?\d+ ?dB|kept -?\d|\d+ ?% of the guitar|of the guitar it keeps|how much of the guitar", re.I)
+NUM = re.compile(r"[+-]\d+ dB")
+
+
+def audit(texts, stems):
+    bad = []
+    for where in ("map", "card", "labels", "tooltips"):
+        for t in texts.get(where, []):
+            if not stems and TONE.search(t):
+                bad.append("%s: tone or kept claim without the stems: %r" % (where, t))
+            if not stems and where in ("map", "card") and NUM.search(t) and not re.search(r"estimate|\+-\d|can be \d+ dB off|was [+-]", t) and "Rest" not in t:
+                bad.append("%s: an isolation number without its error: %r" % (where, t))
+    return bad
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--exe", required=True)
+    ap.add_argument("--stems-cache", required=True)
+    ap.add_argument("--model-cache", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--track", default="AlbumDB - Karma")
+    ap.add_argument("--shots", default="")
+    a = ap.parse_args()
+    work = tempfile.mkdtemp(prefix="stem_states_")
+    empty = os.path.join(work, "emptydeps")
+    os.makedirs(os.path.join(empty, "models"), exist_ok=True)
+    setups = {"nomodel": (se.App(a.exe, os.path.join(work, "cache-nomodel"), deps=empty), NOSTEM),
+              "model": (se.App(a.exe, a.model_cache, deps=r"C:\dev\deps\riffrider"), MODEL),
+              "stems": (se.App(a.exe, a.stems_cache), STEMS)}
+    mix = os.path.join(se.SET, a.track, "mixture.wav")
+    rows = []
+    try:
+        for setup, (app, states) in setups.items():
+            for state, extra in states:
+                for size in ("1600x900", "1280x720"):
+                    tag = "%s-%s-%s" % (setup, state, size)
+                    png = os.path.join(a.shots or work, tag + ".png")
+                    rep = os.path.join(work, tag + ".json")
+                    args = ["--load", mix, "--loop", "0:25", "--window", size, "--isolate-panel", "open"] + extra + ["--isolate-report", rep, "--screenshot", png]
+                    log = app.run(args)
+                    r = json.load(open(rep, encoding="utf-8"))
+                    lay = map_pixels.layout_problems(r["layout"]) if r.get("layout") else []
+                    pf = r["panelFit"]
+                    st = r.get("stem", {})
+                    texts = r.get("texts", {})
+                    stems = setup == "stems" and st.get("ready")
+                    words = audit(texts, stems)
+                    ctrl = []
+                    if setup != "stems" and st.get("separateShownCount") != 1:
+                        ctrl.append("%d separation controls shown (want 1)" % st.get("separateShownCount", -1))
+                    if setup == "stems" and st.get("separateShownCount"):
+                        ctrl.append("a separation control shown with the stems")
+                    row = {"setup": setup, "state": state, "size": size, "layout": lay, "clipped": pf["clipped"], "squeezed": pf["squeezed"],
+                           "overlaps": pf["overlaps"], "words": words, "control": ctrl, "stemState": st.get("state"), "mapSource": st.get("mapSource"),
+                           "separate": {k: st.get(k) for k in ("separateWhere", "separateLabel", "separateAction", "separating", "line")},
+                           "guiding": r["guiding"], "params": r["params"], "card": texts.get("card"), "map": texts.get("map"), "png": png if a.shots else None}
+                    rows.append(row)
+                    ok = not (lay or pf["clipped"] or pf["squeezed"] or pf["overlaps"] or words or ctrl)
+                    print("%-8s %-10s %-9s %s  stemState %s  map %s  sep %s%s" % (setup, state, size, "ok  " if ok else "FAIL", st.get("state"),
+                          st.get("mapSource"), st.get("separateWhere"), "" if ok else "  " + "; ".join(lay + pf["clipped"] + pf["squeezed"] + pf["overlaps"] + words + ctrl)[:400]),
+                          flush=True)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(a.out, exist_ok=True)
+    json.dump(rows, open(os.path.join(a.out, "stem_states.json"), "w"), indent=1)
+    bad = [r for r in rows if r["layout"] or r["clipped"] or r["squeezed"] or r["overlaps"] or r["words"] or r["control"]]
+    L = ["# Round 10 (iso-stem): every Isolate state, layout and words", "",
+         "%d states x 2 window sizes, track %s: %d with a problem." % (len(rows) // 2, a.track, len(bad)), "",
+         "| setup | state | size | layout | panel | words | control | stem state | separation control |", "|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        L.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (r["setup"], r["state"], r["size"], "; ".join(r["layout"]) or "clear",
+                 "; ".join(r["clipped"] + r["squeezed"] + r["overlaps"]) or "fits", "; ".join(r["words"]) or "ok", "; ".join(r["control"]) or "ok",
+                 r["stemState"], "%s %r" % (r["separate"]["separateWhere"], r["separate"]["separateLabel"])))
+    open(os.path.join(a.out, "stem_states.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+
+
+if __name__ == "__main__":
+    main()

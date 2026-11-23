@@ -211,6 +211,28 @@ public:
     void keepWider();                                 // accept the wider box (the warning goes, it becomes the reference)
     MapView* mapView() const { return m_map; }
     ui::Button* removedChip() const { return m_removedBtn; }
+
+    // ---- Round 10 ("iso-stem"): the guitar from its stem when the song is split, honest words when it is not.
+    // stemState: the guitar plays from its stem (Params::stemMask with the stem loaded); the map is then the stem view
+    // (SoloMap.h) and a box narrows the guitar to one of its parts. On a fresh load with the stems (and when a separation
+    // started here finishes) the guidance puts the whole guitar on from its stem (maybeGuideBox).
+    bool stemState() const { return m_stemReady && m_p.stemMask; }
+    bool stemMapWanted() const;                       // the map is the stem view (stems loaded, the guitar from its stem or guiding)
+    bool stemsPending() const;                        // the song's stems are being identified or loaded: a cache hit may come
+    bool separating() const;                          // this song's stem separation is running
+    double separationProgress() const;                // 0..1
+    enum class SepAction { None, Start, GetModel };
+    SepAction separationAction() const;               // what the separation control does now (Start: the model is here)
+    bool startStemSeparation();                       // the separation control (one click): start it here, or show the Stems tab
+    wxString separationLine(int form) const;          // the one line about it (form 0 = long .. 2 = shortest)
+    ui::Button* separateButton() const;               // the separation control shown now (card, stem row or chip), null = none
+    std::vector<ui::Button*> separateButtons() const; // all three (one shown at a time)
+    bool stemSwitched() const { return m_stemSwitched; }   // the stems arrived after this song was loaded: switched to them
+    double stemSwitchSeconds() const { return m_stemSwitchSec; }   // when (steady clock seconds), 0 = not yet
+    // Round 10: a live JSON state report rewritten every 200 ms while the app runs (--isolate-live-report), for checks driven by
+    // real mouse input: what the panel shows, the separation control's screen rect, the stem state, the loop.
+    void setLiveReport(const std::string& path) { m_liveReport = path; }
+    std::function<std::string()> liveReportExtra;     // the CLI adds what it knows (the loop)
     // Synthetic map drags through the real handlers: from (hz, pan) to (hz, pan) in `steps` moves.
     void simulateMapDrag(double hz0, double pan0, double hz1, double pan1, int steps = 1, bool shift = false);
 
@@ -346,7 +368,19 @@ private:
     void fillEstimates(StepRef& r) const;   // r's gain, keep and plain gain on the current map
     void fitToContent();                    // iteration 2: the Practice column re-fits the panel when its rows grow
     bool m_fitting = false;
-    bool m_wide = false;                 // iteration 6: the Bigger map layout (the map across the whole panel)
+    // round 10
+    ui::Button* m_sepRowBtn = nullptr;   // the separation control in the stem row (not guiding)
+    ui::Button* m_sepChip = nullptr;     // ... in the chip row (Bigger map)
+    bool m_stemSwitched = false;
+    bool m_sawNoStems = false;          // this song was seen without stems (so their arrival is a switch)
+    double m_stemSwitchSec = 0;
+    const void* m_stemTrack = nullptr;   // the song the stem availability was last seen for
+    std::string m_liveReport;
+    long long m_liveLast = 0;
+    std::string m_liveLastText;
+    void writeLiveReport();
+    void syncSeparation();               // the separation controls' labels, the stem row
+    bool m_wide = false;                // iteration 6: the Bigger map layout (the map across the whole panel)
     wxBoxSizer* m_mainSizer = nullptr;
     wxBoxSizer* m_colSizer = nullptr;
     void applyWide(bool wide);

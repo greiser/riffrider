@@ -27,7 +27,7 @@
 // Real-time safety: all buffers are allocated in the constructor; read() does no
 // allocation, takes no locks and logs nothing. Cost: one 2048-point complex FFT
 // + inverse per 512 source frames (two more with the pan window, for its 3-frame
-// stereo estimate; one more with the guitar stem).
+// stereo estimate; one more with the guitar stem, three with the stem and the pan window).
 //
 // Off = bit-identical: while switched off (and after the fade-out has fully
 // played), read() is exactly src.read().
@@ -55,6 +55,7 @@ struct Params {
     bool panOn = false;           // narrow by stereo position
     double panLo = -1.0, panHi = 1.0;
     bool useStem = false;         // inside the box: the guitar stem instead of the mix
+    bool stemMask = false;        // round 10: inside the box each bin keeps the guitar stem's share of it (needs the stem)
     double edgeOct = 1.0 / 6.0;   // width of each band edge (octaves)
     bool fuller = false;          // "Fuller tone": an octave either side of the band kept at kFullerDb
     // "Keep harmonics": the notes kept by the band (their fundamental or an overtone is inside it)
@@ -148,6 +149,8 @@ public:
     // Guitar stem for "Use the guitar stem" (null = none). stemFrame = pos - offset.
     void setGuitarStem(AudioDataPtr stem, int64_t offset);
     bool hasGuitarStem() const { return m_stem.load() != nullptr; }
+    AudioDataPtr guitarStem() const { return m_stemHold[0]; }   // UI thread (measurements: --isolate-apply)
+    int64_t guitarStemOffset() const { return m_stemOffset.load(); }
     // Keep harmonics weighted by the guitar share over time (null = the plain comb at harmDb).
     void setHarmShare(std::shared_ptr<const HarmShareGrid> grid);
     bool hasHarmShare() const { return m_harmGrid.load() != nullptr; }
@@ -183,7 +186,7 @@ private:
         float y[kN * kChannels];
     };
     struct Glide {
-        double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0, inv = 0;
+        double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0, inv = 0, smask = 0;
         bool harm = false;   // the glided harmonic table is non-zero somewhere
     };
     static constexpr int kSpecRing = 8, kOutRing = 16;
@@ -191,6 +194,8 @@ private:
     const OutFrame& outFrame(IAudioSource& src, int64_t k) noexcept;
     const Spec& spectrum(IAudioSource& src, Spec* ring, int64_t k) noexcept;
     void stemSpectrum(int64_t k, std::complex<float>* z) noexcept;
+    const Spec& stemSpec(int64_t k) noexcept;    // round 10: the stem's spectra, cached like the mix's
+    static void PanOf3(const Spec* fr[3], float* pl, float* pr, float* pan) noexcept;   // per bin, 3 frames x 3 bins
     void advanceGlide(int64_t k) noexcept;
     void readWindow(IAudioSource& src, int64_t start, float* buf) noexcept;
     void invalidate() noexcept;
@@ -203,9 +208,13 @@ private:
     std::vector<float> m_buf;                 // kN stereo frames
     std::vector<std::complex<float>> m_work, m_stemZ;
     std::vector<float> m_gain, m_keep;        // per bin
+    std::unique_ptr<Spec[]> m_stemSpec;       // round 10: spectra of the guitar stem (stemMask)
+    const AudioData* m_stemRingFor = nullptr; // audio thread: the stem (and offset) m_stemSpec holds
+    int64_t m_stemRingOff = 0;
+    std::vector<float> m_share, m_panMix, m_panStem, m_tmpL, m_tmpR;   // per bin (stemMask)
 
     // targets (UI thread)
-    std::atomic<bool> m_on{false}, m_mute{false}, m_panOn{false}, m_useStem{false}, m_fuller{false}, m_removed{false};
+    std::atomic<bool> m_on{false}, m_mute{false}, m_panOn{false}, m_useStem{false}, m_fuller{false}, m_removed{false}, m_stemMask{false};
     std::atomic<uint64_t> m_setSeq{0}, m_pickSeq{0};
     std::atomic<int64_t> m_setNs{0}, m_pickNs{0}, m_pickFrame{0};
     uint64_t m_seenSeq = 0;                   // audio thread
@@ -237,8 +246,10 @@ private:
 };
 
 // Offline measurement helper: the mask computed from `mix` applied to `other` (both on
-// the same timeline), whole file, glides snapped. Returns interleaved stereo.
+// the same timeline), whole file, glides snapped. Returns interleaved stereo. Round 10: with p.stemMask the
+// guitar stem (stem frame = pos - stemOffset) gives each bin's share, as in playback.
 std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other,
-                                    std::shared_ptr<const HarmShareGrid> harmShare = nullptr);
+                                    std::shared_ptr<const HarmShareGrid> harmShare = nullptr,
+                                    AudioDataPtr stem = nullptr, int64_t stemOffset = 0);
 
 } // namespace rm::isolate

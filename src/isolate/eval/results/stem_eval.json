@@ -1,0 +1,1147 @@
+{
+ "S1": {
+  "AlbumDB - An Evening To Myself": {
+   "gain": 13.659538626805855,
+   "keep": -2.416249119998103,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 126.9921,
+      "highHz": 1208.159,
+      "panLo": -0.2,
+      "panHi": 0.52,
+      "keepDb": -0.879
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Diva": {
+   "gain": 12.237820318665943,
+   "keep": -3.8821763287763855,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 142.5438,
+      "highHz": 2416.318,
+      "panLo": -0.68,
+      "panHi": 0.44,
+      "keepDb": -0.997
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Extraordinary": {
+   "gain": 16.93234921229254,
+   "keep": -2.209601603932065,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 169.5141,
+      "highHz": 2280.7005,
+      "panLo": -0.44,
+      "panHi": 0.36,
+      "keepDb": -0.786
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Great British Summer": {
+   "gain": 17.34546677168481,
+   "keep": -2.885584436107705,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 169.5141,
+      "highHz": 2152.6946,
+      "panLo": -0.52,
+      "panHi": 0.36,
+      "keepDb": -1.165
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "gain": 11.724162389482506,
+   "keep": -2.291881610076226,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 106.7872,
+      "highHz": 427.1487,
+      "panLo": -0.36,
+      "panHi": 0.6,
+      "keepDb": -0.721
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Karma": {
+   "gain": 10.22812961997122,
+   "keep": -2.3858680790372033,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 106.7872,
+      "highHz": 452.5483,
+      "panLo": -0.12,
+      "panHi": 0.2,
+      "keepDb": -0.825
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Let The Light In": {
+   "gain": 15.659919893766912,
+   "keep": -3.290377382794744,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 106.7872,
+      "highHz": 2416.318,
+      "panLo": -0.44,
+      "panHi": 0.36,
+      "keepDb": -1.356
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Magistrates": {
+   "gain": 17.1787559222701,
+   "keep": -2.303970391061675,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 213.5744,
+      "highHz": 1810.1932,
+      "panLo": -0.36,
+      "panHi": 0.68,
+      "keepDb": -0.789
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "gain": 19.699027021712226,
+   "keep": -2.1839113978195077,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 142.5438,
+      "highHz": 3044.3699,
+      "panLo": -0.2,
+      "panHi": 0.36,
+      "keepDb": -1.012
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Take On The Seas": {
+   "gain": 17.07026729569236,
+   "keep": -1.3132029239980954,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 190.2731,
+      "highHz": 806.3494,
+      "panLo": -0.44,
+      "panHi": 0.36,
+      "keepDb": -0.978
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "gain": 13.673054772410287,
+   "keep": -0.37884492331179054,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 84.757,
+      "highHz": 302.0398,
+      "panLo": -0.12,
+      "panHi": 0.04,
+      "keepDb": -2.503
+     },
+     {
+      "lowHz": 380.5463,
+      "highHz": 604.0795,
+      "panLo": -0.52,
+      "panHi": -0.28,
+      "keepDb": -9.355
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Two guitars? Click 1 for the loudest part",
+    "From this song's stem separation"
+   ]
+  },
+  "Surplus Stems - Harkee": {
+   "gain": 11.728388742851727,
+   "keep": -0.3537947789233658,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 106.7872,
+      "highHz": 1810.1932,
+      "panLo": -0.04,
+      "panHi": 0.04,
+      "keepDb": -4.781
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  },
+  "Surplus Stems - Lunar Yank": {
+   "gain": 9.742065186587375,
+   "keep": -0.36230399171297933,
+   "stemMask": true,
+   "on": true,
+   "lowHz": 20.0,
+   "highHz": 20000.0,
+   "panOn": false,
+   "guiding": true,
+   "stem": {
+    "ready": true,
+    "state": true,
+    "mapStemView": true,
+    "mapSource": "guitar stem parts",
+    "parts": [
+     {
+      "lowHz": 106.7872,
+      "highHz": 1708.5949,
+      "panLo": -0.52,
+      "panHi": 0.44,
+      "keepDb": -0.824
+     }
+    ],
+    "pending": false,
+    "separating": false,
+    "progress": 0.0,
+    "switched": false,
+    "separateAction": "none",
+    "separateButton": null,
+    "separateWhere": null,
+    "separateShownCount": 0,
+    "separateLabel": "",
+    "separateEnabled": false,
+    "line": "A clean guitar sound needs the stems separated"
+   },
+   "cardLines": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ]
+  }
+ },
+ "S1b": {
+  "AlbumDB - An Evening To Myself": {
+   "gain": 13.659538626805855,
+   "keep": -2.416249119998103
+  },
+  "AlbumDB - Diva": {
+   "gain": 12.237820318665943,
+   "keep": -3.8821763287763855
+  },
+  "AlbumDB - Extraordinary": {
+   "gain": 16.93234921229254,
+   "keep": -2.209601603932065
+  },
+  "AlbumDB - Great British Summer": {
+   "gain": 17.34546677168481,
+   "keep": -2.885584436107705
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "gain": 11.724162389482506,
+   "keep": -2.291881610076226
+  },
+  "AlbumDB - Karma": {
+   "gain": 10.22812961997122,
+   "keep": -2.3858680790372033
+  },
+  "AlbumDB - Let The Light In": {
+   "gain": 15.659919893766912,
+   "keep": -3.290377382794744
+  },
+  "AlbumDB - Magistrates": {
+   "gain": 17.1787559222701,
+   "keep": -2.303970391061675
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "gain": 19.699027021712226,
+   "keep": -2.1839113978195077
+  },
+  "AlbumDB - Take On The Seas": {
+   "gain": 17.07026729569236,
+   "keep": -1.3132029239980954
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "gain": 13.673054772410287,
+   "keep": -0.37884492331179054
+  },
+  "Surplus Stems - Harkee": {
+   "gain": 11.728388742851727,
+   "keep": -0.3537947789233658
+  },
+  "Surplus Stems - Lunar Yank": {
+   "gain": 9.742065186587375,
+   "keep": -0.36230399171297933
+  }
+ },
+ "S3": {
+  "AlbumDB - An Evening To Myself": {
+   "p6": "f=169.5141-208.9979,amount=-40,pan=-0.5875..0.6250",
+   "stemOnly": 13.659538626805855,
+   "stemP6": 15.104576670841753,
+   "stemP6Keep": -8.206316529194082,
+   "loss": -1.4450380440358987,
+   "mixP6": 10.007704668022281,
+   "mixP6Keep": -5.788954180610929
+  },
+  "AlbumDB - Diva": {
+   "p6": "f=146.7206-489.9570,amount=-40,pan=-1.0000..-0.0500",
+   "stemOnly": 12.237820318665943,
+   "stemP6": 10.508761566168106,
+   "stemP6Keep": -8.128869768944671,
+   "loss": 1.7290587524978367,
+   "mixP6": 6.090734838078025,
+   "mixP6Keep": -5.473355556834731
+  },
+  "AlbumDB - Extraordinary": {
+   "p6": "f=227.9138-312.0146,amount=-40,pan=-1.0000..0.8000",
+   "stemOnly": 16.93234921229254,
+   "stemP6": 16.294348423335084,
+   "stemP6Keep": -7.274785827179551,
+   "loss": 0.6380007889574557,
+   "mixP6": 8.16820123119315,
+   "mixP6Keep": -5.430869002780373
+  },
+  "AlbumDB - Great British Summer": {
+   "p6": "f=195.8486-1421.2748,amount=-40,pan=-1.0000..-0.0625",
+   "stemOnly": 17.34546677168481,
+   "stemP6": 17.1433939820936,
+   "stemP6Keep": -7.087795748430556,
+   "loss": 0.20207278959120956,
+   "mixP6": 9.661559128537789,
+   "mixP6Keep": -5.646973845667254
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "p6": "f=168.9032-209.7538,amount=-40,pan=-0.5875..0.9375",
+   "stemOnly": 11.724162389482506,
+   "stemP6": 13.551331878146344,
+   "stemP6Keep": -6.916846294119752,
+   "loss": -1.8271694886638379,
+   "mixP6": 9.13789073887275,
+   "mixP6Keep": -5.650285084195258
+  },
+  "AlbumDB - Karma": {
+   "p6": "f=216.6809-361.7907,amount=-40,pan=-0.4375..0.9000",
+   "stemOnly": 10.22812961997122,
+   "stemP6": 14.347945390051251,
+   "stemP6Keep": -7.008000344737871,
+   "loss": -4.119815770080031,
+   "mixP6": 6.185794752286036,
+   "mixP6Keep": -5.396458866007782
+  },
+  "AlbumDB - Let The Light In": {
+   "p6": "f=95.1366-134.5434,amount=-40,pan=-1.0000..0.9000",
+   "stemOnly": 15.659919893766912,
+   "stemP6": 14.628224747893675,
+   "stemP6Keep": -9.625388901805936,
+   "loss": 1.0316951458732362,
+   "mixP6": 5.175975373807886,
+   "mixP6Keep": -5.6860120954866
+  },
+  "AlbumDB - Magistrates": {
+   "p6": "f=246.7537-1045.7059,amount=-40,pan=0.1625..0.7375",
+   "stemOnly": 17.1787559222701,
+   "stemP6": 16.901474271463137,
+   "stemP6Keep": -5.660834784331793,
+   "loss": 0.27728165080696243,
+   "mixP6": 14.249510058378133,
+   "mixP6Keep": -5.531457476922351
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "p6": "f=1636.1562-4213.1340,amount=-40,pan=-0.7125..0.4250",
+   "stemOnly": 19.699027021712226,
+   "stemP6": 24.279027959510987,
+   "stemP6Keep": -6.932120054663019,
+   "loss": -4.580000937798761,
+   "mixP6": 10.748717513081278,
+   "mixP6Keep": -5.806309022872983
+  },
+  "AlbumDB - Take On The Seas": {
+   "p6": "f=268.1172-292.3838,amount=-40,pan=-0.5375..0.8125",
+   "stemOnly": 17.07026729569236,
+   "stemP6": 21.568590499079033,
+   "stemP6Keep": -6.1737207495676385,
+   "loss": -4.498323203386672,
+   "mixP6": 19.97785323839515,
+   "mixP6Keep": -5.460804310077288
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "p6": "f=75.5099-116.4523,amount=-40,pan=-0.1250..0.1375",
+   "stemOnly": 13.673054772410287,
+   "stemP6": 32.64621306010012,
+   "stemP6Keep": -5.0647376098317975,
+   "loss": -18.973158287689834,
+   "mixP6": 32.402374627906546,
+   "mixP6Keep": -5.055530860973287
+  },
+  "Surplus Stems - Harkee": {
+   "p6": "f=357.8935-2505.1445,amount=-40,pan=-0.0500..0.0500",
+   "stemOnly": 11.728388742851727,
+   "stemP6": 13.276738342021204,
+   "stemP6Keep": -5.358866589358851,
+   "loss": -1.5483495991694767,
+   "mixP6": 10.977514278420816,
+   "mixP6Keep": -5.663859341597044
+  },
+  "Surplus Stems - Lunar Yank": {
+   "p6": "f=352.7624-2460.3305,amount=-40",
+   "stemOnly": 9.742065186587375,
+   "stemP6": 12.33765331544642,
+   "stemP6Keep": -5.8300500709604695,
+   "loss": -2.5955881288590454,
+   "mixP6": 7.498590947790008,
+   "mixP6Keep": -5.6008556519231085
+  }
+ },
+ "S2": {
+  "A1-stereo-left": {
+   "apart": true,
+   "how": "stereo",
+   "stemOnly": 12.742259757666574,
+   "stemOnlyKeep": -2.2014342040207318,
+   "spot1": 15.471749366304586,
+   "spot1Keep": -3.1193447624243364,
+   "improve": 2.729489608638012,
+   "spot1Box": {
+    "on": true,
+    "lowHz": 169.514,
+    "highHz": 1708.595,
+    "amountDb": -40.0,
+    "mute": false,
+    "panOn": true,
+    "panLo": -0.52,
+    "panHi": 0.6,
+    "useStem": false,
+    "edgeOct": 0.1667,
+    "fuller": false,
+    "harmonics": false,
+    "harmDb": -18,
+    "harmNotes": [],
+    "stemMask": true
+   },
+   "parts": [
+    {
+     "lowHz": 169.5141,
+     "highHz": 1708.5949,
+     "panLo": -0.52,
+     "panHi": 0.6,
+     "keepDb": -1.413
+    },
+    {
+     "lowHz": 106.7872,
+     "highHz": 359.1878,
+     "panLo": -1.0,
+     "panHi": -0.68,
+     "keepDb": -9.379
+    }
+   ],
+   "stemMaskAfterSpot": true,
+   "pass": false
+  },
+  "A2-stereo-right": {
+   "apart": true,
+   "how": "stereo",
+   "stemOnly": 9.36132797890062,
+   "stemOnlyKeep": -3.8947968179861703,
+   "spot1": 9.685834708186375,
+   "spot1Keep": -4.532289035977939,
+   "improve": 0.32450672928575486,
+   "spot1Box": {
+    "on": true,
+    "lowHz": 126.992,
+    "highHz": 2280.701,
+    "amountDb": -40.0,
+    "mute": false,
+    "panOn": true,
+    "panLo": -0.6,
+    "panHi": 0.92,
+    "useStem": false,
+    "edgeOct": 0.1667,
+    "fuller": false,
+    "harmonics": false,
+    "harmDb": -18,
+    "harmNotes": [],
+    "stemMask": true
+   },
+   "parts": [
+    {
+     "lowHz": 126.9921,
+     "highHz": 2280.7005,
+     "panLo": -0.6,
+     "panHi": 0.92,
+     "keepDb": -0.719
+    }
+   ],
+   "stemMaskAfterSpot": true,
+   "pass": false
+  },
+  "A3-register": {
+   "apart": true,
+   "how": "register",
+   "stemOnly": 15.484319340069046,
+   "stemOnlyKeep": -2.209641636020958,
+   "spot1": 16.748716002757206,
+   "spot1Keep": -2.7643592293393686,
+   "improve": 1.26439666268816,
+   "spot1Box": {
+    "on": true,
+    "lowHz": 106.787,
+    "highHz": 2712.225,
+    "amountDb": -40.0,
+    "mute": false,
+    "panOn": true,
+    "panLo": -0.36,
+    "panHi": 0.36,
+    "useStem": false,
+    "edgeOct": 0.1667,
+    "fuller": false,
+    "harmonics": false,
+    "harmDb": -18,
+    "harmNotes": [],
+    "stemMask": true
+   },
+   "parts": [
+    {
+     "lowHz": 106.7872,
+     "highHz": 2712.2253,
+     "panLo": -0.36,
+     "panHi": 0.36,
+     "keepDb": -0.891
+    }
+   ],
+   "stemMaskAfterSpot": true,
+   "pass": false
+  },
+  "O1-overlap": {
+   "apart": false,
+   "how": "overlap",
+   "stemOnly": 13.329352739196022,
+   "stemOnlyKeep": -2.1818297851031447,
+   "spot1": 13.80697798752382,
+   "spot1Keep": -2.7844962045236725,
+   "improve": 0.47762524832779896,
+   "spot1Box": {
+    "on": true,
+    "lowHz": 142.544,
+    "highHz": 2280.701,
+    "amountDb": -40.0,
+    "mute": false,
+    "panOn": true,
+    "panLo": -0.44,
+    "panHi": 0.36,
+    "useStem": false,
+    "edgeOct": 0.1667,
+    "fuller": false,
+    "harmonics": false,
+    "harmDb": -18,
+    "harmNotes": [],
+    "stemMask": true
+   },
+   "parts": [
+    {
+     "lowHz": 142.5438,
+     "highHz": 2280.7005,
+     "panLo": -0.44,
+     "panHi": 0.36,
+     "keepDb": -0.76
+    }
+   ],
+   "stemMaskAfterSpot": true,
+   "pass": false
+  },
+  "O2-overlap": {
+   "apart": false,
+   "how": "overlap",
+   "stemOnly": 12.318855794716532,
+   "stemOnlyKeep": -3.335498861965026,
+   "spot1": 11.751386530507924,
+   "spot1Keep": -4.729270848305348,
+   "improve": -0.5674692642086079,
+   "spot1Box": {
+    "on": true,
+    "lowHz": 106.787,
+    "highHz": 2416.318,
+    "amountDb": -40.0,
+    "mute": false,
+    "panOn": true,
+    "panLo": -0.44,
+    "panHi": 0.36,
+    "useStem": false,
+    "edgeOct": 0.1667,
+    "fuller": false,
+    "harmonics": false,
+    "harmDb": -18,
+    "harmNotes": [],
+    "stemMask": true
+   },
+   "parts": [
+    {
+     "lowHz": 106.7872,
+     "highHz": 2416.318,
+     "panLo": -0.44,
+     "panHi": 0.36,
+     "keepDb": -1.109
+    }
+   ],
+   "stemMaskAfterSpot": true,
+   "pass": false
+  },
+  "O3-overlap": {
+   "apart": false,
+   "how": "overlap",
+   "stemOnly": 2.533113332137395,
+   "stemOnlyKeep": -0.35287633216697095,
+   "spot1": 2.356617510435348,
+   "spot1Keep": -1.4063702529789626,
+   "improve": -0.17649582170204692,
+   "spot1Box": {
+    "on": true,
+    "lowHz": 106.787,
+    "highHz": 1810.193,
+    "amountDb": -40.0,
+    "mute": false,
+    "panOn": true,
+    "panLo": -0.44,
+    "panHi": 0.36,
+    "useStem": false,
+    "edgeOct": 0.1667,
+    "fuller": false,
+    "harmonics": false,
+    "harmDb": -18,
+    "harmNotes": [],
+    "stemMask": true
+   },
+   "parts": [
+    {
+     "lowHz": 106.7872,
+     "highHz": 1810.1932,
+     "panLo": -0.44,
+     "panHi": 0.36,
+     "keepDb": -0.834
+    }
+   ],
+   "stemMaskAfterSpot": true,
+   "pass": false
+  }
+ },
+ "ref": {
+  "AlbumDB - An Evening To Myself": {
+   "stemItselfSisdr": 9.321217744999736,
+   "maskSisdr": 4.735895333074519,
+   "mixSisdr": -6.04940102003048,
+   "noModelBox1": {
+    "gain": 8.995759281782561,
+    "keep": -7.308457007322533,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - Diva": {
+   "stemItselfSisdr": 5.846228597428823,
+   "maskSisdr": 1.0747414561037174,
+   "mixSisdr": -7.2694527910422675,
+   "noModelBox1": {
+    "gain": 8.937488305576444,
+    "keep": -9.068592765625068,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - Extraordinary": {
+   "stemItselfSisdr": 10.674832349118407,
+   "maskSisdr": 4.727673728234911,
+   "mixSisdr": -9.182905727445,
+   "noModelBox1": {
+    "gain": 8.501208232891441,
+    "keep": -6.442688795334758,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - Great British Summer": {
+   "stemItselfSisdr": 8.55097452522423,
+   "maskSisdr": 3.2989961407162434,
+   "mixSisdr": -10.073525654907202,
+   "noModelBox1": {
+    "gain": 14.798987337797065,
+    "keep": -10.622919557264304,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "stemItselfSisdr": 10.383554512432072,
+   "maskSisdr": 5.795845953519158,
+   "mixSisdr": -2.97902669322321,
+   "noModelBox1": {
+    "gain": 6.46590251330589,
+    "keep": -9.531385852530894,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - Karma": {
+   "stemItselfSisdr": 12.173296014409136,
+   "maskSisdr": 1.6006837693331852,
+   "mixSisdr": -7.38253273052854,
+   "noModelBox1": {
+    "gain": 7.191066903407396,
+    "keep": -10.683339849820065,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - Let The Light In": {
+   "stemItselfSisdr": 10.38917275953688,
+   "maskSisdr": 3.063105070219842,
+   "mixSisdr": -8.813441275912083,
+   "noModelBox1": {
+    "gain": 9.57568209585646,
+    "keep": -11.555973949082547,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - Magistrates": {
+   "stemItselfSisdr": 8.997109620947251,
+   "maskSisdr": 3.8292391908065686,
+   "mixSisdr": -9.320672893721012,
+   "noModelBox1": {
+    "gain": 12.387242390371895,
+    "keep": -5.8646534213720125,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "stemItselfSisdr": 9.514281110965715,
+   "maskSisdr": 4.630358793043348,
+   "mixSisdr": -10.939590224078195,
+   "noModelBox1": {
+    "gain": 10.755606531964272,
+    "keep": -8.14512828946182,
+    "stemMask": false
+   }
+  },
+  "AlbumDB - Take On The Seas": {
+   "stemItselfSisdr": 13.18842633769239,
+   "maskSisdr": 7.784071210339654,
+   "mixSisdr": -6.598152393068149,
+   "noModelBox1": {
+    "gain": 18.819865901982865,
+    "keep": -10.07157266523057,
+    "stemMask": false
+   }
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "stemItselfSisdr": 21.308489379897203,
+   "maskSisdr": 13.342939240893372,
+   "mixSisdr": 1.6096569149511717,
+   "noModelBox1": {
+    "gain": 29.659018986925137,
+    "keep": -9.66582696251493,
+    "stemMask": false
+   }
+  },
+  "Surplus Stems - Harkee": {
+   "stemItselfSisdr": 20.362793282599494,
+   "maskSisdr": 14.12543001340268,
+   "mixSisdr": 4.9474316656021315,
+   "noModelBox1": {
+    "gain": 8.445883268977397,
+    "keep": -6.6531278976825625,
+    "stemMask": false
+   }
+  },
+  "Surplus Stems - Lunar Yank": {
+   "stemItselfSisdr": 20.45252586456892,
+   "maskSisdr": 13.598693375435015,
+   "mixSisdr": 6.223319596137298,
+   "noModelBox1": {
+    "gain": 8.401317241720658,
+    "keep": -7.441113523138402,
+    "stemMask": false
+   }
+  }
+ },
+ "stemsVsNative": {
+  "AlbumDB - An Evening To Myself": {
+   "sdrDb": 338.24813985359856,
+   "rmsDiffDb": -275.54620361328125
+  },
+  "AlbumDB - Diva": {
+   "sdrDb": 337.65175486158677,
+   "rmsDiffDb": -274.5136375427246
+  },
+  "AlbumDB - Extraordinary": {
+   "sdrDb": 336.0567836761948,
+   "rmsDiffDb": -273.06090545654297
+  },
+  "AlbumDB - Great British Summer": {
+   "sdrDb": 334.1388038645953,
+   "rmsDiffDb": -271.52774810791016
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "sdrDb": 341.79920309498834,
+   "rmsDiffDb": -278.52666091918945
+  },
+  "AlbumDB - Karma": {
+   "sdrDb": 336.57380375510354,
+   "rmsDiffDb": -273.5382499694824
+  },
+  "AlbumDB - Let The Light In": {
+   "sdrDb": 335.7492579045217,
+   "rmsDiffDb": -272.7632293701172
+  },
+  "AlbumDB - Magistrates": {
+   "sdrDb": 332.6329095803453,
+   "rmsDiffDb": -269.77108001708984
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "sdrDb": 332.3400496871452,
+   "rmsDiffDb": -269.7121639251709
+  },
+  "AlbumDB - Take On The Seas": {
+   "sdrDb": 338.72722637767873,
+   "rmsDiffDb": -275.5254383087158
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "sdrDb": 342.3979419024891,
+   "rmsDiffDb": -279.16396713256836
+  },
+  "Surplus Stems - Harkee": {
+   "sdrDb": 343.91935305737695,
+   "rmsDiffDb": -280.837553024292
+  },
+  "Surplus Stems - Lunar Yank": {
+   "sdrDb": 345.9182499638417,
+   "rmsDiffDb": -282.6880512237549
+  }
+ }
+}

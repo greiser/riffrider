@@ -51,6 +51,17 @@
 // Iteration 6: one to three spots that stand apart (kSpotGapSemis / kSpotGapPan) and each keep the tone and isolate
 // (spots 2 and 3 at least kSpotMinGainDb), numbered only on the finished map (about 1 s for a 25 s loop: its last pass runs
 // the trees on the bin-frames within kMapFinalDb of the loudest only), so the lit boxes never move.
+//
+// Round 10 ("iso-stem"): the STEM VIEW (MapRequest::stemView, the panel's map while the song's stems exist and the guitar
+// plays from its stem): the map is the guitar stem itself, what lives inside the guitar part. Each cell's brightness is the
+// stem's power, its stereo position the stem's own (3 frames x 3 bins of the stem's channel power), every cell is guitar
+// (highlight 1). The spots are the guitar's PARTS (FindPartSpots): the stem's power over frequency x stereo position,
+// smoothed (kPartSmoothSemis across, one row down), split into basins around its peaks where a valley runs between them
+// (a saddle below kPartSaddle of the lower peak), each part's box the cells holding the middle kPartCoverQ of its power;
+// spot 1 = the part with the most power (a lead over a rhythm guitar 6 dB under it), spots 2 and 3 the next parts holding
+// at least kPartMinShare of the stem. The estimate (spotG / spotR) is the stem's power and the mix's power less the
+// stem's, per stem position step and bin: EstimateRegionGain's keepDb is then the share of the separated guitar a box
+// keeps (measured on the stem, not estimated from the mix).
 #include "audio/AudioTypes.h"
 
 #include <atomic>
@@ -109,7 +120,9 @@ struct SoloMap {
     std::vector<double> readG, readR;     // iteration 7: the live readout's estimate (empty = spotG / spotR)
     std::vector<MapSpot> spots;           // best first (empty until the second stage)
     double spotSeconds = 0;               // wall time of the last spot search
-    std::string source;                   // "energy", "learned share", "guitar stem"
+    std::string source;                   // "energy", "learned share", "guitar stem"; round 10: "guitar stem parts" (stem view)
+    bool stemView = false;                // round 10: the map of the guitar stem itself (see above)
+    std::vector<int> partOf;              // round 10, stem view: each cell's part (-1 = none), parts numbered by power
     bool done = false;
     double firstSeconds = 0, readySeconds = 0, seconds = 0;   // wall time to the energy map / the first highlight / finished
     double maxDb = -200.0;                // loudest cell (dB)
@@ -129,6 +142,7 @@ struct MapRequest {
     AudioDataPtr guitar;                  // the song's guitar stem (null = none)
     int64_t guitarOffset = 0;             // stem frame = song frame - offset
     bool contrast = true;                 // measure the contrast against the rest of the song outside [a, b)
+    bool stemView = false;                // round 10: the map of the guitar stem itself (needs `guitar`)
 };
 
 // Estimated guitar-to-rest gain (dB over the plain mix) of a region on this map's estimate; false while the
@@ -159,6 +173,12 @@ inline ToneKept ToneOf(double keepDb) { return keepDb >= kGuideToneKeepDb ? Tone
 inline constexpr double kEstimateErrDb = 4.0;
 // The spot search (exposed for the self-test): fills m.spots from m.spotG / m.spotR.
 void FindSpots(SoloMap& m);
+// Round 10, the stem view's spots: the guitar's parts (see the top of this file), from m.energy. Fills m.spots and m.partOf.
+inline constexpr double kPartSmoothSemis = 9.0;   // the smoothing across frequency (Gaussian sigma, semitones; eval/stem_parts_study.py)
+inline constexpr double kPartSaddle = 0.4;        // two peaks are two parts when the valley between them is below this x the lower
+inline constexpr double kPartCoverQ = 0.90;       // a part's box: the cells with the middle 90 % of its power (by frequency and position)
+inline constexpr double kPartMinShare = 0.05;     // spots 2 and 3: a part with at least this share of the stem's power
+void FindPartSpots(SoloMap& m);
 // The no-model highlight as displayed (iteration 3): `share` stretched by its quantiles over m's visible cells.
 void StretchHighlight(const SoloMap& m, const std::vector<float>& share, std::vector<float>& out);
 
@@ -192,6 +212,7 @@ private:
     std::vector<std::pair<std::thread, std::shared_ptr<Run>>> m_threads;
     const AudioData* m_mix = nullptr;
     const AudioData* m_stem = nullptr;
+    bool m_stemView = false;
     int64_t m_a = -1, m_b = -1;
 };
 

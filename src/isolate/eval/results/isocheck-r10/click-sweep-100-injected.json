@@ -1,0 +1,16 @@
+{
+ "frames": 705600,
+ "edge_clicks": 0,
+ "hf_bursts": 3,
+ "clicks": 3,
+ "edge_worst_ratio": 0.7148905753098248,
+ "edge_first": [],
+ "hf_first": [
+  4.7998,
+  8.7998,
+  12.7998
+ ],
+ "dry": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\isocheck\\click-sweep-100-dry.wav",
+ "processed": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\isocheck\\click-sweep-100-sweep.wav",
+ "injected": true
+}

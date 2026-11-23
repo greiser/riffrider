@@ -1,0 +1,131 @@
+collected AlbumDB - Extraordinary @75s
+collected AlbumDB - Extraordinary @0s
+collected AlbumDB - No More Mr Nice Guy @125s
+collected AlbumDB - No More Mr Nice Guy @175s
+collected AlbumDB - No More Mr Nice Guy @50s
+collected AlbumDB - Karma @150s
+collected AlbumDB - Karma @75s
+collected AlbumDB - Karma @125s
+collected AlbumDB - Magistrates @125s
+collected AlbumDB - Magistrates @225s
+collected AlbumDB - Magistrates @250s
+collected AlbumDB - Diva @150s
+collected AlbumDB - Diva @125s
+collected AlbumDB - Diva @25s
+collected AlbumDB - Let The Light In @100s
+collected AlbumDB - Let The Light In @125s
+collected AlbumDB - Let The Light In @0s
+collected AlbumDB - Take On The Seas @0s
+collected AlbumDB - Take On The Seas @25s
+collected AlbumDB - Take On The Seas @100s
+collected AlbumDB - An Evening To Myself @150s
+collected AlbumDB - An Evening To Myself @125s
+collected AlbumDB - An Evening To Myself @100s
+collected AlbumDB - Great British Summer @150s
+collected AlbumDB - Great British Summer @75s
+collected AlbumDB - Great British Summer @175s
+collected AlbumDB - It Aint Easy (To Mend A Heart) @0s
+collected AlbumDB - It Aint Easy (To Mend A Heart) @175s
+collected AlbumDB - It Aint Easy (To Mend A Heart) @150s
+collected AlbumDB - An Evening To Myself
+collected AlbumDB - Diva
+collected AlbumDB - Extraordinary
+collected AlbumDB - Great British Summer
+collected AlbumDB - It Aint Easy (To Mend A Heart)
+collected AlbumDB - Karma
+collected AlbumDB - Let The Light In
+collected AlbumDB - Magistrates
+collected AlbumDB - No More Mr Nice Guy
+collected AlbumDB - Take On The Seas
+collected MedleyDB - Liz Nelson - Rainfall
+collected Surplus Stems - Harkee
+collected Surplus Stems - Lunar Yank
+chosen on dev: most passing = soft A4.5 b+0.5 T2; best gain with mean keep >= -6 = soft A4.5 b+0.5 T2
+| method | dev gain | dev keep | dev pass (+8 & -6) | dev keep>=-6 | eval gain | eval keep | eval pass | eval keep>=-6 |
+|---|---|---|---|---|---|---|---|---|
+| box1 | +7.05 | -14.21 | 0 of 29 | 0 | +11.63 | -8.23 | 1 of 13 | 1 |
+| boxor | +9.08 | -5.82 | 17 of 29 | 29 | +11.47 | -5.67 | 9 of 13 | 13 |
+| harm12 | +5.38 | -13.07 | 0 of 29 | 1 | +8.62 | -7.39 | 4 of 13 | 5 |
+| harm | +4.14 | -12.40 | 1 of 29 | 2 | +7.07 | -7.02 | 3 of 13 | 5 |
+| soft A4.5 b+0.5 T2 | +5.90 | -12.25 | 1 of 29 | 6 | +7.75 | -5.85 | 1 of 13 | 6 |
+| soft A4.5 b+0.5 T2 | +5.90 | -12.25 | 1 of 29 | 6 | +7.75 | -5.85 | 1 of 13 | 6 |
+| irm A1 b+0 | +12.80 | -1.34 | 29 of 29 | 29 | +14.99 | -1.61 | 13 of 13 | 13 |
+| irm A2 b+0 | +13.09 | -0.97 | 29 of 29 | 29 | +15.50 | -1.26 | 13 of 13 | 13 |
+| irm A4.5 b+0 | +12.82 | -0.79 | 29 of 29 | 29 | +15.29 | -1.08 | 13 of 13 | 13 |
+
+all soft settings (dev / eval: gain, keep, pass):
+  soft A1 b-1 T0         dev +4.43 -17.70  0   eval +6.81 -12.83  2
+  soft A1 b-1 T2         dev +4.29 -17.72  0   eval +6.51 -12.86  2
+  soft A1 b-1 T4         dev +4.07 -17.61  0   eval +6.07 -12.79  1
+  soft A1 b-0.5 T0       dev +4.37 -14.59  0   eval +6.38 -10.25  2
+  soft A1 b-0.5 T2       dev +4.22 -14.57  0   eval +6.08 -10.24  1
+  soft A1 b-0.5 T4       dev +3.99 -14.45  0   eval +5.67 -10.15  1
+  soft A1 b+0 T0         dev +4.23 -11.75  0   eval +5.87 -7.98  1
+  soft A1 b+0 T2         dev +4.07 -11.69  0   eval +5.57 -7.93  1
+  soft A1 b+0 T4         dev +3.84 -11.55  0   eval +5.18 -7.82  1
+  soft A1 b+0.5 T0       dev +4.02 -9.24  0   eval +5.30 -6.06  0
+  soft A1 b+0.5 T2       dev +3.85 -9.14  0   eval +5.00 -5.98  0
+  soft A1 b+0.5 T4       dev +3.62 -8.98  0   eval +4.65 -5.85  0
+  soft A1 b+1 T0         dev +3.76 -7.09  0   eval +4.71 -4.49  0
+  soft A1 b+1 T2         dev +3.57 -6.97  0   eval +4.42 -4.39  0
+  soft A1 b+1 T4         dev +3.34 -6.81  0   eval +4.09 -4.26  0
+  soft A2 b-1 T0         dev +4.85 -26.03  0   eval +8.93 -18.29  2
+  soft A2 b-1 T2         dev +4.86 -26.49  0   eval +8.80 -18.67  2
+  soft A2 b-1 T4         dev +4.71 -26.63  0   eval +8.36 -18.84  2
+  soft A2 b-0.5 T0       dev +5.32 -20.52  0   eval +8.72 -13.41  2
+  soft A2 b-0.5 T2       dev +5.35 -20.89  0   eval +8.57 -13.68  2
+  soft A2 b-0.5 T4       dev +5.19 -20.98  0   eval +8.15 -13.76  2
+  soft A2 b+0 T0         dev +5.38 -15.26  0   eval +7.91 -9.27  2
+  soft A2 b+0 T2         dev +5.40 -15.49  0   eval +7.72 -9.39  1
+  soft A2 b+0 T4         dev +5.22 -15.50  0   eval +7.34 -9.36  1
+  soft A2 b+0.5 T0       dev +5.14 -10.75  0   eval +6.87 -6.08  1
+  soft A2 b+0.5 T2       dev +5.10 -10.84  0   eval +6.65 -6.07  1
+  soft A2 b+0.5 T4       dev +4.91 -10.75  0   eval +6.28 -5.95  1
+  soft A2 b+1 T0         dev +4.70 -7.23  0   eval +5.79 -3.82  1
+  soft A2 b+1 T2         dev +4.60 -7.18  0   eval +5.53 -3.72  1
+  soft A2 b+1 T4         dev +4.39 -7.03  0   eval +5.19 -3.56  1
+  soft A3 b-1 T0         dev +4.10 -30.15  0   eval +8.57 -21.79  2
+  soft A3 b-1 T2         dev +4.11 -30.96  0   eval +8.49 -22.46  2
+  soft A3 b-1 T4         dev +3.99 -31.32  0   eval +8.07 -22.85  2
+  soft A3 b-0.5 T0       dev +5.08 -23.75  0   eval +9.39 -15.47  2
+  soft A3 b-0.5 T2       dev +5.22 -24.47  0   eval +9.36 -16.01  2
+  soft A3 b-0.5 T4       dev +5.11 -24.79  0   eval +8.98 -16.32  2
+  soft A3 b+0 T0         dev +5.62 -17.17  0   eval +8.75 -9.95  2
+  soft A3 b+0 T2         dev +5.76 -17.66  0   eval +8.71 -10.24  1
+  soft A3 b+0 T4         dev +5.64 -17.82  0   eval +8.40 -10.35  1
+  soft A3 b+0.5 T0       dev +5.56 -11.45  0   eval +7.45 -5.96  1
+  soft A3 b+0.5 T2       dev +5.63 -11.70  1   eval +7.33 -6.01  1
+  soft A3 b+0.5 T4       dev +5.48 -11.71  1   eval +7.04 -5.93  1
+  soft A3 b+1 T0         dev +5.04 -7.15  0   eval +6.11 -3.42  3
+  soft A3 b+1 T2         dev +5.02 -7.17  0   eval +5.91 -3.32  2
+  soft A3 b+1 T4         dev +4.83 -7.06  0   eval +5.60 -3.14  2
+  soft A4.5 b-1 T0       dev +3.42 -32.50  0   eval +7.73 -24.08  2
+  soft A4.5 b-1 T2       dev +3.27 -33.61  0   eval +7.67 -24.89  2
+  soft A4.5 b-1 T4       dev +3.08 -34.11  0   eval +7.24 -25.40  2
+  soft A4.5 b-0.5 T0     dev +4.58 -25.82  0   eval +9.19 -17.26  2
+  soft A4.5 b-0.5 T2     dev +4.77 -26.86  0   eval +9.15 -18.06  2
+  soft A4.5 b-0.5 T4     dev +4.68 -27.43  0   eval +8.75 -18.60  2
+  soft A4.5 b+0 T0       dev +5.50 -18.44  0   eval +9.23 -10.45  2
+  soft A4.5 b+0 T2       dev +5.72 -19.14  0   eval +9.31 -10.92  1
+  soft A4.5 b+0 T4       dev +5.66 -19.46  0   eval +9.05 -11.18  1
+  soft A4.5 b+0.5 T0     dev +5.75 -11.87  1   eval +7.78 -5.75  1
+  soft A4.5 b+0.5 T2     dev +5.90 -12.25  1   eval +7.75 -5.85  1
+  soft A4.5 b+0.5 T4     dev +5.78 -12.34  1   eval +7.54 -5.81  1
+  soft A4.5 b+1 T0       dev +5.24 -6.98  1   eval +6.23 -3.08  3
+  soft A4.5 b+1 T2       dev +5.29 -7.07  0   eval +6.07 -2.96  3
+  soft A4.5 b+1 T4       dev +5.11 -7.01  0   eval +5.81 -2.77  3
+
+per eval excerpt: box1 / boxor / soft A4.5 b+0.5 T2 (gain / keep)
+  AlbumDB - An Evening To Myself                +8.6/-6.9  +10.2/-5.8  +7.7/-3.2
+  AlbumDB - Diva                                +8.4/-8.6  +5.8/-6.0  +5.9/-5.9
+  AlbumDB - Extraordinary                       +8.0/-6.2  +8.1/-6.0  +6.6/-7.3
+  AlbumDB - Great British Summer                +14.2/-10.2  +11.0/-5.9  +14.6/-11.4
+  AlbumDB - It Aint Easy (To Mend A Heart)      +6.0/-8.4  +9.0/-5.4  +4.4/-1.8
+  AlbumDB - Karma                               +6.8/-10.0  +6.5/-6.0  +5.5/-6.6
+  AlbumDB - Let The Light In                    +11.0/-12.1  +5.0/-5.9  +8.3/-11.9
+  AlbumDB - Magistrates                         +12.0/-5.6  +14.4/-6.0  +8.4/-10.6
+  AlbumDB - No More Mr Nice Guy                 +10.2/-7.8  +10.8/-6.0  +10.1/-7.2
+  AlbumDB - Take On The Seas                    +18.3/-9.7  +18.7/-4.5  +14.0/-9.4
+  MedleyDB - Liz Nelson - Rainfall              +31.2/-7.5  +32.2/-4.9  +9.3/-0.6
+  Surplus Stems - Harkee                        +8.3/-6.6  +9.9/-6.0  +4.5/-0.2
+  Surplus Stems - Lunar Yank                    +8.4/-7.4  +7.5/-5.5  +1.4/-0.1

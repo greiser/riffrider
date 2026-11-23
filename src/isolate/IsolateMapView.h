@@ -41,6 +41,7 @@
 //     step, by a score of the readout's drop (capped) and the plain share's (IsolatePanel.cpp kWarnScoreDb); a readout or
 //     callout with no free place in the plot goes to the map's title row (it never covers a spot or a number).
 #include <wx/bitmap.h>
+#include <wx/graphics.h>
 #include <wx/dc.h>
 #include <wx/window.h>
 
@@ -103,6 +104,7 @@ public:
     wxRect captionRect() const { return m_caption; }
     const std::vector<wxRect>& badgeRects() const { return m_badges; }   // empty rect = that spot's number not drawn
     const std::vector<wxRect>& spotRects() const { return m_spotRects; }  // iteration 6 (layout checks)
+    const std::vector<wxString>& paintedTexts() const { return m_texts; }   // round 10: what the last paint wrote (the report)
 
 private:
     Drag hit(int x, int y) const;
@@ -137,6 +139,8 @@ private:
     bool m_captionClear = true;
     std::vector<wxRect> m_spotRects;   // iteration 6: the spots' boxes as last painted (empty = not drawn)
     int spotAt(int x, int y) const;
+    std::vector<wxString> m_texts;
+    void drawText(wxGraphicsContext* g, const wxString& t, double x, double y) { m_texts.push_back(t); g->DrawText(t, x, y); }
 };
 
 } // namespace rm::isolate

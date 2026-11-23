@@ -27,7 +27,12 @@
 # models folder (weights hard-linked, graphs copied), so nothing is written into the shared folders.
 # -Exe: our build (default build\riffrider.exe); -Shared: the folder whose models\ (and stems\) are linked
 # (default the user's shared folder, tools\shared-cache.ps1).
-param([Parameter(Mandatory = $true)][string]$RefExe, [string]$Exe = '', [string]$Shared = '', [string]$Out = '', [switch]$SkipBench)
+# Round 10 ("iso-stem"): pass -Shared as a PRIVATE cache (never the user's folder). -StemSong: a song whose stems the app has
+# cached in it (default the main test song) for the cases that need the guitar stem; 3c also drags the box in the stem state
+# while the stem switch goes off and on ("stem", on -StemExcerpt, an eval excerpt with cached stems), and 4 benches the stem
+# mask (the whole guitar, and a box with a stereo window by the stem's own position).
+param([Parameter(Mandatory = $true)][string]$RefExe, [string]$Exe = '', [string]$Shared = '', [string]$Out = '', [switch]$SkipBench,
+      [string]$StemSong = '', [string]$StemExcerpt = 'C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav')
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 if (-not $Out) { $Out = Join-Path $root 'build\isolate-check' }
@@ -35,6 +40,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 $exe = if ($Exe) { (Resolve-Path $Exe).Path } else { Join-Path $root 'build\riffrider.exe' }
 $py = 'C:\dev\deps\riffrider\evalvenv\Scripts\python.exe'
 $song = 'C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3'
+if (-not $StemSong) { $StemSong = $song }
 $shared = if ($Shared) { $Shared } else { & (Join-Path $PSScriptRoot '..\..\..\tools\shared-cache.ps1') }
 if ($Shared) { New-Item -ItemType Directory -Force (Join-Path $shared 'stems') | Out-Null }   # never in the user's folder
 $cache = Join-Path $env:TEMP 'riffrider-isolate-check-cache'
@@ -103,9 +109,10 @@ foreach ($k in $cases.Keys) {
     $refWav = Join-Path $Out "ident-$k-ref.wav"
     $offWav = Join-Path $Out "ident-$k-never.wav"
     $setWav = Join-Path $Out "ident-$k-isolate-off.wav"
-    $r1 = Run $RefExe (@('--load', $song) + $a + @('--render-wav', $refWav, '--render-float'))
-    $r2 = Run $exe (@('--load', $song) + $a + @('--render-wav', $offWav, '--render-float'))
-    $r3 = Run $exe (@('--load', $song) + $a + @('--isolate', 'f=300-3000,amount=-60,pan=-0.5..0.5', '--isolate-off', '--render-wav', $setWav, '--render-float'))
+    $s = if ($k -eq 'guitar-stem') { $StemSong } else { $song }
+    $r1 = Run $RefExe (@('--load', $s) + $a + @('--render-wav', $refWav, '--render-float'))
+    $r2 = Run $exe (@('--load', $s) + $a + @('--render-wav', $offWav, '--render-float'))
+    $r3 = Run $exe (@('--load', $s) + $a + @('--isolate', 'f=300-3000,amount=-60,pan=-0.5..0.5', '--isolate-off', '--render-wav', $setWav, '--render-float'))
     $h1 = (Get-FileHash $refWav).Hash; $h2 = (Get-FileHash $offWav).Hash; $h3 = (Get-FileHash $setWav).Hash
     $ok = ($r1.code -eq 0) -and ($r2.code -eq 0) -and ($r3.code -eq 0) -and ($h1 -eq $h2) -and ($h1 -eq $h3)
     $ident += [pscustomobject]@{ case = $k; ref = $h1.Substring(0, 16); never_on = $h2.Substring(0, 16); settings_but_off = $h3.Substring(0, 16); bytes = (Get-Item $refWav).Length; identical = $ok }
@@ -248,6 +255,24 @@ foreach ($k in @('region', 'stereo', 'removed', 'spot')) {   # iteration 5: Hear
     Remove-Item $wav -ErrorAction SilentlyContinue
 }
 Remove-Item $dragDry -ErrorAction SilentlyContinue
+# round 10: the box dragged in the stem state while the stem switch goes off and on (every 15th step), on an excerpt with stems
+$dragDry = Join-Path $Out 'drag-stem-dry.wav'
+$null = Run $exe @('--load', $StemExcerpt, '--stems-wait', '--seek', '0', '--render-seconds', '9', '--render-wav', $dragDry, '--render-float')
+foreach ($k in @('stem')) {
+    $wav = Join-Path $Out "drag-$k.wav"
+    $r = Run $exe @('--load', $StemExcerpt, '--stems-wait', '--loop', '0:25', '--isolate-drag-test', $k, '--isolate-drag-wav', $wav, '--exit-after', '0.1')
+    $line = ($r.log -split "`n" | Select-String 'isolate-drag-test: .*RESULT' | Select-Object -First 1) -as [string]
+    $j = Join-Path $Out "drag-$k.json"
+    & $py (Join-Path $PSScriptRoot 'drag_check.py') $dragDry $wav --json $j | Out-Null
+    $c = Get-Content $j | ConvertFrom-Json
+    $m = [regex]::Match($line, 'mean ([\d.]+) ms, p95 ([\d.]+) ms, max ([\d.]+) ms')
+    $ok = ($r.code -eq 0) -and ($c.clicks -eq 0)
+    Write-Output ("   {0,-7} {1}  {2}; clicks: edge {3}, HF {4}" -f $k, $(if ($ok) { 'PASS' } else { 'FAIL' }), "$line".Trim(), $c.edge_clicks, $c.hf_bursts)
+    if (-not $ok) { $fails += "drag-$k" }
+    $drags += [pscustomobject]@{ kind = $k; exit = $r.code; mean_ms = $m.Groups[1].Value; p95_ms = $m.Groups[2].Value; max_ms = $m.Groups[3].Value; edge_clicks = $c.edge_clicks; hf_bursts = $c.hf_bursts; clean = ($c.clicks -eq 0); log = "$line".Trim() }
+    Remove-Item $wav -ErrorAction SilentlyContinue
+}
+Remove-Item $dragDry -ErrorAction SilentlyContinue
 $drags | ConvertTo-Json | Out-File (Join-Path $Out 'drag-latency.json') -Encoding utf8
 $clicks | ConvertTo-Json | Out-File (Join-Path $Out 'clicks.json') -Encoding utf8
 
@@ -267,11 +292,15 @@ if (-not $SkipBench) {
         'map-building'        = @('--loop', '2:20', '--speed', '0.75', '--isolate', 'f=400-2500', '--isolate-map-background')
         'region-removed'      = @('--loop', '150:166', '--speed', '1', '--isolate', 'f=1000-2600,pan=-0.6..0.1,removed=on')
         'narrow-region-125'   = @('--loop', '150:166', '--speed', '1.25', '--isolate-region=1500-2000@0.2..0.5', '--isolate-map-background')
+        # round 10: the guitar from its stem (the stem's share per bin), the whole guitar, and a box with a stereo window by the
+        # stem's own position (three more FFTs per hop), with the stem map building
+        'stem-mask-75'        = @('--loop', '0:25', '--speed', '0.75', '--stems-wait', '--isolate', 'f=20-20000,amount=-40,stem=mask')
+        'stem-mask-box-125'   = @('--loop', '0:25', '--speed', '1.25', '--stems-wait', '--isolate', 'f=200-3000,amount=-40,pan=-0.5..0.3,stem=mask', '--isolate-map-background')
     }
     $excerpt = 'C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
     $rows = @()
     foreach ($k in $bench.Keys) {
-        $file = if ($k -eq 'fuller-fit-running' -or $k -eq 'harm-listen-ahead' -or $k -eq 'harm-follows-guitar' -or $k -eq 'map-building') { $excerpt } else { $song }
+        $file = if ($k -eq 'fuller-fit-running' -or $k -eq 'harm-listen-ahead' -or $k -eq 'harm-follows-guitar' -or $k -eq 'map-building') { $excerpt } elseif ($k -like 'stem-mask*') { $StemExcerpt } elseif ($k -eq 'guitar-stem-75') { $StemSong } else { $song }
         $r = Run $exe (@('--load', $file) + $bench[$k] + @('--rt-bench', '--rt-bench-runs', '3', '--rt-bench-seconds', '20', '--exit-after', '0.1'))
         $r.log | Out-File (Join-Path $Out "rtbench-$k.txt") -Encoding utf8
         $res = ($r.log -split "`n" | Select-String 'rt-bench: (RESULT|render thread)' | ForEach-Object { "$_".Trim() }) -join ' | '

@@ -1,0 +1,98 @@
+﻿[
+    {
+        "case":  "full-100",
+        "ref":  "5C91F69BF06B9B4D",
+        "never_on":  "5C91F69BF06B9B4D",
+        "settings_but_off":  "5C91F69BF06B9B4D",
+        "bytes":  80072620,
+        "identical":  true
+    },
+    {
+        "case":  "speed-50",
+        "ref":  "379DEC6441AABF48",
+        "never_on":  "379DEC6441AABF48",
+        "settings_but_off":  "379DEC6441AABF48",
+        "bytes":  10584044,
+        "identical":  true
+    },
+    {
+        "case":  "speed-75-loop",
+        "ref":  "217B703CF289AE49",
+        "never_on":  "217B703CF289AE49",
+        "settings_but_off":  "217B703CF289AE49",
+        "bytes":  10584044,
+        "identical":  true
+    },
+    {
+        "case":  "speed-125",
+        "ref":  "AF362224470BB3DE",
+        "never_on":  "AF362224470BB3DE",
+        "settings_but_off":  "AF362224470BB3DE",
+        "bytes":  10584044,
+        "identical":  true
+    },
+    {
+        "case":  "countin-70",
+        "ref":  "4E4221BDE84FB8D8",
+        "never_on":  "4E4221BDE84FB8D8",
+        "settings_but_off":  "4E4221BDE84FB8D8",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "guitar-stem",
+        "ref":  "004CB092B2707F62",
+        "never_on":  "004CB092B2707F62",
+        "settings_but_off":  "004CB092B2707F62",
+        "bytes":  8820044,
+        "identical":  true
+    },
+    {
+        "case":  "fit-isolate-off",
+        "ref":  "F4B80FD94D45895D",
+        "never_on":  "F4B80FD94D45895D",
+        "settings_but_off":  "on=False panelOpen=True fitted=True",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "fit-panel-closed",
+        "ref":  "F4B80FD94D45895D",
+        "never_on":  "F4B80FD94D45895D",
+        "settings_but_off":  "on=False panelOpen=False fitted=True",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "lead-panel-closed",
+        "ref":  "DB67E3D382068B90",
+        "never_on":  "DB67E3D382068B90",
+        "settings_but_off":  "on=False panelOpen=False fitted=True",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "fit-off-75-loop",
+        "ref":  "253580298423C905",
+        "never_on":  "253580298423C905",
+        "settings_but_off":  "on=False panelOpen=True fitted=True",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "full-width-100",
+        "ref":  "CD9FEAEC9CB42E9C",
+        "never_on":  "CD9FEAEC9CB42E9C",
+        "settings_but_off":  "Isolate ON, band 400-2500, ours as a full-width region",
+        "bytes":  7056044,
+        "identical":  true
+    },
+    {
+        "case":  "full-width-75-loop",
+        "ref":  "48E89C851127C33C",
+        "never_on":  "48E89C851127C33C",
+        "settings_but_off":  "Isolate ON, band 700-5000, ours as a full-width region",
+        "bytes":  8820044,
+        "identical":  true
+    }
+]

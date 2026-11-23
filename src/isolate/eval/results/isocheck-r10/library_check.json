@@ -1,0 +1,197 @@
+{
+ "checks": [
+  {
+   "check": "run1 exit 0",
+   "pass": true,
+   "detail": "exit 0"
+  },
+  {
+   "check": "song 1 state intact (1->2->3->1)",
+   "pass": true,
+   "detail": "loop {'a': 220500, 'b': 396900, 'on': True}, 1 sections, speed 0.75, pitch -2.0, isolate 400-2500 Hz -30 dB on=True, view 176400..529200, playhead 6.0 s"
+  },
+  {
+   "check": "song 1 state intact (after 8 more switches)",
+   "pass": true,
+   "detail": "loop {'a': 220500, 'b': 396900, 'on': True}, 1 sections, speed 0.75, pitch -2.0, isolate 400-2500 Hz -30 dB on=True, view 176400..529200, playhead 6.0 s"
+  },
+  {
+   "check": "song 1 settings as set",
+   "pass": true,
+   "detail": "{\"speed\": 0.75, \"pitch\": -2.0, \"loop\": {\"a\": 220500, \"b\": 396900, \"on\": true}}"
+  },
+  {
+   "check": "song 2 edits + undo history intact (1->2->3->1->2)",
+   "pass": true,
+   "detail": "history {'count': 4, 'index': 2, 'modified': True, 'undo': 'Undo Cut', 'names': ['Open', 'Amplify +3.0 dB', 'Cut', 'Amplify -2.0 dB']}, frames 1014300 (file 1102500), hash c4c437682e002a84"
+  },
+  {
+   "check": "song 2 marked edited in the list while away",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "song 3 opens at its own defaults (speed 100 %, no isolate)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "switch-back of songs decoded this session < 1000 ms (until drawn and idle)",
+   "pass": true,
+   "detail": "13 switches from memory: max 716.0 ms, mean 426.2 ms, median 349.1 ms (the switch call alone: max 190.5 ms); first opens (decode) max 481.0 ms"
+  },
+  {
+   "check": "a song switched back to is not analyzed again",
+   "pass": true,
+   "detail": "4 analysis passes for 4 songs; on 13 switch-backs 12 reused a finished analysis, 2 took over one still running"
+  },
+  {
+   "check": "switch while playing: faded, no click",
+   "pass": true,
+   "detail": "max step near the switch 0.0198 vs in the music 0.1214; sound stops 15.8 ms after the switch request; peak of the last 8 frames 0.00033"
+  },
+  {
+   "check": "1280x720, list + column open: the strip keeps Duration, Level and every readout",
+   "pass": true,
+   "detail": "strip {'mode': 'stacked', 'levelSlotShown': True, 'readoutsDropped': 0}, waveform 612 x 216 px"
+  },
+  {
+   "check": "restart: song list persists",
+   "pass": true,
+   "detail": "4 songs"
+  },
+  {
+   "check": "restart: recent list persists (most recent first)",
+   "pass": true,
+   "detail": "4 recent, first mixture.wav"
+  },
+  {
+   "check": "restart: panels remembered (right column open, song list collapsed, width 300)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "restart: settings in the private store",
+   "pass": true,
+   "detail": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\libwork\\settings.ini"
+  },
+  {
+   "check": "missing recent file: list shows it missing before",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "missing recent file: message + removal offer",
+   "pass": true,
+   "detail": "Can't find \"practice_copy.mp3\". It may have been moved, renamed or deleted. | C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\libwork\\practice_copy.mp3"
+  },
+  {
+   "check": "missing recent file: removed from the recent list and the song list",
+   "pass": true,
+   "detail": "3 recent, 3 songs"
+  },
+  {
+   "check": "remove from list: gone from the list, file still on disk",
+   "pass": true,
+   "detail": "2 songs, C:\\dev\\deps\\riffrider\\media\\bradsucks_bad_sign.mp3 exists=True"
+  },
+  {
+   "check": "fresh install: right column hidden, song list open",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "fresh install: the toggle opens / closes it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "fresh install: View > Loop Range and Sections opens it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "fresh install: Ctrl+R opens / closes it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "waveform gets the width back",
+   "pass": true,
+   "detail": "waveform 932 px with the column, 1308 px without"
+  },
+  {
+   "check": "Ctrl+B collapses the song list, the chevron opens it",
+   "pass": true,
+   "detail": "waveform 932 -> 1144 px"
+  },
+  {
+   "check": "Alt+Up switches to the previous song",
+   "pass": true,
+   "detail": "current 1"
+  },
+  {
+   "check": "keyboard in the list: Down + Enter switches",
+   "pass": true,
+   "detail": "current 2"
+  },
+  {
+   "check": "a song opened while the list has the focus is the one selected there",
+   "pass": true,
+   "detail": "current 3, list cursor 3, focused True"
+  },
+  {
+   "check": "fresh install: the open right column is remembered after a restart",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "passed": 29,
+ "total": 29,
+ "switchBackSettledMs": [
+  264.26,
+  364.35,
+  246.34,
+  708.05,
+  349.06,
+  262.69,
+  660.67,
+  342.48,
+  365.93,
+  715.97,
+  336.93,
+  234.68,
+  689.1
+ ],
+ "switchBackSettledMaxMs": 715.97,
+ "switchBackCallMs": [
+  164.19,
+  157.3,
+  85.86,
+  165.64,
+  147.68,
+  82.47,
+  162.32,
+  140.98,
+  92.08,
+  190.49,
+  139.47,
+  80.4,
+  172.02,
+  168.87
+ ],
+ "switchRender": {
+  "ok": true,
+  "switchMs": 195.04,
+  "switchAtFrame": 132300,
+  "lastSoundFrame": 132996,
+  "silenceAfterSwitchMs": 15.8,
+  "maxStepMusic": 0.12137,
+  "maxStepAroundSwitch": 0.01983,
+  "peakLast8Frames": 0.00033,
+  "click": false,
+  "faded": true,
+  "frames": 207711,
+  "wav": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\libwork\\switch.wav"
+ }
+}

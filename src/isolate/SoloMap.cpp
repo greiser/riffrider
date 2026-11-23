@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cmath>
 #include <complex>
+#include <numeric>
 
 namespace rm::isolate {
 
@@ -343,6 +344,154 @@ void StretchHighlight(const SoloMap& m, const std::vector<float>& share, std::ve
     }
 }
 
+// Round 10: the stem view's spots, the guitar's parts (SoloMap.h). The stem's power over frequency x stereo position is
+// smoothed (a Gaussian of kPartSmoothSemis across, 1/4 1/2 1/4 down), every visible cell climbs to its peak, and two
+// neighboring basins stay two parts only when the valley between them falls below kPartSaddle of the lower peak (a merge
+// tree, highest saddles first). Each part's box holds the middle kPartCoverQ of the part's power along frequency and
+// along stereo position.
+void FindPartSpots(SoloMap& m)
+{
+    m.spots.clear();
+    const int R = m.rows, C = m.cols, N = R * C;
+    m.partOf.assign(size_t(N), -1);
+    if (m.energy.size() != size_t(N)) return;
+    std::vector<double> E(size_t(N), 0.0);
+    for (int i = 0; i < N; ++i) {
+        const double e = m.energy[size_t(i)];
+        if (e > 0 && 10.0 * std::log10(e) >= m.maxDb - kMapVisibleDb) E[size_t(i)] = e;
+    }
+    const double total = std::accumulate(E.begin(), E.end(), 0.0);
+    if (!(total > 0)) return;
+    // smoothing: across (frequency) a Gaussian, down (stereo position) 1/4 1/2 1/4
+    const int reach = int(std::ceil(3.0 * kPartSmoothSemis));
+    std::vector<double> w(size_t(2 * reach + 1));
+    for (int d = -reach; d <= reach; ++d) w[size_t(d + reach)] = std::exp(-0.5 * (d / kPartSmoothSemis) * (d / kPartSmoothSemis));
+    std::vector<double> T(size_t(N), 0.0), S(size_t(N), 0.0);
+    for (int r = 0; r < R; ++r)
+        for (int c = 0; c < C; ++c) {
+            double a = 0, ws = 0;
+            for (int d = -reach; d <= reach; ++d) {
+                const int cc = c + d;
+                if (cc < 0 || cc >= C) continue;
+                a += w[size_t(d + reach)] * E[size_t(r * C + cc)];
+                ws += w[size_t(d + reach)];
+            }
+            T[size_t(r * C + c)] = a / ws;
+        }
+    for (int r = 0; r < R; ++r)
+        for (int c = 0; c < C; ++c) {
+            double a = 0.5 * T[size_t(r * C + c)], ws = 0.5;
+            if (r > 0) { a += 0.25 * T[size_t((r - 1) * C + c)]; ws += 0.25; }
+            if (r + 1 < R) { a += 0.25 * T[size_t((r + 1) * C + c)]; ws += 0.25; }
+            S[size_t(r * C + c)] = a / ws;
+        }
+    // every cell climbs to its peak (the steepest neighbor; ties go to the lower index, so the climb always ends)
+    auto up = [&](int i) {
+        const int r = i / C, c = i % C;
+        int best = i;
+        for (int dr = -1; dr <= 1; ++dr)
+            for (int dc = -1; dc <= 1; ++dc) {
+                const int rr = r + dr, cc = c + dc;
+                if ((dr == 0 && dc == 0) || rr < 0 || rr >= R || cc < 0 || cc >= C) continue;
+                const int j = rr * C + cc;
+                if (S[size_t(j)] > S[size_t(best)] || (S[size_t(j)] == S[size_t(best)] && j < best)) best = j;
+            }
+        return best;
+    };
+    std::vector<int> peak(size_t(N), -1);
+    for (int i = 0; i < N; ++i) {
+        if (!(S[size_t(i)] > 0)) continue;
+        int j = i;
+        for (int guard = 0; guard < N; ++guard) {
+            const int k = up(j);
+            if (k == j) break;
+            j = k;
+        }
+        peak[size_t(i)] = j;
+    }
+    // the merge tree: neighboring basins joined, highest saddles first, while the valley between them is shallow
+    std::vector<int> parent(static_cast<size_t>(N));
+    std::iota(parent.begin(), parent.end(), 0);
+    auto find = [&](int x) {
+        while (parent[size_t(x)] != x) x = parent[size_t(x)] = parent[size_t(parent[size_t(x)])];
+        return x;
+    };
+    struct Edge { double saddle; int a, b; };
+    std::vector<Edge> edges;
+    for (int i = 0; i < N; ++i) {
+        if (peak[size_t(i)] < 0) continue;
+        const int r = i / C, c = i % C;
+        static const int nb[4][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
+        for (const auto& d : nb) {
+            const int rr = r + d[0], cc = c + d[1];
+            if (rr >= R || cc < 0 || cc >= C) continue;
+            const int j = rr * C + cc;
+            if (peak[size_t(j)] < 0 || peak[size_t(j)] == peak[size_t(i)]) continue;
+            edges.push_back({std::min(S[size_t(i)], S[size_t(j)]), peak[size_t(i)], peak[size_t(j)]});
+        }
+    }
+    std::sort(edges.begin(), edges.end(), [](const Edge& x, const Edge& y) { return x.saddle > y.saddle; });
+    std::vector<double> top(size_t(N), 0.0);   // a basin's highest point
+    for (int i = 0; i < N; ++i) if (peak[size_t(i)] == i) top[size_t(i)] = S[size_t(i)];
+    for (const Edge& e : edges) {
+        const int a = find(e.a), b = find(e.b);
+        if (a == b) continue;
+        if (e.saddle >= kPartSaddle * std::min(top[size_t(a)], top[size_t(b)])) {
+            parent[size_t(b)] = a;
+            top[size_t(a)] = std::max(top[size_t(a)], top[size_t(b)]);
+        }
+    }
+    // the parts by power
+    std::vector<double> mass(size_t(N), 0.0);
+    for (int i = 0; i < N; ++i)
+        if (peak[size_t(i)] >= 0) mass[size_t(find(peak[size_t(i)]))] += E[size_t(i)];
+    std::vector<int> roots;
+    for (int i = 0; i < N; ++i) if (mass[size_t(i)] > 0) roots.push_back(i);
+    std::sort(roots.begin(), roots.end(), [&](int x, int y) { return mass[size_t(x)] > mass[size_t(y)]; });
+    std::vector<int> rank(size_t(N), -1);
+    for (size_t k = 0; k < roots.size(); ++k) rank[size_t(roots[k])] = int(k);
+    for (int i = 0; i < N; ++i)
+        if (peak[size_t(i)] >= 0) m.partOf[size_t(i)] = rank[size_t(find(peak[size_t(i)]))];
+    const double tail = 0.5 * (1.0 - kPartCoverQ);
+    for (size_t k = 0; k < roots.size() && m.spots.size() < size_t(kMapSpots); ++k) {
+        if (k > 0 && mass[size_t(roots[k])] < kPartMinShare * total) break;
+        std::vector<double> byC(size_t(C), 0.0), byR(size_t(R), 0.0);
+        double pm = 0;
+        for (int i = 0; i < N; ++i)
+            if (m.partOf[size_t(i)] == int(k)) { byC[size_t(i % C)] += E[size_t(i)]; byR[size_t(i / C)] += E[size_t(i)]; pm += E[size_t(i)]; }
+        auto span = [&](const std::vector<double>& v, int& lo, int& hi) {
+            double acc = 0;
+            lo = 0;
+            while (lo + 1 < int(v.size()) && acc + v[size_t(lo)] <= tail * pm) acc += v[size_t(lo++)];
+            acc = 0;
+            hi = int(v.size()) - 1;
+            while (hi > lo && acc + v[size_t(hi)] <= tail * pm) acc += v[size_t(hi--)];
+        };
+        int c0, c1, r0, r1;
+        span(byC, c0, c1);
+        span(byR, r0, r1);
+        if (c1 - c0 < 2) { c0 = std::max(0, c0 - 1); c1 = std::min(C - 1, c1 + 1); }   // at least 3 semitones
+        MapSpot sp;
+        sp.lowHz = m.colHz(c0);
+        sp.highHz = m.colHz(c1 + 1);
+        sp.panLo = r0 <= 0 ? -1.0 : SoloMap::rowPan(r0, R);
+        sp.panHi = r1 >= R - 1 ? 1.0 : SoloMap::rowPan(r1 + 1, R);
+        bool clash = false;   // the parts stand apart like the map's other spots (kSpotGapSemis / kSpotGapPan), else no spot
+        for (const MapSpot& o : m.spots) {
+            const double gs = std::exp2(kSpotGapSemis / 12.0);
+            const bool fsep = sp.lowHz >= o.highHz * gs * 0.9999 || sp.highHz * gs <= o.lowHz * 1.0001;
+            const bool psep = sp.panLo >= o.panHi + kSpotGapPan - 1e-9 || sp.panHi <= o.panLo - kSpotGapPan + 1e-9;
+            if (!fsep && !psep) clash = true;
+        }
+        if (clash) continue;
+        double g = 0, kk = 0;
+        if (EstimateRegionGain(m, sp.lowHz, sp.highHz, sp.panLo, sp.panHi, g, &kk)) { sp.gainDb = g; sp.keepDb = kk; }
+        sp.selGainDb = sp.gainDb;
+        sp.selKeepDb = sp.keepDb;
+        m.spots.push_back(sp);
+    }
+}
+
 bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* cancel, const std::function<void(const SoloMap&)>* stage)
 {
     using Clock = std::chrono::steady_clock;
@@ -362,6 +511,11 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     m.window = kN;
     const int cells = m.rows * m.cols;
     const std::vector<int> col = ColumnOfBin(m);
+    // round 10: the stem view reads the guitar stem itself (its power, its stereo position); the mix only for the rest
+    const bool sv = r.stemView && r.guitar && r.guitar->frames() > 0;
+    m.stemView = sv;
+    const AudioData& src = sv ? *r.guitar : mix;
+    const int64_t srcOff = sv ? r.guitarOffset : 0;
 
     // ---- stage 1: the mix's power per cell (frequency column x stereo position row)
     const Fft fft(kN);
@@ -370,7 +524,7 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     std::vector<float> l2(size_t(F) * kB), r2(size_t(F) * kB);
     for (int f = 0; f < F; ++f) {
         if (cancel && *cancel) return false;
-        FramePowers(mix, a + int64_t(f) * kH, 0, fft, win, z, l2.data() + size_t(f) * kB, r2.data() + size_t(f) * kB);
+        FramePowers(src, a + int64_t(f) * kH, srcOff, fft, win, z, l2.data() + size_t(f) * kB, r2.data() + size_t(f) * kB);
     }
     m.cellOf.assign(size_t(F) * kB, kNone);
     m.power.assign(size_t(F) * kB, 0.f);
@@ -411,7 +565,7 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         int nOut = 0;
         std::vector<float> ol(static_cast<size_t>(kB)), orr(static_cast<size_t>(kB));
         auto take = [&](int64_t st) {
-            FramePowers(mix, st, 0, fft, win, z, ol.data(), orr.data());
+            FramePowers(src, st, srcOff, fft, win, z, ol.data(), orr.data());
             for (int k = 1; k < kB; ++k) {
                 if (col[size_t(k)] < 0) continue;
                 double sl = 0, sr = 0;
@@ -507,6 +661,42 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     std::vector<double> gsum(size_t(cells), 0.0);
     std::vector<float> frameShare;   // each bin-frame's guitar share, for the spots
     bool sharpen = false;
+    if (sv) {
+        // round 10, the stem view: every cell is guitar; the estimate is the stem's power and the mix's less it, per the
+        // stem's position step and bin; the spots are the guitar's parts
+        std::vector<float> ml(static_cast<size_t>(kB)), mr(static_cast<size_t>(kB));
+        std::vector<double> g(size_t(kSpotQ) * kB, 0.0), rr(size_t(kSpotQ) * kB, 0.0);
+        for (int f = 0; f < F; ++f) {
+            if (cancel && *cancel) return false;
+            FramePowers(mix, a + int64_t(f) * kH, 0, fft, win, z, ml.data(), mr.data());
+            for (int k = 1; k < kB; ++k) {
+                const size_t i = size_t(f) * kB + k;
+                const double sp = m.power[i], mp = double(ml[size_t(k)]) + double(mr[size_t(k)]);
+                const size_t j = size_t(panQ[i]) * kB + k;
+                g[j] += sp;
+                rr[j] += std::max(0.0, mp - sp);
+            }
+        }
+        auto cumulate = [&](const std::vector<double>& from, std::vector<double>& dst) {
+            dst.assign(size_t(kSpotQ) * (kB + 1), 0.0);
+            for (int q = 0; q < kSpotQ; ++q)
+                for (int k = 0; k < kB; ++k) dst[size_t(q) * (kB + 1) + k + 1] = dst[size_t(q) * (kB + 1) + k] + from[size_t(q) * kB + k];
+        };
+        const auto ts = Clock::now();
+        cumulate(g, m.spotG);
+        cumulate(rr, m.spotR);
+        m.guitarFrac.assign(size_t(cells), 0.f);
+        for (int c = 0; c < cells; ++c) m.guitarFrac[size_t(c)] = m.energy[size_t(c)] > 0 ? 1.f : 0.f;
+        m.highlight = m.guitarFrac;
+        m.readyHighlight = m.highlight;
+        m.source = "guitar stem parts";
+        FindPartSpots(m);
+        m.spotSeconds = std::chrono::duration<double>(Clock::now() - ts).count();
+        m.readySeconds = std::chrono::duration<double>(Clock::now() - t0).count();
+        m.done = true;
+        m.seconds = m.readySeconds;
+        return !(cancel && *cancel);
+    }
     if (r.guitar && r.guitar->frames() > 0) {
         std::vector<float> gl(static_cast<size_t>(kB)), gr(static_cast<size_t>(kB));
         frameShare.assign(size_t(F) * kB, 0.f);
@@ -602,7 +792,7 @@ bool MapBuilder::running() const { return m_run && !m_run->done; }
 
 bool MapBuilder::sameRequest(const MapRequest& r) const
 {
-    return r.mix.get() == m_mix && r.guitar.get() == m_stem && r.a == m_a && r.b == m_b;
+    return r.mix.get() == m_mix && r.guitar.get() == m_stem && r.a == m_a && r.b == m_b && r.stemView == m_stemView;
 }
 
 std::shared_ptr<const SoloMap> MapBuilder::latest() const
@@ -626,6 +816,7 @@ void MapBuilder::start(const MapRequest& r)
     reap(false);
     m_mix = r.mix.get();
     m_stem = r.guitar.get();
+    m_stemView = r.stemView;
     m_a = r.a;
     m_b = r.b;
     {

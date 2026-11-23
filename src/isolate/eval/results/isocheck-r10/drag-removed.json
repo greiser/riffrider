@@ -1,0 +1,12 @@
+{
+ "frames": 312669,
+ "edge_clicks": 0,
+ "hf_bursts": 0,
+ "clicks": 0,
+ "edge_worst_ratio": 0.5732527643263935,
+ "edge_first": [],
+ "hf_first": [],
+ "dry": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\isocheck\\drag-dry.wav",
+ "processed": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\isocheck\\drag-removed.wav",
+ "lag_samples": -882
+}
