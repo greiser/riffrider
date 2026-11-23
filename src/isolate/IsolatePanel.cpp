@@ -860,7 +860,8 @@ private:
 // the map while it guides. "Presets, Hz" brings the rows back without choosing a box. Painted from the map at paint time.
 // Round 10: two cards.
 //   - The song's stems exist: the guitar is on its own, from its stem (Params::stemMask, the whole guitar); press Play.
-//     The map shows the guitar's parts: click 1 for the loudest part or drag a box to narrow it. No button: nothing to
+//     The map shows the guitar's parts: click 1 for the loudest part (iteration 2: with two guitars apart, the likely
+//     lead) or drag a box to narrow it. No button: nothing to
 //     click before hearing it (round 10's bar: the guided state needs at most the one obvious click, Play).
 //   - No stems (no model, or not split yet): box 1 is on as in round 9, with its estimated isolation and that estimate's
 //     error, and ONE line that a clean guitar needs the stem separation with ONE button that starts it here (the model is
@@ -923,9 +924,13 @@ public:
             const bool on = m_owner->stemState() && p.on;
             const wxString rest = p.mute ? wxString("muted") : wxString::Format("%+.0f dB", p.amountDb);
             const size_t n = map && map->stemView ? map->spots.size() : 0;
-            const wxString parts = n >= 2 ? wxString("Two guitars? Click 1 on the map for the loudest part, or drag a box around one")
-                                          : wxString("To narrow it to one part, click 1 on the map or drag a box");
-            const wxString partsS = n >= 2 ? wxString("Two guitars? Click 1 for the loudest part") : wxString("Click 1 or drag a box to narrow it");
+            // iteration 2: with two guitars apart (SoloMap.h, the lead rule) 1 is the likely lead and 2 the other
+            const bool lead = n >= 2 && map && !map->leadWhy.empty();
+            const wxString parts = lead ? wxString("Two guitars: click 1 on the map for the likely lead, 2 for the other")
+                                   : n >= 2 ? wxString("Two guitars? Click 1 on the map for the loudest part, or drag a box around one")
+                                            : wxString("To narrow it to one part, click 1 on the map or drag a box");
+            const wxString partsS = lead ? wxString("Two guitars: 1 = the likely lead")
+                                    : n >= 2 ? wxString("Two guitars? Click 1 for the loudest part") : wxString("Click 1 or drag a box to narrow it");
             if (!m_compact) {
                 l.push_back({{on ? "The guitar is on its own, from its stem" : "The guitar from its stem: switch On to hear it",
                               on ? "The guitar on its own, from its stem" : "Switch On to hear the guitar", on ? "The guitar on its own" : "Switch On"},
@@ -971,7 +976,7 @@ public:
         const wxString whyS = "Without the stems a box keeps the band in its range";
         if (!m_compact) {
             l.push_back({{box, boxS}, ui::pal::text, ui::Type::Body});
-            if (!est.empty()) l.push_back({{est, estS, wxString::Format("%+.0f dB (estimate)", g.spot.gainDb)}, ui::pal::text2, ui::Type::Small});
+            if (!est.empty()) l.push_back({{est, estS, wxString::Format("%+.0f dB +-%.0f (estimate)", g.spot.gainDb, kEstimateErrDb)}, ui::pal::text2, ui::Type::Small});
             else l.push_back({{" "}, ui::pal::text2, ui::Type::Small});
             l.push_back({{why, whyS, "The band stays in the box"}, ui::pal::text3, ui::Type::Small});
         } else {
@@ -1208,6 +1213,11 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     // round 10: without the stems the same row offers the separation (one control; the guidance card has it while it shows)
     m_sepRowBtn = new ui::Button(col, wxID_ANY, "Separate stems", ui::Icon::None, ui::Button::Kind::Primary);
     m_sepChip = new ui::Button(col, wxID_ANY, "Separate stems", ui::Icon::None, ui::Button::Kind::Chip);
+    // iteration 2: the one line goes with the control wherever it is (the verifier found it missing at 1280x720 once a box
+    // was chosen, and in the Bigger map): beside the chip, and in the compact row on two short lines
+    m_sepChipText = new ui::Caption(col, "", ui::pal::accentHi, ui::Type::Small);
+    m_sepNote1 = new ui::Caption(col, "", ui::pal::accentHi, ui::Type::Small);
+    m_sepNote2 = new ui::Caption(col, "", ui::pal::accentHi, ui::Type::Small);
     for (ui::Button* b : {m_sepRowBtn, m_sepChip}) {
         b->SetToolTip("Split this song into stems (once; cached afterwards): Isolate then plays the guitar from its stem by itself");
         b->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { startStemSeparation(); });
@@ -1244,8 +1254,16 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     stemRow->Add(m_stemSw, 0, wxALIGN_CENTER_VERTICAL);
     stemRow->Add(m_sepRowBtn, 0, wxALIGN_CENTER_VERTICAL);
     stemRow->Add(m_stemText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
+    auto* sepNote = new wxBoxSizer(wxVERTICAL);
+    sepNote->Add(m_sepNote1, 0);
+    sepNote->Add(m_sepNote2, 0);
+    stemRow->Add(sepNote, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
+    m_sepNote1->Hide();
+    m_sepNote2->Hide();
     m_chipRow->Add(m_sepChip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(12));
+    m_chipRow->Add(m_sepChipText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
     m_sepChip->Hide();
+    m_sepChipText->Hide();
     m_stemItem = m_switches->Add(stemRow, 0, wxTOP, FromDIP(6));
     m_gaps[3] = cs->Add(m_switches, 0, wxTOP, FromDIP(8));
     cs->AddStretchSpacer();
@@ -1804,9 +1822,11 @@ void IsolatePanel::setCompact(bool compact)
                 if (compact) m_amtRow->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
                 else m_chipRow->Add(b, 0, wxALIGN_CENTER_VERTICAL | (b == m_removedBtn ? 0 : wxLEFT), FromDIP(4));
             }
-            if (m_sepChip && m_chipRow->GetItem(m_sepChip)) {   // round 10: the separation chip stays last
+            if (m_sepChip && m_chipRow->GetItem(m_sepChip)) {   // round 10: the separation chip (and its line) stays last
                 m_chipRow->Detach(m_sepChip);
+                m_chipRow->Detach(m_sepChipText);
                 m_chipRow->Add(m_sepChip, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(12));
+                m_chipRow->Add(m_sepChipText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
             }
         }
         m_chipRowItem->Show(!compact);
@@ -1852,6 +1872,7 @@ void IsolatePanel::applyWide(bool wide)
     }
     m_chipRowItem->Show(true);
     if (m_sepChip) m_sepChip->Show(wide && !m_stemReady && m_stems);   // round 10: the separation control in the Bigger map
+    if (m_sepChipText) m_sepChipText->Show(wide && !m_stemReady && m_stems);
     m_chipRowItem->SetFlag(wide ? wxLEFT | wxALIGN_CENTER_VERTICAL : wxTOP);
     m_chipRowItem->SetBorder(FromDIP(wide ? 28 : 4));
     m_leftItem->SetFlag(wide ? wxEXPAND | wxTOP | wxLEFT | wxRIGHT : wxEXPAND | wxTOP | wxBOTTOM);
@@ -2253,11 +2274,25 @@ void IsolatePanel::setBigMap(bool on)
     if (m_map) m_map->Refresh(false);
 }
 
+void IsolatePanel::setIgnoreStems(bool ignore)
+{
+    if (ignore == m_ignoreStems) return;
+    m_ignoreStems = ignore;
+    refreshStems();
+    if (!m_stemReady && m_p.stemMask) {   // the mix-only guidance from the start, as on a song without stems
+        Params p = m_p;
+        p.stemMask = false;
+        setParams(p, false);
+        setGuiding(true);
+    }
+    requestMap();
+}
+
 void IsolatePanel::refreshStems()
 {
     AudioDataPtr guitar;
     int64_t offset = 0;
-    if (m_stems && m_stems->guitarReady() && !m_stems->stemsStale()) {
+    if (m_stems && m_stems->guitarReady() && !m_stems->stemsStale() && !m_ignoreStems) {
         if (auto mx = m_stems->mixer()) {
             for (int i = 0; i < mx->stemCount(); ++i)
                 if (mx->name(i) == "guitar" && mx->stem(i)) { guitar = mx->stem(i); offset = mx->stemOffset(); }
@@ -2471,10 +2506,9 @@ bool IsolatePanel::startStemSeparation()
 wxString IsolatePanel::separationLine(int form) const
 {
     form = std::clamp(form, 0, 2);
-    if (separating()) {
-        const int pc = int(std::lround(100.0 * separationProgress()));
-        const wxString v[3] = {wxString::Format("Separating the stems (%d%%): the guitar switches on by itself when done", pc),
-                               wxString::Format("Separating (%d%%): switches by itself when done", pc), wxString::Format("Separating %d%%", pc)};
+    if (separating()) {   // the button beside it shows the percentage (iteration 2: not twice)
+        const wxString v[3] = {"The guitar switches on by itself when the stems are done", "Switches on by itself when done",
+                               "Then it switches on"};
         return v[form];
     }
     if (m_stems && m_stems->phase() == StemsPanel::Phase::Failed) {
@@ -2521,11 +2555,20 @@ void IsolatePanel::syncSeparation()
         b->Enable(enable);
     }
     if (m_sepChip->IsShown() != (m_wide && noStems)) { m_sepChip->Show(m_wide && noStems); relayout = true; }
+    show(m_sepChipText, m_wide && noStems);
+    if (m_sepChipText->GetLabel() != separationLine(1)) { m_sepChipText->SetLabel(separationLine(1)); relayout = true; }
     wxString note;
     if (m_stemReady) note = m_p.stemMask ? "on: the band stays down" : "stems ready";
-    else if (noStems && !card) note = separationLine(running ? 2 : 1);
+    else if (noStems && !card) note = separationLine(1);
     else if (!m_stems || !AppContext::Get().track()) note = "needs the song's stems (Stems tab)";
     if (m_stemText->GetLabel() != note) { m_stemText->SetLabel(note); relayout = true; }
+    // compact (1280x720): the row has no room for the line in one piece; two short lines beside the button instead
+    const bool twoLines = m_compact && noStems && !card && !m_wide;
+    show(m_sepNote1, twoLines);
+    show(m_sepNote2, twoLines);
+    const wxString n1 = running ? "Switches on by" : "A clean guitar", n2 = running ? "itself when done" : "needs the stems";
+    if (m_sepNote1->GetLabel() != n1) { m_sepNote1->SetLabel(n1); relayout = true; }
+    if (m_sepNote2->GetLabel() != n2) { m_sepNote2->SetLabel(n2); relayout = true; }
     m_stemSw->SetToolTip(m_stemReady ? wxString("Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box "
                                                 "narrows the guitar to one part")
                                      : wxString("Needs the song's stems: Separate stems splits it (once)"));

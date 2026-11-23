@@ -12,7 +12,7 @@
 #    existing way to get the model (the Stems tab with its Separate stems and the download size), and start nothing.
 # Every run: private settings file, --exit-after; the window is closed with WM_CLOSE at the end.
 param([Parameter(Mandatory = $true)][string]$Exe, [Parameter(Mandatory = $true)][string]$Song, [Parameter(Mandatory = $true)][string]$Out,
-      [string]$Loop = '60:85', [string]$Cache = '', [int]$TimeoutSec = 1800)
+      [string]$Loop = '60:85', [string]$Cache = '', [int]$TimeoutSec = 1800, [switch]$NoModelOnly)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
 $exe = (Resolve-Path $Exe).Path
@@ -32,6 +32,8 @@ public static class N2 {
     [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
     [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint flags);
     [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr h);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+    public static string ClassAt(int x, int y) { var s = new System.Text.StringBuilder(256); GetClassName(RootAt(x, y), s, 256); return s.ToString(); }
     public static IntPtr RootAt(int x, int y) { POINT p; p.X = x; p.Y = y; return GetAncestor(WindowFromPoint(p), 2); }
     [StructLayout(LayoutKind.Sequential)] public struct MOUSEINPUT { public int dx, dy; public uint data, flags, time; public IntPtr extra; }
     [StructLayout(LayoutKind.Sequential)] public struct INPUT { public uint type; public MOUSEINPUT mi; }   // 40 bytes on x64 (MOUSEINPUT is the largest member of the union)
@@ -94,7 +96,7 @@ function Click-Control([hashtable]$app, [object]$l, [string]$Before = '') {
     $h = $app.p.MainWindowHandle
     if ($h -eq [IntPtr]::Zero) { throw "the app has no main window handle" }
     $fg = $false
-    for ($try = 0; $try -lt 5 -and -not $fg; $try++) {
+    for ($try = 0; $try -lt 15 -and -not $fg; $try++) {   # (iteration 2: more tries; a busy machine can take seconds)
         [N2]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)      # Alt down / up: lets this process bring the window to the front
         [N2]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
         [N2]::ShowWindow($h, 9) | Out-Null
@@ -104,7 +106,7 @@ function Click-Control([hashtable]$app, [object]$l, [string]$Before = '') {
         $fg = ([N2]::GetForegroundWindow() -eq $h) -and ([N2]::RootAt($x, $y) -eq $h)
     }
     # never click anything but the app: the window must be in front and own the pixel under the control
-    if (-not $fg) { throw "the app window is not in front at the control ($x, $y): no click sent" }
+    if (-not $fg) { throw ("the app window is not in front at the control ({0}, {1}): no click sent (in front: {2}; at the point: {3})" -f $x, $y, ([N2]::GetForegroundWindow() -eq $h), [N2]::ClassAt($x, $y)) }
     if ($Before) { Shot $l $Before }   # the screen as the player sees it, the app in front, before the click
     [N2]::SetCursorPos($x, $y) | Out-Null
     Start-Sleep -Milliseconds 150
@@ -125,7 +127,12 @@ function Close-App([hashtable]$app) {
 }
 
 $result = [ordered]@{ song = $Song; loop = $Loop }
+if ($NoModelOnly -and (Test-Path (Join-Path $Out 'n2-model.json'))) {   # iteration 2: part 2 again on its own, part 1 from its file
+    $prev = Get-Content (Join-Path $Out 'n2-model.json') -Raw | ConvertFrom-Json
+    foreach ($p in $prev.PSObject.Properties) { $result[$p.Name] = $p.Value }
+}
 # ---- 1. the model available
+if (-not $NoModelOnly) {
 $cache = if ($Cache) { $Cache } else { Join-Path $Out 'cache' }
 New-Item -ItemType Directory -Force $cache | Out-Null
 $app = Start-App 'C:\dev\deps\riffrider' $cache 'model'
@@ -152,6 +159,8 @@ try {
     $result.noReload = (Select-String -Path $app.log -Pattern 'loaded .* frames, decode' | Measure-Object).Count -eq 1
     $result.modelPass = $l3.stemState -and $l3.guiding -and $l3.guideBoxOn -and $l3.switched -and $result.sameLoop -and $result.noReload
 } finally { Close-App $app }
+$result | ConvertTo-Json -Depth 6 | Out-File -Encoding utf8 (Join-Path $Out 'n2-model.json')   # iteration 2: kept if part 2 stops
+}
 
 # ---- 2. an empty models folder: the app's existing way to get the model, nothing downloaded
 $empty = Join-Path $Out 'emptydeps'

@@ -907,6 +907,28 @@ void SelfTest(CliContext& c)
         c.frame.Layout();
         pp->Layout();
         t.check(pp->isolateShown() && ip->isOn() && ip->filter().params().on, "Isolate solo opens the panel and switches it on");
+        // Round 10 iteration 2: with the song's stems cached, opening Isolate plays the whole guitar from its stem; the
+        // checks after this one are the mix-only guidance's, so they run as on a song without stems (setIgnoreStems)
+        {   // the song's stems are identified (and loaded when cached) shortly after loading: wait for that first
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+            while ((ip->stemsPending() || !c.app.track()) && std::chrono::steady_clock::now() < until) {
+                wxTheApp->Yield(true);
+                wxMilliSleep(5);
+                ip->refreshStems();
+            }
+            ip->tick();
+            wxTheApp->Yield(true);
+        }
+        const bool hadStems = ip->stemAvailable();
+        if (hadStems) {
+            const Params& sp = ip->filter().params();
+            std::snprintf(buf, sizeof buf, "stemMask %d, on %d, %.1f - %.1f Hz, stereo window %d, guiding %d", int(sp.stemMask), int(sp.on), sp.lowHz, sp.highHz,
+                          int(sp.panOn), int(ip->guiding()));
+            t.check(ip->stemState() && sp.stemMask && sp.on && sp.lowHz <= kMinHz + 0.5 && sp.highHz >= kMaxHz - 1.0 && !sp.panOn,
+                    "with the song's stems: opening Isolate plays the whole guitar from its stem", buf);
+        }
+        ip->setIgnoreStems(true);   // also when the stems are not cached: one that arrives late changes nothing below
+        if (hadStems) t.check(!ip->stemAvailable() && !ip->filter().params().stemMask, "the rest of the UI checks run as without stems (the mix-only guidance)");
         // Integration (r5): with the panel open, the waveform keeps real lanes above the level strip at
         // 1280x720 (compact panel) and 1600x900, and the panel sits below the waveform panel (never over it).
         if (WaveformPanel* wave = pp->waveform()) {
@@ -1408,6 +1430,7 @@ void SelfTest(CliContext& c)
             t.check(!ip->params().panOn && ip->matchingPreset() == "rhythm", "a preset on the map: the whole stereo width, the preset's band");
             ip->setSnap(snapWas);
         }
+        ip->setIgnoreStems(false);
         pp->showIsolate(false);
         t.check(!pp->isolateShown() && !ip->filter().params().on, "closing the panel switches Isolate off");
         ip->setParams(saved, false);
@@ -1728,7 +1751,8 @@ std::string StemJson(CliContext& c, IsolatePanel* ip)
     parts += "]";
     return "{\"ready\": " + std::string(ip->stemAvailable() ? "true" : "false") + ", \"state\": " + (ip->stemState() ? "true" : "false") +
            ", \"mapStemView\": " + (m && m->stemView ? "true" : "false") + ", \"mapSource\": " + JsonStr(m ? wxString::FromUTF8(m->source) : wxString()) +
-           ", \"parts\": " + parts + ", \"pending\": " + (ip->stemsPending() ? "true" : "false") + ", \"separating\": " + (ip->separating() ? "true" : "false") +
+           ", \"parts\": " + parts + ", \"lead\": " + JsonStr(m ? wxString::FromUTF8(m->leadWhy) : wxString()) +
+           ", \"pending\": " + (ip->stemsPending() ? "true" : "false") + ", \"separating\": " + (ip->separating() ? "true" : "false") +
            ", \"progress\": " + std::to_string(ip->separationProgress()) + ", \"switched\": " + (ip->stemSwitched() ? "true" : "false") +
            ", \"separateAction\": \"" + (a == IsolatePanel::SepAction::Start ? "start" : a == IsolatePanel::SepAction::GetModel ? "getModel" : "none") + "\"" +
            ", \"separateButton\": " + WinRect(c, b) + ", \"separateWhere\": " + where + ", \"separateShownCount\": " + std::to_string(shown) +

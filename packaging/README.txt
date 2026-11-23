@@ -94,10 +94,13 @@ Getting started
   When the song has been split into stems (the Stems tab, once), opening
   Isolate puts the guitar on from its stem: you hear the guitar on its own
   and the rest of the band stays down ("Rest" sets how far). The map then
-  shows the guitar itself, and its numbered boxes are the guitar's parts
-  (1 = the loudest, for example a lead over a rhythm guitar): click a number
-  or drag a box to hear just that part; Backspace steps back to the whole
-  guitar. The readout says how much of the separated guitar a box keeps.
+  shows the guitar itself, and its numbered boxes are the guitar's parts.
+  When two guitars stand apart (one panned hard to a side, or one playing
+  above the other), 1 is the likely lead and 2 the other guitar: click a
+  number or drag a box to hear just that part; Backspace steps back to the
+  whole guitar. A box that leaves out one side of the stereo image plays
+  the guitar from the other channel, so a guitar panned hard to the left-out
+  side drops away. The readout says how much of the guitar stem a box holds.
   Without the stems the map shows the likely guitar in amber and puts box 1,
   its best guess, on as soon as the map is ready ("Box 1 is on"). The panel
   says plainly that a clean guitar needs the stems separated, with one
@@ -157,7 +160,10 @@ Known limitations in this beta:
   back in.
 - With the stems, the guitar is only as clean as the separation: a little of
   the band can remain, and two guitars that play in the same register and
-  the same place in the stereo image cannot be told apart by a box.
+  the same place in the stereo image cannot be told apart by a box. Box 1
+  as "the likely lead" is a guess from where the guitars sit (a lead
+  usually plays above a rhythm guitar or away from a hard-panned one); if
+  it picks the other guitar, click 2.
 
 
 Licenses

@@ -71,6 +71,10 @@ public:
     std::function<void()> onFocusPiecesChanged;   // a piece was brought back / hidden in focus mode
     std::function<void(bool)> onSideColumnChanged;
     std::function<void()> onIsolateShown;  // the Isolate panel opened or closed (the frame may change the song list)
+    // round 10 iteration 2: the guitar focus strip changed what it shows (the stems arrived or went): the tool row needs
+    // another width, so the frame weighs the song list's rail again (the i1 verifier: with the stems loading after the
+    // Isolate panel opened at 1280x720 the strip took a row of its own and the waveform got 53 px high)
+    std::function<void()> onToolRowChanged;
     wxWindow* sideToggle() const;          // its toggle in the top bar (CLI clicks it)
     void setSideToggle(ui::Button* b);
     int toolRowNeed() const;               // width the tool row needs to keep the guitar focus strip in it
@@ -125,6 +129,7 @@ private:
     std::string m_shownFocus = "?";
     int m_shownState = -1;
     wxString m_shownIsolate;
+    bool m_shownIsoOwns = false;   // round 10: the Isolate panel's separation control stands in for the tool row's
 };
 
 } // namespace rm

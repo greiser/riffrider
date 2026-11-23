@@ -16,13 +16,21 @@
     "mapSource": "guitar stem parts",
     "parts": [
      {
-      "lowHz": 126.9921,
-      "highHz": 1208.159,
-      "panLo": -0.2,
-      "panHi": 0.52,
-      "keepDb": -0.879
+      "lowHz": 507.9683,
+      "highHz": 20000.0,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -5.216
+     },
+     {
+      "lowHz": 20.0,
+      "highHz": 507.9683,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -1.576
      }
     ],
+    "lead": "two registers: 1 is the upper one (the likely lead)",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -38,7 +46,7 @@
    "cardLines": [
     "The guitar is on its own, from its stem",
     "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
-    "To narrow it to one part, click 1 on the map or drag a box",
+    "Two guitars: 1 = the likely lead",
     "From this song's stem separation"
    ]
   },
@@ -58,13 +66,21 @@
     "mapSource": "guitar stem parts",
     "parts": [
      {
-      "lowHz": 142.5438,
-      "highHz": 2416.318,
-      "panLo": -0.68,
-      "panHi": 0.44,
-      "keepDb": -0.997
+      "lowHz": 640.0,
+      "highHz": 20000.0,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -5.046
+     },
+     {
+      "lowHz": 20.0,
+      "highHz": 640.0,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -1.632
      }
     ],
+    "lead": "two registers: 1 is the upper one (the likely lead)",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -80,7 +96,7 @@
    "cardLines": [
     "The guitar is on its own, from its stem",
     "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
-    "To narrow it to one part, click 1 on the map or drag a box",
+    "Two guitars: 1 = the likely lead",
     "From this song's stem separation"
    ]
   },
@@ -107,6 +123,7 @@
       "keepDb": -0.786
      }
     ],
+    "lead": "",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -149,6 +166,7 @@
       "keepDb": -1.165
      }
     ],
+    "lead": "",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -191,6 +209,7 @@
       "keepDb": -0.721
      }
     ],
+    "lead": "",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -233,6 +252,7 @@
       "keepDb": -0.825
      }
     ],
+    "lead": "",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -268,13 +288,21 @@
     "mapSource": "guitar stem parts",
     "parts": [
      {
-      "lowHz": 106.7872,
-      "highHz": 2416.318,
-      "panLo": -0.44,
-      "panHi": 0.36,
-      "keepDb": -1.356
+      "lowHz": 1356.1127,
+      "highHz": 20000.0,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -10.34
+     },
+     {
+      "lowHz": 20.0,
+      "highHz": 1356.1127,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -0.424
      }
     ],
+    "lead": "two registers: 1 is the upper one (the likely lead)",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -290,7 +318,7 @@
    "cardLines": [
     "The guitar is on its own, from its stem",
     "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
-    "To narrow it to one part, click 1 on the map or drag a box",
+    "Two guitars: 1 = the likely lead",
     "From this song's stem separation"
    ]
   },
@@ -310,13 +338,21 @@
     "mapSource": "guitar stem parts",
     "parts": [
      {
-      "lowHz": 213.5744,
-      "highHz": 1810.1932,
-      "panLo": -0.36,
-      "panHi": 0.68,
-      "keepDb": -0.789
+      "lowHz": 1708.5949,
+      "highHz": 20000.0,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -13.082
+     },
+     {
+      "lowHz": 20.0,
+      "highHz": 1708.5949,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -0.223
      }
     ],
+    "lead": "two registers: 1 is the upper one (the likely lead)",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -332,7 +368,7 @@
    "cardLines": [
     "The guitar is on its own, from its stem",
     "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
-    "To narrow it to one part, click 1 on the map or drag a box",
+    "Two guitars: 1 = the likely lead",
     "From this song's stem separation"
    ]
   },
@@ -352,13 +388,21 @@
     "mapSource": "guitar stem parts",
     "parts": [
      {
-      "lowHz": 142.5438,
-      "highHz": 3044.3699,
-      "panLo": -0.2,
-      "panHi": 0.36,
-      "keepDb": -1.012
+      "lowHz": 640.0,
+      "highHz": 20000.0,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -2.666
+     },
+     {
+      "lowHz": 20.0,
+      "highHz": 640.0,
+      "panLo": -1.0,
+      "panHi": 1.0,
+      "keepDb": -3.389
      }
     ],
+    "lead": "two registers: 1 is the upper one (the likely lead)",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -374,7 +418,7 @@
    "cardLines": [
     "The guitar is on its own, from its stem",
     "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
-    "To narrow it to one part, click 1 on the map or drag a box",
+    "Two guitars: 1 = the likely lead",
     "From this song's stem separation"
    ]
   },
@@ -401,6 +445,7 @@
       "keepDb": -0.978
      }
     ],
+    "lead": "",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -450,6 +495,7 @@
       "keepDb": -9.355
      }
     ],
+    "lead": "",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -492,6 +538,7 @@
       "keepDb": -4.781
      }
     ],
+    "lead": "",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -534,6 +581,7 @@
       "keepDb": -0.824
      }
     ],
+    "lead": "",
     "pending": false,
     "separating": false,
     "progress": 0.0,
@@ -612,117 +660,117 @@
   "AlbumDB - An Evening To Myself": {
    "p6": "f=169.5141-208.9979,amount=-40,pan=-0.5875..0.6250",
    "stemOnly": 13.659538626805855,
-   "stemP6": 15.104576670841753,
-   "stemP6Keep": -8.206316529194082,
-   "loss": -1.4450380440358987,
+   "stemP6": 15.422242481931919,
+   "stemP6Keep": -9.538878905775327,
+   "loss": -1.7627038551260643,
    "mixP6": 10.007704668022281,
    "mixP6Keep": -5.788954180610929
   },
   "AlbumDB - Diva": {
    "p6": "f=146.7206-489.9570,amount=-40,pan=-1.0000..-0.0500",
    "stemOnly": 12.237820318665943,
-   "stemP6": 10.508761566168106,
-   "stemP6Keep": -8.128869768944671,
-   "loss": 1.7290587524978367,
+   "stemP6": 13.330523022866876,
+   "stemP6Keep": -10.086396595154737,
+   "loss": -1.0927027042009332,
    "mixP6": 6.090734838078025,
    "mixP6Keep": -5.473355556834731
   },
   "AlbumDB - Extraordinary": {
    "p6": "f=227.9138-312.0146,amount=-40,pan=-1.0000..0.8000",
    "stemOnly": 16.93234921229254,
-   "stemP6": 16.294348423335084,
-   "stemP6Keep": -7.274785827179551,
-   "loss": 0.6380007889574557,
+   "stemP6": 17.301612226297635,
+   "stemP6Keep": -8.747826817701275,
+   "loss": -0.36926301400509587,
    "mixP6": 8.16820123119315,
    "mixP6Keep": -5.430869002780373
   },
   "AlbumDB - Great British Summer": {
    "p6": "f=195.8486-1421.2748,amount=-40,pan=-1.0000..-0.0625",
    "stemOnly": 17.34546677168481,
-   "stemP6": 17.1433939820936,
-   "stemP6Keep": -7.087795748430556,
-   "loss": 0.20207278959120956,
+   "stemP6": 19.954295315790233,
+   "stemP6Keep": -8.726089525646675,
+   "loss": -2.6088285441054246,
    "mixP6": 9.661559128537789,
    "mixP6Keep": -5.646973845667254
   },
   "AlbumDB - It Aint Easy (To Mend A Heart)": {
    "p6": "f=168.9032-209.7538,amount=-40,pan=-0.5875..0.9375",
    "stemOnly": 11.724162389482506,
-   "stemP6": 13.551331878146344,
-   "stemP6Keep": -6.916846294119752,
-   "loss": -1.8271694886638379,
+   "stemP6": 14.408030556920089,
+   "stemP6Keep": -7.529369321440315,
+   "loss": -2.6838681674375824,
    "mixP6": 9.13789073887275,
    "mixP6Keep": -5.650285084195258
   },
   "AlbumDB - Karma": {
    "p6": "f=216.6809-361.7907,amount=-40,pan=-0.4375..0.9000",
    "stemOnly": 10.22812961997122,
-   "stemP6": 14.347945390051251,
-   "stemP6Keep": -7.008000344737871,
-   "loss": -4.119815770080031,
+   "stemP6": 14.96755132785703,
+   "stemP6Keep": -7.636049163226405,
+   "loss": -4.7394217078858105,
    "mixP6": 6.185794752286036,
    "mixP6Keep": -5.396458866007782
   },
   "AlbumDB - Let The Light In": {
    "p6": "f=95.1366-134.5434,amount=-40,pan=-1.0000..0.9000",
    "stemOnly": 15.659919893766912,
-   "stemP6": 14.628224747893675,
-   "stemP6Keep": -9.625388901805936,
-   "loss": 1.0316951458732362,
+   "stemP6": 16.641549718147036,
+   "stemP6Keep": -10.811444159233535,
+   "loss": -0.9816298243801249,
    "mixP6": 5.175975373807886,
    "mixP6Keep": -5.6860120954866
   },
   "AlbumDB - Magistrates": {
    "p6": "f=246.7537-1045.7059,amount=-40,pan=0.1625..0.7375",
    "stemOnly": 17.1787559222701,
-   "stemP6": 16.901474271463137,
-   "stemP6Keep": -5.660834784331793,
-   "loss": 0.27728165080696243,
+   "stemP6": 18.257602132673853,
+   "stemP6Keep": -6.324690099506684,
+   "loss": -1.0788462104037535,
    "mixP6": 14.249510058378133,
    "mixP6Keep": -5.531457476922351
   },
   "AlbumDB - No More Mr Nice Guy": {
    "p6": "f=1636.1562-4213.1340,amount=-40,pan=-0.7125..0.4250",
    "stemOnly": 19.699027021712226,
-   "stemP6": 24.279027959510987,
-   "stemP6Keep": -6.932120054663019,
-   "loss": -4.580000937798761,
+   "stemP6": 25.71885803277747,
+   "stemP6Keep": -7.416464129959007,
+   "loss": -6.019831011065243,
    "mixP6": 10.748717513081278,
    "mixP6Keep": -5.806309022872983
   },
   "AlbumDB - Take On The Seas": {
    "p6": "f=268.1172-292.3838,amount=-40,pan=-0.5375..0.8125",
    "stemOnly": 17.07026729569236,
-   "stemP6": 21.568590499079033,
-   "stemP6Keep": -6.1737207495676385,
-   "loss": -4.498323203386672,
+   "stemP6": 22.040766736995646,
+   "stemP6Keep": -6.6780705323865055,
+   "loss": -4.970499441303286,
    "mixP6": 19.97785323839515,
    "mixP6Keep": -5.460804310077288
   },
   "MedleyDB - Liz Nelson - Rainfall": {
    "p6": "f=75.5099-116.4523,amount=-40,pan=-0.1250..0.1375",
    "stemOnly": 13.673054772410287,
-   "stemP6": 32.64621306010012,
-   "stemP6Keep": -5.0647376098317975,
-   "loss": -18.973158287689834,
+   "stemP6": 32.85063296035215,
+   "stemP6Keep": -5.073731987396548,
+   "loss": -19.17757818794186,
    "mixP6": 32.402374627906546,
    "mixP6Keep": -5.055530860973287
   },
   "Surplus Stems - Harkee": {
    "p6": "f=357.8935-2505.1445,amount=-40,pan=-0.0500..0.0500",
    "stemOnly": 11.728388742851727,
-   "stemP6": 13.276738342021204,
-   "stemP6Keep": -5.358866589358851,
-   "loss": -1.5483495991694767,
+   "stemP6": 14.321163160245437,
+   "stemP6Keep": -5.541152876283917,
+   "loss": -2.5927744173937093,
    "mixP6": 10.977514278420816,
    "mixP6Keep": -5.663859341597044
   },
   "Surplus Stems - Lunar Yank": {
    "p6": "f=352.7624-2460.3305,amount=-40",
    "stemOnly": 9.742065186587375,
-   "stemP6": 12.33765331544642,
-   "stemP6Keep": -5.8300500709604695,
-   "loss": -2.5955881288590454,
+   "stemP6": 13.97291242630936,
+   "stemP6Keep": -5.962602695926398,
+   "loss": -4.230847239721985,
    "mixP6": 7.498590947790008,
    "mixP6Keep": -5.6008556519231085
   }
@@ -733,18 +781,18 @@
    "how": "stereo",
    "stemOnly": 12.742259757666574,
    "stemOnlyKeep": -2.2014342040207318,
-   "spot1": 15.471749366304586,
-   "spot1Keep": -3.1193447624243364,
-   "improve": 2.729489608638012,
+   "spot1": 19.345740264000995,
+   "spot1Keep": -2.1868576476256463,
+   "improve": 6.603480506334421,
    "spot1Box": {
     "on": true,
-    "lowHz": 169.514,
-    "highHz": 1708.595,
+    "lowHz": 200.0,
+    "highHz": 5000.0,
     "amountDb": -40.0,
     "mute": false,
     "panOn": true,
-    "panLo": -0.52,
-    "panHi": 0.6,
+    "panLo": -0.88,
+    "panHi": 1.0,
     "useStem": false,
     "edgeOct": 0.1667,
     "fuller": false,
@@ -755,40 +803,40 @@
    },
    "parts": [
     {
-     "lowHz": 169.5141,
-     "highHz": 1708.5949,
-     "panLo": -0.52,
-     "panHi": 0.6,
-     "keepDb": -1.413
+     "lowHz": 200.0,
+     "highHz": 5000.0,
+     "panLo": -0.88,
+     "panHi": 1.0,
+     "keepDb": -0.822
     },
     {
-     "lowHz": 106.7872,
-     "highHz": 359.1878,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
      "panLo": -1.0,
      "panHi": -0.68,
-     "keepDb": -9.379
+     "keepDb": -8.673
     }
    ],
    "stemMaskAfterSpot": true,
-   "pass": false
+   "pass": true
   },
   "A2-stereo-right": {
    "apart": true,
    "how": "stereo",
    "stemOnly": 9.36132797890062,
    "stemOnlyKeep": -3.8947968179861703,
-   "spot1": 9.685834708186375,
-   "spot1Keep": -4.532289035977939,
-   "improve": 0.32450672928575486,
+   "spot1": 16.230018000702014,
+   "spot1Keep": -5.848770171950996,
+   "improve": 6.8686900218013935,
    "spot1Box": {
     "on": true,
-    "lowHz": 126.992,
-    "highHz": 2280.701,
+    "lowHz": 200.0,
+    "highHz": 5000.0,
     "amountDb": -40.0,
     "mute": false,
     "panOn": true,
-    "panLo": -0.6,
-    "panHi": 0.92,
+    "panLo": -1.0,
+    "panHi": 0.88,
     "useStem": false,
     "edgeOct": 0.1667,
     "fuller": false,
@@ -799,33 +847,40 @@
    },
    "parts": [
     {
-     "lowHz": 126.9921,
-     "highHz": 2280.7005,
-     "panLo": -0.6,
-     "panHi": 0.92,
-     "keepDb": -0.719
+     "lowHz": 200.0,
+     "highHz": 5000.0,
+     "panLo": -1.0,
+     "panHi": 0.88,
+     "keepDb": -1.614
+    },
+    {
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panLo": 0.68,
+     "panHi": 1.0,
+     "keepDb": -10.433
     }
    ],
    "stemMaskAfterSpot": true,
-   "pass": false
+   "pass": true
   },
   "A3-register": {
    "apart": true,
    "how": "register",
    "stemOnly": 15.484319340069046,
    "stemOnlyKeep": -2.209641636020958,
-   "spot1": 16.748716002757206,
-   "spot1Keep": -2.7643592293393686,
-   "improve": 1.26439666268816,
+   "spot1": 25.407526604582984,
+   "spot1Keep": -4.185187141262488,
+   "improve": 9.923207264513938,
    "spot1Box": {
     "on": true,
-    "lowHz": 106.787,
-    "highHz": 2712.225,
+    "lowHz": 678.056,
+    "highHz": 20000.0,
     "amountDb": -40.0,
     "mute": false,
-    "panOn": true,
-    "panLo": -0.36,
-    "panHi": 0.36,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
     "useStem": false,
     "edgeOct": 0.1667,
     "fuller": false,
@@ -836,33 +891,40 @@
    },
    "parts": [
     {
-     "lowHz": 106.7872,
-     "highHz": 2712.2253,
-     "panLo": -0.36,
-     "panHi": 0.36,
-     "keepDb": -0.891
+     "lowHz": 678.0563,
+     "highHz": 20000.0,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -3.744
+    },
+    {
+     "lowHz": 20.0,
+     "highHz": 678.0563,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -2.387
     }
    ],
    "stemMaskAfterSpot": true,
-   "pass": false
+   "pass": true
   },
   "O1-overlap": {
    "apart": false,
    "how": "overlap",
    "stemOnly": 13.329352739196022,
    "stemOnlyKeep": -2.1818297851031447,
-   "spot1": 13.80697798752382,
-   "spot1Keep": -2.7844962045236725,
-   "improve": 0.47762524832779896,
+   "spot1": 15.742605970424826,
+   "spot1Keep": -6.771520288787819,
+   "improve": 2.413253231228804,
    "spot1Box": {
     "on": true,
-    "lowHz": 142.544,
-    "highHz": 2280.701,
+    "lowHz": 604.08,
+    "highHz": 20000.0,
     "amountDb": -40.0,
     "mute": false,
-    "panOn": true,
-    "panLo": -0.44,
-    "panHi": 0.36,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
     "useStem": false,
     "edgeOct": 0.1667,
     "fuller": false,
@@ -873,11 +935,18 @@
    },
    "parts": [
     {
-     "lowHz": 142.5438,
-     "highHz": 2280.7005,
-     "panLo": -0.44,
-     "panHi": 0.36,
-     "keepDb": -0.76
+     "lowHz": 604.0795,
+     "highHz": 20000.0,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -4.7
+    },
+    {
+     "lowHz": 20.0,
+     "highHz": 604.0795,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -1.815
     }
    ],
    "stemMaskAfterSpot": true,
@@ -888,18 +957,18 @@
    "how": "overlap",
    "stemOnly": 12.318855794716532,
    "stemOnlyKeep": -3.335498861965026,
-   "spot1": 11.751386530507924,
-   "spot1Keep": -4.729270848305348,
-   "improve": -0.5674692642086079,
+   "spot1": 19.347479018520538,
+   "spot1Keep": -12.970090306429347,
+   "improve": 7.028623223804006,
    "spot1Box": {
     "on": true,
-    "lowHz": 106.787,
-    "highHz": 2416.318,
+    "lowHz": 1522.185,
+    "highHz": 20000.0,
     "amountDb": -40.0,
     "mute": false,
-    "panOn": true,
-    "panLo": -0.44,
-    "panHi": 0.36,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
     "useStem": false,
     "edgeOct": 0.1667,
     "fuller": false,
@@ -910,11 +979,18 @@
    },
    "parts": [
     {
-     "lowHz": 106.7872,
-     "highHz": 2416.318,
-     "panLo": -0.44,
-     "panHi": 0.36,
-     "keepDb": -1.109
+     "lowHz": 1522.185,
+     "highHz": 20000.0,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -11.081
+    },
+    {
+     "lowHz": 20.0,
+     "highHz": 1522.185,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -0.356
     }
    ],
    "stemMaskAfterSpot": true,
@@ -925,9 +1001,9 @@
    "how": "overlap",
    "stemOnly": 2.533113332137395,
    "stemOnlyKeep": -0.35287633216697095,
-   "spot1": 2.356617510435348,
-   "spot1Keep": -1.4063702529789626,
-   "improve": -0.17649582170204692,
+   "spot1": 2.5558121648435934,
+   "spot1Keep": -1.5548037682832794,
+   "improve": 0.022698832706198324,
    "spot1Box": {
     "on": true,
     "lowHz": 106.787,
@@ -962,132 +1038,67 @@
   "AlbumDB - An Evening To Myself": {
    "stemItselfSisdr": 9.321217744999736,
    "maskSisdr": 4.735895333074519,
-   "mixSisdr": -6.04940102003048,
-   "noModelBox1": {
-    "gain": 8.995759281782561,
-    "keep": -7.308457007322533,
-    "stemMask": false
-   }
+   "mixSisdr": -6.04940102003048
   },
   "AlbumDB - Diva": {
    "stemItselfSisdr": 5.846228597428823,
    "maskSisdr": 1.0747414561037174,
-   "mixSisdr": -7.2694527910422675,
-   "noModelBox1": {
-    "gain": 8.937488305576444,
-    "keep": -9.068592765625068,
-    "stemMask": false
-   }
+   "mixSisdr": -7.2694527910422675
   },
   "AlbumDB - Extraordinary": {
    "stemItselfSisdr": 10.674832349118407,
    "maskSisdr": 4.727673728234911,
-   "mixSisdr": -9.182905727445,
-   "noModelBox1": {
-    "gain": 8.501208232891441,
-    "keep": -6.442688795334758,
-    "stemMask": false
-   }
+   "mixSisdr": -9.182905727445
   },
   "AlbumDB - Great British Summer": {
    "stemItselfSisdr": 8.55097452522423,
    "maskSisdr": 3.2989961407162434,
-   "mixSisdr": -10.073525654907202,
-   "noModelBox1": {
-    "gain": 14.798987337797065,
-    "keep": -10.622919557264304,
-    "stemMask": false
-   }
+   "mixSisdr": -10.073525654907202
   },
   "AlbumDB - It Aint Easy (To Mend A Heart)": {
    "stemItselfSisdr": 10.383554512432072,
    "maskSisdr": 5.795845953519158,
-   "mixSisdr": -2.97902669322321,
-   "noModelBox1": {
-    "gain": 6.46590251330589,
-    "keep": -9.531385852530894,
-    "stemMask": false
-   }
+   "mixSisdr": -2.97902669322321
   },
   "AlbumDB - Karma": {
    "stemItselfSisdr": 12.173296014409136,
    "maskSisdr": 1.6006837693331852,
-   "mixSisdr": -7.38253273052854,
-   "noModelBox1": {
-    "gain": 7.191066903407396,
-    "keep": -10.683339849820065,
-    "stemMask": false
-   }
+   "mixSisdr": -7.38253273052854
   },
   "AlbumDB - Let The Light In": {
    "stemItselfSisdr": 10.38917275953688,
    "maskSisdr": 3.063105070219842,
-   "mixSisdr": -8.813441275912083,
-   "noModelBox1": {
-    "gain": 9.57568209585646,
-    "keep": -11.555973949082547,
-    "stemMask": false
-   }
+   "mixSisdr": -8.813441275912083
   },
   "AlbumDB - Magistrates": {
    "stemItselfSisdr": 8.997109620947251,
    "maskSisdr": 3.8292391908065686,
-   "mixSisdr": -9.320672893721012,
-   "noModelBox1": {
-    "gain": 12.387242390371895,
-    "keep": -5.8646534213720125,
-    "stemMask": false
-   }
+   "mixSisdr": -9.320672893721012
   },
   "AlbumDB - No More Mr Nice Guy": {
    "stemItselfSisdr": 9.514281110965715,
    "maskSisdr": 4.630358793043348,
-   "mixSisdr": -10.939590224078195,
-   "noModelBox1": {
-    "gain": 10.755606531964272,
-    "keep": -8.14512828946182,
-    "stemMask": false
-   }
+   "mixSisdr": -10.939590224078195
   },
   "AlbumDB - Take On The Seas": {
    "stemItselfSisdr": 13.18842633769239,
    "maskSisdr": 7.784071210339654,
-   "mixSisdr": -6.598152393068149,
-   "noModelBox1": {
-    "gain": 18.819865901982865,
-    "keep": -10.07157266523057,
-    "stemMask": false
-   }
+   "mixSisdr": -6.598152393068149
   },
   "MedleyDB - Liz Nelson - Rainfall": {
    "stemItselfSisdr": 21.308489379897203,
    "maskSisdr": 13.342939240893372,
-   "mixSisdr": 1.6096569149511717,
-   "noModelBox1": {
-    "gain": 29.659018986925137,
-    "keep": -9.66582696251493,
-    "stemMask": false
-   }
+   "mixSisdr": 1.6096569149511717
   },
   "Surplus Stems - Harkee": {
    "stemItselfSisdr": 20.362793282599494,
    "maskSisdr": 14.12543001340268,
-   "mixSisdr": 4.9474316656021315,
-   "noModelBox1": {
-    "gain": 8.445883268977397,
-    "keep": -6.6531278976825625,
-    "stemMask": false
-   }
+   "mixSisdr": 4.9474316656021315
   },
   "Surplus Stems - Lunar Yank": {
    "stemItselfSisdr": 20.45252586456892,
    "maskSisdr": 13.598693375435015,
-   "mixSisdr": 6.223319596137298,
-   "noModelBox1": {
-    "gain": 8.401317241720658,
-    "keep": -7.441113523138402,
-    "stemMask": false
-   }
+   "mixSisdr": 6.223319596137298
   }
  },
  "stemsVsNative": {

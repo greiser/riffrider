@@ -56,6 +56,7 @@ struct Params {
     double panLo = -1.0, panHi = 1.0;
     bool useStem = false;         // inside the box: the guitar stem instead of the mix
     bool stemMask = false;        // round 10: inside the box each bin keeps the guitar stem's share of it (needs the stem)
+                                  // (iteration 2: a narrowed box applies it more strictly and steers a null; see below)
     double edgeOct = 1.0 / 6.0;   // width of each band edge (octaves)
     bool fuller = false;          // "Fuller tone": an octave either side of the band kept at kFullerDb
     // "Keep harmonics": the notes kept by the band (their fundamental or an overtone is inside it)
@@ -75,6 +76,18 @@ struct Params {
 // kFullerDb (never above the band itself). Measured on the guitar eval set in
 // src/isolate/eval/results/ (more SI-SDR of the guitar for a little guitar-to-rest).
 inline constexpr double kFullerDb = -24.0;
+// Round 10 iteration 2 ("iso-stem"), the guitar from its stem (Params::stemMask) when a box NARROWS it (a band narrower
+// than 30 Hz - 15 kHz, or a stereo window narrower than the full width):
+//  - inside the box each bin keeps the stem's share raised to kStemNarrowPow (glided in from 1 for the whole guitar), so a
+//    box that asks for one part lets less of what the stem only half claims through (src/isolate/eval/stem_narrow_study.py:
+//    the (p6) boxes on the 13 eval excerpts never lose isolation against the whole guitar, where the plain share lost up
+//    to 1.7 dB);
+//  - a stereo window that leaves out one hard side (from -1 to below +kNullPanMax, or from above -kNullPanMax to +1) takes
+//    the box's sound from the other channel only, placed at the window's center: a guitar panned hard to the left-out side
+//    is nulled exactly, whatever it plays (two guitars panned apart, the common studio layout). Per bin and linear, so the
+//    measurements push every true part through the same operation. Glided like the rest; never with Hear removed.
+inline constexpr double kStemNarrowPow = 2.0;
+inline constexpr double kNullPanMax = 0.9;
 inline constexpr double kFullerOct = 1.0;           // skirt reach either side of the band
 inline constexpr double kFullerEdgeOct = 1.0 / 3.0;
 // "Keep harmonics": each partial is kept within +-kHarmCents (at least kHarmMinHz) around its frequency.
@@ -187,6 +200,7 @@ private:
     };
     struct Glide {
         double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0, inv = 0, smask = 0;
+        double narrow = 0, nullL = 0, nullR = 0;   // round 10 iteration 2 (stemMask only)
         bool harm = false;   // the glided harmonic table is non-zero somewhere
     };
     static constexpr int kSpecRing = 8, kOutRing = 16;

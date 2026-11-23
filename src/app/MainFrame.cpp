@@ -140,6 +140,7 @@ MainFrame::MainFrame()
     m_songList->onCollapsedChanged = [this](bool) { syncViewMenu(); };
     m_songList->onToggleRequested = [this] { showSongList(!songListShown()); };
     m_practice->onIsolateShown = [this] { updateAutoRail(); };
+    m_practice->onToolRowChanged = [this] { updateAutoRail(); };   // round 10 iteration 2
     m_practice->onSideColumnChanged = [this](bool) {
         if (!m_focus) m_autoRailSuppressed = false;
         syncViewMenu();

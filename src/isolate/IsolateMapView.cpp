@@ -74,7 +74,8 @@ MapView::MapView(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_
                "amber = likely guitar (the built-in analysis, an estimate). The numbered boxes are where the guitar sounds most alone by "
                "that estimate (1 = the best guess): click a number (or press 1, 2, 3) to keep just that box; a wider box lets the band "
                "back in. Without the song's stems a box keeps everything in its range, the band too: Separate stems splits the song, "
-               "and then the map is the guitar itself, its numbers the guitar's parts (1 the loudest), and a box narrows the guitar "
+               "and then the map is the guitar itself, its numbers the guitar's parts (with two guitars apart: 1 the likely lead, 2 the other), "
+               "and a box narrows the guitar "
                "to one part. Drag your own box; drag its edges "
                "or drag inside it to move it (Ctrl+drag: a new box) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then "
                "Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge "
@@ -719,10 +720,10 @@ void MapView::paint(wxDC& dc)
                 const Verdict v = map->stemView ? Verdict{"", ui::pal::accentHi} : JudgeBox(gdb);
                 gc->SetFont(small, ui::C(m_owner->widenWarning() ? ui::pal::danger : v.color));   // round 9: red while it lets the band back in
                 // round 10: no guitar kept from the mix-only estimate; with the stems the share of the separated guitar
-                const wxString tv[3] = {map->stemView ? wxString::Format("This box keeps %d%% of the guitar (measured on its stem)", KeepPct(kdb))
+                const wxString tv[3] = {map->stemView ? wxString::Format("This box holds %d%% of the guitar stem (measured on the stem)", KeepPct(kdb))
                                                       : wxString::Format("This box: about %+.0f dB guitar over the rest (estimate, +-%.0f dB)", gdb, kEstimateErrDb),
-                                        map->stemView ? wxString::Format("Box keeps %d%% of the guitar", KeepPct(kdb)) : wxString::Format("Box: about %+.0f dB (estimate)", gdb),
-                                        map->stemView ? wxString::Format("Box: %d%% of the guitar", KeepPct(kdb)) : wxString::Format("Box: %+.0f dB", gdb)};
+                                        map->stemView ? wxString::Format("Box holds %d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("Box: about %+.0f dB (estimate, +-%.0f dB)", gdb, kEstimateErrDb),
+                                        map->stemView ? wxString::Format("Box: %d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("Box: %+.0f dB +-%.0f", gdb, kEstimateErrDb)};
                 wxString t = tv[0];
                 double rw, rh;
                 gc->GetTextExtent(t, &rw, &rh);
@@ -762,12 +763,14 @@ void MapView::paint(wxDC& dc)
                 const wxString nums = map->spots.size() == 1 ? (sv ? "box 1" : "lit box 1") : map->spots.size() == 2 ? (sv ? "boxes 1 2" : "lit boxes 1 2")
                                                                                                                         : (sv ? "boxes 1 2 3" : "lit boxes 1 2 3");
                 // round 10: no "use it as it is, narrow on purpose" (it promised a full sound the mix-only estimate cannot back)
-                wxString sl = sv ? (map->spots.size() == 1 ? nums + " = the guitar's main part" : nums + " = the guitar's parts, 1 the loudest")
+                wxString sl = sv ? (map->spots.size() == 1 ? nums + " = the guitar's main part"
+                                                 : !map->leadWhy.empty() ? nums + " = two guitars: 1 the likely lead, 2 the other"
+                                                                         : nums + " = the guitar's parts, 1 the loudest")
                                  : nums + " = where the guitar sounds most alone (estimate)";
                 double sw, sh;
                 gc->GetTextExtent(sl, &sw, &sh);
                 if (x + FromDIP(14) + sw > limit) {
-                    sl = sv ? nums + " = its parts" : nums + " = guitar most alone";
+                    sl = sv ? (!map->leadWhy.empty() ? nums + " = 1 likely lead, 2 other" : nums + " = its parts") : nums + " = guitar most alone";
                     gc->GetTextExtent(sl, &sw, &sh);
                 }
                 if (x + FromDIP(14) + sw > limit) {
@@ -974,7 +977,7 @@ void MapView::paint(wxDC& dc)
             // Round 9 iteration 3: "start here" again (iterations 1-2 said "use as is"; its other glyphs changed the map's
             // pixels under the caption and so its measured pixel AUC). The guidance card beside the map says to use box 1
             // as it is, with its edges and a button.
-            const wxString cap = map->stemView ? (map->spots.size() >= 2 ? "loudest part" : "main part") : "start here";   // round 10: the stem view's spots are parts
+            const wxString cap = map->stemView ? (!map->leadWhy.empty() ? "likely lead" : map->spots.size() >= 2 ? "loudest part" : "main part") : "start here";   // round 10: the stem view's spots are parts
             gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
             double cw, chh;
             gc->GetTextExtent(cap, &cw, &chh);
@@ -1048,7 +1051,7 @@ void MapView::paint(wxDC& dc)
             if (guide && map->stemView) {
                 // round 10: the whole guitar is on from its stem; the numbers are its parts
                 const bool onNow = m_owner->stemState() && on;
-                const wxString part = map->spots.size() >= 2 ? "its loudest part" : "its main part";
+                const wxString part = !map->leadWhy.empty() ? "the likely lead" : map->spots.size() >= 2 ? "its loudest part" : "its main part";
                 const wxString t[4] = {
                     onNow ? "The whole guitar is on, from its stem: click 1 for " + part + ", or drag a box to narrow it"
                           : "The guitar from its stem: click 1 for " + part + ", or drag a box to narrow it",
@@ -1080,8 +1083,8 @@ void MapView::paint(wxDC& dc)
                     wider ? wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB); an octave wider lets the band back in (%+.0f dB)", s1.gainDb, kEstimateErrDb, gi.widerGainDb)
                           : wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB); wider lets the band back in", s1.gainDb, kEstimateErrDb),
                     wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB)", s1.gainDb, kEstimateErrDb),
-                    wxString::Format(": about %+.0f dB guitar over the rest (estimate)", s1.gainDb),
-                    wxString::Format(": %+.0f dB (estimate)", s1.gainDb)};
+                    wxString::Format(": about %+.0f dB over the rest (estimate, +-%.0f dB)", s1.gainDb, kEstimateErrDb),
+                    wxString::Format(": %+.0f dB +-%.0f (estimate)", s1.gainDb, kEstimateErrDb)};
                 gc->SetFont(ui::Font(ui::Type::Small), ui::C(v.color));
                 for (int k = 0; k < 4; ++k) {
                     double rw, rh;
@@ -1249,17 +1252,17 @@ void MapView::paint(wxDC& dc)
             // round 10: the mix-only readout gives the isolation with its error and no guitar kept; the stem view the share of
             // the separated guitar the box keeps (measured on the stem)
             Form forms[2] = {
-                {{wxString::Format("about %+.0f dB guitar over the rest (estimate)", gdb), wxString::Format("it can be %.0f dB off", kEstimateErrDb), verdict, source}, 4},
-                {{wxString::Format("%+.0f dB (estimate)", gdb), shortV}, 2}};
+                {{wxString::Format("about %+.0f dB +-%.0f guitar over the rest", gdb, kEstimateErrDb), wxString::Format("an estimate: it can be %.0f dB off", kEstimateErrDb), verdict, source}, 4},
+                {{wxString::Format("%+.0f dB +-%.0f (estimate)", gdb, kEstimateErrDb), shortV}, 2}};
             if (map->stemView) {
-                forms[0] = {{wxString::Format("keeps %d%% of the guitar", KeepPct(kdb)), "of the separated guitar (its stem)", "the band stays down"}, 3};
-                forms[1] = {{wxString::Format("keeps %d%% of the guitar", KeepPct(kdb))}, 1};
+                forms[0] = {{wxString::Format("holds %d%% of the guitar stem", KeepPct(kdb)), "measured on the separated guitar", "the band stays down"}, 3};
+                forms[1] = {{wxString::Format("holds %d%% of the guitar stem", KeepPct(kdb))}, 1};
             }
             if (warn) {   // round 9: the box before's numbers, to compare
-                forms[0].l[3] = wxString::Format("%s: %+.0f dB (estimate)", refName, ref.gainDb);
+                forms[0].l[3] = wxString::Format("%s: %+.0f dB +-%.0f (estimate)", refName, ref.gainDb, kEstimateErrDb);
                 forms[0].l[4] = source;
                 forms[0].n = 5;
-                forms[1].l[1] = wxString::Format("lets the band back in (was %+.0f dB)", ref.gainDb);
+                forms[1].l[1] = wxString::Format("lets the band back in (was %+.0f dB; +-%.0f)", ref.gainDb, kEstimateErrDb);
             }
             int fi = 0;
             double lh[2][5] = {};
@@ -1279,14 +1282,14 @@ void MapView::paint(wxDC& dc)
                 const double bw = pr.GetRight() + FromDIP(40) - FromDIP(2) - bx, pad = FromDIP(6);
                 const bool sv = map->stemView;
                 const wxString texts[4] = {
-                    warn ? wxString::Format("Wider lets the band back in: %+.0f dB guitar over the rest (%s %+.0f, estimates): Backspace steps back", gdb, refName, ref.gainDb)
-                    : sv ? wxString::Format("This box keeps %d%% of the guitar (measured on its stem)", KeepPct(kdb))
+                    warn ? wxString::Format("Wider lets the band back in: %+.0f dB guitar over the rest (%s %+.0f; estimates, +-%.0f dB): Backspace steps back", gdb, refName, ref.gainDb, kEstimateErrDb)
+                    : sv ? wxString::Format("This box holds %d%% of the guitar stem (measured on the stem)", KeepPct(kdb))
                          : wxString::Format("This box: about %+.0f dB guitar over the rest (estimate, +-%.0f dB): %s", gdb, kEstimateErrDb, shortV),
-                    warn ? wxString::Format("Wider lets the band back in: %+.0f dB (%s %+.0f), Backspace steps back", gdb, refName, ref.gainDb)
-                    : sv ? wxString::Format("This box keeps %d%% of the guitar", KeepPct(kdb)) : wxString::Format("This box: about %+.0f dB (estimate): %s", gdb, shortV),
-                    warn ? wxString::Format("Lets the band back in: %+.0f dB (was %+.0f)", gdb, ref.gainDb)
-                    : sv ? wxString::Format("Keeps %d%% of the guitar", KeepPct(kdb)) : wxString::Format("This box: %+.0f dB (estimate)", gdb),
-                    warn ? wxString("Lets the band back in") : sv ? wxString::Format("%d%% of the guitar", KeepPct(kdb)) : wxString::Format("%+.0f dB (estimate)", gdb)};
+                    warn ? wxString::Format("Wider lets the band back in: %+.0f dB (%s %+.0f; +-%.0f), Backspace steps back", gdb, refName, ref.gainDb, kEstimateErrDb)
+                    : sv ? wxString::Format("This box holds %d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("This box: about %+.0f dB (estimate, +-%.0f): %s", gdb, kEstimateErrDb, shortV),
+                    warn ? wxString::Format("Lets the band back in: %+.0f dB (was %+.0f; +-%.0f)", gdb, ref.gainDb, kEstimateErrDb)
+                    : sv ? wxString::Format("Holds %d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("This box: %+.0f dB +-%.0f (estimate)", gdb, kEstimateErrDb),
+                    warn ? wxString("Lets the band back in") : sv ? wxString::Format("%d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("%+.0f dB +-%.0f", gdb, kEstimateErrDb)};
                 wxString t = texts[3];
                 gc->SetFont(sm, ui::C(v.color));
                 for (const wxString& tv : texts) {
@@ -1332,9 +1335,9 @@ void MapView::paint(wxDC& dc)
         const double bpx = FromDIP(9), bpy = FromDIP(3), bgap = FromDIP(6);
         const double btnW1 = bw1 + 2 * bpx, btnW2 = bw2 + 2 * bpx, btnH = std::max(bh1, bh2) + 2 * bpy;
         Form forms[2] = {
-            {{"Wider lets the band back in", wxString::Format("%+.0f dB guitar over the rest (%s %+.0f, estimates)", wgNow, refName, ref.gainDb),
+            {{"Wider lets the band back in", wxString::Format("%+.0f dB guitar over the rest (%s %+.0f; +-%.0f)", wgNow, refName, ref.gainDb, kEstimateErrDb),
               wxString::Format("estimates, can be %.0f dB off", kEstimateErrDb)}, 3},
-            {{wxString::Format("Lets the band back in: %+.0f dB (was %+.0f)", wgNow, ref.gainDb)}, 1}};
+            {{wxString::Format("Lets the band back in: %+.0f dB (was %+.0f; +-%.0f)", wgNow, ref.gainDb, kEstimateErrDb)}, 1}};
         int fi = 0;
         double lh[2][5] = {};
         const double pads[2] = {double(FromDIP(8)), double(FromDIP(6))};
@@ -1356,9 +1359,9 @@ void MapView::paint(wxDC& dc)
             const double bbh = bh - FromDIP(4);   // the buttons fit the row (above the edge tags)
             const double bw = pr.GetRight() + FromDIP(40) - FromDIP(2) - bx, pad = FromDIP(6);
             const wxString texts[4] = {
-                wxString::Format("Wider lets the band back in: %+.0f dB guitar over the rest (%s %+.0f, estimates)", wgNow, refName, ref.gainDb),
-                wxString::Format("Wider lets the band back in: %+.0f dB (%s %+.0f)", wgNow, refName, ref.gainDb),
-                wxString::Format("Lets the band back in: %+.0f dB (was %+.0f)", wgNow, ref.gainDb), wxString("Lets the band back in")};
+                wxString::Format("Wider lets the band back in: %+.0f dB guitar over the rest (%s %+.0f; estimates, +-%.0f dB)", wgNow, refName, ref.gainDb, kEstimateErrDb),
+                wxString::Format("Wider lets the band back in: %+.0f dB (%s %+.0f; +-%.0f)", wgNow, refName, ref.gainDb, kEstimateErrDb),
+                wxString::Format("Lets the band back in: %+.0f dB (was %+.0f; +-%.0f)", wgNow, ref.gainDb, kEstimateErrDb), wxString("Lets the band back in")};
             wxString t = texts[3];
             for (const wxString& v : texts) {
                 double tw, th;

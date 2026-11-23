@@ -59,14 +59,28 @@ TONE = re.compile(r"(keeps?|kept|keeping)[^.;:]{0,40}\b(tone|sound|body|notes)\b
 NUM = re.compile(r"[+-]\d+ dB")
 
 
-def audit(texts, stems):
+def audit(texts, stems, separating=False):
+    """Iteration 2 (the i1 verifier): an isolation number from the mix-only estimate must show its ERROR in the same text
+    ("+-4", "can be 4 dB off"); the word "estimate" alone is not enough. Without the stems the one line that a clean guitar
+    needs the stems must be visible (on two short lines in the compact row), and while separating the percentage shows once."""
     bad = []
+    shown = [t for where in ("map", "card", "labels") for t in texts.get(where, [])]
     for where in ("map", "card", "labels", "tooltips"):
         for t in texts.get(where, []):
             if not stems and TONE.search(t):
                 bad.append("%s: tone or kept claim without the stems: %r" % (where, t))
-            if not stems and where in ("map", "card") and NUM.search(t) and not re.search(r"estimate|\+-\d|can be \d+ dB off|was [+-]", t) and "Rest" not in t:
+            if not stems and where in ("map", "card", "labels") and NUM.search(t) and not re.search(r"\+-\d|can be \d+ dB off", t) and "Rest" not in t \
+                    and not re.fullmatch(r"[+-]\d+ dB", t.strip()):
                 bad.append("%s: an isolation number without its error: %r" % (where, t))
+    if not stems:
+        joined = " ".join(shown)
+        if separating:
+            if not re.search(r"switches on|Switches on", joined):
+                bad.append("separating: no line says the guitar switches on by itself")
+            if sum(1 for t in shown if re.search(r"\d+%", t) and "Separating" in t) > 1:
+                bad.append("separating: the percentage shows more than once")
+        elif not (re.search(r"clean guitar( sound)? needs the stems", joined, re.I) or ("A clean guitar" in shown and "needs the stems" in shown)):
+            bad.append("no visible line that a clean guitar needs the stems")
     return bad
 
 
@@ -102,7 +116,7 @@ def main():
                     st = r.get("stem", {})
                     texts = r.get("texts", {})
                     stems = setup == "stems" and st.get("ready")
-                    words = audit(texts, stems)
+                    words = audit(texts, stems, bool(st.get("separating")))
                     ctrl = []
                     if setup != "stems" and st.get("separateShownCount") != 1:
                         ctrl.append("%d separation controls shown (want 1)" % st.get("separateShownCount", -1))

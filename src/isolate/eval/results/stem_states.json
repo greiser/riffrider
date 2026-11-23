@@ -73,7 +73,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-fresh-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-fresh-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -142,9 +142,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB over the rest (estimate, +-4 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-fresh-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-fresh-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -209,14 +209,14 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about +6 dB (estimate)",
+   "Box: +6 dB +-4",
    "1",
    "165 Hz E3",
    "226 Hz A#3",
    "L 100%",
    "R 44%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-spot2-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-spot2-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -284,7 +284,7 @@
    "L 100%",
    "R 44%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-spot2-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-spot2-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -349,18 +349,18 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about -0 dB (estimate)",
+   "Box: -0 dB +-4",
    "254 Hz C4",
    "1.48 kHz F#6",
    "L 100%",
    "R 52%",
-   "about -0 dB guitar over the rest (estimate)",
-   "it can be 4 dB off",
+   "about -0 dB +-4 guitar over the rest",
+   "an estimate: it can be 4 dB off",
    "wider lets the band back in: Backspace steps back",
-   "box 1: +10 dB (estimate)",
+   "box 1: +10 dB +-4 (estimate)",
    "estimate from the built-in analysis"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-drawing-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-drawing-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -426,9 +426,9 @@
    "1.48 kHz F#6",
    "L 100%",
    "R 52%",
-   "Wider lets the band back in: -0 dB guitar over the rest (box 1 +10, estimates): Backspace steps back"
+   "Wider lets the band back in: -0 dB guitar over the rest (box 1 +10; estimates, +-4 dB): Backspace steps back"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-drawing-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-drawing-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -493,19 +493,19 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about +2 dB (estimate)",
+   "Box: +2 dB +-4",
    "2",
    "254 Hz C4",
    "587 Hz D5",
    "L 100%",
    "R 52%",
    "Wider lets the band back in",
-   "+2 dB guitar over the rest (box 1 +10, estimates)",
+   "+2 dB guitar over the rest (box 1 +10; +-4)",
    "estimates, can be 4 dB off",
    "Step back",
    "Keep wider"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-widen-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-widen-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -572,11 +572,13 @@
    "587 Hz D5",
    "L 100%",
    "R 52%",
-   "Lets the band back in: +2 dB (was +10)",
+   "Wider lets the band back in",
+   "+2 dB guitar over the rest (box 1 +10; +-4)",
+   "estimates, can be 4 dB off",
    "Step back",
    "Keep wider"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-widen-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-widen-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -641,18 +643,18 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about +2 dB (estimate)",
+   "Box: +2 dB +-4",
    "254 Hz C4",
    "587 Hz D5",
    "L 100%",
    "R 52%",
-   "about +2 dB guitar over the rest (estimate)",
-   "it can be 4 dB off",
+   "about +2 dB +-4 guitar over the rest",
+   "an estimate: it can be 4 dB off",
    "wider lets the band back in: Backspace steps back",
-   "box 1: +10 dB (estimate)",
+   "box 1: +10 dB +-4 (estimate)",
    "estimate from the built-in analysis"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-widenlive-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-widenlive-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -718,10 +720,10 @@
    "587 Hz D5",
    "L 100%",
    "R 52%",
-   "+2 dB (estimate)",
-   "lets the band back in (was +10 dB)"
+   "+2 dB +-4 (estimate)",
+   "lets the band back in (was +10 dB; +-4)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-widenlive-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-widenlive-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -786,14 +788,14 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about +10 dB (estimate)",
+   "Box: +10 dB +-4",
    "2",
    "254 Hz C4",
    "302 Hz D#4",
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-stepback-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-stepback-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -861,7 +863,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-stepback-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-stepback-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -926,14 +928,14 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about +10 dB (estimate)",
+   "Box: +10 dB +-4",
    "2",
    "254 Hz C4",
    "311 Hz D#4",
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-keys-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-keys-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1001,7 +1003,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-keys-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-keys-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1089,7 +1091,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-big-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-big-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1177,7 +1179,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-big-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-big-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1267,7 +1269,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-bigbox-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-bigbox-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1356,7 +1358,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-bigbox-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-bigbox-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1397,7 +1399,7 @@
   },
   "card": [],
   "map": [],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-spectrum-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-spectrum-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1438,7 +1440,7 @@
   },
   "card": [],
   "map": [],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-spectrum-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-spectrum-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1503,14 +1505,14 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about +10 dB (estimate)",
+   "Box: +10 dB +-4",
    "2",
    "254 Hz C4",
    "302 Hz D#4",
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-rows-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-rows-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1578,7 +1580,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-rows-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-rows-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1643,14 +1645,14 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about +10 dB (estimate)",
+   "Box: +10 dB +-4",
    "2",
    "254 Hz C4",
    "302 Hz D#4",
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-removed-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-removed-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1718,7 +1720,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\nomodel-removed-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-removed-1280x720.png"
  },
  {
   "setup": "model",
@@ -1794,7 +1796,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\model-fresh-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-fresh-1600x900.png"
  },
  {
   "setup": "model",
@@ -1863,9 +1865,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB over the rest (estimate, +-4 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\model-fresh-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-fresh-1280x720.png"
  },
  {
   "setup": "model",
@@ -1884,7 +1886,7 @@
    "separateLabel": "Separating 0%",
    "separateAction": "start",
    "separating": true,
-   "line": "Separating the stems (0%): the guitar switches on by itself when done"
+   "line": "The guitar switches on by itself when the stems are done"
   },
   "guiding": true,
   "params": {
@@ -1905,7 +1907,7 @@
    "stemMask": false
   },
   "card": [
-   "Separating 0%",
+   "Switches on by itself when done",
    "Box 1 is on: 254 Hz - 302 Hz, stereo L 100% to R 52%",
    "About +10 dB over the rest (estimate, +-4 dB)",
    "Without the stems a box keeps everything in its range, the band too"
@@ -1941,7 +1943,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\model-separating-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-separating-1600x900.png"
  },
  {
   "setup": "model",
@@ -1960,7 +1962,7 @@
    "separateLabel": "Separating 0%",
    "separateAction": "start",
    "separating": true,
-   "line": "Separating the stems (0%): the guitar switches on by itself when done"
+   "line": "The guitar switches on by itself when the stems are done"
   },
   "guiding": true,
   "params": {
@@ -1981,7 +1983,7 @@
    "stemMask": false
   },
   "card": [
-   "Separating (0%): switches by itself when done",
+   "The guitar switches on by itself when the stems are done",
    "Box 1 is on: 254 Hz - 302 Hz, stereo L 100% to R 52%, about +10 dB (estimate, +-4 dB)"
   ],
   "map": [
@@ -2010,9 +2012,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB over the rest (estimate, +-4 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\model-separating-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-separating-1280x720.png"
  },
  {
   "setup": "model",
@@ -2077,14 +2079,14 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box: about +10 dB (estimate)",
+   "Box: +10 dB +-4",
    "2",
    "254 Hz C4",
    "302 Hz D#4",
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\model-rows-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-rows-1600x900.png"
  },
  {
   "setup": "model",
@@ -2152,7 +2154,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\model-rows-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-rows-1280x720.png"
  },
  {
   "setup": "model",
@@ -2240,7 +2242,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\model-big-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-big-1600x900.png"
  },
  {
   "setup": "model",
@@ -2328,7 +2330,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\model-big-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-big-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2400,10 +2402,10 @@
    "the guitar, from its stem",
    "box 1 = the guitar's main part",
    "1",
-   "loudest part",
-   "The whole guitar is on, from its stem: click 1 for its loudest part, or drag a box to narrow it"
+   "main part",
+   "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-fresh-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-fresh-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2469,10 +2471,10 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "1",
-   "loudest part",
-   "The whole guitar, from its stem"
+   "main part",
+   "The whole guitar is on, from its stem: click 1 for its main part"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-fresh-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-fresh-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2537,13 +2539,13 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box keeps 83% of the guitar",
+   "Box: 83% of the guitar stem",
    "107 Hz G#2",
    "453 Hz A4",
    "L 12%",
    "R 20%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-spot1-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-spot1-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2610,7 +2612,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-spot1-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-spot1-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2675,16 +2677,16 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box keeps 12% of the guitar",
+   "Box: 12% of the guitar stem",
    "294 Hz D4",
    "1.48 kHz F#6",
    "L 60%",
    "R 40%",
-   "keeps 12% of the guitar",
-   "of the separated guitar (its stem)",
+   "holds 12% of the guitar stem",
+   "measured on the separated guitar",
    "the band stays down"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-drawing-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-drawing-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2750,9 +2752,9 @@
    "1.48 kHz F#6",
    "L 60%",
    "R 39%",
-   "This box keeps 12% of the guitar (measured on its stem)"
+   "This box holds 12% of the guitar stem (measured on the stem)"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-drawing-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-drawing-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2819,9 +2821,9 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar, from its stem",
    "1",
-   "loudest part"
+   "main part"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-stepback-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-stepback-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2884,9 +2886,9 @@
    "R",
    "High edge: Left/Right, Shift finer, Tab next",
    "1",
-   "loudest part"
+   "main part"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-stepback-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-stepback-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2951,13 +2953,13 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box keeps 83% of the guitar",
+   "Box: 83% of the guitar stem",
    "107 Hz G#2",
    "466 Hz A#4",
    "L 12%",
    "R 20%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-keys-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-keys-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3024,7 +3026,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-keys-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-keys-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3108,10 +3110,10 @@
    "the guitar, from its stem",
    "box 1 = the guitar's main part",
    "1",
-   "loudest part",
-   "The whole guitar is on, from its stem: click 1 for its loudest part, or drag a box to narrow it"
+   "main part",
+   "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-big-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-big-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3178,10 +3180,10 @@
    "the guitar, from its stem",
    "box 1 = the guitar's main part",
    "1",
-   "loudest part",
-   "The whole guitar is on, from its stem: click 1 for its loudest part, or drag a box to narrow it"
+   "main part",
+   "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-big-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-big-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3263,7 +3265,7 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "This box keeps 83% of the guitar (measured on its stem)",
+   "This box holds 83% of the guitar stem (measured on the stem)",
    "the guitar, from its stem",
    "box 1 = its parts",
    "107 Hz G#2",
@@ -3271,7 +3273,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-bigbox-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-bigbox-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3336,14 +3338,13 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Box keeps 83% of the guitar",
-   "box 1 = its parts",
+   "Box holds 83% of the guitar stem",
    "107 Hz G#2",
    "453 Hz A4",
    "L 12%",
    "R 20%"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-bigbox-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-bigbox-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3384,7 +3385,7 @@
   },
   "card": [],
   "map": [],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-spectrum-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-spectrum-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3425,7 +3426,7 @@
   },
   "card": [],
   "map": [],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-spectrum-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-spectrum-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3492,9 +3493,9 @@
    "the guitar, from its stem",
    "box 1 = the guitar's main part",
    "1",
-   "loudest part"
+   "main part"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-kept-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-kept-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3557,9 +3558,9 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "1",
-   "loudest part"
+   "main part"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-kept-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-kept-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3631,10 +3632,10 @@
    "the guitar, from its stem",
    "box 1 = the guitar's main part",
    "1",
-   "loudest part",
-   "The whole guitar is on, from its stem: click 1 for its loudest part, or drag a box to narrow it"
+   "main part",
+   "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-removed-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-removed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3700,10 +3701,10 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "1",
-   "loudest part",
-   "The whole guitar, from its stem"
+   "main part",
+   "The whole guitar is on, from its stem: click 1 for its main part"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-removed-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-removed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3775,10 +3776,10 @@
    "the guitar, from its stem",
    "box 1 = the guitar's main part",
    "1",
-   "loudest part",
-   "The whole guitar is on, from its stem: click 1 for its loudest part, or drag a box to narrow it"
+   "main part",
+   "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-stemoff-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-stemoff-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3844,9 +3845,9 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "1",
-   "loudest part",
-   "The whole guitar, from its stem"
+   "main part",
+   "The whole guitar is on, from its stem: click 1 for its main part"
   ],
-  "png": "C:/Users/greiser/AppData/Local/Temp/claude/51c3bcba608aa6c2/cc14e2ea-a127-4a1f-8cd9-19fbf161f407/scratchpad/isostem/states\\stems-stemoff-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-stemoff-1280x720.png"
  }
 ]

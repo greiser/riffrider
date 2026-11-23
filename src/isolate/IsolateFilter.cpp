@@ -395,6 +395,14 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
     t.inv = m_removed.load() ? 1.0 : 0.0;
     t.stem = (m_useStem.load() && m_stem.load() && !m_applyTo && t.inv == 0.0) ? 1.0 : 0.0;
     t.smask = (m_stemMask.load() && m_stem.load()) ? 1.0 : 0.0;   // round 10 (also measured through setApplyTo)
+    // round 10 iteration 2: a box that narrows the guitar from its stem (IsolateFilter.h, kStemNarrowPow / kNullPanMax)
+    {
+        const bool panNarrow = t.pan > 0.0 && (t.panLo > -0.999 || t.panHi < 0.999);
+        t.narrow = t.smask > 0.0 && (std::min(lowHz, highHz) > 30.0 || std::max(lowHz, highHz) < 15000.0 || panNarrow) ? 1.0 : 0.0;
+        const bool steer = t.smask > 0.0 && t.pan > 0.0 && t.inv == 0.0;
+        t.nullR = steer && t.panLo <= -0.999 && t.panHi < kNullPanMax ? 1.0 : 0.0;
+        t.nullL = steer && t.panHi >= 0.999 && t.panLo > -kNullPanMax ? 1.0 : 0.0;
+    }
     t.mix = m_on.load() ? 1.0 : 0.0;
     t.fuller = m_fuller.load() ? 1.0 : 0.0;
     // The switch-on hold covers only the frames played right after switching on. A seek or loop jump
@@ -422,6 +430,9 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         go(m_g.fuller, t.fuller);
         go(m_g.inv, t.inv);
         go(m_g.smask, t.smask);
+        go(m_g.narrow, t.narrow);
+        go(m_g.nullL, t.nullL);
+        go(m_g.nullR, t.nullR);
         if (!hold) go(m_g.mix, t.mix);
     }
     // Keep harmonics: glide every bin toward its target (snap: jump). Skipped while all are 0.
@@ -494,7 +505,10 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
                 const double pw = pw0 + g.smask * (pw1 - pw0);
                 kw *= 1.0 + g.pan * (pw - 1.0);
             }
-            m_keep[size_t(b)] = float(kw * (1.0 + g.smask * (double(m_share[size_t(b)]) - 1.0)));
+            // iteration 2: a narrowed box takes the share more strictly (share ^ kStemNarrowPow, glided)
+            double sh = double(m_share[size_t(b)]);
+            if (g.narrow > 0.0 && sh > 0.0) sh = std::pow(sh, 1.0 + g.narrow * (kStemNarrowPow - 1.0));
+            m_keep[size_t(b)] = float(kw * (1.0 + g.smask * (sh - 1.0)));
         }
     } else if (g.pan > 0.0) {
         // Stereo position per bin from 3 frames x 3 bins of channel power (steadier than one bin).
@@ -548,9 +562,35 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
     std::complex<float>* y = m_work.data();
     const std::complex<float>* z = s.z;
     if (m_applyTo) z = spectrum(*m_applyTo, m_applySpec.get(), k).z;
-    for (int j = 0; j < kN; ++j) {
-        const int b = j <= kN / 2 ? j : kN - j;
-        y[j] = m_gain[size_t(b)] * z[j];
+    if (smask && (g.nullL > 0.0 || g.nullR > 0.0)) {
+        // Round 10 iteration 2: the box's sound from one channel, placed at the window's center (IsolateFilter.h). Per bin:
+        // X = (L, R); P = d * (n . X) / (n . d), d = the center's direction (cos t, sin t), n = (1, 0) to null the right side
+        // or (0, 1) to null the left; Q = X + nullR (P_R - X) + nullL (P_L - X); out = X + mix (G X + (1 - G) keep Q - X)
+        // (with Hear removed the steering is off, so the complement below is the plain one).
+        const double th = (0.5 * (g.panLo + g.panHi) + 1.0) * 0.25 * kPi;
+        const float ct = float(std::cos(th)), st = float(std::sin(th));
+        const float ic = 1.f / std::max(0.2f, ct), is = 1.f / std::max(0.2f, st);
+        const float nR = float(g.nullR), nL = float(g.nullL), mx = float(g.mix), gg = float(g.gain), inv = float(g.inv);
+        const std::complex<float> jj(0.f, 1.f);
+        for (int b = 0; b <= kN / 2; ++b) {
+            const int m = (kN - b) % kN;
+            const std::complex<float> zb = z[b], zm = std::conj(z[m]);
+            const std::complex<float> xl = 0.5f * (zb + zm), xr = std::complex<float>(0.f, -0.5f) * (zb - zm);
+            const std::complex<float> fromL = xl * ic, fromR = xr * is;   // the source at the center, from the left / right channel
+            const std::complex<float> ql = xl + nR * (ct * fromL - xl) + nL * (ct * fromR - xl);
+            const std::complex<float> qr = xr + nR * (st * fromL - xr) + nL * (st * fromR - xr);
+            const float cin = (1.f - gg) * m_keep[size_t(b)];
+            const std::complex<float> keptL = gg * xl + cin * ql, keptR = gg * xr + cin * qr;
+            const std::complex<float> tl = keptL + inv * ((xl - cin * ql) - keptL), tr = keptR + inv * ((xr - cin * qr) - keptR);
+            const std::complex<float> ol = xl + mx * (tl - xl), orr = xr + mx * (tr - xr);
+            y[b] = ol + jj * orr;
+            if (m != b) y[m] = std::conj(ol) + jj * std::conj(orr);
+        }
+    } else {
+        for (int j = 0; j < kN; ++j) {
+            const int b = j <= kN / 2 ? j : kN - j;
+            y[j] = m_gain[size_t(b)] * z[j];
+        }
     }
     if (g.stem > 0.0 && !m_applyTo) {
         stemSpectrum(k, m_stemZ.data());

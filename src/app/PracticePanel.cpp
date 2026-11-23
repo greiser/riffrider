@@ -221,8 +221,14 @@ void PracticePanel::applyFocusLayout()
 // The guitar focus strip shows while there is a song, except in a hidden tool row.
 void PracticePanel::syncStripShown()
 {
-    const bool want = m_shownState > 0 && (m_stripWhere != 0 || toolsVisible());
+    // Round 10 iteration 2: in a short window (the Isolate panel compact, 1280x720) with the Isolate panel open, a strip
+    // that would need a row of its own under the tool row gives way: the waveform keeps its lanes (the i1 verifier: 53 px
+    // with the stems loaded), and the panel's own stem switch plays the guitar from its stem meanwhile. Closing the panel
+    // or a taller window brings it back; the Stems tab keeps its own controls.
+    const bool isoShort = m_stripWhere == 2 && isolateShown() && m_isoPanel->compact() && !m_isoPanel->bigMap();
+    const bool want = m_shownState > 0 && (m_stripWhere != 0 || toolsVisible()) && !isoShort && !m_shownIsoOwns;
     if (m_focusStrip->IsShown() != want) m_focusStrip->Show(want);
+    if (wxSizerItem* it = m_waveCol ? m_waveCol->GetItem(m_stripRow) : nullptr) it->SetBorder(m_stripWhere == 2 && want ? FromDIP(8) : 0);
 }
 
 void PracticePanel::setEditBar(wxWindow* bar)
@@ -303,8 +309,7 @@ void PracticePanel::placeFocusStrip()
         fs->GetItem(m_focusCaption)->SetFlag(wxALIGN_CENTER_VERTICAL | wxRIGHT);
         fs->GetItem(m_focusCaption)->SetBorder(FromDIP(10));
     }
-    if (wxSizerItem* it = m_waveCol ? m_waveCol->GetItem(m_stripRow) : nullptr) it->SetBorder(where == 2 ? FromDIP(8) : 0);
-    syncStripShown();
+    syncStripShown();   // (also the strip row's gap)
     m_focusStrip->Layout();
     Layout();
     // The side panel lays out its children again at its final size (the strip just left or joined its column).
@@ -334,9 +339,10 @@ void PracticePanel::fitIsolate()
         m_wave->Show(!big);
         m_loop->lane()->Show(!big);
     }
-    if (!m_isoPanel || !m_isoPanel->IsShown()) return;
+    if (!m_isoPanel || !m_isoPanel->IsShown()) { if (m_focusStrip && m_stripRow) syncStripShown(); return; }
     const int ch = GetClientSize().y;
     m_isoPanel->setCompact(ch < FromDIP(640) && !big);
+    if (m_focusStrip && m_stripRow) syncStripShown();   // round 10 iteration 2: a short window gives the strip's row to the waveform
     m_isoPanel->SetMinSize(wxSize(-1, -1));
     const int h = big ? FromDIP(200) : std::max(m_isoPanel->GetBestSize().y, ch * 33 / 100);
     m_isoPanel->SetMinSize(wxSize(-1, h));
@@ -356,6 +362,7 @@ void PracticePanel::showIsolate(bool show)
     if (show != m_isoPanel->IsShown()) {
         m_isoPanel->Show(show);
         if (!show && m_wave && !m_wave->IsShown()) { m_wave->Show(); m_loop->lane()->Show(); }   // after a Bigger map
+        updateFocusStrip();   // round 10: Isolate's own separation control replaces the tool row's while it is open
         fitIsolate();
         Layout();
         if (show) m_isoPanel->analyzeNow();
@@ -421,15 +428,20 @@ void PracticePanel::updateFocusStrip()
     default: break;
     }
     const std::string focus = ready ? m_stems->focus() : std::string();
-    if (state == m_shownState && focus == m_shownFocus && isolate == m_shownIsolate) return;
-    const bool relayout = state != m_shownState || isolate.length() != m_shownIsolate.length();
+    // Round 10 ("iso-stem"): while the Isolate panel is open without the stems, its own one separation control (with the
+    // line that a clean guitar needs the stems) is the way to split the song; the tool row's button gives way to it, so a
+    // first-time player never sees two separation controls.
+    const bool isoOwns = state == 2 && isolateShown();
+    if (state == m_shownState && focus == m_shownFocus && isolate == m_shownIsolate && isoOwns == m_shownIsoOwns) return;
+    const bool relayout = state != m_shownState || isolate.length() != m_shownIsolate.length() || isoOwns != m_shownIsoOwns;
+    m_shownIsoOwns = isoOwns;
     m_shownState = state;
     m_shownFocus = focus;
     m_shownIsolate = isolate;
 
     syncStripShown();
     m_focus->Show(state == 1);
-    m_isolate->Show(state == 2);
+    m_isolate->Show(state == 2);   // (round 10 iteration 2: the whole strip hides while the Isolate panel owns the separation, syncStripShown)
     m_isolate->SetLabel(isolate);
     if (state == 1) {
         m_focus->SetSelection(focus == "guitar-only" ? 1 : focus == "no-guitar" ? 2 : focus == "full" ? 0 : -1);
@@ -459,6 +471,7 @@ void PracticePanel::updateFocusStrip()
     m_focusStrip->Layout();
     Layout();
     placeFocusStrip();
+    if (onToolRowChanged) onToolRowChanged();
 }
 
 } // namespace rm

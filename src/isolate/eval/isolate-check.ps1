@@ -296,6 +296,8 @@ if (-not $SkipBench) {
         # stem's own position (three more FFTs per hop), with the stem map building
         'stem-mask-75'        = @('--loop', '0:25', '--speed', '0.75', '--stems-wait', '--isolate', 'f=20-20000,amount=-40,stem=mask')
         'stem-mask-box-125'   = @('--loop', '0:25', '--speed', '1.25', '--stems-wait', '--isolate', 'f=200-3000,amount=-40,pan=-0.5..0.3,stem=mask', '--isolate-map-background')
+    # round 10 iteration 2: a narrowed box with the null steering (the window leaves out the hard left: the box from the right channel)
+    'stem-mask-steer-100' = @('--loop', '0:25', '--stems-wait', '--isolate', 'f=200-5000,amount=-40,pan=-0.88..1,stem=mask', '--isolate-map-background')
     }
     $excerpt = 'C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav'
     $rows = @()

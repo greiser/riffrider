@@ -106,6 +106,9 @@ public:
     void setStems(StemsPanel* s) { m_stems = s; refreshStems(); }
     bool stemAvailable() const { return m_stemReady; }
     void refreshStems();                              // pick up the song's guitar stem (or its absence)
+    // round 10 iteration 2, the self-test only: act as if the song had no stems (to check the mix-only guidance on a song
+    // whose stems are cached), and back
+    void setIgnoreStems(bool ignore);
     void tick();                                      // ~30 Hz: live spectrum, stem availability
     void useDefaults();                               // automated runs: defaults, never saved
     const LiveSpectrum& live() const { return m_live; }
@@ -371,6 +374,9 @@ private:
     // round 10
     ui::Button* m_sepRowBtn = nullptr;   // the separation control in the stem row (not guiding)
     ui::Button* m_sepChip = nullptr;     // ... in the chip row (Bigger map)
+    ui::Caption* m_sepChipText = nullptr;                          // iteration 2: the one line beside the chip
+    ui::Caption* m_sepNote1 = nullptr, * m_sepNote2 = nullptr;     // ... and beside the row's button, compact (two lines)
+    bool m_ignoreStems = false;          // iteration 2: the self-test's "no stems" (setIgnoreStems)
     bool m_stemSwitched = false;
     bool m_sawNoStems = false;          // this song was seen without stems (so their arrival is a switch)
     double m_stemSwitchSec = 0;

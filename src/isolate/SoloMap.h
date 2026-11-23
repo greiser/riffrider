@@ -123,6 +123,7 @@ struct SoloMap {
     std::string source;                   // "energy", "learned share", "guitar stem"; round 10: "guitar stem parts" (stem view)
     bool stemView = false;                // round 10: the map of the guitar stem itself (see above)
     std::vector<int> partOf;              // round 10, stem view: each cell's part (-1 = none), parts numbered by power
+    std::string leadWhy;                  // round 10 iteration 2, stem view: why spot 1 is the likely lead (empty = the main part)
     bool done = false;
     double firstSeconds = 0, readySeconds = 0, seconds = 0;   // wall time to the energy map / the first highlight / finished
     double maxDb = -200.0;                // loudest cell (dB)
@@ -179,6 +180,16 @@ inline constexpr double kPartSaddle = 0.4;        // two peaks are two parts whe
 inline constexpr double kPartCoverQ = 0.90;       // a part's box: the cells with the middle 90 % of its power (by frequency and position)
 inline constexpr double kPartMinShare = 0.05;     // spots 2 and 3: a part with at least this share of the stem's power
 void FindPartSpots(SoloMap& m);
+// Round 10 iteration 2, "the lead rule": when the stem holds two guitars apart, spot 1 is the likely LEAD and spot 2 the
+// other (FindLeadSplit, SoloMap.cpp): a guitar panned hard to one side (its two outermost rows hold kLeadEdgeShare of the
+// stem and kLeadEdgeRatio x the two rows next to them) makes spot 1 everything but that side (the window stopping
+// kLeadEdgeMargin short of it, so the filter nulls that side) in the band with the most stem over the rest that keeps
+// kLeadKeepDb of the window's stem; else two registers (two peaks of the stem's power over frequency, kLeadGapCols apart,
+// a valley kLeadValleyDb deep between them) make spot 1 the upper register (a lead usually plays above the rhythm).
+inline constexpr double kLeadEdgeShare = 0.03, kLeadEdgeRatio = 1.3, kLeadEdgeMargin = 0.88, kLeadKeepDb = -3.0;
+inline constexpr double kLeadOtherWidth = 0.32;     // spot 2 for a hard-panned guitar: the outermost 0.32 of that side
+inline constexpr double kLeadSmoothCols = 3.0, kLeadPeakDb = 12.0, kLeadValleyDb = 3.0;
+inline constexpr int kLeadGapCols = 12;
 // The no-model highlight as displayed (iteration 3): `share` stretched by its quantiles over m's visible cells.
 void StretchHighlight(const SoloMap& m, const std::vector<float>& share, std::vector<float>& out);
 
