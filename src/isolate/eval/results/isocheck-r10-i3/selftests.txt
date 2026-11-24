@@ -1,0 +1,11 @@
+﻿st-plain/count-in-check: PASS lines 340, FAIL checks 0; [riffrider] count-in-check: 0 failure(s); WAVs and countin-check.json in C:\dev\git\riffrider-wt\iss3-work\st-plain\countin
+st-plain/edit-selftest: PASS lines 64, FAIL checks 0; 
+st-plain/isolate-selftest: PASS lines 66, FAIL checks 0; [riffrider] isolate-selftest: 64 passed, 0 failed -> PASS
+st-plain/loop-selftest: PASS lines 99, FAIL checks 0; [riffrider] selftest: 97 passed, 0 failed
+st-plain/wave-selftest: PASS lines 24, FAIL checks 0; 
+st-stems/edit-selftest: PASS lines 64, FAIL checks 0; 
+st-stems/isolate-selftest: PASS lines 68, FAIL checks 0; [riffrider] isolate-selftest: 66 passed, 0 failed -> PASS
+st-stems/loop-selftest: PASS lines 99, FAIL checks 0; [riffrider] selftest: 97 passed, 0 failed
+st-stems/wave-selftest: PASS lines 24, FAIL checks 0; 
+st-1226/isolate-selftest: PASS lines 65, FAIL checks 3; [riffrider] isolate-selftest: 63 passed, 3 failed -> FAIL
+st-1226/stems-selftest: PASS lines 13, FAIL checks 0; [riffrider] stems-selftest: 11/11 checks passed

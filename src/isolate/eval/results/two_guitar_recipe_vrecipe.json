@@ -1,0 +1,68 @@
+[
+ {
+  "id": "V1-stereo-hardright",
+  "apart": true,
+  "how": "stereo",
+  "lead": "AlbumDB - Extraordinary",
+  "rhythm": "AlbumDB - Let The Light In",
+  "rhythmTreatment": "mono sum, constant-power pan +1.00",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "V2-stereo-left075",
+  "apart": true,
+  "how": "stereo",
+  "lead": "AlbumDB - Take On The Seas",
+  "rhythm": "AlbumDB - An Evening To Myself",
+  "rhythmTreatment": "mono sum, constant-power pan -0.75",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "V3-register",
+  "apart": true,
+  "how": "register",
+  "lead": "AlbumDB - No More Mr Nice Guy",
+  "rhythm": "AlbumDB - It Aint Easy (To Mend A Heart)",
+  "rhythmTreatment": "as is (its own stereo image)",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "W1-overlap",
+  "apart": false,
+  "how": "overlap",
+  "lead": "AlbumDB - Great British Summer",
+  "rhythm": "AlbumDB - Diva",
+  "rhythmTreatment": "as is (its own stereo image)",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "W2-overlap",
+  "apart": false,
+  "how": "overlap",
+  "lead": "AlbumDB - An Evening To Myself",
+  "rhythm": "AlbumDB - Take On The Seas",
+  "rhythmTreatment": "as is (its own stereo image)",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "W3-overlap",
+  "apart": false,
+  "how": "overlap",
+  "lead": "Surplus Stems - Harkee",
+  "rhythm": "Surplus Stems - Lunar Yank",
+  "rhythmTreatment": "as is (its own stereo image)",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ }
+]

@@ -26,8 +26,8 @@ S1b (the same mask through --isolate-batch stem=mask): mean +14.38 / -2.02 dB; l
 
 | mix | apart | stem only: lead over rhythm + rest, lead kept | spot 1 | improves | spot 1 box | |
 |---|---|---|---|---|---|---|
-| A1-stereo-left | True (stereo) | +12.74, -2.20 | +19.35, -2.19 | +6.60 | 200-5000 Hz, stereo -0.88..1.00 | PASS |
-| A2-stereo-right | True (stereo) | +9.36, -3.89 | +16.23, -5.85 | +6.87 | 200-5000 Hz, stereo -1.00..0.88 | PASS |
+| A1-stereo-left | True (stereo) | +12.74, -2.20 | +21.92, -3.83 | +9.18 | 400-5000 Hz, stereo -0.88..1.00 | PASS |
+| A2-stereo-right | True (stereo) | +9.36, -3.89 | +17.16, -5.82 | +7.80 | 250-5000 Hz, stereo -1.00..0.88 | PASS |
 | A3-register | True (register) | +15.48, -2.21 | +25.41, -4.19 | +9.92 | 678-20000 Hz, stereo full | PASS |
 | O1-overlap | False (overlap) | +13.33, -2.18 | +15.74, -6.77 | +2.41 | 604-20000 Hz, stereo full | no bar |
 | O2-overlap | False (overlap) | +12.32, -3.34 | +19.35, -12.97 | +7.03 | 1522-20000 Hz, stereo full | no bar |

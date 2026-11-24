@@ -1,0 +1,12 @@
+{
+ "frames": 1499400,
+ "edge_clicks": 0,
+ "hf_bursts": 0,
+ "clicks": 0,
+ "edge_worst_ratio": 0.8921260580817347,
+ "edge_first": [],
+ "hf_first": [],
+ "dry": "C:\\dev\\git\\riffrider-wt\\iss3-work\\isocheck2\\click-sweep-50-countin-dry.wav",
+ "processed": "C:\\dev\\git\\riffrider-wt\\iss3-work\\isocheck2\\click-sweep-50-countin-sweep.wav",
+ "injected": false
+}

@@ -1,0 +1,20 @@
+﻿[riffrider] settings: private file C:\dev\git\riffrider-wt\iss3-work\isocheck2\run-settings-59.ini
+[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
+[riffrider] loop: restored 0 sections for this song
+[riffrider] library: added C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3 (song 1)
+[riffrider] loaded C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 187 ms
+[riffrider] stretch: rubberband-r3 speed 0.500 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
+[riffrider] loop: analysis 0.83 s: 110.0 BPM (onset cal -2.5 ms), 426 beats, 106 bars, 10 auto sections
+[riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.249)
+[riffrider] stems: sha256 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b (29 ms)
+[riffrider] stems: no cached stems for 7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b
+[riffrider] isolate: stems settled after 0.33 s
+[riffrider] isolate: ON, band 250 Hz - 3.15 kHz (B3 - G7), rest -40 dB, stereo window off, guitar stem off, edges 0.167 oct, added latency 0 ms
+[riffrider] rt-bench: 3 run(s) x 2000 device callbacks of 441 frames (20.0 s each, budget 10000 us), paced like a device, render-ahead path (what a device gets), FIFO target 60 ms, no UI changes; speed 0.500, pitch +0.00 st, loop off, start 30.00 s, stretcher rubberband-r3
+[riffrider] rt-bench: run 1/3: callbacks mean 20.4 us (0.20% of budget), p50 21.3, p99 59.5, p99.9 128.4, max 243.5 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #1115 244/245 us, #85 128/42 us, #1894 120/45 us; render thread: 2003 blocks: mean 2219, p99 4033, p99.9 5337, max 6661 us (cpu 6654), 0 over one period; min FIFO ahead 60.0 ms
+[riffrider] rt-bench: run 2/3: callbacks mean 20.9 us (0.21% of budget), p50 21.5, p99 51.0, p99.9 336.8, max 384.5 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #7 384/389 us, #600 337/339 us, #1842 156/40 us; render thread: 2002 blocks: mean 2273, p99 4150, p99.9 5751, max 7848 us (cpu 7755), 0 over one period; min FIFO ahead 60.0 ms
+[riffrider] rt-bench: run 3/3: callbacks mean 20.3 us (0.20% of budget), p50 21.5, p99 48.7, p99.9 137.4, max 159.9 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #86 160/162 us, #563 137/139 us, #221 134/137 us; render thread: 2002 blocks: mean 2257, p99 4129, p99.9 5173, max 7799 us (cpu 7734), 0 over one period; min FIFO ahead 60.0 ms
+[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 20.6 us, p50 21.4, p99 51.0, p99.9 137.4 (1.4% of budget), max 384.5 us (3.8% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0
+[riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2249 us, p99 4120, p99.9 5460, max 7848 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+[riffrider] exit 0 (playhead 140.000 s, stopped)
+

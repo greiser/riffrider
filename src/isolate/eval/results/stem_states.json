@@ -34,7 +34,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [
    "A clean guitar needs the stems",
@@ -71,9 +72,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB +-4)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-fresh-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-fresh-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -110,7 +111,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [
    "A clean guitar needs the stems",
@@ -144,7 +146,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB over the rest (estimate, +-4 dB)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-fresh-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-fresh-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -181,7 +183,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -216,7 +219,7 @@
    "L 100%",
    "R 44%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-spot2-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-spot2-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -253,7 +256,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -284,7 +288,7 @@
    "L 100%",
    "R 44%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-spot2-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-spot2-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -321,7 +325,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -360,7 +365,7 @@
    "box 1: +10 dB +-4 (estimate)",
    "estimate from the built-in analysis"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-drawing-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-drawing-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -397,7 +402,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -428,7 +434,7 @@
    "R 52%",
    "Wider lets the band back in: -0 dB guitar over the rest (box 1 +10; estimates, +-4 dB): Backspace steps back"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-drawing-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-drawing-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -465,7 +471,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -505,7 +512,7 @@
    "Step back",
    "Keep wider"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-widen-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-widen-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -542,7 +549,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -578,7 +586,7 @@
    "Step back",
    "Keep wider"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-widen-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-widen-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -615,7 +623,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -654,7 +663,7 @@
    "box 1: +10 dB +-4 (estimate)",
    "estimate from the built-in analysis"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-widenlive-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-widenlive-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -691,7 +700,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -723,7 +733,7 @@
    "+2 dB +-4 (estimate)",
    "lets the band back in (was +10 dB; +-4)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-widenlive-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-widenlive-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -760,7 +770,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -795,7 +806,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-stepback-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-stepback-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -832,7 +843,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -863,7 +875,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-stepback-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-stepback-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -900,7 +912,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -935,7 +948,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-keys-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-keys-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -972,7 +985,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1003,7 +1017,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-keys-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-keys-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1040,7 +1054,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1089,9 +1104,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB +-4)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-big-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-big-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1128,7 +1143,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1177,9 +1193,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB +-4)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-big-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-big-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1216,7 +1232,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1269,7 +1286,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-bigbox-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-bigbox-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1306,7 +1323,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1358,7 +1376,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-bigbox-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-bigbox-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1395,11 +1413,12 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-spectrum-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-spectrum-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1436,11 +1455,12 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-spectrum-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-spectrum-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1477,7 +1497,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1512,7 +1533,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-rows-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-rows-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1549,7 +1570,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1580,7 +1602,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-rows-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-rows-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1617,7 +1639,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1652,7 +1675,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-removed-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-removed-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1689,7 +1712,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -1720,7 +1744,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\nomodel-removed-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\nomodel-removed-1280x720.png"
  },
  {
   "setup": "model",
@@ -1757,7 +1781,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [
    "A clean guitar needs the stems",
@@ -1794,9 +1819,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB +-4)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-fresh-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\model-fresh-1600x900.png"
  },
  {
   "setup": "model",
@@ -1833,7 +1858,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [
    "A clean guitar sound needs the stems separated",
@@ -1867,7 +1893,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB over the rest (estimate, +-4 dB)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-fresh-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\model-fresh-1280x720.png"
  },
  {
   "setup": "model",
@@ -1904,7 +1930,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [
    "Switches on by itself when done",
@@ -1941,9 +1968,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB +-4)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-separating-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\model-separating-1600x900.png"
  },
  {
   "setup": "model",
@@ -1980,7 +2007,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [
    "The guitar switches on by itself when the stems are done",
@@ -2014,7 +2042,7 @@
    "start here",
    "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB over the rest (estimate, +-4 dB)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-separating-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\model-separating-1280x720.png"
  },
  {
   "setup": "model",
@@ -2051,7 +2079,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2086,7 +2115,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-rows-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\model-rows-1600x900.png"
  },
  {
   "setup": "model",
@@ -2123,7 +2152,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2154,7 +2184,7 @@
    "L 100%",
    "R 52%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-rows-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\model-rows-1280x720.png"
  },
  {
   "setup": "model",
@@ -2191,7 +2221,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2240,9 +2271,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB +-4)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-big-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\model-big-1600x900.png"
  },
  {
   "setup": "model",
@@ -2279,7 +2310,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2328,9 +2360,9 @@
    "1",
    "2",
    "start here",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB)"
+   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%: about +10 dB guitar over the rest (estimate, +-4 dB); an octave wider lets the band back in (+7 dB +-4)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\model-big-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\model-big-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2367,7 +2399,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [
    "The guitar is on its own, from its stem",
@@ -2405,7 +2438,7 @@
    "main part",
    "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-fresh-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-fresh-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2442,7 +2475,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [
    "The guitar is on its own, from its stem: press Play",
@@ -2474,7 +2508,7 @@
    "main part",
    "The whole guitar is on, from its stem: click 1 for its main part"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-fresh-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-fresh-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2511,7 +2545,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2545,7 +2580,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-spot1-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-spot1-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2582,7 +2617,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2612,7 +2648,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-spot1-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-spot1-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2649,7 +2685,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2686,7 +2723,7 @@
    "measured on the separated guitar",
    "the band stays down"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-drawing-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-drawing-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2723,7 +2760,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2754,7 +2792,7 @@
    "R 39%",
    "This box holds 12% of the guitar stem (measured on the stem)"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-drawing-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-drawing-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2791,7 +2829,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2823,7 +2862,7 @@
    "1",
    "main part"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-stepback-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-stepback-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2860,7 +2899,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2888,7 +2928,7 @@
    "1",
    "main part"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-stepback-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-stepback-1280x720.png"
  },
  {
   "setup": "stems",
@@ -2925,7 +2965,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -2959,7 +3000,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-keys-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-keys-1600x900.png"
  },
  {
   "setup": "stems",
@@ -2996,7 +3037,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -3026,7 +3068,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-keys-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-keys-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3063,7 +3105,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -3113,7 +3156,7 @@
    "main part",
    "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-big-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-big-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3150,7 +3193,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -3183,7 +3227,7 @@
    "main part",
    "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-big-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-big-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3220,7 +3264,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -3273,7 +3318,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-bigbox-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-bigbox-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3310,7 +3355,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -3344,7 +3390,7 @@
    "L 12%",
    "R 20%"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-bigbox-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-bigbox-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3357,7 +3403,7 @@
   "words": [],
   "control": [],
   "stemState": false,
-  "mapSource": "guitar stem parts",
+  "mapSource": "energy",
   "separate": {
    "separateWhere": null,
    "separateLabel": "",
@@ -3381,11 +3427,12 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-spectrum-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-spectrum-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3398,7 +3445,7 @@
   "words": [],
   "control": [],
   "stemState": false,
-  "mapSource": "guitar stem parts",
+  "mapSource": "energy",
   "separate": {
    "separateWhere": null,
    "separateLabel": "",
@@ -3422,11 +3469,12 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": false
+   "stemMask": false,
+   "nullPan": null
   },
   "card": [],
   "map": [],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-spectrum-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-spectrum-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3463,7 +3511,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -3495,7 +3544,7 @@
    "1",
    "main part"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-kept-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-kept-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3532,7 +3581,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [],
   "map": [
@@ -3560,7 +3610,7 @@
    "1",
    "main part"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-kept-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-kept-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3597,7 +3647,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [
    "The guitar is on its own, from its stem",
@@ -3635,7 +3686,7 @@
    "main part",
    "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-removed-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-removed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3672,7 +3723,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [
    "The guitar is on its own, from its stem: press Play",
@@ -3704,7 +3756,7 @@
    "main part",
    "The whole guitar is on, from its stem: click 1 for its main part"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-removed-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-removed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -3741,7 +3793,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [
    "The guitar is on its own, from its stem",
@@ -3779,7 +3832,7 @@
    "main part",
    "The whole guitar is on, from its stem: click 1 for its main part, or drag a box to narrow it"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-stemoff-1600x900.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-stemoff-1600x900.png"
  },
  {
   "setup": "stems",
@@ -3816,7 +3869,8 @@
    "harmonics": false,
    "harmDb": -18,
    "harmNotes": [],
-   "stemMask": true
+   "stemMask": true,
+   "nullPan": null
   },
   "card": [
    "The guitar is on its own, from its stem: press Play",
@@ -3848,6 +3902,6 @@
    "main part",
    "The whole guitar is on, from its stem: click 1 for its main part"
   ],
-  "png": "C:\\dev\\git\\riffrider-wt\\iso-stem-work\\states-final\\shots\\stems-stemoff-1280x720.png"
+  "png": "C:\\dev\\git\\riffrider-wt\\iss3-work\\states-shots\\stems-stemoff-1280x720.png"
  }
 ]

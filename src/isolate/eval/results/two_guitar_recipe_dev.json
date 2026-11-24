@@ -1,0 +1,68 @@
+[
+ {
+  "id": "D1-pan-right05",
+  "apart": true,
+  "how": "stereo",
+  "lead": "AlbumDB - Karma",
+  "rhythm": "MedleyDB - Liz Nelson - Rainfall",
+  "rhythmTreatment": "mono sum, constant-power pan +0.50",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "D2-pan-left1",
+  "apart": true,
+  "how": "stereo",
+  "lead": "Surplus Stems - Lunar Yank",
+  "rhythm": "AlbumDB - Great British Summer",
+  "rhythmTreatment": "mono sum, constant-power pan -1.00",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 0.8774
+ },
+ {
+  "id": "D3-pan-right075",
+  "apart": true,
+  "how": "stereo",
+  "lead": "AlbumDB - An Evening To Myself",
+  "rhythm": "AlbumDB - Magistrates",
+  "rhythmTreatment": "mono sum, constant-power pan +0.75",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "D4-pan-left05",
+  "apart": true,
+  "how": "stereo",
+  "lead": "AlbumDB - It Aint Easy (To Mend A Heart)",
+  "rhythm": "Surplus Stems - Harkee",
+  "rhythmTreatment": "mono sum, constant-power pan -0.50",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "D5-pan-left09",
+  "apart": true,
+  "how": "stereo",
+  "lead": "MedleyDB - Liz Nelson - Rainfall",
+  "rhythm": "AlbumDB - Extraordinary",
+  "rhythmTreatment": "mono sum, constant-power pan -0.90",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ },
+ {
+  "id": "D6-register",
+  "apart": true,
+  "how": "register",
+  "lead": "AlbumDB - Great British Summer",
+  "rhythm": "AlbumDB - Let The Light In",
+  "rhythmTreatment": "as is (its own stereo image)",
+  "rhythmRmsVsLeadDb": -6.0,
+  "leadRest": "lead excerpt's rest = mixture - guitar",
+  "scaled": 1.0
+ }
+]

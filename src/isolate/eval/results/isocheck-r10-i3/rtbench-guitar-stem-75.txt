@@ -1,0 +1,23 @@
+﻿[riffrider] settings: private file C:\dev\git\riffrider-wt\iss3-work\isocheck2\run-settings-61.ini
+[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
+[riffrider] loop: restored 0 sections for this song
+[riffrider] library: added C:\dev\deps\riffrider\media\stemseval\guitar\AlbumDB - Diva\mixture.wav (song 1)
+[riffrider] loaded C:\dev\deps\riffrider\media\stemseval\guitar\AlbumDB - Diva\mixture.wav: 25.00 s, 1102500 frames, decode 6 ms
+[riffrider] stretch: rubberband-r3 speed 0.750 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
+[riffrider] loop: analysis 0.05 s: 75.0 BPM (onset cal +21.5 ms), 31 beats, 8 bars, 0 auto sections
+[riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.000)
+[riffrider] stems: sha256 7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e (66 ms)
+[riffrider] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw (bs_roformer_sw, 6 stems)
+[riffrider] stems: loaded 5 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw in 47 ms (timeline offset 0 frames)
+[riffrider] stems: hidden (no output): piano
+[riffrider] stems: ready C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw model=bs_roformer_sw shifts=1 stems=5 frames=1102500 offset=0 separated_in=174.1s recon=33.41dB
+[riffrider] isolate: stems settled after 0.00 s
+[riffrider] isolate: ON, band 300 Hz - 4 kHz (D4 - B7), rest -30 dB, stereo window off, guitar stem on, edges 0.167 oct, added latency 0 ms
+[riffrider] rt-bench: 3 run(s) x 2000 device callbacks of 441 frames (20.0 s each, budget 10000 us), paced like a device, render-ahead path (what a device gets), FIFO target 60 ms, no UI changes; speed 0.750, pitch +0.00 st, loop off, start 6.25 s, stretcher rubberband-r3
+[riffrider] rt-bench: run 1/3: callbacks mean 21.8 us (0.22% of budget), p50 21.4, p99 101.6, p99.9 132.0, max 150.7 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #1194 151/153 us, #52 132/35 us, #147 132/35 us; render thread: 2003 blocks: mean 2643, p99 4248, p99.9 6435, max 10129 us (cpu 10116), 1 over one period; min FIFO ahead 60.0 ms
+[riffrider] rt-bench: run 2/3: callbacks mean 27.5 us (0.28% of budget), p50 26.4, p99 108.3, p99.9 133.5, max 133.7 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #1809 134/37 us, #1968 134/35 us, #1062 134/37 us; render thread: 2002 blocks: mean 2700, p99 4289, p99.9 5890, max 7766 us (cpu 7653), 0 over one period; min FIFO ahead 60.0 ms
+[riffrider] rt-bench: run 3/3: callbacks mean 31.0 us (0.31% of budget), p50 26.5, p99 133.0, p99.9 188.0, max 412.3 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #521 412/416 us, #825 188/58 us, #617 159/47 us; render thread: 2002 blocks: mean 2690, p99 4179, p99.9 6296, max 8381 us (cpu 8296), 0 over one period; min FIFO ahead 60.0 ms
+[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 26.8 us, p50 24.5, p99 108.3, p99.9 138.8 (1.4% of budget), max 412.3 us (4.1% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0
+[riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2678 us, p99 4248, p99.9 6435, max 10129 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+[riffrider] exit 0 (playhead 25.000 s, stopped)
+

@@ -1,8 +1,8 @@
 ﻿{
     "song":  "C:\\dev\\deps\\riffrider\\media\\sections\\audio\\1182.mp3",
     "loop":  "60:85",
-    "clickToSeparatingSec":  0.38233069999999997,
-    "clickToGuidedStemSec":  700.91284839999992,
+    "clickToSeparatingSec":  0.39891659999999995,
+    "clickToGuidedStemSec":  717.11428719999992,
     "click":  {
                   "foreground":  true,
                   "label":  "Separate stems",

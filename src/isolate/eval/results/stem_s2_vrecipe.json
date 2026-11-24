@@ -1,0 +1,272 @@
+{
+ "S1": {},
+ "S2": {
+  "V1-stereo-hardright": {
+   "apart": true,
+   "how": "stereo",
+   "stemOnly": 13.017948634082451,
+   "stemOnlyKeep": -2.1621438915571396,
+   "spot1": 20.20580471929291,
+   "spot1Keep": -4.361156488188122,
+   "improve": 7.187856085210459,
+   "pass": true,
+   "spot1Params": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 250.0,
+    "highHz": 8000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.88
+   },
+   "stemState0": true,
+   "parts": [
+    {
+     "lowHz": 250.0,
+     "highHz": 8000.0,
+     "panLo": -1.0,
+     "panHi": 0.88,
+     "keepDb": -6.995,
+     "nullPan": 1.0
+    },
+    {
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panLo": 0.68,
+     "panHi": 1.0,
+     "keepDb": -9.383,
+     "nullPan": null
+    }
+   ],
+   "card": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Two guitars: 1 = the likely lead",
+    "From this song's stem separation"
+   ],
+   "spot2RhythmGain": 24.08847647382355,
+   "spot2RhythmKeep": -6.262841181195564,
+   "spot2LeadGain": -7.4622656844147315,
+   "spot2LeadKeep": -28.542627020924876
+  },
+  "V2-stereo-left075": {
+   "apart": true,
+   "how": "stereo",
+   "stemOnly": 12.132670546158371,
+   "stemOnlyKeep": -1.2471002914530303,
+   "spot1": 20.30801317196611,
+   "spot1Keep": -2.4486396406108244,
+   "improve": 8.175342625807739,
+   "pass": true,
+   "spot1Params": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 250.0,
+    "highHz": 5000.0,
+    "panOn": true,
+    "panLo": -0.542,
+    "panHi": 1.0
+   },
+   "stemState0": true,
+   "parts": [
+    {
+     "lowHz": 250.0,
+     "highHz": 5000.0,
+     "panLo": -0.5418,
+     "panHi": 1.0,
+     "keepDb": -7.923,
+     "nullPan": -0.661837
+    },
+    {
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panLo": -0.8218,
+     "panHi": -0.5018,
+     "keepDb": -8.673,
+     "nullPan": null
+    }
+   ],
+   "card": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Two guitars: 1 = the likely lead",
+    "From this song's stem separation"
+   ],
+   "spot2RhythmGain": 17.356768857118258,
+   "spot2RhythmKeep": -6.088607313608415,
+   "spot2LeadGain": 0.022349413072479507,
+   "spot2LeadKeep": -18.498054330071447
+  },
+  "V3-register": {
+   "apart": true,
+   "how": "register",
+   "stemOnly": 14.947502735706536,
+   "stemOnlyKeep": -2.1487749771175486,
+   "spot1": 25.085667998768514,
+   "spot1Keep": -4.186471590063664,
+   "improve": 10.138165263061978,
+   "pass": true,
+   "spot1Params": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 640.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0
+   },
+   "stemState0": true,
+   "parts": [
+    {
+     "lowHz": 640.0,
+     "highHz": 20000.0,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -3.544,
+     "nullPan": null
+    },
+    {
+     "lowHz": 20.0,
+     "highHz": 640.0,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -2.538,
+     "nullPan": null
+    }
+   ],
+   "card": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Two guitars: 1 = the likely lead",
+    "From this song's stem separation"
+   ],
+   "spot2RhythmGain": 13.986673472539263,
+   "spot2RhythmKeep": -4.70472946656829,
+   "spot2LeadGain": 10.30633923704512,
+   "spot2LeadKeep": -8.676244601125502
+  },
+  "W1-overlap": {
+   "apart": false,
+   "how": "overlap",
+   "stemOnly": 13.59726206165302,
+   "stemOnlyKeep": -2.806504719052401,
+   "spot1": 14.651619599684526,
+   "spot1Keep": -4.6255286380746865,
+   "improve": 1.054357538031507,
+   "pass": false,
+   "spot1Params": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 142.544,
+    "highHz": 2280.701,
+    "panOn": true,
+    "panLo": -0.52,
+    "panHi": 0.36
+   },
+   "stemState0": true,
+   "parts": [
+    {
+     "lowHz": 142.5438,
+     "highHz": 2280.7005,
+     "panLo": -0.52,
+     "panHi": 0.36,
+     "keepDb": -0.977,
+     "nullPan": null
+    }
+   ],
+   "card": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ],
+   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\vtwo\\W1-overlap\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report C:\\Users\\greiser\\AppDat"
+  },
+  "W2-overlap": {
+   "apart": false,
+   "how": "overlap",
+   "stemOnly": 9.35923550949077,
+   "stemOnlyKeep": -2.363119333459021,
+   "spot1": 15.535859443594754,
+   "spot1Keep": -7.556039207833911,
+   "improve": 6.176623934103985,
+   "pass": false,
+   "spot1Params": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 507.968,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0
+   },
+   "stemState0": true,
+   "parts": [
+    {
+     "lowHz": 507.9683,
+     "highHz": 20000.0,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -5.893,
+     "nullPan": null
+    },
+    {
+     "lowHz": 20.0,
+     "highHz": 507.9683,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "keepDb": -1.309,
+     "nullPan": null
+    }
+   ],
+   "card": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Two guitars: 1 = the likely lead",
+    "From this song's stem separation"
+   ],
+   "spot2RhythmGain": 8.585156376763589,
+   "spot2RhythmKeep": -3.039391854342325,
+   "spot2LeadGain": 7.933462651622573,
+   "spot2LeadKeep": -5.438073565398648
+  },
+  "W3-overlap": {
+   "apart": false,
+   "how": "overlap",
+   "stemOnly": 3.2248552045309147,
+   "stemOnlyKeep": -0.321497588807546,
+   "spot1": 4.266808688119632,
+   "spot1Keep": -1.3569498791158638,
+   "improve": 1.041953483588717,
+   "pass": false,
+   "spot1Params": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 106.787,
+    "highHz": 1810.193,
+    "panOn": true,
+    "panLo": -0.2,
+    "panHi": 0.2
+   },
+   "stemState0": true,
+   "parts": [
+    {
+     "lowHz": 106.7872,
+     "highHz": 1810.1932,
+     "panLo": -0.2,
+     "panHi": 0.2,
+     "keepDb": -0.891,
+     "nullPan": null
+    }
+   ],
+   "card": [
+    "The guitar is on its own, from its stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "To narrow it to one part, click 1 on the map or drag a box",
+    "From this song's stem separation"
+   ],
+   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\vtwo\\W3-overlap\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report C:\\Users\\greiser\\AppDat"
+  }
+ },
+ "S3": {}
+}

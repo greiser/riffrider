@@ -1,0 +1,72 @@
+﻿{
+    "song":  "C:\\dev\\deps\\riffrider\\media\\sections\\audio\\1182.mp3",
+    "loop":  "60:85",
+    "clickToSeparatingSec":  0.39891659999999995,
+    "clickToGuidedStemSec":  717.11428719999992,
+    "click":  {
+                  "foreground":  true,
+                  "label":  "Separate stems",
+                  "rect":  [
+                               1171,
+                               494,
+                               126,
+                               32
+                           ],
+                  "y":  510,
+                  "sendInput":  2,
+                  "x":  1234
+              },
+    "before":  {
+                   "region":  [
+                                  207.652,
+                                  254.178,
+                                  -1.000,
+                                  0.120
+                              ],
+                   "loop":  {
+                                "has":  true,
+                                "a":  2646000,
+                                "b":  3748500,
+                                "on":  true
+                            },
+                   "cardLines":  [
+                                     "A clean guitar needs the stems",
+                                     "Box 1 is on: 208 Hz - 254 Hz, stereo L 100% to R 12%",
+                                     "About +5 dB over the rest (estimate, +-4 dB)",
+                                     "Without the stems a box keeps everything in its range, the band too"
+                                 ],
+                   "stemState":  false
+               },
+    "after":  {
+                  "guiding":  true,
+                  "on":  true,
+                  "track":  "loaded",
+                  "cardLines":  [
+                                    "The guitar is on its own, from its stem",
+                                    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+                                    "To narrow it to one part, click 1 on the map or drag a box",
+                                    "From this song\u0027s stem separation"
+                                ],
+                  "mapSource":  "guitar stem parts",
+                  "guideBoxOn":  true,
+                  "switched":  true,
+                  "loop":  {
+                               "has":  true,
+                               "a":  2646000,
+                               "b":  3748500,
+                               "on":  true
+                           },
+                  "stemMask":  true,
+                  "stemState":  true,
+                  "spots":  1,
+                  "region":  [
+                                 20.000,
+                                 20000.000,
+                                 -1.000,
+                                 1.000
+                             ]
+              },
+    "sameLoop":  true,
+    "noReload":  true,
+    "modelPass":  true
+}

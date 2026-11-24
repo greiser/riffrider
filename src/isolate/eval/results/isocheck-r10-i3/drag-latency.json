@@ -1,0 +1,57 @@
+﻿[
+    {
+        "kind":  "region",
+        "exit":  0,
+        "mean_ms":  "7.90",
+        "p95_ms":  "14.86",
+        "max_ms":  "25.19",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "clean":  true,
+        "log":  "[riffrider] isolate-drag-test: region drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 7.90 ms, p95 14.86 ms, max 25.19 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 58.8 ms; RESULT PASS"
+    },
+    {
+        "kind":  "stereo",
+        "exit":  0,
+        "mean_ms":  "7.57",
+        "p95_ms":  "15.35",
+        "max_ms":  "25.36",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "clean":  true,
+        "log":  "[riffrider] isolate-drag-test: stereo-range drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 7.57 ms, p95 15.35 ms, max 25.36 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 49.1 ms; RESULT PASS"
+    },
+    {
+        "kind":  "removed",
+        "exit":  0,
+        "mean_ms":  "7.30",
+        "p95_ms":  "14.54",
+        "max_ms":  "22.51",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "clean":  true,
+        "log":  "[riffrider] isolate-drag-test: Hear removed toggle drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 7.30 ms, p95 14.54 ms, max 22.51 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 58.3 ms; RESULT PASS"
+    },
+    {
+        "kind":  "spot",
+        "exit":  0,
+        "mean_ms":  "8.34",
+        "p95_ms":  "20.15",
+        "max_ms":  "27.16",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "clean":  true,
+        "log":  "[riffrider] isolate-drag-test: spot listening drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 8.34 ms, p95 20.15 ms, max 27.16 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 51.4 ms; RESULT PASS"
+    },
+    {
+        "kind":  "stem",
+        "exit":  0,
+        "mean_ms":  "6.30",
+        "p95_ms":  "15.42",
+        "max_ms":  "26.71",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "clean":  true,
+        "log":  "[riffrider] isolate-drag-test: stem-state box and stem switch drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 6.30 ms, p95 15.42 ms, max 26.71 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 57.1 ms; RESULT PASS"
+    }
+]
