@@ -170,6 +170,7 @@ void IsolateFilter::setParams(const Params& p)
     m_panOn = p.panOn;
     m_useStem = p.useStem;
     m_stemMask = p.stemMask;
+    m_nullPan = p.nullPan;
     m_edgeOct = std::clamp(p.edgeOct, 0.02, 2.0);
     m_fuller = p.fuller;
     // Keep harmonics: rebuild the per-bin target only when it changes.
@@ -207,6 +208,7 @@ Params IsolateFilter::params() const
     p.panHi = m_panHi;
     p.useStem = m_useStem;
     p.stemMask = m_stemMask;
+    p.nullPan = m_nullPan;
     p.edgeOct = m_edgeOct;
     p.fuller = m_fuller;
     p.harmonics = m_harmOn;
@@ -400,8 +402,23 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         const bool panNarrow = t.pan > 0.0 && (t.panLo > -0.999 || t.panHi < 0.999);
         t.narrow = t.smask > 0.0 && (std::min(lowHz, highHz) > 30.0 || std::max(lowHz, highHz) < 15000.0 || panNarrow) ? 1.0 : 0.0;
         const bool steer = t.smask > 0.0 && t.pan > 0.0 && t.inv == 0.0;
-        t.nullR = steer && t.panLo <= -0.999 && t.panHi < kNullPanMax ? 1.0 : 0.0;
-        t.nullL = steer && t.panHi >= 0.999 && t.panLo > -kNullPanMax ? 1.0 : 0.0;
+        // iteration 3: the null at Params::nullPan while it lies outside the window, else the hard-side rule
+        const double np = m_nullPan.load();
+        double at = 9.0;
+        const bool named = HasNullPan(np) && (np < t.panLo - kNullOutside || np > t.panHi + kNullOutside);
+        if (named) {
+            at = np;
+        } else if (t.panLo <= -0.999 && t.panHi < kNullPanMax) {
+            at = 1.0;
+        } else if (t.panHi >= 0.999 && t.panLo > -kNullPanMax) {
+            at = -1.0;
+        }
+        t.nul = steer && HasNullPan(at) ? 1.0 : 0.0;
+        // the position's direction: (|L|, |R|) ~ (1 - p, 1 + p)
+        t.nulA = HasNullPan(at) ? std::atan2(1.0 + at, 1.0 - at) : m_g.nulA;
+        // where the box's sound is placed: the stereo center for a named position (a lead usually sits there), else the
+        // window's center (the hard-side rule, as in iteration 2)
+        t.nulC = named ? 0.0 : 0.5 * (t.panLo + t.panHi);
     }
     t.mix = m_on.load() ? 1.0 : 0.0;
     t.fuller = m_fuller.load() ? 1.0 : 0.0;
@@ -431,8 +448,10 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         go(m_g.inv, t.inv);
         go(m_g.smask, t.smask);
         go(m_g.narrow, t.narrow);
-        go(m_g.nullL, t.nullL);
-        go(m_g.nullR, t.nullR);
+        // the nulled direction glides while a null steers (else it jumps to the new one)
+        if (m_g.nul > 0.0) { go(m_g.nulA, t.nulA); go(m_g.nulC, t.nulC); }
+        else { m_g.nulA = t.nulA; m_g.nulC = t.nulC; }
+        go(m_g.nul, t.nul);
         if (!hold) go(m_g.mix, t.mix);
     }
     // Keep harmonics: glide every bin toward its target (snap: jump). Skipped while all are 0.
@@ -562,23 +581,26 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
     std::complex<float>* y = m_work.data();
     const std::complex<float>* z = s.z;
     if (m_applyTo) z = spectrum(*m_applyTo, m_applySpec.get(), k).z;
-    if (smask && (g.nullL > 0.0 || g.nullR > 0.0)) {
-        // Round 10 iteration 2: the box's sound from one channel, placed at the window's center (IsolateFilter.h). Per bin:
-        // X = (L, R); P = d * (n . X) / (n . d), d = the center's direction (cos t, sin t), n = (1, 0) to null the right side
-        // or (0, 1) to null the left; Q = X + nullR (P_R - X) + nullL (P_L - X); out = X + mix (G X + (1 - G) keep Q - X)
+    if (smask && g.nul > 0.0) {
+        // Round 10 iteration 2/3: the box's sound with one stereo direction nulled, placed at the window's center
+        // (IsolateFilter.h). Per bin: X = (L, R); P = d (n . X) / (n . d), d = the center's direction (cos t, sin t), n the
+        // direction orthogonal to the nulled one (sin a, -cos a); Q = X + nul (P - X); out = X + mix (G X + (1 - G) keep Q - X)
         // (with Hear removed the steering is off, so the complement below is the plain one).
-        const double th = (0.5 * (g.panLo + g.panHi) + 1.0) * 0.25 * kPi;
+        const double th = (g.nulC + 1.0) * 0.25 * kPi;
         const float ct = float(std::cos(th)), st = float(std::sin(th));
-        const float ic = 1.f / std::max(0.2f, ct), is = 1.f / std::max(0.2f, st);
-        const float nR = float(g.nullR), nL = float(g.nullL), mx = float(g.mix), gg = float(g.gain), inv = float(g.inv);
+        const float n0 = float(std::sin(g.nulA)), n1 = float(-std::cos(g.nulA));
+        float nd = n0 * ct + n1 * st;
+        if (std::abs(nd) < 0.2f) nd = nd < 0.f ? -0.2f : 0.2f;
+        const float ind = 1.f / nd;
+        const float nu = float(g.nul), mx = float(g.mix), gg = float(g.gain), inv = float(g.inv);
         const std::complex<float> jj(0.f, 1.f);
         for (int b = 0; b <= kN / 2; ++b) {
             const int m = (kN - b) % kN;
             const std::complex<float> zb = z[b], zm = std::conj(z[m]);
             const std::complex<float> xl = 0.5f * (zb + zm), xr = std::complex<float>(0.f, -0.5f) * (zb - zm);
-            const std::complex<float> fromL = xl * ic, fromR = xr * is;   // the source at the center, from the left / right channel
-            const std::complex<float> ql = xl + nR * (ct * fromL - xl) + nL * (ct * fromR - xl);
-            const std::complex<float> qr = xr + nR * (st * fromL - xr) + nL * (st * fromR - xr);
+            const std::complex<float> bx = (n0 * xl + n1 * xr) * ind;   // the box's sound with the null, before placing it
+            const std::complex<float> ql = xl + nu * (ct * bx - xl);
+            const std::complex<float> qr = xr + nu * (st * bx - xr);
             const float cin = (1.f - gg) * m_keep[size_t(b)];
             const std::complex<float> keptL = gg * xl + cin * ql, keptR = gg * xr + cin * qr;
             const std::complex<float> tl = keptL + inv * ((xl - cin * ql) - keptL), tr = keptR + inv * ((xr - cin * qr) - keptR);

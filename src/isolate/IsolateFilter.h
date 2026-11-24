@@ -57,6 +57,7 @@ struct Params {
     bool useStem = false;         // inside the box: the guitar stem instead of the mix
     bool stemMask = false;        // round 10: inside the box each bin keeps the guitar stem's share of it (needs the stem)
                                   // (iteration 2: a narrowed box applies it more strictly and steers a null; see below)
+    double nullPan = 9.0;         // iteration 3: the stereo position of a guitar to null (|nullPan| > 1 = none; see below)
     double edgeOct = 1.0 / 6.0;   // width of each band edge (octaves)
     bool fuller = false;          // "Fuller tone": an octave either side of the band kept at kFullerDb
     // "Keep harmonics": the notes kept by the band (their fundamental or an overtone is inside it)
@@ -86,8 +87,17 @@ inline constexpr double kFullerDb = -24.0;
 //    the box's sound from the other channel only, placed at the window's center: a guitar panned hard to the left-out side
 //    is nulled exactly, whatever it plays (two guitars panned apart, the common studio layout). Per bin and linear, so the
 //    measurements push every true part through the same operation. Glided like the rest; never with Hear removed.
+// Iteration 3: the null anywhere. Params::nullPan (the map's spot 1 when it finds a guitar panned to one position, SoloMap.h
+// "the lead rule") names the stereo position (as the map and the window measure it: (|R| - |L|) / (|R| + |L|)) of a guitar
+// to null; it applies while that position lies outside the stereo window by more than kNullOutside; otherwise (or without
+// it) the hard-side rule above. Per bin: n = the direction orthogonal to that position's (L, R) direction,
+// the box's sound = d (n . X) / (n . d), d = the stereo center's direction (the window center's for the hard-side rule),
+// |n . d| at least 0.2. Each bin keeps the plain stem share (squared, as any narrowed box): the share after the null
+// (|n . stem|^2 / |n . mix|^2) was measured too and isolated less (src/isolate/eval/results/stem_lead3_study.txt).
 inline constexpr double kStemNarrowPow = 2.0;
 inline constexpr double kNullPanMax = 0.9;
+inline constexpr double kNullOutside = 0.02;
+inline bool HasNullPan(double p) { return p >= -1.0 && p <= 1.0; }
 inline constexpr double kFullerOct = 1.0;           // skirt reach either side of the band
 inline constexpr double kFullerEdgeOct = 1.0 / 3.0;
 // "Keep harmonics": each partial is kept within +-kHarmCents (at least kHarmMinHz) around its frequency.
@@ -200,7 +210,9 @@ private:
     };
     struct Glide {
         double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0, inv = 0, smask = 0;
-        double narrow = 0, nullL = 0, nullR = 0;   // round 10 iteration 2 (stemMask only)
+        double narrow = 0;   // round 10 iteration 2 (stemMask only)
+        double nul = 0, nulA = 0, nulC = 0;   // iteration 3: how much the null steers (0..1), the nulled direction's angle (0 = left,
+                                              // pi/2 = right), the stereo position the box's sound is placed at
         bool harm = false;   // the glided harmonic table is non-zero somewhere
     };
     static constexpr int kSpecRing = 8, kOutRing = 16;
@@ -233,6 +245,7 @@ private:
     std::atomic<int64_t> m_setNs{0}, m_pickNs{0}, m_pickFrame{0};
     uint64_t m_seenSeq = 0;                   // audio thread
     std::atomic<double> m_lowHz{250}, m_highHz{3150}, m_amountDb{-40}, m_panLo{-1}, m_panHi{1}, m_edgeOct{1.0 / 6.0};
+    std::atomic<double> m_nullPan{9.0};   // iteration 3 (Params::nullPan)
     std::atomic<const AudioData*> m_stem{nullptr};
     std::atomic<int64_t> m_stemOffset{0};
     AudioDataPtr m_stemHold[2];

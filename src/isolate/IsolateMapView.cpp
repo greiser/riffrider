@@ -1080,7 +1080,7 @@ void MapView::paint(wxDC& dc)
                 const bool wider = m_owner->guideInfo(gi) && gi.hasWider;
                 // round 10: no "narrow on purpose, it can sound full" (a promise of tone the mix-only estimate cannot back)
                 const wxString t2[4] = {
-                    wider ? wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB); an octave wider lets the band back in (%+.0f dB)", s1.gainDb, kEstimateErrDb, gi.widerGainDb)
+                    wider ? wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB); an octave wider lets the band back in (%+.0f dB +-%.0f)", s1.gainDb, kEstimateErrDb, gi.widerGainDb, kEstimateErrDb)
                           : wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB); wider lets the band back in", s1.gainDb, kEstimateErrDb),
                     wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB)", s1.gainDb, kEstimateErrDb),
                     wxString::Format(": about %+.0f dB over the rest (estimate, +-%.0f dB)", s1.gainDb, kEstimateErrDb),

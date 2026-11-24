@@ -100,6 +100,7 @@ struct MapSpot {
     double gainDb = 0;     // estimated (the live readout's estimate, EstimateRegionGain), dB
     double keepDb = 0;     // estimated share of the loop's guitar kept, dB (the readout's)
     double selGainDb = 0, selKeepDb = 0;   // iteration 7: the same by the estimate the spots are chosen with
+    double nullPan = 9.0;  // round 10 iteration 3: the stereo position the filter nulls with this spot (Params::nullPan; > 1 = none)
 };
 
 struct SoloMap {
@@ -124,6 +125,8 @@ struct SoloMap {
     bool stemView = false;                // round 10: the map of the guitar stem itself (see above)
     std::vector<int> partOf;              // round 10, stem view: each cell's part (-1 = none), parts numbered by power
     std::string leadWhy;                  // round 10 iteration 2, stem view: why spot 1 is the likely lead (empty = the main part)
+    double leadNull = 9.0;                // iteration 3: the position spot 1 nulls (> 1 = none)
+    std::vector<double> panPlain, panInPhase;   // iteration 3, stem view: the stem's power over kSpotQ stereo steps (sum 1), plain / in phase
     bool done = false;
     double firstSeconds = 0, readySeconds = 0, seconds = 0;   // wall time to the energy map / the first highlight / finished
     double maxDb = -200.0;                // loudest cell (dB)
@@ -180,6 +183,9 @@ inline constexpr double kPartSaddle = 0.4;        // two peaks are two parts whe
 inline constexpr double kPartCoverQ = 0.90;       // a part's box: the cells with the middle 90 % of its power (by frequency and position)
 inline constexpr double kPartMinShare = 0.05;     // spots 2 and 3: a part with at least this share of the stem's power
 void FindPartSpots(SoloMap& m);
+struct MapRequest;
+// Iteration 3: spot 1 nulls a guitar panned to one position (see kLeadRidge* below); true when it replaced m.spots.
+bool FindLeadNull(const MapRequest& r, SoloMap& m, const std::atomic<bool>* cancel = nullptr);
 // Round 10 iteration 2, "the lead rule": when the stem holds two guitars apart, spot 1 is the likely LEAD and spot 2 the
 // other (FindLeadSplit, SoloMap.cpp): a guitar panned hard to one side (its two outermost rows hold kLeadEdgeShare of the
 // stem and kLeadEdgeRatio x the two rows next to them) makes spot 1 everything but that side (the window stopping
@@ -187,9 +193,25 @@ void FindPartSpots(SoloMap& m);
 // kLeadKeepDb of the window's stem; else two registers (two peaks of the stem's power over frequency, kLeadGapCols apart,
 // a valley kLeadValleyDb deep between them) make spot 1 the upper register (a lead usually plays above the rhythm).
 inline constexpr double kLeadEdgeShare = 0.03, kLeadEdgeRatio = 1.3, kLeadEdgeMargin = 0.88, kLeadKeepDb = -3.0;
-inline constexpr double kLeadOtherWidth = 0.32;     // spot 2 for a hard-panned guitar: the outermost 0.32 of that side
+inline constexpr double kLeadOtherWidth = 0.32;     // spot 2 for a panned guitar: 0.32 wide around its position
 inline constexpr double kLeadSmoothCols = 3.0, kLeadPeakDb = 12.0, kLeadValleyDb = 3.0;
 inline constexpr int kLeadGapCols = 12;
+// Iteration 3 (FindLeadNull, SoloMap.cpp; the i2 verifier's two-guitar mixes: a rhythm guitar panned to -0.75 was not seen,
+// and nulling a hard-right one left the separation's own leak of the band as the limit). The guitar panned to ONE position
+// is found from the stem's power over stereo position, kSpotQ steps, each bin-frame at its own position:
+//  - at a hard side: the 4 outermost steps of one side hold kLeadEdgeShare of the stem and kLeadEdgeRatio x the 4 next;
+//  - else a sharp ridge of in-phase power (each bin-frame weighted by its channels' phase agreement ^ kLeadCohPow, so a
+//    mono-panned guitar stands out of a stereo-wide one): 3 steps at least kLeadRidgeRatio x the 4 steps either side,
+//    holding kLeadRidgeCore of the in-phase power, at least kLeadRidgeCenter from the center, with at least
+//    kLeadRidgeOutside of the stem's power outside 7 steps around it (else it is the only guitar).
+// Spot 1 (the likely lead) then nulls that position (MapSpot::nullPan), its window stopping kLeadNullGap short of it, and
+// takes the band (low edge from kLeadLowHz, high from kLeadHighHz) with the most stem over the rest AFTER the null (each
+// bin-frame weighted by its stem share squared, as the filter applies it) that keeps at least kLeadEstKeepDb of the stem
+// after the null; spot 2 is the panned guitar, kLeadOtherWidth around its position.
+inline constexpr double kLeadRidgeRatio = 2.5, kLeadRidgeCore = 0.06, kLeadRidgeCenter = 0.2, kLeadRidgeOutside = 0.5;
+inline constexpr double kLeadCohPow = 16.0, kLeadNullGap = 0.12, kLeadEstKeepDb = -4.5;
+inline constexpr double kLeadLowHz[] = {20.0, 150.0, 200.0, 250.0, 300.0, 400.0, 500.0, 630.0, 800.0};
+inline constexpr double kLeadHighHz[] = {20000.0, 8000.0, 5000.0};
 // The no-model highlight as displayed (iteration 3): `share` stretched by its quantiles over m's visible cells.
 void StretchHighlight(const SoloMap& m, const std::vector<float>& share, std::vector<float>& out);
 

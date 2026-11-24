@@ -1127,7 +1127,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
                           "notes themselves, after a fit). Wider and fuller than Fit to the solo; less isolation.");
     m_playedBtn = new ui::Button(col, wxID_ANY, "Played notes", ui::Icon::None, ui::Button::Kind::Chip);
     m_playedBtn->SetToolTip("Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, "
-                            "named under the handles) and keeps the guitar best against the rest there, after a fit. "
+                            "named under the handles), after a fit. "
                             "Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the "
                             "notes' overtones.");
     m_fitText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
@@ -2100,6 +2100,7 @@ void IsolatePanel::maybeGuideBox()
         p.panHi = 1.0;
         p.stemMask = true;
         p.useStem = false;
+        p.nullPan = 9.0;
         p.on = true;
         m_guideApplying = true;
         setParams(p, false);
@@ -2725,9 +2726,10 @@ SoloMap IsolatePanel::buildMapNow()
     return m;
 }
 
-void IsolatePanel::setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist)
+void IsolatePanel::setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist, const double* nullPan)
 {
     Params p = m_p;
+    if (nullPan) p.nullPan = *nullPan;   // iteration 3: a spot sets (or clears) the null; a hand edit keeps it (IsolateFilter.h)
     p.lowHz = std::min(lowHz, highHz);
     p.highHz = std::max(lowHz, highHz);
     p.panLo = std::clamp(std::min(panLo, panHi), -1.0, 1.0);
@@ -2763,7 +2765,7 @@ bool IsolatePanel::applySpot(int i)
     const auto m = soloMap();
     if (!m || i < 0 || i >= int(m->spots.size())) return false;
     const MapSpot& sp = m->spots[size_t(i)];
-    setRegion(sp.lowHz, sp.highHz, sp.panLo, sp.panHi);
+    setRegion(sp.lowHz, sp.highHz, sp.panLo, sp.panHi, true, &sp.nullPan);   // iteration 3: and the guitar it nulls, if any
     if (m_guide) {   // iteration 4: box 1 was already the region (put on by the guidance): picking it ends the guidance too
         m_guide = false;
         m_guideOn = false;

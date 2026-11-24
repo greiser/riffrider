@@ -138,7 +138,7 @@ public:
     bool louder() const { return m_louder; }
     ui::Button* louderChip() const { return m_louderBtn; }
     // The region: band lowHz..highHz and stereo panLo..panHi (the whole width = no stereo window).
-    void setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist = true);
+    void setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist = true, const double* nullPan = nullptr);
     // Make the map's numbered spot i (0 = spot 1, the best guess) the region (a click on it, or keys 1 / 2 / 3).
     bool applySpot(int i);
     int selectedEdge() const { return m_selEdge; }   // 0 = low, 1 = high, 2 = left (top), 3 = right (bottom)
