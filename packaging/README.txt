@@ -92,32 +92,30 @@ Getting started
   stands out. Its map shows the loop by frequency (left to right) and stereo
   position (top = left, bottom = right).
   When the song has been split into stems (the Stems tab, once), opening
-  Isolate puts the guitar on from its stem: you hear the guitar on its own
-  and the rest of the band stays down ("Rest" sets how far). The map then
-  shows the guitar itself, and its numbered boxes are the guitar's parts.
-  When two guitars stand apart (one panned to a side, or one playing above
-  the other), 1 is the likely lead and 2 the other guitar: click a number
-  or drag a box to hear just that part; Backspace steps back to the whole
-  guitar. Box 1 then also cancels the guitar panned to the side, so it
-  drops away. A box you draw that leaves out one hard side of the stereo
-  image plays the guitar from the other channel, so a guitar panned hard to
-  the left-out side drops away. The readout says how much of the guitar
-  stem a box holds.
-  Without the stems the map shows the likely guitar in amber and puts box 1,
-  its best guess, on as soon as the map is ready ("Box 1 is on"). The panel
-  says plainly that a clean guitar needs the stems separated, with one
-  button, "Separate stems": it splits the song right there (or, the first
-  time, opens the Stems tab, where the model is downloaded once), and when
-  it is done Isolate switches to the guitar from its stem by itself, your
-  loop kept. Without the stems a box keeps everything in its range, the band
-  too; the numbers on the panel and in the readout are estimates of how much
-  it isolates and can be about 4 dB off. You can also drag a box on the map;
-  you hear it live while dragging. If you widen box 1 (or a box you picked
-  or drew) so far that it lets the band back in, the map says so at once;
-  "Step back" (or Backspace) returns to that box, "Keep wider" keeps your
-  wider box. "Presets, Hz" shows the presets and the Low / High fields
-  instead of the suggestion. "Bigger map" enlarges the map, and "Hear
-  removed" plays only what the box takes away.
+  Isolate plays the whole guitar from its separated stem: press Play and you
+  hear the guitar with the rest of the band turned down ("Rest" sets how
+  far). Nothing needs clicking first. The map then shows the separated
+  guitar itself. Drag a box on it to narrow the guitar to the frequencies
+  and the part of the stereo image you choose; the readout says how much of
+  the separated guitar your box keeps. Backspace ("Step back") returns to
+  the whole guitar. A drag that starts on the top or bottom edge of a box
+  as wide as the map moves that edge up or down (it stops before the box
+  would lose most of the guitar) and draws a new box when it also goes
+  sideways.
+  Without the stems the map shows the built-in analysis's guess of the
+  guitar in amber and puts box 1, a guess from the mix alone, on as soon as
+  the map is ready ("Box 1 is on"). A box then keeps everything in its
+  range, the band too. The panel says plainly that a clean guitar needs the
+  stems separated, with one button, "Separate stems": it splits the song
+  right there (or, the first time, opens the Stems tab, where the model is
+  downloaded once), and when it is done Isolate switches to the whole guitar
+  from its stem by itself, your loop kept. You can also drag a box on the
+  map; you hear it live while dragging. If you widen box 1 (or a box you
+  picked or drew) a lot, the map says so at once; "Step back" (or
+  Backspace) returns to that box, "Keep wider" keeps your wider box.
+  "Presets, Hz" shows the presets and the Low / High fields instead of the
+  suggestion. "Bigger map" enlarges the map, and "Hear removed" plays only
+  what the box takes away.
 - "Fit to the solo" picks a band from the current loop, "Played notes" puts
   the band on the notes the guitar plays, and "Keep harmonics" also keeps
   the kept notes' other harmonics.
@@ -153,21 +151,16 @@ Known limitations in this beta:
 - "Fit to the solo" is a little stronger after the song has been split into
   stems once. On some songs it picks a narrow, thin-sounding band of
   overtones; use "Played notes" or drag the band's handles instead.
-- Without the stems, the isolation map's numbers (the readout, box 1's
-  description and the widening warning) are estimates and can be off by
-  several dB, and a box cannot keep the guitar apart from the other parts
-  playing in its range: split the song into stems for a clean guitar. The
-  warning can show for a wider box that in fact sounds about as isolated,
-  and on a few songs it misses a small widening that does let the band
-  back in.
+- Without the stems, box 1 and the amber on the map are guesses from the
+  mix, and a box cannot keep the guitar apart from the other parts playing
+  in its range: split the song into stems for a clean guitar. The widening
+  note is based on that guess too: it can show for a wider box that in fact
+  sounds about as isolated, and on a few songs it misses a small widening.
 - With the stems, the guitar is only as clean as the separation: a little of
-  the band can remain, and two guitars that play in the same register and
-  the same place in the stereo image cannot be told apart by a box. Box 1
-  as "the likely lead" is a guess from where the guitars sit (a lead
-  usually plays above a rhythm guitar or away from a panned one); if it
-  picks the other guitar, click 2. Box 1 may start above the guitar's
-  lowest notes, where the most of the band comes through with it.
-
+  the band can remain, and the separated stem holds every guitar in the
+  song; a box narrows it by frequency and stereo position only, so guitars
+  that play in the same register and the same place in the stereo image
+  cannot be told apart.
 
 Licenses
 --------

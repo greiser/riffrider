@@ -1,0 +1,12 @@
+{
+ "frames": 396900,
+ "edge_clicks": 0,
+ "hf_bursts": 0,
+ "clicks": 0,
+ "edge_worst_ratio": 0.6855094393824106,
+ "edge_first": [],
+ "hf_first": [],
+ "dry": "C:\\dev\\git\\riffrider-wt\\iso-trim-work\\isocheck\\click-jumps-100-dry.wav",
+ "processed": "C:\\dev\\git\\riffrider-wt\\iso-trim-work\\isocheck\\click-jumps-100-sweep.wav",
+ "injected": false
+}

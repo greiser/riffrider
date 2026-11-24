@@ -27,6 +27,9 @@ const ui::Rgb kSpotGlow{255, 226, 150};    // iteration 4: the light inside the 
 constexpr float kSpotLit1 = 1.75f, kSpotLit = 1.35f;   // iteration 4: brightness inside spot 1 / spots 2, 3
 constexpr int kSpotVeil = 125;             // iteration 4: the veil outside the spots while no region is drawn (alpha)
 constexpr double kMinPanW = 0.08;          // the region is at least one map row high
+constexpr int kBorderSidePx = 12;          // round 11: a drag from the map's border edge draws a new box past this sideways (DIP)
+constexpr double kBorderMinKeepDb = -7.0;  // round 11: ... and, moving the stereo edge in the stem state, keeps this much of the
+                                           // separated guitar through the box's mask (SoloMap.h StemBoxKeptDb)
 constexpr double kSpotSt = 1.0;        // listening spot: +-1 semitone ...
 constexpr double kSpotPan = 0.12;      // ... and +-0.12 in stereo position around the pointer
 wxColour A(ui::Rgb c, int alpha) { return ui::C(c, alpha); }
@@ -41,14 +44,10 @@ wxColour A(ui::Rgb c, int alpha) { return ui::C(c, alpha); }
 // better), so nothing here says a box keeps the tone or shows the guitar kept from that estimate; a clean guitar needs the
 // stems (the panel says so and offers the separation). With the stems the readout says how much of the separated guitar a
 // box keeps, measured on the stem.
-constexpr double kWideDb = 3.0, kGoodGainDb = 6.0;
+// Round 11 ("iso-trim"): no verdict from the mix-only estimate at all (JudgeBox is gone): on the 13 eval excerpts and the
+// 29 dev windows it was off by more than the error it stated, so the readout gives the box's range, a fact, and nothing
+// it cannot back.
 struct Verdict { const char* text; ui::Rgb color; };
-Verdict JudgeBox(double gainDb)
-{
-    if (gainDb < kWideDb) return {"wide: little isolation, tighten it around the bright amber", ui::pal::solo};
-    if (gainDb >= kGoodGainDb) return {"isolates: hear it", ui::pal::accentHi};
-    return {"some isolation: tighten it to isolate more", ui::pal::text};
-}
 int KeepPct(double keepDb) { return int(std::lround(100.0 * std::pow(10.0, std::min(0.0, keepDb) / 10.0))); }
 } // namespace
 
@@ -70,19 +69,19 @@ MapView::MapView(IsolatePanel* owner, wxWindow* parent) : wxWindow(parent, wxID_
     });
     Bind(wxEVT_SET_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
     Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
-    SetToolTip("Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud; "
-               "amber = likely guitar (the built-in analysis, an estimate). The numbered boxes are where the guitar sounds most alone by "
-               "that estimate (1 = the best guess): click a number (or press 1, 2, 3) to keep just that box; a wider box lets the band "
-               "back in. Without the song's stems a box keeps everything in its range, the band too: Separate stems splits the song, "
-               "and then the map is the guitar itself, its numbers the guitar's parts (with two guitars apart: 1 the likely lead, 2 the other), "
-               "and a box narrows the guitar "
-               "to one part. Drag your own box; drag its edges "
-               "or drag inside it to move it (Ctrl+drag: a new box) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then "
-               "Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge "
-               "(Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. "
-               "While you draw or resize a box the readout next to it estimates how much it isolates (it can be 4 dB off; with the "
-               "stems: how much of the separated guitar it keeps). When a box is widened so far that it lets the band back in, the map "
-               "says so at once and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.");
+    // round 11 ("iso-trim"): one tip for every state, no part names and no numbers from the mix-only estimate
+    SetToolTip("Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. "
+               "With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw "
+               "narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). "
+               "Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are "
+               "places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: "
+               "Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new "
+               "box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and "
+               "draws a new box when it goes sideways too) (Snap puts the frequency "
+               "edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 "
+               "cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button "
+               "(or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and "
+               "offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.");
 }
 
 wxRect MapView::plot() const
@@ -228,10 +227,35 @@ void MapView::onDown(wxMouseEvent& e)
     m_drag = m_pendingSpot >= 0 ? Drag::New : hit(x, y);
     // Inside a region that spans the whole stereo width (a plain band, e.g. a preset or a fit), or with
     // Ctrl held, a drag draws a new region; inside a narrower one it moves it.
+    m_newFromBorder = false;
+    m_borderEdge = Drag::None;
     {
         const Params& p = m_owner->params();
         const bool fullWidth = !p.panOn || (p.panLo <= -1.0 && p.panHi >= 1.0);
         if (m_drag == Drag::None || (m_drag == Drag::Move && (fullWidth || e.ControlDown()))) m_drag = Drag::New;
+        // Round 11 ("iso-trim"): on a box as wide as the map its top and bottom edges ARE the map's border (the L and R rows).
+        // A drag that started there took the stereo edge along and, dragged down (or up) past most of the map, left a sliver
+        // of the stereo field: the round 10 verifier drew boxes from the L row and silenced the guitar. Now that drag moves
+        // the stereo edge only while it goes up or down (in the stem state the edge stops before the box would hold less
+        // than kBorderMinKeepDb of the separated guitar through its mask), and draws a new box from the press point as soon
+        // as it moves sideways off the border's row, as a press anywhere else inside that box does. A frequency edge that is not at the map's border keeps
+        // its corner (Low / High).
+        if (fullWidth) {
+            const wxRect pr = plot();
+            const bool lowAtBorder = xOf(p.lowHz) <= pr.x + 1, highAtBorder = xOf(p.highHz) >= pr.GetRight() - 1;
+            switch (m_drag) {
+            case Drag::PanLo: case Drag::PanHi: m_borderEdge = m_drag; break;
+            case Drag::LowPanLo: case Drag::HighPanLo:
+                if ((m_drag == Drag::LowPanLo && lowAtBorder) || (m_drag == Drag::HighPanLo && highAtBorder)) m_borderEdge = m_drag = Drag::PanLo;
+                else m_drag = m_drag == Drag::LowPanLo ? Drag::Low : Drag::High;
+                break;
+            case Drag::LowPanHi: case Drag::HighPanHi:
+                if ((m_drag == Drag::LowPanHi && lowAtBorder) || (m_drag == Drag::HighPanHi && highAtBorder)) m_borderEdge = m_drag = Drag::PanHi;
+                else m_drag = m_drag == Drag::LowPanHi ? Drag::Low : Drag::High;
+                break;
+            default: break;
+            }
+        }
     }
     m_lastDrag = m_drag;
     region(m_downLo, m_downHi, m_downPl, m_downPh);
@@ -289,6 +313,13 @@ void MapView::onMotion(wxMouseEvent& e)
         if (std::abs(e.GetX() - m_downX) <= tol && std::abs(e.GetY() - m_downY) <= tol) return;
         m_pendingSpot = -1;
     }
+    // round 11: a drag from the map's border edge turns into a new box once it moves sideways and off the border's row (a drag
+    // along the border row keeps moving that edge, i.e. leaves the stereo width as it is)
+    if (m_borderEdge != Drag::None && m_drag == m_borderEdge && std::abs(e.GetX() - m_downX) > FromDIP(kBorderSidePx) &&
+        std::abs(e.GetY() - m_downY) >= std::max(double(FromDIP(6)), plot().height / double(kMapRows))) {   // sideways AND off the border row
+        m_drag = m_lastDrag = Drag::New;
+        m_newFromBorder = true;
+    }
     const bool snap = m_owner->snap() && !e.ShiftDown();
     auto at = [&](double hz) { return snap ? SnapToNote(hz) : hz; };
     const double minRatio = std::exp2(1.0 / 12.0) / (snap ? 1.0001 : 1.0);
@@ -303,6 +334,9 @@ void MapView::onMotion(wxMouseEvent& e)
         pl = std::min(p0, pan);
         ph = std::max(p0, pan);
         if (ph - pl < kMinPanW) { const double c = 0.5 * (pl + ph); pl = std::max(-1.0, c - kMinPanW / 2); ph = std::min(1.0, pl + kMinPanW); }
+        // round 11: a new box started on the map's border (a full-width box's edge) that has not left that row is a band
+        // over the whole stereo width, not a sliver along the border
+        if (m_newFromBorder && std::abs(e.GetY() - m_downY) < std::max(double(FromDIP(6)), plot().height / double(kMapRows))) { pl = -1.0; ph = 1.0; }
         break;
     }
     case Drag::Move: {
@@ -327,6 +361,35 @@ void MapView::onMotion(wxMouseEvent& e)
     const wxRect pr = plot();
     if (e.GetY() <= pr.y + 1) pl = -1.0;
     if (e.GetY() >= pr.GetBottom() - 1) ph = 1.0;
+    // round 11: the border's stereo edge in the stem state stops before the box keeps less than kBorderMinKeepDb of the
+    // separated guitar (measured on the stem view, as the readout's share): moving the L or R edge never silences the guitar
+    if (m_borderEdge != Drag::None && m_drag == m_borderEdge && m_owner->stemState()) {
+        const auto map = m_owner->soloMap();
+        if (map && map->stemView && map->done) {
+            const bool top = m_drag == Drag::PanLo;
+            // measured on a window that much narrower on the moving side: the filter's soft edge (kPanEdge) reaches half
+            // its width inside the window and the map's stereo steps are 2 / kSpotQ wide (a guitar in the middle sits on a
+            // step's edge: without the margin the edge stopped at 0.04 and the filter still took a centered guitar out)
+            const double margin = 0.5 * kPanEdge + 2.0 / kSpotQ;
+            auto keeps = [&](double v) {
+                double k = -200.0;
+                const double w = top ? std::min(v + margin, ph - 0.01) : std::max(v - margin, pl + 0.01);
+                if (!StemBoxKeptDb(*map, lo, hi, top ? w : pl, top ? ph : w, k)) return 0.0;
+                return k;
+            };
+            const double from = top ? m_downPl : m_downPh, to = top ? pl : ph;
+            const double floorDb = std::min(kBorderMinKeepDb, keeps(from + 1e-3 * (to - from)));   // never above where it starts
+            if (keeps(to) < floorDb) {
+                double a = 0.0, b = 1.0;   // a keeps enough, b does not
+                for (int i = 0; i < 24; ++i) {
+                    const double m = 0.5 * (a + b);
+                    if (keeps(from + m * (to - from)) >= floorDb) a = m;
+                    else b = m;
+                }
+                (top ? pl : ph) = from + a * (to - from);
+            }
+        }
+    }
     m_owner->setRegion(lo, hi, pl, ph, false);
 }
 
@@ -717,13 +780,15 @@ void MapView::paint(wxDC& dc)
             region(rlo, rhi, rpl, rph);
             const bool whole = xOf(rlo) <= pr.x && xOf(rhi) >= pr.GetRight() && rpl <= -1.0 && rph >= 1.0;
             if (!whole && !m_owner->guiding() && map && EstimateRegionGain(*map, rlo, rhi, rpl, rph, gdb, &kdb)) {
-                const Verdict v = map->stemView ? Verdict{"", ui::pal::accentHi} : JudgeBox(gdb);
+                const Verdict v = map->stemView ? Verdict{"", ui::pal::accentHi} : Verdict{"", ui::pal::text2};
                 gc->SetFont(small, ui::C(m_owner->widenWarning() ? ui::pal::danger : v.color));   // round 9: red while it lets the band back in
-                // round 10: no guitar kept from the mix-only estimate; with the stems the share of the separated guitar
-                const wxString tv[3] = {map->stemView ? wxString::Format("This box holds %d%% of the guitar stem (measured on the stem)", KeepPct(kdb))
-                                                      : wxString::Format("This box: about %+.0f dB guitar over the rest (estimate, +-%.0f dB)", gdb, kEstimateErrDb),
-                                        map->stemView ? wxString::Format("Box holds %d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("Box: about %+.0f dB (estimate, +-%.0f dB)", gdb, kEstimateErrDb),
-                                        map->stemView ? wxString::Format("Box: %d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("Box: %+.0f dB +-%.0f", gdb, kEstimateErrDb)};
+                if (map->stemView) StemBoxKeptDb(*map, rlo, rhi, rpl, rph, kdb);   // round 11: what the box's mask keeps of the stem
+                // round 10: no guitar kept from the mix-only estimate; with the stems the share of the separated guitar.
+                // Round 11: no number from the mix-only estimate at all (it was off by more than the error it stated)
+                const wxString tv[3] = {map->stemView ? wxString::Format("This box keeps %d%% of the separated guitar (measured on the stem)", KeepPct(kdb))
+                                                      : wxString("Without the stems this box keeps all of the mix in its range"),
+                                        map->stemView ? wxString::Format("Box keeps %d%% of the separated guitar", KeepPct(kdb)) : wxString("This box keeps all of the mix in its range"),
+                                        map->stemView ? wxString::Format("Box: %d%% of the separated guitar", KeepPct(kdb)) : wxString("Keeps the mix in its range")};
                 wxString t = tv[0];
                 double rw, rh;
                 gc->GetTextExtent(t, &rw, &rh);
@@ -743,7 +808,7 @@ void MapView::paint(wxDC& dc)
         }
         wxString leg;
         if (map && map->stemView) leg = "the guitar, from its stem";   // round 10
-        else if (map && !map->highlight.empty()) leg = map->source == "guitar stem" ? "likely guitar (guitar stem)" : "likely guitar (built-in analysis)";
+        else if (map && !map->highlight.empty()) leg = map->source == "guitar stem" ? "guitar (from its stem)" : "guessed guitar (built-in analysis)";   // round 11: no "likely"
         else if (map) leg = "finding the guitar...";
         if (!leg.empty()) {
             double lw, lh;
@@ -762,15 +827,13 @@ void MapView::paint(wxDC& dc)
                 const bool sv = map->stemView;
                 const wxString nums = map->spots.size() == 1 ? (sv ? "box 1" : "lit box 1") : map->spots.size() == 2 ? (sv ? "boxes 1 2" : "lit boxes 1 2")
                                                                                                                         : (sv ? "boxes 1 2 3" : "lit boxes 1 2 3");
-                // round 10: no "use it as it is, narrow on purpose" (it promised a full sound the mix-only estimate cannot back)
-                wxString sl = sv ? (map->spots.size() == 1 ? nums + " = the guitar's main part"
-                                                 : !map->leadWhy.empty() ? nums + " = two guitars: 1 the likely lead, 2 the other"
-                                                                         : nums + " = the guitar's parts, 1 the loudest")
-                                 : nums + " = where the guitar sounds most alone (estimate)";
+                // round 10: no "use it as it is, narrow on purpose" (it promised a full sound the mix-only estimate cannot back).
+                // Round 11: the stem view has no spots; without the stems the spots are places to try, a guess from the mix
+                wxString sl = nums + " = places to try first (a guess from the mix)";
                 double sw, sh;
                 gc->GetTextExtent(sl, &sw, &sh);
                 if (x + FromDIP(14) + sw > limit) {
-                    sl = sv ? (!map->leadWhy.empty() ? nums + " = 1 likely lead, 2 other" : nums + " = its parts") : nums + " = guitar most alone";
+                    sl = nums + " = places to try (a guess)";
                     gc->GetTextExtent(sl, &sw, &sh);
                 }
                 if (x + FromDIP(14) + sw > limit) {
@@ -977,7 +1040,9 @@ void MapView::paint(wxDC& dc)
             // Round 9 iteration 3: "start here" again (iterations 1-2 said "use as is"; its other glyphs changed the map's
             // pixels under the caption and so its measured pixel AUC). The guidance card beside the map says to use box 1
             // as it is, with its edges and a button.
-            const wxString cap = map->stemView ? (!map->leadWhy.empty() ? "likely lead" : map->spots.size() >= 2 ? "loudest part" : "main part") : "start here";   // round 10: the stem view's spots are parts
+            // round 11: only without the stems (the stem view has no spots): "a guess", not "start here" (the card's first
+            // line, a clean guitar needs the stems, with the separation control, is where to start)
+            const wxString cap = "a guess";
             gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
             double cw, chh;
             gc->GetTextExtent(cap, &cw, &chh);
@@ -1048,26 +1113,7 @@ void MapView::paint(wxDC& dc)
             drawText(gc.get(), cap, tx, ty);
             // Iteration 5: the readout for box 1 on the line above the plot (where a drawn box's edge tags go), so a fresh
             // load says what box 1 does before anything is drawn. Iteration 6: with the box's edges (notes and Hz, stereo).
-            if (guide && map->stemView) {
-                // round 10: the whole guitar is on from its stem; the numbers are its parts
-                const bool onNow = m_owner->stemState() && on;
-                const wxString part = !map->leadWhy.empty() ? "the likely lead" : map->spots.size() >= 2 ? "its loudest part" : "its main part";
-                const wxString t[4] = {
-                    onNow ? "The whole guitar is on, from its stem: click 1 for " + part + ", or drag a box to narrow it"
-                          : "The guitar from its stem: click 1 for " + part + ", or drag a box to narrow it",
-                    onNow ? "The whole guitar is on, from its stem: click 1 for " + part : "The guitar from its stem: click 1 for " + part,
-                    wxString("The whole guitar, from its stem"), wxString("From its stem")};
-                gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::accentHi));
-                for (int k = 0; k < 4; ++k) {
-                    double rw, rh;
-                    gc->GetTextExtent(t[k], &rw, &rh);
-                    if (rw <= pr.width + FromDIP(24) || k == 3) {
-                        drawText(gc.get(), t[k], pr.x - FromDIP(20), pr.y - FromDIP(19));
-                        break;
-                    }
-                }
-            } else if (guide) {
-                const Verdict v = JudgeBox(s1.gainDb);
+            if (guide && !map->stemView) {
                 const std::string panTxt = s1.panLo <= -1.0 && s1.panHi >= 1.0 ? std::string("full width") : FormatPan(s1.panLo) + " to " + FormatPan(s1.panHi);
                 const std::string edges = NoteName(s1.lowHz) + " - " + NoteName(s1.highHz) + " (" + FormatHz(s1.lowHz) + " - " + FormatHz(s1.highHz) + "), " + panTxt;
                 // Round 9: it says to use box 1 as it is (narrow on purpose) and, when it is so, what an octave wider costs.
@@ -1076,16 +1122,12 @@ void MapView::paint(wxDC& dc)
                 // narrow box can sound full, and what an octave wider costs.
                 const bool boxOn = m_owner->guideBoxOn() && on;
                 const wxString t1 = wxString::FromUTF8((boxOn ? "Box 1 is on: " : "Box 1: ") + edges);
-                IsolatePanel::GuideInfo gi;
-                const bool wider = m_owner->guideInfo(gi) && gi.hasWider;
-                // round 10: no "narrow on purpose, it can sound full" (a promise of tone the mix-only estimate cannot back)
-                const wxString t2[4] = {
-                    wider ? wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB); an octave wider lets the band back in (%+.0f dB +-%.0f)", s1.gainDb, kEstimateErrDb, gi.widerGainDb, kEstimateErrDb)
-                          : wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB); wider lets the band back in", s1.gainDb, kEstimateErrDb),
-                    wxString::Format(": about %+.0f dB guitar over the rest (estimate, +-%.0f dB)", s1.gainDb, kEstimateErrDb),
-                    wxString::Format(": about %+.0f dB over the rest (estimate, +-%.0f dB)", s1.gainDb, kEstimateErrDb),
-                    wxString::Format(": %+.0f dB +-%.0f (estimate)", s1.gainDb, kEstimateErrDb)};
-                gc->SetFont(ui::Font(ui::Type::Small), ui::C(v.color));
+                // round 10: no "narrow on purpose, it can sound full" (a promise of tone the mix-only estimate cannot back).
+                // Round 11: no isolation number either (the estimate was off by more than the error it stated)
+                const wxString t2[4] = {": a guess from the mix; without the stems it keeps the band in its range too",
+                                        ": a guess from the mix; it keeps the band in its range too", ": a guess from the mix",
+                                        wxString()};
+                gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text));
                 for (int k = 0; k < 4; ++k) {
                     double rw, rh;
                     gc->GetTextExtent(t1 + t2[k], &rw, &rh);
@@ -1100,9 +1142,12 @@ void MapView::paint(wxDC& dc)
     // Iteration 6: until the spots are found (they come with the finished map, about a second) the guidance line says so;
     // when no box keeps the tone and isolates, it says what to do instead.
     if (guide && map && !map->highlight.empty() && map->spots.empty()) {
-        const wxString t = map->done ? (map->stemView ? "The guitar from its stem: drag a box to narrow it to one part"
-                                                      : "No box here isolates the guitar well: drag your own box around the brightest amber")
-                                     : "Finding the boxes where the guitar sounds most alone...";
+        // round 11: the stem view never has spots: say plainly what plays
+        const bool onNow = m_owner->stemState() && on;
+        const wxString t = map->done ? (map->stemView ? (onNow ? "You hear the whole guitar, from its separated stem: drag a box to narrow it"
+                                                               : "The guitar from its separated stem: switch On to hear it, drag a box to narrow it")
+                                                      : "No box to suggest here: drag your own box around the brightest amber")
+                                     : "Finding boxes to try...";
         gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text2));
         drawText(gc.get(), t, pr.x - FromDIP(20), pr.y - FromDIP(19));
     }
@@ -1241,28 +1286,32 @@ void MapView::paint(wxDC& dc)
     if ((dragging || m_forceReadout) && !full && map) {
         double gdb = 0, kdb = 0;
         if (EstimateRegionGain(*map, lo, hi, pl, ph, gdb, &kdb)) {
-            Verdict v = map->stemView ? Verdict{"", ui::pal::accentHi} : JudgeBox(gdb);
-            if (warn) v = {"wider lets the band back in: Backspace steps back", ui::pal::danger};
+            // round 11: no verdict from the mix-only estimate (it was off by more than the error it stated)
+            Verdict v = map->stemView ? Verdict{"", ui::pal::accentHi} : Verdict{"all of the mix in this range plays", ui::pal::text};
+            if (map->stemView) StemBoxKeptDb(*map, lo, hi, pl, ph, kdb);   // round 11: what the box's mask keeps of the stem
+            if (warn) v = {"wider than the box before: Backspace steps back", ui::pal::danger};
             // Iteration 8: the full callout (four lines) where it has a free place; when it has none (a small map, a
             // box over most of the plot) the compact one (two lines), so it shares space with neither the box nor a spot.
             const wxString verdict = wxString::FromUTF8(v.text);
             const std::string vs = v.text;
             const wxString shortV = wxString::FromUTF8(vs.substr(0, vs.find(':')));
-            const wxString source = map->source == "guitar stem" ? "estimate from the guitar stem" : "estimate from the built-in analysis";
-            // round 10: the mix-only readout gives the isolation with its error and no guitar kept; the stem view the share of
-            // the separated guitar the box keeps (measured on the stem)
+            // round 10: the stem view gives the share of the separated guitar the box holds (measured on the stem). Round 11:
+            // the mix-only readout gives the box's range and no number (the estimate was off by more than the error it stated)
+            const std::string panTxt = pl <= -1.0 && ph >= 1.0 ? std::string("full stereo width") : "stereo " + FormatPan(pl) + " to " + FormatPan(ph);
+            const wxString range = wxString::FromUTF8(FormatHz(lo) + " - " + FormatHz(hi)), rangeP = wxString::FromUTF8(panTxt);
+            const wxString source = "a clean guitar needs the stems";
             Form forms[2] = {
-                {{wxString::Format("about %+.0f dB +-%.0f guitar over the rest", gdb, kEstimateErrDb), wxString::Format("an estimate: it can be %.0f dB off", kEstimateErrDb), verdict, source}, 4},
-                {{wxString::Format("%+.0f dB +-%.0f (estimate)", gdb, kEstimateErrDb), shortV}, 2}};
+                {{range, rangeP, verdict, source}, 4},
+                {{range, shortV}, 2}};
             if (map->stemView) {
-                forms[0] = {{wxString::Format("holds %d%% of the guitar stem", KeepPct(kdb)), "measured on the separated guitar", "the band stays down"}, 3};
-                forms[1] = {{wxString::Format("holds %d%% of the guitar stem", KeepPct(kdb))}, 1};
+                forms[0] = {{wxString::Format("keeps %d%% of the separated guitar", KeepPct(kdb)), "measured on the stem, through this box", "the band stays down"}, 3};
+                forms[1] = {{wxString::Format("keeps %d%% of the separated guitar", KeepPct(kdb))}, 1};
             }
-            if (warn) {   // round 9: the box before's numbers, to compare
-                forms[0].l[3] = wxString::Format("%s: %+.0f dB +-%.0f (estimate)", refName, ref.gainDb, kEstimateErrDb);
+            if (warn) {   // round 9: the box before, to compare (round 11: by name, no estimate)
+                forms[0].l[3] = "more of the mix comes in than with " + refName;
                 forms[0].l[4] = source;
                 forms[0].n = 5;
-                forms[1].l[1] = wxString::Format("lets the band back in (was %+.0f dB; +-%.0f)", ref.gainDb, kEstimateErrDb);
+                forms[1].l[1] = "wider than " + refName + ": more of the mix";
             }
             int fi = 0;
             double lh[2][5] = {};
@@ -1282,14 +1331,14 @@ void MapView::paint(wxDC& dc)
                 const double bw = pr.GetRight() + FromDIP(40) - FromDIP(2) - bx, pad = FromDIP(6);
                 const bool sv = map->stemView;
                 const wxString texts[4] = {
-                    warn ? wxString::Format("Wider lets the band back in: %+.0f dB guitar over the rest (%s %+.0f; estimates, +-%.0f dB): Backspace steps back", gdb, refName, ref.gainDb, kEstimateErrDb)
-                    : sv ? wxString::Format("This box holds %d%% of the guitar stem (measured on the stem)", KeepPct(kdb))
-                         : wxString::Format("This box: about %+.0f dB guitar over the rest (estimate, +-%.0f dB): %s", gdb, kEstimateErrDb, shortV),
-                    warn ? wxString::Format("Wider lets the band back in: %+.0f dB (%s %+.0f; +-%.0f), Backspace steps back", gdb, refName, ref.gainDb, kEstimateErrDb)
-                    : sv ? wxString::Format("This box holds %d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("This box: about %+.0f dB (estimate, +-%.0f): %s", gdb, kEstimateErrDb, shortV),
-                    warn ? wxString::Format("Lets the band back in: %+.0f dB (was %+.0f; +-%.0f)", gdb, ref.gainDb, kEstimateErrDb)
-                    : sv ? wxString::Format("Holds %d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("This box: %+.0f dB +-%.0f (estimate)", gdb, kEstimateErrDb),
-                    warn ? wxString("Lets the band back in") : sv ? wxString::Format("%d%% of the guitar stem", KeepPct(kdb)) : wxString::Format("%+.0f dB +-%.0f", gdb, kEstimateErrDb)};
+                    warn ? "Wider than " + refName + ": more of the mix comes in. Backspace steps back"
+                    : sv ? wxString::Format("This box keeps %d%% of the separated guitar (measured on the stem)", KeepPct(kdb))
+                         : "This box: " + range + ", " + rangeP + ": all of the mix in it plays",
+                    warn ? "Wider than " + refName + ": Backspace steps back"
+                    : sv ? wxString::Format("This box keeps %d%% of the separated guitar", KeepPct(kdb)) : "This box: " + range + ", " + rangeP,
+                    warn ? "Wider than " + refName
+                    : sv ? wxString::Format("Keeps %d%% of the separated guitar", KeepPct(kdb)) : "This box: " + range,
+                    warn ? wxString("Wider than before") : sv ? wxString::Format("%d%% of the separated guitar", KeepPct(kdb)) : range};
                 wxString t = texts[3];
                 gc->SetFont(sm, ui::C(v.color));
                 for (const wxString& tv : texts) {
@@ -1335,9 +1384,9 @@ void MapView::paint(wxDC& dc)
         const double bpx = FromDIP(9), bpy = FromDIP(3), bgap = FromDIP(6);
         const double btnW1 = bw1 + 2 * bpx, btnW2 = bw2 + 2 * bpx, btnH = std::max(bh1, bh2) + 2 * bpy;
         Form forms[2] = {
-            {{"Wider lets the band back in", wxString::Format("%+.0f dB guitar over the rest (%s %+.0f; +-%.0f)", wgNow, refName, ref.gainDb, kEstimateErrDb),
-              wxString::Format("estimates, can be %.0f dB off", kEstimateErrDb)}, 3},
-            {{wxString::Format("Lets the band back in: %+.0f dB (was %+.0f; +-%.0f)", wgNow, ref.gainDb, kEstimateErrDb)}, 1}};
+            // round 11: by name, no estimate (the mix-only numbers were off by more than the error they stated)
+            {{"Wider than " + refName, "more of the mix comes in", "Step back returns to " + refName}, 3},
+            {{"Wider than " + refName + ": more of the mix"}, 1}};
         int fi = 0;
         double lh[2][5] = {};
         const double pads[2] = {double(FromDIP(8)), double(FromDIP(6))};
@@ -1359,9 +1408,9 @@ void MapView::paint(wxDC& dc)
             const double bbh = bh - FromDIP(4);   // the buttons fit the row (above the edge tags)
             const double bw = pr.GetRight() + FromDIP(40) - FromDIP(2) - bx, pad = FromDIP(6);
             const wxString texts[4] = {
-                wxString::Format("Wider lets the band back in: %+.0f dB guitar over the rest (%s %+.0f; estimates, +-%.0f dB)", wgNow, refName, ref.gainDb, kEstimateErrDb),
-                wxString::Format("Wider lets the band back in: %+.0f dB (%s %+.0f; +-%.0f)", wgNow, refName, ref.gainDb, kEstimateErrDb),
-                wxString::Format("Lets the band back in: %+.0f dB (was %+.0f; +-%.0f)", wgNow, ref.gainDb, kEstimateErrDb), wxString("Lets the band back in")};
+                "Wider than " + refName + ": more of the mix comes in (Step back returns to it)",
+                "Wider than " + refName + ": more of the mix comes in",
+                "Wider than " + refName, wxString("Wider than before")};
             wxString t = texts[3];
             for (const wxString& v : texts) {
                 double tw, th;

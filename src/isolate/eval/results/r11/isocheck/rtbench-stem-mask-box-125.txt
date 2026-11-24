@@ -1,0 +1,25 @@
+﻿[riffrider] settings: private file C:\dev\git\riffrider-wt\iso-trim-work\isocheck\run-settings-70.ini
+[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
+[riffrider] loop: restored 0 sections for this song
+[riffrider] library: added C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav (song 1)
+[riffrider] loaded C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav: 25.00 s, 1102500 frames, decode 6 ms
+[riffrider] stretch: rubberband-r3 speed 1.250 pitch +0.00 st (engine=rb3,channels=together,formant=on,window=standard,limiter=on,release=3000,ceiling=-1.0,transients=restore,tdom=-3.0,bypass=on), latency 93.2 ms
+[riffrider] loop: analysis 0.05 s: 72.5 BPM (onset cal +20.5 ms), 31 beats, 8 bars, 0 auto sections
+[riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.000)
+[riffrider] loop: on A=0 B=1102500 frames (0.000000..25.000000 s, 1102500 frames), xfade 353 frames, count-in 0 beats, speed-up off
+[riffrider] stems: sha256 0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1 (55 ms)
+[riffrider] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1\bs_roformer_sw (bs_roformer_sw, 6 stems)
+[riffrider] stems: loaded 2 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1\bs_roformer_sw in 42 ms (timeline offset 0 frames)
+[riffrider] stems: hidden (no output): vocals, bass, piano, other
+[riffrider] stems: ready C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1\bs_roformer_sw model=bs_roformer_sw shifts=1 stems=2 frames=1102500 offset=0 separated_in=123.3s recon=35.07dB
+[riffrider] isolate: stems settled after 0.00 s
+[riffrider] isolate: ON, band 200 Hz - 3 kHz (G3 - F#7), rest -40 dB, stereo window L 50% to R 30%, guitar stem off, edges 0.167 oct, added latency 0 ms
+[riffrider] isolate-map: building in the background
+[riffrider] rt-bench: 3 run(s) x 2000 device callbacks of 441 frames (20.0 s each, budget 10000 us), paced like a device, render-ahead path (what a device gets), FIFO target 60 ms, no UI changes; speed 1.250, pitch +0.00 st, loop on, start 6.25 s, stretcher rubberband-r3
+[riffrider] rt-bench: run 1/3: callbacks mean 29.8 us (0.30% of budget), p50 26.0, p99 131.2, p99.9 178.8, max 261.2 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #1028 261/265 us, #1957 179/54 us, #364 155/43 us; render thread: 2002 blocks: mean 3151, p99 4452, p99.9 5417, max 10766 us (cpu 10731), 1 over one period; min FIFO ahead 60.0 ms
+[riffrider] rt-bench: run 2/3: callbacks mean 31.2 us (0.31% of budget), p50 25.8, p99 132.3, p99.9 162.4, max 366.9 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #272 367/371 us, #781 162/47 us, #1897 160/44 us; render thread: 2001 blocks: mean 3222, p99 4585, p99.9 6903, max 7539 us (cpu 7523), 0 over one period; min FIFO ahead 60.0 ms
+[riffrider] rt-bench: run 3/3: callbacks mean 30.5 us (0.30% of budget), p50 25.9, p99 132.0, p99.9 157.7, max 164.9 us; over budget 0, over half budget 0, underruns 0, graph-lock misses 0; MMCSS yes; slowest (wall/cpu): #1749 165/44 us, #488 158/41 us, #440 154/40 us; render thread: 2002 blocks: mean 3221, p99 4391, p99.9 5882, max 7676 us (cpu 7623), 0 over one period; min FIFO ahead 50.0 ms
+[riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 30.5 us, p50 25.9, p99 131.8, p99.9 160.0 (1.6% of budget), max 366.9 us (3.7% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0
+[riffrider] rt-bench: render thread: 6005 blocks of 10000 us audio: mean 3198 us, p99 4510, p99.9 6520, max 10766 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms
+[riffrider] exit 0 (playhead 0.000 s, stopped)
+

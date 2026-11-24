@@ -1,0 +1,4986 @@
+{
+ "S1": {
+  "AlbumDB - An Evening To Myself": {
+   "gain": 13.659538626805855,
+   "keep": -2.416249119998103,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Diva": {
+   "gain": 12.237820318665943,
+   "keep": -3.8821763287763855,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Extraordinary": {
+   "gain": 16.93234921229254,
+   "keep": -2.209601603932065,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Great British Summer": {
+   "gain": 17.34546677168481,
+   "keep": -2.885584436107705,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "gain": 11.724162389482506,
+   "keep": -2.291881610076226,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Karma": {
+   "gain": 10.22812961997122,
+   "keep": -2.3858680790372033,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Let The Light In": {
+   "gain": 15.659919893766912,
+   "keep": -3.290377382794744,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Magistrates": {
+   "gain": 17.1787559222701,
+   "keep": -2.303970391061675,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "gain": 19.699027021712226,
+   "keep": -2.1839113978195077,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Take On The Seas": {
+   "gain": 17.07026729569236,
+   "keep": -1.3132029239980954,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "gain": 13.673054772410287,
+   "keep": -0.37884492331179054,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "Surplus Stems - Harkee": {
+   "gain": 11.728388742851727,
+   "keep": -0.3537947789233658,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "Surplus Stems - Lunar Yank": {
+   "gain": 9.742065186587375,
+   "keep": -0.36230399171297933,
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "stemState": true,
+   "mapSource": "guitar stem view",
+   "guiding": true,
+   "cardLines": [
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  }
+ },
+ "S3": {
+  "AlbumDB - An Evening To Myself": {
+   "drag": "169.5141@-0.5875>208.9979@0.6250!",
+   "p6": "f=169.5141-208.9979,amount=-40,pan=-0.5875..0.6250",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 169.514,
+    "highHz": 208.998,
+    "panOn": true,
+    "panLo": -0.585,
+    "panHi": 0.622,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 13.659538626805855,
+   "p6Gain": 15.426444809261922,
+   "p6Keep": -9.540093642097256,
+   "loss": -1.7669061824560668,
+   "pass": true,
+   "stepBack": {
+    "gain": 13.659538626805855,
+    "keep": -2.416249119998103,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - Diva": {
+   "drag": "146.7206@-1.0000>489.9570@-0.0500!",
+   "p6": "f=146.7206-489.9570,amount=-40,pan=-1.0000..-0.0500",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 146.721,
+    "highHz": 489.957,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": -0.047,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 12.237820318665943,
+   "p6Gain": 13.32841588646393,
+   "p6Keep": -10.070576731098138,
+   "loss": -1.0905955677979868,
+   "pass": true,
+   "stepBack": {
+    "gain": 12.237820318665943,
+    "keep": -3.8821763287763855,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - Extraordinary": {
+   "drag": "227.9138@-1.0000>312.0146@0.8000!",
+   "p6": "f=227.9138-312.0146,amount=-40,pan=-1.0000..0.8000",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 227.914,
+    "highHz": 313.143,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.804,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 16.93234921229254,
+   "p6Gain": 17.30008224248596,
+   "p6Keep": -8.718254293457568,
+   "loss": -0.3677330301934205,
+   "pass": true,
+   "stepBack": {
+    "gain": 16.93234921229254,
+    "keep": -2.209601603932065,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - Great British Summer": {
+   "drag": "195.8486@-1.0000>1421.2748@-0.0625!",
+   "p6": "f=195.8486-1421.2748,amount=-40,pan=-1.0000..-0.0625",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.849,
+    "highHz": 1426.415,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": -0.062,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 17.34546677168481,
+   "p6Gain": 19.95324287282492,
+   "p6Keep": -8.716737228328926,
+   "loss": -2.607776101140111,
+   "pass": true,
+   "stepBack": {
+    "gain": 17.34546677168481,
+    "keep": -2.885584436107705,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "drag": "168.9032@-0.5875>209.7538@0.9375!",
+   "p6": "f=168.9032-209.7538,amount=-40,pan=-0.5875..0.9375",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 168.295,
+    "highHz": 210.512,
+    "panOn": true,
+    "panLo": -0.585,
+    "panHi": 0.935,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 11.724162389482506,
+   "p6Gain": 14.401891860327266,
+   "p6Keep": -7.326815328789088,
+   "loss": -2.67772947084476,
+   "pass": true,
+   "stepBack": {
+    "gain": 11.724162389482506,
+    "keep": -2.291881610076226,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - Karma": {
+   "drag": "216.6809@-0.4375>361.7907@0.9000!",
+   "p6": "f=216.6809-361.7907,amount=-40,pan=-0.4375..0.9000",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 216.681,
+    "highHz": 361.791,
+    "panOn": true,
+    "panLo": -0.44,
+    "panHi": 0.898,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 10.22812961997122,
+   "p6Gain": 14.9675143966875,
+   "p6Keep": -7.636022612834515,
+   "loss": -4.73938477671628,
+   "pass": true,
+   "stepBack": {
+    "gain": 10.22812961997122,
+    "keep": -2.3858680790372033,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - Let The Light In": {
+   "drag": "95.1366@-1.0000>134.5434@0.9000!",
+   "p6": "f=95.1366-134.5434,amount=-40,pan=-1.0000..0.9000",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 95.137,
+    "highHz": 134.543,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.898,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 15.659919893766912,
+   "p6Gain": 17.415656167872086,
+   "p6Keep": -10.511739472485548,
+   "loss": -1.7557362741051747,
+   "pass": true,
+   "stepBack": {
+    "gain": 15.659919893766912,
+    "keep": -3.290377382794744,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - Magistrates": {
+   "drag": "246.7537@0.1625>1045.7059@0.7375!",
+   "p6": "f=246.7537-1045.7059,amount=-40,pan=0.1625..0.7375",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.754,
+    "highHz": 1045.706,
+    "panOn": true,
+    "panLo": 0.164,
+    "panHi": 0.738,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 17.1787559222701,
+   "p6Gain": 18.259440258405526,
+   "p6Keep": -6.33978238754273,
+   "loss": -1.0806843361354268,
+   "pass": true,
+   "stepBack": {
+    "gain": 17.1787559222701,
+    "keep": -2.303970391061675,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "drag": "1636.1562@-0.7125>4213.1340@0.4250!",
+   "p6": "f=1636.1562-4213.1340,amount=-40,pan=-0.7125..0.4250",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 1636.156,
+    "highHz": 4213.134,
+    "panOn": true,
+    "panLo": -0.709,
+    "panHi": 0.425,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 19.699027021712226,
+   "p6Gain": 25.718812122907785,
+   "p6Keep": -7.416390703743611,
+   "loss": -6.019785101195559,
+   "pass": true,
+   "stepBack": {
+    "gain": 19.699027021712226,
+    "keep": -2.1839113978195077,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "AlbumDB - Take On The Seas": {
+   "drag": "268.1172@-0.5375>292.3838@0.8125!",
+   "p6": "f=268.1172-292.3838,amount=-40,pan=-0.5375..0.8125",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 269.087,
+    "highHz": 291.33,
+    "panOn": true,
+    "panLo": -0.535,
+    "panHi": 0.811,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 17.07026729569236,
+   "p6Gain": 22.042277600181443,
+   "p6Keep": -6.925090542153644,
+   "loss": -4.972010304489082,
+   "pass": true,
+   "stepBack": {
+    "gain": 17.07026729569236,
+    "keep": -1.3132029239980954,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "drag": "75.5099@-0.1250>116.4523@0.1375!",
+   "p6": "f=75.5099-116.4523,amount=-40,pan=-0.1250..0.1375",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 75.51,
+    "highHz": 116.452,
+    "panOn": true,
+    "panLo": -0.127,
+    "panHi": 0.135,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 13.673054772410287,
+   "p6Gain": 32.85062696979747,
+   "p6Keep": -5.073725288755999,
+   "loss": -19.177572197387178,
+   "pass": true,
+   "stepBack": {
+    "gain": 13.673054772410287,
+    "keep": -0.37884492331179054,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "Surplus Stems - Harkee": {
+   "drag": "357.8935@-0.0500>2505.1445@0.0500!",
+   "p6": "f=357.8935-2505.1445,amount=-40,pan=-0.0500..0.0500",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 359.188,
+    "highHz": 2505.144,
+    "panOn": true,
+    "panLo": -0.047,
+    "panHi": 0.047,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 11.728388742851727,
+   "p6Gain": 14.357899277133079,
+   "p6Keep": -5.68291689450327,
+   "loss": -2.6295105342813514,
+   "pass": true,
+   "stepBack": {
+    "gain": 11.728388742851727,
+    "keep": -0.3537947789233658,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  },
+  "Surplus Stems - Lunar Yank": {
+   "drag": "352.7624@-1.0000>2460.3305@1.0000!",
+   "p6": "f=352.7624-2460.3305,amount=-40",
+   "region": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 351.491,
+    "highHz": 2469.229,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "isP6": true,
+   "stemOnly": 9.742065186587375,
+   "p6Gain": 13.980501149253811,
+   "p6Keep": -5.928619757871433,
+   "loss": -4.238435962666436,
+   "pass": true,
+   "stepBack": {
+    "gain": 9.742065186587375,
+    "keep": -0.36230399171297933,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "whole": true
+   }
+  }
+ },
+ "S4": {
+  "AlbumDB - An Evening To Myself": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - Diva": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - Extraordinary": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - Great British Summer": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - Karma": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - Let The Light In": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - Magistrates": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "AlbumDB - Take On The Seas": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "Surplus Stems - Harkee": {
+   "parts": [],
+   "mapSpots": null
+  },
+  "Surplus Stems - Lunar Yank": {
+   "parts": [],
+   "mapSpots": null
+  }
+ },
+ "S6": {
+  "AlbumDB - An Evening To Myself": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 15.900648326110746,
+    "keep": -6.330749659668527,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 15.27439203118598,
+    "keep": -4.068904158963847,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 15.90064882164198,
+    "keep": -6.330750516639268,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 13.659538626805855,
+    "keep": -2.416249119998103,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 17.968532226424472,
+    "keep": -5.474954669755486,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 17.538432900465025,
+    "keep": -13.271069087670153,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": false
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 13.301388344025256,
+    "keep": -7.7137539938917,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.14,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 13.592121814010829,
+    "keep": -5.789129752774715,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 17.968532226424472,
+    "keep": -5.474954669755486,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 19.795822389496053,
+    "keep": -7.765906667440236,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 15.900648326110746,
+    "keep": -6.330749659668527,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 18.32106038551467,
+    "keep": -6.140396271899819,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 13.301388344025256,
+    "keep": -7.7137539938917,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.14,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 18.32106038551467,
+    "keep": -6.140396271899819,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - Diva": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 15.94271959084648,
+    "keep": -8.476305179118027,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.22,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 14.948861488990115,
+    "keep": -7.374162244127302,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 15.942719799857313,
+    "keep": -8.476305576315026,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.22,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 12.237820318665943,
+    "keep": -3.8821763287763855,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 16.25297022549207,
+    "keep": -5.7343845912895635,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 17.541684534786953,
+    "keep": -8.980133562568826,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 14.412245570715868,
+    "keep": -7.6505280651832495,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.06,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 14.386299134947418,
+    "keep": -6.088513972369801,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 16.25297022549207,
+    "keep": -5.7343845912895635,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 18.0821723838399,
+    "keep": -10.188120693801832,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 15.94271959084648,
+    "keep": -8.476305179118027,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.22,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 16.965588431415163,
+    "keep": -6.034009601568167,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 14.412245570715868,
+    "keep": -7.6505280651832495,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.06,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 16.965588431415163,
+    "keep": -6.034009601568167,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - Extraordinary": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 18.565153078825595,
+    "keep": -6.780468278549314,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 18.04215560136049,
+    "keep": -4.576352155720402,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 18.565153006039136,
+    "keep": -6.780468096420963,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 16.93234921229254,
+    "keep": -2.209601603932065,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 18.538797751942056,
+    "keep": -3.4211893341748207,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 19.393378674475436,
+    "keep": -7.786627731834024,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 18.84325031762411,
+    "keep": -6.375169770868907,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.06,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 18.31922587567358,
+    "keep": -4.321092178548081,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 18.538797751942056,
+    "keep": -3.4211893341748207,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 19.717052948215148,
+    "keep": -8.369690695118914,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 18.565153078825595,
+    "keep": -6.780468278549314,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 20.226406588266403,
+    "keep": -4.593201393202636,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 18.84325031762411,
+    "keep": -6.375169770868907,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.06,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 20.226406588266403,
+    "keep": -4.593201393202636,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - Great British Summer": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 20.29554418489017,
+    "keep": -7.7372079961471,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.14,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 18.643980303769606,
+    "keep": -5.852270439060186,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 20.295544384516845,
+    "keep": -7.737208347295556,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.14,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 17.34546677168481,
+    "keep": -2.885584436107705,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 19.633677567364565,
+    "keep": -4.209722205981567,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 20.50887460189457,
+    "keep": -7.429143420948599,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 19.586883136849423,
+    "keep": -6.602134273735909,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.02,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 19.272211461610496,
+    "keep": -4.7357387974814795,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 19.633677567364565,
+    "keep": -4.209722205981567,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 21.25014627367996,
+    "keep": -9.480053769469466,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 20.29554418489017,
+    "keep": -7.7372079961471,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.14,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 20.171751903591378,
+    "keep": -5.181338511571932,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 19.586883136849423,
+    "keep": -6.602134273735909,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.02,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 20.171751903591378,
+    "keep": -5.181338511571932,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 14.376674500514431,
+    "keep": -6.64639881421871,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 13.587751008223885,
+    "keep": -4.0631657670549375,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 14.376674609743757,
+    "keep": -6.646399450665927,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 11.724162389482506,
+    "keep": -2.291881610076226,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 12.55354090838507,
+    "keep": -7.808744011862922,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 12.337211192733562,
+    "keep": -14.417781362096209,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": false
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 13.981595707980427,
+    "keep": -7.590685779852569,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.1,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 12.781377529603573,
+    "keep": -5.4506649252057615,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 12.55354090838507,
+    "keep": -7.808744011862922,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 15.235589150994857,
+    "keep": -10.529044298640892,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 14.376674500514431,
+    "keep": -6.64639881421871,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 12.541594794543279,
+    "keep": -10.255028733475598,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 13.981595707980427,
+    "keep": -7.590685779852569,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.1,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 12.541594794543279,
+    "keep": -10.255028733475598,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - Karma": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 10.754370479781635,
+    "keep": -5.487664040996142,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 10.881241549404265,
+    "keep": -4.294424165881235,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 10.754370529420793,
+    "keep": -5.487663871449109,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 10.22812961997122,
+    "keep": -2.3858680790372033,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 14.591118846549762,
+    "keep": -6.00007741722483,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 15.711730906837778,
+    "keep": -12.216439088217971,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": false
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 11.137843023883663,
+    "keep": -5.963399021693022,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.14,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 10.279384765725526,
+    "keep": -4.817229005500424,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 14.591118846549762,
+    "keep": -6.00007741722483,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 14.052435120066761,
+    "keep": -11.915207999711331,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 10.754370479781635,
+    "keep": -5.487664040996142,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 16.57900395419786,
+    "keep": -8.36299196603177,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 11.137843023883663,
+    "keep": -5.963399021693022,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.14,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 16.57900395419786,
+    "keep": -8.36299196603177,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - Let The Light In": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 18.031930318150312,
+    "keep": -7.688218153423646,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.14,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 17.295672434007855,
+    "keep": -6.157053536415925,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 18.031930517274553,
+    "keep": -7.688218448945705,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.14,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 15.659919893766912,
+    "keep": -3.290377382794744,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 18.918561698218234,
+    "keep": -8.314314121222338,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 21.759818447664596,
+    "keep": -10.594910230898043,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 18.694309558430753,
+    "keep": -7.079986302471122,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.06,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 18.14553074040544,
+    "keep": -5.426472441024504,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 18.918561698218234,
+    "keep": -8.314314121222338,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 18.07751412571767,
+    "keep": -15.258110282546738,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": false
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 18.031930318150312,
+    "keep": -7.688218153423646,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.14,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 18.926074508173617,
+    "keep": -9.09696821049665,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 18.694309558430753,
+    "keep": -7.079986302471122,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.06,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 18.926074508173617,
+    "keep": -9.09696821049665,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - Magistrates": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 20.30154215691502,
+    "keep": -6.480985491459192,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.22,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 19.86564985071713,
+    "keep": -3.1849477629705754,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 20.301542382443767,
+    "keep": -6.480985873248772,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.22,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 17.1787559222701,
+    "keep": -2.303970391061675,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 18.723165268659358,
+    "keep": -3.0870296718735295,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 20.976886050523355,
+    "keep": -10.921194042769823,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 19.62219982874508,
+    "keep": -8.009001495202448,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.22,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 17.9530705234981,
+    "keep": -6.428884603168941,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 18.723165268659358,
+    "keep": -3.0870296718735295,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 19.97290211793711,
+    "keep": -4.724151800365358,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 20.30154215691502,
+    "keep": -6.480985491459192,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.22,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 19.04135783674587,
+    "keep": -3.238459699519754,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 19.62219982874508,
+    "keep": -8.009001495202448,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.22,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 19.04135783674587,
+    "keep": -3.238459699519754,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 20.832843803639374,
+    "keep": -5.800305823759836,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 21.58794327771743,
+    "keep": -3.7179390459046906,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 20.832843574592044,
+    "keep": -5.800306139537955,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 19.699027021712226,
+    "keep": -2.1839113978195077,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 22.15481586294438,
+    "keep": -3.197122410329256,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 24.937923425140223,
+    "keep": -10.27825196887207,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 23.625305884068094,
+    "keep": -6.742284858282068,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.14,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 20.22350709752596,
+    "keep": -4.9097488345368285,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 22.15481586294438,
+    "keep": -3.197122410329256,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 21.720084516180023,
+    "keep": -6.793499290891155,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 20.832843803639374,
+    "keep": -5.800305823759836,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 23.39802657347155,
+    "keep": -3.6202157044800516,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 23.625305884068094,
+    "keep": -6.742284858282068,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.14,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 23.39802657347155,
+    "keep": -3.6202157044800516,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "AlbumDB - Take On The Seas": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 18.768205548710565,
+    "keep": -6.354049120867121,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 18.255342913677524,
+    "keep": -3.5012626369397175,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 18.768205509055655,
+    "keep": -6.354049423850366,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 17.07026729569236,
+    "keep": -1.3132029239980954,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 19.205093367753904,
+    "keep": -2.43730715134508,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 19.96946329612593,
+    "keep": -6.655572008542844,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 19.561102535009276,
+    "keep": -5.926180622372915,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.02,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 18.31536860441314,
+    "keep": -3.17210440696487,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 19.205093367753904,
+    "keep": -2.43730715134508,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 20.385929007735758,
+    "keep": -7.3661394916833425,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 18.768205548710565,
+    "keep": -6.354049120867121,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 19.726148459800264,
+    "keep": -3.086821038049799,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 19.561102535009276,
+    "keep": -5.926180622372915,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.02,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 19.726148459800264,
+    "keep": -3.086821038049799,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 15.281954275746246,
+    "keep": -4.200833935934859,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 14.313156032756934,
+    "keep": -2.446488791246388,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 15.281954188816906,
+    "keep": -4.200833307491402,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 13.673054772410287,
+    "keep": -0.37884492331179054,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 9.964921424174927,
+    "keep": -7.4942048197169235,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 12.616522849777791,
+    "keep": -8.850552943790003,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 15.900306007459543,
+    "keep": -3.409587841002365,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.02,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 15.618973995475832,
+    "keep": -1.500521414154787,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 9.964921424174927,
+    "keep": -7.4942048197169235,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 7.95151784588951,
+    "keep": -20.06901123075349,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": false
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 15.281954275746246,
+    "keep": -4.200833935934859,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 11.439089449992254,
+    "keep": -8.302668050104481,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 15.900306007459543,
+    "keep": -3.409587841002365,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.02,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 11.439089449992254,
+    "keep": -8.302668050104481,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "Surplus Stems - Harkee": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 13.121086753103913,
+    "keep": -2.752877495638901,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 13.02501221442343,
+    "keep": -1.910213170132412,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 13.121086651981827,
+    "keep": -2.7528774265641904,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 11.728388742851727,
+    "keep": -0.3537947789233658,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 13.04666376590679,
+    "keep": -3.31192011718524,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 13.812752949021082,
+    "keep": -10.681354612085672,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 13.529290011725973,
+    "keep": -5.172380308074377,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.02,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 13.677077011383851,
+    "keep": -1.910212687228883,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 13.04666376590679,
+    "keep": -3.31192011718524,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 11.916845482507696,
+    "keep": -12.471650621853081,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": false
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 13.121086753103913,
+    "keep": -2.752877495638901,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.06,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 13.336437079524831,
+    "keep": -3.8688814400188005,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 13.529290011725973,
+    "keep": -5.172380308074377,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.02,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 13.336437079524831,
+    "keep": -3.8688814400188005,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  },
+  "Surplus Stems - Lunar Yank": {
+   "top edge straight down to the R row": {
+    "from": "1000@-1",
+    "to": "1000@0.98",
+    "gain": 13.232763867772064,
+    "keep": -6.041923293534812,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down a quarter": {
+    "from": "1000@-1",
+    "to": "1000@-0.5",
+    "gain": 11.684246773670925,
+    "keep": -2.294100692440011,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -0.498,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge down past the middle": {
+    "from": "600@-1",
+    "to": "600@0.3",
+    "gain": 13.232764353487841,
+    "keep": -6.041924195750088,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge along the L row": {
+    "from": "300@-1",
+    "to": "3000@-1",
+    "gain": 9.742065186587375,
+    "keep": -0.36230399171297933,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the bottom right (full height)": {
+    "from": "200@-1",
+    "to": "4000@1",
+    "gain": 13.30652929431503,
+    "keep": -3.5347554254039766,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "top edge to the middle": {
+    "from": "200@-1",
+    "to": "3000@0",
+    "gain": 14.635143999823981,
+    "keep": -7.592656870969075,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.004,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge straight up to the L row": {
+    "from": "1000@1",
+    "to": "1000@-0.98",
+    "gain": 15.089600821929846,
+    "keep": -5.6543906241181645,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": -0.1,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge up a quarter": {
+    "from": "1000@1",
+    "to": "1000@0.5",
+    "gain": 11.775355884682657,
+    "keep": -1.6678247843636176,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": 0.498,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the top right (full height)": {
+    "from": "200@1",
+    "to": "4000@-1",
+    "gain": 13.30652929431503,
+    "keep": -3.5347554254039766,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 4005.485,
+     "panOn": false,
+     "panLo": -1.0,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "bottom edge to the middle": {
+    "from": "200@1",
+    "to": "3000@0",
+    "gain": 15.638179143134181,
+    "keep": -7.600230604035766,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 200.137,
+     "highHz": 3000.723,
+     "panOn": true,
+     "panLo": 0.004,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row straight down": {
+    "from": "1000@-0.96",
+    "to": "1000@0.96",
+    "gain": 13.232763867772064,
+    "keep": -6.041923293534812,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": 0.02,
+     "panHi": 1.0,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "L row to the R row, across": {
+    "from": "250@-0.96",
+    "to": "4000@0.96",
+    "gain": 13.223126809108496,
+    "keep": -4.11794191709637,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row straight up": {
+    "from": "1000@0.96",
+    "to": "1000@-0.96",
+    "gain": 15.089600821929846,
+    "keep": -5.6543906241181645,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 20.0,
+     "highHz": 20000.0,
+     "panOn": true,
+     "panLo": -1.0,
+     "panHi": -0.1,
+     "amountDb": -40.0
+    },
+    "pass": true
+   },
+   "R row to the L row, across": {
+    "from": "250@0.96",
+    "to": "4000@-0.96",
+    "gain": 13.223126809108496,
+    "keep": -4.11794191709637,
+    "region": {
+     "on": true,
+     "stemMask": true,
+     "lowHz": 250.343,
+     "highHz": 4005.485,
+     "panOn": true,
+     "panLo": -0.956,
+     "panHi": 0.964,
+     "amountDb": -40.0
+    },
+    "pass": true
+   }
+  }
+ },
+ "text": {
+  "AlbumDB - An Evening To Myself": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Diva": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Extraordinary": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Great British Summer": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - It Aint Easy (To Mend A Heart)": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Karma": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Let The Light In": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Magistrates": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - No More Mr Nice Guy": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "AlbumDB - Take On The Seas": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "MedleyDB - Liz Nelson - Rainfall": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "Surplus Stems - Harkee": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  },
+  "Surplus Stems - Lunar Yank": {
+   "flagged": [
+    "part"
+   ],
+   "texts": [
+    "50",
+    "100",
+    "200",
+    "500",
+    "1k",
+    "2k",
+    "5k",
+    "10k",
+    "Hz",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "L",
+    "-.5",
+    "C",
+    "+.5",
+    "R",
+    "FREQUENCY  x  STEREO POSITION",
+    "the guitar, from its stem",
+    "You hear the whole guitar, from its separated stem: drag a box to narrow it",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation",
+    "panel",
+    "panel",
+    "ISOLATE SOLO",
+    "Fit to the solo",
+    "Note range",
+    "Played notes",
+    "Rest",
+    "-40 dB",
+    "Mute",
+    "Hear removed",
+    "Louder here",
+    "Bigger map",
+    "on: the band stays down",
+    "panel",
+    "Presets, Hz",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "Hear the band (on) or the untouched song (off), to compare.  I opens and closes this panel.  No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.",
+    "Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without them the built-in analysis's guess of the guitar in amber); drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.",
+    "Close Isolate (the song plays untouched again)",
+    "Set the handles from the loop (or the selection; without either, the 13 s around the playhead): finds the band where the guitar is strongest against the rest of the band. The handles move at once (a first guess from the stereo image), then to the band the analysis of the whole loop picks (a second or two; no download needed), and again as the guitar listener hears more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.",
+    "Set the handles from the lowest to the highest note the loop's guitar plays often (the notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.",
+    "Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, named under the handles), after a fit. Fuller and on the notes; usually less isolation than Fit to the solo, which may pick the notes' overtones.",
+    "How far everything outside the band is turned down: 0 to -60 dB (double-click: -40 dB)",
+    "Silence everything outside the band completely",
+    "Listening check while you choose the region: hear only what the region turns down (everything outside it), to make sure none of the solo is left out. Click again to hear the region. Never saved.",
+    "On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.",
+    "Give the map the waveform's room too, to place the box more precisely (click again for the waveform)",
+    "The notes the band keeps (their fundamental or an overtone is inside it) also keep their other harmonics, outside the band too, at -18 dB (a little less isolation). Uses the loop's notes from Fit to the solo; after a fit from the mix alone, a harmonic comes up only where and while that analysis hears the guitar there, so voices and keys on the same notes stay down.",
+    "Also keeps an octave either side of the band, at -24 dB (a little less isolation)",
+    "Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.",
+    "Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the guitar to one part",
+    "Show the presets and the Low / High fields (the band of the handles) instead of this suggestion",
+    "Where the loop's sound sits: frequency across, stereo position down (left at the top). Bright = loud. With the song's stems the map is the separated guitar itself and Isolate plays the whole guitar; a box you draw narrows it, and the readout says how much of the separated guitar the box keeps (measured on the stem). Without the stems amber is the built-in analysis's guess of the guitar from the mix and the numbered boxes are places to try first (click a number, or press 1, 2, 3); a box then keeps everything in its range, the band too: Separate stems splits the song. Drag your own box; drag its edges or drag inside it to move it (Ctrl+drag: a new box; on a box as wide as the map a drag from its top or bottom edge moves that stereo edge up or down and draws a new box when it goes sideways too) (Snap puts the frequency edges on notes, Shift drags freely). Click an edge, then Left/Right move a frequency edge a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down a stereo edge (Shift: finer), Tab the next edge. Hold the right mouse button (or Alt + click) to hear just that spot. When a box is made much wider than the one before, the map says so and offers Step back (Backspace) to the box before. Bigger map gives the map the waveform's room.",
+    "You hear the whole guitar, from its separated stem",
+    "Press Play to hear it. The rest of the band stays down (Rest -40 dB)",
+    "Drag a box on the map to narrow it",
+    "From this song's stem separation"
+   ]
+  }
+ },
+ "summary": {
+  "S1": {
+   "meanGain": 14.375303521091837,
+   "meanKeep": -2.019828228273065,
+   "n8at6": 13,
+   "n": 13,
+   "pass": true
+  },
+  "S3": {
+   "maxLoss": -0.3677330301934205,
+   "allP6": true,
+   "stepBackWhole": true,
+   "pass": true
+  },
+  "S4": {
+   "spotsShown": 0,
+   "pass": true
+  },
+  "S6": {
+   "minKeep": -20.06901123075349,
+   "fails": [
+    [
+     "AlbumDB - An Evening To Myself",
+     "top edge to the middle",
+     -13.271069087670153
+    ],
+    [
+     "AlbumDB - It Aint Easy (To Mend A Heart)",
+     "top edge to the middle",
+     -14.417781362096209
+    ],
+    [
+     "AlbumDB - Karma",
+     "top edge to the middle",
+     -12.216439088217971
+    ],
+    [
+     "AlbumDB - Let The Light In",
+     "bottom edge to the middle",
+     -15.258110282546738
+    ],
+    [
+     "MedleyDB - Liz Nelson - Rainfall",
+     "bottom edge to the middle",
+     -20.06901123075349
+    ],
+    [
+     "Surplus Stems - Harkee",
+     "bottom edge to the middle",
+     -12.471650621853081
+    ]
+   ],
+   "n": 182,
+   "pass": false
+  },
+  "text": {
+   "flagged": {
+    "AlbumDB - An Evening To Myself": [
+     "part"
+    ],
+    "AlbumDB - Diva": [
+     "part"
+    ],
+    "AlbumDB - Extraordinary": [
+     "part"
+    ],
+    "AlbumDB - Great British Summer": [
+     "part"
+    ],
+    "AlbumDB - It Aint Easy (To Mend A Heart)": [
+     "part"
+    ],
+    "AlbumDB - Karma": [
+     "part"
+    ],
+    "AlbumDB - Let The Light In": [
+     "part"
+    ],
+    "AlbumDB - Magistrates": [
+     "part"
+    ],
+    "AlbumDB - No More Mr Nice Guy": [
+     "part"
+    ],
+    "AlbumDB - Take On The Seas": [
+     "part"
+    ],
+    "MedleyDB - Liz Nelson - Rainfall": [
+     "part"
+    ],
+    "Surplus Stems - Harkee": [
+     "part"
+    ],
+    "Surplus Stems - Lunar Yank": [
+     "part"
+    ]
+   }
+  }
+ }
+}

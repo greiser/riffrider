@@ -14,6 +14,10 @@ In each, the whole window at 1600x900 and at 1280x720 for every state below (--s
             from the mix-only estimate (nomodel / model); every isolation number from it must say it is an estimate
             ("estimate", "+-4 dB", "can be 4 dB off")
   stem      the stem state, the map's source, the separation control (exactly one shown without the stems, none with them)
+Round 11 ("iso-trim"): without the stems NO isolation number may show at all (the mix-only estimate was off by more than
+the error it stated) and no "-0 dB"; with the stems no text may say "two guitars", "lead", "rhythm", "likely" or name a
+part a box holds, and the stem view shows no numbered spots. The stem states now draw boxes (there are no spots to click),
+including the drag that starts on the full-width box's top edge (round 10's sliver).
 
 Usage: evalvenv\\Scripts\\python.exe -I src\\isolate\\eval\\stem_states.py --exe build\\riffrider.exe --stems-cache <cache with stems>
          --model-cache <cache with the model only> --out <dir> [--track "AlbumDB - Karma"] [--shots <dir>]
@@ -42,12 +46,13 @@ MODEL = [("fresh", []), ("separating", ["--isolate-separate", "--screenshot-dela
          ("big", ["--isolate-map-big", "on"])]
 STEMS = [
     ("fresh", []),
-    ("spot1", ["--isolate-spot", "1"]),
+    ("box", ["--isolate-map-drag", "200@-0.6>2500@0.6"]),
     ("drawing", ["--isolate-map-drag", "300@-0.6>1500@0.4", "--isolate-map-readout", "on"]),
-    ("stepback", ["--isolate-spot", "1", "--isolate-step-back"]),
-    ("keys", ["--isolate-spot", "1", "--isolate-map-keys", "high,right"]),
+    ("border", ["--isolate-map-drag", "1000@-1>1000@0.98", "--isolate-map-readout", "on"]),
+    ("stepback", ["--isolate-map-drag", "200@-0.6>2500@0.6", "--isolate-step-back"]),
+    ("keys", ["--isolate-map-drag", "200@-0.6>2500@0.6", "--isolate-map-keys", "high,right"]),
     ("big", ["--isolate-map-big", "on"]),
-    ("bigbox", ["--isolate-map-big", "on", "--isolate-spot", "1"]),
+    ("bigbox", ["--isolate-map-big", "on", "--isolate-map-drag", "200@-0.6>2500@0.6"]),
     ("spectrum", ["--isolate-view", "spectrum"]),
     ("kept", ["--isolate-guide-use"]),
     ("removed", ["--isolate-removed", "on"]),
@@ -57,6 +62,8 @@ STEMS = [
 TONE = re.compile(r"(keeps?|kept|keeping)[^.;:]{0,40}\b(tone|sound|body|notes)\b|\b(tone|sound)\b[^.;:]{0,20}\b(kept|keeps)\b|sounds? (full|thin)|can (still )?sound full|"
                   r"\bthin\b|keeps -?\d+ ?dB|kept -?\d|\d+ ?% of the guitar|of the guitar it keeps|how much of the guitar", re.I)
 NUM = re.compile(r"[+-]\d+ dB")
+# round 11: with the stems, no claim about which guitar (part) a box holds
+STEMWORDS = re.compile(r"two guitars|\blead\b|rhythm|likely|\b(loudest|main) part|\bparts\b", re.I)
 
 
 def audit(texts, stems, separating=False):
@@ -69,9 +76,15 @@ def audit(texts, stems, separating=False):
         for t in texts.get(where, []):
             if not stems and TONE.search(t):
                 bad.append("%s: tone or kept claim without the stems: %r" % (where, t))
-            if not stems and where in ("map", "card", "labels") and NUM.search(t) and not re.search(r"\+-\d|can be \d+ dB off", t) and "Rest" not in t \
-                    and not re.fullmatch(r"[+-]\d+ dB", t.strip()):
-                bad.append("%s: an isolation number without its error: %r" % (where, t))
+            # round 11: no isolation number at all without the stems (only the Rest level, "-40 dB" on its own)
+            if not stems and where in ("map", "card", "labels") and NUM.search(t) and "Rest" not in t and not re.fullmatch(r"[+-]\d+ dB", t.strip()):
+                bad.append("%s: an isolation number from the mix-only estimate: %r" % (where, t))
+            if not stems and re.search(r"(can be|\+-) ?\d+ dB|\bestimat", t, re.I):
+                bad.append("%s: a mix-only estimate on screen: %r" % (where, t))
+            if re.search(r"(?<![\d.])-0 dB", t):
+                bad.append("%s: '-0 dB': %r" % (where, t))
+            if stems and STEMWORDS.search(t):
+                bad.append("%s: a claim about which guitar or part with the stems: %r" % (where, t))
     if not stems:
         joined = " ".join(shown)
         if separating:
@@ -122,6 +135,8 @@ def main():
                         ctrl.append("%d separation controls shown (want 1)" % st.get("separateShownCount", -1))
                     if setup == "stems" and st.get("separateShownCount"):
                         ctrl.append("a separation control shown with the stems")
+                    if setup == "stems" and st.get("parts"):
+                        ctrl.append("numbered spots in the stem view")
                     row = {"setup": setup, "state": state, "size": size, "layout": lay, "clipped": pf["clipped"], "squeezed": pf["squeezed"],
                            "overlaps": pf["overlaps"], "words": words, "control": ctrl, "stemState": st.get("state"), "mapSource": st.get("mapSource"),
                            "separate": {k: st.get(k) for k in ("separateWhere", "separateLabel", "separateAction", "separating", "line")},
@@ -136,7 +151,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     json.dump(rows, open(os.path.join(a.out, "stem_states.json"), "w"), indent=1)
     bad = [r for r in rows if r["layout"] or r["clipped"] or r["squeezed"] or r["overlaps"] or r["words"] or r["control"]]
-    L = ["# Round 10 (iso-stem): every Isolate state, layout and words", "",
+    L = ["# Round 11 (iso-trim): every Isolate state, layout and words", "",
          "%d states x 2 window sizes, track %s: %d with a problem." % (len(rows) // 2, a.track, len(bad)), "",
          "| setup | state | size | layout | panel | words | control | stem state | separation control |", "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:

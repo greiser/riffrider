@@ -146,7 +146,7 @@ try {
     Wait-Live $app { param($l) $l.progress -ge 0.3 } $TimeoutSec | Out-Null
     $mid = Read-Live $app.live
     Shot $mid (Join-Path $Out 'n2-2-separating.png')
-    $l2 = Wait-Live $app { param($l) $l.stemState -and $l.guiding -and $l.guideBoxOn -and $l.mapSource -eq 'guitar stem parts' -and $l.mapDone } $TimeoutSec
+    $l2 = Wait-Live $app { param($l) $l.stemState -and $l.guiding -and $l.guideBoxOn -and $l.mapSource -eq 'guitar stem view' -and $l.mapDone } $TimeoutSec
     $result.clickToGuidedStemSec = ((Get-Date) - $click.at).TotalSeconds
     Start-Sleep -Milliseconds 700
     $l3 = Read-Live $app.live

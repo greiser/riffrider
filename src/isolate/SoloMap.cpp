@@ -60,25 +60,6 @@ void FramePowers(const AudioData& x, int64_t st, int64_t offset, const Fft& fft,
     }
 }
 
-// Round 10 iteration 3: the same window's channel spectra (bins 0..kB-1), for the lead rule's null (FindLeadNull).
-void FrameSpectra(const AudioData& x, int64_t st, int64_t offset, const Fft& fft, const std::vector<float>& win,
-                  std::vector<std::complex<float>>& z, std::complex<float>* l, std::complex<float>* r)
-{
-    const int64_t len = x.frames();
-    for (int j = 0; j < kN; ++j) {
-        const int64_t p = st + j - offset;
-        float a = 0.f, b = 0.f;
-        if (p >= 0 && p < len) { a = x.samples[size_t(2 * p)]; b = x.samples[size_t(2 * p + 1)]; }
-        z[size_t(j)] = {win[size_t(j)] * a, win[size_t(j)] * b};
-    }
-    fft.forward(z.data());
-    for (int k = 0; k < kB; ++k) {
-        const std::complex<float> zb = z[size_t(k)], zm = std::conj(z[size_t((kN - k) % kN)]);
-        l[k] = 0.5f * (zb + zm);
-        r[k] = std::complex<float>(0.f, -0.5f) * (zb - zm);
-    }
-}
-
 std::vector<int> ColumnOfBin(const SoloMap& m)
 {
     std::vector<int> col(size_t(kB), -1);
@@ -214,6 +195,21 @@ bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double pa
     const double sg = kRestPow * gt + PanSum(cg, p), sr = kRestPow * rt + PanSum(cr, p);
     gainDb = 10.0 * std::log10(sg / sr) - 10.0 * std::log10(gt / rt);
     if (keepDb) *keepDb = 10.0 * std::log10(sg / gt);
+    return true;
+}
+
+bool StemBoxKeptDb(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& keptDb)
+{
+    const size_t n = size_t(kSpotQ) * (kB + 1);
+    if (!m.stemView || m.keptN.size() != n || m.keptW.size() != n || m.spotG.size() != n) return false;
+    double gt = 0;
+    for (int q = 0; q < kSpotQ; ++q) gt += m.spotG[size_t(q) * (kB + 1) + kB];
+    if (!(gt > 0)) return false;
+    // as the filter decides it (IsolateFilter.cpp advanceGlide): a box narrower than 30 Hz - 15 kHz or the full stereo width
+    const bool narrow = std::min(lowHz, highHz) > 30.0 || std::max(lowHz, highHz) < 15000.0 || panLo > -0.999 || panHi < 0.999;
+    double c[kSpotQ + 1];
+    BandColumn(narrow ? m.keptN : m.keptW, BandOf(lowHz, highHz), c);
+    keptDb = 10.0 * std::log10(std::max(PanSum(c, PanOf(panLo, panHi)), 1e-30) / gt);
     return true;
 }
 
@@ -361,355 +357,6 @@ void StretchHighlight(const SoloMap& m, const std::vector<float>& share, std::ve
         while (k < 3 && x > xs[k + 1]) ++k;
         out[i] = float(ys[k] + (ys[k + 1] - ys[k]) * (x - xs[k]) / (xs[k + 1] - xs[k]));
     }
-}
-
-// Round 10: the stem view's spots, the guitar's parts (SoloMap.h). The stem's power over frequency x stereo position is
-// smoothed (a Gaussian of kPartSmoothSemis across, 1/4 1/2 1/4 down), every visible cell climbs to its peak, and two
-// neighboring basins stay two parts only when the valley between them falls below kPartSaddle of the lower peak (a merge
-// tree, highest saddles first). Each part's box holds the middle kPartCoverQ of the part's power along frequency and
-// along stereo position.
-bool FindLeadSplit(const SoloMap& m, const std::vector<double>& E, MapSpot& lead, MapSpot& other, std::string& why);
-
-void FindPartSpots(SoloMap& m)
-{
-    m.spots.clear();
-    const int R = m.rows, C = m.cols, N = R * C;
-    m.partOf.assign(size_t(N), -1);
-    if (m.energy.size() != size_t(N)) return;
-    std::vector<double> E(size_t(N), 0.0);
-    for (int i = 0; i < N; ++i) {
-        const double e = m.energy[size_t(i)];
-        if (e > 0 && 10.0 * std::log10(e) >= m.maxDb - kMapVisibleDb) E[size_t(i)] = e;
-    }
-    const double total = std::accumulate(E.begin(), E.end(), 0.0);
-    if (!(total > 0)) return;
-    // smoothing: across (frequency) a Gaussian, down (stereo position) 1/4 1/2 1/4
-    const int reach = int(std::ceil(3.0 * kPartSmoothSemis));
-    std::vector<double> w(size_t(2 * reach + 1));
-    for (int d = -reach; d <= reach; ++d) w[size_t(d + reach)] = std::exp(-0.5 * (d / kPartSmoothSemis) * (d / kPartSmoothSemis));
-    std::vector<double> T(size_t(N), 0.0), S(size_t(N), 0.0);
-    for (int r = 0; r < R; ++r)
-        for (int c = 0; c < C; ++c) {
-            double a = 0, ws = 0;
-            for (int d = -reach; d <= reach; ++d) {
-                const int cc = c + d;
-                if (cc < 0 || cc >= C) continue;
-                a += w[size_t(d + reach)] * E[size_t(r * C + cc)];
-                ws += w[size_t(d + reach)];
-            }
-            T[size_t(r * C + c)] = a / ws;
-        }
-    for (int r = 0; r < R; ++r)
-        for (int c = 0; c < C; ++c) {
-            double a = 0.5 * T[size_t(r * C + c)], ws = 0.5;
-            if (r > 0) { a += 0.25 * T[size_t((r - 1) * C + c)]; ws += 0.25; }
-            if (r + 1 < R) { a += 0.25 * T[size_t((r + 1) * C + c)]; ws += 0.25; }
-            S[size_t(r * C + c)] = a / ws;
-        }
-    // every cell climbs to its peak (the steepest neighbor; ties go to the lower index, so the climb always ends)
-    auto up = [&](int i) {
-        const int r = i / C, c = i % C;
-        int best = i;
-        for (int dr = -1; dr <= 1; ++dr)
-            for (int dc = -1; dc <= 1; ++dc) {
-                const int rr = r + dr, cc = c + dc;
-                if ((dr == 0 && dc == 0) || rr < 0 || rr >= R || cc < 0 || cc >= C) continue;
-                const int j = rr * C + cc;
-                if (S[size_t(j)] > S[size_t(best)] || (S[size_t(j)] == S[size_t(best)] && j < best)) best = j;
-            }
-        return best;
-    };
-    std::vector<int> peak(size_t(N), -1);
-    for (int i = 0; i < N; ++i) {
-        if (!(S[size_t(i)] > 0)) continue;
-        int j = i;
-        for (int guard = 0; guard < N; ++guard) {
-            const int k = up(j);
-            if (k == j) break;
-            j = k;
-        }
-        peak[size_t(i)] = j;
-    }
-    // the merge tree: neighboring basins joined, highest saddles first, while the valley between them is shallow
-    std::vector<int> parent(static_cast<size_t>(N));
-    std::iota(parent.begin(), parent.end(), 0);
-    auto find = [&](int x) {
-        while (parent[size_t(x)] != x) x = parent[size_t(x)] = parent[size_t(parent[size_t(x)])];
-        return x;
-    };
-    struct Edge { double saddle; int a, b; };
-    std::vector<Edge> edges;
-    for (int i = 0; i < N; ++i) {
-        if (peak[size_t(i)] < 0) continue;
-        const int r = i / C, c = i % C;
-        static const int nb[4][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
-        for (const auto& d : nb) {
-            const int rr = r + d[0], cc = c + d[1];
-            if (rr >= R || cc < 0 || cc >= C) continue;
-            const int j = rr * C + cc;
-            if (peak[size_t(j)] < 0 || peak[size_t(j)] == peak[size_t(i)]) continue;
-            edges.push_back({std::min(S[size_t(i)], S[size_t(j)]), peak[size_t(i)], peak[size_t(j)]});
-        }
-    }
-    std::sort(edges.begin(), edges.end(), [](const Edge& x, const Edge& y) { return x.saddle > y.saddle; });
-    std::vector<double> top(size_t(N), 0.0);   // a basin's highest point
-    for (int i = 0; i < N; ++i) if (peak[size_t(i)] == i) top[size_t(i)] = S[size_t(i)];
-    for (const Edge& e : edges) {
-        const int a = find(e.a), b = find(e.b);
-        if (a == b) continue;
-        if (e.saddle >= kPartSaddle * std::min(top[size_t(a)], top[size_t(b)])) {
-            parent[size_t(b)] = a;
-            top[size_t(a)] = std::max(top[size_t(a)], top[size_t(b)]);
-        }
-    }
-    // the parts by power
-    std::vector<double> mass(size_t(N), 0.0);
-    for (int i = 0; i < N; ++i)
-        if (peak[size_t(i)] >= 0) mass[size_t(find(peak[size_t(i)]))] += E[size_t(i)];
-    std::vector<int> roots;
-    for (int i = 0; i < N; ++i) if (mass[size_t(i)] > 0) roots.push_back(i);
-    std::sort(roots.begin(), roots.end(), [&](int x, int y) { return mass[size_t(x)] > mass[size_t(y)]; });
-    std::vector<int> rank(size_t(N), -1);
-    for (size_t k = 0; k < roots.size(); ++k) rank[size_t(roots[k])] = int(k);
-    for (int i = 0; i < N; ++i)
-        if (peak[size_t(i)] >= 0) m.partOf[size_t(i)] = rank[size_t(find(peak[size_t(i)]))];
-    const double tail = 0.5 * (1.0 - kPartCoverQ);
-    for (size_t k = 0; k < roots.size() && m.spots.size() < size_t(kMapSpots); ++k) {
-        if (k > 0 && mass[size_t(roots[k])] < kPartMinShare * total) break;
-        std::vector<double> byC(size_t(C), 0.0), byR(size_t(R), 0.0);
-        double pm = 0;
-        for (int i = 0; i < N; ++i)
-            if (m.partOf[size_t(i)] == int(k)) { byC[size_t(i % C)] += E[size_t(i)]; byR[size_t(i / C)] += E[size_t(i)]; pm += E[size_t(i)]; }
-        auto span = [&](const std::vector<double>& v, int& lo, int& hi) {
-            double acc = 0;
-            lo = 0;
-            while (lo + 1 < int(v.size()) && acc + v[size_t(lo)] <= tail * pm) acc += v[size_t(lo++)];
-            acc = 0;
-            hi = int(v.size()) - 1;
-            while (hi > lo && acc + v[size_t(hi)] <= tail * pm) acc += v[size_t(hi--)];
-        };
-        int c0, c1, r0, r1;
-        span(byC, c0, c1);
-        span(byR, r0, r1);
-        if (c1 - c0 < 2) { c0 = std::max(0, c0 - 1); c1 = std::min(C - 1, c1 + 1); }   // at least 3 semitones
-        MapSpot sp;
-        sp.lowHz = m.colHz(c0);
-        sp.highHz = m.colHz(c1 + 1);
-        sp.panLo = r0 <= 0 ? -1.0 : SoloMap::rowPan(r0, R);
-        sp.panHi = r1 >= R - 1 ? 1.0 : SoloMap::rowPan(r1 + 1, R);
-        bool clash = false;   // the parts stand apart like the map's other spots (kSpotGapSemis / kSpotGapPan), else no spot
-        for (const MapSpot& o : m.spots) {
-            const double gs = std::exp2(kSpotGapSemis / 12.0);
-            const bool fsep = sp.lowHz >= o.highHz * gs * 0.9999 || sp.highHz * gs <= o.lowHz * 1.0001;
-            const bool psep = sp.panLo >= o.panHi + kSpotGapPan - 1e-9 || sp.panHi <= o.panLo - kSpotGapPan + 1e-9;
-            if (!fsep && !psep) clash = true;
-        }
-        if (clash) continue;
-        double g = 0, kk = 0;
-        if (EstimateRegionGain(m, sp.lowHz, sp.highHz, sp.panLo, sp.panHi, g, &kk)) { sp.gainDb = g; sp.keepDb = kk; }
-        sp.selGainDb = sp.gainDb;
-        sp.selKeepDb = sp.keepDb;
-        m.spots.push_back(sp);
-    }
-    // Iteration 2: two guitars apart (a hard-panned one, or two registers): spot 1 the likely lead, spot 2 the other
-    MapSpot lead, other;
-    m.leadWhy.clear();
-    if (FindLeadSplit(m, E, lead, other, m.leadWhy)) {
-        for (MapSpot* sp : {&lead, &other}) {
-            double g = 0, kk = 0;
-            if (EstimateRegionGain(m, sp->lowHz, sp->highHz, sp->panLo, sp->panHi, g, &kk)) { sp->gainDb = g; sp->keepDb = kk; }
-            sp->selGainDb = sp->gainDb;
-            sp->selKeepDb = sp->keepDb;
-        }
-        m.spots = {lead, other};
-    }
-}
-
-// Round 10 iteration 2: the likely LEAD of two guitars in the stem (SoloMap.h, "the lead rule"). The i1 verifier found spot 1
-// (the part with the most power) taking in both guitars of a two-guitar mix (+2.7, +0.3, +1.3 dB of lead over the rest;
-// the bar is +6). Tuned on the three "apart" two-guitar mixes with the true parts through a static model of the filter
-// (src/isolate/eval/stem_lead_study.py); nothing in it reads a true part.
-bool FindLeadSplit(const SoloMap& m, const std::vector<double>& E, MapSpot& lead, MapSpot& other, std::string& why)
-{
-    const int R = m.rows, C = m.cols;
-    if (R < 8 || C < 30 || E.size() != size_t(R) * C) return false;
-    const double total = std::accumulate(E.begin(), E.end(), 0.0);
-    if (!(total > 0)) return false;
-    std::vector<double> byCol(size_t(C), 0.0);
-    for (int r = 0; r < R; ++r)
-        for (int c = 0; c < C; ++c) byCol[size_t(c)] += E[size_t(r * C + c)];
-    // (iteration 3: a guitar panned to one position is FindLeadNull's, which comes first; here only two registers)
-    // two registers: the stem's power over frequency (a Gaussian of kLeadSmoothCols across, the ends mirrored) has two
-    //    peaks within kLeadPeakDb of the loudest, kLeadGapCols or more apart, with a valley at least kLeadValleyDb deep
-    //    between them (the deepest such pair): the lead is the upper register, from the valley up
-    const int reach = int(std::ceil(4.0 * kLeadSmoothCols));
-    std::vector<double> w(size_t(2 * reach + 1));
-    double ws = 0;
-    for (int d = -reach; d <= reach; ++d) ws += w[size_t(d + reach)] = std::exp(-0.5 * (d / kLeadSmoothCols) * (d / kLeadSmoothCols));
-    std::vector<double> fd(static_cast<size_t>(C));
-    for (int c = 0; c < C; ++c) {
-        double a = 0;
-        for (int d = -reach; d <= reach; ++d) {
-            int i = c + d;
-            while (i < 0 || i >= C) i = i < 0 ? -i - 1 : 2 * C - i - 1;
-            a += w[size_t(d + reach)] * byCol[size_t(i)];
-        }
-        fd[size_t(c)] = 10.0 * std::log10(std::max(a / ws, 1e-30));
-    }
-    const double top = *std::max_element(fd.begin(), fd.end());
-    std::vector<int> pk;
-    for (int c = 1; c + 1 < C; ++c)
-        if (fd[size_t(c)] >= fd[size_t(c - 1)] && fd[size_t(c)] >= fd[size_t(c + 1)] && fd[size_t(c)] > top - kLeadPeakDb) pk.push_back(c);
-    double bestDepth = -1;
-    int valley = -1;
-    for (size_t i = 0; i < pk.size(); ++i)
-        for (size_t j = i + 1; j < pk.size(); ++j) {
-            const int a = pk[i], b = pk[j];
-            if (b - a < kLeadGapCols) continue;
-            int v = a;
-            for (int c = a; c <= b; ++c) if (fd[size_t(c)] < fd[size_t(v)]) v = c;
-            const double depth = std::min(fd[size_t(a)], fd[size_t(b)]) - fd[size_t(v)];
-            if (depth >= kLeadValleyDb && depth > bestDepth) { bestDepth = depth; valley = v; }
-        }
-    if (valley < 0) return false;
-    lead.lowHz = std::clamp(m.colHz(valley), kMinHz, kMaxHz);
-    lead.highHz = kMaxHz;
-    lead.panLo = -1.0;
-    lead.panHi = 1.0;
-    other.lowHz = kMinHz;
-    other.highHz = std::clamp(m.colHz(valley), kMinHz, kMaxHz);
-    other.panLo = -1.0;
-    other.panHi = 1.0;
-    why = "two registers: 1 is the upper one (the likely lead)";
-    return true;
-}
-
-namespace {
-// Iteration 3: where a mono-panned guitar sits in the stem (SoloMap.h, kLeadRidge*), from m.panPlain / m.panInPhase. Returns
-// its stereo position, or a value > 1 for none.
-double FindPannedGuitar(const SoloMap& m, std::string& why)
-{
-    const int Q = kSpotQ;
-    const std::vector<double>& hp = m.panPlain;
-    const std::vector<double>& hc = m.panInPhase;
-    if (hp.size() != size_t(Q) || hc.size() != size_t(Q)) return 9.0;
-    auto sum = [](const std::vector<double>& v, int a, int b) {   // steps [a, b)
-        double s = 0;
-        for (int i = std::max(0, a); i < std::min(int(v.size()), b); ++i) s += v[size_t(i)];
-        return s;
-    };
-    const double eL = sum(hp, 0, 4), aL = sum(hp, 4, 8), eR = sum(hp, Q - 4, Q), aR = sum(hp, Q - 8, Q - 4);
-    if (eL >= kLeadEdgeShare && eL >= kLeadEdgeRatio * aL && eL >= eR) { why = "a guitar panned hard left: 1 is the other (the likely lead)"; return -1.0; }
-    if (eR >= kLeadEdgeShare && eR >= kLeadEdgeRatio * aR) { why = "a guitar panned hard right: 1 is the other (the likely lead)"; return 1.0; }
-    double best = 9.0, bestCore = 0;
-    for (int q = 1; q + 1 < Q; ++q) {
-        if (hc[size_t(q)] < hc[size_t(q - 1)] || hc[size_t(q)] < hc[size_t(q + 1)]) continue;
-        const double pos = -1.0 + (q + 0.5) * 2.0 / Q;
-        if (std::abs(pos) < kLeadRidgeCenter) continue;
-        const double core = sum(hc, q - 1, q + 2);
-        int ns = 0;
-        double side = 0;
-        for (int i = q - 5; i < q - 1; ++i) if (i >= 0) { side += hc[size_t(i)]; ++ns; }
-        for (int i = q + 2; i < q + 6; ++i) if (i < Q) { side += hc[size_t(i)]; ++ns; }
-        const double sideMean = ns > 0 ? side / ns : 0.0;
-        const double ratio = (core / 3.0) / std::max(sideMean, 1e-9);
-        const double outside = 1.0 - sum(hp, q - 3, q + 4);
-        if (ratio >= kLeadRidgeRatio && core >= kLeadRidgeCore && outside >= kLeadRidgeOutside && core > bestCore) {
-            const double w0 = hc[size_t(q - 1)], w1 = hc[size_t(q)], w2 = hc[size_t(q + 1)];
-            const double c = (w0 * (q - 0.5) + w1 * (q + 0.5) + w2 * (q + 1.5)) / std::max(w0 + w1 + w2, 1e-30);
-            best = std::clamp(-1.0 + c * 2.0 / Q, -1.0, 1.0);
-            bestCore = core;
-        }
-    }
-    if (HasNullPan(best)) why = best < 0 ? "a guitar panned left: 1 is the other (the likely lead)" : "a guitar panned right: 1 is the other (the likely lead)";
-    return best;
-}
-
-double BandWeight(double hz, double lo, double hi)
-{
-    // the filter's band and its 1/6 octave raised-cosine edges (IsolateFilter KeepWeight without Fuller tone)
-    if (hz <= 0) return 0.0;
-    const double e = 1.0 / 6.0, lf = std::log2(hz);
-    const double a = std::clamp((lf - (std::log2(lo) - e / 2)) / e, 0.0, 1.0), b = std::clamp(((std::log2(hi) + e / 2) - lf) / e, 0.0, 1.0);
-    return 0.5 - 0.5 * std::cos(kPi * std::min(a, b));
-}
-} // namespace
-
-// Iteration 3: spot 1 nulls a guitar panned to one position (SoloMap.h). Reads the stem and the mix again over the map's range
-// (the share after the null per bin-frame). Replaces m.spots with {lead, other} when it finds one.
-bool FindLeadNull(const MapRequest& r, SoloMap& m, const std::atomic<bool>* cancel)
-{
-    m.leadNull = 9.0;
-    std::string why;
-    const double at = FindPannedGuitar(m, why);
-    if (!HasNullPan(at) || !r.guitar || !r.mix) return false;
-    const double al = std::atan2(1.0 + at, 1.0 - at);
-    const float n0 = float(std::sin(al)), n1 = float(-std::cos(al));
-    const Fft fft(kN);
-    const std::vector<float> win = HannWin();
-    std::vector<std::complex<float>> z(static_cast<size_t>(kN));
-    std::vector<std::complex<float>> sl(static_cast<size_t>(kB)), sr(static_cast<size_t>(kB)), ml(static_cast<size_t>(kB)), mr(static_cast<size_t>(kB));
-    std::vector<double> gs(static_cast<size_t>(kB), 0.0), rs(static_cast<size_t>(kB), 0.0);
-    double post = 0, stem = 0, rest = 0;
-    for (int f = 0; f < m.frames; ++f) {
-        if (cancel && *cancel) return false;
-        const int64_t st = m.start + int64_t(f) * kH;
-        FrameSpectra(*r.guitar, st, r.guitarOffset, fft, win, z, sl.data(), sr.data());
-        FrameSpectra(*r.mix, st, 0, fft, win, z, ml.data(), mr.data());
-        for (int k = 1; k < kB; ++k) {
-            const double qs = std::norm(n0 * sl[size_t(k)] + n1 * sr[size_t(k)]), qm = std::norm(n0 * ml[size_t(k)] + n1 * mr[size_t(k)]);
-            const double ps = double(std::norm(sl[size_t(k)])) + double(std::norm(sr[size_t(k)]));
-            const double pm = double(std::norm(ml[size_t(k)])) + double(std::norm(mr[size_t(k)]));
-            // the filter keeps the plain share squared in a narrowed box, on the sound after the null
-            const double sh = pm > 1e-24 ? std::min(1.0, ps / pm) : 0.0, w = sh * sh;
-            gs[size_t(k)] += w * qs;
-            rs[size_t(k)] += w * std::max(0.0, qm - qs);
-            post += qs;
-            stem += ps;
-            rest += std::max(0.0, pm - ps);
-        }
-    }
-    if (!(post > 0 && stem > 0 && rest > 0)) return false;
-    double bestRatio = -1e300, blo = kMinHz, bhi = kMaxHz, bg = 0, br = 0;
-    for (double lo : kLeadLowHz)
-        for (double hi : kLeadHighHz) {
-            double g = 0, q = 0;
-            for (int k = 1; k < kB; ++k) {
-                const double wgt = BandWeight(k * double(kEngineSampleRate) / kN, lo, hi);
-                g += wgt * gs[size_t(k)];
-                q += wgt * rs[size_t(k)];
-            }
-            if (!(g > 0)) continue;
-            const double keep = 10.0 * std::log10(g / post), ratio = 10.0 * std::log10(g / std::max(q, 1e-30));
-            if (keep >= kLeadEstKeepDb && ratio > bestRatio) { bestRatio = ratio; blo = lo; bhi = hi; bg = g; br = q; }
-        }
-    if (!(bg > 0)) return false;
-    MapSpot lead, other;
-    lead.lowHz = std::max(kMinHz, blo);
-    lead.highHz = std::min(kMaxHz, bhi);
-    lead.panLo = at < 0 ? std::min(1.0, at + kLeadNullGap) : -1.0;
-    lead.panHi = at < 0 ? 1.0 : std::max(-1.0, at - kLeadNullGap);
-    lead.nullPan = at;
-    // the estimate the readout shows: the share of the separated guitar spot 1 keeps (after the null), and its guitar over the
-    // rest against the plain mix (both from the stem, not the true parts)
-    lead.keepDb = 10.0 * std::log10(bg / stem);
-    lead.gainDb = 10.0 * std::log10(bg / std::max(br, 1e-30)) - 10.0 * std::log10(stem / rest);
-    lead.selGainDb = lead.gainDb;
-    lead.selKeepDb = lead.keepDb;
-    other.lowHz = kMinHz;
-    other.highHz = kMaxHz;
-    other.panLo = std::max(-1.0, at - 0.5 * kLeadOtherWidth);
-    other.panHi = std::min(1.0, at + 0.5 * kLeadOtherWidth);
-    if (at <= -1.0) other.panHi = -1.0 + kLeadOtherWidth;
-    if (at >= 1.0) other.panLo = 1.0 - kLeadOtherWidth;
-    double g = 0, kk = 0;
-    if (EstimateRegionGain(m, other.lowHz, other.highHz, other.panLo, other.panHi, g, &kk)) { other.gainDb = g; other.keepDb = kk; }
-    other.selGainDb = other.gainDb;
-    other.selKeepDb = other.keepDb;
-    m.spots = {lead, other};
-    m.leadWhy = why;
-    m.leadNull = at;
-    return true;
 }
 
 bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* cancel, const std::function<void(const SoloMap&)>* stage)
@@ -883,36 +530,26 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
     bool sharpen = false;
     if (sv) {
         // round 10, the stem view: every cell is guitar; the estimate is the stem's power and the mix's less it, per the
-        // stem's position step and bin; the spots are the guitar's parts
+        // stem's position step and bin (the readout's share of the separated guitar a box holds). Round 11 ("iso-trim"): no
+        // numbered spots here (the whole guitar plays; round 10's parts and its two-guitar guess are gone)
         std::vector<float> ml(static_cast<size_t>(kB)), mr(static_cast<size_t>(kB));
         std::vector<double> g(size_t(kSpotQ) * kB, 0.0), rr(size_t(kSpotQ) * kB, 0.0);
-        // iteration 3: the stem's power over stereo position per bin-frame (no smoothing), plain and in phase (FindLeadNull)
-        std::vector<std::complex<float>> cl(static_cast<size_t>(kB)), cr(static_cast<size_t>(kB));
-        m.panPlain.assign(size_t(kSpotQ), 0.0);
-        m.panInPhase.assign(size_t(kSpotQ), 0.0);
-        const int k40 = int(std::ceil(40.0 * kN / double(kEngineSampleRate))), k129 = int(std::floor(12900.0 * kN / double(kEngineSampleRate)));
+        // round 11: what the filter's stem mask keeps of the stem (IsolateFilter.cpp): each bin's gain is the stem's share S
+        // of it (the whole guitar) or S ^ kStemNarrowPow (a box that narrows it), so the stem's power kept is x S^2 / x S^4
+        std::vector<double> kw(size_t(kSpotQ) * kB, 0.0), kn(size_t(kSpotQ) * kB, 0.0);
         for (int f = 0; f < F; ++f) {
             if (cancel && *cancel) return false;
             FramePowers(mix, a + int64_t(f) * kH, 0, fft, win, z, ml.data(), mr.data());
-            FrameSpectra(src, a + int64_t(f) * kH, srcOff, fft, win, z, cl.data(), cr.data());
             for (int k = 1; k < kB; ++k) {
                 const size_t i = size_t(f) * kB + k;
                 const double sp = m.power[i], mp = double(ml[size_t(k)]) + double(mr[size_t(k)]);
                 const size_t j = size_t(panQ[i]) * kB + k;
                 g[j] += sp;
                 rr[j] += std::max(0.0, mp - sp);
-                if (k < k40 || k > k129) continue;
-                const double al = std::abs(cl[size_t(k)]), ar = std::abs(cr[size_t(k)]);
-                if (!(al + ar > 1e-20)) continue;
-                const int q = RowOfPan((ar - al) / (ar + al), kSpotQ);
-                const double c = std::clamp(double((cl[size_t(k)] * std::conj(cr[size_t(k)])).real()) / std::max(al * ar, 1e-30), 0.0, 1.0);
-                m.panPlain[size_t(q)] += sp;
-                m.panInPhase[size_t(q)] += sp * std::pow(c, kLeadCohPow);
+                const double sh = mp > 1e-24 ? std::min(1.0, sp / mp) : 0.0;
+                kw[j] += sp * sh * sh;
+                kn[j] += sp * std::pow(sh, 2.0 * kStemNarrowPow);
             }
-        }
-        for (auto* h : {&m.panPlain, &m.panInPhase}) {
-            const double s = std::accumulate(h->begin(), h->end(), 0.0);
-            if (s > 0) for (double& v : *h) v /= s;
         }
         auto cumulate = [&](const std::vector<double>& from, std::vector<double>& dst) {
             dst.assign(size_t(kSpotQ) * (kB + 1), 0.0);
@@ -922,13 +559,14 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         const auto ts = Clock::now();
         cumulate(g, m.spotG);
         cumulate(rr, m.spotR);
+        cumulate(kw, m.keptW);
+        cumulate(kn, m.keptN);
         m.guitarFrac.assign(size_t(cells), 0.f);
         for (int c = 0; c < cells; ++c) m.guitarFrac[size_t(c)] = m.energy[size_t(c)] > 0 ? 1.f : 0.f;
         m.highlight = m.guitarFrac;
         m.readyHighlight = m.highlight;
-        m.source = "guitar stem parts";
-        FindPartSpots(m);
-        FindLeadNull(r, m, cancel);   // iteration 3: a guitar panned to one position comes before two registers
+        m.source = "guitar stem view";
+        m.spots.clear();
         m.spotSeconds = std::chrono::duration<double>(Clock::now() - ts).count();
         m.readySeconds = std::chrono::duration<double>(Clock::now() - t0).count();
         m.done = true;

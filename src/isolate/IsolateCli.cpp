@@ -28,7 +28,6 @@
 // Round 7 (the solo map):
 //   --isolate-view map|spectrum   the panel's left view (default map)
 //   --isolate-region <LO-HI@PL..PR>   the kept region: band LO-HI Hz and stereo position PL..PR (-1..1)
-//   --isolate-null <P|off>    round 10 iteration 3: the stereo position a stem-state box nulls (Params::nullPan)
 //   --isolate-map                 build the map for the loop / selection / playhead window now and wait
 //   --isolate-map-shot <png>      the map alone as a PNG (--isolate-map-shot-size WxH, default 1600x900)
 //   --isolate-map-background      start building the map and go on (--rt-bench while it builds)
@@ -243,8 +242,7 @@ std::string ParamsJson(const Params& p)
     s += ", \"harmonics\": " + std::string(p.harmonics ? "true" : "false") + ", \"harmDb\": " + std::to_string(int(std::lround(p.harmDb))) +
          ", \"harmNotes\": [";
     for (size_t i = 0; i < p.harmNotes.size(); ++i) s += (i ? ", " : "") + std::to_string(p.harmNotes[i]);
-    return s + "], \"stemMask\": " + (p.stemMask ? "true" : "false") +
-           ", \"nullPan\": " + (HasNullPan(p.nullPan) ? std::to_string(p.nullPan) : std::string("null")) + "}";
+    return s + "], \"stemMask\": " + (p.stemMask ? "true" : "false") + "}";   // round 11: no nullPan (removed)
 }
 
 bool ApplyFiles(const Params& p, const AudioDataPtr& mix, const std::string& list, std::string& err,
@@ -504,51 +502,6 @@ void SelfTest(CliContext& c)
                       "other %+.1f dB; offline apply differs by %.2g", a1, a2, ao, b1, b2, bo, d3);
         t.check(std::abs(a1) < 0.5 && std::abs(a2) < 0.5 && ao < -30 && std::abs(b1) < 0.5 && b2 < -30 && bo < -30 && d3 < 1e-5,
                 "guitar from its stem: keeps the stem's part, the box narrows it by the stem's stereo position", buf);
-    }
-    // 4c. Iteration 3: the null at a named position (Params::nullPan). A lead at 1 kHz in the middle and a rhythm guitar at
-    //     600 Hz panned to -0.6 (L 0.8, R 0.2 of it), both in the stem, over a 300 Hz part in the middle (not in the stem). A
-    //     box from -0.48 to the right with the null at -0.6 keeps the lead (its level and its place in the middle), takes the
-    //     rhythm guitar out, and keeps the other part down; with the null inside the window it is not nulled.
-    {
-        auto ld = [&](int64_t i) { return 0.3 * std::sin(2 * kPi * 1000 * i / sr); };
-        auto rh = [&](int64_t i) { return 0.3 * std::sin(2 * kPi * 600 * i / sr); };
-        auto o = [&](int64_t i) { return 0.3 * std::sin(2 * kPi * 300 * i / sr); };
-        AudioDataPtr mix = MakeAudio(int64_t(sr * 2), [&](int64_t i, float& l, float& r) { l = float(ld(i) + 0.8 * rh(i) + o(i)); r = float(ld(i) + 0.2 * rh(i) + o(i)); });
-        AudioDataPtr stem = MakeAudio(int64_t(sr * 2), [&](int64_t i, float& l, float& r) { l = float(ld(i) + 0.8 * rh(i)); r = float(ld(i) + 0.2 * rh(i)); });
-        const int64_t s0 = int64_t(sr / 2), s1 = int64_t(sr * 3 / 2);
-        const double ref = 20 * std::log10(0.3);
-        Params p;
-        p.on = true;
-        p.lowHz = kMinHz;
-        p.highHz = kMaxHz;
-        p.amountDb = -40;
-        p.stemMask = true;
-        p.panOn = true;
-        p.panLo = -0.48;
-        p.panHi = 1.0;
-        p.nullPan = -0.6;
-        IsolateFilter f;
-        f.setGuitarStem(stem, 0);
-        f.setParams(p);
-        f.snap();
-        auto y = RunFilter(f, mix);
-        const double lL = ToneDb(y, 0, 1000, s0, s1) - ref, lR = ToneDb(y, 1, 1000, s0, s1) - ref;
-        const double rL = ToneDb(y, 0, 600, s0, s1) - ref, rR = ToneDb(y, 1, 600, s0, s1) - ref, oo = ToneDb(y, 0, 300, s0, s1) - ref;
-        Params q = p;
-        q.panLo = -0.95;   // the named position inside the window (and no hard side left out): no null
-        IsolateFilter f2;
-        f2.setGuitarStem(stem, 0);
-        f2.setParams(q);
-        f2.snap();
-        auto y2 = RunFilter(f2, mix);
-        const double r2 = ToneDb(y2, 0, 600, s0, s1) - ref - 20 * std::log10(0.8);
-        auto y3 = ApplyMaskOffline(p, mix, mix, nullptr, stem, 0);
-        double d3 = 0;
-        for (size_t i = size_t(s0) * 2; i < size_t(s1) * 2 && i < y3.size(); ++i) d3 = std::max(d3, double(std::abs(y3[i] - y[i])));
-        std::snprintf(buf, sizeof buf, "null at L 60%%: lead %+.2f / %+.2f dB (L / R), rhythm %+.1f / %+.1f dB, other %+.1f dB; null inside the window: "
-                      "rhythm %+.2f dB; offline apply differs by %.2g", lL, lR, rL, rR, oo, r2, d3);
-        t.check(std::abs(lL) < 0.5 && std::abs(lR) < 0.5 && rL < -30 && rR < -30 && oo < -30 && std::abs(r2) < 1.0 && d3 < 1e-5,
-                "guitar from its stem: a box with a named null takes out the guitar panned there, keeps the lead in the middle", buf);
     }
     // 5. No clicks: a 440 Hz sine while the handles jump, the rest level changes and Isolate toggles
     //    on/off every 0.25 s (441-frame reads, as the render thread does). A step or click shows up in
@@ -973,6 +926,52 @@ void SelfTest(CliContext& c)
                           int(sp.panOn), int(ip->guiding()));
             t.check(ip->stemState() && sp.stemMask && sp.on && sp.lowHz <= kMinHz + 0.5 && sp.highHz >= kMaxHz - 1.0 && !sp.panOn,
                     "with the song's stems: opening Isolate plays the whole guitar from its stem", buf);
+            // Round 11 ("iso-trim"): the stem view has no numbered spots and nothing on screen names a guitar part; a drag
+            // that starts on the full-width box's top edge never leaves a sliver (straight down: the edge stops where the box
+            // still keeps kBorderMinKeepDb of the separated guitar; diagonal: a new box from there); Step back: the whole guitar.
+            if (ip->stemState()) {
+                ip->setView(IsolatePanel::View::Map);
+                pp->Layout();
+                wxTheApp->Yield(true);
+                const SoloMap sm = ip->buildMapNow();
+                ip->tick();
+                ip->mapView()->Refresh(false);
+                ip->mapView()->Update();
+                wxTheApp->Yield(true);
+                std::vector<wxString> shown = ip->mapView()->paintedTexts();
+                for (const wxString& l : ip->guideLines()) shown.push_back(l);
+                std::string flagged;
+                for (const wxString& s : shown) {
+                    const wxString l = s.Lower();
+                    for (const char* w : {"two guitars", "lead", "rhythm", "likely", "loudest part", "main part"})
+                        if (l.Contains(w)) flagged += std::string(flagged.empty() ? "" : "; ") + s.utf8_string();
+                }
+                std::snprintf(buf, sizeof buf, "stem view %d, %zu spots, %zu texts; flagged: %s", int(sm.stemView), sm.spots.size(), shown.size(),
+                              flagged.empty() ? "none" : flagged.substr(0, 200).c_str());
+                t.check(sm.stemView && sm.spots.empty() && flagged.empty() && !shown.empty(),
+                        "with the stems: no numbered spots, no words about which guitar or part", buf);
+                // straight down from the top edge (the L row) to the R row: no sliver
+                ip->simulateMapDrag(1000.0, -1.0, 1000.0, 0.98, 12, true);
+                ip->filter().snap();
+                const Params d1 = ip->params();
+                double kept1 = -200.0;
+                if (const auto m1 = ip->soloMap()) StemBoxKeptDb(*m1, d1.lowHz, d1.highHz, d1.panOn ? d1.panLo : -1.0, d1.panOn ? d1.panHi : 1.0, kept1);
+                // Backspace: the whole guitar again
+                ip->sendMapKey(WXK_BACK, false, false);
+                const Params d1b = ip->params();
+                // diagonal from the top edge: a new box from there (not the stereo edge moved)
+                ip->simulateMapDrag(300.0, -1.0, 3000.0, 0.5, 12, true);
+                const Params d2 = ip->params();
+                ip->sendMapKey(WXK_BACK, false, false);
+                const Params d2b = ip->params();
+                auto whole = [](const Params& q) { return q.stemMask && q.lowHz <= kMinHz + 0.5 && q.highHz >= kMaxHz - 1.0 && !q.panOn; };
+                std::snprintf(buf, sizeof buf, "straight down: %.0f - %.0f Hz, stereo %.2f..%.2f, keeps %.1f dB of the separated guitar; back whole %d; "
+                              "diagonal: %.0f - %.0f Hz, stereo %.2f..%.2f; back whole %d", d1.lowHz, d1.highHz, d1.panLo, d1.panHi, kept1, int(whole(d1b)),
+                              d2.lowHz, d2.highHz, d2.panLo, d2.panHi, int(whole(d2b)));
+                t.check(d1.panOn && d1.panHi >= 0.999 && d1.panLo < 0.9 && kept1 >= -7.5 && d1.lowHz <= kMinHz + 0.5 && whole(d1b) &&
+                            d2.panOn && d2.panLo <= -0.999 && std::abs(d2.panHi - 0.5) < 0.05 && std::abs(d2.lowHz - 300.0) < 5.0 && std::abs(d2.highHz - 3000.0) < 50.0 && whole(d2b),
+                        "with the stems: a drag from the full-width box's top edge leaves no sliver; Step back returns to the whole guitar", buf);
+            }
         }
         ip->setIgnoreStems(true);   // also when the stems are not cached: one that arrives late changes nothing below
         if (hadStems) t.check(!ip->stemAvailable() && !ip->filter().params().stemMask, "the rest of the UI checks run as without stems (the mix-only guidance)");
@@ -1660,8 +1659,6 @@ void Register(wxCmdLineParser& p)
     p.AddLongSwitch("isolate-selftest", "Isolate numeric + UI self-test (exit 3 on failure)");
     p.AddLongOption("isolate-view", "Isolate panel view: map | spectrum", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-region", "Isolate region \"LO-HI@PL..PR\" (Hz, stereo position -1..1)", wxCMD_LINE_VAL_STRING);
-    p.AddLongOption("isolate-null", "round 10 iteration 3: the stereo position (-1..1) a stem-state box nulls while it is outside the window, or off",
-                    wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-map", "build the solo map for the loop / selection / playhead window and wait");
     p.AddLongOption("isolate-map-shot", "write the solo map alone as a PNG (WxH with --isolate-map-shot-size, default 1600x900)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-map-shot-size", "size of --isolate-map-shot, e.g. 1600x900", wxCMD_LINE_VAL_STRING);
@@ -1789,19 +1786,19 @@ std::string StemJson(CliContext& c, IsolatePanel* ip)
     int shown = 0;
     for (ui::Button* x : ip->separateButtons()) shown += x && x->IsShownOnScreen() ? 1 : 0;
     const IsolatePanel::SepAction a = ip->separationAction();
+    // round 11: the stem view's numbered spots (round 10's parts), with the share of the stem each holds; none since round 11
     std::string parts = "[";
     if (m && m->stemView)
         for (size_t i = 0; i < m->spots.size(); ++i) {
-            char q[240];
-            std::snprintf(q, sizeof q, "%s{\"lowHz\": %.4f, \"highHz\": %.4f, \"panLo\": %.4f, \"panHi\": %.4f, \"keepDb\": %.3f, \"nullPan\": %s}", i ? ", " : "",
-                          m->spots[i].lowHz, m->spots[i].highHz, m->spots[i].panLo, m->spots[i].panHi, m->spots[i].keepDb,
-                          HasNullPan(m->spots[i].nullPan) ? std::to_string(m->spots[i].nullPan).c_str() : "null");
+            char q[200];
+            std::snprintf(q, sizeof q, "%s{\"lowHz\": %.4f, \"highHz\": %.4f, \"panLo\": %.4f, \"panHi\": %.4f, \"keepDb\": %.3f}", i ? ", " : "",
+                          m->spots[i].lowHz, m->spots[i].highHz, m->spots[i].panLo, m->spots[i].panHi, m->spots[i].keepDb);
             parts += q;
         }
     parts += "]";
     return "{\"ready\": " + std::string(ip->stemAvailable() ? "true" : "false") + ", \"state\": " + (ip->stemState() ? "true" : "false") +
            ", \"mapStemView\": " + (m && m->stemView ? "true" : "false") + ", \"mapSource\": " + JsonStr(m ? wxString::FromUTF8(m->source) : wxString()) +
-           ", \"parts\": " + parts + ", \"lead\": " + JsonStr(m ? wxString::FromUTF8(m->leadWhy) : wxString()) +
+           ", \"parts\": " + parts +
            ", \"pending\": " + (ip->stemsPending() ? "true" : "false") + ", \"separating\": " + (ip->separating() ? "true" : "false") +
            ", \"progress\": " + std::to_string(ip->separationProgress()) + ", \"switched\": " + (ip->stemSwitched() ? "true" : "false") +
            ", \"separateAction\": \"" + (a == IsolatePanel::SepAction::Start ? "start" : a == IsolatePanel::SepAction::GetModel ? "getModel" : "none") + "\"" +
@@ -1906,13 +1903,13 @@ void Apply(CliContext& c)
     const bool automated = c.has("screenshot") || c.has("render-wav") || c.has("exit-after");
     const bool any = c.has("isolate") || c.has("isolate-preset") || c.has("isolate-pan") || c.has("isolate-stem") || c.has("isolate-sweep") ||
                      c.has("isolate-apply") || c.has("isolate-batch") || c.has("isolate-off") || c.has("isolate-fit") || c.has("isolate-keys") ||
-                     c.has("isolate-region") || c.has("isolate-null") || c.has("isolate-map") || c.has("isolate-map-drag") || c.has("isolate-drag-test") || c.has("isolate-spot");
+                     c.has("isolate-region") || c.has("isolate-map") || c.has("isolate-map-drag") || c.has("isolate-drag-test") || c.has("isolate-spot");
     if (automated) ip->useDefaults();   // scripted runs never use or overwrite the user's saved settings
     {   // Round 10: what a player gets on opening Isolate depends on whether the song's stems exist, and they are found and
         // loaded in the background after the song (a hash, a cache lookup, a load): an isolate run waits for that (at most
         // 30 s), so it starts from the same state a player sees a moment after loading the song.
         bool isoFlag = c.has("screenshot");
-        for (const char* f : {"isolate", "isolate-panel", "isolate-preset", "isolate-stem", "isolate-region", "isolate-null", "isolate-map", "isolate-map-dump", "isolate-spot",
+        for (const char* f : {"isolate", "isolate-panel", "isolate-preset", "isolate-stem", "isolate-region", "isolate-map", "isolate-map-dump", "isolate-spot",
                               "isolate-report", "isolate-selftest", "isolate-apply", "isolate-batch", "isolate-live-report", "isolate-separate", "isolate-guide-use",
                               "isolate-map-drag", "isolate-map-shot", "isolate-map-big", "isolate-fit", "isolate-map-keys", "isolate-map-widen"})
             isoFlag = isoFlag || c.has(f);
@@ -1983,11 +1980,6 @@ void Apply(CliContext& c)
         p.panLo = p.panOn ? pl : -1.0;
         p.panHi = p.panOn ? ph : 1.0;
         p.on = true;
-    }
-    if (auto s = c.str("isolate-null")) {
-        double v = 9.0;
-        if (*s != "off" && (!ParseNum(*s, v) || v < -1.0 || v > 1.0)) { c.fail("--isolate-null: a stereo position -1..1 or off (write --isolate-null=-0.6)"); return; }
-        p.nullPan = v;
     }
     if (c.has("isolate-sweep")) p.on = true;
     if (c.has("isolate-off")) p.on = false;

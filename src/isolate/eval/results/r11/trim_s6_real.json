@@ -1,0 +1,5096 @@
+{
+ "rows": [
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.900649357409469,
+   "keep": -6.330751478791088,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": 0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.274405144158953,
+   "keep": -4.069318467444959,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 17.812494029865537,
+   "keep": -5.197109472315798,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 17.382067877541743,
+   "keep": -13.010640812334888,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": false
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.14
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.30138825703141,
+   "keep": -7.713755022315456,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.14,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 17.812494307473386,
+   "keep": -5.197109790527561,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.900649357409469,
+   "keep": -6.330751478791088,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": 0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.30986086804109,
+   "keep": -6.0675079331393,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.14
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.30138825703141,
+   "keep": -7.713755022315456,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.14,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - An Evening To Myself",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.30986086804109,
+   "keep": -6.0675079331393,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.22,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.94271990840883,
+   "keep": -8.476305828058402,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.22,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.950120715691867,
+   "keep": -7.374748412893686,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 16.147053082334637,
+   "keep": -5.711776272722851,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 17.350156804236814,
+   "keep": -8.938350493313168,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.06
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.412245537477817,
+   "keep": -7.650528211754547,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.06,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 16.147053082334637,
+   "keep": -5.711776272722851,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.22,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.94271990840883,
+   "keep": -8.476305828058402,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.22,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 16.93213346694405,
+   "keep": -6.0080216628207666,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.06
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.412245537477817,
+   "keep": -7.650528211754547,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.06,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Diva",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 16.93213346694405,
+   "keep": -6.0080216628207666,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.06,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.565153278912533,
+   "keep": -6.780468747764823,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.06,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.04221192739543,
+   "keep": -4.576800290345897,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.5410478356604,
+   "keep": -3.393829431907993,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.40324340961759,
+   "keep": -7.742999244526503,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.06
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.84325064973455,
+   "keep": -6.375170295890664,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.06,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.541068930769594,
+   "keep": -3.3938364663211646,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.06,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.565153278912533,
+   "keep": -6.780468747764823,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.06,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.119578374308166,
+   "keep": -4.4902058051181895,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.06
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.84325064973455,
+   "keep": -6.375170295890664,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.06,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Extraordinary",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.119578374308166,
+   "keep": -4.4902058051181895,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.14,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.295544684250174,
+   "keep": -7.73720869045662,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.14,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.64438352514952,
+   "keep": -5.852802669989749,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.5232962509424,
+   "keep": -4.148406472730888,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.36519345846326,
+   "keep": -7.331974271380095,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.02
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.586883124589065,
+   "keep": -6.602135323294557,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.02,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.5232962509424,
+   "keep": -4.148406472730888,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.14,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.295544684250174,
+   "keep": -7.73720869045662,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.14,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.148336446471433,
+   "keep": -5.15184180893772,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.02
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.586883124589065,
+   "keep": -6.602135323294557,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.02,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Great British Summer",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.148336446471433,
+   "keep": -5.15184180893772,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.376674737879872,
+   "keep": -6.646400146673273,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": 0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.587839535062232,
+   "keep": -4.063608229494812,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 12.664184306722532,
+   "keep": -7.507645398088298,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 12.526520331572135,
+   "keep": -14.055675116976436,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": false
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.1
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.981595707980427,
+   "keep": -7.590685779852569,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.1,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 12.664184306722532,
+   "keep": -7.507645398088298,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.376674737879872,
+   "keep": -6.646400146673273,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": 0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 12.526297680063125,
+   "keep": -10.180607997070837,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.1
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.981595707980427,
+   "keep": -7.590685779852569,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.1,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 12.526297680063125,
+   "keep": -10.180607997070837,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.06,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 10.75437035624587,
+   "keep": -5.487664476212734,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.06,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 10.881239926869748,
+   "keep": -4.294833817651702,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.544578407647474,
+   "keep": -5.853285060445534,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.689425244514153,
+   "keep": -12.097970638967194,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": false
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.14
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 11.137844057450348,
+   "keep": -5.963399673628597,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.14,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.544578407647474,
+   "keep": -5.853285060445534,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.06,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 10.75437035624587,
+   "keep": -5.487664476212734,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.06,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 16.447263945042003,
+   "keep": -8.158957382196354,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.14
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 11.137844057450348,
+   "keep": -5.963399673628597,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.14,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Karma",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 16.447263945042003,
+   "keep": -8.158957382196354,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.14,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.03193079936043,
+   "keep": -7.688218704142631,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.14,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 17.29574344638618,
+   "keep": -6.157516793091874,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.026872124830206,
+   "keep": -8.081866202818311,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 21.789657494237993,
+   "keep": -10.521299529078647,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.06
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.694309861188252,
+   "keep": -7.079986600989374,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.06,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.026872124895014,
+   "keep": -8.081866202840395,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.14,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.03193079936043,
+   "keep": -7.688218704142631,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.14,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.91447427030349,
+   "keep": -9.058365248532084,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.06
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.694309861188252,
+   "keep": -7.079986600989374,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.06,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Let The Light In",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.91447427030349,
+   "keep": -9.058365248532084,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    0.22,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.30154239297856,
+   "keep": -6.4809858977266455,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": 0.22,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.86571794659359,
+   "keep": -3.1853767189828575,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.720707034386187,
+   "keep": -3.08518265257545,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.97183086079619,
+   "keep": -10.921818745845437,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.22
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.622201092694056,
+   "keep": -8.00900270398159,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.22,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.72070703701893,
+   "keep": -3.085182654382694,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    0.22,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.30154239297856,
+   "keep": -6.4809858977266455,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": 0.22,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.016196023743994,
+   "keep": -3.1853463166611684,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.22
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.622201092694056,
+   "keep": -8.00900270398159,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.22,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Magistrates",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.016196023743994,
+   "keep": -3.1853463166611684,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.83284288948213,
+   "keep": -5.800307594615617,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 21.587927812107907,
+   "keep": -3.718348827480096,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 22.024499573591736,
+   "keep": -3.18539071011511,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 24.92390373404857,
+   "keep": -10.268736304169511,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.14
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 23.625308148582057,
+   "keep": -6.742285814747513,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.14,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 22.024499573591736,
+   "keep": -3.18539071011511,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 20.83284288948213,
+   "keep": -5.800307594615617,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 23.338683930360194,
+   "keep": -3.6310736022102312,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.14
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 23.625308148582057,
+   "keep": -6.742285814747513,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.14,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - No More Mr Nice Guy",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 23.338683930360194,
+   "keep": -3.6310736022102312,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.76820536211568,
+   "keep": -6.354050863873599,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.255509460449176,
+   "keep": -3.5017077556142078,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.154792234557767,
+   "keep": -2.3424275869845927,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.888278468102577,
+   "keep": -6.552602913559512,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.02
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.561102539308298,
+   "keep": -5.926182329344046,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.02,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.154792234557767,
+   "keep": -2.3424275869845927,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 18.76820536211568,
+   "keep": -6.354050863873599,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.716744281908397,
+   "keep": -2.985933812674671,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.02
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.561102539308298,
+   "keep": -5.926182329344046,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.02,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "AlbumDB - Take On The Seas",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 19.716744281908397,
+   "keep": -2.985933812674671,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.06,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.281954421049791,
+   "keep": -4.200835540239895,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.06,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.313169004262841,
+   "keep": -2.4469158126934882,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 10.225954645730905,
+   "keep": -6.925405206212125,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 12.73205050473243,
+   "keep": -8.512382962745345,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.02
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.900305676834792,
+   "keep": -3.409591875570893,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.02,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 10.225954645730905,
+   "keep": -6.925405206212125,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.06,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.281954421049791,
+   "keep": -4.200835540239895,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.06,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 11.33787601319548,
+   "keep": -8.276661730501534,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.02
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.900305676834792,
+   "keep": -3.409591875570893,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.02,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "MedleyDB - Liz Nelson - Rainfall",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 11.33787601319548,
+   "keep": -8.276661730501534,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.06,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.121086984088311,
+   "keep": -2.7528776819917593,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.06,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.02500734812914,
+   "keep": -1.9106237033457327,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.121678332012525,
+   "keep": -3.1095769069620784,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.859905571569282,
+   "keep": -10.39793338702069,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.02
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.529288765887905,
+   "keep": -5.172390387006867,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.02,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.121678332012525,
+   "keep": -3.1095769069620784,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.06,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.121086984088311,
+   "keep": -2.7528776819917593,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.06,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.323197526224178,
+   "keep": -3.827032736893506,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    0.02
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.529288765887905,
+   "keep": -5.172390387006867,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.02,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Harkee",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.323197526224178,
+   "keep": -3.827032736893506,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "top edge straight down to the R row",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    0.98
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    750
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.232764844615843,
+   "keep": -6.04192520607227,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": 0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "top edge down a quarter",
+   "from": [
+    1000,
+    -1
+   ],
+   "to": [
+    1000,
+    -0.5
+   ],
+   "px": [
+    752,
+    478,
+    752,
+    547
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -0.498,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 11.684428446489907,
+   "keep": -2.294562775622452,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -0.498,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "top edge to the bottom right (full height)",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    4000,
+    1
+   ],
+   "px": [
+    529,
+    478,
+    943,
+    752
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.285502900901651,
+   "keep": -3.479776345234582,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": false,
+    "panLo": -1.0,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "top edge to the middle",
+   "from": [
+    200,
+    -1
+   ],
+   "to": [
+    3000,
+    0
+   ],
+   "px": [
+    529,
+    478,
+    903,
+    616
+   ],
+   "region": [
+    195.998,
+    2959.955,
+    -1.0,
+    0.004
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 14.657390048064272,
+   "keep": -7.529256138848886,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 2959.955,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.004,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "bottom edge straight up to the L row",
+   "from": [
+    1000,
+    1
+   ],
+   "to": [
+    1000,
+    -0.98
+   ],
+   "px": [
+    752,
+    752,
+    752,
+    481
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    -0.1
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.08960166673705,
+   "keep": -5.654391948335567,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": -0.1,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "bottom edge to the top right (full height)",
+   "from": [
+    200,
+    1
+   ],
+   "to": [
+    4000,
+    -1
+   ],
+   "px": [
+    529,
+    752,
+    943,
+    478
+   ],
+   "region": [
+    195.998,
+    3951.066,
+    -1.0,
+    0.993
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.285507909617866,
+   "keep": -3.4797778157901678,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 195.998,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": 0.993,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "L row straight down",
+   "from": [
+    1000,
+    -0.96
+   ],
+   "to": [
+    1000,
+    0.96
+   ],
+   "px": [
+    752,
+    484,
+    752,
+    748
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    0.02,
+    1.0
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.232764844615843,
+   "keep": -6.04192520607227,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": 0.02,
+    "panHi": 1.0,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "L row to the R row, across",
+   "from": [
+    250,
+    -0.96
+   ],
+   "to": [
+    4000,
+    0.96
+   ],
+   "px": [
+    560,
+    484,
+    943,
+    748
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.213842406626437,
+   "keep": -4.07681699510439,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "R row straight up",
+   "from": [
+    1000,
+    0.96
+   ],
+   "to": [
+    1000,
+    -0.96
+   ],
+   "px": [
+    752,
+    748,
+    752,
+    484
+   ],
+   "region": [
+    20.0,
+    20000.0,
+    -1.0,
+    -0.1
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 15.08960166673705,
+   "keep": -5.654391948335567,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 20.0,
+    "highHz": 20000.0,
+    "panOn": true,
+    "panLo": -1.0,
+    "panHi": -0.1,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  },
+  {
+   "track": "Surplus Stems - Lunar Yank",
+   "drag": "R row to the L row, across",
+   "from": [
+    250,
+    0.96
+   ],
+   "to": [
+    4000,
+    -0.96
+   ],
+   "px": [
+    560,
+    748,
+    943,
+    484
+   ],
+   "region": [
+    246.942,
+    3951.066,
+    -0.956,
+    0.964
+   ],
+   "stemState": true,
+   "on": true,
+   "gain": 13.213842406626437,
+   "keep": -4.07681699510439,
+   "scored": {
+    "on": true,
+    "stemMask": true,
+    "lowHz": 246.942,
+    "highHz": 3951.066,
+    "panOn": true,
+    "panLo": -0.956,
+    "panHi": 0.964,
+    "amountDb": -40.0
+   },
+   "pass_": true
+  }
+ ],
+ "summary": {
+  "n": 130,
+  "minKeep": -14.055675116976436,
+  "fails": [
+   [
+    "AlbumDB - An Evening To Myself",
+    "top edge to the middle",
+    -13.010640812334888
+   ],
+   [
+    "AlbumDB - It Aint Easy (To Mend A Heart)",
+    "top edge to the middle",
+    -14.055675116976436
+   ],
+   [
+    "AlbumDB - Karma",
+    "top edge to the middle",
+    -12.097970638967194
+   ]
+  ],
+  "pass": false
+ }
+}

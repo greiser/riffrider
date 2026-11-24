@@ -122,6 +122,11 @@ private:
     IsolatePanel* m_owner;
     Drag m_drag = Drag::None, m_lastDrag = Drag::None;
     int m_downX = 0, m_downY = 0;
+    // Round 11 ("iso-trim"): a drag that started on a full-width box's top or bottom edge (the map's border, the L / R rows):
+    // the stereo edge it moves while the pointer goes up or down (stopped, in the stem state, before the box holds less than
+    // kBorderMinKeepDb of the separated guitar through its mask), a new box from the press point once it moves sideways off the border row (m_newFromBorder).
+    Drag m_borderEdge = Drag::None;
+    bool m_newFromBorder = false;
     double m_downLo = 0, m_downHi = 0, m_downPl = -1, m_downPh = 1;
     int m_hoverX = -1, m_hoverY = -1;
     wxBitmap m_img;

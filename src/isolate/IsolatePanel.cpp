@@ -706,7 +706,7 @@ public:
         Bind(wxEVT_LEFT_UP, [this](wxMouseEvent&) { endDrag(); });
         Bind(wxEVT_MOUSE_CAPTURE_LOST, [this](wxMouseCaptureLostEvent&) { endDrag(); });
         Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { Refresh(false); e.Skip(); });
-        SetToolTip("Stereo position (optional): only the part of the band between these handles is kept. "
+        SetToolTip("Stereo position (optional): only what sits between these handles is kept. "
                    "Drag a handle or the window; dragging here switches it on.");
     }
     wxRect plot() const
@@ -859,12 +859,11 @@ private:
 // rows that describe the handles' default band (presets, Low / High, the band and notes lines): that band is not drawn on
 // the map while it guides. "Presets, Hz" brings the rows back without choosing a box. Painted from the map at paint time.
 // Round 10: two cards.
-//   - The song's stems exist: the guitar is on its own, from its stem (Params::stemMask, the whole guitar); press Play.
-//     The map shows the guitar's parts: click 1 for the loudest part (iteration 2: with two guitars apart, the likely
-//     lead) or drag a box to narrow it. No button: nothing to
-//     click before hearing it (round 10's bar: the guided state needs at most the one obvious click, Play).
-//   - No stems (no model, or not split yet): box 1 is on as in round 9, with its estimated isolation and that estimate's
-//     error, and ONE line that a clean guitar needs the stem separation with ONE button that starts it here (the model is
+//   - The song's stems exist: the whole guitar is on, from its stem (Params::stemMask); press Play. The map shows the
+//     guitar stem; a box drawn on it narrows the guitar (round 11: no numbered parts and no two-guitar guess). No button:
+//     nothing to click before hearing it (round 10's bar: the guided state needs at most the one obvious click, Play).
+//   - No stems (no model, or not split yet): box 1 is on as in round 9 (round 11: with no isolation number, the mix-only
+//     estimate was off by more than the error it stated), and ONE line that a clean guitar needs the stem separation with ONE button that starts it here (the model is
 //     installed) or shows the Stems tab, where the model is fetched (it is not). Nothing on it says a box keeps the guitar's
 //     tone: the round 9 verifier found box 1 keeping -8.2 dB of the guitar on the eval excerpts (only 1 of 13 at -6 dB),
 //     and the mix-only estimate cannot know better. While the separation runs the button shows its progress; when it is
@@ -923,30 +922,26 @@ public:
             ready = true;
             const bool on = m_owner->stemState() && p.on;
             const wxString rest = p.mute ? wxString("muted") : wxString::Format("%+.0f dB", p.amountDb);
-            const size_t n = map && map->stemView ? map->spots.size() : 0;
-            // iteration 2: with two guitars apart (SoloMap.h, the lead rule) 1 is the likely lead and 2 the other
-            const bool lead = n >= 2 && map && !map->leadWhy.empty();
-            const wxString parts = lead ? wxString("Two guitars: click 1 on the map for the likely lead, 2 for the other")
-                                   : n >= 2 ? wxString("Two guitars? Click 1 on the map for the loudest part, or drag a box around one")
-                                            : wxString("To narrow it to one part, click 1 on the map or drag a box");
-            const wxString partsS = lead ? wxString("Two guitars: 1 = the likely lead")
-                                    : n >= 2 ? wxString("Two guitars? Click 1 for the loudest part") : wxString("Click 1 or drag a box to narrow it");
+            // round 11 ("iso-trim"): what the player hears, plainly; no numbered spots and no claim about which guitar part a
+            // box holds (round 10's two-guitar guess is gone)
+            const wxString narrow = "To narrow it, drag a box on the map around what you want to hear";
+            const wxString narrowS = "Drag a box on the map to narrow it";
             if (!m_compact) {
-                l.push_back({{on ? "The guitar is on its own, from its stem" : "The guitar from its stem: switch On to hear it",
-                              on ? "The guitar on its own, from its stem" : "Switch On to hear the guitar", on ? "The guitar on its own" : "Switch On"},
+                l.push_back({{on ? "You hear the whole guitar, from its separated stem" : "The guitar from its stem: switch On to hear it",
+                              on ? "The whole guitar, from its stem" : "Switch On to hear the guitar", on ? "The whole guitar" : "Switch On"},
                              ui::pal::accentHi, ui::Type::BodyStrong});
                 l.push_back({{"Press Play to hear it. The rest of the band stays down (Rest " + rest + ")", "Press Play. The band stays down (Rest " + rest + ")",
                               "Press Play"},
                              ui::pal::text, ui::Type::Body});
-                l.push_back({{parts, partsS, "Click 1 to narrow it"}, ui::pal::text2, ui::Type::Small});
+                l.push_back({{narrow, narrowS, "Drag a box to narrow it"}, ui::pal::text2, ui::Type::Small});
                 l.push_back({{"From the stem separation of this song: a box narrows the guitar, the band stays down",
                               "From this song's stem separation", "From its stem"},
                              ui::pal::text3, ui::Type::Small});
             } else {
-                l.push_back({{on ? "The guitar is on its own, from its stem: press Play" : "The guitar from its stem: switch On to hear it",
-                              on ? "The guitar on its own, from its stem" : "Switch On to hear the guitar", on ? "The guitar on its own" : "Switch On"},
+                l.push_back({{on ? "You hear the whole guitar, from its separated stem: press Play" : "The guitar from its stem: switch On to hear it",
+                              on ? "The whole guitar, from its stem: press Play" : "Switch On to hear the guitar", on ? "The whole guitar" : "Switch On"},
                              ui::pal::accentHi, ui::Type::BodyStrong});
-                l.push_back({{parts, partsS, "Click 1 to narrow it"}, ui::pal::text2, ui::Type::Small});
+                l.push_back({{narrow, narrowS, "Drag a box to narrow it"}, ui::pal::text2, ui::Type::Small});
             }
             return l;
         }
@@ -963,25 +958,25 @@ public:
             const wxString head = on ? "Box 1 is on: " : "Box 1: ";
             box = head + wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + pan);
             boxS = head + wxString::FromUTF8(FormatHz(s.lowHz) + " - " + FormatHz(s.highHz) + ", " + panS);
-            est = wxString::Format("%sbout %+.0f dB guitar over the rest (estimate, can be %.0f dB off)", on ? "Press Play: a" : "A", s.gainDb, kEstimateErrDb);
-            estS = wxString::Format("About %+.0f dB over the rest (estimate, +-%.0f dB)", s.gainDb, kEstimateErrDb);
+            // round 11 ("iso-trim"): no isolation number (the mix-only estimate was off by more than the error it stated)
+            est = "A guess from the mix alone";
+            estS = "A guess from the mix";
         } else if (map && map->done) {
-            box = "No box here isolates the guitar well: drag your own box around the brightest amber";
-            boxS = "No box isolates it well: drag your own";
+            box = "No box to suggest here: drag your own box around the brightest amber";
+            boxS = "No box to suggest: drag your own";
         } else {
-            box = "Finding the box where the guitar sounds most alone...";
+            box = "Finding a box to try...";
             boxS = "Finding a box...";
         }
         const wxString why = "Without the stems a box keeps everything in its range, the band too";
         const wxString whyS = "Without the stems a box keeps the band in its range";
         if (!m_compact) {
             l.push_back({{box, boxS}, ui::pal::text, ui::Type::Body});
-            if (!est.empty()) l.push_back({{est, estS, wxString::Format("%+.0f dB +-%.0f (estimate)", g.spot.gainDb, kEstimateErrDb)}, ui::pal::text2, ui::Type::Small});
+            if (!est.empty()) l.push_back({{est, estS}, ui::pal::text2, ui::Type::Small});
             else l.push_back({{" "}, ui::pal::text2, ui::Type::Small});
             l.push_back({{why, whyS, "The band stays in the box"}, ui::pal::text3, ui::Type::Small});
         } else {
-            const wxString e2 = ready ? wxString::Format(", about %+.0f dB (estimate, +-%.0f dB)", g.spot.gainDb, kEstimateErrDb) : wxString();
-            l.push_back({{box + e2, boxS + e2, boxS}, ui::pal::text, ui::Type::Small});
+            l.push_back({{box, boxS}, ui::pal::text, ui::Type::Small});
         }
         return l;
     }
@@ -1103,7 +1098,8 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
                        "No added delay (look-ahead filter, 46 ms window); works at any speed, in loops, with count-in and edits.");
     head->Add(m_onSw, 0, wxALIGN_CENTER_VERTICAL);
     m_viewSeg = new ui::Segmented(col, wxID_ANY, {{"Map", ui::Icon::None}, {"Spectrum", ui::Icon::None}});
-    m_viewSeg->SetToolTip("Map: where the loop's sound sits by frequency and stereo position, the likely guitar in amber; "
+    m_viewSeg->SetToolTip("Map: where the loop's sound sits by frequency and stereo position (with the song's stems: the guitar stem itself; without "
+                          "them the built-in analysis's guess of the guitar in amber); "
                           "drag a box on it to keep just that. Spectrum: the live spectrum at the playhead with the band handles.");
     head->Add(m_viewSeg, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(14));
     head->AddStretchSpacer();
@@ -1123,8 +1119,8 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
                          "more of the loop when it is installed (2 s pieces, a few seconds each; it listens ahead while the panel "
                          "is open, so the click is usually instant). Uses the guitar stem when the song is split. Click again to stop.");
     m_lineBtn = new ui::Button(col, wxID_ANY, "Note range", ui::Icon::None, ui::Button::Kind::Chip);
-    m_lineBtn->SetToolTip("Set the handles from the lowest to the highest note the loop's guitar plays often (the lead line's "
-                          "notes themselves, after a fit). Wider and fuller than Fit to the solo; less isolation.");
+    m_lineBtn->SetToolTip("Set the handles from the lowest to the highest note the loop's guitar plays often (the "
+                          "notes of the line itself, after a fit). Wider and fuller than Fit to the solo; less isolation.");
     m_playedBtn = new ui::Button(col, wxID_ANY, "Played notes", ui::Icon::None, ui::Button::Kind::Chip);
     m_playedBtn->SetToolTip("Set the handles to the band that holds the notes the loop's guitar plays (their fundamentals, "
                             "named under the handles), after a fit. "
@@ -1189,8 +1185,8 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     chips->Add(m_removedBtn, 0, wxALIGN_CENTER_VERTICAL);
     m_louderBtn = new ui::Button(col, wxID_ANY, "Louder here", ui::Icon::None, ui::Button::Kind::Chip);
     m_louderBtn->SetToolTip("On the map: hatch what is louder in this loop than in the rest of the song (by 6 dB or more), e.g. a "
-                            "part that only plays here, often a solo that starts in this section. Only a hint: it marks a few "
-                            "small spots and other parts too (on the test songs about half of what it marks is guitar). Changes only the picture.");
+                            "sound that only plays here, often a solo that starts in this section. Only a hint: it marks a few "
+                            "small spots and other sounds too (on the test songs about half of what it marks is guitar). Changes only the picture.");
     chips->Add(m_louderBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
     m_bigBtn = new ui::Button(col, wxID_ANY, "Bigger map", ui::Icon::None, ui::Button::Kind::Chip);
     m_bigBtn->SetToolTip("Give the map the waveform's room too, to place the box more precisely (click again for the waveform)");
@@ -1204,11 +1200,11 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     m_fullerSw = new ui::Switch(col, wxID_ANY, "Fuller tone");
     m_fullerSw->SetToolTip("Also keeps an octave either side of the band, at -24 dB (a little less isolation)");
     m_panSw = new ui::Switch(col, wxID_ANY, "Narrow by stereo position");
-    m_panSw->SetToolTip("Also keep only the part of the band that sits in the stereo window below (where the guitar sits between left and right). Off by default.");
+    m_panSw->SetToolTip("Also keep only what sits in the stereo window below (where the guitar sits between left and right). Off by default.");
     m_panText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
     m_stemSw = new ui::Switch(col, wxID_ANY, "Guitar from its stem");
     m_stemSw->SetToolTip("Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box narrows the "
-                         "guitar to one part (needs the song's stems)");
+                         "guitar to what you draw (needs the song's stems)");
     m_stemText = new ui::Caption(col, "", ui::pal::text3, ui::Type::Small);
     // round 10: without the stems the same row offers the separation (one control; the guidance card has it while it shows)
     m_sepRowBtn = new ui::Button(col, wxID_ANY, "Separate stems", ui::Icon::None, ui::Button::Kind::Primary);
@@ -2090,7 +2086,7 @@ void IsolatePanel::maybeGuideBox()
     if (m_stemReady) {
         // Round 10 ("iso-stem"): with the stems the guidance puts the WHOLE guitar on from its stem (the stem's share of every
         // bin, the rest at the Rest level): +13.5 dB guitar over the rest keeping -1.9 dB on the 13 eval excerpts, against
-        // box 1 from the mix at about +11.8 / -8.7. The map shows the guitar's parts; a box narrows it.
+        // box 1 from the mix at about +11.8 / -8.7. The map shows the guitar stem (round 11: no numbered spots); a box narrows it.
         m_guideTried = true;
         Params p = m_p;
         p.lowHz = kMinHz;
@@ -2100,15 +2096,13 @@ void IsolatePanel::maybeGuideBox()
         p.panHi = 1.0;
         p.stemMask = true;
         p.useStem = false;
-        p.nullPan = 9.0;
         p.on = true;
         m_guideApplying = true;
         setParams(p, false);
         m_guideApplying = false;
         m_guideOn = true;
         m_guideAutoApplied = true;
-        Log("isolate: the guitar is on from its stem (the whole guitar, %zu part%s on the map), the map still guides", m->spots.size(),
-            m->spots.size() == 1 ? "" : "s");
+        Log("isolate: the whole guitar is on from its stem, the map still guides");
         if (m_guideCardW) m_guideCardW->sync();
         if (m_map) m_map->Refresh(false);
         syncControls();
@@ -2571,7 +2565,7 @@ void IsolatePanel::syncSeparation()
     if (m_sepNote1->GetLabel() != n1) { m_sepNote1->SetLabel(n1); relayout = true; }
     if (m_sepNote2->GetLabel() != n2) { m_sepNote2->SetLabel(n2); relayout = true; }
     m_stemSw->SetToolTip(m_stemReady ? wxString("Play the guitar from the song's separated guitar stem: the rest of the band stays down, and a box "
-                                                "narrows the guitar to one part")
+                                                "narrows the guitar to the frequencies and stereo positions you draw")
                                      : wxString("Needs the song's stems: Separate stems splits it (once)"));
     if (m_guideCardW && running) m_guideCardW->Refresh(false);
     if (relayout && !m_liveDrag) {
@@ -2634,6 +2628,17 @@ void IsolatePanel::writeLiveReport()
                   map && map->done ? "true" : "false", map ? int(map->spots.size()) : 0, rectOf(sb).c_str(), sb ? js(sb->GetLabel()).c_str() : "null");
     std::string text = b;
     text += ", \"cardLines\": " + lines + ", \"panelRect\": " + rectOf(this);
+    {   // round 11: the map's plot on the screen (for real mouse drags, eval/iso-trim-s6.ps1)
+        std::string plotRect = "null";
+        if (m_map && m_map->IsShownOnScreen()) {
+            const wxRect pr = m_map->plot();
+            const wxPoint o = m_map->ClientToScreen(pr.GetPosition());
+            char q[128];
+            std::snprintf(q, sizeof q, "[%d, %d, %d, %d]", o.x, o.y, pr.width, pr.height);
+            plotRect = q;
+        }
+        text += ", \"mapPlot\": " + plotRect;
+    }
     if (liveReportExtra) text += ", " + liveReportExtra();
     text += "}\n";
     // unchanged state is rewritten at most every second (the driver waits for a report written after its input)
@@ -2726,10 +2731,9 @@ SoloMap IsolatePanel::buildMapNow()
     return m;
 }
 
-void IsolatePanel::setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist, const double* nullPan)
+void IsolatePanel::setRegion(double lowHz, double highHz, double panLo, double panHi, bool persist)
 {
     Params p = m_p;
-    if (nullPan) p.nullPan = *nullPan;   // iteration 3: a spot sets (or clears) the null; a hand edit keeps it (IsolateFilter.h)
     p.lowHz = std::min(lowHz, highHz);
     p.highHz = std::max(lowHz, highHz);
     p.panLo = std::clamp(std::min(panLo, panHi), -1.0, 1.0);
@@ -2765,7 +2769,7 @@ bool IsolatePanel::applySpot(int i)
     const auto m = soloMap();
     if (!m || i < 0 || i >= int(m->spots.size())) return false;
     const MapSpot& sp = m->spots[size_t(i)];
-    setRegion(sp.lowHz, sp.highHz, sp.panLo, sp.panHi, true, &sp.nullPan);   // iteration 3: and the guitar it nulls, if any
+    setRegion(sp.lowHz, sp.highHz, sp.panLo, sp.panHi, true);
     if (m_guide) {   // iteration 4: box 1 was already the region (put on by the guidance): picking it ends the guidance too
         m_guide = false;
         m_guideOn = false;

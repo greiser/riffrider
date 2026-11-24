@@ -24,8 +24,8 @@ const std::array<Preset, 4>& Presets()
     // presence up to ~5 kHz. A solo sits mostly above the rhythm parts' and the
     // bass's fundamentals, below the cymbals.
     static const std::array<Preset, 4> p{{
-        {"lead", "Lead guitar solo", 250.0, 3150.0, "Solo register (B3 up) and pick attack. With a loop or selection it fits the handles to the solo there (Fit to the solo)"},
-        {"rhythm", "Rhythm guitar", 100.0, 2500.0, "Chord body from the low E string up; drops bass, kick and cymbals"},
+        {"lead", "Solo range", 250.0, 3150.0, "Solo register (B3 up) and pick attack. With a loop or selection it fits the handles to the solo there (Fit to the solo)"},
+        {"rhythm", "Chord range", 100.0, 2500.0, "Chord body from the low E string up; drops bass, kick and cymbals"},
         {"bass", "Bass", 40.0, 400.0, "Bass guitar fundamentals and the low end"},
         {"vocals", "Vocals", 250.0, 4000.0, "Voice range; drops bass, kick and cymbals"},
     }};
@@ -41,8 +41,9 @@ const Preset* FindPreset(const std::string& s)
         for (const char* c = p.label; *c; ++c) l += char(std::tolower(static_cast<unsigned char>(*c)));
         if (k == p.id || k == l) return &p;
     }
-    if (k == "solo" || k == "lead-guitar" || k == "lead-guitar-solo") return &Presets()[0];
-    if (k == "rhythm-guitar") return &Presets()[1];
+    // round 11: the chips say "Solo range" / "Chord range" (no part names with the stems); the older names still work here
+    if (k == "solo" || k == "lead-guitar" || k == "lead-guitar-solo" || k == "lead guitar solo") return &Presets()[0];
+    if (k == "rhythm-guitar" || k == "rhythm guitar" || k == "chords") return &Presets()[1];
     if (k == "vocal" || k == "voice") return &Presets()[3];
     return nullptr;
 }
@@ -170,7 +171,6 @@ void IsolateFilter::setParams(const Params& p)
     m_panOn = p.panOn;
     m_useStem = p.useStem;
     m_stemMask = p.stemMask;
-    m_nullPan = p.nullPan;
     m_edgeOct = std::clamp(p.edgeOct, 0.02, 2.0);
     m_fuller = p.fuller;
     // Keep harmonics: rebuild the per-bin target only when it changes.
@@ -208,7 +208,6 @@ Params IsolateFilter::params() const
     p.panHi = m_panHi;
     p.useStem = m_useStem;
     p.stemMask = m_stemMask;
-    p.nullPan = m_nullPan;
     p.edgeOct = m_edgeOct;
     p.fuller = m_fuller;
     p.harmonics = m_harmOn;
@@ -402,13 +401,9 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         const bool panNarrow = t.pan > 0.0 && (t.panLo > -0.999 || t.panHi < 0.999);
         t.narrow = t.smask > 0.0 && (std::min(lowHz, highHz) > 30.0 || std::max(lowHz, highHz) < 15000.0 || panNarrow) ? 1.0 : 0.0;
         const bool steer = t.smask > 0.0 && t.pan > 0.0 && t.inv == 0.0;
-        // iteration 3: the null at Params::nullPan while it lies outside the window, else the hard-side rule
-        const double np = m_nullPan.load();
+        // the side a window leaves out (round 11: round 10's named position, Params::nullPan, is gone with the two-guitar guess)
         double at = 9.0;
-        const bool named = HasNullPan(np) && (np < t.panLo - kNullOutside || np > t.panHi + kNullOutside);
-        if (named) {
-            at = np;
-        } else if (t.panLo <= -0.999 && t.panHi < kNullPanMax) {
+        if (t.panLo <= -0.999 && t.panHi < kNullPanMax) {
             at = 1.0;
         } else if (t.panHi >= 0.999 && t.panLo > -kNullPanMax) {
             at = -1.0;
@@ -416,9 +411,8 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         t.nul = steer && HasNullPan(at) ? 1.0 : 0.0;
         // the position's direction: (|L|, |R|) ~ (1 - p, 1 + p)
         t.nulA = HasNullPan(at) ? std::atan2(1.0 + at, 1.0 - at) : m_g.nulA;
-        // where the box's sound is placed: the stereo center for a named position (a lead usually sits there), else the
-        // window's center (the hard-side rule, as in iteration 2)
-        t.nulC = named ? 0.0 : 0.5 * (t.panLo + t.panHi);
+        // where the box's sound is placed: the window's center
+        t.nulC = 0.5 * (t.panLo + t.panHi);
     }
     t.mix = m_on.load() ? 1.0 : 0.0;
     t.fuller = m_fuller.load() ? 1.0 : 0.0;

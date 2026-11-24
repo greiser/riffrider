@@ -1,4 +1,4 @@
-"""Round 10 ("iso-stem"): the blind first-time user test images (dev-only).
+"""Round 10 ("iso-stem"), round 11 ("iso-trim"): the blind first-time user test images (dev-only).
 
 For each of the 13 guitar eval excerpts, the WHOLE visible app window at 1600x900 (--window-frame 1600x900
 --screenshot-frame) right after loading the excerpt with the whole excerpt as the loop and opening Isolate, in the default
@@ -27,7 +27,8 @@ is for the scorer only. Build: `{exe}` (commit {commit}).
 Either "use as shown" (keep what the screen says is on: the whole guitar from its stem) or one box: low Hz, high Hz, pan
 left (the box's TOP edge on the map; -1 = fully left, the map's "L" row) and pan right (its BOTTOM edge; +1 = fully right,
 the "R" row); "L 20%" = -0.20, "R 4%" = +0.04, "C" = 0, the whole stereo width = -1 .. 1. A box is applied IN THE STEM STATE
-(the app keeps the guitar from its stem and the box narrows it: that is what drawing a box or clicking a number does there).
+(the app keeps the guitar from its stem and the box narrows it: that is what drawing a box does there; the stem view has no
+numbered boxes since round 11).
 
 ## Score it (true stems through the app's own mask)
 
@@ -52,7 +53,7 @@ KEPT (dB, 0 = all of it). Rest at -40 dB (the app's default), first and last sec
 ## Bars (the round's PASS rule for this folder)
 
 Mean gain of the users' choices at least +12 dB, mean guitar kept at least -6 dB, at least +8 dB while keeping at least
--6 dB on at least 11 of 13. For reference (the builder's own measurement, results/stem_eval.md): "use as shown" on all 13
+-6 dB on at least 11 of 13. For reference (the builder's own measurement, {s1src}): "use as shown" on all 13
 gives a mean of {s1g:+.2f} dB keeping {s1k:.2f} dB.
 """
 
@@ -67,7 +68,7 @@ taking the test sees ONLY the PNGs; `key.json` is for the scorer only (the order
 ## What is on the screen
 
 The Isolate panel (bottom half) puts box 1 on from the built-in analysis of the mix and says so ("Box 1 is on: ...",
-its estimated isolation with the estimate's error). The separation control is the accent-filled button
+and "A guess from the mix alone"; round 11: no isolation number). The separation control is the accent-filled button
 **"Separate stems"** at the top left of the card in the Isolate panel's control column (right half of the panel, under
 "ISOLATE SOLO" and its On switch), with the line beside it: "{line}". With no model on the computer it opens the Stems
 tab, where the app's existing "Separate stems" downloads the model once and splits the song; with the model it starts the
@@ -90,13 +91,14 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--commit", default="")
     ap.add_argument("--seed", type=int, default=10)
+    ap.add_argument("--s1-json", default="", help="round 11: trim_eval.json (its S1) for the HOWTO's reference numbers")
     a = ap.parse_args()
     work = tempfile.mkdtemp(prefix="stem_user_")
     empty = os.path.join(work, "emptydeps")
     os.makedirs(os.path.join(empty, "models"), exist_ok=True)
     names = sorted(os.listdir(se.SET))
     s1 = {}
-    sj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "stem_eval.json")
+    sj = a.s1_json or os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "stem_eval.json")
     if os.path.exists(sj):
         s1 = json.load(open(sj))["S1"]
     try:
@@ -128,7 +130,7 @@ def main():
                 g = [v["gain"] for v in s1.values()] or [0]
                 k = [v["keep"] for v in s1.values()] or [0]
                 txt = HOWTO_STEMS.format(exe=os.path.abspath(a.exe), commit=a.commit, cache=a.stems_cache, score=score,
-                                         s1g=sum(g) / len(g), s1k=sum(k) / len(k))
+                                         s1g=sum(g) / len(g), s1k=sum(k) / len(k), s1src=os.path.basename(sj))
             else:
                 txt = HOWTO_NOMODEL.format(exe=os.path.abspath(a.exe), commit=a.commit, line=line)
             open(os.path.join(d, "HOWTO-score.md"), "w", encoding="utf-8").write(txt)

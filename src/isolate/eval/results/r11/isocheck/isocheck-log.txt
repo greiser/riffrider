@@ -1,0 +1,179 @@
+﻿== 1. self-test
+   [riffrider] isolate-selftest: PASS off: output is the source, bit for bit (200 random reads)
+
+   [riffrider] isolate-selftest: PASS on at 0 dB: perfect reconstruction, deterministic random access  max error 2.38e-07 sequential, 0.00e+00 random access
+
+   [riffrider] isolate-selftest: PASS band keeps inside, turns outside down  band 500-2000 Hz, rest -40 dB: 1 kHz -0.00 dB, 100 Hz -40.0 dB, 8 kHz -40.0 dB
+
+   [riffrider] isolate-selftest: PASS band keeps inside, turns outside down  band 500-2000 Hz, rest -20 dB: 1 kHz -0.00 dB, 100 Hz -20.0 dB, 8 kHz -20.0 dB
+
+   [riffrider] isolate-selftest: PASS mute silences outside the band  1 kHz -0.00 dB, 100 Hz -123.8 dB, 8 kHz -181.3 dB
+
+   [riffrider] isolate-selftest: PASS isolates audio before the switch-on point after going back  seek back to 0.5 s after switching on at 3.0 s: 1 kHz -0.00 dB, 8 kHz -40.0 dB
+
+   [riffrider] isolate-selftest: PASS isolates audio before the switch-on point after going back  loop jump back to 1.0 s after switching on at 3.0 s: 1 kHz -0.00 dB, 8 kHz -40.0 dB
+
+   [riffrider] isolate-selftest: PASS stereo window keeps its side only  window R 30%..R 100%: right tone -0.00 dB, left tone -40.0 dB
+
+   [riffrider] isolate-selftest: PASS guitar from its stem: keeps the stem's part, the box narrows it by the stem's stereo position  whole band: guitars -0.01 / -0.00 dB, other part -40.0 dB; box L 100%..L 40%: left guitar -0.01, right guitar -40.0, other -40.0 dB; offline apply differs by 0
+
+   [riffrider] isolate-selftest: PASS no clicks or zipper noise while the handles move and Isolate toggles  max 2nd difference 0.00197 (pure sine 0.00196; a click would be > 0.0039)
+
+   [riffrider] isolate-selftest: PASS Fit to the solo: handles where the guitar outweighs the rest, estimate = measured  band 466-1397 Hz (guitar stem), estimated +35.9 dB, measured +36.2 dB; notes heard: A4 C5 E5 
+
+   [riffrider] isolate-selftest: PASS Fit lists the loop's notes (A4 C5 E5, no octave errors)  band 466-1397 Hz (guitar stem), estimated +35.9 dB, measured +36.2 dB; notes heard: A4 C5 E5 
+
+   [riffrider] isolate-selftest: PASS Fit puts both handles on notes
+
+   [riffrider] isolate-selftest: PASS Fuller tone keeps the octave either side of the band at -24 dB  707 Hz (half an octave below 1-2 kHz): -40.0 dB -> -22.8 dB; 1.4 kHz -0.00 -> -0.00 dB
+
+   [riffrider] isolate-selftest: PASS Keep harmonics keeps the kept notes' other harmonics at -18 dB, nothing else  660 Hz (3rd harmonic of A3): -40.0 -> -17.5 dB; 600 Hz: -39.9 -> -39.6 dB; 440 Hz in the band -0.00 -> -0.00 dB
+
+   [riffrider] isolate-selftest: PASS Keep harmonics follows the guitar: a kept partial only where and while the fit's share says guitar  660 Hz while the share says guitar -17.5 dB, while it says not -39.9 dB; 440 Hz in the band -0.00 dB
+
+   [riffrider] isolate-selftest: PASS Note range spans the loop's common notes  notes E4 A4 E5 (+ a rare E2): 329.6-659.3 Hz
+
+   [riffrider] isolate-selftest: PASS Spectrum-only guess finds the panned part (A4 and its partials to 2.6 kHz)  band 392-2489 Hz
+
+   [riffrider] isolate-selftest: PASS Spectrum-only guess finds a double-tracked part by its stereo coherence (the D5 takes' partials, not the centered parts)  band 1245-2489 Hz
+
+   [riffrider] isolate-selftest: PASS Learned guitar share: the compiled-in trees match the trained model  largest difference to the training script's model 0.000000 on 4 cells
+
+   [riffrider] isolate-selftest: PASS Learned guitar share of a 13 s loop: shares 0..1, under 2 s  13 s: 558 frames in 1.22 s
+
+   [riffrider] isolate-selftest: PASS solo map: a part panned left sits in the left rows at its notes; with its stem it is highlighted, the rest not  440 Hz sits at L 32% (the part is at L 32%), highlight there 1.00, at 200 Hz center 0.00; 257 frames, 0.057 s
+
+   [riffrider] isolate-selftest: PASS solo map spots: spot 1 sits on the part (its notes, its side), the spots stand apart and keep the tone, the whole map estimates 0 dB  spot 1 392 Hz - 1.98 kHz L 100% .. L 28% est +38.5 dB; 1 spots, apart 1; whole map +0.000 dB (kept 0.000 dB); search 0.026 s
+
+   [riffrider] isolate-selftest: PASS solo map without a model: the built-in guitar share, shown progressively  source learned share, energy 0.020 s, first highlight 0.299 s, finished 0.957 s
+
+   [riffrider] isolate-selftest: PASS solo map: the no-model highlight stretched per loop (median half amber), the share's order kept  19 visible cells, median share 0.471 -> 0.375; order kept 1; with the stem as is 1
+
+   [riffrider] isolate-selftest: PASS region of the whole stereo width renders exactly like the band alone (bit for bit)
+
+   [riffrider] isolate-selftest: PASS Hear what's removed: the region down by the rest level, the rest at full level  1 kHz (in the region) -40.0 dB, 8 kHz (outside) -0.00 dB
+
+   [riffrider] isolate-selftest: PASS the audio thread notes the newest setParams() it picked up  set 1, picked up 1, 0.182 ms
+
+   [riffrider] isolate-selftest: PASS Isolate solo opens the panel and switches it on
+
+   [riffrider] isolate-selftest: PASS Isolate panel and Level control share the Practice column without covering the waveform  1280x720: waveform area 1150x115 (want >= 80 px high), waveform panel y 104..356, Isolate y 365..551, compact 1, level slot 118x57
+
+   [riffrider] isolate-selftest: PASS Isolate panel and Level control share the Practice column without covering the waveform  1600x900: waveform area 1258x121 (want >= 80 px high), waveform panel y 104..362, Isolate y 371..731, compact 0, level slot 118x57
+
+   [riffrider] isolate-selftest: PASS drag the Low handle  low handle dragged to 392 Hz (want ~400), filter 392 Hz
+
+   [riffrider] isolate-selftest: PASS drag the band moves both handles (an octave up)  392-3150 Hz -> 784-6300 Hz
+
+   [riffrider] isolate-selftest: PASS type an exact High frequency  typed 2.5k -> 2500.0 Hz
+
+   [riffrider] isolate-selftest: PASS type an exact Low frequency  typed 640 Hz -> 640.0 Hz
+
+   [riffrider] isolate-selftest: PASS preset chip sets the handles  Bass chip -> 40-400 Hz
+
+   [riffrider] isolate-selftest: PASS Mute toggles
+
+   [riffrider] isolate-selftest: PASS drag the stereo window (switches it on)  pan window L 20% .. R 100%, on=1
+
+   [riffrider] isolate-selftest: PASS On switch: A/B against the untouched song
+
+   [riffrider] isolate-selftest: PASS Snap to notes: arrow keys move the selected handle a semitone (Shift 5 cents, Ctrl+Shift 1 cent), Up/Down the band  high 2093.0 (C7 2093.0) -> 2217.5 (C#7 2217.5) -> 2211.07 (-5c) -> 2209.79 (-6c) -> 2217.5; low 987.8 (B5 987.8); band up 1046.5-2349.3; Band C6 to D7, 14 semitones
+
+   [riffrider] isolate-selftest: PASS Snap: a dragged handle lands on a note  high dragged to 3000 Hz -> 2960.0 Hz (F#7)
+
+   [riffrider] isolate-selftest: PASS solo map: a region drawn on the map sets the band (snapped to notes) and the stereo window  drawn 494 Hz - 1.98 kHz, L 80% .. L 20%, filter 494 Hz - 1.98 kHz L 80% .. L 20%
+
+   [riffrider] isolate-selftest: PASS solo map: dragging inside the region moves it (band an octave up, stereo window 0.4 to the right)  988 Hz - 3.95 kHz L 40% .. R 20%
+
+   [riffrider] isolate-selftest: PASS solo map keys: Up/Down a stereo edge (0.04, Shift 0.01), Tab the next edge, Left/Right a semitone  R-side edge 0.201 -> 0.241 -> 0.231; Tab -> edge 0; low 987.8 -> 1046.5
+
+   [riffrider] isolate-selftest: PASS solo map: holding the right button plays just that spot (following the pointer); releasing restores the region  spot 945 Hz - 1.06 kHz R 18% .. R 42% muted around (1), follows to 1500 Hz; after release 1.05 kHz - 3.95 kHz L 40% .. R 23% mute 0 (was 1.05 kHz - 3.95 kHz L 40% .. R 23% mute 0)
+
+   [riffrider] isolate-selftest: PASS Hear what's removed toggles (the filter follows)
+
+   [riffrider] isolate-selftest: PASS solo map: key 1 and a click on a spot's number make that spot the region  2 spots on 60-73 s; key 1 -> spot 1 1, click on 2 -> spot 2 1
+
+   [riffrider] isolate-selftest: PASS solo map: a drag that starts on a spot's number draws a new region  drag from the 1: last gesture 1, region 277 Hz - 880 Hz L 19% .. R 27%, is spot 1 0
+
+   [riffrider] isolate-selftest: PASS solo map: spot 1 is lit (brighter than the rest of the map) while no region is drawn  mean brightness inside spot 1 178.9, outside the spots 25.3
+
+   [riffrider] isolate-selftest: PASS Louder here toggles (the picture only)
+
+   [riffrider] isolate-selftest: PASS solo map: spot 1 keeps the guitar's tone (not one tight cell)  spot 1 keeps -7.5 dB (want >= -7.5), estimated +10.8 dB; spots 2 / 3 keep -5.7 / -99.0 dB
+
+   [riffrider] isolate-selftest: PASS solo map: a fresh load shows the lit spots and 'start here', not the default band  default band 250 Hz - 3.15 kHz, guiding 1, spot 1 178.7 vs 25.3 outside, caption shown and clear 1
+
+   [riffrider] isolate-selftest: PASS solo map: numbers, caption and boxes never cover each other at the panel's map sizes  2 spots; map sizes: 760x350 clear 560x260 clear 1180x600 clear 1600x900 clear
+
+   [riffrider] isolate-selftest: PASS solo map: while a box is drawn with an edge selected, the key hint, the readout, the box and the spots never share space  edge 0 selected; map sizes: 760x350 clear 560x260 clear 1180x600 clear 1600x900 clear
+
+   [riffrider] isolate-selftest: PASS solo map: the live readout shows while a box is drawn, the guidance ends with it  readout during the drag 175x85 at 1011,330 inside the plot and clear of the spots 1 (over a spot 0); gone after 1; guiding after 0
+
+   [riffrider] isolate-selftest: PASS fresh load: box 1 is on, ready to hear, while the map guides; its edges can be dragged  box 1 on and the map guiding 1, card 'Keep box 1' / 'Box 1 is on' 1; switched off while guiding stays off 1; box 1's high edge dragged 3 semitones: 208 Hz - 294 Hz, guidance over, anchor box 1 1
+
+   [riffrider] isolate-selftest: PASS guidance card: shown on a fresh load, Use box 1 makes spot 1 the region, the panel keeps its size  card shown 1 (Hz row hidden), a preset lit 0; Use box 1 clicked 1 -> spot 1 1, rows back 1; map width 874 -> 874, panel height 395 -> 395
+
+   [riffrider] isolate-selftest: widening warning callout at the map sizes: 760x350 clear 560x260 clear 1180x600 clear 1600x900 clear
+
+   [riffrider] isolate-selftest: PASS widening box 1 until it lets the band back in: warned during the drag and after it; Step back gives box 1 back  warned at +12 semitones (estimate +7.7 dB, keeps -6.1, box 1 +10.8), in the readout during the drag 1, callout after 1 and clear at the map sizes 1; Step back -> box 1 1
+
+   [riffrider] isolate-selftest: PASS widening warning: Backspace steps back, Keep wider accepts the wider box  Backspace back to box 1 1; Keep wider kept the wider box as the reference 1
+
+   [riffrider] isolate-selftest: PASS widening warning: a semitone at a time warned too, Backspace gives box 1 back; a box drawn elsewhere is a new box  a semitone at a time: warned after 10 presses (one drag: +12) 1, anchor box 1 kept; Backspace -> box 1 1; a box drawn elsewhere not warned, the new anchor 1
+
+   [riffrider] isolate-selftest: PASS Bigger map: the map takes the waveform's room and the panel's width, and gives them back  map 874x379 -> 1292x606 (waveform hidden 1) -> 874x359 (waveform shown 1)
+
+   [riffrider] isolate-selftest: PASS a preset on the map: the whole stereo width, the preset's band
+
+   [riffrider] isolate-selftest: PASS closing the panel switches Isolate off
+
+   [riffrider] isolate-selftest: 63 passed, 0 failed -> PASS
+
+== 2. bit-identical renders with Isolate off vs the reference build
+   full-100       IDENTICAL  ref 5C91F69BF06B  ours 5C91F69BF06B  ours+settings-off 5C91F69BF06B
+   speed-50       IDENTICAL  ref 379DEC6441AA  ours 379DEC6441AA  ours+settings-off 379DEC6441AA
+   speed-75-loop  IDENTICAL  ref 217B703CF289  ours 217B703CF289  ours+settings-off 217B703CF289
+   speed-125      IDENTICAL  ref AF362224470B  ours AF362224470B  ours+settings-off AF362224470B
+   countin-70     IDENTICAL  ref 4E4221BDE84F  ours 4E4221BDE84F  ours+settings-off 4E4221BDE84F
+   guitar-stem    IDENTICAL  ref 004CB092B270  ours 004CB092B270  ours+settings-off 004CB092B270
+   fit-isolate-off   IDENTICAL  ref F4B80FD94D45  ours F4B80FD94D45  on=False panelOpen=True fitted=True
+   fit-panel-closed  IDENTICAL  ref F4B80FD94D45  ours F4B80FD94D45  on=False panelOpen=False fitted=True
+   lead-panel-closed IDENTICAL  ref DB67E3D38206  ours DB67E3D38206  on=False panelOpen=False fitted=True
+   fit-off-75-loop   IDENTICAL  ref 253580298423  ours 253580298423  on=False panelOpen=True fitted=True
+== 2b. full-width region renders exactly like the reference build's band (Isolate on)
+   full-width-100      IDENTICAL  ref band CD9FEAEC9CB4  ours region CD9FEAEC9CB4
+   full-width-75-loop  IDENTICAL  ref band 48E89C851127  ours region 48E89C851127
+== 3. no clicks while the box moves during playback
+   sweep-100         CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.71 (1.0 = threshold)
+   detector check: 3 injected -30 dBFS clicks -> edge 0, HF 3: DETECTED
+   sweep-100-fuller  CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.71 (1.0 = threshold)
+   sweep-100-harmonics CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.71 (1.0 = threshold)
+   sweep-100-harm-follows CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.71 (1.0 = threshold)
+   semitone-steps    CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.38 (1.0 = threshold)
+   jumps-100         CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.69 (1.0 = threshold)
+   sweep-75-loop     CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.87 (1.0 = threshold)
+   sweep-50-countin  CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.89 (1.0 = threshold)
+   region-sweep      CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.47 (1.0 = threshold)
+   stereo-sweep      CLEAN  edge clicks 0, HF bursts 0, worst edge ratio 0.29 (1.0 = threshold)
+== 3c. live map drags: input to the audio thread under 50 ms, click-free
+   region  PASS  [riffrider] isolate-drag-test: region drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 7.87 ms, p95 16.19 ms, max 25.51 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 57.3 ms; RESULT PASS; clicks: edge 0, HF 0
+   stereo  PASS  [riffrider] isolate-drag-test: stereo-range drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 8.05 ms, p95 19.44 ms, max 27.69 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 51.8 ms; RESULT PASS; clicks: edge 0, HF 0
+   removed PASS  [riffrider] isolate-drag-test: Hear removed toggle drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 7.16 ms, p95 16.12 ms, max 25.42 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 55.3 ms; RESULT PASS; clicks: edge 0, HF 0
+   spot    PASS  [riffrider] isolate-drag-test: spot listening drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 7.19 ms, p95 14.89 ms, max 25.69 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 54.2 ms; RESULT PASS; clicks: edge 0, HF 0
+   stem    PASS  [riffrider] isolate-drag-test: stem-state box and stem switch drag, 150 moves picked up by the audio thread (0 missed): input to audio thread mean 6.37 ms, p95 15.25 ms, max 21.22 ms, 0 at or over 50 ms; render-ahead FIFO 60 ms after that; map painted after each move, max 62.1 ms; RESULT PASS; clicks: edge 0, HF 0
+== 4. --rt-bench with Isolate on
+   lead-50          exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 30.4 us, p50 26.0, p99 131.7, p99.9 136.9 (1.4% of budget), max 1009.0 us (10.1% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2248 us, p99 4124, p99.9 6361, max 7968 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+   box-125-loop     exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 29.8 us, p50 25.9, p99 131.7, p99.9 160.9 (1.6% of budget), max 978.3 us (9.8% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 3040 us, p99 4326, p99.9 6547, max 9757 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+   guitar-stem-75   exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 30.9 us, p50 25.9, p99 131.4, p99.9 145.5 (1.5% of budget), max 369.2 us (3.7% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2657 us, p99 4232, p99.9 5540, max 9515 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms
+   live-ui-changes  exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 30.7 us, p50 25.9, p99 132.2, p99.9 145.9 (1.5% of budget), max 670.0 us (6.7% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6031 blocks of 10000 us audio: mean 2496 us, p99 4448, p99.9 7595, max 8109 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 30.0 ms
+   fuller-fit-running exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 31.0 us, p50 26.0, p99 130.6, p99.9 155.8 (1.6% of budget), max 326.5 us (3.3% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2698 us, p99 4227, p99.9 5860, max 9096 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+   harm-listen-ahead exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 27.7 us, p50 24.9, p99 120.8, p99.9 157.0 (1.6% of budget), max 412.8 us (4.1% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2535 us, p99 4034, p99.9 5455, max 7923 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+   harm-follows-guitar exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 24.3 us, p50 25.9, p99 77.7, p99.9 164.9 (1.6% of budget), max 402.3 us (4.0% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2649 us, p99 4117, p99.9 5201, max 8385 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+   map-building     exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 27.0 us, p50 26.1, p99 108.8, p99.9 149.9 (1.5% of budget), max 234.1 us (2.3% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2664 us, p99 4266, p99.9 5713, max 9984 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+   region-removed   exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 29.4 us, p50 25.8, p99 121.3, p99.9 146.6 (1.5% of budget), max 250.5 us (2.5% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6007 blocks of 10000 us audio: mean 2587 us, p99 4053, p99.9 5116, max 8692 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+   narrow-region-125 exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 28.5 us, p50 25.1, p99 130.0, p99.9 148.9 (1.5% of budget), max 181.9 us (1.8% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6004 blocks of 10000 us audio: mean 3054 us, p99 4271, p99.9 6712, max 12235 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 40.0 ms
+   stem-mask-75     exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 29.5 us, p50 26.4, p99 130.2, p99.9 151.1 (1.5% of budget), max 383.6 us (3.8% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 2692 us, p99 4250, p99.9 5886, max 8631 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms
+   stem-mask-box-125 exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 30.5 us, p50 25.9, p99 131.8, p99.9 160.0 (1.6% of budget), max 366.9 us (3.7% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6005 blocks of 10000 us audio: mean 3198 us, p99 4510, p99.9 6520, max 10766 us, 1 over one period (absorbed by the FIFO); min FIFO ahead while playing 50.0 ms
+   stem-mask-steer-100 exit 0  [riffrider] rt-bench: RESULT PASS: 6000 device callbacks (render-ahead), budget 10000 us: mean 30.7 us, p50 26.1, p99 130.9, p99.9 162.6 (1.6% of budget), max 354.7 us (3.5% of budget); over budget 0, over half budget 0, underruns 0, graph-lock misses 0 | [riffrider] rt-bench: render thread: 6006 blocks of 10000 us audio: mean 2719 us, p99 4225, p99.9 6450, max 9624 us, 0 over one period (absorbed by the FIFO); min FIFO ahead while playing 60.0 ms
+   stem-mask-null-100 exit 1  
+FAILED: rtbench-stem-mask-null-100
