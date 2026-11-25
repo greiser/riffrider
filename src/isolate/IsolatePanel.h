@@ -220,6 +220,10 @@ public:
     // (SoloMap.h) and a box narrows the guitar to one of its parts. On a fresh load with the stems (and when a separation
     // started here finishes) the guidance puts the whole guitar on from its stem (maybeGuideBox).
     bool stemState() const { return m_stemReady && m_p.stemMask; }
+    // Round 11 iteration 2: what share of the separated guitar the current box keeps, MEASURED by running the filter's own
+    // mask over the loop with the stem pushed through it (IsolateFilter.h MeasureStemKept), off the UI thread. False while it
+    // is being measured (the readout says so) or outside the stem state; wait = measure now (automation, reports).
+    bool stemBoxKept(double& keptDb, bool wait = false);
     bool stemMapWanted() const;                       // the map is the stem view (stems loaded, the guitar from its stem or guiding)
     bool stemsPending() const;                        // the song's stems are being identified or loaded: a cache hit may come
     bool separating() const;                          // this song's stem separation is running
@@ -396,6 +400,8 @@ private:
     View m_view = View::Map;
     MapBuilder m_mapBuilder;
     uint64_t m_mapSeen = 0;
+    StemKeepMeter m_keepMeter;           // round 11 iteration 2: the readout's measured share of the separated guitar
+    uint64_t m_keepSeen = 0;
     AudioDataPtr m_mapStem;
     int64_t m_mapStemOffset = 0;
     bool m_mapContrast = true;

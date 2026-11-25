@@ -950,27 +950,52 @@ void SelfTest(CliContext& c)
                               flagged.empty() ? "none" : flagged.substr(0, 200).c_str());
                 t.check(sm.stemView && sm.spots.empty() && flagged.empty() && !shown.empty(),
                         "with the stems: no numbered spots, no words about which guitar or part", buf);
-                // straight down from the top edge (the L row) to the R row: no sliver
-                ip->simulateMapDrag(1000.0, -1.0, 1000.0, 0.98, 12, true);
-                ip->filter().snap();
-                const Params d1 = ip->params();
-                double kept1 = -200.0;
-                if (const auto m1 = ip->soloMap()) StemBoxKeptDb(*m1, d1.lowHz, d1.highHz, d1.panOn ? d1.panLo : -1.0, d1.panOn ? d1.panHi : 1.0, kept1);
-                // Backspace: the whole guitar again
-                ip->sendMapKey(WXK_BACK, false, false);
-                const Params d1b = ip->params();
-                // diagonal from the top edge: a new box from there (not the stereo edge moved)
-                ip->simulateMapDrag(300.0, -1.0, 3000.0, 0.5, 12, true);
-                const Params d2 = ip->params();
-                ip->sendMapKey(WXK_BACK, false, false);
-                const Params d2b = ip->params();
+                // Round 11 iteration 2: every drag that starts in the L or R row (or on that edge) of the full-width box moves that
+                // stereo edge only, straight or diagonal, and stops before the box keeps less than kBorderMinKeepDb of the
+                // separated guitar; the share the readout gives is measured through the box's own mask (stemBoxKept).
                 auto whole = [](const Params& q) { return q.stemMask && q.lowHz <= kMinHz + 0.5 && q.highHz >= kMaxHz - 1.0 && !q.panOn; };
-                std::snprintf(buf, sizeof buf, "straight down: %.0f - %.0f Hz, stereo %.2f..%.2f, keeps %.1f dB of the separated guitar; back whole %d; "
-                              "diagonal: %.0f - %.0f Hz, stereo %.2f..%.2f; back whole %d", d1.lowHz, d1.highHz, d1.panLo, d1.panHi, kept1, int(whole(d1b)),
-                              d2.lowHz, d2.highHz, d2.panLo, d2.panHi, int(whole(d2b)));
-                t.check(d1.panOn && d1.panHi >= 0.999 && d1.panLo < 0.9 && kept1 >= -7.5 && d1.lowHz <= kMinHz + 0.5 && whole(d1b) &&
-                            d2.panOn && d2.panLo <= -0.999 && std::abs(d2.panHi - 0.5) < 0.05 && std::abs(d2.lowHz - 300.0) < 5.0 && std::abs(d2.highHz - 3000.0) < 50.0 && whole(d2b),
-                        "with the stems: a drag from the full-width box's top edge leaves no sliver; Step back returns to the whole guitar", buf);
+                struct BD { const char* name; double h0, p0, h1, p1; };
+                const BD drags[] = {{"top edge straight down", 1000.0, -1.0, 1000.0, 0.98}, {"top edge diagonal", 300.0, -1.0, 3000.0, 0.5},
+                                    {"L row to 1 kHz at -0.2", 600.0, -0.96, 1000.0, -0.2}, {"bottom edge diagonal", 200.0, 1.0, 3000.0, -0.3},
+                                    {"R row to the L row", 250.0, 0.96, 4000.0, -0.96}};
+                bool allOk = true;
+                std::string what;
+                for (const BD& d : drags) {
+                    ip->simulateMapDrag(d.h0, d.p0, d.h1, d.p1, 12, true);
+                    ip->filter().snap();
+                    const Params q = ip->params();
+                    double kept = -200.0;
+                    const bool m = ip->stemBoxKept(kept, true);
+                    const bool top = d.p0 < 0;
+                    const bool edgeOnly = q.lowHz <= kMinHz + 0.5 && q.highHz >= kMaxHz - 1.0 && (top ? (!q.panOn || q.panHi >= 0.999) : (!q.panOn || q.panLo <= -0.999));
+                    ip->sendMapKey(WXK_BACK, false, false);
+                    const bool back = whole(ip->params());
+                    const bool ok = m && kept >= -12.0 && edgeOnly && back;
+                    allOk = allOk && ok;
+                    char one[200];
+                    std::snprintf(one, sizeof one, "%s%s: stereo %.2f..%.2f keeps %.1f dB, edge only %d, back whole %d", what.empty() ? "" : "; ", d.name,
+                                  q.panOn ? q.panLo : -1.0, q.panOn ? q.panHi : 1.0, kept, int(edgeOnly), int(back));
+                    what += one;
+                }
+                t.check(allOk, "with the stems: a drag from the full-width box's L / R row or edge moves that stereo edge only and keeps the guitar; "
+                               "Step back returns to the whole guitar", what.substr(0, 900));
+                // a box that starts at the border is drawn from its other corner: from inside the map to the L row
+                ip->simulateMapDrag(1400.0, -0.1, 200.0, -1.0, 12, true);
+                ip->filter().snap();
+                const Params d3 = ip->params();
+                double k3 = -200.0;
+                const bool m3 = ip->stemBoxKept(k3, true);
+                ip->mapView()->Refresh(false);
+                ip->mapView()->Update();
+                bool shownPct = false;
+                for (const wxString& s3 : ip->mapView()->paintedTexts())
+                    if (s3.Contains("of the separated guitar") && s3.Contains("%")) shownPct = true;
+                ip->sendMapKey(WXK_BACK, false, false);
+                std::snprintf(buf, sizeof buf, "%.0f - %.0f Hz, stereo %.2f..%.2f, measured keeps %.1f dB (%d), readout shows the share %d; back whole %d",
+                              d3.lowHz, d3.highHz, d3.panOn ? d3.panLo : -1.0, d3.panOn ? d3.panHi : 1.0, k3, int(m3), int(shownPct), int(whole(ip->params())));
+                t.check(d3.panOn && d3.panLo <= -0.999 && std::abs(d3.panHi + 0.1) < 0.03 && std::abs(d3.lowHz - 200.0) < 5.0 && std::abs(d3.highHz - 1400.0) < 20.0 &&
+                            m3 && whole(ip->params()),
+                        "with the stems: a box drawn towards the L row from inside the map is that box, its share measured; Step back: the whole guitar", buf);
             }
         }
         ip->setIgnoreStems(true);   // also when the stems are not cached: one that arrives late changes nothing below
@@ -1690,6 +1715,7 @@ void Register(wxCmdLineParser& p)
 
 // Iteration 5: where the map sits in the main window's client area (what --screenshot captures), for measurements
 // on screenshots (eval/map_pixels.py): the map window, its plot, the spots' numbers, spot 1's caption, the readout.
+std::string JsonStr(const wxString& w);
 std::string MapLayoutJson(CliContext& c, IsolatePanel* ip)
 {
     MapView* v = ip->mapView();
@@ -1713,7 +1739,12 @@ std::string MapLayoutJson(CliContext& c, IsolatePanel* ip)
            ", \"plot\": " + toWin(v->plot()) + ", \"badges\": " + badges + ", \"spotBoxes\": " + boxes + ", \"caption\": " + toWin(v->captionRect()) +
            ", \"readout\": " + toWin(v->readoutRect()) + ", \"hint\": " + toWin(v->hintRect()) + ", \"box\": " + toWin(v->boxRect()) +
            ", \"warn\": " + toWin(v->warnRect()) + ", \"stepButton\": " + toWin(v->stepButtonRect()) + ", \"keepButton\": " + toWin(v->keepButtonRect()) +
-           ", \"edgeSelected\": " + std::to_string(ip->selectedEdge()) + ", \"focus\": " + std::string(v->HasFocus() ? "true" : "false") + "}";
+           ", \"edgeSelected\": " + std::to_string(ip->selectedEdge()) + ", \"focus\": " + std::string(v->HasFocus() ? "true" : "false") +
+           ", \"clippedTexts\": " + [&] {
+               std::string o = "[";
+               for (size_t i = 0; i < v->clippedTexts().size(); ++i) o += (i ? ", " : "") + JsonStr(v->clippedTexts()[i]);
+               return o + "]";
+           }() + "}";
 }
 
 // Iteration 5: what the live readout says for the current region (the map's estimate), null without a map.
@@ -1796,7 +1827,16 @@ std::string StemJson(CliContext& c, IsolatePanel* ip)
             parts += q;
         }
     parts += "]";
+    // round 11 iteration 2: the share of the separated guitar the box keeps, measured as the readout shows it (null outside the
+    // stem state); boxKeptPct is the number on screen
+    std::string kept = "null";
+    if (double kd = 0; ip->stemBoxKept(kd, true)) {
+        char q[96];
+        std::snprintf(q, sizeof q, "{\"db\": %.4f, \"pct\": %ld}", kd, std::lround(100.0 * std::pow(10.0, std::min(0.0, kd) / 10.0)));
+        kept = q;
+    }
     return "{\"ready\": " + std::string(ip->stemAvailable() ? "true" : "false") + ", \"state\": " + (ip->stemState() ? "true" : "false") +
+           ", \"boxKept\": " + kept +
            ", \"mapStemView\": " + (m && m->stemView ? "true" : "false") + ", \"mapSource\": " + JsonStr(m ? wxString::FromUTF8(m->source) : wxString()) +
            ", \"parts\": " + parts +
            ", \"pending\": " + (ip->stemsPending() ? "true" : "false") + ", \"separating\": " + (ip->separating() ? "true" : "false") +
@@ -2388,6 +2428,7 @@ void Apply(CliContext& c)
             if (std::sscanf(z->c_str(), "%dx%d", &w, &h) != 2 || w < 200 || h < 120) { c.fail("--isolate-map-shot-size: WxH, e.g. 1600x900"); return; }
         }
         if (!ip->soloMap()) ip->buildMapNow();
+        { double kd = 0; ip->stemBoxKept(kd, true); }   // round 11 iteration 2: the readout's measured share, as the app shows it a moment later
         if (c.has("isolate-map-keys")) ip->mapView()->setShowFocus(true);   // the fine-adjust hint as the user sees it
         if (!ip->mapView()->saveImage(wxString::FromUTF8(*s), wxSize(w, h))) { c.fail("--isolate-map-shot: cannot write " + *s); return; }
         Log("isolate-map-shot: %dx%d -> %s", w, h, s->c_str());
@@ -2441,11 +2482,13 @@ void Apply(CliContext& c)
             const SoloMap m = ip->buildMapNow();
             Log("isolate-map: built for the screenshot (%s, %zu spots, finished %.3f s)", m.source.c_str(), m.spots.size(), m.seconds);
         }
+        { double kd = 0; ip->stemBoxKept(kd, true); }   // round 11 iteration 2: the readout's measured share
         pp->Layout();
         wxTheApp->Yield(true);
     }
     if (c.has("isolate-selftest")) SelfTest(c);
     if (auto s = c.str("isolate-report")) {
+        { double kd = 0; ip->stemBoxKept(kd, true); }   // round 11 iteration 2: the readout's measured share
         std::ofstream o(std::filesystem::u8path(*s));
         o << "{\n  \"params\": " << ParamsJson(ip->params()) << ",\n  \"panelOpen\": " << (pp->isolateShown() ? "true" : "false")
           << ",\n  \"guitarStemAvailable\": " << (ip->stemAvailable() ? "true" : "false") << ",\n  \"matchingPreset\": \"" << ip->matchingPreset()

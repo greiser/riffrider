@@ -57,6 +57,10 @@ STEMS = [
     ("kept", ["--isolate-guide-use"]),
     ("removed", ["--isolate-removed", "on"]),
     ("stemoff", ["--isolate-stem", "off", "--isolate-map"]),
+    # round 11 iteration 2: the border drags that move one stereo edge, a box drawn towards the L row, Hear removed on a box
+    ("borderdiag", ["--isolate-map-drag", "400@-1>2500@0.2", "--isolate-map-readout", "on"]),
+    ("towardsL", ["--isolate-map-drag", "1400@-0.1>200@-1!", "--isolate-map-readout", "on"]),
+    ("removedbox", ["--isolate-map-drag", "200@-0.6>2500@0.6", "--isolate-removed", "on"]),
 ]
 # what no text may say without the stems (the mix-only estimate cannot back it)
 TONE = re.compile(r"(keeps?|kept|keeping)[^.;:]{0,40}\b(tone|sound|body|notes)\b|\b(tone|sound)\b[^.;:]{0,20}\b(kept|keeps)\b|sounds? (full|thin)|can (still )?sound full|"
@@ -125,11 +129,24 @@ def main():
                     log = app.run(args)
                     r = json.load(open(rep, encoding="utf-8"))
                     lay = map_pixels.layout_problems(r["layout"]) if r.get("layout") else []
+                    # round 11 iteration 2: a map text painted past the map window's edge (the i1 verifier found one by eye)
+                    lay += ["map text cut off: %r" % t for t in (r.get("layout") or {}).get("clippedTexts", [])]
                     pf = r["panelFit"]
                     st = r.get("stem", {})
                     texts = r.get("texts", {})
                     stems = setup == "stems" and st.get("ready")
                     words = audit(texts, stems, bool(st.get("separating")))
+                    # round 11 iteration 2: with Hear removed on, nothing may say the whole guitar plays
+                    if r.get("removed"):
+                        words += ["Hear removed on, but the screen says the guitar plays: %r" % t for where in ("map", "card")
+                                  for t in texts.get(where, []) if re.search(r"you hear the whole guitar|the whole guitar, from its", t, re.I)]
+                    # with the stems a box's share is the measured one (stem.boxKept), the same number everywhere it shows
+                    if stems and st.get("boxKept"):
+                        pct = st["boxKept"]["pct"]
+                        for t in texts.get("map", []):
+                            m = re.search(r"(\d+)% of the separated guitar", t)
+                            if m and int(m.group(1)) != pct:
+                                words.append("readout %s%% but measured %d%%: %r" % (m.group(1), pct, t))
                     ctrl = []
                     if setup != "stems" and st.get("separateShownCount") != 1:
                         ctrl.append("%d separation controls shown (want 1)" % st.get("separateShownCount", -1))

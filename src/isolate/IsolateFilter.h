@@ -38,8 +38,11 @@
 #include <array>
 #include <atomic>
 #include <complex>
+#include <condition_variable>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace rm::isolate {
@@ -56,8 +59,7 @@ struct Params {
     double panLo = -1.0, panHi = 1.0;
     bool useStem = false;         // inside the box: the guitar stem instead of the mix
     bool stemMask = false;        // round 10: inside the box each bin keeps the guitar stem's share of it (needs the stem)
-                                  // (iteration 2: a narrowed box applies it more strictly; a window leaving out one side
-                                  // takes the sound from the channel it keeps; see below)
+                                  // (iteration 2: a narrowed box applies it more strictly; see below)
     double edgeOct = 1.0 / 6.0;   // width of each band edge (octaves)
     bool fuller = false;          // "Fuller tone": an octave either side of the band kept at kFullerDb
     // "Keep harmonics": the notes kept by the band (their fundamental or an overtone is inside it)
@@ -83,16 +85,13 @@ inline constexpr double kFullerDb = -24.0;
 //    box that asks for one part lets less of what the stem only half claims through (src/isolate/eval/stem_narrow_study.py:
 //    the (p6) boxes on the 13 eval excerpts never lose isolation against the whole guitar, where the plain share lost up
 //    to 1.7 dB);
-//  - a stereo window that leaves out one hard side (from -1 to below +kNullPanMax, or from above -kNullPanMax to +1) takes
-//    the box's sound from the other channel only, placed at the window's center: whatever is panned hard to the left-out
-//    side stays out, as the window says (it kept the (p6) boxes that leave out one side from losing isolation). Per bin and
-//    linear, so the measurements push every true part through the same operation. Glided like the rest; never with Hear
-//    removed. Nothing on screen names it: it is what the window the player set means.
-// Round 11 ("iso-trim"): round 10 iteration 3's null at a NAMED stereo position (Params::nullPan, --isolate-null, set by the
-// map's two-guitar guess) is removed with that guess; only the rule above, from the window the player set, remains.
+//  - (round 11 iteration 2) inside a box that narrows it, a bin's stereo weight is the smaller of its weight by the stem's
+//    position and by the mix's (both must sit inside the window): kept the (p6) box of Diva from losing isolation once the
+//    side rule below was removed.
+// Round 11 ("iso-trim"): round 10's two ways of canceling a stereo direction are removed: the null at a NAMED stereo position
+// (Params::nullPan, --isolate-null, set by the map's two-guitar guess) and, in iteration 2, the side rule (a window that left
+// out one hard side took the box's sound from the other channel only). A box weights bins; it never cancels a direction.
 inline constexpr double kStemNarrowPow = 2.0;
-inline constexpr double kNullPanMax = 0.9;
-inline bool HasNullPan(double p) { return p >= -1.0 && p <= 1.0; }
 inline constexpr double kFullerOct = 1.0;           // skirt reach either side of the band
 inline constexpr double kFullerEdgeOct = 1.0 / 3.0;
 // "Keep harmonics": each partial is kept within +-kHarmCents (at least kHarmMinHz) around its frequency.
@@ -206,8 +205,6 @@ private:
     struct Glide {
         double lo2 = 0, hi2 = 0, gain = 0, panLo = -1, panHi = 1, pan = 0, stem = 0, mix = 0, fuller = 0, inv = 0, smask = 0;
         double narrow = 0;   // round 10 iteration 2 (stemMask only)
-        double nul = 0, nulA = 0, nulC = 0;   // iteration 2: how much the side rule steers (0..1), the nulled direction's angle (0 = left,
-                                              // pi/2 = right), the stereo position the box's sound is placed at
         bool harm = false;   // the glided harmonic table is non-zero somewhere
     };
     static constexpr int kSpecRing = 8, kOutRing = 16;
@@ -272,5 +269,42 @@ private:
 std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other,
                                     std::shared_ptr<const HarmShareGrid> harmShare = nullptr,
                                     AudioDataPtr stem = nullptr, int64_t stemOffset = 0);
+
+// Round 11 iteration 2 ("iso-trim"): the share of the guitar STEM a region keeps (dB of the stem's power over source frames
+// [a, b)), measured by running this filter with p's region and its stem mask over the mix and pushing the stem itself through
+// that mask (setApplyTo), as playback treats the stem. What the stem state's readout says. Not real-time (a 25 s loop takes a
+// fraction of a second); `cancel` stops it early (returns false).
+bool MeasureStemKept(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& stem, int64_t stemOffset, int64_t a, int64_t b,
+                     double& keptDb, std::shared_ptr<const HarmShareGrid> harmShare = nullptr, const std::atomic<bool>* cancel = nullptr);
+
+// The same measurement off the UI thread (one worker): get() returns the value for exactly this job once it is measured,
+// else starts measuring it (a newer job cancels the one running) and returns false; serial() bumps when a value lands.
+class StemKeepMeter {
+public:
+    struct Job {
+        Params p;
+        AudioDataPtr mix, stem;
+        int64_t offset = 0, a = 0, b = 0;
+        std::shared_ptr<const HarmShareGrid> harm;
+    };
+    StemKeepMeter() = default;
+    ~StemKeepMeter();
+    StemKeepMeter(const StemKeepMeter&) = delete;
+    StemKeepMeter& operator=(const StemKeepMeter&) = delete;
+    bool get(const Job& j, double& keptDb);
+    bool measureNow(const Job& j, double& keptDb);   // blocking (automation, reports)
+    uint64_t serial() const { return m_serial.load(); }
+    static bool Same(const Job& x, const Job& y);
+private:
+    void run();
+    std::mutex m_mutex;
+    std::condition_variable m_cv;
+    std::thread m_thread;
+    bool m_quit = false, m_haveWant = false, m_haveDone = false, m_doneOk = false, m_running = false;
+    Job m_want, m_done, m_run;
+    double m_doneDb = 0;
+    std::atomic<bool> m_cancel{false};
+    std::atomic<uint64_t> m_serial{0};
+};
 
 } // namespace rm::isolate

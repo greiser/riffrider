@@ -926,6 +926,15 @@ public:
             // box holds (round 10's two-guitar guess is gone)
             const wxString narrow = "To narrow it, drag a box on the map around what you want to hear";
             const wxString narrowS = "Drag a box on the map to narrow it";
+            if (on && p.removed) {   // round 11 iteration 2: Hear removed plays what Isolate takes out: say that, not "the whole guitar"
+                l.push_back({{"Hear removed is on: you hear what Isolate takes out, the band without the separated guitar",
+                              "Hear removed: the band without the guitar", "Hear removed is on"},
+                             ui::pal::accentHi, ui::Type::BodyStrong});
+                l.push_back({{"Switch Hear removed off to hear the whole guitar again", "Hear removed off: the guitar again", "Hear removed off"},
+                             ui::pal::text, ui::Type::Body});
+                if (!m_compact) l.push_back({{narrow, narrowS, "Drag a box to narrow it"}, ui::pal::text2, ui::Type::Small});
+                return l;
+            }
             if (!m_compact) {
                 l.push_back({{on ? "You hear the whole guitar, from its separated stem" : "The guitar from its stem: switch On to hear it",
                               on ? "The whole guitar, from its stem" : "Switch On to hear the guitar", on ? "The whole guitar" : "Switch On"},
@@ -2436,6 +2445,10 @@ void IsolatePanel::tick()
             refreshRefEstimate();
         }
         else if (AppContext::Get().engine().isPlaying()) m_map->Refresh(false);   // the time slice follows the playhead
+        if (m_keepMeter.serial() != m_keepSeen) {   // round 11 iteration 2: the readout's measurement landed
+            m_keepSeen = m_keepMeter.serial();
+            m_map->Refresh(false);
+        }
         maybeGuideBox();
     }
     const int64_t pos = AppContext::Get().engine().position();
@@ -2709,6 +2722,23 @@ bool IsolatePanel::mapRequest(MapRequest& r)
     return true;
 }
 
+bool IsolatePanel::stemBoxKept(double& keptDb, bool wait)
+{
+    if (!stemState()) return false;
+    MapRequest r;
+    if (!mapRequest(r) || !r.stemView || !r.guitar) return false;
+    StemKeepMeter::Job j;
+    j.p = m_p;
+    j.mix = r.mix;
+    j.stem = r.guitar;
+    j.offset = r.guitarOffset;
+    j.a = r.a;
+    j.b = r.b;
+    j.harm = m_fit.ok ? m_fit.harmShare : nullptr;
+    if (!j.p.harmonics) j.harm = nullptr;
+    return wait ? m_keepMeter.measureNow(j, keptDb) : m_keepMeter.get(j, keptDb);
+}
+
 void IsolatePanel::requestMap(bool force)
 {
     MapRequest r;
@@ -2871,6 +2901,8 @@ void IsolatePanel::setRemoved(bool on)
     p.removed = on;
     if (on) p.on = true;
     setParams(p, false);
+    if (m_guideCardW) m_guideCardW->sync();   // round 11 iteration 2: the card and the map line say what plays now
+    if (m_map) m_map->Refresh(false);
 }
 
 void IsolatePanel::simulateMapDrag(double hz0, double pan0, double hz1, double pan1, int steps, bool shift)

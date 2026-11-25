@@ -120,6 +120,7 @@ struct SoloMap {
     double spotSeconds = 0;               // wall time of the last spot search
     std::string source;                   // "energy", "learned share", "guitar stem"; round 11: "guitar stem view" (stem view)
     bool stemView = false;                // round 10: the map of the guitar stem itself (see above; no spots)
+    std::vector<double> keptNLo, keptNHi; // round 11 iteration 2: keptN binned by the min / max of the stem's and the mix's position
     std::vector<double> keptW, keptN;     // round 11, stem view: the stem's power the filter's stem mask keeps, cumulative like
                                           // spotG: x share^2 (the whole guitar) / x share^(2 kStemNarrowPow) (a narrowing box)
     bool done = false;

@@ -1,4 +1,4 @@
-# Round 11 ("iso-trim") S6: drags that START on the full-width box's top edge, bottom edge, the L row and the R row of the
+﻿# Round 11 ("iso-trim") S6: drags that START on the full-width box's top edge, bottom edge, the L row and the R row of the
 # map in the stem state, with REAL mouse input (dev-only).
 #   .\src\isolate\eval\iso-trim-s6.ps1 -Exe <riffrider.exe> -Cache <private cache with the app's stems of the excerpts> -Out <dir>
 # For each guitar eval excerpt (C:\dev\deps\riffrider\media\stemseval\guitar) the app starts with the excerpt, the whole
@@ -59,7 +59,16 @@ $Drags = @(
     @('L row straight down', 1000, -0.96, 1000, 0.96),
     @('L row to the R row, across', 250, -0.96, 4000, 0.96),
     @('R row straight up', 1000, 0.96, 1000, -0.96),
-    @('R row to the L row, across', 250, 0.96, 4000, -0.96)
+    @('R row to the L row, across', 250, 0.96, 4000, -0.96),
+    # round 11 iteration 2: the round 11 verifier's diagonal drags (34 of 179 of these kinds failed in iteration 1)
+    @('top edge diagonal to -0.3', 150, -1.0, 5000, -0.3),
+    @('top edge diagonal to +0.2', 400, -1.0, 2500, 0.2),
+    @('bottom edge diagonal to +0.3', 150, 1.0, 5000, 0.3),
+    @('bottom edge to the middle', 200, 1.0, 3000, 0.0),
+    @('L row diagonal to the middle', 200, -0.96, 3000, 0.0),
+    @('R row diagonal to the middle', 200, 0.96, 3000, 0.0),
+    @('top edge straight down to the middle', 1500, -1.0, 1500, 0.0),
+    @('top edge to 1 kHz at -0.2', 800, -1.0, 1000, -0.2)
 )
 function Read-Live([string]$path) {
     for ($i = 0; $i -lt 5; $i++) {

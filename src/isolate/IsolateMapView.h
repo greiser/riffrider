@@ -104,10 +104,14 @@ public:
     wxRect captionRect() const { return m_caption; }
     const std::vector<wxRect>& badgeRects() const { return m_badges; }   // empty rect = that spot's number not drawn
     const std::vector<wxRect>& spotRects() const { return m_spotRects; }  // iteration 6 (layout checks)
-    const std::vector<wxString>& paintedTexts() const { return m_texts; }   // round 10: what the last paint wrote (the report)
+    const std::vector<wxString>& paintedTexts() const { return m_texts; }
+    const std::vector<wxString>& clippedTexts() const { return m_clipped; }   // round 11 iteration 2: painted past the window's edge   // round 10: what the last paint wrote (the report)
 
 private:
     Drag hit(int x, int y) const;
+    // round 11 iteration 2: in the stem state, on a box as wide as the map, a press in the top (L) or bottom (R) row or on
+    // that edge inside the box's band: PanLo / PanHi (that stereo edge only, never a new box); else Drag::None
+    Drag stemBorderAt(int x, int y) const;
     void onDown(wxMouseEvent& e);
     void onRightDown(wxMouseEvent& e);
     void onMotion(wxMouseEvent& e);
@@ -127,6 +131,7 @@ private:
     // kBorderMinKeepDb of the separated guitar through its mask), a new box from the press point once it moves sideways off the border row (m_newFromBorder).
     Drag m_borderEdge = Drag::None;
     bool m_newFromBorder = false;
+    bool m_stemBorder = false;   // round 11 iteration 2: this drag is a stem-state border drag (stays an edge move)
     double m_downLo = 0, m_downHi = 0, m_downPl = -1, m_downPh = 1;
     int m_hoverX = -1, m_hoverY = -1;
     wxBitmap m_img;
@@ -144,8 +149,16 @@ private:
     bool m_captionClear = true;
     std::vector<wxRect> m_spotRects;   // iteration 6: the spots' boxes as last painted (empty = not drawn)
     int spotAt(int x, int y) const;
-    std::vector<wxString> m_texts;
-    void drawText(wxGraphicsContext* g, const wxString& t, double x, double y) { m_texts.push_back(t); g->DrawText(t, x, y); }
+    std::vector<wxString> m_texts, m_clipped;
+    // round 11 iteration 2: a text that runs past the map window's edge is recorded as cut off (the report's layout)
+    void drawText(wxGraphicsContext* g, const wxString& t, double x, double y)
+    {
+        m_texts.push_back(t);
+        double w = 0, h = 0;
+        g->GetTextExtent(t, &w, &h);
+        if (x < -0.5 || x + w > GetClientSize().x + 0.5 || y < -0.5 || y + h > GetClientSize().y + 0.5) m_clipped.push_back(t);
+        g->DrawText(t, x, y);
+    }
 };
 
 } // namespace rm::isolate

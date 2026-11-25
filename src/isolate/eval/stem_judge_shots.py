@@ -1,14 +1,14 @@
 """Round 10 iteration 2 ("iso-stem"): our 1600x900 whole-window screenshots for the blind visual comparison (dev-only).
 
   stems-open      a song whose stems exist, right after opening Isolate (the guided state: the whole guitar from its stem)
-  stems-lead      a two-guitar mix (two_guitar_mixes.py, A1: a rhythm guitar panned hard left) after clicking 1 on the map:
-                  the box narrowing the guitar to the likely lead
+  stems-box       the same song with a box drawn on the map (through the map's mouse handlers) narrowing the guitar, its
+                  measured share in the readout (round 11: the two-guitar shot is gone with the two-guitar guess)
   nomodel-open    no model, no stems: the honest line and the one separation control
   separating      the model on the computer, no stems yet, after a click on the separation control (9 s in)
 The switched guided state after the separation is the N2 run's own screen copy (iso-stem-n2.ps1, n2-3-switched.png).
 
 Every run: a private settings file, a private cache, --exit-after.
-  python -I stem_judge_shots.py --exe <exe> --stems-cache <cache with stems> --model-cache <cache with only the model> --two <dir> --out <dir>
+  python -I stem_judge_shots.py --exe <exe> --stems-cache <cache with stems> --model-cache <cache with only the model> --out <dir>
 """
 import argparse, os, sys, tempfile, shutil
 
@@ -21,7 +21,6 @@ def main():
     ap.add_argument("--exe", required=True)
     ap.add_argument("--stems-cache", required=True)
     ap.add_argument("--model-cache", required=True)
-    ap.add_argument("--two", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--track", default="AlbumDB - Magistrates")
     a = ap.parse_args()
@@ -30,11 +29,10 @@ def main():
     empty = os.path.join(work, "emptydeps")
     os.makedirs(os.path.join(empty, "models"), exist_ok=True)
     mix = os.path.join(se.SET, a.track, "mixture.wav")
-    two = os.path.join(a.two, "A1-stereo-left", "mixture.wav")
     base = ["--loop", "0:25", "--window-frame", "1600x900", "--screenshot-frame", "--isolate-panel", "open"]
     shots = [
         ("stems-open", se.App(a.exe, a.stems_cache), ["--load", mix] + base),
-        ("stems-lead", se.App(a.exe, a.stems_cache), ["--load", two] + base + ["--isolate-spot", "1"]),
+        ("stems-box", se.App(a.exe, a.stems_cache), ["--load", mix] + base + ["--isolate-map-drag", "240@-0.45>1100@0.75!", "--isolate-map-readout", "on"]),
         ("nomodel-open", se.App(a.exe, os.path.join(work, "cache-empty"), deps=empty), ["--load", mix] + base),
         ("separating", se.App(a.exe, a.model_cache, deps=r"C:\dev\deps\riffrider"), ["--load", mix] + base + ["--isolate-separate", "--screenshot-delay", "9000"]),
     ]

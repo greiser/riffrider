@@ -1,0 +1,6086 @@
+﻿[
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - An Evening To Myself",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.220
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Diva",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.380,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Extraordinary",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.100
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Great British Summer",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - It Aint Easy (To Mend A Heart)",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.140,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Karma",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.140
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.140
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.140
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.140
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.140
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.140
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Let The Light In",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.220,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       0.004,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.300
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.300
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.300
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.300
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.300
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       0.004,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.300
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       0.004,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Magistrates",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.180
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - No More Mr Nice Guy",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.100,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.100,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.100,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.100,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.100,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.100,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.100,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.100,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "AlbumDB - Take On The Seas",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.020
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.020
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.020
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.020
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.020
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.020
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "MedleyDB - Liz Nelson - Rainfall",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.060,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Harkee",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "top edge straight down to the R row",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   0.98
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   750
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.020,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "top edge down a quarter",
+        "from":  [
+                     1000,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.5
+               ],
+        "px":  [
+                   752,
+                   478,
+                   752,
+                   547
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.498,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "top edge to the bottom right (full height)",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   4000,
+                   1
+               ],
+        "px":  [
+                   529,
+                   478,
+                   943,
+                   752
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.020,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "top edge to the middle",
+        "from":  [
+                     200,
+                     -1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   478,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.020,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "bottom edge straight up to the L row",
+        "from":  [
+                     1000,
+                     1
+                 ],
+        "to":  [
+                   1000,
+                   -0.98
+               ],
+        "px":  [
+                   752,
+                   752,
+                   752,
+                   481
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       -0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "bottom edge to the top right (full height)",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   4000,
+                   -1
+               ],
+        "px":  [
+                   529,
+                   752,
+                   943,
+                   478
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       -0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "L row straight down",
+        "from":  [
+                     1000,
+                     -0.96
+                 ],
+        "to":  [
+                   1000,
+                   0.96
+               ],
+        "px":  [
+                   752,
+                   484,
+                   752,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.020,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "L row to the R row, across",
+        "from":  [
+                     250,
+                     -0.96
+                 ],
+        "to":  [
+                   4000,
+                   0.96
+               ],
+        "px":  [
+                   560,
+                   484,
+                   943,
+                   748
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.020,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "R row straight up",
+        "from":  [
+                     1000,
+                     0.96
+                 ],
+        "to":  [
+                   1000,
+                   -0.96
+               ],
+        "px":  [
+                   752,
+                   748,
+                   752,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       -0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "R row to the L row, across",
+        "from":  [
+                     250,
+                     0.96
+                 ],
+        "to":  [
+                   4000,
+                   -0.96
+               ],
+        "px":  [
+                   560,
+                   748,
+                   943,
+                   484
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       -0.060
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "top edge diagonal to -0.3",
+        "from":  [
+                     150,
+                     -1
+                 ],
+        "to":  [
+                   5000,
+                   -0.3
+               ],
+        "px":  [
+                   490,
+                   478,
+                   974,
+                   574
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.302,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "top edge diagonal to +0.2",
+        "from":  [
+                     400,
+                     -1
+                 ],
+        "to":  [
+                   2500,
+                   0.2
+               ],
+        "px":  [
+                   625,
+                   478,
+                   878,
+                   643
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.020,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "bottom edge diagonal to +0.3",
+        "from":  [
+                     150,
+                     1
+                 ],
+        "to":  [
+                   5000,
+                   0.3
+               ],
+        "px":  [
+                   490,
+                   752,
+                   974,
+                   657
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.302
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "bottom edge to the middle",
+        "from":  [
+                     200,
+                     1
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   752,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.004
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "L row diagonal to the middle",
+        "from":  [
+                     200,
+                     -0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   484,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.020,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "R row diagonal to the middle",
+        "from":  [
+                     200,
+                     0.96
+                 ],
+        "to":  [
+                   3000,
+                   0
+               ],
+        "px":  [
+                   529,
+                   748,
+                   903,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -1.000,
+                       0.004
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "top edge straight down to the middle",
+        "from":  [
+                     1500,
+                     -1
+                 ],
+        "to":  [
+                   1500,
+                   0
+               ],
+        "px":  [
+                   808,
+                   478,
+                   808,
+                   616
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.020,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    },
+    {
+        "track":  "Surplus Stems - Lunar Yank",
+        "drag":  "top edge to 1 kHz at -0.2",
+        "from":  [
+                     800,
+                     -1
+                 ],
+        "to":  [
+                   1000,
+                   -0.2
+               ],
+        "px":  [
+                   721,
+                   478,
+                   752,
+                   588
+               ],
+        "region":  [
+                       20.000,
+                       20000.000,
+                       -0.200,
+                       1.000
+                   ],
+        "stemState":  true,
+        "on":  true
+    }
+]

@@ -97,11 +97,14 @@ Getting started
   far). Nothing needs clicking first. The map then shows the separated
   guitar itself. Drag a box on it to narrow the guitar to the frequencies
   and the part of the stereo image you choose; the readout says how much of
-  the separated guitar your box keeps. Backspace ("Step back") returns to
-  the whole guitar. A drag that starts on the top or bottom edge of a box
-  as wide as the map moves that edge up or down (it stops before the box
-  would lose most of the guitar) and draws a new box when it also goes
-  sideways.
+  the separated guitar your box keeps, measured on the stem through your
+  box (it says "measuring..." for a moment while you drag). Backspace
+  ("Step back") returns to the whole guitar. A drag that starts on the top
+  or bottom row of the full map moves only that edge up or down, even if
+  you also move sideways, and stops before the box would lose most of the
+  guitar; to draw a box that reaches the top or bottom, start it inside the
+  map and drag towards the edge. With the whole guitar on, "Hear removed"
+  plays the band without the separated guitar, and the panel says so.
   Without the stems the map shows the built-in analysis's guess of the
   guitar in amber and puts box 1, a guess from the mix alone, on as soon as
   the map is ready ("Box 1 is on"). A box then keeps everything in its

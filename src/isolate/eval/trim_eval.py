@@ -45,6 +45,14 @@ DRAGS = [
     ("L row to the R row, across", "250@-0.96", "4000@0.96"),
     ("R row straight up", "1000@0.96", "1000@-0.96"),
     ("R row to the L row, across", "250@0.96", "4000@-0.96"),
+    # round 11 iteration 2: the round 11 verifier's diagonal drags (34 of 179 real-mouse drags of these kinds failed in i1)
+    ("top edge diagonal to -0.3", "150@-1", "5000@-0.3"),
+    ("top edge diagonal to +0.2", "400@-1", "2500@0.2"),
+    ("bottom edge diagonal to +0.3", "150@1", "5000@0.3"),
+    ("L row diagonal to the middle", "200@-0.96", "3000@0"),
+    ("R row diagonal to the middle", "200@0.96", "3000@0"),
+    ("top edge straight down to the middle", "1500@-1", "1500@0"),
+    ("top edge to 1 kHz at -0.2", "800@-1", "1000@-0.2"),
 ]
 WORDS = re.compile(r"two guitars|\blead\b|rhythm|likely|\bparts?\b", re.I)
 
@@ -88,16 +96,42 @@ def read(path):
     return x
 
 
-def apply(app, mix, gp, rp, extra, work):
+def apply(app, mix, gp, rp, extra, work, appstem=None):
     rep = os.path.join(work, "report.json")
-    og, orr = os.path.join(work, "og.wav"), os.path.join(work, "or.wav")
+    og, orr, oa = os.path.join(work, "og.wav"), os.path.join(work, "or.wav"), os.path.join(work, "oa.wav")
+    pairs = "%s=%s,%s=%s" % (gp, og, rp, orr) + ("," + "%s=%s" % (appstem, oa) if appstem else "")
     log = app.run(["--load", mix, "--loop", "0:25", "--window", "1600x900", "--isolate-panel", "open", "--isolate-map"] + extra +
-                  ["--isolate-report", rep, "--isolate-apply", "%s=%s,%s=%s" % (gp, og, rp, orr)])
+                  ["--isolate-report", rep, "--isolate-apply", pairs])
     r = json.load(open(rep, encoding="utf-8"))
     out = {"g": read(og), "r": read(orr)}
-    for f in (og, orr, rep):
+    if appstem:
+        out["a"] = read(oa)
+    for f in (og, orr, rep) + ((oa,) if appstem else ()):
         os.remove(f)
     return out, r, log
+
+
+def app_stem(mix, cache):
+    """The app's own separated guitar of this excerpt (the private cache, keyed by the file's SHA-256)."""
+    import hashlib
+    h = hashlib.sha256(open(mix, "rb").read()).hexdigest()
+    p = os.path.join(cache, "stems", h, "bs_roformer_sw", "guitar.wav")
+    return p if os.path.exists(p) else None
+
+
+def readout_check(out, stem, rep):
+    """What the readout says (stem.boxKept, the number on screen) against what the box's mask keeps of the app's own stem
+    (the whole 25 s loop, as the app measures it, and without the first and last second)."""
+    bk = (rep.get("stem") or {}).get("boxKept")
+    if not bk or "a" not in out:
+        return None
+    n = min(len(out["a"]), len(stem), 25 * SR)
+    ea, es = float((out["a"][:n].astype(np.float64) ** 2).sum()), float((stem[:n].astype(np.float64) ** 2).sum())
+    actual = db(ea / es)
+    inner = db(energy(out["a"][:n]) / energy(stem[:n]))
+    pct = int(round(100 * 10 ** (min(0.0, actual) / 10)))
+    return {"shownPct": bk["pct"], "shownDb": bk["db"], "actualDb": actual, "actualPct": pct, "actualInnerDb": inner,
+            "diffDb": bk["db"] - actual, "pctDiff": bk["pct"] - pct}
 
 
 def score(out, true):
@@ -126,6 +160,7 @@ def main():
     ap.add_argument("--cache", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default="S1,S3,S6")
+    ap.add_argument("--match", default="")
     a = ap.parse_args()
     only = set(a.only.split(","))
     app = App(a.exe, a.cache)
@@ -133,7 +168,7 @@ def main():
     fit = {r["track"]: r for r in json.load(open(os.path.join(HERE, "results", "fit_eval.json"), encoding="utf-8"))}
     res = {"S1": {}, "S3": {}, "S4": {}, "S6": {}, "text": {}}
     try:
-        for name in sorted(os.listdir(SET)):
+        for name in [n for n in sorted(os.listdir(SET)) if not a.match or re.search(a.match, n, re.I)]:
             d = os.path.join(SET, name)
             mix = os.path.join(d, "mixture.wav")
             m, g = read(mix), read(os.path.join(d, "guitar.wav"))
@@ -143,6 +178,8 @@ def main():
             sf.write(gp, g, SR, subtype="FLOAT")
             sf.write(rp, m - g, SR, subtype="FLOAT")
             true = {"g": g, "r": m - g}
+            ast = app_stem(mix, a.cache)
+            astd = read(ast) if ast else None
             out, rep, _ = apply(app, mix, gp, rp, [], work)
             s1g, s1k = score(out, true)
             st = rep.get("stem", {})
@@ -158,27 +195,35 @@ def main():
                 lo, hi = float(mm.group(1)), float(mm.group(2))
                 pm = re.search(r"pan=([-\d.]+)\.\.([-\d.]+)", p6["spec"])
                 pl, ph = (float(pm.group(1)), float(pm.group(2))) if pm else (-1.0, 1.0)
-                drag = "%.4f@%.4f>%.4f@%.4f!" % (lo, pl, hi, ph)
-                o3, r3, _ = apply(app, mix, gp, rp, ["--isolate-map-drag", drag], work)
+                if pl <= -0.999 and ph >= 0.999:   # the whole stereo width: a box from inside, then its top edge to the border
+                    mid = (lo * hi) ** 0.5
+                    drag = "%.4f@-0.5000>%.4f@1.0000!,%.4f@-0.5000>%.4f@-1.0000!" % (lo, hi, mid, mid)
+                elif pl <= -0.999:   # from its inner corner to the L row
+                    drag = "%.4f@%.4f>%.4f@%.4f!" % (hi, ph, lo, pl)
+                else:
+                    drag = "%.4f@%.4f>%.4f@%.4f!" % (lo, pl, hi, ph)
+                o3, r3, _ = apply(app, mix, gp, rp, ["--isolate-map-drag", drag], work, ast)
                 g3, k3 = score(o3, true)
+                ro3 = readout_check(o3, astd, r3)
                 q = region(r3)
                 exact = abs(q["lowHz"] - lo) / lo < 0.01 and abs(q["highHz"] - hi) / hi < 0.01 and \
                     (abs((q["panLo"] if q["panOn"] else -1) - pl) < 0.03 and abs((q["panHi"] if q["panOn"] else 1) - ph) < 0.03)
-                o3b, r3b, _ = apply(app, mix, gp, rp, ["--isolate-map-drag", drag, "--isolate-step-back"], work)
+                o3b, r3b, _ = apply(app, mix, gp, rp, ["--isolate-map-drag", drag.split(",")[0], "--isolate-step-back"], work)
                 g3b, k3b = score(o3b, true)
                 qb = region(r3b)
                 whole = qb["stemMask"] and qb["lowHz"] <= 20.5 and qb["highHz"] >= 19999 and not qb["panOn"]
                 res["S3"][name] = {"drag": drag, "p6": p6["spec"], "region": q, "isP6": bool(exact), "stemOnly": s1g, "p6Gain": g3, "p6Keep": k3,
-                                   "loss": s1g - g3, "pass": bool(exact and s1g - g3 <= 0.5),
+                                   "loss": s1g - g3, "pass": bool(exact and s1g - g3 <= 0.5), "readout": ro3,
                                    "stepBack": {"gain": g3b, "keep": k3b, "region": qb, "whole": bool(whole)}}
                 line += "   S3 p6 %+.2f / %.2f (loss %.2f, box %s, step back whole %s)" % (g3, k3, s1g - g3, "ok" if exact else "WRONG", whole)
             print(line, flush=True)
             if "S6" in only:
                 res["S6"][name] = {}
                 for label, f0, f1 in DRAGS:
-                    o6, r6, _ = apply(app, mix, gp, rp, ["--isolate-map-drag", "%s>%s!" % (f0, f1)], work)
+                    o6, r6, _ = apply(app, mix, gp, rp, ["--isolate-map-drag", "%s>%s!" % (f0, f1)], work, ast)
                     g6, k6 = score(o6, true)
-                    res["S6"][name][label] = {"from": f0, "to": f1, "gain": g6, "keep": k6, "region": region(r6), "pass": bool(k6 >= -12.0)}
+                    res["S6"][name][label] = {"from": f0, "to": f1, "gain": g6, "keep": k6, "region": region(r6), "pass": bool(k6 >= -12.0),
+                                              "readout": readout_check(o6, astd, r6)}
                     print("    S6 %-44s keep %6.2f  gain %+.2f  %s" % (label, k6, g6, "" if k6 >= -12 else "FAIL"), flush=True)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -196,6 +241,9 @@ def main():
         ks = [(n, l, v["keep"]) for n, d in res["S6"].items() for l, v in d.items()]
         summ["S6"] = {"minKeep": min(k for _, _, k in ks), "fails": [(n, l, k) for n, l, k in ks if k < -12], "n": len(ks)}
         summ["S6"]["pass"] = not summ["S6"]["fails"]
+    ros = [x["readout"] for x in res["S3"].values() if x.get("readout")] +           [v["readout"] for d in res["S6"].values() for v in d.values() if v.get("readout")]
+    if ros:
+        summ["readout"] = {"n": len(ros), "maxAbsDiffDb": max(abs(x["diffDb"]) for x in ros), "maxAbsPctDiff": max(abs(x["pctDiff"]) for x in ros)}
     summ["text"] = {"flagged": {n: v["flagged"] for n, v in res["text"].items() if v["flagged"]}}
     res["summary"] = summ
     os.makedirs(a.out, exist_ok=True)

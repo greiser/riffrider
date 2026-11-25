@@ -207,8 +207,13 @@ bool StemBoxKeptDb(const SoloMap& m, double lowHz, double highHz, double panLo, 
     if (!(gt > 0)) return false;
     // as the filter decides it (IsolateFilter.cpp advanceGlide): a box narrower than 30 Hz - 15 kHz or the full stereo width
     const bool narrow = std::min(lowHz, highHz) > 30.0 || std::max(lowHz, highHz) < 15000.0 || panLo > -0.999 || panHi < 0.999;
+    // round 11 iteration 2: a window reaching one border by the min / max of the stem's and the mix's positions (keptNLo /
+    // keptNHi); a window inside the field by the stem's alone (an upper bound: the filter takes the smaller weight)
+    const std::vector<double>* t = narrow ? &m.keptN : &m.keptW;
+    if (narrow && panLo > -0.999 && panHi >= 0.999 && m.keptNLo.size() == n) t = &m.keptNLo;
+    else if (narrow && panHi < 0.999 && panLo <= -0.999 && m.keptNHi.size() == n) t = &m.keptNHi;
     double c[kSpotQ + 1];
-    BandColumn(narrow ? m.keptN : m.keptW, BandOf(lowHz, highHz), c);
+    BandColumn(*t, BandOf(lowHz, highHz), c);
     keptDb = 10.0 * std::log10(std::max(PanSum(c, PanOf(panLo, panHi)), 1e-30) / gt);
     return true;
 }
@@ -537,18 +542,42 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         // round 11: what the filter's stem mask keeps of the stem (IsolateFilter.cpp): each bin's gain is the stem's share S
         // of it (the whole guitar) or S ^ kStemNarrowPow (a box that narrows it), so the stem's power kept is x S^2 / x S^4
         std::vector<double> kw(size_t(kSpotQ) * kB, 0.0), kn(size_t(kSpotQ) * kB, 0.0);
+        // round 11 iteration 2: a narrowing box weights a bin by the smaller of its stereo weights by the stem's and the mix's
+        // position (IsolateFilter.h); for a window that reaches one border that is the weight at the min (window up to +1) or
+        // the max (from -1) of the two positions, so the narrowed share is also binned by those
+        std::vector<double> knLo(size_t(kSpotQ) * kB, 0.0), knHi(size_t(kSpotQ) * kB, 0.0);
+        std::vector<float> mL(size_t(F) * kB, 0.f), mR(size_t(F) * kB, 0.f);
         for (int f = 0; f < F; ++f) {
             if (cancel && *cancel) return false;
             FramePowers(mix, a + int64_t(f) * kH, 0, fft, win, z, ml.data(), mr.data());
+            std::copy(ml.begin(), ml.end(), mL.begin() + ptrdiff_t(size_t(f) * kB));
+            std::copy(mr.begin(), mr.end(), mR.begin() + ptrdiff_t(size_t(f) * kB));
+        }
+        for (int f = 0; f < F; ++f) {
+            if (cancel && *cancel) return false;
             for (int k = 1; k < kB; ++k) {
                 const size_t i = size_t(f) * kB + k;
-                const double sp = m.power[i], mp = double(ml[size_t(k)]) + double(mr[size_t(k)]);
+                const double sp = m.power[i], mp = double(mL[i]) + double(mR[i]);
                 const size_t j = size_t(panQ[i]) * kB + k;
                 g[j] += sp;
                 rr[j] += std::max(0.0, mp - sp);
                 const double sh = mp > 1e-24 ? std::min(1.0, sp / mp) : 0.0;
                 kw[j] += sp * sh * sh;
-                kn[j] += sp * std::pow(sh, 2.0 * kStemNarrowPow);
+                const double vn = sp * std::pow(sh, 2.0 * kStemNarrowPow);
+                kn[j] += vn;
+                double sl = 0, sr = 0;   // the mix's position from 3 frames x 3 bins (as the filter's stereo window)
+                for (int df = -1; df <= 1; ++df) {
+                    const int ff = std::clamp(f + df, 0, F - 1);
+                    for (int dk = -1; dk <= 1; ++dk) {
+                        const int kk = std::clamp(k + dk, 1, kB - 1);
+                        sl += mL[size_t(ff) * kB + kk];
+                        sr += mR[size_t(ff) * kB + kk];
+                    }
+                }
+                const double al = std::sqrt(sl), ar = std::sqrt(sr);
+                const int qm = RowOfPan(al + ar > 1e-20 ? (ar - al) / (ar + al) : 0.0, kSpotQ), qs = int(panQ[i]);
+                knLo[size_t(std::min(qm, qs)) * kB + k] += vn;
+                knHi[size_t(std::max(qm, qs)) * kB + k] += vn;
             }
         }
         auto cumulate = [&](const std::vector<double>& from, std::vector<double>& dst) {
@@ -561,6 +590,8 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         cumulate(rr, m.spotR);
         cumulate(kw, m.keptW);
         cumulate(kn, m.keptN);
+        cumulate(knLo, m.keptNLo);
+        cumulate(knHi, m.keptNHi);
         m.guitarFrac.assign(size_t(cells), 0.f);
         for (int c = 0; c < cells; ++c) m.guitarFrac[size_t(c)] = m.energy[size_t(c)] > 0 ? 1.f : 0.f;
         m.highlight = m.guitarFrac;

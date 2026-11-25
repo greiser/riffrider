@@ -1,0 +1,12 @@
+{
+ "frames": 317961,
+ "edge_clicks": 0,
+ "hf_bursts": 0,
+ "clicks": 0,
+ "edge_worst_ratio": 0.5914255686914393,
+ "edge_first": [],
+ "hf_first": [],
+ "dry": "C:\\dev\\git\\riffrider-wt\\trim2-work\\isocheck\\drag-dry.wav",
+ "processed": "C:\\dev\\git\\riffrider-wt\\trim2-work\\isocheck\\drag-region.wav",
+ "lag_samples": -882
+}

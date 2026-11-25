@@ -1,0 +1,72 @@
+﻿[
+    {
+        "case":  "sweep-100",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.7148905753098248,
+        "clean":  true
+    },
+    {
+        "case":  "sweep-100-fuller",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.7099237292993363,
+        "clean":  true
+    },
+    {
+        "case":  "sweep-100-harmonics",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.7148888609622085,
+        "clean":  true
+    },
+    {
+        "case":  "sweep-100-harm-follows",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.7148917182082357,
+        "clean":  true
+    },
+    {
+        "case":  "semitone-steps",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.37871436843518613,
+        "clean":  true
+    },
+    {
+        "case":  "jumps-100",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.6855094393824106,
+        "clean":  true
+    },
+    {
+        "case":  "sweep-75-loop",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.8678795728693235,
+        "clean":  true
+    },
+    {
+        "case":  "sweep-50-countin",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.8921260580817347,
+        "clean":  true
+    },
+    {
+        "case":  "region-sweep",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.4714004209570304,
+        "clean":  true
+    },
+    {
+        "case":  "stereo-sweep",
+        "edge_clicks":  0,
+        "hf_bursts":  0,
+        "worst_edge_ratio":  0.288378388196732,
+        "clean":  true
+    }
+]

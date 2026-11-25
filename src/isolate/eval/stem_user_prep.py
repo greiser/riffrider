@@ -28,7 +28,8 @@ Either "use as shown" (keep what the screen says is on: the whole guitar from it
 left (the box's TOP edge on the map; -1 = fully left, the map's "L" row) and pan right (its BOTTOM edge; +1 = fully right,
 the "R" row); "L 20%" = -0.20, "R 4%" = +0.04, "C" = 0, the whole stereo width = -1 .. 1. A box is applied IN THE STEM STATE
 (the app keeps the guitar from its stem and the box narrows it: that is what drawing a box does there; the stem view has no
-numbered boxes since round 11).
+numbered boxes since round 11). Score a box with `--isolate-region` as below: on the map itself a drag that starts in the top
+(L) or bottom (R) row moves only that stereo edge (round 11 iteration 2), so a box reaching the border is drawn from inside.
 
 ## Score it (true stems through the app's own mask)
 
