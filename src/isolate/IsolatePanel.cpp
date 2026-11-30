@@ -2805,11 +2805,6 @@ wxString IsolatePanel::guessText(const GainGuess& g, int form) const
         return v[form];
     }
     if (!g.ok) return wxString();
-    if (!g.useful && g.spot) {   // a numbered spot: its estimate is the best of many, too unsure for a range (SoloMap.cpp)
-        const wxString v[4] = {"No range for a suggested box: the mix allows no useful guess there; draw your own box for one",
-                               "No range for a suggested box: draw your own", "No range for a suggested box", "No range"};
-        return v[form];
-    }
     if (!g.useful) {
         const wxString v[4] = {"The mix does not allow a useful guess for this box", "No useful guess from the mix for this box",
                                "No useful guess here", "No guess"};
@@ -3089,6 +3084,10 @@ bool IsolatePanel::applySpot(int i)
     }
     // round 9: the spot is the anchor a widening is measured against (its shown estimate, the readout's)
     if (!stemState()) {
+        // round 12 iteration 2: picking box 1 while the map guided set the region before the guidance ended, so it was not
+        // recorded as the player's box and a box drawn next offered no Step back to it (iteration 1 only reached one by
+        // widening box 1's edge, which a drag inside the now wider box 1 no longer does)
+        m_last = StepRef{true, m_p.lowHz, m_p.highHz, m_p.panOn ? m_p.panLo : -1.0, m_p.panOn ? m_p.panHi : 1.0, 0, 0, -1};
         m_ref = boxNow();
         m_ref.spot = i;
     }

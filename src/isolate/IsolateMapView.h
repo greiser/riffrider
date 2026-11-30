@@ -131,6 +131,9 @@ private:
     // kBorderMinKeepDb of the separated guitar through its mask), a new box from the press point once it moves sideways off the border row (m_newFromBorder).
     Drag m_borderEdge = Drag::None;
     bool m_newFromBorder = false;
+    // round 12 iteration 2: pressed on one edge of box 1 while the map still guides: a drag across that edge's direction
+    // (up or down from a frequency edge, sideways from a stereo edge) draws a new box from the press point instead
+    bool m_guideEdge = false;
     bool m_stemBorder = false;   // round 11 iteration 2: this drag is a stem-state border drag (stays an edge move)
     double m_downLo = 0, m_downHi = 0, m_downPl = -1, m_downPh = 1;
     int m_hoverX = -1, m_hoverY = -1;

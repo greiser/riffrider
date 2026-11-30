@@ -1,0 +1,29 @@
+AlbumDB - Extraordinary @75s             default true  +1.27 shown=True -1..10 w=11.0 box1=True in=True Lifts the guitar over the rest by about -1 to +10 dB
+AlbumDB - Extraordinary @0s              default true  +9.32 shown=True 1..12 w=11.0 box1=True in=True Lifts the guitar over the rest by about +1 to +12 dB
+AlbumDB - No More Mr Nice Guy @125s      default true  +4.60 shown=True 0..10 w=10.0 box1=True in=True Lifts the guitar over the rest by about 0 to +10 dB
+AlbumDB - No More Mr Nice Guy @175s      default true  +7.89 shown=True 2..14 w=12.0 box1=True in=True Lifts the guitar over the rest by about +2 to +14 dB
+AlbumDB - No More Mr Nice Guy @50s       default true  +6.97 shown=True 2..11 w=9.0 box1=True in=True Lifts the guitar over the rest by about +2 to +11 dB
+AlbumDB - Karma @150s                    default true  +4.93 shown=True 2..12 w=10.0 box1=True in=True Lifts the guitar over the rest by about +2 to +12 dB
+AlbumDB - Karma @75s                     default true  +4.40 shown=True 0..9 w=9.0 box1=True in=True Lifts the guitar over the rest by about 0 to +9 dB
+AlbumDB - Karma @125s                    default true  +8.39 shown=True 1..11 w=10.0 box1=True in=True Lifts the guitar over the rest by about +1 to +11 dB
+AlbumDB - Magistrates @125s              default true  +1.69 shown=True 1..10 w=9.0 box1=True in=True Lifts the guitar over the rest by about +1 to +10 dB
+AlbumDB - Magistrates @225s              default true  +4.02 shown=True 1..11 w=10.0 box1=True in=True Lifts the guitar over the rest by about +1 to +11 dB
+AlbumDB - Magistrates @250s              default true  +8.06 shown=True -1..9 w=10.0 box1=True in=True Lifts the guitar over the rest by about -1 to +9 dB
+AlbumDB - Diva @150s                     default true  +4.35 shown=True 1..11 w=10.0 box1=True in=True Lifts the guitar over the rest by about +1 to +11 dB
+AlbumDB - Diva @125s                     default true +10.60 shown=True 3..14 w=11.0 box1=True in=True Lifts the guitar over the rest by about +3 to +14 dB
+AlbumDB - Diva @25s                      default true  +3.39 shown=True 0..10 w=10.0 box1=True in=True Lifts the guitar over the rest by about 0 to +10 dB
+AlbumDB - Let The Light In @100s         default true  +6.94 shown=True 3..13 w=10.0 box1=True in=True Lifts the guitar over the rest by about +3 to +13 dB
+AlbumDB - Let The Light In @125s         default true  +5.40 shown=True 0..10 w=10.0 box1=True in=True Lifts the guitar over the rest by about 0 to +10 dB
+AlbumDB - Let The Light In @0s           default true +11.30 shown=True 2..13 w=11.0 box1=True in=True Lifts the guitar over the rest by about +2 to +13 dB
+AlbumDB - Take On The Seas @0s           default true  -3.79 shown=True 1..11 w=10.0 box1=True in=False Lifts the guitar over the rest by about +1 to +11 dB
+AlbumDB - Take On The Seas @25s          default true  +2.54 shown=True -2..6 w=8.0 box1=True in=True Lifts the guitar over the rest by about -2 to +6 dB
+AlbumDB - Take On The Seas @100s         default true  +7.04 shown=True 3..14 w=11.0 box1=True in=True Lifts the guitar over the rest by about +3 to +14 dB
+AlbumDB - An Evening To Myself @150s     default true  +1.08 shown=True 0..11 w=11.0 box1=True in=True Lifts the guitar over the rest by about 0 to +11 dB
+AlbumDB - An Evening To Myself @125s     default true  +5.48 shown=True 2..11 w=9.0 box1=True in=True Lifts the guitar over the rest by about +2 to +11 dB
+AlbumDB - An Evening To Myself @100s     default true  +8.41 shown=True 3..14 w=11.0 box1=True in=True Lifts the guitar over the rest by about +3 to +14 dB
+AlbumDB - Great British Summer @150s     default true  +8.21 shown=True 1..10 w=9.0 box1=True in=True Lifts the guitar over the rest by about +1 to +10 dB
+AlbumDB - Great British Summer @75s      default true  +4.11 shown=True -1..7 w=8.0 box1=True in=True Lifts the guitar over the rest by about -1 to +7 dB
+AlbumDB - Great British Summer @175s     default true  +6.76 shown=True -1..9 w=10.0 box1=True in=True Lifts the guitar over the rest by about -1 to +9 dB
+AlbumDB - It Aint Easy (To Mend A Heart) default true  +4.22 shown=True -1..10 w=11.0 box1=True in=True Lifts the guitar over the rest by about -1 to +10 dB
+AlbumDB - It Aint Easy (To Mend A Heart) default true  -5.38 shown=True 3..16 w=13.0 box1=True in=False Lifts the guitar over the rest by about +3 to +16 dB
+AlbumDB - It Aint Easy (To Mend A Heart) default true  +0.88 shown=True -1..9 w=10.0 box1=True in=True Lifts the guitar over the rest by about -1 to +9 dB

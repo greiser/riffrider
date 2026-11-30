@@ -1391,15 +1391,47 @@ void SelfTest(CliContext& c)
                                       int(cardShown), int(presetLit), int(clicked), int(isSpot1), int(rowsBack), mapW0, mapW1, panelH0, panelH1);
                         t.check(cardShown && !presetLit && clicked && isSpot1 && rowsBack && std::abs(mapW1 - mapW0) <= 2 && std::abs(panelH1 - panelH0) <= 2,
                                 "guidance card: shown on a fresh load, Use box 1 makes spot 1 the region, the panel keeps its size", buf);
-                        // widen box 1's high edge (a drag on the map) until the estimate says it lets the band back in
+                        // widen a box's high edge (a drag on the map) until the estimate says it lets the band back in. Round 12
+                        // iteration 2: box 1 without the stems is the box whose calibrated range vouches for the most (SoloMap.cpp
+                        // VouchedBox), often wide and full-width with a modest estimate (92 - 698 Hz, +3.8 dB on the test song),
+                        // which no wider box undercuts by the warning's 3 dB. The warning's anchor is any box picked or drawn
+                        // (round 9), so it is checked on the most isolating box by the estimate: a numbered spot, or a band of
+                        // 3 semitones (the whole stereo width, keeping at least -12 dB of the guitar) made the anchor as a box
+                        // drawn there is
+                        MapSpot sw = sm.spots[0];
+                        int wi = 0;
+                        for (size_t i = 1; i < sm.spots.size(); ++i)
+                            if (sm.spots[i].gainDb > sw.gainDb) { sw = sm.spots[i]; wi = int(i); }
+                        for (double lo9 = 110.0; lo9 < 3000.0; lo9 *= std::exp2(1.0 / 12.0)) {
+                            double g9 = 0, k9 = 0;
+                            const double hi9 = lo9 * std::exp2(3.0 / 12.0);
+                            if (EstimateRegionGain(sm, lo9, hi9, -1.0, 1.0, g9, &k9) && k9 >= -12.0 && g9 > sw.gainDb + 1.0) {
+                                sw = MapSpot{};
+                                sw.lowHz = lo9;
+                                sw.highHz = hi9;
+                                sw.panLo = -1.0;
+                                sw.panHi = 1.0;
+                                sw.gainDb = g9;
+                                sw.keepDb = k9;
+                                wi = -1;
+                            }
+                        }
+                        auto pick9 = [&] {
+                            if (wi >= 0) { ip->applySpot(wi); return; }
+                            ip->setRegion(sw.lowHz, sw.highHz, sw.panLo, sw.panHi, true);
+                            ip->keepWider();   // the anchor, as a box drawn there becomes it
+                            const Params q9 = ip->params();
+                            sw.lowHz = q9.lowHz;
+                            sw.highHz = q9.highHz;
+                        };
                         int warnedAt = 0;
                         bool liveWarn = false, calloutAfter = false, stepped = false, clearWarn = true;
                         double g1 = 0, k1 = 0;
                         for (int st : {6, 12, 24, 36}) {
-                            ip->applySpot(0);
-                            const double pan = 0.5 * (s1.panLo + s1.panHi);
-                            mv->simulatePress(s1.highHz, pan);
-                            for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(st * k / 8.0 / 12.0), pan);
+                            pick9();
+                            const double pan = 0.5 * (sw.panLo + sw.panHi);
+                            mv->simulatePress(sw.highHz, pan);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(sw.highHz * std::exp2(st * k / 8.0 / 12.0), pan);
                             liveWarn = ip->widenWarning(&g1, &k1);
                             if (liveWarn) {
                                 mv->paintAt(wxSize(1600, 900));
@@ -1428,29 +1460,29 @@ void SelfTest(CliContext& c)
                             break;
                         }
                         const Params b9 = ip->params();
-                        const bool back9 = b9.lowHz == s1.lowHz && b9.highHz == s1.highHz && !ip->widenWarning();
-                        std::snprintf(buf, sizeof buf, "warned at +%d semitones (estimate %+.1f dB, keeps %.1f, box 1 %+.1f), in the readout during the drag %d, callout after %d and clear at the map sizes %d; Step back -> box 1 %d",
-                                      warnedAt, g1, k1, s1.gainDb, int(liveWarn), int(calloutAfter), int(clearWarn), int(stepped && back9));
+                        const bool back9 = b9.lowHz == sw.lowHz && b9.highHz == sw.highHz && !ip->widenWarning();
+                        std::snprintf(buf, sizeof buf, "box %d (0: a band drawn): warned at +%d semitones (estimate %+.1f dB, keeps %.1f, the box %+.1f), in the readout during the drag %d, callout after %d and clear at the map sizes %d; Step back -> the box %d",
+                                      wi + 1, warnedAt, g1, k1, sw.gainDb, int(liveWarn), int(calloutAfter), int(clearWarn), int(stepped && back9));
                         t.check(warnedAt > 0 && liveWarn && calloutAfter && clearWarn && stepped && back9,
-                                "widening box 1 until it lets the band back in: warned during the drag and after it; Step back gives box 1 back", buf);
+                                "widening a picked box until it lets the band back in: warned during the drag and after it; Step back gives the box back", buf);
                         // Backspace steps back too; Keep wider accepts the wider box (no warning, it becomes the reference)
                         bool keyBack = false, kept = false;
                         if (warnedAt > 0) {
-                            const double pan = 0.5 * (s1.panLo + s1.panHi);
-                            mv->simulatePress(s1.highHz, pan);
-                            for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(warnedAt * k / 8.0 / 12.0), pan);
+                            const double pan = 0.5 * (sw.panLo + sw.panHi);
+                            mv->simulatePress(sw.highHz, pan);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(sw.highHz * std::exp2(warnedAt * k / 8.0 / 12.0), pan);
                             mv->simulateRelease();
                             const bool w1 = ip->widenWarning();
                             ip->sendMapKey(WXK_BACK, false, false);
-                            keyBack = w1 && ip->params().highHz == s1.highHz && !ip->widenWarning();
-                            mv->simulatePress(s1.highHz, pan);
-                            for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(warnedAt * k / 8.0 / 12.0), pan);
+                            keyBack = w1 && ip->params().highHz == sw.highHz && !ip->widenWarning();
+                            mv->simulatePress(sw.highHz, pan);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(sw.highHz * std::exp2(warnedAt * k / 8.0 / 12.0), pan);
                             mv->simulateRelease();
                             const double wideHi = ip->params().highHz;
                             const bool w2 = ip->widenWarning() && mv->simulateWarnClick(false);
                             kept = w2 && !ip->widenWarning() && ip->params().highHz == wideHi && ip->stepRef().highHz == wideHi;
                         }
-                        std::snprintf(buf, sizeof buf, "Backspace back to box 1 %d; Keep wider kept the wider box as the reference %d", int(keyBack), int(kept));
+                        std::snprintf(buf, sizeof buf, "Backspace back to the box %d; Keep wider kept the wider box as the reference %d", int(keyBack), int(kept));
                         t.check(keyBack && kept, "widening warning: Backspace steps back, Keep wider accepts the wider box", buf);
                         // Iteration 2: a semitone at a time (the high edge's arrow key) is warned like one drag (the anchor stays
                         // box 1; iteration 1's reference crept along with each step), Backspace then gives box 1 back; a box
@@ -1458,26 +1490,26 @@ void SelfTest(CliContext& c)
                         bool stepWarn = false, stepBack1 = false, newBoxQuiet = false;
                         int presses = 0;
                         if (warnedAt > 0) {
-                            ip->applySpot(0);
+                            pick9();
                             ip->selectEdge(1);
                             while (presses < warnedAt + 2 && !ip->widenWarning()) {
                                 ip->sendMapKey(WXK_RIGHT, false, false);
                                 ++presses;
                             }
-                            stepWarn = ip->widenWarning() && ip->stepRef().spot == 0;
+                            stepWarn = ip->widenWarning() && ip->stepRef().spot == wi;
                             ip->sendMapKey(WXK_BACK, false, false);
                             const Params q9 = ip->params();
-                            stepBack1 = q9.lowHz == s1.lowHz && q9.highHz == s1.highHz && !ip->widenWarning();
-                            // a new box a fifth above box 1's high edge (outside it), drawn on the map
-                            const double h0 = s1.highHz * std::exp2(7.0 / 12.0);
+                            stepBack1 = q9.lowHz == sw.lowHz && q9.highHz == sw.highHz && !ip->widenWarning();
+                            // a new box a fifth above the box's high edge (outside it), drawn on the map
+                            const double h0 = sw.highHz * std::exp2(7.0 / 12.0);
                             mv->simulatePress(h0, -0.4, false);
                             for (int k = 1; k <= 8; ++k) mv->simulateMove(h0 * std::exp2(k / 8.0), -0.4 + 0.8 * k / 8.0);
                             mv->simulateRelease();
                             newBoxQuiet = !ip->widenWarning() && ip->stepRef().valid && std::abs(ip->stepRef().lowHz - ip->params().lowHz) < 1e-6;
                         }
-                        std::snprintf(buf, sizeof buf, "a semitone at a time: warned after %d presses (one drag: +%d) %d, anchor box 1 kept; Backspace -> box 1 %d; a box drawn elsewhere not warned, the new anchor %d",
+                        std::snprintf(buf, sizeof buf, "a semitone at a time: warned after %d presses (one drag: +%d) %d, the anchor kept; Backspace -> the box %d; a box drawn elsewhere not warned, the new anchor %d",
                                       presses, warnedAt, int(stepWarn), int(stepBack1), int(newBoxQuiet));
-                        t.check(stepWarn && stepBack1 && newBoxQuiet, "widening warning: a semitone at a time warned too, Backspace gives box 1 back; a box drawn elsewhere is a new box", buf);
+                        t.check(stepWarn && stepBack1 && newBoxQuiet, "widening warning: a semitone at a time warned too, Backspace gives the box back; a box drawn elsewhere is a new box", buf);
                         ip->setFitRangeOverride(-1, -1);
                     }
                 }
@@ -1941,10 +1973,10 @@ std::string RangeJson(IsolatePanel* ip)
 {
     const GainGuess g = ip->noStemGuess();
     char b[512];
-    std::snprintf(b, sizeof b, "{\"shown\": %s, \"ok\": %s, \"useful\": %s, \"settingsOk\": %s, \"spot\": %s, \"outside\": %s, \"estDb\": %.4f, "
+    std::snprintf(b, sizeof b, "{\"shown\": %s, \"ok\": %s, \"useful\": %s, \"settingsOk\": %s, \"box1\": %s, \"estDb\": %.4f, "
                   "\"loDb\": %.4f, \"hiDb\": %.4f, \"shownLo\": %d, \"shownHi\": %d, \"widthDb\": %.1f, \"text\": ",
                   g.ok && g.useful && ip->guessSettingsOk() ? "true" : "false", g.ok ? "true" : "false", g.useful ? "true" : "false",
-                  ip->guessSettingsOk() ? "true" : "false", g.spot ? "true" : "false", g.outside ? "true" : "false", g.estDb, g.loDb, g.hiDb,
+                  ip->guessSettingsOk() ? "true" : "false", g.box1 ? "true" : "false", g.estDb, g.loDb, g.hiDb,
                   g.shownLo, g.shownHi, g.widthDb);
     return std::string(b) + JsonStr(ip->guessText(g, 0)) + "}";
 }
@@ -2424,9 +2456,9 @@ void Apply(CliContext& c)
             std::snprintf(b, sizeof b, "%s\n {\"box\": [%.4f, %.4f, %.4f, %.4f], \"ok\": %s, \"f\": [", n ? "," : "", lo, hi, pl, ph, okf ? "true" : "false");
             o << b;
             for (int i = 0; i < kGuessFeatures; ++i) { std::snprintf(b, sizeof b, "%s%.6f", i ? ", " : "", f[i]); o << b; }
-            std::snprintf(b, sizeof b, "], \"guess\": {\"ok\": %s, \"useful\": %s, \"spot\": %s, \"outside\": %s, \"estDb\": %.4f, \"loDb\": %.4f, \"hiDb\": %.4f, "
+            std::snprintf(b, sizeof b, "], \"guess\": {\"ok\": %s, \"useful\": %s, \"box1\": %s, \"estDb\": %.4f, \"loDb\": %.4f, \"hiDb\": %.4f, "
                           "\"shownLo\": %d, \"shownHi\": %d}}",
-                          g.ok ? "true" : "false", g.useful ? "true" : "false", g.spot ? "true" : "false", g.outside ? "true" : "false", g.estDb, g.loDb,
+                          g.ok ? "true" : "false", g.useful ? "true" : "false", g.box1 ? "true" : "false", g.estDb, g.loDb,
                           g.hiDb, g.shownLo, g.shownHi);
             o << b;
             ++n;

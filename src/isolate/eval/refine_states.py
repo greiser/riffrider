@@ -121,7 +121,14 @@ def main():
                         rep = os.path.join(work, tag + ".json")
                         args = (["--load", mix, "--loop", "0:25", "--window", size, "--isolate-panel", "open"] + extra +
                                 (["--isolate-refine", "open"] if refine else []) + ["--isolate-report", rep, "--screenshot", png])
-                        app.run(args)
+                        try:
+                            app.run(args)
+                        except RuntimeError as ex:   # round 12 i2: with box 1 the vouched box a map may number no spot 2
+                            if "has no spot" not in str(ex):
+                                raise
+                            rows.append({"setup": setup, "state": state, "refine": refine, "size": size, "skipped": "the map numbers no such spot"})
+                            print("%-8s %-10s %-7s %-9s skipped (the map numbers no such spot)" % (setup, state, "refine" if refine else "closed", size), flush=True)
+                            continue
                         r = json.load(open(rep, encoding="utf-8"))
                         lay = map_pixels.layout_problems(r["layout"]) if r.get("layout") else []
                         lay += ["map text cut off: %r" % t for t in (r.get("layout") or {}).get("clippedTexts", [])]
@@ -140,9 +147,12 @@ def main():
         shutil.rmtree(work, ignore_errors=True)
     os.makedirs(a.out, exist_ok=True)
     json.dump(rows, open(os.path.join(a.out, "refine_states.json"), "w"), indent=1)
+    skipped = [r for r in rows if r.get("skipped")]
+    rows = [r for r in rows if not r.get("skipped")]
     bad = [r for r in rows if r["layout"] or r["clipped"] or r["squeezed"] or r["overlaps"] or r["words"] or r["control"]]
     L = ["# Round 12 (iso-refine): every Isolate state, Refine closed and open, layout, declutter and words", "",
-         "%d screens (states x Refine closed / open x 2 window sizes), track %s: %d with a problem." % (len(rows), a.track, len(bad)), "",
+         "%d screens (states x Refine closed / open x 2 window sizes), track %s: %d with a problem; %d skipped (%s)." % (
+             len(rows), a.track, len(bad), len(skipped), ", ".join(sorted(set("%s %s" % (r["setup"], r["state"]) for r in skipped))) or "none"), "",
          "| setup | state | Refine | size | layout | panel | words | controls | always visible | status said |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         L.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %d |" % (r["setup"], r["state"], "open" if r["refine"] else "closed", r["size"],

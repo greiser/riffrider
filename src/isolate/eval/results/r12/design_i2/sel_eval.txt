@@ -1,0 +1,13 @@
+AlbumDB - An Evening To Myself                sel0 ['165', '233', '-1', '1'] true +8.08 range 1..10 est +6.77 | nOK 52349
+AlbumDB - Diva                                sel0 ['233', '370', '-1', '1'] true +4.86 range 0..9 est +5.90 | nOK 48521
+AlbumDB - Extraordinary                       sel0 ['233', '311', '-1', '0.68'] true +8.54 range 0..10 est +5.73 | nOK 52940
+AlbumDB - Great British Summer                sel0 ['349', '2.49e+03', '-0.68', '-0.12'] true +12.25 range 3..13 est +9.39 | nOK 54619
+AlbumDB - It Aint Easy (To Mend A Heart)      sel0 ['123', '208', '0.12', '1'] true +6.87 range 3..13 est +10.43 | nOK 42474
+AlbumDB - Karma                               sel0 ['208', '349', '-0.52', '0.84'] true +5.91 range 3..12 est +8.94 | nOK 38400
+AlbumDB - Let The Light In                    sel0 ['208', '277', '-1', '0.84'] true +0.13 range 1..10 est +6.93 | nOK 44683
+AlbumDB - Magistrates                         sel0 ['208', '262', '-1', '1'] true +1.11 range 2..12 est +7.06 | nOK 50517
+AlbumDB - No More Mr Nice Guy                 sel0 ['185', '415', '-1', '0.68'] true +3.21 range 1..9 est +6.03 | nOK 56937
+AlbumDB - Take On The Seas                    sel0 ['233', '311', '-1', '-0.12'] true +17.40 range 5..15 est +11.09 | nOK 38973
+MedleyDB - Liz Nelson - Rainfall              sel0 ['82.4', '117', '-1', '1'] true +32.35 range 14..26 est +26.28 | nOK 37411
+Surplus Stems - Harkee                        sel0 ['277', '1.32e+03', '-1', '1'] true +6.24 range 1..10 est +6.86 | nOK 51896
+Surplus Stems - Lunar Yank                    sel0 ['370', '2.79e+03', '-1', '1'] true +7.28 range 6..14 est +14.57 | nOK 39658

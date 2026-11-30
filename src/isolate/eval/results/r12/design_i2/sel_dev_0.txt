@@ -1,0 +1,10 @@
+AlbumDB - Extraordinary @75s                  sel0 ['233', '349', '-1', '1'] true +1.27 range 0..10 est +5.59 | nOK 56063
+AlbumDB - No More Mr Nice Guy @125s           sel0 ['147', '220', '-0.68', '-0.12'] true +10.89 range 2..13 est +8.73 | nOK 37683
+AlbumDB - Karma @150s                         sel0 ['233', '311', '-1', '0.52'] true +4.89 range 3..12 est +9.17 | nOK 42296
+AlbumDB - Magistrates @125s                   sel0 ['110', '880', '0.12', '1'] true +4.40 range 1..9 est +6.06 | nOK 48128
+AlbumDB - Diva @150s                          sel0 ['1.48e+03', '6.64e+03', '-1', '0.84'] true +2.93 range 2..12 est +7.70 | nOK 58367
+AlbumDB - Let The Light In @100s              sel0 ['1.86e+03', '2.49e+03', '-0.84', '1'] true +6.94 range 7..14 est +15.16 | nOK 52964
+AlbumDB - Take On The Seas @0s                sel0 ['139', '165', '-1', '0.68'] true -6.37 range 3..13 est +11.35 | nOK 40634
+AlbumDB - An Evening To Myself @150s          sel0 ['1.24e+03', '5.92e+03', '-1', '1'] true -0.51 range 2..11 est +11.22 | nOK 23095
+AlbumDB - Great British Summer @150s          sel0 ['1.86e+03', '3.14e+03', '-1', '1'] true +10.69 range 4..14 est +11.06 | nOK 63446
+AlbumDB - It Aint Easy (To Mend A Heart) @0s  sel0 ['165', '208', '-0.68', '0.04'] true +3.81 range 1..12 est +8.47 | nOK 36481

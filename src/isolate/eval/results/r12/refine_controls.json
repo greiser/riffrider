@@ -288,7 +288,7 @@
   "works": true,
   "error": "",
   "log": [
-   "[riffrider] isolate-click: 'Isolate on' -> on 0, band 254 Hz - 302 Hz, pan L 100% to R 52%, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+   "[riffrider] isolate-click: 'Isolate on' -> on 0, band 165 Hz - 392 Hz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
   ]
  },
  {
@@ -336,7 +336,7 @@
   "works": true,
   "error": "",
   "log": [
-   "[riffrider] isolate-card-step-back: region 254 Hz - 302 Hz, stereo L 100% to R 52%"
+   "[riffrider] isolate-card-step-back: region 165 Hz - 392 Hz, stereo full width"
   ]
  },
  {

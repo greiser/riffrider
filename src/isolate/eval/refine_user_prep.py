@@ -72,12 +72,13 @@ control, the accent-filled **"Separate stems"** button, with the line beside it 
 from the mix: a box keeps everything in its range, the band too"). With no model on the computer the button opens the
 Stems tab, where the app's existing "Separate stems" downloads the model once and splits the song.
 
-The map's line above the plot says what box 1 (the box the app put on, a suggestion from the mix) is and, where the mix
-allows a useful guess, a RANGE: "Lifts the guitar over the rest by about A to B dB" (short forms "Guitar over the rest: A to
-B dB", "Guitar A to B dB"). The range is how much louder the guitar gets against the rest of the band, compared with the
-plain song (the GAIN below). For a suggested box (box 1, 2, 3) the app shows no range ("No range for a suggested box ...":
-the estimate of a box picked as the best of thousands is too unsure; a box the player draws gets one). key.json gives, per
-image, the text the screen showed (`rangeText`) and the stated numbers (`statedLo`, `statedHi`, null = none shown).
+The map's line above the plot says what box 1 (the box the app put on, a suggestion from the mix: round 12 iteration 2,
+the box whose calibrated range starts highest) is and, where the mix allows a useful guess, a RANGE: "Lifts the guitar over
+the rest by about A to B dB" (short forms "Guitar over the rest: A to B dB", "Guitar A to B dB"). The range is how much
+louder the guitar gets against the rest of the band, compared with the plain song (the GAIN below). Box 1 shows its range
+on opening (no number only where the range would be wider than 14 dB: "The mix does not allow a useful guess"). key.json
+gives, per image, box 1's edges (`box1`), the text the screen showed (`rangeText`) and the stated numbers (`statedLo`,
+`statedHi`, null = none shown).
 
 ## Scoring the user's box (and whether its gain lies inside the range the screen would show for it)
 
@@ -91,8 +92,13 @@ Remove-Item Env:RIFFRIDER_SETTINGS; Get-Content "$tmp\score.json"; Remove-Item -
 
 `grr_gain_db` is the TRUE gain (the true guitar and rest through the app's own mask, Rest -40 dB, first and last second
 skipped); with `--range` the output also has `range` (what the app's readout states for that box with no model: `shown`,
-`shownLo`, `shownHi`, `text`) and `insideRange` (true / false; null when no range is shown). "Use as shown" = box 1: its
-`statedLo` / `statedHi` in key.json (null here: no range is shown for a suggested box).
+`shownLo`, `shownHi`, `text`) and `insideRange` (true / false; null when no range is shown). "Use as shown" = box 1: score
+it with its edges from key.json (`box1`) and check the true gain against `statedLo` / `statedHi` (what the screen showed).
+
+A box typed in through `--low/--high/--pan-left/--pan-right` is applied as that exact box. A scorer who DRAWS the box on the
+map instead (`--isolate-map-drag`) should know that a press within about 7 px of box 1's edge drags that edge, and a press
+inside box 1 (when it does not span the whole stereo width) moves it, as with the mouse; the report's `params` give the box
+that resulted.
 
 ## The rule
 

@@ -18,19 +18,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -70,13 +69,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-fresh-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-fresh-closed-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -97,19 +95,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -147,13 +144,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-fresh-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-fresh-closed-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -174,19 +170,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -227,11 +222,10 @@
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Guitar over the rest: +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-fresh-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-fresh-refine-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -252,19 +246,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -304,17 +297,44 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-fresh-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-fresh-refine-1280x720.png"
  },
  {
   "setup": "nomodel",
   "state": "spot2",
+  "refine": false,
+  "size": "1600x900",
+  "skipped": "the map numbers no such spot"
+ },
+ {
+  "setup": "nomodel",
+  "state": "spot2",
+  "refine": false,
+  "size": "1280x720",
+  "skipped": "the map numbers no such spot"
+ },
+ {
+  "setup": "nomodel",
+  "state": "spot2",
+  "refine": true,
+  "size": "1600x900",
+  "skipped": "the map numbers no such spot"
+ },
+ {
+  "setup": "nomodel",
+  "state": "spot2",
+  "refine": true,
+  "size": "1280x720",
+  "skipped": "the map numbers no such spot"
+ },
+ {
+  "setup": "nomodel",
+  "state": "drawing",
   "refine": false,
   "size": "1600x900",
   "layout": [],
@@ -331,19 +351,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 6.3795,
-   "loDb": 0.5206,
-   "hiDb": 11.9898,
-   "shownLo": 0,
-   "shownHi": 12,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": false,
+   "estDb": -2.9332,
+   "loDb": -7.7285,
+   "hiDb": 1.2481,
+   "shownLo": -8,
+   "shownHi": 2,
+   "widthDb": 10.0,
+   "text": "Lifts the guitar over the rest by about -8 to +2 dB"
   },
   "separation": {
    "separating": false,
@@ -383,18 +402,20 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "No range for a suggested box",
-   "1",
-   "165 Hz E3",
-   "226 Hz A#3",
-   "L 100%",
-   "R 44%"
+   "Guitar over the rest: -8 to +2 dB",
+   "294 Hz D4",
+   "1.48 kHz F#6",
+   "L 60%",
+   "R 40%",
+   "294 Hz - 1.48 kHz",
+   "stereo L 60% to R 40%",
+   "Guitar over the rest: about -8 to +2 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-spot2-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-drawing-closed-1600x900.png"
  },
  {
   "setup": "nomodel",
-  "state": "spot2",
+  "state": "drawing",
   "refine": false,
   "size": "1280x720",
   "layout": [],
@@ -411,19 +432,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 6.3795,
-   "loDb": 0.5206,
-   "hiDb": 11.9898,
-   "shownLo": 0,
-   "shownHi": 12,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": false,
+   "estDb": -2.9356,
+   "loDb": -7.7353,
+   "hiDb": 1.2464,
+   "shownLo": -8,
+   "shownHi": 2,
+   "widthDb": 10.0,
+   "text": "Lifts the guitar over the rest by about -8 to +2 dB"
   },
   "separation": {
    "separating": false,
@@ -461,17 +481,19 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "1",
-   "165 Hz E3",
-   "226 Hz A#3",
-   "L 100%",
-   "R 44%"
+   "294 Hz D4",
+   "1.48 kHz F#6",
+   "L 60%",
+   "R 39%",
+   "294 Hz - 1.48 kHz",
+   "stereo L 60% to R 39%",
+   "Guitar over the rest: about -8 to +2 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-spot2-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-drawing-closed-1280x720.png"
  },
  {
   "setup": "nomodel",
-  "state": "spot2",
+  "state": "drawing",
   "refine": true,
   "size": "1600x900",
   "layout": [],
@@ -488,19 +510,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 6.3795,
-   "loDb": 0.5206,
-   "hiDb": 11.9898,
-   "shownLo": 0,
-   "shownHi": 12,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": false,
+   "estDb": -2.9356,
+   "loDb": -7.7329,
+   "hiDb": 1.2455,
+   "shownLo": -8,
+   "shownHi": 2,
+   "widthDb": 10.0,
+   "text": "Lifts the guitar over the rest by about -8 to +2 dB"
   },
   "separation": {
    "separating": false,
@@ -539,17 +560,19 @@
    "+.5",
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "1",
-   "165 Hz E3",
-   "226 Hz A#3",
-   "L 100%",
-   "R 44%"
+   "294 Hz D4",
+   "1.48 kHz F#6",
+   "L 60%",
+   "R 40%",
+   "294 Hz - 1.48 kHz",
+   "stereo L 60% to R 40%",
+   "Guitar over the rest: about -8 to +2 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-spot2-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-drawing-refine-1600x900.png"
  },
  {
   "setup": "nomodel",
-  "state": "spot2",
+  "state": "drawing",
   "refine": true,
   "size": "1280x720",
   "layout": [],
@@ -566,19 +589,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 6.3795,
-   "loDb": 0.5206,
-   "hiDb": 11.9898,
-   "shownLo": 0,
-   "shownHi": 12,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": false,
+   "estDb": -2.9328,
+   "loDb": -7.7268,
+   "hiDb": 1.2486,
+   "shownLo": -8,
+   "shownHi": 2,
+   "widthDb": 10.0,
+   "text": "Lifts the guitar over the rest by about -8 to +2 dB"
   },
   "separation": {
    "separating": false,
@@ -618,17 +640,19 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "1",
-   "165 Hz E3",
-   "226 Hz A#3",
-   "L 100%",
-   "R 44%"
+   "294 Hz D4",
+   "1.48 kHz F#6",
+   "L 60%",
+   "R 40%",
+   "294 Hz - 1.48 kHz",
+   "stereo L 60% to R 40%",
+   "Guitar over the rest: about -8 to +2 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-spot2-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-drawing-refine-1280x720.png"
  },
  {
   "setup": "nomodel",
-  "state": "drawing",
+  "state": "widen",
   "refine": false,
   "size": "1600x900",
   "layout": [],
@@ -650,15 +674,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": -0.3644,
-   "loDb": -5.9413,
-   "hiDb": 3.8547,
-   "shownLo": -6,
-   "shownHi": 4,
-   "widthDb": 10.0,
-   "text": "Lifts the guitar over the rest by about -6 to +4 dB"
+   "box1": false,
+   "estDb": 3.726,
+   "loDb": -0.677,
+   "hiDb": 6.7011,
+   "shownLo": -1,
+   "shownHi": 7,
+   "widthDb": 8.0,
+   "text": "Lifts the guitar over the rest by about -1 to +7 dB"
   },
   "separation": {
    "separating": false,
@@ -704,22 +727,20 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Guitar over the rest: -6 to +4 dB",
-   "254 Hz C4",
-   "1.48 kHz F#6",
-   "L 100%",
-   "R 52%",
-   "254 Hz - 1.48 kHz",
-   "stereo L 100% to R 52%",
-   "wider than the box before: Backspace steps back",
-   "more of the mix comes in than with box 1",
-   "Guitar over the rest: about -6 to +4 dB"
+   "Guitar over the rest: -1 to +7 dB",
+   "165 Hz E3",
+   "784 Hz G5",
+   "Wider than box 1",
+   "more of the mix comes in",
+   "Step back returns to box 1",
+   "Step back",
+   "Keep wider"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-drawing-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-widen-closed-1600x900.png"
  },
  {
   "setup": "nomodel",
-  "state": "drawing",
+  "state": "widen",
   "refine": false,
   "size": "1280x720",
   "layout": [],
@@ -741,15 +762,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": -0.3644,
-   "loDb": -5.9413,
-   "hiDb": 3.8547,
-   "shownLo": -6,
-   "shownHi": 4,
-   "widthDb": 10.0,
-   "text": "Lifts the guitar over the rest by about -6 to +4 dB"
+   "box1": false,
+   "estDb": 3.726,
+   "loDb": -0.677,
+   "hiDb": 6.7011,
+   "shownLo": -1,
+   "shownHi": 7,
+   "widthDb": 8.0,
+   "text": "Lifts the guitar over the rest by about -1 to +7 dB"
   },
   "separation": {
    "separating": false,
@@ -793,18 +813,19 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "254 Hz C4",
-   "1.48 kHz F#6",
-   "L 100%",
-   "R 52%",
-   "254 Hz - 1.48 kHz",
-   "wider than box 1: more of the mix"
+   "165 Hz E3",
+   "784 Hz G5",
+   "Wider than box 1",
+   "more of the mix comes in",
+   "Step back returns to box 1",
+   "Step back",
+   "Keep wider"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-drawing-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-widen-closed-1280x720.png"
  },
  {
   "setup": "nomodel",
-  "state": "drawing",
+  "state": "widen",
   "refine": true,
   "size": "1600x900",
   "layout": [],
@@ -826,15 +847,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": -0.3644,
-   "loDb": -5.9413,
-   "hiDb": 3.8547,
-   "shownLo": -6,
-   "shownHi": 4,
-   "widthDb": 10.0,
-   "text": "Lifts the guitar over the rest by about -6 to +4 dB"
+   "box1": false,
+   "estDb": 3.726,
+   "loDb": -0.677,
+   "hiDb": 6.7011,
+   "shownLo": -1,
+   "shownHi": 7,
+   "widthDb": 8.0,
+   "text": "Lifts the guitar over the rest by about -1 to +7 dB"
   },
   "separation": {
    "separating": false,
@@ -879,18 +899,19 @@
    "+.5",
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "254 Hz C4",
-   "1.48 kHz F#6",
-   "L 100%",
-   "R 52%",
-   "254 Hz - 1.48 kHz",
-   "wider than box 1: more of the mix"
+   "165 Hz E3",
+   "784 Hz G5",
+   "Wider than box 1",
+   "more of the mix comes in",
+   "Step back returns to box 1",
+   "Step back",
+   "Keep wider"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-drawing-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-widen-refine-1600x900.png"
  },
  {
   "setup": "nomodel",
-  "state": "drawing",
+  "state": "widen",
   "refine": true,
   "size": "1280x720",
   "layout": [],
@@ -912,15 +933,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": -0.3644,
-   "loDb": -5.9413,
-   "hiDb": 3.8547,
-   "shownLo": -6,
-   "shownHi": 4,
-   "widthDb": 10.0,
-   "text": "Lifts the guitar over the rest by about -6 to +4 dB"
+   "box1": false,
+   "estDb": 3.726,
+   "loDb": -0.677,
+   "hiDb": 6.7011,
+   "shownLo": -1,
+   "shownHi": 7,
+   "widthDb": 8.0,
+   "text": "Lifts the guitar over the rest by about -1 to +7 dB"
   },
   "separation": {
    "separating": false,
@@ -966,18 +986,19 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "254 Hz C4",
-   "1.48 kHz F#6",
-   "L 100%",
-   "R 52%",
-   "254 Hz - 1.48 kHz",
-   "wider than box 1: more of the mix"
+   "165 Hz E3",
+   "784 Hz G5",
+   "Wider than box 1",
+   "more of the mix comes in",
+   "Step back returns to box 1",
+   "Step back",
+   "Keep wider"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-drawing-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-widen-refine-1280x720.png"
  },
  {
   "setup": "nomodel",
-  "state": "widen",
+  "state": "widenlive",
   "refine": false,
   "size": "1600x900",
   "layout": [],
@@ -999,15 +1020,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 1.3981,
-   "loDb": -5.1292,
-   "hiDb": 4.8344,
-   "shownLo": -6,
-   "shownHi": 5,
-   "widthDb": 11.0,
-   "text": "Lifts the guitar over the rest by about -6 to +5 dB"
+   "box1": false,
+   "estDb": 3.726,
+   "loDb": -0.677,
+   "hiDb": 6.7011,
+   "shownLo": -1,
+   "shownHi": 7,
+   "widthDb": 8.0,
+   "text": "Lifts the guitar over the rest by about -1 to +7 dB"
   },
   "separation": {
    "separating": false,
@@ -1053,23 +1073,20 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "Guitar over the rest: -6 to +5 dB",
-   "2",
-   "254 Hz C4",
-   "622 Hz D#5",
-   "L 100%",
-   "R 52%",
-   "Wider than box 1",
-   "more of the mix comes in",
-   "Step back returns to box 1",
-   "Step back",
-   "Keep wider"
+   "Guitar over the rest: -1 to +7 dB",
+   "165 Hz E3",
+   "784 Hz G5",
+   "165 Hz - 784 Hz",
+   "full stereo width",
+   "wider than the box before: Backspace steps back",
+   "more of the mix comes in than with box 1",
+   "Guitar over the rest: about -1 to +7 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-widen-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-widenlive-closed-1600x900.png"
  },
  {
   "setup": "nomodel",
-  "state": "widen",
+  "state": "widenlive",
   "refine": false,
   "size": "1280x720",
   "layout": [],
@@ -1091,15 +1108,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 1.805,
-   "loDb": -4.7883,
-   "hiDb": 5.1607,
-   "shownLo": -5,
-   "shownHi": 6,
-   "widthDb": 11.0,
-   "text": "Lifts the guitar over the rest by about -5 to +6 dB"
+   "box1": false,
+   "estDb": 3.726,
+   "loDb": -0.677,
+   "hiDb": 6.7011,
+   "shownLo": -1,
+   "shownHi": 7,
+   "widthDb": 8.0,
+   "text": "Lifts the guitar over the rest by about -1 to +7 dB"
   },
   "separation": {
    "separating": false,
@@ -1143,22 +1159,19 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "587 Hz D5",
-   "L 100%",
-   "R 52%",
-   "Wider than box 1",
-   "more of the mix comes in",
-   "Step back returns to box 1",
-   "Step back",
-   "Keep wider"
+   "165 Hz E3",
+   "784 Hz G5",
+   "165 Hz - 784 Hz",
+   "full stereo width",
+   "wider than the box before: Backspace steps back",
+   "more of the mix comes in than with box 1",
+   "Guitar over the rest: about -1 to +7 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-widen-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-widenlive-closed-1280x720.png"
  },
  {
   "setup": "nomodel",
-  "state": "widen",
+  "state": "widenlive",
   "refine": true,
   "size": "1600x900",
   "layout": [],
@@ -1180,15 +1193,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 1.805,
-   "loDb": -4.7883,
-   "hiDb": 5.1607,
-   "shownLo": -5,
-   "shownHi": 6,
-   "widthDb": 11.0,
-   "text": "Lifts the guitar over the rest by about -5 to +6 dB"
+   "box1": false,
+   "estDb": 3.726,
+   "loDb": -0.677,
+   "hiDb": 6.7011,
+   "shownLo": -1,
+   "shownHi": 7,
+   "widthDb": 8.0,
+   "text": "Lifts the guitar over the rest by about -1 to +7 dB"
   },
   "separation": {
    "separating": false,
@@ -1233,374 +1245,12 @@
    "+.5",
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "2",
-   "254 Hz C4",
-   "587 Hz D5",
-   "L 100%",
-   "R 52%",
-   "Wider than box 1",
-   "more of the mix comes in",
-   "Step back returns to box 1",
-   "Step back",
-   "Keep wider"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-widen-refine-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "widen",
-  "refine": true,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems",
-   "Step back"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": true,
-   "ok": true,
-   "useful": true,
-   "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 1.3981,
-   "loDb": -5.1292,
-   "hiDb": 4.8344,
-   "shownLo": -6,
-   "shownHi": 5,
-   "widthDb": 11.0,
-   "text": "Lifts the guitar over the rest by about -6 to +5 dB"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": [
-    1156,
-    239,
-    95,
-    26
-   ]
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too",
-   "Step back"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "622 Hz D#5",
-   "L 100%",
-   "R 52%",
-   "Wider than box 1",
-   "more of the mix comes in",
-   "Step back returns to box 1",
-   "Step back",
-   "Keep wider"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-widen-refine-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "widenlive",
-  "refine": false,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems",
-   "Step back"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": true,
-   "ok": true,
-   "useful": true,
-   "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 1.3981,
-   "loDb": -5.1292,
-   "hiDb": 4.8344,
-   "shownLo": -6,
-   "shownHi": 5,
-   "widthDb": 11.0,
-   "text": "Lifts the guitar over the rest by about -6 to +5 dB"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": [
-    1471,
-    561,
-    95,
-    26
-   ]
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too",
-   "Step back"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "Guitar over the rest: -6 to +5 dB",
-   "254 Hz C4",
-   "622 Hz D#5",
-   "L 100%",
-   "R 52%",
-   "254 Hz - 622 Hz",
-   "stereo L 100% to R 52%",
-   "wider than the box before: Backspace steps back",
-   "more of the mix comes in than with box 1",
-   "Guitar over the rest: about -6 to +5 dB"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-widenlive-closed-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "widenlive",
-  "refine": false,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems",
-   "Step back"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": true,
-   "ok": true,
-   "useful": true,
-   "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 1.805,
-   "loDb": -4.7883,
-   "hiDb": 5.1607,
-   "shownLo": -5,
-   "shownHi": 6,
-   "widthDb": 11.0,
-   "text": "Lifts the guitar over the rest by about -5 to +6 dB"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": [
-    1156,
-    534,
-    95,
-    26
-   ]
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too",
-   "Step back"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "C",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "254 Hz C4",
-   "587 Hz D5",
-   "L 100%",
-   "R 52%",
-   "254 Hz - 587 Hz",
-   "stereo L 100% to R 52%",
-   "wider than the box before: Backspace steps back",
-   "more of the mix comes in than with box 1",
-   "Guitar over the rest: about -5 to +6 dB"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-widenlive-closed-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "widenlive",
-  "refine": true,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems",
-   "Step back"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": true,
-   "ok": true,
-   "useful": true,
-   "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 1.805,
-   "loDb": -4.7883,
-   "hiDb": 5.1607,
-   "shownLo": -5,
-   "shownHi": 6,
-   "widthDb": 11.0,
-   "text": "Lifts the guitar over the rest by about -5 to +6 dB"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": [
-    1471,
-    516,
-    95,
-    26
-   ]
-  },
-  "card": [
-   "A clean guitar needs the stems separated (the model downloads once)",
-   "Now a guess from the mix: a box keeps everything in its range, the band too",
-   "Step back"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "254 Hz C4",
-   "587 Hz D5",
-   "L 100%",
-   "R 52%",
-   "254 Hz - 587 Hz",
+   "165 Hz E3",
+   "784 Hz G5",
+   "165 Hz - 784 Hz",
    "wider than box 1: more of the mix"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-widenlive-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-widenlive-refine-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1626,15 +1276,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 1.3981,
-   "loDb": -5.1292,
-   "hiDb": 4.8344,
-   "shownLo": -6,
-   "shownHi": 5,
-   "widthDb": 11.0,
-   "text": "Lifts the guitar over the rest by about -6 to +5 dB"
+   "box1": false,
+   "estDb": 3.726,
+   "loDb": -0.677,
+   "hiDb": 6.7011,
+   "shownLo": -1,
+   "shownHi": 7,
+   "widthDb": 8.0,
+   "text": "Lifts the guitar over the rest by about -1 to +7 dB"
   },
   "separation": {
    "separating": false,
@@ -1680,17 +1329,15 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "254 Hz C4",
-   "622 Hz D#5",
-   "L 100%",
-   "R 52%",
-   "254 Hz - 622 Hz",
-   "stereo L 100% to R 52%",
+   "165 Hz E3",
+   "784 Hz G5",
+   "165 Hz - 784 Hz",
+   "full stereo width",
    "wider than the box before: Backspace steps back",
    "more of the mix comes in than with box 1",
-   "Guitar over the rest: about -6 to +5 dB"
+   "Guitar over the rest: about -1 to +7 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-widenlive-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-widenlive-refine-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1712,19 +1359,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -1770,14 +1416,11 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "No range for a suggested box",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "guitar by the built-in analysis",
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-stepback-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-stepback-closed-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1799,19 +1442,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -1855,13 +1497,10 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-stepback-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-stepback-closed-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -1883,19 +1522,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -1940,13 +1578,10 @@
    "+.5",
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-stepback-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-stepback-refine-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -1968,19 +1603,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -2026,17 +1660,340 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-stepback-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-stepback-refine-1280x720.png"
  },
  {
   "setup": "nomodel",
   "state": "keys",
+  "refine": false,
+  "size": "1600x900",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems",
+   "Step back"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": false,
+   "estDb": 7.0867,
+   "loDb": 2.0,
+   "hiDb": 10.7398,
+   "shownLo": 1,
+   "shownHi": 11,
+   "widthDb": 10.0,
+   "text": "Lifts the guitar over the rest by about +1 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": [
+    1471,
+    561,
+    95,
+    26
+   ]
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too",
+   "Step back"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
+   "FREQUENCY  x  STEREO POSITION",
+   "Guitar over the rest: +1 to +11 dB",
+   "165 Hz E3",
+   "415 Hz G#4"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-keys-closed-1600x900.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "keys",
+  "refine": false,
+  "size": "1280x720",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems",
+   "Step back"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": false,
+   "estDb": 7.0867,
+   "loDb": 2.0,
+   "hiDb": 10.7398,
+   "shownLo": 1,
+   "shownHi": 11,
+   "widthDb": 10.0,
+   "text": "Lifts the guitar over the rest by about +1 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": [
+    1156,
+    534,
+    95,
+    26
+   ]
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too",
+   "Step back"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "C",
+   "R",
+   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
+   "FREQUENCY  x  STEREO POSITION",
+   "165 Hz E3",
+   "415 Hz G#4"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-keys-closed-1280x720.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "keys",
+  "refine": true,
+  "size": "1600x900",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems",
+   "Step back"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": false,
+   "estDb": 7.0867,
+   "loDb": 2.0,
+   "hiDb": 10.7398,
+   "shownLo": 1,
+   "shownHi": 11,
+   "widthDb": 10.0,
+   "text": "Lifts the guitar over the rest by about +1 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": [
+    1471,
+    516,
+    95,
+    26
+   ]
+  },
+  "card": [
+   "A clean guitar needs the stems separated (the model downloads once)",
+   "Now a guess from the mix: a box keeps everything in its range, the band too",
+   "Step back"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
+   "165 Hz E3",
+   "415 Hz G#4"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-keys-refine-1600x900.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "keys",
+  "refine": true,
+  "size": "1280x720",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems",
+   "Step back"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": false,
+   "estDb": 7.0867,
+   "loDb": 2.0,
+   "hiDb": 10.7398,
+   "shownLo": 1,
+   "shownHi": 11,
+   "widthDb": 10.0,
+   "text": "Lifts the guitar over the rest by about +1 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": [
+    1156,
+    239,
+    95,
+    26
+   ]
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too",
+   "Step back"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
+   "FREQUENCY  x  STEREO POSITION",
+   "165 Hz E3",
+   "415 Hz G#4"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-keys-refine-1280x720.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "big",
   "refine": false,
   "size": "1600x900",
   "layout": [],
@@ -2057,15 +2014,922 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 10.2525,
-   "loDb": 1.1653,
-   "hiDb": 12.2223,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "Lifts the guitar over the rest by about +1 to +13 dB"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "E1",
+   "A1",
+   "E2",
+   "A2",
+   "E3",
+   "A3",
+   "E4",
+   "A4",
+   "E5",
+   "A5",
+   "E6",
+   "A6",
+   "E7",
+   "A7",
+   "E8",
+   "A8",
+   "E9",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "FREQUENCY  x  STEREO POSITION",
+   "guitar by the built-in analysis",
+   "lit box 1 = places to try first",
+   "1",
+   "try this",
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-big-closed-1600x900.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "big",
+  "refine": false,
+  "size": "1280x720",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "E1",
+   "A1",
+   "E2",
+   "A2",
+   "E3",
+   "A3",
+   "E4",
+   "A4",
+   "E5",
+   "A5",
+   "E6",
+   "A6",
+   "E7",
+   "A7",
+   "E8",
+   "A8",
+   "E9",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "FREQUENCY  x  STEREO POSITION",
+   "guitar by the built-in analysis",
+   "lit box 1 = places to try first",
+   "1",
+   "try this",
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-big-closed-1280x720.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "big",
+  "refine": true,
+  "size": "1600x900",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "E1",
+   "A1",
+   "E2",
+   "A2",
+   "E3",
+   "A3",
+   "E4",
+   "A4",
+   "E5",
+   "A5",
+   "E6",
+   "A6",
+   "E7",
+   "A7",
+   "E8",
+   "A8",
+   "E9",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "FREQUENCY  x  STEREO POSITION",
+   "guitar by the built-in analysis",
+   "lit box 1 = places to try first",
+   "1",
+   "try this",
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-big-refine-1600x900.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "big",
+  "refine": true,
+  "size": "1280x720",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "FREQUENCY  x  STEREO POSITION",
+   "guitar by the built-in analysis",
+   "lit box 1 = places to try first",
+   "1",
+   "try this",
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-big-refine-1280x720.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "bigbox",
+  "refine": false,
+  "size": "1600x900",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "E1",
+   "A1",
+   "E2",
+   "A2",
+   "E3",
+   "A3",
+   "E4",
+   "A4",
+   "E5",
+   "A5",
+   "E6",
+   "A6",
+   "E7",
+   "A7",
+   "E8",
+   "A8",
+   "E9",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
+   "FREQUENCY  x  STEREO POSITION",
+   "This box: Lifts the guitar over the rest by about +2 to +11 dB",
+   "guitar by the built-in analysis",
+   "165 Hz E3",
+   "392 Hz G4"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-bigbox-closed-1600x900.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "bigbox",
+  "refine": false,
+  "size": "1280x720",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "E1",
+   "A1",
+   "E2",
+   "A2",
+   "E3",
+   "A3",
+   "E4",
+   "A4",
+   "E5",
+   "A5",
+   "E6",
+   "A6",
+   "E7",
+   "A7",
+   "E8",
+   "A8",
+   "E9",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
+   "FREQUENCY  x  STEREO POSITION",
+   "This box: Lifts the guitar over the rest by about +2 to +11 dB",
+   "lit box 1 = places to try first",
+   "165 Hz E3",
+   "392 Hz G4"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-bigbox-closed-1280x720.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "bigbox",
+  "refine": true,
+  "size": "1600x900",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "E1",
+   "A1",
+   "E2",
+   "A2",
+   "E3",
+   "A3",
+   "E4",
+   "A4",
+   "E5",
+   "A5",
+   "E6",
+   "A6",
+   "E7",
+   "A7",
+   "E8",
+   "A8",
+   "E9",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
+   "FREQUENCY  x  STEREO POSITION",
+   "This box: Lifts the guitar over the rest by about +2 to +11 dB",
+   "guitar by the built-in analysis",
+   "165 Hz E3",
+   "392 Hz G4"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-bigbox-refine-1600x900.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "bigbox",
+  "refine": true,
+  "size": "1280x720",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [
+   "50",
+   "100",
+   "200",
+   "500",
+   "1k",
+   "2k",
+   "5k",
+   "10k",
+   "Hz",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7",
+   "C8",
+   "C9",
+   "L",
+   "-.5",
+   "C",
+   "+.5",
+   "R",
+   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
+   "FREQUENCY  x  STEREO POSITION",
+   "165 Hz E3",
+   "392 Hz G4"
+  ],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-bigbox-refine-1280x720.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "spectrum",
+  "refine": false,
+  "size": "1600x900",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": false,
+   "ok": false,
+   "useful": false,
+   "settingsOk": true,
+   "box1": false,
+   "estDb": 0.0,
+   "loDb": 0.0,
+   "hiDb": 0.0,
+   "shownLo": 0,
+   "shownHi": 0,
+   "widthDb": 0.0,
+   "text": ""
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-spectrum-closed-1600x900.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "spectrum",
+  "refine": false,
+  "size": "1280x720",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": false,
+   "ok": false,
+   "useful": false,
+   "settingsOk": true,
+   "box1": false,
+   "estDb": 0.0,
+   "loDb": 0.0,
+   "hiDb": 0.0,
+   "shownLo": 0,
+   "shownHi": 0,
+   "widthDb": 0.0,
+   "text": ""
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-spectrum-closed-1280x720.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "spectrum",
+  "refine": true,
+  "size": "1600x900",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": false,
+   "ok": false,
+   "useful": false,
+   "settingsOk": true,
+   "box1": false,
+   "estDb": 0.0,
+   "loDb": 0.0,
+   "hiDb": 0.0,
+   "shownLo": 0,
+   "shownHi": 0,
+   "widthDb": 0.0,
+   "text": ""
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems separated (the model downloads once)",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-spectrum-refine-1600x900.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "spectrum",
+  "refine": true,
+  "size": "1280x720",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": false,
+   "ok": false,
+   "useful": false,
+   "settingsOk": true,
+   "box1": false,
+   "estDb": 0.0,
+   "loDb": 0.0,
+   "hiDb": 0.0,
+   "shownLo": 0,
+   "shownHi": 0,
+   "widthDb": 0.0,
+   "text": ""
+  },
+  "separation": {
+   "separating": false,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "label": "",
+   "control": null,
+   "cancelButton": null,
+   "stepBackButton": null
+  },
+  "card": [
+   "A clean guitar needs the stems",
+   "Now a guess from the mix: a box keeps everything in its range, the band too"
+  ],
+  "map": [],
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-spectrum-refine-1280x720.png"
+ },
+ {
+  "setup": "nomodel",
+  "state": "rows",
+  "refine": false,
+  "size": "1600x900",
+  "layout": [],
+  "clipped": [],
+  "squeezed": [],
+  "overlaps": [],
+  "words": [],
+  "control": [],
+  "statusCount": 1,
+  "visible": [
+   "Close",
+   "Refine",
+   "Separate stems"
+  ],
+  "stemState": false,
+  "range": {
+   "shown": true,
+   "ok": true,
+   "useful": true,
+   "settingsOk": true,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -2106,17 +2970,14 @@
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "2",
-   "254 Hz C4",
-   "311 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-keys-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-rows-closed-1600x900.png"
  },
  {
   "setup": "nomodel",
-  "state": "keys",
+  "state": "rows",
   "refine": false,
   "size": "1280x720",
   "layout": [],
@@ -2137,15 +2998,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 10.2525,
-   "loDb": 1.1653,
-   "hiDb": 12.2223,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "Lifts the guitar over the rest by about +1 to +13 dB"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -2183,17 +3043,14 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "311 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-keys-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-rows-closed-1280x720.png"
  },
  {
   "setup": "nomodel",
-  "state": "keys",
+  "state": "rows",
   "refine": true,
   "size": "1600x900",
   "layout": [],
@@ -2214,15 +3071,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 10.2525,
-   "loDb": 1.1653,
-   "hiDb": 12.2223,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "Lifts the guitar over the rest by about +1 to +13 dB"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -2261,17 +3117,14 @@
    "+.5",
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "2",
-   "254 Hz C4",
-   "311 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-keys-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-rows-refine-1600x900.png"
  },
  {
   "setup": "nomodel",
-  "state": "keys",
+  "state": "rows",
   "refine": true,
   "size": "1280x720",
   "layout": [],
@@ -2292,15 +3145,14 @@
    "ok": true,
    "useful": true,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 10.2525,
-   "loDb": 1.1653,
-   "hiDb": 12.2223,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "Lifts the guitar over the rest by about +1 to +13 dB"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -2340,1261 +3192,10 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "311 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-keys-refine-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "big",
-  "refine": false,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "E1",
-   "A1",
-   "E2",
-   "A2",
-   "E3",
-   "A3",
-   "E4",
-   "A4",
-   "E5",
-   "A5",
-   "E6",
-   "A6",
-   "E7",
-   "A7",
-   "E8",
-   "A8",
-   "E9",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "FREQUENCY  x  STEREO POSITION",
-   "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
-   "1",
-   "2",
-   "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-big-closed-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "big",
-  "refine": false,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "E1",
-   "A1",
-   "E2",
-   "A2",
-   "E3",
-   "A3",
-   "E4",
-   "A4",
-   "E5",
-   "A5",
-   "E6",
-   "A6",
-   "E7",
-   "A7",
-   "E8",
-   "A8",
-   "E9",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "FREQUENCY  x  STEREO POSITION",
-   "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
-   "1",
-   "2",
-   "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-big-closed-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "big",
-  "refine": true,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "E1",
-   "A1",
-   "E2",
-   "A2",
-   "E3",
-   "A3",
-   "E4",
-   "A4",
-   "E5",
-   "A5",
-   "E6",
-   "A6",
-   "E7",
-   "A7",
-   "E8",
-   "A8",
-   "E9",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "FREQUENCY  x  STEREO POSITION",
-   "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
-   "1",
-   "2",
-   "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-big-refine-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "big",
-  "refine": true,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "FREQUENCY  x  STEREO POSITION",
-   "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
-   "1",
-   "2",
-   "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-big-refine-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "bigbox",
-  "refine": false,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "E1",
-   "A1",
-   "E2",
-   "A2",
-   "E3",
-   "A3",
-   "E4",
-   "A4",
-   "E5",
-   "A5",
-   "E6",
-   "A6",
-   "E7",
-   "A7",
-   "E8",
-   "A8",
-   "E9",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "This box: No range for a suggested box: the mix allows no useful guess there; draw your own box for one",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-bigbox-closed-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "bigbox",
-  "refine": false,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "E1",
-   "A1",
-   "E2",
-   "A2",
-   "E3",
-   "A3",
-   "E4",
-   "A4",
-   "E5",
-   "A5",
-   "E6",
-   "A6",
-   "E7",
-   "A7",
-   "E8",
-   "A8",
-   "E9",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "No range for a suggested box: draw your own",
-   "guitar by the built-in analysis",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-bigbox-closed-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "bigbox",
-  "refine": true,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "E1",
-   "A1",
-   "E2",
-   "A2",
-   "E3",
-   "A3",
-   "E4",
-   "A4",
-   "E5",
-   "A5",
-   "E6",
-   "A6",
-   "E7",
-   "A7",
-   "E8",
-   "A8",
-   "E9",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "This box: No range for a suggested box: the mix allows no useful guess there; draw your own box for one",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-bigbox-refine-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "bigbox",
-  "refine": true,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-bigbox-refine-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "spectrum",
-  "refine": false,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": false,
-   "useful": false,
-   "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 0.0,
-   "loDb": 0.0,
-   "hiDb": 0.0,
-   "shownLo": 0,
-   "shownHi": 0,
-   "widthDb": 0.0,
-   "text": ""
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-spectrum-closed-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "spectrum",
-  "refine": false,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": false,
-   "useful": false,
-   "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 0.0,
-   "loDb": 0.0,
-   "hiDb": 0.0,
-   "shownLo": 0,
-   "shownHi": 0,
-   "widthDb": 0.0,
-   "text": ""
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-spectrum-closed-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "spectrum",
-  "refine": true,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": false,
-   "useful": false,
-   "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 0.0,
-   "loDb": 0.0,
-   "hiDb": 0.0,
-   "shownLo": 0,
-   "shownHi": 0,
-   "widthDb": 0.0,
-   "text": ""
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems separated (the model downloads once)",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-spectrum-refine-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "spectrum",
-  "refine": true,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": false,
-   "useful": false,
-   "settingsOk": true,
-   "spot": false,
-   "outside": false,
-   "estDb": 0.0,
-   "loDb": 0.0,
-   "hiDb": 0.0,
-   "shownLo": 0,
-   "shownHi": 0,
-   "widthDb": 0.0,
-   "text": ""
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-spectrum-refine-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "rows",
-  "refine": false,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "No range for a suggested box",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-rows-closed-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "rows",
-  "refine": false,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "C",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-rows-closed-1280x720.png"
- },
- {
-  "setup": "nomodel",
-  "state": "rows",
-  "refine": true,
-  "size": "1600x900",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems separated (the model downloads once)",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-rows-refine-1600x900.png"
- },
- {
-  "setup": "nomodel",
-  "state": "rows",
-  "refine": true,
-  "size": "1280x720",
-  "layout": [],
-  "clipped": [],
-  "squeezed": [],
-  "overlaps": [],
-  "words": [],
-  "control": [],
-  "statusCount": 1,
-  "visible": [
-   "Close",
-   "Refine",
-   "Separate stems"
-  ],
-  "stemState": false,
-  "range": {
-   "shown": false,
-   "ok": true,
-   "useful": false,
-   "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
-  },
-  "separation": {
-   "separating": false,
-   "progress": 0.0,
-   "etaSec": -1.0,
-   "label": "",
-   "control": null,
-   "cancelButton": null,
-   "stepBackButton": null
-  },
-  "card": [
-   "A clean guitar needs the stems",
-   "Now a guess from the mix: a box keeps everything in its range, the band too"
-  ],
-  "map": [
-   "50",
-   "100",
-   "200",
-   "500",
-   "1k",
-   "2k",
-   "5k",
-   "10k",
-   "Hz",
-   "C2",
-   "C3",
-   "C4",
-   "C5",
-   "C6",
-   "C7",
-   "C8",
-   "C9",
-   "L",
-   "-.5",
-   "C",
-   "+.5",
-   "R",
-   "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
-  ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-rows-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-rows-refine-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -3617,16 +3218,15 @@
   "range": {
    "shown": false,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": false,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
    "text": "No range with these settings (it is for Rest -40 dB, Fuller tone and Overtones off)"
   },
   "separation": {
@@ -3668,13 +3268,10 @@
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
    "No range with these settings",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-removed-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-removed-closed-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -3697,16 +3294,15 @@
   "range": {
    "shown": false,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": false,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
    "text": "No range with these settings (it is for Rest -40 dB, Fuller tone and Overtones off)"
   },
   "separation": {
@@ -3745,13 +3341,10 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-removed-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-removed-closed-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -3774,16 +3367,15 @@
   "range": {
    "shown": false,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": false,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
    "text": "No range with these settings (it is for Rest -40 dB, Fuller tone and Overtones off)"
   },
   "separation": {
@@ -3823,13 +3415,10 @@
    "+.5",
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-removed-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-removed-refine-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -3852,16 +3441,15 @@
   "range": {
    "shown": false,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": false,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
    "text": "No range with these settings (it is for Rest -40 dB, Fuller tone and Overtones off)"
   },
   "separation": {
@@ -3902,13 +3490,10 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-removed-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-removed-refine-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -3933,14 +3518,13 @@
    "ok": true,
    "useful": false,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": -6.8966,
-   "loDb": -11.1008,
-   "hiDb": 2.5193,
-   "shownLo": -12,
-   "shownHi": 3,
-   "widthDb": 15.0,
+   "loDb": -13.4184,
+   "hiDb": 1.3521,
+   "shownLo": -14,
+   "shownHi": 2,
+   "widthDb": 16.0,
    "text": "The mix does not allow a useful guess for this box"
   },
   "separation": {
@@ -3983,13 +3567,12 @@
    "FREQUENCY  x  STEREO POSITION",
    "No useful guess here",
    "1",
-   "2",
    "399 Hz G4",
    "2.5 kHz D#7",
    "L 50%",
    "R 50%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-cardstep-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-cardstep-closed-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -4014,14 +3597,13 @@
    "ok": true,
    "useful": false,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": -6.8942,
-   "loDb": -11.0997,
-   "hiDb": 2.5266,
-   "shownLo": -12,
-   "shownHi": 3,
-   "widthDb": 15.0,
+   "loDb": -13.42,
+   "hiDb": 1.3544,
+   "shownLo": -14,
+   "shownHi": 2,
+   "widthDb": 16.0,
    "text": "The mix does not allow a useful guess for this box"
   },
   "separation": {
@@ -4061,13 +3643,12 @@
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
    "1",
-   "2",
    "401 Hz G4",
    "2.51 kHz D#7",
    "L 49%",
    "R 49%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-cardstep-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-cardstep-closed-1280x720.png"
  },
  {
   "setup": "nomodel",
@@ -4092,14 +3673,13 @@
    "ok": true,
    "useful": false,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": -6.8942,
-   "loDb": -11.0888,
-   "hiDb": 2.5226,
-   "shownLo": -12,
-   "shownHi": 3,
-   "widthDb": 15.0,
+   "loDb": -13.4096,
+   "hiDb": 1.3565,
+   "shownLo": -14,
+   "shownHi": 2,
+   "widthDb": 16.0,
    "text": "The mix does not allow a useful guess for this box"
   },
   "separation": {
@@ -4140,13 +3720,12 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "1",
-   "2",
    "398 Hz G4",
    "2.51 kHz D#7",
    "L 50%",
    "R 50%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-cardstep-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-cardstep-refine-1600x900.png"
  },
  {
   "setup": "nomodel",
@@ -4171,14 +3750,13 @@
    "ok": true,
    "useful": false,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": -6.8966,
-   "loDb": -11.1009,
-   "hiDb": 2.5169,
-   "shownLo": -12,
-   "shownHi": 3,
-   "widthDb": 15.0,
+   "loDb": -13.4187,
+   "hiDb": 1.3507,
+   "shownLo": -14,
+   "shownHi": 2,
+   "widthDb": 16.0,
    "text": "The mix does not allow a useful guess for this box"
   },
   "separation": {
@@ -4220,13 +3798,12 @@
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
    "1",
-   "2",
    "400 Hz G4",
    "2.5 kHz D#7",
    "L 50%",
    "R 50%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\nomodel-cardstep-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\nomodel-cardstep-refine-1280x720.png"
  },
  {
   "setup": "model",
@@ -4247,19 +3824,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -4299,13 +3875,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-fresh-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-fresh-closed-1600x900.png"
  },
  {
   "setup": "model",
@@ -4326,19 +3901,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -4376,13 +3950,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-fresh-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-fresh-closed-1280x720.png"
  },
  {
   "setup": "model",
@@ -4403,19 +3976,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -4456,11 +4028,10 @@
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Guitar over the rest: +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-fresh-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-fresh-refine-1600x900.png"
  },
  {
   "setup": "model",
@@ -4481,19 +4052,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -4533,13 +4103,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-fresh-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-fresh-refine-1280x720.png"
  },
  {
   "setup": "model",
@@ -4561,19 +4130,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": true,
@@ -4624,13 +4192,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-separating-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-separating-closed-1600x900.png"
  },
  {
   "setup": "model",
@@ -4652,19 +4219,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": true,
@@ -4713,13 +4279,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-separating-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-separating-closed-1280x720.png"
  },
  {
   "setup": "model",
@@ -4741,19 +4306,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": true,
@@ -4805,11 +4369,10 @@
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Guitar over the rest: +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-separating-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-separating-refine-1600x900.png"
  },
  {
   "setup": "model",
@@ -4831,19 +4394,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": true,
@@ -4894,13 +4456,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-separating-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-separating-refine-1280x720.png"
  },
  {
   "setup": "model",
@@ -4921,19 +4482,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -4973,14 +4533,11 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "No range for a suggested box",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "guitar by the built-in analysis",
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-rows-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-rows-closed-1600x900.png"
  },
  {
   "setup": "model",
@@ -5001,19 +4558,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -5051,13 +4607,10 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-rows-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-rows-closed-1280x720.png"
  },
  {
   "setup": "model",
@@ -5078,19 +4631,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -5129,13 +4681,10 @@
    "+.5",
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-rows-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-rows-refine-1600x900.png"
  },
  {
   "setup": "model",
@@ -5156,19 +4705,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -5208,13 +4756,10 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge",
    "FREQUENCY  x  STEREO POSITION",
-   "2",
-   "254 Hz C4",
-   "302 Hz D#4",
-   "L 100%",
-   "R 52%"
+   "165 Hz E3",
+   "392 Hz G4"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-rows-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-rows-refine-1280x720.png"
  },
  {
   "setup": "model",
@@ -5235,19 +4780,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -5304,13 +4848,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-big-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-big-closed-1600x900.png"
  },
  {
   "setup": "model",
@@ -5331,19 +4874,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -5400,13 +4942,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-big-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-big-closed-1280x720.png"
  },
  {
   "setup": "model",
@@ -5427,19 +4968,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -5496,13 +5036,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-big-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-big-refine-1600x900.png"
  },
  {
   "setup": "model",
@@ -5523,19 +5062,18 @@
   ],
   "stemState": false,
   "range": {
-   "shown": false,
+   "shown": true,
    "ok": true,
-   "useful": false,
+   "useful": true,
    "settingsOk": true,
-   "spot": true,
-   "outside": false,
-   "estDb": 10.3637,
-   "loDb": 1.1898,
-   "hiDb": 12.2646,
-   "shownLo": 1,
-   "shownHi": 13,
-   "widthDb": 12.0,
-   "text": "No range for a suggested box: the mix allows no useful guess there; draw your own box for one"
+   "box1": true,
+   "estDb": 7.4032,
+   "loDb": 2.2268,
+   "hiDb": 10.9857,
+   "shownLo": 2,
+   "shownHi": 11,
+   "widthDb": 9.0,
+   "text": "Lifts the guitar over the rest by about +2 to +11 dB"
   },
   "separation": {
    "separating": false,
@@ -5575,13 +5113,12 @@
    "R",
    "FREQUENCY  x  STEREO POSITION",
    "guitar by the built-in analysis",
-   "lit boxes 1 2 = places to try first",
+   "lit box 1 = places to try first",
    "1",
-   "2",
    "try this",
-   "Box 1 is on: C4 - D#4 (254 Hz - 302 Hz), L 100% to R 52%. No range for a suggested box"
+   "Box 1 is on: E3 - G4 (165 Hz - 392 Hz), full width. Lifts the guitar over the rest by about +2 to +11 dB"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\model-big-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\model-big-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -5605,8 +5142,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -5655,7 +5191,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-fresh-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-fresh-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -5679,8 +5215,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -5726,7 +5261,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-fresh-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-fresh-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -5750,8 +5285,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -5800,7 +5334,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-fresh-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-fresh-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -5824,8 +5358,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -5873,7 +5406,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-fresh-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-fresh-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -5898,8 +5431,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -5959,7 +5491,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-box-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-box-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -5984,8 +5516,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6040,7 +5571,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-box-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-box-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -6065,8 +5596,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6124,7 +5654,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-box-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-box-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -6149,8 +5679,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6207,7 +5736,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-box-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-box-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -6232,8 +5761,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6296,7 +5824,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-drawing-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-drawing-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -6321,8 +5849,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6378,7 +5905,7 @@
    "R 39%",
    "This box keeps 7% of the separated guitar (measured on the stem)"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-drawing-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-drawing-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -6403,8 +5930,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6465,7 +5991,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-drawing-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-drawing-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -6490,8 +6016,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6551,7 +6076,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-drawing-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-drawing-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -6576,8 +6101,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6640,7 +6164,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-border-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-border-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -6665,8 +6189,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6723,7 +6246,7 @@
    "R 100%",
    "keeps 44% of the separated guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-border-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-border-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -6748,8 +6271,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6811,7 +6333,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-border-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-border-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -6836,8 +6358,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6898,7 +6419,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-border-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-border-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -6922,8 +6443,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -6973,7 +6493,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-stepback-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-stepback-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -6997,8 +6517,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7043,7 +6562,7 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-stepback-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-stepback-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -7067,8 +6586,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7116,7 +6634,7 @@
    "R",
    "High edge: Left/Right semitone (snapped), Shift 5 c, Ctrl+Shift 1 c, Tab next"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-stepback-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-stepback-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -7140,8 +6658,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7188,7 +6705,7 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-stepback-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-stepback-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -7213,8 +6730,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7274,7 +6790,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-keys-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-keys-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -7299,8 +6815,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7355,7 +6870,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-keys-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-keys-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -7380,8 +6895,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7439,7 +6953,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-keys-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-keys-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -7464,8 +6978,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7522,7 +7035,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-keys-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-keys-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -7546,8 +7059,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7613,7 +7125,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-big-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-big-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -7637,8 +7149,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7685,7 +7196,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-big-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-big-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -7709,8 +7220,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7776,7 +7286,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-big-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-big-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -7800,8 +7310,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7849,7 +7358,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-big-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-big-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -7874,8 +7383,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -7953,7 +7461,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-bigbox-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-bigbox-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -7978,8 +7486,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8037,7 +7544,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-bigbox-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-bigbox-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -8062,8 +7569,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8141,7 +7647,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-bigbox-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-bigbox-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -8166,8 +7672,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8224,7 +7729,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-bigbox-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-bigbox-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -8248,8 +7753,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8271,7 +7775,7 @@
    "The guitar from its stem is off (Refine): the map shows the mix"
   ],
   "map": [],
-  "png": "C:/dev/r12tmp/shots/states\\stems-spectrum-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-spectrum-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -8295,8 +7799,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8318,7 +7821,7 @@
    "The guitar from its stem is off (Refine): the map shows the mix"
   ],
   "map": [],
-  "png": "C:/dev/r12tmp/shots/states\\stems-spectrum-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-spectrum-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -8342,8 +7845,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8365,7 +7867,7 @@
    "The guitar from its stem is off (Refine): the map shows the mix"
   ],
   "map": [],
-  "png": "C:/dev/r12tmp/shots/states\\stems-spectrum-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-spectrum-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -8389,8 +7891,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": true,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8412,7 +7913,7 @@
    "The guitar from its stem is off (Refine): the map shows the mix"
   ],
   "map": [],
-  "png": "C:/dev/r12tmp/shots/states\\stems-spectrum-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-spectrum-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -8436,8 +7937,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8486,7 +7986,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-kept-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-kept-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -8510,8 +8010,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8557,7 +8056,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-kept-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-kept-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -8581,8 +8080,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8631,7 +8129,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-kept-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-kept-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -8655,8 +8153,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8704,7 +8201,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-kept-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-kept-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -8728,8 +8225,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8777,7 +8273,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-removed-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-removed-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -8801,8 +8297,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8848,7 +8343,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-removed-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-removed-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -8872,8 +8367,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8921,7 +8415,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-removed-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-removed-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -8945,8 +8439,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -8994,7 +8487,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-removed-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-removed-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -9018,8 +8511,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9068,7 +8560,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-stemoff-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-stemoff-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -9092,8 +8584,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9139,7 +8630,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-stemoff-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-stemoff-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -9163,8 +8654,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9213,7 +8703,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-stemoff-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-stemoff-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -9237,8 +8727,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9286,7 +8775,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-stemoff-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-stemoff-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -9311,8 +8800,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9375,7 +8863,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-borderdiag-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-borderdiag-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -9400,8 +8888,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9458,7 +8945,7 @@
    "R 100%",
    "keeps 44% of the separated guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-borderdiag-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-borderdiag-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -9483,8 +8970,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9546,7 +9032,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-borderdiag-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-borderdiag-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -9571,8 +9057,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9633,7 +9118,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-borderdiag-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-borderdiag-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -9658,8 +9143,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9722,7 +9206,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-towardsL-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-towardsL-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -9747,8 +9231,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9804,7 +9287,7 @@
    "L 9%",
    "keeps 1% of the separated guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-towardsL-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-towardsL-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -9829,8 +9312,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9891,7 +9373,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-towardsL-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-towardsL-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -9916,8 +9398,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -9977,7 +9458,7 @@
    "measured on the stem, through this box",
    "the band stays down"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-towardsL-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-towardsL-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -10002,8 +9483,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -10062,7 +9542,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-removedbox-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-removedbox-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -10087,8 +9567,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -10143,7 +9622,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-removedbox-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-removedbox-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -10168,8 +9647,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -10226,7 +9704,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-removedbox-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-removedbox-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -10251,8 +9729,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -10309,7 +9786,7 @@
    "L 60%",
    "R 60%"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-removedbox-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-removedbox-refine-1280x720.png"
  },
  {
   "setup": "stems",
@@ -10333,8 +9810,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -10384,7 +9860,7 @@
    "FREQUENCY  x  STEREO POSITION",
    "the guitar"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-cardstep-closed-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-cardstep-closed-1600x900.png"
  },
  {
   "setup": "stems",
@@ -10408,8 +9884,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -10454,7 +9929,7 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-cardstep-closed-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-cardstep-closed-1280x720.png"
  },
  {
   "setup": "stems",
@@ -10478,8 +9953,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -10527,7 +10001,7 @@
    "R",
    "High edge: Left/Right semitone (snapped), Shift 5 c, Ctrl+Shift 1 c, Tab next"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-cardstep-refine-1600x900.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-cardstep-refine-1600x900.png"
  },
  {
   "setup": "stems",
@@ -10551,8 +10025,7 @@
    "ok": false,
    "useful": false,
    "settingsOk": false,
-   "spot": false,
-   "outside": false,
+   "box1": false,
    "estDb": 0.0,
    "loDb": 0.0,
    "hiDb": 0.0,
@@ -10599,6 +10072,6 @@
    "R",
    "High edge:  Left/Right a semitone (snapped),  Shift 5 cents,  Ctrl+Shift 1 cent,  Tab next edge"
   ],
-  "png": "C:/dev/r12tmp/shots/states\\stems-cardstep-refine-1280x720.png"
+  "png": "C:/dev/git/riffrider-judge/r12/iso-refine/i2/builder/states\\stems-cardstep-refine-1280x720.png"
  }
 ]

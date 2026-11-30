@@ -1,0 +1,791 @@
+{
+ "rows": [
+  {
+   "item": "AlbumDB - Extraordinary @75s",
+   "box": [
+    233.082,
+    349.228,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 5.5884,
+    "loDb": -0.9584,
+    "hiDb": 9.7699,
+    "shownLo": -1,
+    "shownHi": 10,
+    "widthDb": 11.0,
+    "text": "Lifts the guitar over the rest by about -1 to +10 dB"
+   },
+   "trueGain": 1.2749654799107293,
+   "trueKeep": -9.568828411219002
+  },
+  {
+   "item": "AlbumDB - Extraordinary @0s",
+   "box": [
+    55.0,
+    440.0,
+    -1.0,
+    -0.12
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 6.0831,
+    "loDb": 1.0708,
+    "hiDb": 11.5953,
+    "shownLo": 1,
+    "shownHi": 12,
+    "widthDb": 11.0,
+    "text": "Lifts the guitar over the rest by about +1 to +12 dB"
+   },
+   "trueGain": 9.319341275141863,
+   "trueKeep": -9.696298033435047
+  },
+  {
+   "item": "AlbumDB - No More Mr Nice Guy @125s",
+   "box": [
+    164.814,
+    233.082,
+    -1.0,
+    0.84
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 6.3203,
+    "loDb": 0.0354,
+    "hiDb": 9.8713,
+    "shownLo": 0,
+    "shownHi": 10,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about 0 to +10 dB"
+   },
+   "trueGain": 4.597866842092406,
+   "trueKeep": -5.740447969907045
+  },
+  {
+   "item": "AlbumDB - No More Mr Nice Guy @175s",
+   "box": [
+    92.499,
+    415.305,
+    -0.68,
+    -0.28
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 9.4603,
+    "loDb": 2.0743,
+    "hiDb": 13.954,
+    "shownLo": 2,
+    "shownHi": 14,
+    "widthDb": 12.0,
+    "text": "Lifts the guitar over the rest by about +2 to +14 dB"
+   },
+   "trueGain": 7.891837660367172,
+   "trueKeep": -11.838196161479473
+  },
+  {
+   "item": "AlbumDB - No More Mr Nice Guy @50s",
+   "box": [
+    164.814,
+    207.652,
+    -1.0,
+    0.84
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 9.2459,
+    "loDb": 2.073,
+    "hiDb": 10.9709,
+    "shownLo": 2,
+    "shownHi": 11,
+    "widthDb": 9.0,
+    "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+   },
+   "trueGain": 6.9742846674158105,
+   "trueKeep": -7.8690264911675625
+  },
+  {
+   "item": "AlbumDB - Karma @150s",
+   "box": [
+    233.082,
+    311.127,
+    -1.0,
+    0.68
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 9.0775,
+    "loDb": 2.0135,
+    "hiDb": 11.3918,
+    "shownLo": 2,
+    "shownHi": 12,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about +2 to +12 dB"
+   },
+   "trueGain": 4.931745207634831,
+   "trueKeep": -8.3055372404937
+  },
+  {
+   "item": "AlbumDB - Karma @75s",
+   "box": [
+    207.652,
+    415.305,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 6.5531,
+    "loDb": 0.1566,
+    "hiDb": 8.9928,
+    "shownLo": 0,
+    "shownHi": 9,
+    "widthDb": 9.0,
+    "text": "Lifts the guitar over the rest by about 0 to +9 dB"
+   },
+   "trueGain": 4.398908208637635,
+   "trueKeep": -4.711653553362812
+  },
+  {
+   "item": "AlbumDB - Karma @125s",
+   "box": [
+    207.652,
+    349.228,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 7.1638,
+    "loDb": 1.0426,
+    "hiDb": 10.9528,
+    "shownLo": 1,
+    "shownHi": 11,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about +1 to +11 dB"
+   },
+   "trueGain": 8.385463218121082,
+   "trueKeep": -4.747617654783894
+  },
+  {
+   "item": "AlbumDB - Magistrates @125s",
+   "box": [
+    46.249,
+    369.994,
+    0.12,
+    0.84
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 6.2569,
+    "loDb": 1.0001,
+    "hiDb": 9.9331,
+    "shownLo": 1,
+    "shownHi": 10,
+    "widthDb": 9.0,
+    "text": "Lifts the guitar over the rest by about +1 to +10 dB"
+   },
+   "trueGain": 1.6930898673695882,
+   "trueKeep": -10.365848689475413
+  },
+  {
+   "item": "AlbumDB - Magistrates @225s",
+   "box": [
+    1760.0,
+    3135.963,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 9.3328,
+    "loDb": 1.2501,
+    "hiDb": 10.96,
+    "shownLo": 1,
+    "shownHi": 11,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about +1 to +11 dB"
+   },
+   "trueGain": 4.018458201779382,
+   "trueKeep": -12.85321633270154
+  },
+  {
+   "item": "AlbumDB - Magistrates @250s",
+   "box": [
+    220.0,
+    1396.913,
+    -1.0,
+    -0.12
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 5.3529,
+    "loDb": -0.9825,
+    "hiDb": 8.9993,
+    "shownLo": -1,
+    "shownHi": 9,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about -1 to +9 dB"
+   },
+   "trueGain": 8.064054621249833,
+   "trueKeep": -7.6412265261109
+  },
+  {
+   "item": "AlbumDB - Diva @150s",
+   "box": [
+    1046.502,
+    6271.927,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 7.3935,
+    "loDb": 1.3919,
+    "hiDb": 10.9975,
+    "shownLo": 1,
+    "shownHi": 11,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about +1 to +11 dB"
+   },
+   "trueGain": 4.346664674244238,
+   "trueKeep": -6.922559756485535
+  },
+  {
+   "item": "AlbumDB - Diva @125s",
+   "box": [
+    2093.005,
+    2489.016,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 13.7321,
+    "loDb": 3.0288,
+    "hiDb": 13.5488,
+    "shownLo": 3,
+    "shownHi": 14,
+    "widthDb": 11.0,
+    "text": "Lifts the guitar over the rest by about +3 to +14 dB"
+   },
+   "trueGain": 10.603000988334907,
+   "trueKeep": -14.01354537158788
+  },
+  {
+   "item": "AlbumDB - Diva @25s",
+   "box": [
+    164.814,
+    277.183,
+    -1.0,
+    0.84
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 5.985,
+    "loDb": 0.0065,
+    "hiDb": 9.4416,
+    "shownLo": 0,
+    "shownHi": 10,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about 0 to +10 dB"
+   },
+   "trueGain": 3.3881999442771233,
+   "trueKeep": -4.599083897799624
+  },
+  {
+   "item": "AlbumDB - Let The Light In @100s",
+   "box": [
+    1864.655,
+    2489.016,
+    -0.84,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 15.1554,
+    "loDb": 3.2288,
+    "hiDb": 12.9714,
+    "shownLo": 3,
+    "shownHi": 13,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about +3 to +13 dB"
+   },
+   "trueGain": 6.943292447322396,
+   "trueKeep": -15.251497960563762
+  },
+  {
+   "item": "AlbumDB - Let The Light In @125s",
+   "box": [
+    138.591,
+    207.652,
+    -1.0,
+    0.84
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 5.4951,
+    "loDb": 0.0048,
+    "hiDb": 9.9976,
+    "shownLo": 0,
+    "shownHi": 10,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about 0 to +10 dB"
+   },
+   "trueGain": 5.3978997541024984,
+   "trueKeep": -7.321618184043678
+  },
+  {
+   "item": "AlbumDB - Let The Light In @0s",
+   "box": [
+    43.654,
+    329.628,
+    -1.0,
+    -0.12
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 6.7045,
+    "loDb": 2.011,
+    "hiDb": 12.9746,
+    "shownLo": 2,
+    "shownHi": 13,
+    "widthDb": 11.0,
+    "text": "Lifts the guitar over the rest by about +2 to +13 dB"
+   },
+   "trueGain": 11.30410491299168,
+   "trueKeep": -8.627724558263107
+  },
+  {
+   "item": "AlbumDB - Take On The Seas @0s",
+   "box": [
+    41.203,
+    195.998,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 7.6797,
+    "loDb": 1.0118,
+    "hiDb": 10.939,
+    "shownLo": 1,
+    "shownHi": 11,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about +1 to +11 dB"
+   },
+   "trueGain": -3.790943577475187,
+   "trueKeep": -9.15706578624053
+  },
+  {
+   "item": "AlbumDB - Take On The Seas @25s",
+   "box": [
+    46.249,
+    369.994,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 1.2942,
+    "loDb": -1.9943,
+    "hiDb": 5.3839,
+    "shownLo": -2,
+    "shownHi": 6,
+    "widthDb": 8.0,
+    "text": "Lifts the guitar over the rest by about -2 to +6 dB"
+   },
+   "trueGain": 2.5386332326109033,
+   "trueKeep": -0.5118692875331483
+  },
+  {
+   "item": "AlbumDB - Take On The Seas @100s",
+   "box": [
+    1975.533,
+    2793.826,
+    -0.84,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 14.8732,
+    "loDb": 3.0557,
+    "hiDb": 13.5502,
+    "shownLo": 3,
+    "shownHi": 14,
+    "widthDb": 11.0,
+    "text": "Lifts the guitar over the rest by about +3 to +14 dB"
+   },
+   "trueGain": 7.044267211171981,
+   "trueKeep": -16.69132985461314
+  },
+  {
+   "item": "AlbumDB - An Evening To Myself @150s",
+   "box": [
+    1244.508,
+    3729.31,
+    -0.52,
+    0.84
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 11.574,
+    "loDb": 0.0202,
+    "hiDb": 10.942,
+    "shownLo": 0,
+    "shownHi": 11,
+    "widthDb": 11.0,
+    "text": "Lifts the guitar over the rest by about 0 to +11 dB"
+   },
+   "trueGain": 1.0781436098504056,
+   "trueKeep": -14.847693281264378
+  },
+  {
+   "item": "AlbumDB - An Evening To Myself @125s",
+   "box": [
+    46.249,
+    233.082,
+    -1.0,
+    -0.12
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 7.5331,
+    "loDb": 2.1194,
+    "hiDb": 10.8639,
+    "shownLo": 2,
+    "shownHi": 11,
+    "widthDb": 9.0,
+    "text": "Lifts the guitar over the rest by about +2 to +11 dB"
+   },
+   "trueGain": 5.476292288958472,
+   "trueKeep": -10.844836126705815
+  },
+  {
+   "item": "AlbumDB - An Evening To Myself @100s",
+   "box": [
+    164.814,
+    207.652,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 11.4581,
+    "loDb": 3.4617,
+    "hiDb": 13.4801,
+    "shownLo": 3,
+    "shownHi": 14,
+    "widthDb": 11.0,
+    "text": "Lifts the guitar over the rest by about +3 to +14 dB"
+   },
+   "trueGain": 8.41032250419084,
+   "trueKeep": -8.06833217980085
+  },
+  {
+   "item": "AlbumDB - Great British Summer @150s",
+   "box": [
+    466.164,
+    3135.963,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 7.2072,
+    "loDb": 1.2046,
+    "hiDb": 9.9981,
+    "shownLo": 1,
+    "shownHi": 10,
+    "widthDb": 9.0,
+    "text": "Lifts the guitar over the rest by about +1 to +10 dB"
+   },
+   "trueGain": 8.206894582553517,
+   "trueKeep": -4.610308505427385
+  },
+  {
+   "item": "AlbumDB - Great British Summer @75s",
+   "box": [
+    174.614,
+    1244.508,
+    -1.0,
+    0.84
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 3.2404,
+    "loDb": -0.9326,
+    "hiDb": 6.9825,
+    "shownLo": -1,
+    "shownHi": 7,
+    "widthDb": 8.0,
+    "text": "Lifts the guitar over the rest by about -1 to +7 dB"
+   },
+   "trueGain": 4.106027451382471,
+   "trueKeep": -2.0820328028463364
+  },
+  {
+   "item": "AlbumDB - Great British Summer @175s",
+   "box": [
+    932.328,
+    3520.0,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 5.9293,
+    "loDb": -0.8078,
+    "hiDb": 8.9944,
+    "shownLo": -1,
+    "shownHi": 9,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about -1 to +9 dB"
+   },
+   "trueGain": 6.762069326185218,
+   "trueKeep": -6.654517522199949
+  },
+  {
+   "item": "AlbumDB - It Aint Easy (To Mend A Heart) @0s",
+   "box": [
+    146.832,
+    233.082,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 7.1409,
+    "loDb": -0.5012,
+    "hiDb": 9.9781,
+    "shownLo": -1,
+    "shownHi": 10,
+    "widthDb": 11.0,
+    "text": "Lifts the guitar over the rest by about -1 to +10 dB"
+   },
+   "trueGain": 4.218852304010048,
+   "trueKeep": -1.364134907125857
+  },
+  {
+   "item": "AlbumDB - It Aint Easy (To Mend A Heart) @175s",
+   "box": [
+    1975.533,
+    2489.016,
+    -1.0,
+    0.84
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 15.4025,
+    "loDb": 3.015,
+    "hiDb": 15.3375,
+    "shownLo": 3,
+    "shownHi": 16,
+    "widthDb": 13.0,
+    "text": "Lifts the guitar over the rest by about +3 to +16 dB"
+   },
+   "trueGain": -5.382045819763333,
+   "trueKeep": -20.525076256109696
+  },
+  {
+   "item": "AlbumDB - It Aint Easy (To Mend A Heart) @150s",
+   "box": [
+    146.832,
+    233.082,
+    -1.0,
+    1.0
+   ],
+   "boxOn": true,
+   "range": {
+    "shown": true,
+    "ok": true,
+    "useful": true,
+    "settingsOk": true,
+    "box1": true,
+    "estDb": 5.2184,
+    "loDb": -0.9711,
+    "hiDb": 8.8032,
+    "shownLo": -1,
+    "shownHi": 9,
+    "widthDb": 10.0,
+    "text": "Lifts the guitar over the rest by about -1 to +9 dB"
+   },
+   "trueGain": 0.8783213465455844,
+   "trueKeep": -7.033937250298546
+  }
+ ],
+ "scores": [
+  -2.2333654799107294,
+  -2.275958724858137,
+  -4.562466842092406,
+  -5.817537660367172,
+  -3.9966153325841898,
+  -2.9182452076348313,
+  -4.242308208637635,
+  -2.567336781878918,
+  -0.6929898673695882,
+  -2.7683582017793826,
+  -0.9352453787501673,
+  -2.954764674244238,
+  -2.945799011665093,
+  -3.3816999442771234,
+  -3.7144924473223955,
+  -4.599700245897502,
+  -1.6704950870083213,
+  4.802743577475187,
+  -2.8452667673890963,
+  -3.988567211171981,
+  -1.0579436098504056,
+  -3.356892288958472,
+  -4.948622504190839,
+  -1.7912054174464842,
+  -2.876472548617529,
+  -2.232330673814783,
+  -4.720052304010048,
+  8.397045819763333,
+  -1.8494213465455842
+ ],
+ "k": 27,
+ "marginToAdd": -0.6929898673695882
+}

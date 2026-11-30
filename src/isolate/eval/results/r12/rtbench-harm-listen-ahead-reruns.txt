@@ -1,0 +1,4 @@
+﻿ours exit 0 RESULT PASS: 6000 device callbacks (render-ahead), budget 10  over budget 0, over half budget 0, underruns 0, graph-lock misses 0
+ref exit 0 RESULT PASS: 6000 device callbacks (render-ahead), budget 10  over budget 0, over half budget 0, underruns 0, graph-lock misses 0
+ours exit 0 RESULT PASS: 6000 device callbacks (render-ahead), budget 10  over budget 0, over half budget 0, underruns 0, graph-lock misses 0
+ref exit 0 RESULT PASS: 6000 device callbacks (render-ahead), budget 10  over budget 0, over half budget 0, underruns 0, graph-lock misses 0

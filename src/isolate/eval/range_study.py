@@ -5,7 +5,10 @@ Without the stems the readout's single estimate (EstimateRegionGain) was off by 
 3.97; round 10's verifier), so round 11 showed no number. Round 12 shows a range that holds the true gain. The range is
 computed in the app from the estimate's OWN features (SoloMap.cpp BoxGuessFeatures: the readout's gain and keep, the
 unsharpened share's gain and keep, the spot estimate's, the mix in the box, the box's size and place, the loop's estimated
-guitar-to-rest): center = estimate + bias . features, spread = exp(w . features), range = center + [qLo, qHi] x spread.
+guitar-to-rest, ...). Iteration 2 (SoloMap.cpp GuessFrom): lo / hi = estimate + two linear quantile regressions of the
+estimate's error on the features (clamped to the dev range) and three bends of them, widened by a conformal margin (the
+leave-one-song-out conformity scores on the dev windows); box 1 without the stems is the box whose range's low end is highest
+(SoloMap.cpp VouchedBox) and carries its own margin, from the dev windows' own box 1 (box1 below).
 
 Calibration uses the 29 DEV windows only (25 s of the AlbumDB songs outside the eval excerpts, spot_study.py --dev: the 3
 windows per song where the true guitar is loudest against the rest); the 13 eval excerpts are only the check:
@@ -18,14 +21,18 @@ windows per song where the true guitar is loudest against the rest); the 13 eval
             (spot 1), spots 2 and 3, the (p6) box (eval), 40 random boxes drawn from two random points on the map (as a
             mouse drag; log frequency x stereo position, at least 2 % x 5 % of the plot) and 12 boxes like the ones the
             blind players gave (a few hundred Hz to a few kHz, the whole width or a part of it).
-  fit       on the dev rows only: bias by least squares on the error (true - estimate), spread by least squares on the
-            log of the absolute residual, then the quantiles of residual / spread with a margin so that the dev windows'
-            default boxes are all inside and 97 % of every dev box. Writes GuessCoef.inc.
+  fit       on the dev rows only (random and player-like boxes): conformalized quantile regression; the candidate kept
+            (bends, quantile level, conformal target) is the one with the highest leave-one-song-out coverage among those
+            whose leave-one-song-out median width is at most 10 dB. Writes GuessCoef.inc (and results/r12/range_fit.json).
+  box1      on the 29 dev windows only: box 1 as the current build puts it on, its range and true gain; the split-conformal
+            margin (the ceil(0.9 (n + 1))-th smallest score max(lo - true, true - hi)) to add to box 1's margins. Rerun
+            after each rebuild (the margin changes which box is box 1) until the margin to add is <= 0.
   check     the range the CURRENT build states (rounded outward, as shown) against the true gain: eval default boxes,
             p6, random and player-like boxes, and the dev windows; coverage, width, how many show no number (> 14 dB).
 
   python -I range_study.py --exe <riffrider.exe> --work <tmp dir> collect --set dev|eval --out <rows.json>
-  python -I range_study.py fit --dev <dev rows.json> --inc <GuessCoef.inc>
+  python -I range_study.py fit --dev <dev rows.json> --inc <GuessCoef.inc> [--box1-lo L --box1-hi H]
+  python -I range_study.py --exe <riffrider.exe> --work <tmp dir> box1 --out <box1.json> [--part k/N] | box1 --rows <part.json> ... --out <box1.json>
   python -I range_study.py --exe <riffrider.exe> --work <tmp dir> check --rows <rows.json> [--rows ...] --out <check.json>
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, uuid, zlib
@@ -268,87 +275,178 @@ def collect(a):
     shutil.rmtree(app.tmp, ignore_errors=True)
 
 
-def design(F):
-    return np.hstack([np.ones((len(F), 1)), F])
+BENDS = ["|estMinusPlain|", "max(est, 0)", "max(-mixDb60 - 30, 0)"]
+BASE = [i for i in range(NF) if i not in (6, 17, 18)]   # mixDb (raw, unfloored) and the spot flags are not read
+# box 1 from the mix (SoloMap.cpp VouchedBox) is only chosen where these features of the box itself lie inside the dev range
+BOX_FEATS = [0, 1, 2, 3, 4, 5, 7, 8, 11, 12, 13, 14, 15, 16, 19, 20]
 
 
-def ridge(X, t, w, lam):
-    A = (X * w[:, None]).T @ X + lam * np.eye(X.shape[1])
-    A[0, 0] -= lam
-    return np.linalg.solve(A, (X * w[:, None]).T @ t)
+def bends_of(Z):
+    return np.stack([np.abs(Z[:, 19]), np.maximum(Z[:, 0], 0.0), np.maximum(-Z[:, 20] - 30.0, 0.0)], 1)
 
 
-def model(X, e, w, lam, floor=0.7, smin=0.7, smax=30.0):
-    """bias by ridge least squares on the estimate's error; spread by ridge least squares on log(|residual| + floor)"""
-    b = ridge(X, e, w, lam)
-    res = e - X @ b
-    s = ridge(X, np.log(np.abs(res) + floor), w, lam)
-    return b, s
+class Cqr:
+    """Conformalized quantile regression (Romano et al. 2019) of the readout estimate's error, with leave-one-SONG-out
+    residuals: lo / hi = estimate + linear quantile regressions at alpha / 2 and 1 - alpha / 2 on the features clamped to
+    the dev range (and three bends of them), widened by `adj`, the `target` quantile of the out-of-song conformity scores
+    max(lo - e, e - hi)."""
+
+    def __init__(self, F, t, song, alpha, use_bends, lam=0.002):
+        from sklearn.linear_model import QuantileRegressor
+        self.fmin, self.fmax = F.min(axis=0), F.max(axis=0)
+        self.use_bends, self.alpha = use_bends, alpha
+        T = self.inputs(F)
+        self.mu, self.sg = T.mean(axis=0), T.std(axis=0) + 1e-9
+        N = (T - self.mu) / self.sg
+        e = t - F[:, 0]
+        fit = lambda n_, e_, q: QuantileRegressor(quantile=q, alpha=lam, solver="highs").fit(n_, e_)
+        lo, hi = np.zeros(len(e)), np.zeros(len(e))
+        for s in sorted(set(song)):
+            tr, te = song != s, song == s
+            lo[te] = fit(N[tr], e[tr], alpha / 2).predict(N[te])
+            hi[te] = fit(N[tr], e[tr], 1 - alpha / 2).predict(N[te])
+        self.score = np.maximum(lo - e, e - hi)
+        self.oos_lo, self.oos_hi = F[:, 0] + lo, F[:, 0] + hi   # out of song, before the conformal margin
+        self.ql, self.qh = fit(N, e, alpha / 2), fit(N, e, 1 - alpha / 2)
+        self.set_target(0.9)
+
+    def inputs(self, F):
+        Z = np.clip(F, self.fmin, self.fmax)
+        B = bends_of(Z) if self.use_bends else np.zeros((len(F), len(BENDS)))
+        return np.hstack([Z[:, BASE], B])
+
+    def set_target(self, target):
+        self.target = target
+        self.adj = float(np.quantile(self.score, target))
+
+    def raw(self):
+        """the two regressions on the raw inputs: (intercept, 21 feature weights, 3 bend weights)"""
+        out = []
+        for q in (self.ql, self.qh):
+            w = q.coef_ / self.sg
+            b = q.intercept_ - float(np.sum(q.coef_ * self.mu / self.sg))
+            full = np.zeros(NF + len(BENDS))
+            full[BASE] = w[:len(BASE)]
+            if self.use_bends:
+                full[NF:] = w[len(BASE):]
+            out.append(np.concatenate([[b], full]))
+        return out
+
+    def range(self, F, box1=(0.0, 0.0)):
+        """exactly as SoloMap.cpp GuessFrom computes it"""
+        lo_w, hi_w = self.raw()
+        Z = np.clip(F, self.fmin, self.fmax)
+        X = np.hstack([np.ones((len(F), 1)), Z, bends_of(Z)])
+        lo = F[:, 0] + X @ lo_w - self.adj - box1[0]
+        hi = F[:, 0] + X @ hi_w + self.adj + box1[1]
+        mid = 0.5 * (lo + hi)
+        return np.where(hi < lo, mid, lo), np.where(hi < lo, mid, hi)
+
+
+def shown(lo, hi):
+    L, H = np.floor(lo), np.ceil(hi)
+    H = np.where(H <= L, L + 1, H)
+    return L, H, (H - L) <= 14
+
+
+def dev_rows(path):
+    D = json.load(open(path, encoding="utf-8"))
+    assert D["set"] == "dev", "the range is calibrated on the dev windows only"
+    rows = [r for r in D["rows"] if r["fok"] and r["kind"] in ("random", "player")]
+    F = np.array([r["f"] for r in rows])
+    assert F.shape[1] == NF, "rows have %d features, the app %d: run refeat with the current build" % (F.shape[1], NF)
+    return F, np.array([r["trueGain"] for r in rows]), np.array([r["item"].split(" @")[0] for r in rows])
 
 
 def fit(a):
-    D = json.load(open(a.dev, encoding="utf-8"))
-    assert D["set"] == "dev", "the range is calibrated on the dev windows only"
-    # Round 12 i1: the map's numbered spots (box 1 on opening Isolate, spots 2 and 3) never show a number: each is the best
-    # ESTIMATE of thousands of boxes, and on the dev windows box 1's estimate was off by -31 .. +4.5 dB (mean -4.6: the best
-    # of many reads high), more than any useful range. The range is calibrated on the boxes a player draws (random and
-    # player-like boxes), the only ones that can show it; the spot features are left out (zero).
-    allrows = [r for r in D["rows"] if r["fok"]]
-    rows = [r for r in allrows if r["kind"] in ("random", "player")]
-    F = np.array([r["f"] for r in rows])
-    assert F.shape[1] == NF, "rows have %d features, the app %d: run refeat with the current build" % (F.shape[1], NF)
-    F[:, 17] = 0.0
-    F[:, 18] = 0.0
-    e = np.array([r["trueGain"] - r["f"][0] for r in rows])   # the error of the readout's estimate
-    kind = np.array([r["kind"] for r in rows])
-    song = np.array([r["item"].split(" @")[0] for r in rows])
-    isdef = kind == "default"
-    w = np.where(isdef, a.wdefault, 1.0)
-    # every feature is clamped to the range the dev windows cover (the app does the same): no extrapolation past them
-    fmin, fmax = F.min(axis=0), F.max(axis=0)
-    X = design(np.clip(F, fmin, fmax))
-    smin, smax = 0.7, 30.0
-    # the quantiles come from OUT-OF-SONG residuals (each dev song left out in turn, the model fitted on the other nine), so
-    # the stated range holds on songs the model has not seen; the final model is then fitted on all 29 windows
-    zcv = np.zeros(len(e))
-    for s in sorted(set(song)):
-        tr, te = song != s, song == s
-        b, sw = model(X[tr], e[tr], w[tr], a.ridge)
-        sp = np.clip(np.exp(X[te] @ sw), smin, smax)
-        zcv[te] = (e[te] - X[te] @ b) / sp
-    bias, sw = model(X, e, w, a.ridge)
-    spread = np.clip(np.exp(X @ sw), smin, smax)
-    center = X @ bias
-    # the two quantiles: equal tails at a.cover of the out-of-song z, then widened by a.margin (z units)
-    qlo = float(np.quantile(zcv, (1 - a.cover) / 2)) - a.margin
-    qhi = float(np.quantile(zcv, 1 - (1 - a.cover) / 2)) + a.margin
-    # what that gives out of song (the honest number) and in sample
-    for tag, z in (("out of song", zcv), ("in sample", (e - center) / spread)):
-        inside = (z >= qlo) & (z <= qhi)
-        lo_, hi_ = F[:, 0] + center + qlo * spread, F[:, 0] + center + qhi * spread
-        width = np.ceil(hi_) - np.floor(lo_)
-        use = width <= 14
-        parts = []
-        for k in ("default", "random", "player"):
-            m = (kind == k) & use
-            parts.append("%s %d/%d shown, inside %.3f" % (k, m.sum(), (kind == k).sum(), inside[m].mean() if m.any() else float("nan")))
-        print("%-12s %s; all shown %.2f inside %.3f, median width %.1f" % (tag, "; ".join(parts), use.mean(), inside[use].mean(), np.median(width[use])))
-    print("dev boxes %d (defaults %d): error mean %+.2f RMS %.2f; quantiles %.3f .. %.3f (cover %.3f, margin %.2f)" %
-          (len(e), isdef.sum(), e.mean(), np.sqrt((e ** 2).mean()), qlo, qhi, a.cover, a.margin))
-    fmt = lambda v: ", ".join("%.6g" % x for x in v)
-    txt = ("// Round 12 (\"iso-refine\"): written by src/isolate/eval/range_study.py fit from the 29 dev windows ONLY (%d boxes, %d of\n"
-           "// them the default box on opening Isolate); the 13 eval excerpts are the check (results/r12/range_check.json).\n"
-           "// Order: 1, then the features of BoxGuessFeatures (SoloMap.h). Quantiles from leave-one-song-out residuals, cover %.3f,\n"
-           "// margin %.2f.\n"
-           "constexpr double kGuessBias[kGuessFeatures + 1] = {%s};\n"
-           "constexpr double kGuessSpread[kGuessFeatures + 1] = {%s};\n"
-           "constexpr double kGuessQLo = %.6f, kGuessQHi = %.6f;\n"
-           "constexpr double kGuessSpreadMin = %.3f, kGuessSpreadMax = %.3f;\n"
+    """Round 12 iteration 2. On the dev rows only (the boxes a player draws: random and player-like): for each candidate
+    (bends off / on, alpha 0.1 / 0.2 / 0.3, target 0.88 / 0.90 / 0.92) the leave-one-song-out coverage and median width of
+    the boxes it shows (width <= 14 dB); kept: the highest out-of-song coverage among the candidates whose out-of-song median
+    width is at most 10 dB (the requirement's width). Box 1's margins are fitted separately (box1)."""
+    F, t, song = dev_rows(a.dev)
+    best, log = None, []
+    for use_bends in (False, True):
+        for alpha in (0.1, 0.2, 0.3):
+            m = Cqr(F, t, song, alpha, use_bends)
+            for target in (0.88, 0.90, 0.92):
+                m.set_target(target)
+                L, H, sh = shown(m.oos_lo - m.adj, m.oos_hi + m.adj)
+                cov = float(((t >= L) & (t <= H))[sh].mean())
+                medw = float(np.median((H - L)[sh]))
+                log.append({"bends": use_bends, "alpha": alpha, "target": target, "shown": float(sh.mean()), "inside": cov, "medianWidth": medw})
+                print("bends %-5s alpha %.1f target %.2f: dev out of song: shown %.3f, inside %.3f, median width %.1f" %
+                      (use_bends, alpha, target, sh.mean(), cov, medw), flush=True)
+                if medw <= 10.0 and (best is None or cov > best[0]):
+                    best = (cov, use_bends, alpha, target)
+    _, use_bends, alpha, target = best
+    m = Cqr(F, t, song, alpha, use_bends)
+    m.set_target(target)
+    print("kept: bends %s alpha %.1f target %.2f adj %.3f" % (use_bends, alpha, target, m.adj))
+    write_inc(a.inc, m, (a.box1_lo, a.box1_hi), len(t))
+    json.dump({"scan": log, "kept": {"bends": use_bends, "alpha": alpha, "target": target, "adj": m.adj},
+               "box1": [a.box1_lo, a.box1_hi]}, open(os.path.join(HERE, "results", "r12", "range_fit.json"), "w", encoding="utf-8"), indent=1)
+
+
+def write_inc(path, m, box1, n):
+    lo_w, hi_w = m.raw()
+    fmt = lambda v: ", ".join("%.9g" % x for x in v)
+    txt = ("// Round 12 (\"iso-refine\") iteration 2: written by src/isolate/eval/range_study.py fit from the 29 dev windows ONLY (%d\n"
+           "// boxes a player could draw; box 1's margins by range_study.py box1 from the dev windows' own box 1); the 13 eval excerpts\n"
+           "// are only the check. Order: 1, the features of BoxGuessFeatures (SoloMap.h), the bends of SoloMap.cpp GuessFrom. Linear\n"
+           "// quantile regressions at %.2f / %.2f, widened by the %.2f quantile of the leave-one-song-out conformity scores.\n"
+           "constexpr double kGuessLo[kGuessFeatures + kGuessBends + 1] = {%s};\n"
+           "constexpr double kGuessHi[kGuessFeatures + kGuessBends + 1] = {%s};\n"
+           "constexpr double kGuessAdj = %.6f;\n"
+           "constexpr double kGuessBox1Lo = %.6f, kGuessBox1Hi = %.6f;\n"
            "constexpr double kGuessFMin[kGuessFeatures] = {%s};\n"
-           "constexpr double kGuessFMax[kGuessFeatures] = {%s};\n") % (len(e), isdef.sum(), a.cover, a.margin, fmt(bias), fmt(sw),
-                                                                      qlo, qhi, smin, smax, fmt(fmin), fmt(fmax))
-    open(a.inc, "w", encoding="utf-8", newline="\n").write(txt)
+           "constexpr double kGuessFMax[kGuessFeatures] = {%s};\n") % (
+        n, m.alpha / 2, 1 - m.alpha / 2, m.target, fmt(lo_w), fmt(hi_w), m.adj, box1[0], box1[1], fmt(m.fmin), fmt(m.fmax))
+    open(path, "w", encoding="utf-8", newline="\n").write(txt)
     print(txt)
+
+
+def box1_rows(app, items):
+    """box 1 as the app puts it on when Isolate opens without stems, its stated range (the app's report) and its true gain"""
+    out = []
+    for it in items:
+        rep = os.path.join(it.dir, "rep1.json")
+        app.run(["--load", it.mix_path, "--loop", "0:25", "--window", "1600x900", "--isolate-panel", "open", "--isolate-map",
+                 "--isolate-report", rep])
+        r = json.load(open(rep, encoding="utf-8"))
+        os.remove(rep)
+        p, ns = r["params"], r.get("noStemRange") or {}
+        box = ("box1", p["lowHz"], p["highHz"], p["panLo"] if p["panOn"] else -1.0, p["panHi"] if p["panOn"] else 1.0)
+        (g, k), = true_gains(app, it, [box])
+        row = {"item": it.name, "box": list(box[1:]), "boxOn": bool((r.get("guide") or {}).get("boxOn")), "range": ns, "trueGain": g, "trueKeep": k}
+        out.append(row)
+        print("%-50s box %s true %+6.2f range %s..%s (%.2f..%.2f) box1 %s" % (it.name[:50], ["%.4g" % x for x in box[1:]], g, ns.get("shownLo"),
+              ns.get("shownHi"), ns.get("loDb", 0), ns.get("hiDb", 0), ns.get("box1")), flush=True)
+        shutil.rmtree(it.dir, ignore_errors=True)
+    return out
+
+
+def box1(a):
+    """Box 1's own margins, from the 29 dev windows: box 1 is the best of many boxes (VouchedBox), so its range is widened
+    by split-conformal margins on the dev windows' own box 1: the score max(lo - true, true - hi) of each window's box 1 under
+    the current build; the margin is the ceil((n + 1) * 0.9)-th smallest score (at least 90 % of new windows covered, if they
+    are like the dev windows). The margin changes which box is box 1, so this is run again on the rebuilt app until it holds."""
+    rows = []
+    for path in a.rows or []:   # the parts of an earlier run (--part), merged
+        rows += json.load(open(path, encoding="utf-8"))["rows"]
+    if not a.rows:
+        app = App(a.exe, a.work)
+        k_, n_ = (int(x) for x in a.part.split("/"))
+        rows = box1_rows(app, dev_items(a.work, lambda i: (i // 3) % n_ == k_))   # by song (each song is built once)
+        shutil.rmtree(app.tmp, ignore_errors=True)
+    sc = np.array([max(r["range"]["loDb"] - r["trueGain"], r["trueGain"] - r["range"]["hiDb"]) if r["range"].get("ok") else np.inf for r in rows])
+    n = len(sc)
+    k = int(np.ceil((n + 1) * 0.9))
+    q = float(np.sort(sc)[min(k, n) - 1])
+    shown_ = [r for r in rows if r["range"].get("shown")]
+    inside = sum(r["range"]["shownLo"] <= r["trueGain"] <= r["range"]["shownHi"] for r in shown_)
+    print("dev box 1: %d windows, range shown on %d, true gain inside %d; conformity scores sorted %s; margin to add %.3f" %
+          (n, len(shown_), inside, ["%.2f" % x for x in np.sort(sc)], q))
+    json.dump({"rows": rows, "scores": sc.tolist(), "k": k, "marginToAdd": q}, open(a.out, "w", encoding="utf-8"), indent=1)
 
 
 def check(a):
@@ -466,10 +564,12 @@ def main():
     f = sub.add_parser("fit")
     f.add_argument("--dev", required=True)
     f.add_argument("--inc", required=True)
-    f.add_argument("--cover", type=float, default=0.95)
-    f.add_argument("--margin", type=float, default=0.0)
-    f.add_argument("--ridge", type=float, default=3.0)
-    f.add_argument("--wdefault", type=float, default=3.0)
+    f.add_argument("--box1-lo", type=float, default=0.0, help="box 1's margins (from box1)")
+    f.add_argument("--box1-hi", type=float, default=0.0)
+    b = sub.add_parser("box1")
+    b.add_argument("--out", required=True)
+    b.add_argument("--part", default="0/1", help="k/N: only the dev songs j (windows 3j .. 3j + 2) with j %% N == k")
+    b.add_argument("--rows", action="append", help="merge the rows of earlier --part runs instead of running the app")
     r = sub.add_parser("refeat")
     r.add_argument("--rows", required=True)
     r.add_argument("--out", required=True)
@@ -477,9 +577,9 @@ def main():
     k.add_argument("--rows", action="append", required=True)
     k.add_argument("--out", required=True)
     a = ap.parse_args()
-    if a.cmd in ("collect", "check", "refeat"):
+    if a.cmd in ("collect", "check", "refeat", "box1") and a.work:
         os.makedirs(a.work, exist_ok=True)
-    {"collect": collect, "fit": fit, "check": check, "refeat": refeat}[a.cmd](a)
+    {"collect": collect, "fit": fit, "check": check, "refeat": refeat, "box1": box1}[a.cmd](a)
 
 
 if __name__ == "__main__":

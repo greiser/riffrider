@@ -38,7 +38,7 @@
   {
    "check": "switch-back of songs decoded this session < 1000 ms (until drawn and idle)",
    "pass": true,
-   "detail": "13 switches from memory: max 650.6 ms, mean 509.6 ms, median 526.9 ms (the switch call alone: max 220.5 ms); first opens (decode) max 745.0 ms"
+   "detail": "13 switches from memory: max 906.0 ms, mean 476.5 ms, median 428.9 ms (the switch call alone: max 252.3 ms); first opens (decode) max 527.0 ms"
   },
   {
    "check": "a song switched back to is not analyzed again",
@@ -73,7 +73,7 @@
   {
    "check": "restart: settings in the private store",
    "pass": true,
-   "detail": "C:\\dev\\r12tmp\\libchk\\settings.ini"
+   "detail": "C:\\dev\\tmp-r12i2\\lib\\settings.ini"
   },
   {
    "check": "missing recent file: list shows it missing before",
@@ -83,7 +83,7 @@
   {
    "check": "missing recent file: message + removal offer",
    "pass": true,
-   "detail": "Can't find \"practice_copy.mp3\". It may have been moved, renamed or deleted. | C:\\dev\\r12tmp\\libchk\\practice_copy.mp3"
+   "detail": "Can't find \"practice_copy.mp3\". It may have been moved, renamed or deleted. | C:\\dev\\tmp-r12i2\\lib\\practice_copy.mp3"
   },
   {
    "check": "missing recent file: removed from the recent list and the song list",
@@ -149,49 +149,49 @@
  "passed": 29,
  "total": 29,
  "switchBackSettledMs": [
-  376.36,
-  441.15,
-  625.27,
-  650.6,
-  377.47,
-  590.73,
-  570.06,
-  423.33,
-  526.88,
-  593.92,
-  388.39,
-  495.5,
-  564.54
+  369.36,
+  428.92,
+  394.64,
+  563.5,
+  364.98,
+  464.11,
+  576.32,
+  343.02,
+  906.01,
+  540.24,
+  346.0,
+  345.77,
+  551.17
  ],
- "switchBackSettledMaxMs": 650.6,
+ "switchBackSettledMaxMs": 906.01,
  "switchBackCallMs": [
-  208.54,
-  193.6,
-  181.91,
-  190.02,
-  212.54,
-  152.88,
-  176.37,
-  220.52,
-  179.71,
-  220.12,
-  206.45,
-  199.4,
-  162.81,
-  204.19
+  252.3,
+  196.92,
+  159.01,
+  189.39,
+  182.46,
+  135.1,
+  223.73,
+  168.43,
+  155.22,
+  198.95,
+  151.72,
+  133.16,
+  203.0,
+  221.94
  ],
  "switchRender": {
   "ok": true,
-  "switchMs": 231.91,
-  "switchAtFrame": 132741,
-  "lastSoundFrame": 132996,
+  "switchMs": 280.81,
+  "switchAtFrame": 133182,
+  "lastSoundFrame": 133437,
   "silenceAfterSwitchMs": 5.8,
   "maxStepMusic": 0.12137,
   "maxStepAroundSwitch": 0.01983,
   "peakLast8Frames": 0.00126,
   "click": false,
   "faded": true,
-  "frames": 209034,
-  "wav": "C:\\dev\\r12tmp\\libchk\\switch.wav"
+  "frames": 211239,
+  "wav": "C:\\dev\\tmp-r12i2\\lib\\switch.wav"
  }
 }

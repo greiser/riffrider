@@ -1,6 +1,6 @@
 # Round 12 (iso-refine): every Isolate state, Refine closed and open, layout, declutter and words
 
-132 screens (states x Refine closed / open x 2 window sizes), track AlbumDB - Karma: 0 with a problem.
+128 screens (states x Refine closed / open x 2 window sizes), track AlbumDB - Karma: 0 with a problem; 4 skipped (nomodel spot2).
 
 | setup | state | Refine | size | layout | panel | words | controls | always visible | status said |
 |---|---|---|---|---|---|---|---|---|---|
@@ -8,14 +8,10 @@
 | nomodel | fresh | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
 | nomodel | fresh | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
 | nomodel | fresh | open | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
-| nomodel | spot2 | closed | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
-| nomodel | spot2 | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
-| nomodel | spot2 | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
-| nomodel | spot2 | open | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
-| nomodel | drawing | closed | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
-| nomodel | drawing | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
-| nomodel | drawing | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
-| nomodel | drawing | open | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
+| nomodel | drawing | closed | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
+| nomodel | drawing | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
+| nomodel | drawing | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
+| nomodel | drawing | open | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
 | nomodel | widen | closed | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
 | nomodel | widen | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
 | nomodel | widen | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
@@ -28,10 +24,10 @@
 | nomodel | stepback | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
 | nomodel | stepback | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
 | nomodel | stepback | open | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
-| nomodel | keys | closed | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
-| nomodel | keys | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
-| nomodel | keys | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
-| nomodel | keys | open | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
+| nomodel | keys | closed | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
+| nomodel | keys | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
+| nomodel | keys | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
+| nomodel | keys | open | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems, Step back | 1 |
 | nomodel | big | closed | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
 | nomodel | big | closed | 1280x720 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |
 | nomodel | big | open | 1600x900 | clear | fits | ok | ok | Close, Refine, Separate stems | 1 |

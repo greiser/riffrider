@@ -27,6 +27,7 @@ const ui::Rgb kSpotGlow{255, 226, 150};    // iteration 4: the light inside the 
 constexpr float kSpotLit1 = 1.75f, kSpotLit = 1.35f;   // iteration 4: brightness inside spot 1 / spots 2, 3
 constexpr int kSpotVeil = 125;             // iteration 4: the veil outside the spots while no region is drawn (alpha)
 constexpr double kMinPanW = 0.08;          // the region is at least one map row high
+constexpr int kGuideCrossPx = 24;          // round 12 iteration 2: a drag from box 1's edge across it this far draws a new box (DIP)
 constexpr int kBorderSidePx = 12;          // round 11: a drag from the map's border edge draws a new box past this sideways (DIP)
 constexpr double kBorderMinKeepDb = -6.0;  // round 11: ... and, moving the stereo edge in the stem state, keeps this much of the
                                            // separated guitar through the box's mask (SoloMap.h StemBoxKeptDb)
@@ -243,13 +244,16 @@ void MapView::onDown(wxMouseEvent& e)
     m_pendingSpot = spotAt(x, y);
     m_drag = m_pendingSpot >= 0 ? Drag::New : hit(x, y);
     // Inside a region that spans the whole stereo width (a plain band, e.g. a preset or a fit), or with
-    // Ctrl held, a drag draws a new region; inside a narrower one it moves it.
+    // Ctrl held, a drag draws a new region; inside a narrower one it moves it. Round 12 iteration 2: inside box 1 while the
+    // map still guides (box 1 put on by the guidance, not yet touched) a drag draws the player's own box too: box 1 without
+    // the stems is now the box the range vouches for most, often wide over the guitar's region, and a drag there meant to
+    // draw a box moved it instead (its edges still resize it).
     m_newFromBorder = false;
     m_borderEdge = Drag::None;
     {
         const Params& p = m_owner->params();
         const bool fullWidth = !p.panOn || (p.panLo <= -1.0 && p.panHi >= 1.0);
-        if (m_drag == Drag::None || (m_drag == Drag::Move && (fullWidth || e.ControlDown()))) m_drag = Drag::New;
+        if (m_drag == Drag::None || (m_drag == Drag::Move && (fullWidth || e.ControlDown() || m_owner->guiding()))) m_drag = Drag::New;
         // Round 11 ("iso-trim"): on a box as wide as the map its top and bottom edges ARE the map's border (the L and R rows).
         // A drag that started there took the stereo edge along and, dragged down (or up) past most of the map, left a sliver
         // of the stereo field: the round 10 verifier drew boxes from the L row and silenced the guitar. Now that drag moves
@@ -285,6 +289,8 @@ void MapView::onDown(wxMouseEvent& e)
             m_borderEdge = m_drag = b;
             m_stemBorder = true;
         }
+    m_guideEdge = !m_stemBorder && m_owner->guiding() && m_borderEdge == Drag::None &&
+                  (m_drag == Drag::Low || m_drag == Drag::High || m_drag == Drag::PanLo || m_drag == Drag::PanHi);
     m_lastDrag = m_drag;
     region(m_downLo, m_downHi, m_downPl, m_downPh);
     m_downX = x;
@@ -348,6 +354,17 @@ void MapView::onMotion(wxMouseEvent& e)
         std::abs(e.GetY() - m_downY) >= std::max(double(FromDIP(6)), plot().height / double(kMapRows))) {   // sideways AND off the border row
         m_drag = m_lastDrag = Drag::New;
         m_newFromBorder = true;
+    }
+    // round 12 iteration 2: a drag from one edge of box 1 (still the guidance's) that goes across the edge's direction is the
+    // player drawing their own box from there (box 1 without the stems is often wide over the guitar's region); along it,
+    // it resizes box 1 as before
+    if (m_guideEdge && m_drag == m_lastDrag) {
+        const int dx = std::abs(e.GetX() - m_downX), dy = std::abs(e.GetY() - m_downY), cross = FromDIP(kGuideCrossPx);
+        const bool freqEdge = m_drag == Drag::Low || m_drag == Drag::High;
+        if ((freqEdge && dy > cross) || (!freqEdge && dx > cross)) {
+            m_drag = m_lastDrag = Drag::New;
+            m_guideEdge = false;
+        }
     }
     const bool snap = m_owner->snap() && !e.ShiftDown();
     auto at = [&](double hz) { return snap ? SnapToNote(hz) : hz; };

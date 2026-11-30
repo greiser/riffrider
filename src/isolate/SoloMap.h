@@ -98,6 +98,7 @@ struct MapSpot {
     double gainDb = 0;     // estimated (the live readout's estimate, EstimateRegionGain), dB
     double keepDb = 0;     // estimated share of the loop's guitar kept, dB (the readout's)
     double selGainDb = 0, selKeepDb = 0;   // iteration 7: the same by the estimate the spots are chosen with
+    bool vouched = false;  // round 12 iteration 2: box 1 from the mix, the box whose calibrated range vouches for the most
 };
 
 struct SoloMap {
@@ -157,11 +158,13 @@ bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double pa
 bool StemBoxKeptDb(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& keptDb);
 // Round 12 ("iso-refine"): without the stems the readout gives the guitar's gain over the rest in a box as a RANGE that is
 // calibrated to hold the true gain (eval/range_study.py on the 29 dev windows only; checked on the 13 eval excerpts), not one
-// number: the estimate's error is large (RMS about 4 dB) and depends on the box, so the range is the estimate corrected by
-// its own features plus a spread that grows with the features that predict a bigger error. A range wider than
-// kGuessMaxWidthDb is no useful guess and shows no number. Only for the settings it was calibrated at (Rest -40 dB, not
+// number: the estimate's error is large (RMS about 4 dB) and depends on the box. Iteration 2: the two ends are linear
+// quantile regressions of the estimate's error on its own features, widened by a conformal margin from leave-one-song-out
+// residuals; box 1 from the mix is the box whose range's low end is highest (SoloMap.cpp VouchedBox), with its own margin.
+// A range wider than kGuessMaxWidthDb is no useful guess and shows no number. Only for the settings it was calibrated at (Rest -40 dB, not
 // muted, Fuller tone, Keep harmonics and Hear removed off): the panel checks them.
 inline constexpr int kGuessFeatures = 21;
+inline constexpr int kGuessBends = 3;   // iteration 2: three bent features after them (SoloMap.cpp GuessFrom)
 inline constexpr double kGuessMaxWidthDb = 14.0;
 // The features (the order eval/range_study.py reads them in): readout gain, readout keep, spot gain, spot keep, plain gain,
 // plain keep, mix in the box (dB), band width (octaves), stereo width (0..2), the loop's estimated guitar-to-rest (readout),
@@ -172,9 +175,8 @@ inline constexpr double kGuessMaxWidthDb = 14.0;
 bool BoxGuessFeatures(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double* f);
 struct GainGuess {
     bool ok = false;              // a map with an estimate from the mix
-    bool useful = false;          // the range is at most kGuessMaxWidthDb wide and the box is no numbered spot: show it
-    bool spot = false;            // the box is one of the map's numbered spots (box 1 ...): no number (SoloMap.cpp)
-    bool outside = false;         // a feature lies outside the range the dev windows cover: no number (SoloMap.cpp)
+    bool useful = false;          // the range is at most kGuessMaxWidthDb wide: show it
+    bool box1 = false;            // the box is box 1 from the mix (the vouched box): its range carries its own dev margin too
     double estDb = 0;             // the readout's own estimate (EstimateRegionGain)
     double loDb = 0, hiDb = 0;    // the calibrated range
     int shownLo = 0, shownHi = 0; // as shown: rounded outward to whole dB
