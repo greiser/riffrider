@@ -1362,6 +1362,17 @@ void SelfTest(CliContext& c)
                             ip->setParams(on9, false);
                             ip->maybeGuideBox();
                             const double pan = 0.5 * (s1.panLo + s1.panHi);
+                            // round 12 iteration 3: while the map still guides, a drag from box 1's edge draws the player's own box
+                            // from the press point (iteration 2 resized box 1 when the drag went along the edge)
+                            mv->simulatePress(s1.highHz, pan);
+                            for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(3.0 * k / 8.0 / 12.0), pan);
+                            mv->simulateRelease();
+                            const Params n9 = ip->params();
+                            const bool newBox = !ip->guiding() && n9.lowHz > s1.highHz * 0.97 && n9.highHz > s1.highHz * 1.1;
+                            // once box 1 is the player's (picked by its number) its edges move: that widens box 1, anchored on it
+                            ip->setGuiding(true);
+                            ip->maybeGuideBox();
+                            ip->applySpot(0);
                             mv->simulatePress(s1.highHz, pan);
                             for (int k = 1; k <= 8; ++k) mv->simulateMove(s1.highHz * std::exp2(3.0 * k / 8.0 / 12.0), pan);
                             mv->simulateRelease();
@@ -1369,9 +1380,12 @@ void SelfTest(CliContext& c)
                             const bool edgeDrag = !ip->guiding() && w9.lowHz == s1.lowHz && w9.highHz > s1.highHz * 1.1 && ip->stepRef().valid &&
                                                   ip->stepRef().lowHz == s1.lowHz && ip->stepRef().highHz == s1.highHz;
                             std::snprintf(buf, sizeof buf, "box 1 on and the map guiding %d, card 'Keep box 1' / 'Box 1 is on' %d; switched off while guiding stays off %d; "
-                                          "box 1's high edge dragged 3 semitones: %s - %s, guidance over, anchor box 1 %d",
-                                          int(autoOn), int(autoCard), int(blocked), FormatHz(w9.lowHz).c_str(), FormatHz(w9.highHz).c_str(), int(edgeDrag));
-                            t.check(autoOn && autoCard && blocked && edgeDrag, "fresh load: box 1 is on, ready to hear, while the map guides; its edges can be dragged", buf);
+                                          "a drag from box 1's high edge while guiding drew %s - %s (a new box %d); after picking box 1, its high edge dragged 3 "
+                                          "semitones: %s - %s, guidance over, anchor box 1 %d",
+                                          int(autoOn), int(autoCard), int(blocked), FormatHz(n9.lowHz).c_str(), FormatHz(n9.highHz).c_str(), int(newBox),
+                                          FormatHz(w9.lowHz).c_str(), FormatHz(w9.highHz).c_str(), int(edgeDrag));
+                            t.check(autoOn && autoCard && blocked && newBox && edgeDrag,
+                                    "fresh load: box 1 is on, ready to hear, while the map guides; a drag from its edge draws a new box, once picked its edges can be dragged", buf);
                             ip->setGuiding(true);
                             pp->Layout();
                         }

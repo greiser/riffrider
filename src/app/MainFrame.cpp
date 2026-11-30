@@ -659,7 +659,8 @@ void MainFrame::onTimer(wxTimerEvent&)
     wxString badge;
     ui::Rgb badgeColor = ui::pal::accent;
     if (m_stems->phase() == StemsPanel::Phase::Separating) {
-        badge = wxString::Format("%d%%", int(m_stems->separationProgress() * 100));
+        // round 12 iteration 3: rounded as the Isolate card rounds it (it truncated: 16 % next to the card's 17 %)
+        badge = wxString::Format("%d%%", int(std::lround(m_stems->separationProgress() * 100.0)));
         badgeColor = ui::pal::loop;
     } else if (m_stems->phase() == StemsPanel::Phase::Ready && m_stems->mixer()) {
         badge = wxString::Format("%d", m_stems->mixer()->stemCount());

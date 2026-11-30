@@ -128,7 +128,7 @@ Pass: each of the two task users names a correct control for at least 6 of the 7
 
 
 def run_shot(app, args, png, rep):
-    app.run(args + ["--isolate-report", rep, "--screenshot", png])
+    app.run(args + ["--isolate-report", rep, "--screenshot", png], timeout=3600)
     return json.load(open(rep, encoding="utf-8"))
 
 
@@ -141,6 +141,7 @@ def main():
     ap.add_argument("--commit", default="")
     ap.add_argument("--seed", type=int, default=12)
     ap.add_argument("--only", default="stems,nomodel,tasks")
+    ap.add_argument("--sep-delay", type=int, default=150000, help="ms from starting the separation to the screenshot")
     a = ap.parse_args()
     work = tempfile.mkdtemp(prefix="refine_user_")
     empty = os.path.join(work, "emptydeps")
@@ -196,8 +197,8 @@ def main():
                      ("nomodel", "nomodel-open", ["--isolate-refine", "open"], "1600x900", "no model, no stems, Refine open"),
                      ("stems", "stems-closed-small", box, "1280x720", "the stem state, a box drawn, Refine closed, 1280x720"),
                      ("nomodel", "nomodel-open-small", ["--isolate-refine", "open"], "1280x720", "no model, Refine open, 1280x720"),
-                     ("model", "separating", ["--isolate-separate", "--screenshot-delay", "150000"], "1600x900", "separating, progress and time left"),
-                     ("model", "separating-small", ["--isolate-separate", "--screenshot-delay", "150000"], "1280x720", "separating, 1280x720")]
+                     ("model", "separating", ["--isolate-separate", "--screenshot-delay", str(a.sep_delay)], "1600x900", "separating, progress and time left"),
+                     ("model", "separating-small", ["--isolate-separate", "--screenshot-delay", str(a.sep_delay)], "1280x720", "separating, 1280x720")]
             names2 = ["view-%s.png" % c for c in "abcdefgh"]
             random.Random(a.seed + 77).shuffle(names2)
             key = {}

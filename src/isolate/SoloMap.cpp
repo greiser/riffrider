@@ -108,7 +108,12 @@ constexpr double kSpotLoMidi = 28.0;                 // E1 (41 Hz)
 constexpr double kSpotHiHz = 11000.0;
 constexpr int kSpotMinHalf = 6, kSpotMaxHalf = 72;   // 3 .. 36 semitones, in half-semitone steps
 constexpr int kSpotMinQ = 6, kSpotStepQ = 2;         // at least 0.24 wide, on a 0.08 grid (the map's rows)
-constexpr int kVouchMinSemis = 3, kVouchMaxSemis = 36, kVouchStepQ = 4;   // round 12 iteration 2: box 1's grid (VouchedBox)
+constexpr int kVouchStepQ = 4;   // round 12: box 1's stereo grid (VouchedBox)
+constexpr double kVouchPreferWidthDb = 10.0;   // round 12 iteration 3: box 1's range at most this wide when one is
+// Round 12 iteration 3: the whole-register boxes (range_study.py CLASS_*): a box like the ones players draw around the guitar,
+// its low edge 100 - 400 Hz, its top 1.5 - 5.2 kHz, at least 0.24 of the stereo width. Their range has its own margins
+// (kGuessClassLo / Hi) and box 1 without the stems is one of them.
+constexpr double kWholeLoMin = 100.0, kWholeLoMax = 400.0, kWholeHiMin = 1500.0, kWholeHiMax = 5200.0, kWholePanW = 0.24;
 // Iteration 5: a spot must keep the guitar's tone. The best box by isolation alone is usually one tight cell that keeps
 // a twentieth of the guitar or less (spot 1 of iteration 4: -21 dB of the guitar kept on average, and +0.5 dB on No More
 // Mr Nice Guy, where it sat on almost no guitar); a player who follows it hears a thin sliver. So every spot is the
@@ -425,7 +430,8 @@ bool FeaturesOn(const SoloMap& m, GuessColumns& gc, double lowHz, double highHz,
     return true;
 }
 
-// The range from the features (box1: the vouched box 1, widened by its own dev margin)
+// The range from the features (box1: the vouched box 1, widened by its own dev margin). Iteration 3: a whole-register box
+// (InWholeRegister, read from the box's own edges: features 11, 12 and 8) takes the class's own margins instead of kGuessAdj.
 GainGuess GuessFrom(const double* f, bool box1)
 {
     GainGuess g;
@@ -446,8 +452,9 @@ GainGuess GuessFrom(const double* f, bool box1)
     g.ok = true;
     g.box1 = box1;
     g.estDb = f[0];
-    g.loDb = f[0] + lo - kGuessAdj - (box1 ? kGuessBox1Lo : 0.0);
-    g.hiDb = f[0] + hi + kGuessAdj + (box1 ? kGuessBox1Hi : 0.0);
+    const bool whole = InWholeRegister(200.0 * std::exp2(f[11]), 2000.0 * std::exp2(f[12]), f[8]);
+    g.loDb = f[0] + lo - (whole ? kGuessClassLo : kGuessAdj) - (box1 ? kGuessBox1Lo : 0.0);
+    g.hiDb = f[0] + hi + (whole ? kGuessClassHi : kGuessAdj) + (box1 ? kGuessBox1Hi : 0.0);
     if (g.hiDb < g.loDb) g.loDb = g.hiDb = 0.5 * (g.loDb + g.hiDb);   // the two quantiles crossed: one value, widened by the rounding
     g.shownLo = int(std::floor(g.loDb));
     g.shownHi = int(std::ceil(g.hiDb));
@@ -463,12 +470,14 @@ bool IsBox1(const SoloMap& m, double lo, double hi, double pl, double ph)
     return std::abs(s.lowHz - lo) < 0.01 * lo && std::abs(s.highHz - hi) < 0.01 * hi && std::abs(s.panLo - pl) < 0.005 && std::abs(s.panHi - ph) < 0.005;
 }
 
-// Round 12 iteration 2: box 1 without the stems is the box the mix vouches for most. Of the boxes on a semitone x 0.16 grid
-// (kVouchMinSemis .. kVouchMaxSemis semitones, at least 0.24 of the stereo width) that keep the tone as a spot must
-// (kSpotMinKeepDb, kSpotPlainKeepDb), whose own features lie inside what the dev windows cover and whose range (with box 1's
-// margin) is a useful guess, the one whose range's LOW end is highest (then the
-// narrower range, then the higher estimate). Iteration 1's box 1 was the box with the highest estimate; the best estimate of
-// thousands reads high (on the dev windows it was off by -31 .. +4.5 dB) and no range could vouch for it.
+// Round 12 iteration 2: box 1 without the stems is the box the mix vouches for most: the one whose range's LOW end is
+// highest (then the narrower range, then the higher estimate) of the boxes on a semitone x 0.16 grid that keep the tone as a
+// spot must (kSpotMinKeepDb, kSpotPlainKeepDb), whose own features lie inside what the dev windows cover and whose range
+// (with box 1's margin) is a useful guess. Iteration 1's box 1 was the box with the highest estimate; the best estimate of
+// thousands reads high (on the dev windows it was off by -31 .. +4.5 dB) and no range could vouch for it. Iteration 3: only
+// whole-register boxes (InWholeRegister: low edge 100 - 400 Hz, top 1.5 - 5.2 kHz), the kind of box players draw around the
+// guitar: iteration 2's box 1 was often a narrow box in the bass register (58 - 220 Hz, 92 - 233 Hz) or a single third.
+// Of those, a range at most kVouchPreferWidthDb (10 dB) wide first.
 bool VouchedBox(const SoloMap& m, MapSpot& out)
 {
     GuessColumns gc(m, true);
@@ -478,10 +487,11 @@ bool VouchedBox(const SoloMap& m, MapSpot& out)
     int bestLo = 0;
     double bestW = 0, bestE = 0;
     double f[kGuessFeatures];
-    for (double a = kSpotLoMidi; a < hiMidi; a += 1.0)
-        for (int w = kVouchMinSemis; w <= kVouchMaxSemis; ++w) {
-            if (a + w > hiMidi) break;
-            const double lo = HzOfMidi(a), hi = HzOfMidi(a + w);
+    const double loA = std::ceil(69.0 + 12.0 * std::log2(kWholeLoMin / 440.0) - 1e-9), loB = 69.0 + 12.0 * std::log2(kWholeLoMax / 440.0);
+    const double hiA = std::ceil(69.0 + 12.0 * std::log2(kWholeHiMin / 440.0) - 1e-9), hiB = std::min(hiMidi, 69.0 + 12.0 * std::log2(kWholeHiMax / 440.0));
+    for (double a = loA; a <= loB + 1e-9; a += 1.0)
+        for (double b = hiA; b <= hiB + 1e-9; b += 1.0) {
+            const double lo = HzOfMidi(a), hi = HzOfMidi(b);
             for (int qa = 0; qa <= kSpotQ; qa += kVouchStepQ)
                 for (int qc = qa + kSpotMinQ; qc <= kSpotQ; qc += kVouchStepQ) {
                     const double pl = qa * 2.0 / kSpotQ - 1.0, ph = qc * 2.0 / kSpotQ - 1.0;
@@ -494,8 +504,11 @@ bool VouchedBox(const SoloMap& m, MapSpot& out)
                     if (!inside) continue;
                     const GainGuess g = GuessFrom(f, true);
                     if (!g.useful) continue;
-                    const bool better = !found || g.shownLo > bestLo ||
-                                        (g.shownLo == bestLo && (g.widthDb < bestW || (g.widthDb == bestW && g.estDb > bestE)));
+                    // iteration 3: a range at most kVouchPreferWidthDb wide first (a default that says something specific)
+                    const bool narrow = g.widthDb <= kVouchPreferWidthDb + 1e-9, bestNarrow = found && bestW <= kVouchPreferWidthDb + 1e-9;
+                    const bool better = !found || (narrow && !bestNarrow) ||
+                                        (narrow == bestNarrow && (g.shownLo > bestLo ||
+                                                                  (g.shownLo == bestLo && (g.widthDb < bestW || (g.widthDb == bestW && g.estDb > bestE)))));
                     if (!better) continue;
                     found = true;
                     bestLo = g.shownLo;
@@ -514,6 +527,11 @@ bool VouchedBox(const SoloMap& m, MapSpot& out)
     return found;
 }
 } // namespace
+
+bool InWholeRegister(double lowHz, double highHz, double panW)
+{
+    return lowHz >= kWholeLoMin && lowHz <= kWholeLoMax && highHz >= kWholeHiMin && highHz <= kWholeHiMax && panW >= kWholePanW - 1e-9;
+}
 
 bool BoxGuessFeatures(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double* f)
 {

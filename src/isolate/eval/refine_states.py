@@ -90,6 +90,42 @@ def audit(r, setup, refine_open):
     return bad, ctrl, status, vis
 
 
+def readout_on_screen(r):
+    """Round 12 iteration 3: the box's readout is on the map. Without the stems, when the report states a range for the box
+    ("... about A to B dB", noStemRange.shown) the same "A to B dB" is in a text painted on the map; with the stems and a
+    narrowed box, the measured share ("N% of the separated guitar" / "Measuring") is. None where it does not apply."""
+    ns = r.get("range") or {}
+    mp = r.get("map") or []
+    if r.get("setup") != "stems" and ns.get("shown") and ns.get("text"):
+        m = RANGE.search(ns["text"])
+        return bool(m) and any(m.group(0).replace("about ", "") in t for t in mp)
+    boxed = any("inside your box" in t for t in (r.get("card") or []))   # the status card: the separated guitar inside a box
+    if r.get("setup") == "stems" and boxed and "removed" not in r.get("state", "") and r.get("state") != "spectrum":
+        return any(re.search(r"\d+% of the (separated )?guitar|Measuring", t) for t in mp)
+    return None
+
+
+def write_md(rows, out, track):
+    skipped = [r for r in rows if r.get("skipped")]
+    rows = [r for r in rows if not r.get("skipped")]
+    for r in rows:
+        r["readoutShown"] = readout_on_screen(r)
+    bad = [r for r in rows if r["layout"] or r["clipped"] or r["squeezed"] or r["overlaps"] or r["words"] or r["control"] or r["readoutShown"] is False]
+    L = ["# Round 12 (iso-refine): every Isolate state, Refine closed and open, layout, declutter and words", "",
+         "%d screens (states x Refine closed / open x 2 window sizes), track %s: %d with a problem; %d skipped (%s)." % (
+             len(rows), track, len(bad), len(skipped), ", ".join(sorted(set("%s %s" % (r["setup"], r["state"]) for r in skipped))) or "none"),
+         "Readout on the map where the report states one (iteration 3): %d of %d screens." % (
+             sum(1 for r in rows if r["readoutShown"]), sum(1 for r in rows if r["readoutShown"] is not None)), "",
+         "| setup | state | Refine | size | layout | panel | words | controls | always visible | status said | readout on the map |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        L.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %d | %s |" % (r["setup"], r["state"], "open" if r["refine"] else "closed", r["size"],
+                 "; ".join(r["layout"]) or "clear", "; ".join(r["clipped"] + r["squeezed"] + r["overlaps"]) or "fits", "; ".join(r["words"]) or "ok",
+                 "; ".join(r["control"]) or "ok", ", ".join(r["visible"]), r["statusCount"],
+                 "-" if r["readoutShown"] is None else ("yes" if r["readoutShown"] else "NO")))
+    open(os.path.join(out, "refine_states.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", required=True)
@@ -99,7 +135,11 @@ def main():
     ap.add_argument("--track", default="AlbumDB - Karma")
     ap.add_argument("--shots", default="")
     ap.add_argument("--only", default="", help="comma list of setups (nomodel, model, stems)")
+    ap.add_argument("--from-json", action="store_true", help="only rewrite refine_states.md from --out's refine_states.json")
     a = ap.parse_args()
+    if a.from_json:
+        write_md(json.load(open(os.path.join(a.out, "refine_states.json"), encoding="utf-8")), a.out, a.track)
+        return
     work = tempfile.mkdtemp(prefix="refine_states_")
     empty = os.path.join(work, "emptydeps")
     os.makedirs(os.path.join(empty, "models"), exist_ok=True)
@@ -147,18 +187,7 @@ def main():
         shutil.rmtree(work, ignore_errors=True)
     os.makedirs(a.out, exist_ok=True)
     json.dump(rows, open(os.path.join(a.out, "refine_states.json"), "w"), indent=1)
-    skipped = [r for r in rows if r.get("skipped")]
-    rows = [r for r in rows if not r.get("skipped")]
-    bad = [r for r in rows if r["layout"] or r["clipped"] or r["squeezed"] or r["overlaps"] or r["words"] or r["control"]]
-    L = ["# Round 12 (iso-refine): every Isolate state, Refine closed and open, layout, declutter and words", "",
-         "%d screens (states x Refine closed / open x 2 window sizes), track %s: %d with a problem; %d skipped (%s)." % (
-             len(rows), a.track, len(bad), len(skipped), ", ".join(sorted(set("%s %s" % (r["setup"], r["state"]) for r in skipped))) or "none"), "",
-         "| setup | state | Refine | size | layout | panel | words | controls | always visible | status said |", "|---|---|---|---|---|---|---|---|---|---|"]
-    for r in rows:
-        L.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %d |" % (r["setup"], r["state"], "open" if r["refine"] else "closed", r["size"],
-                 "; ".join(r["layout"]) or "clear", "; ".join(r["clipped"] + r["squeezed"] + r["overlaps"]) or "fits", "; ".join(r["words"]) or "ok",
-                 "; ".join(r["control"]) or "ok", ", ".join(r["visible"]), r["statusCount"]))
-    open(os.path.join(a.out, "refine_states.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    write_md(rows, a.out, a.track)
 
 
 if __name__ == "__main__":

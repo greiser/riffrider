@@ -2806,7 +2806,7 @@ wxString IsolatePanel::guessText(const GainGuess& g, int form) const
     }
     if (!g.ok) return wxString();
     if (!g.useful) {
-        const wxString v[4] = {"The mix does not allow a useful guess for this box", "No useful guess from the mix for this box",
+        const wxString v[4] = {"The mix does not allow a useful guess for this box", "The mix allows no useful guess for this box",
                                "No useful guess here", "No guess"};
         return v[form];
     }

@@ -332,15 +332,58 @@ class Cqr:
             out.append(np.concatenate([[b], full]))
         return out
 
-    def range(self, F, box1=(0.0, 0.0)):
-        """exactly as SoloMap.cpp GuessFrom computes it"""
+    def range(self, F, box1=(0.0, 0.0), cls=None):
+        """exactly as SoloMap.cpp GuessFrom computes it (cls: the whole-register boxes' own margins, lo / hi)"""
         lo_w, hi_w = self.raw()
         Z = np.clip(F, self.fmin, self.fmax)
         X = np.hstack([np.ones((len(F), 1)), Z, bends_of(Z)])
-        lo = F[:, 0] + X @ lo_w - self.adj - box1[0]
-        hi = F[:, 0] + X @ hi_w + self.adj + box1[1]
+        c = in_class(F) if cls is not None else np.zeros(len(F), bool)
+        ml = np.where(c, cls[0] if cls is not None else 0.0, self.adj)
+        mh = np.where(c, cls[1] if cls is not None else 0.0, self.adj)
+        lo = F[:, 0] + X @ lo_w - ml - box1[0]
+        hi = F[:, 0] + X @ hi_w + mh + box1[1]
         mid = 0.5 * (lo + hi)
         return np.where(hi < lo, mid, lo), np.where(hi < lo, mid, hi)
+
+
+# Round 12 iteration 3: the WHOLE-REGISTER boxes (a box like the ones players draw around the guitar: its low edge 100 - 400 Hz,
+# its top 1.5 - 5.2 kHz, at least 0.24 of the stereo width; box 1 without the stems is one of them, SoloMap.cpp VouchedBox) get
+# their own conformal margins (Mondrian / group-conditional conformal), at a higher level: the default box and the players'
+# boxes are the ones a player hears first. Read from the features: logLo (11), logHi (12), panW (8).
+CLASS_LO, CLASS_HI = (100.0, 400.0), (1500.0, 5200.0)
+CLASS_PANW = 0.24
+CLASS_COVER = 0.97   # the lowest out-of-song coverage kept for the class (0.97^13 = 0.67: 13 of 13 more likely than not)
+
+
+def in_class(F):
+    lo, hi = 200.0 * np.exp2(F[:, 11]), 2000.0 * np.exp2(F[:, 12])
+    return (lo >= CLASS_LO[0]) & (lo <= CLASS_LO[1]) & (hi >= CLASS_HI[0]) & (hi <= CLASS_HI[1]) & (F[:, 8] >= CLASS_PANW - 1e-9)
+
+
+def class_margins(m, F, t):
+    """The class's own margins on the dev rows: for symmetric (one quantile of max(lo - e, e - hi)) and asymmetric (each
+    end's own quantile at 1 - (1 - level) / 2) scores and levels 0.90 .. 0.98, the out-of-song coverage and median width of
+    the class's boxes; kept: the narrowest (median width, then coverage) whose coverage is at least CLASS_COVER."""
+    c = in_class(F)
+    e = t - F[:, 0]
+    best, log = None, []
+    for asym in (False, True):
+        for level in (0.90, 0.92, 0.95, 0.97, 0.98):
+            dl, dh = (m.oos_lo - t)[c], (t - m.oos_hi)[c]
+            if asym:
+                ql, qh = float(np.quantile(dl, 1 - (1 - level) / 2)), float(np.quantile(dh, 1 - (1 - level) / 2))
+            else:
+                ql = qh = float(np.quantile(np.maximum(dl, dh), level))
+            L, H, sh = shown((m.oos_lo - ql)[c], (m.oos_hi + qh)[c])
+            cov = float(((t[c] >= L) & (t[c] <= H) & sh).sum() / max(sh.sum(), 1))
+            medw = float(np.median((H - L)[sh])) if sh.any() else 99.0
+            log.append({"asym": asym, "level": level, "lo": ql, "hi": qh, "shown": float(sh.mean()), "inside": cov, "medianWidth": medw})
+            print("class: asym %-5s level %.2f margins -%.2f / +%.2f: dev out of song: shown %.3f, inside %.3f, median width %.1f" %
+                  (asym, level, ql, qh, sh.mean(), cov, medw), flush=True)
+            if cov >= CLASS_COVER and (best is None or (medw, -cov) < (best[0], -best[1])):
+                best = (medw, cov, ql, qh, asym, level)
+    print("class rows %d of %d; kept: asym %s level %.2f margins -%.3f / +%.3f" % (c.sum(), len(c), best[4], best[5], best[2], best[3]))
+    return best[2], best[3], log, {"asym": best[4], "level": best[5], "lo": best[2], "hi": best[3], "rows": int(c.sum())}
 
 
 def shown(lo, hi):
@@ -382,25 +425,29 @@ def fit(a):
     m = Cqr(F, t, song, alpha, use_bends)
     m.set_target(target)
     print("kept: bends %s alpha %.1f target %.2f adj %.3f" % (use_bends, alpha, target, m.adj))
-    write_inc(a.inc, m, (a.box1_lo, a.box1_hi), len(t))
+    cl, ch, clog, ckept = class_margins(m, F, t)
+    write_inc(a.inc, m, (a.box1_lo, a.box1_hi), len(t), (cl, ch))
     json.dump({"scan": log, "kept": {"bends": use_bends, "alpha": alpha, "target": target, "adj": m.adj},
+               "classScan": clog, "class": ckept,
                "box1": [a.box1_lo, a.box1_hi]}, open(os.path.join(HERE, "results", "r12", "range_fit.json"), "w", encoding="utf-8"), indent=1)
 
 
-def write_inc(path, m, box1, n):
+def write_inc(path, m, box1, n, cls):
     lo_w, hi_w = m.raw()
     fmt = lambda v: ", ".join("%.9g" % x for x in v)
-    txt = ("// Round 12 (\"iso-refine\") iteration 2: written by src/isolate/eval/range_study.py fit from the 29 dev windows ONLY (%d\n"
+    txt = ("// Round 12 (\"iso-refine\") iteration 3: written by src/isolate/eval/range_study.py fit from the 29 dev windows ONLY (%d\n"
            "// boxes a player could draw; box 1's margins by range_study.py box1 from the dev windows' own box 1); the 13 eval excerpts\n"
            "// are only the check. Order: 1, the features of BoxGuessFeatures (SoloMap.h), the bends of SoloMap.cpp GuessFrom. Linear\n"
-           "// quantile regressions at %.2f / %.2f, widened by the %.2f quantile of the leave-one-song-out conformity scores.\n"
+           "// quantile regressions at %.2f / %.2f, widened by the %.2f quantile of the leave-one-song-out conformity scores; the\n"
+           "// whole-register boxes (SoloMap.cpp InWholeRegister) by their own out-of-song margins instead (kGuessClassLo / Hi).\n"
            "constexpr double kGuessLo[kGuessFeatures + kGuessBends + 1] = {%s};\n"
            "constexpr double kGuessHi[kGuessFeatures + kGuessBends + 1] = {%s};\n"
            "constexpr double kGuessAdj = %.6f;\n"
+           "constexpr double kGuessClassLo = %.6f, kGuessClassHi = %.6f;\n"
            "constexpr double kGuessBox1Lo = %.6f, kGuessBox1Hi = %.6f;\n"
            "constexpr double kGuessFMin[kGuessFeatures] = {%s};\n"
            "constexpr double kGuessFMax[kGuessFeatures] = {%s};\n") % (
-        n, m.alpha / 2, 1 - m.alpha / 2, m.target, fmt(lo_w), fmt(hi_w), m.adj, box1[0], box1[1], fmt(m.fmin), fmt(m.fmax))
+        n, m.alpha / 2, 1 - m.alpha / 2, m.target, fmt(lo_w), fmt(hi_w), m.adj, cls[0], cls[1], box1[0], box1[1], fmt(m.fmin), fmt(m.fmax))
     open(path, "w", encoding="utf-8", newline="\n").write(txt)
     print(txt)
 

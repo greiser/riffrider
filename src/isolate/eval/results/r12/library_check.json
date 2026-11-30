@@ -37,8 +37,8 @@
   },
   {
    "check": "switch-back of songs decoded this session < 1000 ms (until drawn and idle)",
-   "pass": true,
-   "detail": "13 switches from memory: max 906.0 ms, mean 476.5 ms, median 428.9 ms (the switch call alone: max 252.3 ms); first opens (decode) max 527.0 ms"
+   "pass": false,
+   "detail": "13 switches from memory: max 2441.2 ms, mean 1371.2 ms, median 1298.0 ms (the switch call alone: max 926.3 ms); first opens (decode) max 3165.0 ms"
   },
   {
    "check": "a song switched back to is not analyzed again",
@@ -48,7 +48,7 @@
   {
    "check": "switch while playing: faded, no click",
    "pass": true,
-   "detail": "max step near the switch 0.0198 vs in the music 0.1214; sound stops 5.8 ms after the switch request; peak of the last 8 frames 0.00126"
+   "detail": "max step near the switch 0.0198 vs in the music 0.1214; sound stops 5.8 ms after the switch request; peak of the last 8 frames 0.00033"
   },
   {
    "check": "1280x720, list + column open: the strip keeps Duration, Level and every readout",
@@ -73,7 +73,7 @@
   {
    "check": "restart: settings in the private store",
    "pass": true,
-   "detail": "C:\\dev\\tmp-r12i2\\lib\\settings.ini"
+   "detail": "C:\\dev\\tmp-r12i3\\libwork\\settings.ini"
   },
   {
    "check": "missing recent file: list shows it missing before",
@@ -83,7 +83,7 @@
   {
    "check": "missing recent file: message + removal offer",
    "pass": true,
-   "detail": "Can't find \"practice_copy.mp3\". It may have been moved, renamed or deleted. | C:\\dev\\tmp-r12i2\\lib\\practice_copy.mp3"
+   "detail": "Can't find \"practice_copy.mp3\". It may have been moved, renamed or deleted. | C:\\dev\\tmp-r12i3\\libwork\\practice_copy.mp3"
   },
   {
    "check": "missing recent file: removed from the recent list and the song list",
@@ -146,52 +146,52 @@
    "detail": ""
   }
  ],
- "passed": 29,
+ "passed": 28,
  "total": 29,
  "switchBackSettledMs": [
-  369.36,
-  428.92,
-  394.64,
-  563.5,
-  364.98,
-  464.11,
-  576.32,
-  343.02,
-  906.01,
-  540.24,
-  346.0,
-  345.77,
-  551.17
+  1243.9,
+  1297.99,
+  1048.49,
+  2214.51,
+  1427.01,
+  1066.07,
+  2441.22,
+  890.52,
+  1333.29,
+  1460.5,
+  1038.36,
+  784.23,
+  1579.27
  ],
- "switchBackSettledMaxMs": 906.01,
+ "switchBackSettledMaxMs": 2441.22,
  "switchBackCallMs": [
-  252.3,
-  196.92,
-  159.01,
-  189.39,
-  182.46,
-  135.1,
-  223.73,
-  168.43,
-  155.22,
-  198.95,
-  151.72,
-  133.16,
-  203.0,
-  221.94
+  926.32,
+  713.74,
+  416.63,
+  557.5,
+  783.7,
+  509.08,
+  491.9,
+  559.92,
+  435.53,
+  565.55,
+  664.08,
+  296.26,
+  470.98,
+  544.26
  ],
  "switchRender": {
   "ok": true,
-  "switchMs": 280.81,
-  "switchAtFrame": 133182,
-  "lastSoundFrame": 133437,
+  "switchMs": 637.74,
+  "switchAtFrame": 131859,
+  "lastSoundFrame": 132114,
   "silenceAfterSwitchMs": 5.8,
   "maxStepMusic": 0.12137,
   "maxStepAroundSwitch": 0.01983,
-  "peakLast8Frames": 0.00126,
+  "peakLast8Frames": 0.00033,
   "click": false,
   "faded": true,
-  "frames": 211239,
-  "wav": "C:\\dev\\tmp-r12i2\\lib\\switch.wav"
+  "frames": 227997,
+  "wav": "C:\\dev\\tmp-r12i3\\libwork\\switch.wav"
  }
 }

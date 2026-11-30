@@ -123,8 +123,11 @@ void MapView::region(double& lo, double& hi, double& pl, double& ph) const
 
 MapView::Drag MapView::hit(int x, int y) const
 {
-    // no box yet: a drag draws one (iteration 4: box 1 put on by the guidance is a box: its edges can be dragged)
-    if (m_owner->guiding() && !m_owner->guideBoxOn()) return Drag::None;
+    // no box yet: a drag draws one. Round 12 iteration 3: while the map still guides (box 1 put on by the guidance, not yet
+    // touched) every drag draws the player's own box, from its edges too: iteration 2 let a drag along one of box 1's edges
+    // resize it (a 238 Hz - 1.25 kHz drag that started on its edge left a one-semitone box). Box 1's edges move once it is
+    // the player's (picked by its number, or Use box 1), and with the edge keys.
+    if (m_owner->guiding()) return Drag::None;
     double lo, hi, pl, ph;
     region(lo, hi, pl, ph);
     const wxRect pr = plot();
@@ -782,7 +785,62 @@ void MapView::paint(wxDC& dc)
     const bool focus = HasFocus() || m_showFocus;
     const int sel = focus ? m_owner->selectedEdge() : -1;
     m_hint = wxRect();
-    double hintLeft = pr.GetRight() + FromDIP(4);   // the title row ends here (left of the hint)
+    // Round 12 iteration 3: the box's readout (the range without the stems, the measured share with them) comes first in the
+    // title row: the title, the legends and the fine-adjust key hint give way to it (iteration 2 dropped the readout for the
+    // hint after Step back, keyboard nudges, picking box 1 and on a narrow map). Its forms, longest first.
+    std::vector<wxString> readForms;
+    wxColour readColor = ui::C(ui::pal::text);
+    {
+        double rlo, rhi, rpl, rph, gdb = 0, kdb = 0;
+        region(rlo, rhi, rpl, rph);
+        const bool whole = xOf(rlo) <= pr.x && xOf(rhi) >= pr.GetRight() && rpl <= -1.0 && rph >= 1.0;
+        if (!whole && !m_owner->guiding() && map && EstimateRegionGain(*map, rlo, rhi, rpl, rph, gdb, &kdb)) {
+            // round 9: red while it lets the band back in
+            readColor = ui::C(m_owner->widenWarning() ? ui::pal::danger : map->stemView ? ui::pal::accentHi : ui::pal::text);
+            // round 11 iteration 2: what the box's own mask keeps of the stem, MEASURED (IsolatePanel::stemBoxKept).
+            // Round 12 ("iso-refine"): without the stems the calibrated RANGE of the guitar's gain over the rest (SoloMap.h
+            // GainGuess; no number where it would be wider than 14 dB)
+            const bool measured = map->stemView && m_owner->stemBoxKept(kdb);
+            if (map->stemView) {
+                if (measured)
+                    readForms = {wxString::Format("This box keeps %d%% of the separated guitar (measured on the stem)", KeepPct(kdb)),
+                                 wxString::Format("Box keeps %d%% of the separated guitar", KeepPct(kdb)),
+                                 wxString::Format("Box: %d%% of the separated guitar", KeepPct(kdb)), wxString::Format("Box: %d%% of the guitar", KeepPct(kdb))};
+                else
+                    readForms = {"Measuring what this box keeps of the separated guitar...", "Measuring what the box keeps...", "Measuring..."};
+            } else {
+                const GainGuess gg = m_owner->noStemGuessFor(rlo, rhi, rpl, rph);
+                readForms = {"This box: " + m_owner->guessText(gg, 0), m_owner->guessText(gg, 1), m_owner->guessText(gg, 2), m_owner->guessText(gg, 3)};
+            }
+        }
+    }
+    gc->SetFont(small, ui::C(ui::pal::text3));
+    const wxString title = "FREQUENCY  x  STEREO POSITION";
+    double titleW, titleH;
+    gc->GetTextExtent(title, &titleW, &titleH);
+    const double rowLeft = pr.x - FromDIP(20), rowRight = pr.GetRight();
+    wxString readT;
+    double readW = 0;
+    bool titleFits = true;
+    if (!readForms.empty()) {
+        for (int pass = 0; pass < 2 && readT.empty(); ++pass) {   // beside the title first, else over it
+            const double left = pass == 0 ? pr.x + titleW + FromDIP(18) : rowLeft;
+            for (const wxString& t : readForms) {
+                double rw, rh;
+                gc->GetTextExtent(t, &rw, &rh);
+                if (rowRight - rw >= left) { readT = t; readW = rw; break; }
+            }
+            if (!readT.empty() && pass == 1) titleFits = false;
+        }
+        if (readT.empty()) {   // the shortest form, whatever the room
+            readT = readForms.back();
+            double rh;
+            gc->GetTextExtent(readT, &readW, &rh);
+            titleFits = false;
+        }
+    }
+    const double readLeft = readT.empty() ? rowRight + FromDIP(4) : rowRight - readW;
+    double hintLeft = readLeft;   // the title row ends here (left of the readout or the hint)
     if (sel >= 0 && sel < 4 && !m_owner->guiding()) {
         static const char* names[] = {"Low edge", "High edge", "L-side edge", "R-side edge"};
         const char* sn = m_owner->snap() ? " (snapped)" : "";
@@ -793,12 +851,15 @@ void MapView::paint(wxDC& dc)
                     : wxString::Format("%s: Up/Down 4%%, Shift 1%%, Tab next", names[sel]),
             sel < 2 ? wxString::Format("%s: Left/Right, Shift finer, Tab next", names[sel]) : wxString::Format("%s: Up/Down, Tab next", names[sel])};
         gc->SetFont(small, ui::C(ui::pal::text2));
-        const double padX = FromDIP(6), avail = pr.GetRight() + FromDIP(40) - FromDIP(2) - (pr.x - FromDIP(26));
+        const double padX = FromDIP(6);
+        // right-aligned at the map's right edge, or just left of the readout
+        const double right = readT.empty() ? pr.GetRight() + FromDIP(40) - FromDIP(2) : readLeft - FromDIP(14);
+        const double avail = right - (pr.x - FromDIP(26));
         for (const wxString& t : variants) {
             double w, h;
             gc->GetTextExtent(t, &w, &h);
-            if (w + 2 * padX > avail) continue;   // round 12: no hint at all on a map too narrow for its shortest form (it was drawn past the edge)
-            const double hx = std::max(pr.x - FromDIP(26) + padX, pr.GetRight() + FromDIP(40) - FromDIP(2) - padX - w);
+            if (w + 2 * padX > avail) continue;   // round 12: no hint where its shortest form has no room (the readout keeps its place)
+            const double hx = std::max(pr.x - FromDIP(26) + padX, right - padX - w);
             const double hy = FromDIP(4);
             m_hint = wxRect(int(hx - padX), int(hy) - FromDIP(3), int(w + 2 * padX), int(h) + FromDIP(6));
             // the row above the edge tags (pr.y - 19): never down into them
@@ -809,57 +870,20 @@ void MapView::paint(wxDC& dc)
             break;
         }
     }
-    // title row: title, legend, the spots' legend; while a region is drawn its estimated gain at the right
+    // title row: title, legend, the spots' legend; while a region is drawn its readout at the right
     {
         const double ty = FromDIP(4);
         gc->SetFont(small, ui::C(ui::pal::text3));
-        const wxString title = "FREQUENCY  x  STEREO POSITION";
-        double w, h;
-        gc->GetTextExtent(title, &w, &h);
+        double w = titleW;
         const bool hinting = !m_hint.IsEmpty();
-        if (pr.x + w <= hintLeft) drawText(gc.get(), title, pr.x, ty);
+        if (titleFits && pr.x + w <= hintLeft) drawText(gc.get(), title, pr.x, ty);
         else w = -FromDIP(18);
         double x = pr.x + w + FromDIP(18), limit = std::min(double(pr.GetRight() - FromDIP(4)), hintLeft);
-        if (hinting) x = std::max(x, double(pr.x));
-        const double rightEdge = std::min(double(pr.GetRight()), hintLeft);
-        {
-            double rlo, rhi, rpl, rph, gdb = 0, kdb = 0;
-            region(rlo, rhi, rpl, rph);
-            const bool whole = xOf(rlo) <= pr.x && xOf(rhi) >= pr.GetRight() && rpl <= -1.0 && rph >= 1.0;
-            if (!whole && !m_owner->guiding() && map && EstimateRegionGain(*map, rlo, rhi, rpl, rph, gdb, &kdb)) {
-                const Verdict v = map->stemView ? Verdict{"", ui::pal::accentHi} : Verdict{"", ui::pal::text2};
-                gc->SetFont(small, ui::C(m_owner->widenWarning() ? ui::pal::danger : v.color));   // round 9: red while it lets the band back in
-                // round 11 iteration 2: what the box's own mask keeps of the stem, MEASURED (IsolatePanel::stemBoxKept)
-                const bool measured = map->stemView && m_owner->stemBoxKept(kdb);
-                // round 10: no guitar kept from the mix-only estimate; with the stems the share of the separated guitar.
-                // Round 11: no number from the mix-only estimate at all (it was off by more than the error it stated)
-                // Round 12 ("iso-refine"): without the stems the calibrated RANGE of the guitar's gain over the rest (SoloMap.h
-                // GainGuess; no number where it would be wider than 14 dB)
-                const GainGuess gg = map->stemView ? GainGuess{} : m_owner->noStemGuessFor(rlo, rhi, rpl, rph);
-                if (!map->stemView) gc->SetFont(small, ui::C(m_owner->widenWarning() ? ui::pal::danger : ui::pal::text));
-                const wxString tv[3] = {map->stemView ? (measured ? wxString::Format("This box keeps %d%% of the separated guitar (measured on the stem)", KeepPct(kdb))
-                                                                  : wxString("Measuring what this box keeps of the separated guitar..."))
-                                                      : "This box: " + m_owner->guessText(gg, 0),
-                                        map->stemView ? (measured ? wxString::Format("Box keeps %d%% of the separated guitar", KeepPct(kdb)) : wxString("Measuring what the box keeps..."))
-                                                      : m_owner->guessText(gg, 1),
-                                        map->stemView ? (measured ? wxString::Format("Box: %d%% of the separated guitar", KeepPct(kdb)) : wxString("Measuring..."))
-                                                      : m_owner->guessText(gg, 2)};
-                wxString t = tv[0];
-                double rw, rh;
-                gc->GetTextExtent(t, &rw, &rh);
-                if (rightEdge - rw < x) {
-                    t = tv[1];
-                    gc->GetTextExtent(t, &rw, &rh);
-                }
-                if (rightEdge - rw < x) {   // iteration 8: beside the fine-adjust hint
-                    t = tv[2];
-                    gc->GetTextExtent(t, &rw, &rh);
-                }
-                if (rightEdge - rw >= x) {
-                    drawText(gc.get(), t, rightEdge - rw, ty);
-                    limit = rightEdge - rw - FromDIP(18);
-                }
-            }
+        if (hinting || !titleFits) x = std::max(x, double(pr.x));
+        if (!readT.empty()) {
+            gc->SetFont(small, readColor);
+            drawText(gc.get(), readT, readLeft, ty);
+            limit = std::min(limit, readLeft - FromDIP(18));
         }
         wxString leg;
         // round 12: the status (from the stem / a guess from the mix) is said once, on the status card; the legend names the color

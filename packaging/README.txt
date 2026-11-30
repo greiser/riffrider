@@ -108,11 +108,13 @@ Getting started
   plays the band without the separated guitar, and the panel says so.
   Without the stems the map shows the built-in analysis's idea of where the
   guitar is in amber and puts box 1, a suggestion from the mix, on as soon as
-  the map is ready ("Box 1 is on"). Box 1 is the box whose guess the app can
-  stand behind best (see the range below), so it is often wide and lifts the
-  guitar only a few dB. A box then keeps everything in its
-  range, the band too. The panel's status card says so ("Now a guess from
-  the mix") and that a clean guitar needs the stems separated, with one
+  the map is ready ("Box 1 is on"). Box 1 is a box over the guitar's whole
+  register (its low edge between about 100 and 400 Hz, its top between 1.5
+  and 5 kHz), the one whose guess the app can stand behind best (see the
+  range below), so it lifts the guitar only a few dB, and on some songs not
+  at all. A box then keeps everything in its range, the band too. The
+  panel's status card says so ("Now a guess from the mix") and that a clean
+  guitar needs the stems separated, with one
   button, "Separate stems": it splits the song right there (or, the first
   time, opens the Stems tab, where the model is downloaded once), and when it
   is done Isolate switches to the whole guitar from its stem by itself, your
@@ -122,21 +124,25 @@ Getting started
   split goes, so it settles after a minute or two). The song keeps playing
   and looping meanwhile. "Cancel" beside it stops the split: nothing is kept,
   and the panel offers "Separate stems" again.
-  You can also drag a box on the map; you hear it live while dragging (a
-  drag inside box 1, or from its edge across it, draws your own box; along
-  an edge it resizes box 1). For
+  You can also drag a box on the map; you hear it live while dragging (while
+  box 1 is still the app's suggestion, any drag draws your own box, even one
+  that starts on box 1's edge; once you pick box 1 by its number, its edges
+  can be dragged). For
   box 1 and for a box you draw, the readout gives a RANGE, for example "Lifts
   the guitar over the rest by about +3 to +11 dB": how much louder the guitar
   gets against the rest of the band than in the plain song. It is a guess
   from the mix, so it is a range, not one number. It was set on 29 pieces of
   10 songs and then checked on 13 other excerpts (10 of them other parts of
-  those same songs, 3 from other songs): for boxes drawn at random the true
-  value was inside the stated range about 97 times in 100; for box 1 it was
-  inside on 27 of the 29 pieces and on 11 of the 13 excerpts (on the two it
-  missed, the guitar was louder than the range said). Where the range would
-  be wider than 14 dB the readout says the mix does not allow a useful guess
-  and shows no number. The range is for the default settings (Rest -40 dB,
-  Fuller tone and Overtones off).
+  those same songs, 3 from other songs). Boxes over the guitar's whole
+  register (like box 1, and like most boxes players draw) get a range set
+  for them, a little higher at the top, because the guitar is often louder
+  there than the guess says. In that check: box 1 held the true value on
+  13 of the 13 excerpts and 27 of the 29 pieces; the boxes players
+  drew in an earlier test on 13 of 13; boxes drawn at random on about
+  97 in 100. A typical range is about 10 dB from end to end. Where the
+  range would be wider than 14 dB the readout says the mix does not allow a
+  useful guess and shows no number. The range is for the default settings
+  (Rest -40 dB, Fuller tone and Overtones off).
   If you widen box 1 (or a box you picked or drew) a lot, the map says so at
   once; "Step back" (or Backspace) returns to that box, "Keep wider" keeps
   your wider box.
@@ -190,10 +196,11 @@ Known limitations in this beta:
   stems once. On some songs it picks a narrow, thin-sounding band of
   overtones; use "Only the played notes" or drag the band's handles instead.
 - Without the stems the range for a box is wide (about 10 dB from end to
-  end for a typical box) because the guess from the mix is often off by a few
-  dB, and about 1 box in 10 to 20 still falls outside it, most often a box
-  where the guitar is even louder than the range says; for a clean, measured
-  result split the song into stems.
+  end for a typical box, 11 to 12 dB for a box over the whole register)
+  because the guess from the mix is often off by a few dB, and a few boxes
+  in 100 still fall outside it, most often a small box on a solo where the
+  guitar is even louder than the range says; for a clean, measured result
+  split the song into stems.
 - Without the stems, box 1 and the amber on the map are guesses from the
   mix, and a box cannot keep the guitar apart from the other parts playing
   in its range: split the song into stems for a clean guitar. The widening

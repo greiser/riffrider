@@ -1,195 +1,195 @@
-AlbumDB - An Evening To Myself     default true  +9.71 shown=True 0..11 w=11.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +11 dB
+AlbumDB - An Evening To Myself     default true  +3.02 shown=True 0..8 w=8.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +8 dB
 AlbumDB - An Evening To Myself     p6      true +10.05 shown=True -1..11 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +11 dB
-AlbumDB - An Evening To Myself     user    true  +9.07 shown=True 0..11 w=11.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +11 dB
-AlbumDB - An Evening To Myself     random  true  +4.81 shown=True -4..6 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +6 dB
-AlbumDB - An Evening To Myself     random  true  +0.94 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
-AlbumDB - An Evening To Myself     random  true  +0.85 shown=True -3..6 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +6 dB
-AlbumDB - An Evening To Myself     random  true  +1.50 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
-AlbumDB - An Evening To Myself     random  true  +0.07 shown=True -2..5 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +5 dB
-AlbumDB - An Evening To Myself     random  true  +1.01 shown=False -6..17 w=23.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - An Evening To Myself     random  true  +8.85 shown=False -5..15 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - An Evening To Myself     random  true  +1.52 shown=True -5..7 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +7 dB
-AlbumDB - An Evening To Myself     random  true  +0.64 shown=True -4..7 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +7 dB
-AlbumDB - An Evening To Myself     random  true  +0.78 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
-AlbumDB - An Evening To Myself     random  true  +1.46 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
-AlbumDB - An Evening To Myself     random  true  -0.32 shown=True -3..7 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +7 dB
-AlbumDB - Diva                     default true  +8.99 shown=True 0..10 w=10.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +10 dB
+AlbumDB - An Evening To Myself     user    true  +9.07 shown=True 0..12 w=12.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +12 dB
+AlbumDB - An Evening To Myself     random  true  +7.55 shown=False -3..17 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - An Evening To Myself     random  true  -2.03 shown=False -5..10 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - An Evening To Myself     random  true  +6.23 shown=False -3..14 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - An Evening To Myself     random  true  +1.04 shown=True -2..8 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +8 dB
+AlbumDB - An Evening To Myself     random  true  +0.68 shown=True -4..8 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +8 dB
+AlbumDB - An Evening To Myself     random  true  +1.42 shown=True -3..7 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +7 dB
+AlbumDB - An Evening To Myself     random  true  +0.29 shown=True -4..8 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +8 dB
+AlbumDB - An Evening To Myself     random  true  +7.57 shown=False -6..14 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - An Evening To Myself     random  true  -1.57 shown=True -5..8 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +8 dB
+AlbumDB - An Evening To Myself     random  true  +1.81 shown=False -6..13 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - An Evening To Myself     random  true  +3.02 shown=True -1..8 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +8 dB
+AlbumDB - An Evening To Myself     random  true  +3.45 shown=False -3..12 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Diva                     default true  +7.65 shown=True 1..11 w=10.0 box1=True in=True  Lifts the guitar over the rest by about +1 to +11 dB
 AlbumDB - Diva                     p6      true  +5.99 shown=True -2..10 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +10 dB
-AlbumDB - Diva                     user    true  +7.90 shown=True 0..11 w=11.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +11 dB
-AlbumDB - Diva                     random  true  +6.18 shown=False -4..11 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Diva                     random  true  +7.81 shown=False -3..13 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Diva                     random  true  +0.91 shown=True -5..7 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +7 dB
-AlbumDB - Diva                     random  true  +0.42 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
-AlbumDB - Diva                     random  true  +3.70 shown=True -4..8 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +8 dB
-AlbumDB - Diva                     random  true  +1.29 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
-AlbumDB - Diva                     random  true  +2.19 shown=False -7..9 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Diva                     random  true  +3.36 shown=False -11..8 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Diva                     random  true +15.70 shown=False 2..18 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Diva                     random  true +13.45 shown=True 1..15 w=14.0 box1=False in=True  Lifts the guitar over the rest by about +1 to +15 dB
-AlbumDB - Diva                     random  true  +9.85 shown=False -1..18 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Diva                     random  true  +3.96 shown=False -6..9 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Extraordinary            default true  +3.30 shown=True -1..7 w=8.0 box1=True in=True  Lifts the guitar over the rest by about -1 to +7 dB
+AlbumDB - Diva                     user    true  +7.90 shown=True 0..12 w=12.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +12 dB
+AlbumDB - Diva                     random  true  +5.53 shown=True -2..9 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +9 dB
+AlbumDB - Diva                     random  true  +1.12 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
+AlbumDB - Diva                     random  true  +4.82 shown=True -4..9 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +9 dB
+AlbumDB - Diva                     random  true  +0.97 shown=True -3..7 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +7 dB
+AlbumDB - Diva                     random  true +10.62 shown=False -3..15 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Diva                     random  true  -0.00 shown=True -2..3 w=5.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +3 dB
+AlbumDB - Diva                     random  true  -9.69 shown=False -24..5 w=29.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Diva                     random  true  +2.35 shown=False -8..11 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Diva                     random  true  -0.34 shown=True -7..7 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -7 to +7 dB
+AlbumDB - Diva                     random  true  +4.69 shown=False -3..13 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Diva                     random  true  +2.12 shown=True -6..8 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -6 to +8 dB
+AlbumDB - Diva                     random  true  -1.66 shown=True -4..5 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +5 dB
+AlbumDB - Extraordinary            default true  +2.30 shown=True 0..8 w=8.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +8 dB
 AlbumDB - Extraordinary            p6      true  +8.17 shown=True -2..10 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +10 dB
-AlbumDB - Extraordinary            user    true  +2.09 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
-AlbumDB - Extraordinary            random  true  +7.13 shown=False -2..15 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Extraordinary            random  true  +0.98 shown=True -4..9 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +9 dB
-AlbumDB - Extraordinary            random  true  -1.73 shown=False -12..7 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Extraordinary            random  true  +7.12 shown=False -3..14 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Extraordinary            random  true  +1.71 shown=True -1..7 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +7 dB
-AlbumDB - Extraordinary            random  true  -2.39 shown=False -8..7 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Extraordinary            random  true +10.26 shown=False -1..15 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Extraordinary            random  true  +5.70 shown=True -3..6 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +6 dB
-AlbumDB - Extraordinary            random  true +16.62 shown=False -2..15 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Extraordinary            random  true  -3.08 shown=True -6..6 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -6 to +6 dB
-AlbumDB - Extraordinary            random  true  +3.13 shown=True -4..7 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +7 dB
-AlbumDB - Extraordinary            random  true  +9.02 shown=False -5..16 w=21.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Great British Summer     default true +12.31 shown=True 3..13 w=10.0 box1=True in=True  Lifts the guitar over the rest by about +3 to +13 dB
+AlbumDB - Extraordinary            user    true  +2.09 shown=True -1..8 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +8 dB
+AlbumDB - Extraordinary            random  true  -0.27 shown=True -3..5 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +5 dB
+AlbumDB - Extraordinary            random  true  +3.21 shown=False -4..12 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Extraordinary            random  true +12.79 shown=False -1..14 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Extraordinary            random  true  -0.00 shown=True -3..2 w=5.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +2 dB
+AlbumDB - Extraordinary            random  true  +1.14 shown=False -5..12 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Extraordinary            random  true -17.84 shown=False -20..1 w=21.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Extraordinary            random  true  +3.08 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
+AlbumDB - Extraordinary            random  true  +2.15 shown=True -3..7 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +7 dB
+AlbumDB - Extraordinary            random  true  +1.80 shown=False -10..10 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Extraordinary            random  true  +0.92 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
+AlbumDB - Extraordinary            random  true  +4.32 shown=False -3..13 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Extraordinary            random  true -13.06 shown=False -13..6 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Great British Summer     default true +12.16 shown=True 4..14 w=10.0 box1=True in=True  Lifts the guitar over the rest by about +4 to +14 dB
 AlbumDB - Great British Summer     p6      true  +9.70 shown=True 1..11 w=10.0 box1=False in=True  Lifts the guitar over the rest by about +1 to +11 dB
-AlbumDB - Great British Summer     user    true +13.13 shown=True 4..15 w=11.0 box1=False in=True  Lifts the guitar over the rest by about +4 to +15 dB
-AlbumDB - Great British Summer     random  true  -0.64 shown=True -5..6 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +6 dB
-AlbumDB - Great British Summer     random  true +14.75 shown=False 2..17 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Great British Summer     random  true  +5.09 shown=True -1..10 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +10 dB
-AlbumDB - Great British Summer     random  true  +1.09 shown=True -2..10 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +10 dB
-AlbumDB - Great British Summer     random  true  +4.77 shown=True -1..11 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +11 dB
-AlbumDB - Great British Summer     random  true +12.89 shown=True 4..15 w=11.0 box1=False in=True  Lifts the guitar over the rest by about +4 to +15 dB
-AlbumDB - Great British Summer     random  true +12.74 shown=True 1..15 w=14.0 box1=False in=True  Lifts the guitar over the rest by about +1 to +15 dB
-AlbumDB - Great British Summer     random  true  +0.71 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
-AlbumDB - Great British Summer     random  true  +5.24 shown=True -1..11 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +11 dB
-AlbumDB - Great British Summer     random  true  +4.32 shown=True 1..9 w=8.0 box1=False in=True  Lifts the guitar over the rest by about +1 to +9 dB
-AlbumDB - Great British Summer     random  true  +0.54 shown=True -2..9 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +9 dB
-AlbumDB - Great British Summer     random  true  +4.38 shown=True 0..10 w=10.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +10 dB
-AlbumDB - It Aint Easy (To Mend A  default true  +5.65 shown=True 0..9 w=9.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +9 dB
+AlbumDB - Great British Summer     user    true +13.13 shown=True 4..16 w=12.0 box1=False in=True  Lifts the guitar over the rest by about +4 to +16 dB
+AlbumDB - Great British Summer     random  true  +0.56 shown=True -3..6 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +6 dB
+AlbumDB - Great British Summer     random  true  -1.86 shown=False -30..4 w=34.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Great British Summer     random  true  +8.22 shown=True 0..13 w=13.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +13 dB
+AlbumDB - Great British Summer     random  true  +2.15 shown=True -2..11 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +11 dB
+AlbumDB - Great British Summer     random  true  +1.11 shown=True -3..10 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +10 dB
+AlbumDB - Great British Summer     random  true  +0.81 shown=True -4..9 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +9 dB
+AlbumDB - Great British Summer     random  true +15.36 shown=True 5..17 w=12.0 box1=False in=True  Lifts the guitar over the rest by about +5 to +17 dB
+AlbumDB - Great British Summer     random  true  +1.16 shown=True -4..4 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +4 dB
+AlbumDB - Great British Summer     random  true  +0.38 shown=True -1..6 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +6 dB
+AlbumDB - Great British Summer     random  true  +5.85 shown=False -2..15 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Great British Summer     random  true  -1.53 shown=True -3..5 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +5 dB
+AlbumDB - Great British Summer     random  true  +0.13 shown=True -5..1 w=6.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +1 dB
+AlbumDB - It Aint Easy (To Mend A  default true  +1.60 shown=True -1..9 w=10.0 box1=True in=True  Lifts the guitar over the rest by about -1 to +9 dB
 AlbumDB - It Aint Easy (To Mend A  p6      true  +9.14 shown=True -1..11 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +11 dB
-AlbumDB - It Aint Easy (To Mend A  user    true  +0.74 shown=True -4..6 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +6 dB
-AlbumDB - It Aint Easy (To Mend A  random  true -10.73 shown=False -23..-1 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - It Aint Easy (To Mend A  random  true  -4.12 shown=True -8..3 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -8 to +3 dB
-AlbumDB - It Aint Easy (To Mend A  random  true  -9.08 shown=False -11..9 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - It Aint Easy (To Mend A  random  true  +0.65 shown=True -3..7 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +7 dB
-AlbumDB - It Aint Easy (To Mend A  random  true  +1.31 shown=False -13..10 w=23.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - It Aint Easy (To Mend A  random  true  -0.96 shown=True -4..6 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +6 dB
-AlbumDB - It Aint Easy (To Mend A  random  true  -6.10 shown=False -14..11 w=25.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - It Aint Easy (To Mend A  random  true  -1.77 shown=True -6..4 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -6 to +4 dB
-AlbumDB - It Aint Easy (To Mend A  random  true  +6.12 shown=True -2..11 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +11 dB
-AlbumDB - It Aint Easy (To Mend A  random  true -10.63 shown=False -22..1 w=23.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - It Aint Easy (To Mend A  random  true  -8.61 shown=False -16..0 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - It Aint Easy (To Mend A  random  true -11.66 shown=False -24..-1 w=23.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Karma                    default true  +4.89 shown=True 2..11 w=9.0 box1=True in=True  Lifts the guitar over the rest by about +2 to +11 dB
+AlbumDB - It Aint Easy (To Mend A  user    true  +0.74 shown=True -3..7 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +7 dB
+AlbumDB - It Aint Easy (To Mend A  random  true  -7.75 shown=False -16..6 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - It Aint Easy (To Mend A  random  true  -3.51 shown=False -11..11 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - It Aint Easy (To Mend A  random  true -10.58 shown=False -20..-1 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - It Aint Easy (To Mend A  random  true -10.59 shown=False -21..3 w=24.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - It Aint Easy (To Mend A  random  true  -9.64 shown=False -23..10 w=33.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - It Aint Easy (To Mend A  random  true  -2.81 shown=True -8..6 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -8 to +6 dB
+AlbumDB - It Aint Easy (To Mend A  random  true  -2.78 shown=True -7..4 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -7 to +4 dB
+AlbumDB - It Aint Easy (To Mend A  random  true  -2.10 shown=False -7..12 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - It Aint Easy (To Mend A  random  true  -3.97 shown=False -14..8 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - It Aint Easy (To Mend A  random  true  -1.45 shown=True -5..7 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +7 dB
+AlbumDB - It Aint Easy (To Mend A  random  true  +1.64 shown=False -3..18 w=21.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - It Aint Easy (To Mend A  random  true  +0.94 shown=True -3..7 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +7 dB
+AlbumDB - Karma                    default true  +0.40 shown=True 0..8 w=8.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +8 dB
 AlbumDB - Karma                    p6      true  +6.19 shown=True 2..12 w=10.0 box1=False in=True  Lifts the guitar over the rest by about +2 to +12 dB
-AlbumDB - Karma                    user    true  +0.47 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
-AlbumDB - Karma                    random  true  +0.30 shown=True -2..5 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +5 dB
-AlbumDB - Karma                    random  true  +4.05 shown=True -1..10 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +10 dB
-AlbumDB - Karma                    random  true  -5.46 shown=False -14..4 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Karma                    random  true  -3.45 shown=False -10..12 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Karma                    random  true  +0.02 shown=False -5..15 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Karma                    random  true  -4.26 shown=False -14..7 w=21.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Karma                    random  true  -0.84 shown=True -5..6 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +6 dB
-AlbumDB - Karma                    random  true  +2.09 shown=False -6..9 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Karma                    random  true  -2.10 shown=False -20..5 w=25.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Karma                    random  true  +1.04 shown=True -5..6 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +6 dB
-AlbumDB - Karma                    random  true  -0.23 shown=True -2..4 w=6.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +4 dB
-AlbumDB - Karma                    random  true  -4.90 shown=False -16..9 w=25.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Let The Light In         default true  +2.28 shown=True 0..9 w=9.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +9 dB
+AlbumDB - Karma                    user    true  +0.47 shown=True -1..8 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +8 dB
+AlbumDB - Karma                    random  true  -1.70 shown=False -10..7 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Karma                    random  true  -2.45 shown=True -8..4 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -8 to +4 dB
+AlbumDB - Karma                    random  true  +3.82 shown=False -4..14 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Karma                    random  true  -0.00 shown=True -1..3 w=4.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +3 dB
+AlbumDB - Karma                    random  true  -0.00 shown=True -3..2 w=5.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +2 dB
+AlbumDB - Karma                    random  true  +5.77 shown=False -4..15 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Karma                    random  true  -4.50 shown=False -12..6 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Karma                    random  true  +0.01 shown=True -3..3 w=6.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +3 dB
+AlbumDB - Karma                    random  true  -2.12 shown=False -11..11 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Karma                    random  true  +4.64 shown=True 0..10 w=10.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +10 dB
+AlbumDB - Karma                    random  true  +1.34 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
+AlbumDB - Karma                    random  true  -1.93 shown=False -6..11 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Let The Light In         default true  +0.18 shown=True 0..8 w=8.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +8 dB
 AlbumDB - Let The Light In         p6      true  +5.19 shown=False -10..8 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Let The Light In         user    true  -1.03 shown=True -3..6 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +6 dB
-AlbumDB - Let The Light In         random  true  +5.61 shown=True 0..10 w=10.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +10 dB
-AlbumDB - Let The Light In         random  true +12.62 shown=False 0..16 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Let The Light In         random  true  +0.00 shown=True -3..1 w=4.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +1 dB
-AlbumDB - Let The Light In         random  true  +2.89 shown=True -4..9 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +9 dB
-AlbumDB - Let The Light In         random  true -25.76 shown=False -39..-5 w=34.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Let The Light In         random  true  +6.67 shown=False -1..14 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Let The Light In         random  true  +2.32 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
-AlbumDB - Let The Light In         random  true  -0.15 shown=True -1..7 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +7 dB
-AlbumDB - Let The Light In         random  true  +0.06 shown=False -10..6 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Let The Light In         random  true  +5.81 shown=False 1..19 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Let The Light In         random  true  +5.35 shown=False 1..19 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Let The Light In         random  true  -1.11 shown=True -7..6 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -7 to +6 dB
-AlbumDB - Magistrates              default true +11.77 shown=True 1..11 w=10.0 box1=True in=False  Lifts the guitar over the rest by about +1 to +11 dB
+AlbumDB - Let The Light In         user    true  -1.03 shown=True -2..8 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +8 dB
+AlbumDB - Let The Light In         random  true  +3.54 shown=False -4..11 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Let The Light In         random  true +11.20 shown=False -2..16 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Let The Light In         random  true  -2.44 shown=True -4..6 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +6 dB
+AlbumDB - Let The Light In         random  true  +0.63 shown=True 0..7 w=7.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +7 dB
+AlbumDB - Let The Light In         random  true  +6.29 shown=True 1..12 w=11.0 box1=False in=True  Lifts the guitar over the rest by about +1 to +12 dB
+AlbumDB - Let The Light In         random  true  -2.94 shown=True -2..7 w=9.0 box1=False in=False  Lifts the guitar over the rest by about -2 to +7 dB
+AlbumDB - Let The Light In         random  true  -2.71 shown=False -7..10 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Let The Light In         random  true  +4.52 shown=True -1..10 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +10 dB
+AlbumDB - Let The Light In         random  true  +6.94 shown=False -15..5 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Let The Light In         random  true  -7.03 shown=True -9..4 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -9 to +4 dB
+AlbumDB - Let The Light In         random  true  -4.05 shown=False -12..5 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Let The Light In         random  true  +8.45 shown=False 0..16 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Magistrates              default true  +2.43 shown=True 0..7 w=7.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +7 dB
 AlbumDB - Magistrates              p6      true +14.31 shown=True -1..12 w=13.0 box1=False in=False  Lifts the guitar over the rest by about -1 to +12 dB
-AlbumDB - Magistrates              user    true +11.68 shown=True 0..10 w=10.0 box1=False in=False  Lifts the guitar over the rest by about 0 to +10 dB
-AlbumDB - Magistrates              random  true  +8.12 shown=False -5..10 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Magistrates              random  true  +0.64 shown=True -1..6 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +6 dB
-AlbumDB - Magistrates              random  true  -4.15 shown=True -4..6 w=10.0 box1=False in=False  Lifts the guitar over the rest by about -4 to +6 dB
-AlbumDB - Magistrates              random  true  -1.15 shown=True -2..5 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +5 dB
-AlbumDB - Magistrates              random  true  +8.29 shown=True -1..10 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +10 dB
-AlbumDB - Magistrates              random  true  +2.32 shown=False -7..12 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Magistrates              random  true  +2.59 shown=True -3..5 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +5 dB
-AlbumDB - Magistrates              random  true  -0.39 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
-AlbumDB - Magistrates              random  true  +4.43 shown=True -4..6 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +6 dB
-AlbumDB - Magistrates              random  true  +9.28 shown=True -3..7 w=10.0 box1=False in=False  Lifts the guitar over the rest by about -3 to +7 dB
-AlbumDB - Magistrates              random  true  +1.17 shown=True -1..6 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +6 dB
-AlbumDB - Magistrates              random  true  +8.81 shown=False -4..15 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - No More Mr Nice Guy      default true  +3.21 shown=True 0..9 w=9.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +9 dB
+AlbumDB - Magistrates              user    true +11.68 shown=True 1..12 w=11.0 box1=False in=True  Lifts the guitar over the rest by about +1 to +12 dB
+AlbumDB - Magistrates              random  true  -0.49 shown=True -4..7 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +7 dB
+AlbumDB - Magistrates              random  true +14.26 shown=False -3..14 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Magistrates              random  true  +1.70 shown=True -1..6 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +6 dB
+AlbumDB - Magistrates              random  true  -3.24 shown=True -4..7 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +7 dB
+AlbumDB - Magistrates              random  true  +1.09 shown=False -5..10 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Magistrates              random  true +10.08 shown=False -2..13 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Magistrates              random  true  +1.69 shown=True -1..8 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +8 dB
+AlbumDB - Magistrates              random  true  +1.62 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
+AlbumDB - Magistrates              random  true  -0.37 shown=True -4..7 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +7 dB
+AlbumDB - Magistrates              random  true  -2.91 shown=True -3..6 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +6 dB
+AlbumDB - Magistrates              random  true  +4.75 shown=False -6..13 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Magistrates              random  true +15.74 shown=False -1..14 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - No More Mr Nice Guy      default true  +3.69 shown=True 1..9 w=8.0 box1=True in=True  Lifts the guitar over the rest by about +1 to +9 dB
 AlbumDB - No More Mr Nice Guy      p6      true +10.75 shown=True -1..11 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +11 dB
-AlbumDB - No More Mr Nice Guy      user    true  +3.51 shown=True 0..8 w=8.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +8 dB
-AlbumDB - No More Mr Nice Guy      random  true  +7.27 shown=False -4..12 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - No More Mr Nice Guy      random  true  +2.99 shown=True -2..8 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +8 dB
-AlbumDB - No More Mr Nice Guy      random  true +12.96 shown=False 0..17 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - No More Mr Nice Guy      random  true  +6.42 shown=True -1..10 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +10 dB
-AlbumDB - No More Mr Nice Guy      random  true +11.55 shown=True -1..13 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +13 dB
-AlbumDB - No More Mr Nice Guy      random  true  +4.15 shown=False -5..12 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - No More Mr Nice Guy      random  true  +0.09 shown=True -2..7 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +7 dB
-AlbumDB - No More Mr Nice Guy      random  true  -0.47 shown=True -6..8 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -6 to +8 dB
-AlbumDB - No More Mr Nice Guy      random  true  +0.24 shown=True -2..3 w=5.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +3 dB
-AlbumDB - No More Mr Nice Guy      random  true  +1.26 shown=True -3..11 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +11 dB
-AlbumDB - No More Mr Nice Guy      random  true  -2.62 shown=False -38..0 w=38.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - No More Mr Nice Guy      random  true  +0.03 shown=False 1..21 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Take On The Seas         default true +16.41 shown=True 3..13 w=10.0 box1=True in=False  Lifts the guitar over the rest by about +3 to +13 dB
+AlbumDB - No More Mr Nice Guy      user    true  +3.51 shown=True 0..9 w=9.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +9 dB
+AlbumDB - No More Mr Nice Guy      random  true  -0.38 shown=True -2..5 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +5 dB
+AlbumDB - No More Mr Nice Guy      random  true  +6.67 shown=True -1..10 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +10 dB
+AlbumDB - No More Mr Nice Guy      random  true  +0.47 shown=True -1..5 w=6.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +5 dB
+AlbumDB - No More Mr Nice Guy      random  true  +3.54 shown=True 0..8 w=8.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +8 dB
+AlbumDB - No More Mr Nice Guy      random  true  -0.12 shown=True -4..7 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +7 dB
+AlbumDB - No More Mr Nice Guy      random  true +11.83 shown=False -2..18 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - No More Mr Nice Guy      random  true  +6.36 shown=True -2..11 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +11 dB
+AlbumDB - No More Mr Nice Guy      random  true  +2.37 shown=True 0..8 w=8.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +8 dB
+AlbumDB - No More Mr Nice Guy      random  true  +1.03 shown=True -3..5 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +5 dB
+AlbumDB - No More Mr Nice Guy      random  true  +1.81 shown=True -1..8 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +8 dB
+AlbumDB - No More Mr Nice Guy      random  true  +8.69 shown=True 2..15 w=13.0 box1=False in=True  Lifts the guitar over the rest by about +2 to +15 dB
+AlbumDB - No More Mr Nice Guy      random  true +11.76 shown=True -1..12 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +12 dB
+AlbumDB - Take On The Seas         default true  +4.66 shown=True 2..10 w=8.0 box1=True in=True  Lifts the guitar over the rest by about +2 to +10 dB
 AlbumDB - Take On The Seas         p6      true +19.88 shown=True 2..14 w=12.0 box1=False in=False  Lifts the guitar over the rest by about +2 to +14 dB
-AlbumDB - Take On The Seas         user    true  +5.79 shown=True 0..10 w=10.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +10 dB
-AlbumDB - Take On The Seas         random  true  -3.00 shown=True -7..7 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -7 to +7 dB
-AlbumDB - Take On The Seas         random  true  +0.74 shown=True -2..5 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +5 dB
-AlbumDB - Take On The Seas         random  true  +5.03 shown=True 1..9 w=8.0 box1=False in=True  Lifts the guitar over the rest by about +1 to +9 dB
-AlbumDB - Take On The Seas         random  true  -0.41 shown=True -5..8 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +8 dB
-AlbumDB - Take On The Seas         random  true  -4.48 shown=True -6..7 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -6 to +7 dB
-AlbumDB - Take On The Seas         random  true  +3.98 shown=True 0..9 w=9.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +9 dB
-AlbumDB - Take On The Seas         random  true  -1.64 shown=False -11..9 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Take On The Seas         random  true  -3.07 shown=False -11..9 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Take On The Seas         random  true  +7.06 shown=True 0..10 w=10.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +10 dB
-AlbumDB - Take On The Seas         random  true  -2.40 shown=False -19..7 w=26.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Take On The Seas         random  true  -4.15 shown=False -12..10 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
-AlbumDB - Take On The Seas         random  true  +5.55 shown=False -3..13 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   default true +13.39 shown=True 3..16 w=13.0 box1=True in=True  Lifts the guitar over the rest by about +3 to +16 dB
+AlbumDB - Take On The Seas         user    true  +5.79 shown=True 1..12 w=11.0 box1=False in=True  Lifts the guitar over the rest by about +1 to +12 dB
+AlbumDB - Take On The Seas         random  true  -0.16 shown=True -7..6 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -7 to +6 dB
+AlbumDB - Take On The Seas         random  true  -4.00 shown=False -10..8 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Take On The Seas         random  true  +5.54 shown=False -2..13 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Take On The Seas         random  true  +9.99 shown=False -1..17 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Take On The Seas         random  true +14.11 shown=True 4..17 w=13.0 box1=False in=True  Lifts the guitar over the rest by about +4 to +17 dB
+AlbumDB - Take On The Seas         random  true  -6.25 shown=False -22..7 w=29.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Take On The Seas         random  true -10.56 shown=False -29..4 w=33.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Take On The Seas         random  true  -0.88 shown=True -3..5 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +5 dB
+AlbumDB - Take On The Seas         random  true  +0.17 shown=True -4..5 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +5 dB
+AlbumDB - Take On The Seas         random  true  +4.27 shown=True 0..9 w=9.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +9 dB
+AlbumDB - Take On The Seas         random  true  -4.41 shown=False -15..10 w=25.0 box1=False in=False  The mix does not allow a useful guess for this box
+AlbumDB - Take On The Seas         random  true +16.16 shown=False 2..18 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
+MedleyDB - Liz Nelson - Rainfall   default true  -1.77 shown=True -4..4 w=8.0 box1=True in=True  Lifts the guitar over the rest by about -4 to +4 dB
 MedleyDB - Liz Nelson - Rainfall   p6      true +32.40 shown=False 8..24 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   user    true  -5.91 shown=True -9..1 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -9 to +1 dB
-MedleyDB - Liz Nelson - Rainfall   random  true  -2.93 shown=True -7..2 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -7 to +2 dB
-MedleyDB - Liz Nelson - Rainfall   random  true  -7.75 shown=False -18..5 w=23.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   random  true  -2.81 shown=True -8..2 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -8 to +2 dB
-MedleyDB - Liz Nelson - Rainfall   random  true  -7.23 shown=False -10..7 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   random  true  -0.61 shown=True -6..5 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -6 to +5 dB
-MedleyDB - Liz Nelson - Rainfall   random  true +11.44 shown=False -7..14 w=21.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   random  true  -7.99 shown=False -18..4 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   random  true  -6.04 shown=False -14..2 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   random  true  +0.37 shown=False -5..13 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   random  true  -8.42 shown=False -16..7 w=23.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   random  true +21.21 shown=False 2..19 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
-MedleyDB - Liz Nelson - Rainfall   random  true  -8.20 shown=False -21..5 w=26.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Harkee             default true  +6.76 shown=True -1..9 w=10.0 box1=True in=True  Lifts the guitar over the rest by about -1 to +9 dB
+MedleyDB - Liz Nelson - Rainfall   user    true  -5.91 shown=True -9..2 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -9 to +2 dB
+MedleyDB - Liz Nelson - Rainfall   random  true  -3.88 shown=False -12..6 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+MedleyDB - Liz Nelson - Rainfall   random  true  -6.47 shown=True -13..1 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -13 to +1 dB
+MedleyDB - Liz Nelson - Rainfall   random  true  +8.37 shown=False -8..10 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+MedleyDB - Liz Nelson - Rainfall   random  true -12.86 shown=False -26..-3 w=23.0 box1=False in=False  The mix does not allow a useful guess for this box
+MedleyDB - Liz Nelson - Rainfall   random  true  -9.00 shown=False -14..10 w=24.0 box1=False in=False  The mix does not allow a useful guess for this box
+MedleyDB - Liz Nelson - Rainfall   random  true  -7.57 shown=False -12..8 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
+MedleyDB - Liz Nelson - Rainfall   random  true -10.30 shown=False -15..7 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
+MedleyDB - Liz Nelson - Rainfall   random  true -15.36 shown=False -30..-4 w=26.0 box1=False in=False  The mix does not allow a useful guess for this box
+MedleyDB - Liz Nelson - Rainfall   random  true  -2.92 shown=True -5..6 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +6 dB
+MedleyDB - Liz Nelson - Rainfall   random  true  -0.00 shown=True -4..3 w=7.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +3 dB
+MedleyDB - Liz Nelson - Rainfall   random  true  +4.15 shown=True -1..9 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +9 dB
+MedleyDB - Liz Nelson - Rainfall   random  true -14.28 shown=False -30..0 w=30.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Harkee             default true  +1.91 shown=True -1..8 w=9.0 box1=True in=True  Lifts the guitar over the rest by about -1 to +8 dB
 Surplus Stems - Harkee             p6      true +11.10 shown=True -2..12 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +12 dB
-Surplus Stems - Harkee             user    true  +4.75 shown=True -2..8 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +8 dB
-Surplus Stems - Harkee             random  true  -0.50 shown=True -8..5 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -8 to +5 dB
-Surplus Stems - Harkee             random  true  +0.77 shown=True -4..6 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -4 to +6 dB
-Surplus Stems - Harkee             random  true  +5.36 shown=True -2..9 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +9 dB
-Surplus Stems - Harkee             random  true  -9.93 shown=False -19..4 w=23.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Harkee             random  true -12.22 shown=False -23..-4 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Harkee             random  true  +1.27 shown=True -6..5 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -6 to +5 dB
-Surplus Stems - Harkee             random  true  +5.78 shown=True -1..9 w=10.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +9 dB
-Surplus Stems - Harkee             random  true  +0.00 shown=True -3..3 w=6.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +3 dB
-Surplus Stems - Harkee             random  true -11.73 shown=False -18..4 w=22.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Harkee             random  true -14.69 shown=False -25..7 w=32.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Harkee             random  true  +9.50 shown=False -4..11 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Harkee             random  true  +6.21 shown=False -5..10 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Lunar Yank         default true  +7.34 shown=True 0..11 w=11.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +11 dB
-Surplus Stems - Lunar Yank         p6      true  +7.50 shown=True 0..11 w=11.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +11 dB
-Surplus Stems - Lunar Yank         user    true  +3.75 shown=True -1..10 w=11.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +10 dB
-Surplus Stems - Lunar Yank         random  true  +8.51 shown=False 1..19 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Lunar Yank         random  true  +5.25 shown=True -2..12 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +12 dB
-Surplus Stems - Lunar Yank         random  true  +8.82 shown=True 0..13 w=13.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +13 dB
-Surplus Stems - Lunar Yank         random  true  +7.76 shown=True -2..12 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +12 dB
-Surplus Stems - Lunar Yank         random  true  +8.30 shown=True 4..17 w=13.0 box1=False in=True  Lifts the guitar over the rest by about +4 to +17 dB
-Surplus Stems - Lunar Yank         random  true +10.89 shown=False 0..19 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Lunar Yank         random  true  -0.19 shown=True -3..6 w=9.0 box1=False in=True  Lifts the guitar over the rest by about -3 to +6 dB
-Surplus Stems - Lunar Yank         random  true  +3.13 shown=False -3..16 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Lunar Yank         random  true  +8.29 shown=True -2..12 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +12 dB
-Surplus Stems - Lunar Yank         random  true  +8.30 shown=False -17..3 w=20.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Lunar Yank         random  true  +2.55 shown=False -3..14 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
-Surplus Stems - Lunar Yank         random  true  +9.44 shown=False -4..21 w=25.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Harkee             user    true  +4.75 shown=True -2..10 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +10 dB
+Surplus Stems - Harkee             random  true -13.71 shown=False -23..-4 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Harkee             random  true -11.02 shown=False -24..0 w=24.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Harkee             random  true  -3.75 shown=True -9..4 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -9 to +4 dB
+Surplus Stems - Harkee             random  true -12.82 shown=False -21..6 w=27.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Harkee             random  true  -0.37 shown=True -6..6 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -6 to +6 dB
+Surplus Stems - Harkee             random  true  -7.14 shown=True -10..4 w=14.0 box1=False in=True  Lifts the guitar over the rest by about -10 to +4 dB
+Surplus Stems - Harkee             random  true  -6.11 shown=False -9..9 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Harkee             random  true  +4.16 shown=False -7..9 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Harkee             random  true  +0.80 shown=True -2..6 w=8.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +6 dB
+Surplus Stems - Harkee             random  true  -2.55 shown=True -2..6 w=8.0 box1=False in=False  Lifts the guitar over the rest by about -2 to +6 dB
+Surplus Stems - Harkee             random  true  -9.60 shown=False -15..1 w=16.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Harkee             random  true  -1.42 shown=False -11..7 w=18.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         default true  +4.52 shown=True 0..10 w=10.0 box1=True in=True  Lifts the guitar over the rest by about 0 to +10 dB
+Surplus Stems - Lunar Yank         p6      true  +7.50 shown=True 0..13 w=13.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +13 dB
+Surplus Stems - Lunar Yank         user    true  +3.75 shown=True 0..11 w=11.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +11 dB
+Surplus Stems - Lunar Yank         random  true  +0.11 shown=True -5..7 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -5 to +7 dB
+Surplus Stems - Lunar Yank         random  true  +8.19 shown=False -5..14 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         random  true +12.89 shown=False -3..22 w=25.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         random  true +15.36 shown=False 2..19 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         random  true +10.79 shown=False -1..14 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         random  true  +9.93 shown=False 1..16 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         random  true  +8.40 shown=False -2..13 w=15.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         random  true  +3.31 shown=True -2..11 w=13.0 box1=False in=True  Lifts the guitar over the rest by about -2 to +11 dB
+Surplus Stems - Lunar Yank         random  true  -8.19 shown=False -25..-6 w=19.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         random  true  -0.60 shown=False -5..12 w=17.0 box1=False in=False  The mix does not allow a useful guess for this box
+Surplus Stems - Lunar Yank         random  true  +6.76 shown=True 0..13 w=13.0 box1=False in=True  Lifts the guitar over the rest by about 0 to +13 dB
+Surplus Stems - Lunar Yank         random  true  +5.29 shown=True -1..11 w=12.0 box1=False in=True  Lifts the guitar over the rest by about -1 to +11 dB

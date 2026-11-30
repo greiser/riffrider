@@ -183,6 +183,9 @@ struct GainGuess {
     double widthDb = 0;           // shownHi - shownLo
 };
 GainGuess NoStemGainGuess(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi);
+// Round 12 iteration 3: a whole-register box (low edge 100 - 400 Hz, top 1.5 - 5.2 kHz, at least 0.24 of the stereo width): its
+// range has its own dev-calibrated margins and box 1 without the stems is one of them.
+bool InWholeRegister(double lowHz, double highHz, double panW);
 // "+3 to +11 dB" (never "-0", "+0" or "-0 to")
 std::string FormatGainRange(int lo, int hi);
 // Round 9 iteration 2: the same gain by the UNsharpened learned share (plainG; the rest is the mix less it). The widening
