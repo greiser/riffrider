@@ -1,8 +1,9 @@
 # Round 12 ("iso-refine"): results (iteration 3)
 
 Builder's own measurements. Builds: this branch's Release build from a clean build dir (`build-final/`, copied to the judge
-folder `r12\iso-refine\i3\app`), and for the long E1 / D1 runs the worktree's incremental `build3/` of the same sources
-(copied to a private folder; the only later change is the isolate self-test's fresh-load check); the reference 451666d built
+folder `r12\iso-refine\i3\app`; every check below except E1 and the dev box 1 ran on it), and for those the worktree's
+incremental `build3/` of the same range, box 1 and map code (copied to a private folder; the later changes, the isolate
+self-test's fresh-load check and one readout string, are on no E1 path); the reference 451666d built
 in its own detached worktree. Every app run: a private settings file, a private cache (`RIFFRIDER_CACHE`) and
 `--exit-after`. Stems of the 13 guitar eval excerpts: the app's own (round 12 i1's private cache, byte-identical to the app's
 output as the i1 and i2 verifiers showed). True stems through the app's own mask everywhere. Iterations 1 and 2 are in git
@@ -75,9 +76,12 @@ box" (iteration 2's "No useful guess from the mix ..." repeated the status's wor
 - `refine_controls.md` / `.json` (final build): 27 of 27 controls of 451666d reached through their own handlers and working.
 - D2: the real-mouse runs (`d2/`) are iteration 1's; the progress, time-left, Cancel and switch code did not change. In this
   iteration the machine was loaded by other jobs and the separation (below normal priority) was starved: a 25 s excerpt
-  showed "Separating stems 0% · estimating..." after 5 and 8 minutes and "17% · about 147 min left" after 40 minutes (the
-  badge on the Stems tab said the same 17 %). The time left then was what that rate gave; no 25 / 50 / 75 % check was
-  possible in the time.
+  showed "Separating stems 0% · estimating..." after 5, 8 and 25 minutes and "17% · about 147 min left" after 40 minutes
+  (the badge on the Stems tab said the same 17 %). The time left then was what that rate gave; no 25 / 50 / 75 % check and
+  no image of the automatic switch at the end were possible in the time. The blind task set therefore adds the 40-minute
+  image (`user-tasks\view-i.png`, the same as `judge\B6.png`) to the two 25-minute ones for T7.
+- Blind test prep (final build, `r12\iso-refine\i3`): `user-stems` and `user-nomodel` (13 each, seed 2026; every no-model
+  image shows box 1 with its range), `user-tasks` (9 views), `judge` (ours on side B).
 
 ## Stem state (E2)
 
@@ -104,6 +108,12 @@ All under the machine load described at the top.
 - ctest 4 / 4. `focus_check.json` 48 / 48. `library_check.json` 28 / 29: "switch-back of songs decoded this session
   < 1000 ms" failed (max 2441 ms); the reference 451666d fails the same check in the same conditions (max 2628 ms).
 - check-american and check-names pass.
-- `isolate-check.ps1` against 451666d (final build): every Isolate-off render identical so far (full-100, speed-50,
-  speed-75-loop, speed-125, countin-70, guitar-stem, fit-isolate-off); the rest of the script (region identity, click
-  checks, live drags, `--rt-bench`) was still running at the time of this commit (see the builder folder's `isocheck\`).
+- `isolate-check.ps1` against 451666d (final build, `isocheck-run.txt`; `-StemSong` an eval excerpt with the app's own
+  stems, since the test song has none here): every Isolate-off render identical (full-100, speed-50, speed-75-loop,
+  speed-125, countin-70, guitar-stem, fit-isolate-off, fit-panel-closed, lead-panel-closed, fit-off-75-loop); the
+  full-width region identical to the reference's band (100 %, 75 % in a loop); every click check clean (10 sweeps, the
+  detector proven on injected clicks); `--rt-bench` 13 of 13 PASS, 0 over budget, under the load. Flagged by the script:
+  its self-test (the two timing checks above) and two live-drag checks, "stereo" (14 of 150 moves missed) and "spot"
+  (38 missed), with the map's paint taking up to 0.4 - 0.55 s under the load (iteration 2: 0.06 s on a quiet machine).
+  Rerun twice each right after, in the same conditions, ours, iteration 2's build and 451666d all PASS with 0 missed and
+  paint maxima of 0.22 - 0.43 s for all three (`drag-ab.txt`): load, not this change; click-free in every run.

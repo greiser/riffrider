@@ -1,0 +1,12 @@
+run1 ours stereo: 150 moves picked up by the audio thread (0 missed) painted after each move, max 401.9 ms; RESULT PASS 
+run1 i2 stereo: 150 moves picked up by the audio thread (0 missed) painted after each move, max 431.6 ms; RESULT PASS 
+run1 ref stereo: 150 moves picked up by the audio thread (0 missed) painted after each move, max 425.7 ms; RESULT PASS 
+run1 ours spot: 150 moves picked up by the audio thread (0 missed) painted after each move, max 433.9 ms; RESULT PASS 
+run1 i2 spot: 150 moves picked up by the audio thread (0 missed) painted after each move, max 221.4 ms; RESULT PASS 
+run1 ref spot: 150 moves picked up by the audio thread (0 missed) painted after each move, max 343.3 ms; RESULT PASS 
+run2 ours stereo: 150 moves picked up by the audio thread (0 missed) painted after each move, max 392.5 ms; RESULT PASS 
+run2 i2 stereo: 150 moves picked up by the audio thread (0 missed) painted after each move, max 361.3 ms; RESULT PASS 
+run2 ref stereo: 150 moves picked up by the audio thread (0 missed) painted after each move, max 261.5 ms; RESULT PASS 
+run2 ours spot: 150 moves picked up by the audio thread (0 missed) painted after each move, max 341.7 ms; RESULT PASS 
+run2 i2 spot: 150 moves picked up by the audio thread (0 missed) painted after each move, max 314.9 ms; RESULT PASS 
+run2 ref spot: 150 moves picked up by the audio thread (0 missed) painted after each move, max 345.8 ms; RESULT PASS 
