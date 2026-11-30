@@ -780,7 +780,7 @@ void MapView::paint(wxDC& dc)
         for (const wxString& t : variants) {
             double w, h;
             gc->GetTextExtent(t, &w, &h);
-            if (w + 2 * padX > avail && &t != &variants[2]) continue;
+            if (w + 2 * padX > avail) continue;   // round 12: no hint at all on a map too narrow for its shortest form (it was drawn past the edge)
             const double hx = std::max(pr.x - FromDIP(26) + padX, pr.GetRight() + FromDIP(40) - FromDIP(2) - padX - w);
             const double hy = FromDIP(4);
             m_hint = wxRect(int(hx - padX), int(hy) - FromDIP(3), int(w + 2 * padX), int(h) + FromDIP(6));
@@ -816,13 +816,17 @@ void MapView::paint(wxDC& dc)
                 const bool measured = map->stemView && m_owner->stemBoxKept(kdb);
                 // round 10: no guitar kept from the mix-only estimate; with the stems the share of the separated guitar.
                 // Round 11: no number from the mix-only estimate at all (it was off by more than the error it stated)
+                // Round 12 ("iso-refine"): without the stems the calibrated RANGE of the guitar's gain over the rest (SoloMap.h
+                // GainGuess; no number where it would be wider than 14 dB)
+                const GainGuess gg = map->stemView ? GainGuess{} : m_owner->noStemGuessFor(rlo, rhi, rpl, rph);
+                if (!map->stemView) gc->SetFont(small, ui::C(m_owner->widenWarning() ? ui::pal::danger : ui::pal::text));
                 const wxString tv[3] = {map->stemView ? (measured ? wxString::Format("This box keeps %d%% of the separated guitar (measured on the stem)", KeepPct(kdb))
                                                                   : wxString("Measuring what this box keeps of the separated guitar..."))
-                                                      : wxString("Without the stems this box keeps all of the mix in its range"),
+                                                      : "This box: " + m_owner->guessText(gg, 0),
                                         map->stemView ? (measured ? wxString::Format("Box keeps %d%% of the separated guitar", KeepPct(kdb)) : wxString("Measuring what the box keeps..."))
-                                                      : wxString("This box keeps all of the mix in its range"),
+                                                      : m_owner->guessText(gg, 1),
                                         map->stemView ? (measured ? wxString::Format("Box: %d%% of the separated guitar", KeepPct(kdb)) : wxString("Measuring..."))
-                                                      : wxString("Keeps the mix in its range")};
+                                                      : m_owner->guessText(gg, 2)};
                 wxString t = tv[0];
                 double rw, rh;
                 gc->GetTextExtent(t, &rw, &rh);
@@ -841,8 +845,9 @@ void MapView::paint(wxDC& dc)
             }
         }
         wxString leg;
-        if (map && map->stemView) leg = "the guitar, from its stem";   // round 10
-        else if (map && !map->highlight.empty()) leg = map->source == "guitar stem" ? "guitar (from its stem)" : "guessed guitar (built-in analysis)";   // round 11: no "likely"
+        // round 12: the status (from the stem / a guess from the mix) is said once, on the status card; the legend names the color
+        if (map && map->stemView) leg = "the guitar";   // round 10
+        else if (map && !map->highlight.empty()) leg = map->source == "guitar stem" ? "the guitar" : "guitar by the built-in analysis";   // round 11: no "likely"
         else if (map) leg = "finding the guitar...";
         if (!leg.empty()) {
             double lw, lh;
@@ -863,11 +868,11 @@ void MapView::paint(wxDC& dc)
                                                                                                                         : (sv ? "boxes 1 2 3" : "lit boxes 1 2 3");
                 // round 10: no "use it as it is, narrow on purpose" (it promised a full sound the mix-only estimate cannot back).
                 // Round 11: the stem view has no spots; without the stems the spots are places to try, a guess from the mix
-                wxString sl = nums + " = places to try first (a guess from the mix)";
+                wxString sl = nums + " = places to try first";
                 double sw, sh;
                 gc->GetTextExtent(sl, &sw, &sh);
                 if (x + FromDIP(14) + sw > limit) {
-                    sl = nums + " = places to try (a guess)";
+                    sl = nums + " = places to try";
                     gc->GetTextExtent(sl, &sw, &sh);
                 }
                 if (x + FromDIP(14) + sw > limit) {
@@ -1076,7 +1081,7 @@ void MapView::paint(wxDC& dc)
             // as it is, with its edges and a button.
             // round 11: only without the stems (the stem view has no spots): "a guess", not "start here" (the card's first
             // line, a clean guitar needs the stems, with the separation control, is where to start)
-            const wxString cap = "a guess";
+            const wxString cap = "try this";   // round 12: the status ("a guess from the mix") is said once, on the status card
             gc->SetFont(ui::Font(ui::Type::Small), ui::C(kSpotC));
             double cw, chh;
             gc->GetTextExtent(cap, &cw, &chh);
@@ -1155,18 +1160,21 @@ void MapView::paint(wxDC& dc)
                 // its notes, a little thinner" on 11 of 13 excerpts invited the player to widen it): narrow on purpose, a
                 // narrow box can sound full, and what an octave wider costs.
                 const bool boxOn = m_owner->guideBoxOn() && on;
-                const wxString t1 = wxString::FromUTF8((boxOn ? "Box 1 is on: " : "Box 1: ") + edges);
+                const wxString head = boxOn ? "Box 1 is on: " : "Box 1: ";
+                const wxString t1 = head + wxString::FromUTF8(edges);
+                const wxString t1s = head + wxString::FromUTF8(NoteName(s1.lowHz) + " - " + NoteName(s1.highHz) + ", " + panTxt);
                 // round 10: no "narrow on purpose, it can sound full" (a promise of tone the mix-only estimate cannot back).
-                // Round 11: no isolation number either (the estimate was off by more than the error it stated)
-                const wxString t2[4] = {": a guess from the mix; without the stems it keeps the band in its range too",
-                                        ": a guess from the mix; it keeps the band in its range too", ": a guess from the mix",
-                                        wxString()};
+                // Round 11: no isolation number (the single estimate was off by more than the error it stated). Round 12: the
+                // calibrated RANGE of its gain over the rest (SoloMap.h GainGuess), or that the mix allows no useful guess
+                const GainGuess gg = m_owner->noStemGuessFor(s1.lowHz, s1.highHz, s1.panLo, s1.panHi);
+                const wxString forms[5] = {t1 + ". " + m_owner->guessText(gg, 0), t1 + ". " + m_owner->guessText(gg, 2),
+                                           t1s + ". " + m_owner->guessText(gg, 2), head + m_owner->guessText(gg, 2), m_owner->guessText(gg, 2)};
                 gc->SetFont(ui::Font(ui::Type::Small), ui::C(ui::pal::text));
-                for (int k = 0; k < 4; ++k) {
+                for (int k = 0; k < 5; ++k) {
                     double rw, rh;
-                    gc->GetTextExtent(t1 + t2[k], &rw, &rh);
-                    if (rw <= pr.width + FromDIP(24) || k == 3) {
-                        drawText(gc.get(), t1 + t2[k], pr.x - FromDIP(20), pr.y - FromDIP(19));
+                    gc->GetTextExtent(forms[k], &rw, &rh);
+                    if (rw <= pr.width + FromDIP(24) || k == 4) {
+                        drawText(gc.get(), forms[k], pr.x - FromDIP(20), pr.y - FromDIP(19));
                         break;
                     }
                 }
@@ -1175,7 +1183,8 @@ void MapView::paint(wxDC& dc)
     }
     // Iteration 6: until the spots are found (they come with the finished map, about a second) the guidance line says so;
     // when no box keeps the tone and isolates, it says what to do instead.
-    if (guide && map && !map->highlight.empty() && map->spots.empty()) {
+    // Round 12: not in the stem view: what plays there is said once, on the status card
+    if (guide && map && !map->highlight.empty() && map->spots.empty() && !map->stemView) {
         // round 11: the stem view never has spots: say plainly what plays
         const bool onNow = m_owner->stemState() && on;
         // round 11 iteration 2: shorter forms for a narrow map (1280x720 cut the long one off), and Hear removed said as such
@@ -1349,10 +1358,12 @@ void MapView::paint(wxDC& dc)
             // the mix-only readout gives the box's range and no number (the estimate was off by more than the error it stated)
             const std::string panTxt = pl <= -1.0 && ph >= 1.0 ? std::string("full stereo width") : "stereo " + FormatPan(pl) + " to " + FormatPan(ph);
             const wxString range = wxString::FromUTF8(FormatHz(lo) + " - " + FormatHz(hi)), rangeP = wxString::FromUTF8(panTxt);
-            const wxString source = "a clean guitar needs the stems";
+            // round 12: the calibrated range of the box's gain over the rest (SoloMap.h GainGuess) as the verdict line
+            const GainGuess gg = map->stemView ? GainGuess{} : m_owner->noStemGuessFor(lo, hi, pl, ph);
+            const wxString source = m_owner->guessText(gg, 1);
             Form forms[2] = {
-                {{range, rangeP, verdict, source}, 4},
-                {{range, shortV}, 2}};
+                {{range, rangeP, warn ? verdict : m_owner->guessText(gg, 1)}, 3},
+                {{range, warn ? shortV : m_owner->guessText(gg, 2)}, 2}};
             if (map->stemView) {
                 forms[0] = measured ? Form{{wxString::Format("keeps %d%% of the separated guitar", KeepPct(kdb)), "measured on the stem, through this box", "the band stays down"}, 3}
                                     : Form{{wxString("measuring..."), "what this box keeps of the separated guitar", "the band stays down"}, 3};
@@ -1385,14 +1396,14 @@ void MapView::paint(wxDC& dc)
                     warn ? "Wider than " + refName + ": more of the mix comes in. Backspace steps back"
                     : sv ? (measured ? wxString::Format("This box keeps %d%% of the separated guitar (measured on the stem)", KeepPct(kdb))
                                      : wxString("Measuring what this box keeps of the separated guitar..."))
-                         : "This box: " + range + ", " + rangeP + ": all of the mix in it plays",
+                         : "This box: " + range + ", " + rangeP + ". " + m_owner->guessText(gg, 1),
                     warn ? "Wider than " + refName + ": Backspace steps back"
                     : sv ? (measured ? wxString::Format("This box keeps %d%% of the separated guitar", KeepPct(kdb)) : wxString("Measuring what the box keeps..."))
-                         : "This box: " + range + ", " + rangeP,
+                         : "This box: " + m_owner->guessText(gg, 1),
                     warn ? "Wider than " + refName
                     : sv ? (measured ? wxString::Format("Keeps %d%% of the separated guitar", KeepPct(kdb)) : wxString("Measuring..."))
-                         : "This box: " + range,
-                    warn ? wxString("Wider than before") : sv ? (measured ? wxString::Format("%d%% of the separated guitar", KeepPct(kdb)) : wxString("Measuring...")) : range};
+                         : m_owner->guessText(gg, 2),
+                    warn ? wxString("Wider than before") : sv ? (measured ? wxString::Format("%d%% of the separated guitar", KeepPct(kdb)) : wxString("Measuring...")) : m_owner->guessText(gg, 3)};
                 wxString t = texts[3];
                 gc->SetFont(sm, ui::C(v.color));
                 for (const wxString& tv : texts) {

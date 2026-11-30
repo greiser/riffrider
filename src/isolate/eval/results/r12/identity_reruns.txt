@@ -1,0 +1,17 @@
+Round 12 i1: the four "DIFFERENT" lines of isocheck-run.log (ident-speed-50, ident-speed-75-loop, ident-speed-125,
+ident-fit-off-75-loop), rerun directly (render-float, SHA-256 first 12 hex), test song bradsucks_bad_sign.mp3.
+
+The shared cache given to isolate-check.ps1 held the test song's stems. A render with an isolate flag waits for the stems to
+load (round 10) and then renders from the stem mixer; a render with no isolate flag starts at once from the decoded mix.
+The two differ in BOTH builds alike (round 10 i2 recorded the same). Same command, same build, same cache: identical;
+451666d and ours: identical in every case.
+
+speed-50 with "--isolate f=300-3000,amount=-60,pan=-0.5..0.5 --isolate-off":
+  stems cached:  451666d 8975dfea941a 8975dfea941a   ours 8975dfea941a 8975dfea941a
+  no stems:      451666d 622ee5a3f360                ours 622ee5a3f360
+  plain (no isolate flag), no stems: 451666d 622ee5a3f360, ours 622ee5a3f360 (= the settings-off render)
+fit-off-75-loop ("--loop 60:70 --speed 0.75 --render-seconds 20 --isolate harm=on,fuller=on --isolate-fit auto --isolate-off"):
+  stems cached:  451666d 9a80bee0875a 9a80bee0875a   ours 9a80bee0875a 9a80bee0875a
+  no stems:      451666d 253580298423                ours 253580298423   plain 451666d 253580298423
+In isocheck-run.log the reference's fit-off run had not waited (253580298423 = the no-stem render) while ours had
+(9a80bee0875a): a timing difference of the run, not of the build.

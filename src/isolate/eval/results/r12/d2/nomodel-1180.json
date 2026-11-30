@@ -1,0 +1,15 @@
+﻿{
+    "tag":  "nomodel-1180",
+    "song":  "C:\\dev\\deps\\riffrider\\media\\sections\\audio\\1180.mp3",
+    "loop":  "60:85",
+    "mode":  "nomodel",
+    "exe":  "C:\\dev\\r12tmp\\final2\\riffrider.exe",
+    "sepAction":  "getModel",
+    "sepLabel":  "Separate stems",
+    "panelShownAfter":  false,
+    "separatingAfter":  false,
+    "stemsPhaseAfter":  "notSeparated",
+    "modelFilesAfter":  0,
+    "stemsTabShown":  true,
+    "pass":  true
+}

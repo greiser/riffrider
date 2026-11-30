@@ -116,6 +116,8 @@ struct SoloMap {
     std::vector<double> spotG, spotR;     // kSpotQ x (kShareBins + 1): estimated guitar / rest power, cumulative over bins
     std::vector<double> plainG;           // iteration 7: the same guitar power by the unsharpened share (the spots' second keep check)
     std::vector<double> readG, readR;     // iteration 7: the live readout's estimate (empty = spotG / spotR)
+    std::vector<double> readGa, readRa;   // round 12: the same over the loop's first half only (the range's features)
+    std::vector<double> confP;            // round 12: power x |2 share - 1| (how sure the learned share is), cumulative like spotG
     std::vector<MapSpot> spots;           // best first (empty until the second stage)
     double spotSeconds = 0;               // wall time of the last spot search
     std::string source;                   // "energy", "learned share", "guitar stem"; round 11: "guitar stem view" (stem view)
@@ -153,6 +155,34 @@ bool EstimateRegionGain(const SoloMap& m, double lowHz, double highHz, double pa
 // stem's power. Measured from the stem and the mix, nothing estimated: what the readout says and what the stem state's
 // border drag keeps (IsolateMapView.cpp kBorderMinKeepDb). False outside the stem view.
 bool StemBoxKeptDb(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double& keptDb);
+// Round 12 ("iso-refine"): without the stems the readout gives the guitar's gain over the rest in a box as a RANGE that is
+// calibrated to hold the true gain (eval/range_study.py on the 29 dev windows only; checked on the 13 eval excerpts), not one
+// number: the estimate's error is large (RMS about 4 dB) and depends on the box, so the range is the estimate corrected by
+// its own features plus a spread that grows with the features that predict a bigger error. A range wider than
+// kGuessMaxWidthDb is no useful guess and shows no number. Only for the settings it was calibrated at (Rest -40 dB, not
+// muted, Fuller tone, Keep harmonics and Hear removed off): the panel checks them.
+inline constexpr int kGuessFeatures = 21;
+inline constexpr double kGuessMaxWidthDb = 14.0;
+// The features (the order eval/range_study.py reads them in): readout gain, readout keep, spot gain, spot keep, plain gain,
+// plain keep, mix in the box (dB), band width (octaves), stereo width (0..2), the loop's estimated guitar-to-rest (readout),
+// the same by the plain share, log2(low / 200 Hz), log2(high / 2 kHz), the readout's guitar share inside the box (dB), the
+// difference of the estimate between the loop's halves, how sure the share is inside the box (0..1), the most the estimate
+// moves when one edge moves a semitone or 0.08; the box is one of the map's numbered spots (1 / 0), that times the readout
+// gain, the readout gain minus the plain one, the mix in the box (dB, at least -60).
+bool BoxGuessFeatures(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double* f);
+struct GainGuess {
+    bool ok = false;              // a map with an estimate from the mix
+    bool useful = false;          // the range is at most kGuessMaxWidthDb wide and the box is no numbered spot: show it
+    bool spot = false;            // the box is one of the map's numbered spots (box 1 ...): no number (SoloMap.cpp)
+    bool outside = false;         // a feature lies outside the range the dev windows cover: no number (SoloMap.cpp)
+    double estDb = 0;             // the readout's own estimate (EstimateRegionGain)
+    double loDb = 0, hiDb = 0;    // the calibrated range
+    int shownLo = 0, shownHi = 0; // as shown: rounded outward to whole dB
+    double widthDb = 0;           // shownHi - shownLo
+};
+GainGuess NoStemGainGuess(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi);
+// "+3 to +11 dB" (never "-0", "+0" or "-0 to")
+std::string FormatGainRange(int lo, int hi);
 // Round 9 iteration 2: the same gain by the UNsharpened learned share (plainG; the rest is the mix less it). The widening
 // warning weighs it with the readout's own (IsolatePanel.cpp, kWarnPlainW): where the two disagree the trees are unsure.
 // False without it (a map from the guitar stem has no separate plain share).

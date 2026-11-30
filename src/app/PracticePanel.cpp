@@ -334,17 +334,20 @@ void PracticePanel::setStems(StemsPanel* s)
 // takes the whole column; closing the panel or switching it off brings them back.
 void PracticePanel::fitIsolate()
 {
-    const bool big = m_isoPanel && m_isoPanel->IsShown() && m_isoPanel->bigMap() && m_track;
+    // Isolate round 12 ("iso-refine"): in a short window (1280x720) the open Refine group takes the column too, as the Bigger
+    // map does, so neither the panel nor the waveform's controls are cut off; closing Refine brings the waveform back
+    const int ch = GetClientSize().y;
+    const bool shortWin = ch < FromDIP(640);
+    const bool big = m_isoPanel && m_isoPanel->IsShown() && (m_isoPanel->bigMap() || (shortWin && m_isoPanel->refineOpen())) && m_track;
     if (m_wave && m_wave->IsShown() == big) {
         m_wave->Show(!big);
         m_loop->lane()->Show(!big);
     }
     if (!m_isoPanel || !m_isoPanel->IsShown()) { if (m_focusStrip && m_stripRow) syncStripShown(); return; }
-    const int ch = GetClientSize().y;
-    m_isoPanel->setCompact(ch < FromDIP(640) && !big);
+    m_isoPanel->setCompact(shortWin && !m_isoPanel->bigMap());
     if (m_focusStrip && m_stripRow) syncStripShown();   // round 10 iteration 2: a short window gives the strip's row to the waveform
     m_isoPanel->SetMinSize(wxSize(-1, -1));
-    const int h = big ? FromDIP(200) : std::max(m_isoPanel->GetBestSize().y, ch * 33 / 100);
+    const int h = big ? std::max(FromDIP(200), m_isoPanel->GetBestSize().y) : std::max(m_isoPanel->GetBestSize().y, ch * 33 / 100);
     m_isoPanel->SetMinSize(wxSize(-1, h));
     if (m_waveCol) {   // the panel stretches into the column while the waveform is hidden
         if (wxSizerItem* it = m_waveCol->GetItem(m_isoPanel)) it->SetProportion(big ? 1 : 0);

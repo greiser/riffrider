@@ -1,0 +1,12 @@
+{
+ "frames": 1321236,
+ "edge_clicks": 0,
+ "hf_bursts": 0,
+ "clicks": 0,
+ "edge_worst_ratio": 0.6658693995255813,
+ "edge_first": [],
+ "hf_first": [],
+ "dry": "dry_aligned.wav",
+ "processed": "bench_aligned.wav",
+ "injected": false
+}

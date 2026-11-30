@@ -10,6 +10,7 @@ list(APPEND RM_SOURCES
   src/isolate/GuitarShareTrees.inc
   src/isolate/SoloMap.h
   src/isolate/SoloMap.cpp
+  src/isolate/GuessCoef.inc
   src/isolate/IsolateMapView.h
   src/isolate/IsolateMapView.cpp
   src/isolate/IsolatePanel.h

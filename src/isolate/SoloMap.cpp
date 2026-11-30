@@ -245,6 +245,170 @@ bool EstimateRegionGainPlain(const SoloMap& m, double lowHz, double highHz, doub
     return true;
 }
 
+// ---------------------------------------------------------------------------
+// Round 12 ("iso-refine"): the no-stem readout's calibrated range (SoloMap.h GainGuess). The constants below are fitted by
+// src/isolate/eval/range_study.py on the 29 dev windows only (25 s of the AlbumDB songs outside the eval excerpts, true stems
+// through the app's own mask); the 13 eval excerpts are only the check. center = estimate + kGuessBias . (1, features);
+// spread = exp(kGuessSpread . (1, features)) clamped to [kGuessSpreadMin, kGuessSpreadMax]; range = center + [kGuessQLo,
+// kGuessQHi] x spread.
+// ---------------------------------------------------------------------------
+namespace {
+#include "isolate/GuessCoef.inc"
+
+double GainOn(const std::vector<double>& G, const std::vector<double>& R, const BandBins& b, const PanSteps& p, double& keepDb, double& g0Db,
+              double& shareDb)
+{
+    double gt = 0, rt = 0;
+    for (int q = 0; q < kSpotQ; ++q) {
+        gt += G[size_t(q) * (kB + 1) + kB];
+        rt += R[size_t(q) * (kB + 1) + kB];
+    }
+    double cg[kSpotQ + 1], cr[kSpotQ + 1];
+    BandColumn(G, b, cg);
+    BandColumn(R, b, cr);
+    const double ig = PanSum(cg, p), ir = PanSum(cr, p);
+    const double sg = kRestPow * gt + ig, sr = kRestPow * rt + ir;
+    keepDb = 10.0 * std::log10(std::max(sg, 1e-30) / std::max(gt, 1e-30));
+    g0Db = 10.0 * std::log10(std::max(gt, 1e-30) / std::max(rt, 1e-30));
+    shareDb = 10.0 * std::log10(std::max(ig, 1e-30) / std::max(ig + ir, 1e-30));
+    return 10.0 * std::log10(std::max(sg, 1e-30) / std::max(sr, 1e-30)) - g0Db;
+}
+// a box's guitar / rest power inside it and over the loop on one estimate
+struct BoxSums { double ig = 0, ir = 0, gt = 0, rt = 0; };
+BoxSums SumsOn(const std::vector<double>& G, const std::vector<double>& R, const BandBins& b, const PanSteps& p)
+{
+    BoxSums s;
+    for (int q = 0; q < kSpotQ; ++q) {
+        s.gt += G[size_t(q) * (kB + 1) + kB];
+        s.rt += R[size_t(q) * (kB + 1) + kB];
+    }
+    double cg[kSpotQ + 1], cr[kSpotQ + 1];
+    BandColumn(G, b, cg);
+    BandColumn(R, b, cr);
+    s.ig = PanSum(cg, p);
+    s.ir = PanSum(cr, p);
+    return s;
+}
+double GainOf(const BoxSums& s)
+{
+    const double sg = kRestPow * s.gt + s.ig, sr = kRestPow * s.rt + s.ir;
+    return 10.0 * std::log10(std::max(sg, 1e-30) / std::max(sr, 1e-30)) - 10.0 * std::log10(std::max(s.gt, 1e-30) / std::max(s.rt, 1e-30));
+}
+} // namespace
+
+bool BoxGuessFeatures(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi, double* f)
+{
+    const size_t n = size_t(kSpotQ) * (kB + 1);
+    if (m.stemView || m.spotG.size() != n || m.spotR.size() != n || m.readG.size() != n || m.readR.size() != n || m.plainG.size() != n) return false;
+    double lo = std::min(lowHz, highHz), hi = std::max(lowHz, highHz);
+    const double pl = std::clamp(std::min(panLo, panHi), -1.0, 1.0), ph = std::clamp(std::max(panLo, panHi), -1.0, 1.0);
+    const BandBins b = BandOf(lo, hi);
+    const PanSteps p = PanOf(pl, ph);
+    double k = 0, g0 = 0, sh = 0, sk = 0, sg0 = 0, ssh = 0;
+    const double e = GainOn(m.readG, m.readR, b, p, k, g0, sh);
+    const double s = GainOn(m.spotG, m.spotR, b, p, sk, sg0, ssh);
+    double pg = 0, pk = 0, mx = 0;
+    if (!EstimateRegionGainPlain(m, lo, hi, pl, ph, pg, &pk, &mx)) return false;
+    double gtp = 0, mt = 0;
+    for (int q = 0; q < kSpotQ; ++q) {
+        const size_t i = size_t(q) * (kB + 1) + kB;
+        gtp += m.plainG[i];
+        mt += m.spotG[i] + m.spotR[i];
+    }
+    f[0] = e;
+    f[1] = k;
+    f[2] = s;
+    f[3] = sk;
+    f[4] = pg;
+    f[5] = pk;
+    f[6] = mx;
+    f[7] = std::log2(std::max(hi, lo * 1.0000001) / lo);
+    f[8] = ph - pl;
+    f[9] = g0;
+    f[10] = 10.0 * std::log10(std::max(gtp, 1e-30) / std::max(mt - gtp, 1e-30));
+    f[11] = std::log2(lo / 200.0);
+    f[12] = std::log2(hi / 2000.0);
+    f[13] = sh;
+    // the two halves of the loop: how much the estimate changes over time (first half against the second)
+    f[14] = 0;
+    if (m.readGa.size() == n && m.readRa.size() == n) {
+        const BoxSums a = SumsOn(m.readGa, m.readRa, b, p), all = SumsOn(m.readG, m.readR, b, p);
+        const BoxSums bb{all.ig - a.ig, all.ir - a.ir, all.gt - a.gt, all.rt - a.rt};
+        f[14] = std::min(30.0, std::abs(GainOf(a) - GainOf(bb)));
+    }
+    // how sure the learned share is inside the box (0 = a coin flip everywhere, 1 = sure everywhere)
+    f[15] = 0;
+    if (m.confP.size() == n) {
+        double cc[kSpotQ + 1];
+        BandColumn(m.confP, b, cc);
+        const BoxSums sp = SumsOn(m.spotG, m.spotR, b, p);
+        f[15] = std::clamp(PanSum(cc, p) / std::max(sp.ig + sp.ir, 1e-30), 0.0, 1.0);
+    }
+    // how much the estimate moves when an edge moves a semitone or 0.08 of the stereo width (an unsteady estimate)
+    {
+        double worst = 0;
+        const double st = std::exp2(1.0 / 12.0);
+        const double boxes[8][4] = {{lo / st, hi, pl, ph}, {lo * st, hi, pl, ph}, {lo, hi / st, pl, ph}, {lo, hi * st, pl, ph},
+                                    {lo, hi, pl - 0.08, ph}, {lo, hi, pl + 0.08, ph}, {lo, hi, pl, ph - 0.08}, {lo, hi, pl, ph + 0.08}};
+        for (const auto& q : boxes) {
+            if (q[1] <= q[0] * 1.001 || q[3] <= q[2] + 0.01) continue;
+            const BoxSums s2 = SumsOn(m.readG, m.readR, BandOf(q[0], q[1]), PanOf(std::clamp(q[2], -1.0, 1.0), std::clamp(q[3], -1.0, 1.0)));
+            worst = std::max(worst, std::abs(GainOf(s2) - e));
+        }
+        f[16] = std::min(worst, 30.0);
+    }
+    // the box is one of the map's numbered spots (the best estimate of many boxes: on the dev windows its estimate read high
+    // more often than a box drawn by hand), with its estimate; the two estimates' disagreement; the mix in the box (floored)
+    bool isSpot = false;
+    for (const MapSpot& sp : m.spots)
+        if (std::abs(sp.lowHz - lo) < 0.01 * lo && std::abs(sp.highHz - hi) < 0.01 * hi && std::abs(sp.panLo - pl) < 0.005 && std::abs(sp.panHi - ph) < 0.005)
+            isSpot = true;
+    f[17] = isSpot ? 1.0 : 0.0;
+    f[18] = isSpot ? e : 0.0;
+    f[19] = e - pg;
+    f[20] = std::max(mx, -60.0);
+    for (int i = 0; i < kGuessFeatures; ++i)
+        if (!std::isfinite(f[i])) return false;
+    return true;
+}
+
+GainGuess NoStemGainGuess(const SoloMap& m, double lowHz, double highHz, double panLo, double panHi)
+{
+    GainGuess g;
+    double f[kGuessFeatures];
+    if (!BoxGuessFeatures(m, lowHz, highHz, panLo, panHi, f)) return g;
+    double c = kGuessBias[0], s = kGuessSpread[0];
+    for (int i = 0; i < kGuessFeatures; ++i) {
+        const double x = std::clamp(f[i], kGuessFMin[i], kGuessFMax[i]);   // never past the dev windows' range
+        c += kGuessBias[i + 1] * x;
+        s += kGuessSpread[i + 1] * x;
+    }
+    const double spread = std::clamp(std::exp(s), kGuessSpreadMin, kGuessSpreadMax);
+    g.ok = true;
+    g.estDb = f[0];
+    g.loDb = f[0] + c + kGuessQLo * spread;
+    g.hiDb = f[0] + c + kGuessQHi * spread;
+    g.shownLo = int(std::floor(g.loDb));
+    g.shownHi = int(std::ceil(g.hiDb));
+    if (g.shownHi <= g.shownLo) g.shownHi = g.shownLo + 1;
+    g.widthDb = g.shownHi - g.shownLo;
+    // a numbered spot (box 1 on opening Isolate, spots 2 and 3) never shows a number: it is the best ESTIMATE of thousands of
+    // boxes, and on the dev windows box 1's estimate was off by -31 .. +4.5 dB (the best of many reads high: selection)
+    g.spot = f[17] > 0.5;
+    // outside what it was calibrated on: a feature more than 0.5 past the range the dev windows cover (e.g. a loop with more
+    // guitar than any dev window: the three guitar-led eval excerpts) gives no number either; the range cannot vouch for it
+    for (int i : {0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20})
+        if (f[i] < kGuessFMin[i] - 0.5 || f[i] > kGuessFMax[i] + 0.5) g.outside = true;
+    g.useful = g.widthDb <= kGuessMaxWidthDb && !g.spot && !g.outside;
+    return g;
+}
+
+std::string FormatGainRange(int lo, int hi)
+{
+    auto one = [](int v) { return v == 0 ? std::string("0") : (v > 0 ? "+" : "-") + std::to_string(std::abs(v)); };
+    return one(lo) + " to " + one(hi) + " dB";
+}
+
 void FindSpots(SoloMap& m)
 {
     m.spots.clear();
@@ -481,6 +645,9 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         std::vector<double> g(size_t(kSpotQ) * kB, 0.0), rr(size_t(kSpotQ) * kB, 0.0);
         // iteration 7: the unsharpened guitar (the spots' second keep check) and the readout's estimate (log-odds lifted)
         std::vector<double> gp(sharpen ? size_t(kSpotQ) * kB : 0, 0.0), g2(gp.size(), 0.0), r2(gp.size(), 0.0);
+        // round 12: the readout's estimate over the loop's first half alone, and how sure the share is (power x |2 share - 1|):
+        // features of the no-stem range (BoxGuessFeatures)
+        std::vector<double> g2a(gp.size(), 0.0), r2a(gp.size(), 0.0), conf(gp.size(), 0.0);
         const double a = kSpotSharpen;
         float lut[1025], lut2[1025];   // the sharpened share on a 1/1024 grid (the logistic is smooth; the error is < 0.002)
         for (int t = 0; t <= 1024; ++t) {
@@ -503,6 +670,11 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
                     gp[j] += raw * p;
                     g2[j] += s2 * p;
                     r2[j] += (1.0 - s2) * p;
+                    conf[j] += std::abs(2.0 * raw - 1.0) * p;
+                    if (2 * f < F) {
+                        g2a[j] += s2 * p;
+                        r2a[j] += (1.0 - s2) * p;
+                    }
                 }
             }
         auto cumulate = [&](const std::vector<double>& src, std::vector<double>& dst) {
@@ -516,6 +688,9 @@ bool BuildSoloMap(const MapRequest& r, SoloMap& m, const std::atomic<bool>* canc
         cumulate(gp, m.plainG);
         cumulate(g2, m.readG);
         cumulate(r2, m.readR);
+        cumulate(g2a, m.readGa);
+        cumulate(r2a, m.readRa);
+        cumulate(conf, m.confP);
         if (numbered) FindSpots(m);
         else m.spots.clear();
         m.spotSeconds = std::chrono::duration<double>(Clock::now() - ts).count();

@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--pan-right", type=float, default=1.0)
     ap.add_argument("--cache", default="", help="private RIFFRIDER_CACHE (default: a new empty temp folder)")
     ap.add_argument("--json", default="")
+    ap.add_argument("--range", action="store_true", help="round 12: also the range the no-model readout states for this box, and whether the true gain is inside it")
     a = ap.parse_args()
     if a.as_shown:
         a.stems, a.low, a.high, a.pan_left, a.pan_right = True, 20.0, 20000.0, -1.0, 1.0
@@ -48,6 +49,19 @@ def main():
         r = fe.batch(app, tr, [sp])[sp]
         out = dict(track=a.track, stems=bool(a.stems), lowHz=a.low, highHz=a.high, panLeft=a.pan_left, panRight=a.pan_right, spec=sp,
                    grr_gain_db=round(float(r["grr_gain"]), 3), retention_db=round(float(r["keep"]), 3), sisdr_db=round(float(r["sisdr"]), 3))
+        if a.range:
+            # round 12: what the no-model readout states for this box (no model, an empty private cache: the mix-only map)
+            empty = os.path.join(work, "emptydeps")
+            os.makedirs(os.path.join(empty, "models"), exist_ok=True)
+            app2 = fe.App(a.exe, os.path.join(work, "cache-nomodel"))
+            app2.env["RIFFRIDER_DEPS"] = empty
+            rep = os.path.join(work, "range.json")
+            app2.run(["--load", tr.mix_path, "--loop", "0:25", "--window", "1600x900", "--isolate-panel", "open", "--isolate-map",
+                      "--isolate-region=%.4f-%.4f@%.4f..%.4f" % (a.low, a.high, a.pan_left, a.pan_right), "--isolate-report", rep,
+                      "--exit-after", "0.1"])
+            rg = json.load(open(rep, encoding="utf-8")).get("noStemRange") or {}
+            out["range"] = {k: rg.get(k) for k in ("shown", "shownLo", "shownHi", "text", "spot", "outside", "estDb")}
+            out["insideRange"] = (rg["shownLo"] <= out["grr_gain_db"] <= rg["shownHi"]) if rg.get("shown") else None
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print(json.dumps(out, indent=1))

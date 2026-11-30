@@ -62,6 +62,7 @@ public:
     bool deleteCachedStems();
 
     double separationProgress() const { return m_job.running() ? m_job.progress() : 0.0; }   // 0..1
+    std::string separationStage() const { return m_job.running() ? m_job.stage() : std::string(); }   // round 12 (Isolate's progress)
     bool guitarReady() const;                        // stems loaded and one of them is the guitar
     std::string focus() const;                       // "full" | "guitar-only" | "no-guitar" | "" (custom mix)
     std::function<void()> onOpenRequest;             // empty state's "Open audio file"

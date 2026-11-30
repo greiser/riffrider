@@ -1,0 +1,401 @@
+﻿{
+    "tag":  "cancel-1180",
+    "song":  "C:\\dev\\deps\\riffrider\\media\\sections\\audio\\1180.mp3",
+    "loop":  "60:85",
+    "mode":  "cancel",
+    "exe":  "C:\\dev\\r12tmp\\final2\\riffrider.exe",
+    "before":  {
+                   "rangeText":  "No range for a suggested box: the mix allows no useful guess there; draw your own box for one",
+                   "loop":  {
+                                "has":  true,
+                                "a":  2646000,
+                                "b":  3748500,
+                                "on":  true
+                            },
+                   "sepLabel":  "Separate stems",
+                   "playing":  true
+               },
+    "clickToSeparatingSec":  0.2577697,
+    "cancelClickedAtSec":  58.42,
+    "cancelAtProgress":  0.0385,
+    "afterCancel":  {
+                        "cancelToIdleSec":  3.05,
+                        "stemState":  false,
+                        "playing":  true,
+                        "loop":  {
+                                     "has":  true,
+                                     "a":  2646000,
+                                     "b":  3748500,
+                                     "on":  true
+                                 },
+                        "phase":  "notSeparated",
+                        "sepLabel":  "Separate stems",
+                        "separating":  false
+                    },
+    "cacheLeftovers":  [
+
+                       ],
+    "pass":  true,
+    "rows":  [
+                 {
+                     "t":  0.27,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  63.076,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  2.3,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  65.046,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  4.43,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  67.136,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  6.82,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  69.426,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  9.26,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  71.856,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  11.38,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  74.036,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  13.88,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  76.486,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  16.01,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  78.786,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  18.88,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  81.486,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  21.13,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  83.916,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  23.89,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  61.476,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  27.13,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  64.616,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  29.53,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  66.746,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  31.78,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  69.486,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  33.91,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  71.526,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  36.21,
+                     "progress":  0.0000,
+                     "shown":  "Separating stems 0% Â· estimating...",
+                     "etaSec":  -1.00,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  73.866,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  39.56,
+                     "progress":  0.0385,
+                     "shown":  "Separating stems 4% Â· about 15 min left",
+                     "etaSec":  922.27,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  76.846,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  41.77,
+                     "progress":  0.0385,
+                     "shown":  "Separating stems 4% Â· about 15 min left",
+                     "etaSec":  919.51,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  79.606,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  44.39,
+                     "progress":  0.0385,
+                     "shown":  "Separating stems 4% Â· about 15 min left",
+                     "etaSec":  916.98,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  82.146,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 },
+                 {
+                     "t":  48.28,
+                     "progress":  0.0385,
+                     "shown":  "Separating stems 4% Â· about 15 min left",
+                     "etaSec":  913.19,
+                     "separating":  true,
+                     "stemState":  false,
+                     "switched":  false,
+                     "playing":  true,
+                     "posSec":  60.926,
+                     "loop":  {
+                                  "has":  true,
+                                  "a":  2646000,
+                                  "b":  3748500,
+                                  "on":  true
+                              },
+                     "phase":  "separating"
+                 }
+             ]
+}

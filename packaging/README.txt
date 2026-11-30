@@ -98,30 +98,60 @@ Getting started
   guitar itself. Drag a box on it to narrow the guitar to the frequencies
   and the part of the stereo image you choose; the readout says how much of
   the separated guitar your box keeps, measured on the stem through your
-  box (it says "measuring..." for a moment while you drag). Backspace
-  ("Step back") returns to the whole guitar. A drag that starts on the top
+  box (it says "measuring..." for a moment while you drag). "Step back" in
+  the panel's status card (or Backspace) returns to the box before, and from
+  your first box to the whole guitar. A drag that starts on the top
   or bottom row of the full map moves only that edge up or down, even if
   you also move sideways, and stops before the box would lose most of the
   guitar; to draw a box that reaches the top or bottom, start it inside the
   map and drag towards the edge. With the whole guitar on, "Hear removed"
   plays the band without the separated guitar, and the panel says so.
-  Without the stems the map shows the built-in analysis's guess of the
-  guitar in amber and puts box 1, a guess from the mix alone, on as soon as
+  Without the stems the map shows the built-in analysis's idea of where the
+  guitar is in amber and puts box 1, a suggestion from the mix, on as soon as
   the map is ready ("Box 1 is on"). A box then keeps everything in its
-  range, the band too. The panel says plainly that a clean guitar needs the
-  stems separated, with one button, "Separate stems": it splits the song
-  right there (or, the first time, opens the Stems tab, where the model is
-  downloaded once), and when it is done Isolate switches to the whole guitar
-  from its stem by itself, your loop kept. You can also drag a box on the
-  map; you hear it live while dragging. If you widen box 1 (or a box you
-  picked or drew) a lot, the map says so at once; "Step back" (or
-  Backspace) returns to that box, "Keep wider" keeps your wider box.
-  "Presets, Hz" shows the presets and the Low / High fields instead of the
-  suggestion. "Bigger map" enlarges the map, and "Hear removed" plays only
-  what the box takes away.
-- "Fit to the solo" picks a band from the current loop, "Played notes" puts
-  the band on the notes the guitar plays, and "Keep harmonics" also keeps
-  the kept notes' other harmonics.
+  range, the band too. The panel's status card says so ("Now a guess from
+  the mix") and that a clean guitar needs the stems separated, with one
+  button, "Separate stems": it splits the song right there (or, the first
+  time, opens the Stems tab, where the model is downloaded once), and when it
+  is done Isolate switches to the whole guitar from its stem by itself, your
+  loop kept. While it splits, the same place shows the progress and the time
+  left, for example "Separating stems 42%" and "about 6 min left" ("estimating..."
+  for the first few percent; the time left is measured from how fast this
+  split goes, so it settles after a minute or two). The song keeps playing
+  and looping meanwhile. "Cancel" beside it stops the split: nothing is kept,
+  and the panel offers "Separate stems" again.
+  You can also drag a box on the map; you hear it live while dragging. For a
+  box you draw, the readout gives a RANGE, for example "Lifts the guitar over
+  the rest by about +3 to +11 dB": how much louder the guitar gets against
+  the rest of the band than in the plain song. It is a guess from the mix,
+  so it is a range, not one number: it was checked against the true guitar on
+  songs the app had not learned from, and the true value was inside the
+  range for about 98 boxes in 100. Where the mix does not allow a useful guess
+  (the range would be wider than 14 dB, or the song is unlike the ones it
+  was checked on) the readout says so and shows no number. Box 1 and the
+  other suggested boxes get no range: a box picked as the best of thousands
+  is the one whose guess is most likely too high. The range is for the
+  default settings (Rest -40 dB, Fuller tone and Overtones off).
+  If you widen box 1 (or a box you picked or drew) a lot, the map says so at
+  once; "Step back" (or Backspace) returns to that box, "Keep wider" keeps
+  your wider box.
+- Everything else is in "Refine" (the button next to "ISOLATE SOLO";
+  closed at first, and the app remembers whether you left it open), under
+  three headings:
+  SHAPE THE BOX: "Fit the band to the solo" picks a band from the current
+  loop; "Lowest to highest note" and "Only the played notes" (after a fit)
+  put the band on the notes the guitar plays; the presets "Solo range",
+  "Chord range", "Bass range", "Vocal range"; the Low / High fields in Hz
+  and "Snap edges to notes".
+  SOUND: "Rest of the band" (how quiet everything outside the box is) and
+  "Mute it"; "Fuller tone: add an octave around the box"; "Overtones: add
+  the notes' overtones"; "Narrow by left / right position"; and, with the
+  stems, "Guitar from its separated stem".
+  LISTEN AND VIEW: "Hear what the box removes", "Mark louder sounds" (what
+  is louder in this loop than in the rest of the song), "Bigger map",
+  "Isolate on" (off: the untouched song, to compare) and Map / Spectrum.
+  In a short window (1280x720) the open Refine group takes the waveform's
+  place until you close it.
 - The Stems tab splits a song into stems once; after that the stems load
   instantly. Use "Guitar only" or "Play along" (everything but the guitar).
   A stem the split finds nothing for (for example no piano in a rock song)
@@ -153,7 +183,10 @@ Known limitations in this beta:
 - Stem separation runs on the CPU and is slow on most machines.
 - "Fit to the solo" is a little stronger after the song has been split into
   stems once. On some songs it picks a narrow, thin-sounding band of
-  overtones; use "Played notes" or drag the band's handles instead.
+  overtones; use "Only the played notes" or drag the band's handles instead.
+- Without the stems the range for a box is wide (about 12 dB from end to
+  end for a typical box) because the guess from the mix is often off by a few
+  dB; for a clean, measured result split the song into stems.
 - Without the stems, box 1 and the amber on the map are guesses from the
   mix, and a box cannot keep the guitar apart from the other parts playing
   in its range: split the song into stems for a clean guitar. The widening

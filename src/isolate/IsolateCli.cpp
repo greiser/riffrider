@@ -1345,7 +1345,8 @@ void SelfTest(CliContext& c)
                             ip->guideCard()->Update();
                             const std::vector<wxString> gl = ip->guideLines();
                             // round 10: the card's first line is the stems line, then "Box 1 is on: ..."; its one button is the separation
-                            const bool autoCard = gl.size() >= 2 && gl[0].Contains("stems") && gl[1].StartsWith("Box 1 is on");
+                            // round 12: then the status, said once ("a guess from the mix"); box 1 and its range are the map's readout
+                            const bool autoCard = gl.size() >= 2 && gl[0].Contains("stems") && gl[1].Contains("guess from the mix");
                             ip->setGuiding(true);
                             {
                                 wxCommandEvent ev(wxEVT_CHECKBOX, ip->onSwitch()->GetId());
@@ -1383,7 +1384,8 @@ void SelfTest(CliContext& c)
                         const Params u = ip->params();
                         const MapSpot& s1 = sm.spots[0];
                         const bool isSpot1 = u.lowHz == s1.lowHz && u.highHz == s1.highHz && (u.panOn ? u.panLo : -1.0) == s1.panLo && (u.panOn ? u.panHi : 1.0) == s1.panHi;
-                        const bool rowsBack = !ip->guideCard()->IsShown() && ip->lowField()->IsShownOnScreen() && !ip->guiding();
+                        // round 12: the status card stays (it is always shown); the Hz rows are in Refine (closed)
+                        const bool rowsBack = ip->guideCard()->IsShownOnScreen() && !ip->guiding() && (ip->refineOpen() || !ip->lowField()->IsShownOnScreen());
                         const int mapW1 = mv->GetSize().x, panelH1 = ip->GetSize().y;
                         std::snprintf(buf, sizeof buf, "card shown %d (Hz row hidden), a preset lit %d; Use box 1 clicked %d -> spot 1 %d, rows back %d; map width %d -> %d, panel height %d -> %d",
                                       int(cardShown), int(presetLit), int(clicked), int(isSpot1), int(rowsBack), mapW0, mapW1, panelH0, panelH1);
@@ -1500,6 +1502,67 @@ void SelfTest(CliContext& c)
             ip->applyPreset("rhythm");
             t.check(!ip->params().panOn && ip->matchingPreset() == "rhythm", "a preset on the map: the whole stereo width, the preset's band");
             ip->setSnap(snapWas);
+            // round 12 ("iso-refine"): the Refine group holds every control but the card, Step back and the separation control;
+            // its button opens and closes it; nothing is lost
+            {
+                const bool was = ip->refineOpen();
+                auto press = [&] {
+                    ui::Button* b = ip->refineButton();
+                    wxCommandEvent ev(wxEVT_BUTTON, b->GetId());
+                    ev.SetEventObject(b);
+                    b->ProcessWindowEvent(ev);
+                    pp->Layout();
+                    wxTheApp->Yield(true);
+                };
+                if (was) press();
+                int closedRefineShown = 0, closedVisible = 0, openRefine = 0, openHidden = 0;
+                for (const auto& [w, place] : ip->controlPlaces()) {
+                    closedRefineShown += place == "refine";
+                    closedVisible += place == "visible";
+                }
+                press();
+                std::string hiddenNames;
+                for (const auto& [w, place] : ip->controlPlaces()) {
+                    openRefine += place == "refine";
+                    // the stem switch needs the stems (this part runs without them)
+                    if (place == "hidden" && w != ip->stemSwitch() && w->GetParent() != ip->guideCard()) { ++openHidden; hiddenNames += " " + std::string(w->GetLabel().utf8_string()); }
+                }
+                const bool opened = ip->refineOpen() && ip->lowField()->IsShownOnScreen() && ip->fullerSwitch()->IsShownOnScreen();
+                press();
+                const bool closedAgain = !ip->refineOpen() && !ip->lowField()->IsShownOnScreen();
+                if (was) press();
+                std::snprintf(buf, sizeof buf, "closed: %d inside Refine shown, %d outside it; open %d (%d hidden:%s); closed again %d", closedRefineShown,
+                              closedVisible, openRefine, openHidden, hiddenNames.c_str(), int(closedAgain));
+                t.check(closedRefineShown == 0 && closedVisible <= 4 && opened && openRefine >= 20 && openHidden == 0 && closedAgain,
+                        "Refine: collapsed, everything but the card is inside it, its button opens and closes it", buf);
+            }
+            {   // the no-stem range: shown for the settings it was made for, never "-0", none with Fuller tone
+                double lo = 0, hi = 0;
+                {
+                    const Params q = ip->params();
+                    lo = q.lowHz;
+                    hi = q.highHz;
+                }
+                const GainGuess g = ip->noStemGuess();
+                const wxString tx = ip->guessText(g, 0);
+                Params f = ip->params();
+                f.fuller = true;
+                ip->setParams(f, false);
+                const bool off = !ip->guessSettingsOk() && ip->guessText(ip->noStemGuess(), 0).StartsWith("No range");
+                f.fuller = false;
+                ip->setParams(f, false);
+                const bool sane = g.ok && g.loDb <= g.estDb + 30 && g.hiDb >= g.loDb && (g.useful ? tx.Contains(" dB") : tx.Contains("guess")) &&
+                                  !tx.Contains("-0 ") && !tx.Contains("+0 ");
+                std::snprintf(buf, sizeof buf, "box %.0f-%.0f Hz: '%s' (estimate %+.1f, range %+.1f .. %+.1f); with Fuller tone no range %d", lo, hi,
+                              tx.utf8_string().c_str(), g.estDb, g.loDb, g.hiDb, int(off));
+                t.check(sane && off, "no-stem readout: a calibrated range of the gain (or no number), only for the settings it was made for", buf);
+            }
+            {   // the separation's time left, as the control writes it
+                const bool fmt = IsolatePanel::FormatTimeLeft(360) == "about 6 min left" && IsolatePanel::FormatTimeLeft(100) == "about 1 min 40 s left" &&
+                                 IsolatePanel::FormatTimeLeft(120) == "about 2 min left" && IsolatePanel::FormatTimeLeft(31) == "about 30 s left" &&
+                                 IsolatePanel::FormatTimeLeft(4) == "almost done";
+                t.check(fmt, "separation progress: the time left reads 'about 6 min left', 'about 1 min 40 s left', 'about 30 s left'");
+            }
         }
         ip->setIgnoreStems(false);
         pp->showIsolate(false);
@@ -1700,6 +1763,13 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-listen-spot", "hear just the spot HZ@PAN of the map (as the right button held there)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-spot", "click the solo map's numbered spot N (1 = the best guess): it becomes the region", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-separate", "round 10: click the separation control shown now (starts the song's separation, or shows the Stems tab without the model)");
+    p.AddLongOption("isolate-refine", "round 12: the Refine group: open | closed (set as a click would, kept in the settings) | click (press its button)",
+                    wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-cancel-after", "round 12: press the status card's Cancel this many seconds after the separation started (with --exit-after)",
+                    wxCMD_LINE_VAL_STRING);
+    p.AddLongSwitch("isolate-card-step-back", "round 12: click the status card's Step back (exit 3 when it is not shown)");
+    p.AddLongOption("isolate-click", "round 12: click panel controls by their report name through their handlers, in order: \"Fuller tone,Mute it,...\"",
+                    wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-live-report", "round 10: rewrite a JSON file with the panel's live state every 200 ms (real-input checks)", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("isolate-guide-use", "round 9: press the guidance card's Use box 1 / Keep box 1 (spot 1 becomes the region, the guidance ends)");
     p.AddLongOption("isolate-guide-auto", "round 9 iteration 4: on (default) = box 1 is put on as soon as the map has it on a fresh load; off = wait for Use box 1",
@@ -1710,6 +1780,8 @@ void Register(wxCmdLineParser& p)
     p.AddLongOption("isolate-drag-test", "latency of map changes during playback: region | stereo | removed | spot", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-drag-wav", "with --isolate-drag-test: write what the paced callbacks played (float WAV)", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("isolate-share-dump", "dev: write the learned guitar share (and its features) of seconds A:B as raw float32: \"A:B=file\"",
+                    wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("isolate-box-features", "round 12, dev: for every \"LO HI PL PH\" line of a file, the no-stem range and its features (JSON): \"in=out\"",
                     wxCMD_LINE_VAL_STRING);
 }
 
@@ -1847,6 +1919,45 @@ std::string StemJson(CliContext& c, IsolatePanel* ip)
            ", \"line\": " + JsonStr(ip->separationLine(0)) + "}";
 }
 
+// Round 12 ("iso-refine"): the Refine group (open, and where every control of the panel is: "visible" outside Refine, "refine"
+// inside it, "hidden"), the no-stem readout's range for the current region, the separation's progress control.
+std::string RefineJson(CliContext& c, IsolatePanel* ip)
+{
+    std::string places = "[";
+    int visible = 0;
+    bool first = true;
+    for (const auto& [w, place] : ip->controlPlaces()) {
+        const wxString label = wxString::FromUTF8(ip->controlName(w));
+        places += std::string(first ? "" : ", ") + "{\"label\": " + JsonStr(label) + ", \"shownLabel\": " + JsonStr(w->GetLabel()) + ", \"place\": \"" + place +
+                  "\", \"rect\": " + WinRect(c, w) + "}";
+        first = false;
+        if (place == "visible") ++visible;
+    }
+    places += "]";
+    return "{\"open\": " + std::string(ip->refineOpen() ? "true" : "false") + ", \"button\": " + WinRect(c, ip->refineButton()) +
+           ", \"visibleControls\": " + std::to_string(visible) + ", \"controls\": " + places + "}";
+}
+std::string RangeJson(IsolatePanel* ip)
+{
+    const GainGuess g = ip->noStemGuess();
+    char b[512];
+    std::snprintf(b, sizeof b, "{\"shown\": %s, \"ok\": %s, \"useful\": %s, \"settingsOk\": %s, \"spot\": %s, \"outside\": %s, \"estDb\": %.4f, "
+                  "\"loDb\": %.4f, \"hiDb\": %.4f, \"shownLo\": %d, \"shownHi\": %d, \"widthDb\": %.1f, \"text\": ",
+                  g.ok && g.useful && ip->guessSettingsOk() ? "true" : "false", g.ok ? "true" : "false", g.useful ? "true" : "false",
+                  ip->guessSettingsOk() ? "true" : "false", g.spot ? "true" : "false", g.outside ? "true" : "false", g.estDb, g.loDb, g.hiDb,
+                  g.shownLo, g.shownHi, g.widthDb);
+    return std::string(b) + JsonStr(ip->guessText(g, 0)) + "}";
+}
+std::string ProgressJson(CliContext& c, IsolatePanel* ip)
+{
+    wxWindow* pc = ip->separationProgressControl();
+    char b[256];
+    std::snprintf(b, sizeof b, "{\"separating\": %s, \"progress\": %.4f, \"etaSec\": %.2f, ", ip->separating() ? "true" : "false",
+                  ip->separationProgress(), ip->separationEtaSeconds());
+    return std::string(b) + "\"label\": " + JsonStr(ip->separationLabel(0)) + ", \"control\": " + WinRect(c, pc) +
+           ", \"cancelButton\": " + WinRect(c, ip->cancelSeparationButton()) + ", \"stepBackButton\": " + WinRect(c, ip->stepBackButton()) + "}";
+}
+
 // Round 10: every text the Isolate panel shows now (the map's painted texts, the card's lines, the labels of the shown controls)
 // and every tool tip of a shown control, for the audit that nothing claims the guitar's tone is kept from the mix-only estimate.
 std::string TextsJson(IsolatePanel* ip)
@@ -1926,6 +2037,10 @@ std::string PanelFitJson(CliContext& c, IsolatePanel* ip)
         }
     };
     walk(ip);
+    if (ip->IsShownOnScreen() && ip->GetParent()) {   // round 12: the panel itself inside the Practice tab (an open Refine group grows it)
+        const wxRect par(ip->GetParent()->GetScreenPosition(), ip->GetParent()->GetClientSize());
+        if (!par.Contains(wxRect(ip->GetScreenPosition(), ip->GetSize()))) clipped.push_back("the Isolate panel itself");
+    }
     auto arr = [](const std::vector<std::string>& v) {
         std::string o = "[";
         for (size_t i = 0; i < v.size(); ++i) o += (i ? ", " : "") + JsonStr(wxString::FromUTF8(v[i]));
@@ -1951,7 +2066,8 @@ void Apply(CliContext& c)
         bool isoFlag = c.has("screenshot");
         for (const char* f : {"isolate", "isolate-panel", "isolate-preset", "isolate-stem", "isolate-region", "isolate-map", "isolate-map-dump", "isolate-spot",
                               "isolate-report", "isolate-selftest", "isolate-apply", "isolate-batch", "isolate-live-report", "isolate-separate", "isolate-guide-use",
-                              "isolate-map-drag", "isolate-map-shot", "isolate-map-big", "isolate-fit", "isolate-map-keys", "isolate-map-widen"})
+                              "isolate-map-drag", "isolate-map-shot", "isolate-map-big", "isolate-fit", "isolate-map-keys", "isolate-map-widen",
+                              "isolate-box-features", "isolate-refine", "isolate-card-step-back"})
             isoFlag = isoFlag || c.has(f);
         const auto t0 = std::chrono::steady_clock::now();
         while (isoFlag && ip->stemsPending() && std::chrono::steady_clock::now() - t0 < std::chrono::seconds(30)) {
@@ -1970,12 +2086,14 @@ void Apply(CliContext& c)
             LoopControls* lc = pp->loopControls();
             const wxRect wr = frame.GetScreenRect();
             const wxPoint co = frame.ClientToScreen(wxPoint(0, 0));
-            char b[320];
+            char b[400];
+            auto& eng = AppContext::Get().engine();
             std::snprintf(b, sizeof b, "\"loop\": {\"has\": %s, \"a\": %lld, \"b\": %lld, \"on\": %s}, \"window\": [%d, %d, %d, %d], \"client\": [%d, %d], "
-                          "\"track\": \"%s\"",
+                          "\"track\": \"%s\", \"playing\": %s, \"posSec\": %.3f",
                           lc && lc->hasRegion() ? "true" : "false", lc ? (long long)lc->loopA() : -1LL, lc ? (long long)lc->loopB() : -1LL,
                           lc && lc->enabled() ? "true" : "false", wr.x, wr.y, wr.width, wr.height, co.x, co.y,
-                          AppContext::Get().trackPath().empty() ? "" : "loaded");
+                          AppContext::Get().trackPath().empty() ? "" : "loaded", eng.isPlaying() ? "true" : "false",
+                          FramesToSeconds(eng.position()));
             return std::string(b);
         };
     }
@@ -2282,6 +2400,40 @@ void Apply(CliContext& c)
             Log("isolate-map-dump: %s", out->c_str());
         }
     }
+    if (auto s = c.str("isolate-box-features")) {
+        // round 12 (eval/range_study.py): the no-stem range of each box on this map and the features it is computed from
+        const auto eq = s->find('=');
+        if (eq == std::string::npos) { c.fail("--isolate-box-features: in=out"); return; }
+        if (!pp->isolateShown()) { const Params keep = ip->params(); pp->showIsolate(true); ip->setParams(keep, false); ip->filter().snap(); }
+        auto m = ip->soloMap();
+        if (!m || !m->done) { ip->buildMapNow(); m = ip->soloMap(); }
+        if (!m || !m->done) { c.fail("--isolate-box-features: no map"); return; }
+        std::ifstream in(std::filesystem::u8path(s->substr(0, eq)));
+        if (!in) { c.fail("--isolate-box-features: cannot read " + s->substr(0, eq)); return; }
+        std::ofstream o(std::filesystem::u8path(s->substr(eq + 1)));
+        o << "{\"source\": \"" << m->source << "\", \"stemView\": " << (m->stemView ? "true" : "false") << ", \"boxes\": [";
+        std::string line;
+        int n = 0;
+        while (std::getline(in, line)) {
+            double lo = 0, hi = 0, pl = -1, ph = 1;
+            if (std::sscanf(line.c_str(), "%lf %lf %lf %lf", &lo, &hi, &pl, &ph) != 4) continue;
+            double f[kGuessFeatures] = {};
+            const bool okf = BoxGuessFeatures(*m, lo, hi, pl, ph, f);
+            const GainGuess g = NoStemGainGuess(*m, lo, hi, pl, ph);
+            char b[256];
+            std::snprintf(b, sizeof b, "%s\n {\"box\": [%.4f, %.4f, %.4f, %.4f], \"ok\": %s, \"f\": [", n ? "," : "", lo, hi, pl, ph, okf ? "true" : "false");
+            o << b;
+            for (int i = 0; i < kGuessFeatures; ++i) { std::snprintf(b, sizeof b, "%s%.6f", i ? ", " : "", f[i]); o << b; }
+            std::snprintf(b, sizeof b, "], \"guess\": {\"ok\": %s, \"useful\": %s, \"spot\": %s, \"outside\": %s, \"estDb\": %.4f, \"loDb\": %.4f, \"hiDb\": %.4f, "
+                          "\"shownLo\": %d, \"shownHi\": %d}}",
+                          g.ok ? "true" : "false", g.useful ? "true" : "false", g.spot ? "true" : "false", g.outside ? "true" : "false", g.estDb, g.loDb,
+                          g.hiDb, g.shownLo, g.shownHi);
+            o << b;
+            ++n;
+        }
+        o << "\n]}\n";
+        Log("isolate-box-features: %d boxes", n);
+    }
     if (c.has("isolate-map-background")) {
         if (!pp->isolateShown()) { const Params keep = ip->params(); pp->showIsolate(true); ip->setParams(keep, false); ip->filter().snap(); }
         ip->setView(IsolatePanel::View::Map);
@@ -2309,6 +2461,21 @@ void Apply(CliContext& c)
         Log("isolate-guide-use: region %s - %s, stereo %s", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
             q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width");
     }
+    if (auto s = c.str("isolate-refine")) {   // round 12: the Refine group
+        if (*s != "open" && *s != "closed" && *s != "click") { c.fail("--isolate-refine: open | closed | click"); return; }
+        if (!pp->isolateShown()) { const Params keep = ip->params(); pp->showIsolate(true); ip->setParams(keep, false); ip->filter().snap(); }
+        if (*s == "click") {
+            ui::Button* b = ip->refineButton();
+            wxCommandEvent ev(wxEVT_BUTTON, b->GetId());
+            ev.SetEventObject(b);
+            b->ProcessWindowEvent(ev);
+        } else if ((*s == "open") != ip->refineOpen()) {
+            ip->setRefineOpen(*s == "open");
+        }
+        pp->Layout();
+        wxTheApp->Yield(true);
+        Log("isolate-refine: %s", ip->refineOpen() ? "open" : "closed");
+    }
     if (c.has("isolate-separate")) {   // round 10: a click on the separation control shown now
         pp->Layout();
         wxTheApp->Yield(true);
@@ -2318,6 +2485,24 @@ void Apply(CliContext& c)
         ev.SetEventObject(b);
         b->ProcessWindowEvent(ev);
         Log("isolate-separate: clicked '%s'", b->GetLabel().utf8_string().c_str());
+    }
+    if (c.has("isolate-cancel-after")) {   // round 12: the card's Cancel, through its button's handler, N s after the separation started
+        const double sec = c.number("isolate-cancel-after").value_or(-1);
+        if (sec < 0) { c.fail("--isolate-cancel-after: seconds"); return; }
+        auto* t = new wxTimer();
+        t->Bind(wxEVT_TIMER, [ip, t](wxTimerEvent&) {
+            ui::Button* b = ip->cancelSeparationButton();
+            if (b && b->IsShownOnScreen()) {
+                wxCommandEvent ev(wxEVT_BUTTON, b->GetId());
+                ev.SetEventObject(b);
+                b->ProcessWindowEvent(ev);
+                Log("isolate-cancel-after: clicked Cancel");
+            } else {
+                Log("isolate-cancel-after: no Cancel shown (not separating)");
+            }
+            t->Stop();
+        });
+        t->StartOnce(int(sec * 1000));
     }
     if (auto s = c.str("isolate-map-drag")) {
         for (const auto& item : Split(*s, ",")) {
@@ -2407,6 +2592,59 @@ void Apply(CliContext& c)
         const Params q = ip->params();
         Log("isolate-%s: %s; region %s - %s, stereo %s", back ? "step-back" : "keep-wider", clicked ? "clicked the callout's button" : "no callout shown (key / call)",
             FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(), q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width");
+    }
+    if (auto s = c.str("isolate-click")) {   // round 12: any control by its report name (RefineJson), through its own handler
+        for (const auto& item : Split(*s, ",")) {
+            const std::string want = Trim(item);
+            wxWindow* hit = nullptr;
+            for (const auto& [w, place] : ip->controlPlaces())
+                if (ip->controlName(w) == want) hit = w;
+            if (!hit) { c.fail("--isolate-click: no control named '" + want + "'"); return; }
+            if (auto* sw = dynamic_cast<ui::Switch*>(hit)) {
+                wxCommandEvent ev(wxEVT_CHECKBOX, sw->GetId());
+                const bool now = sw == ip->onSwitch() ? ip->isOn() : sw->GetValue();   // the On switch: the state it stands for
+                ev.SetInt(now ? 0 : 1);
+                ev.SetEventObject(sw);
+                sw->SetValue(!now);
+                sw->ProcessWindowEvent(ev);
+            } else if (auto* sl = dynamic_cast<ui::Slider*>(hit)) {
+                wxCommandEvent ev(wxEVT_SLIDER, sl->GetId());
+                ev.SetInt(sl->GetValue() == -40 ? -20 : -40);
+                ev.SetEventObject(sl);
+                sl->ProcessWindowEvent(ev);
+            } else if (auto* sg = dynamic_cast<ui::Segmented*>(hit)) {
+                wxCommandEvent ev(wxEVT_RADIOBUTTON, sg->GetId());
+                ev.SetInt(sg->GetSelection() == 0 ? 1 : 0);
+                ev.SetEventObject(sg);
+                sg->ProcessWindowEvent(ev);
+            } else {
+                wxCommandEvent ev(wxEVT_BUTTON, hit->GetId());
+                ev.SetEventObject(hit);
+                hit->ProcessWindowEvent(ev);
+            }
+            wxTheApp->Yield(true);
+            const Params q = ip->params();
+            Log("isolate-click: '%s' -> on %d, band %s - %s, pan %s, rest %.0f%s, fuller %d, harmonics %d, removed %d, stemMask %d, louder %d, bigMap %d, "
+                "view %s, snap %d, refine %d", want.c_str(), int(q.on), FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
+                q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full", q.amountDb, q.mute ? " (muted)" : "", int(q.fuller),
+                int(q.harmonics), int(q.removed), int(q.stemMask), int(ip->louder()), int(ip->bigMap()),
+                ip->view() == IsolatePanel::View::Map ? "map" : "spectrum", int(ip->snap()), int(ip->refineOpen()));
+        }
+        ip->filter().snap();
+    }
+    if (c.has("isolate-card-step-back")) {   // round 12: the status card's Step back, through its button's handler
+        pp->Layout();
+        wxTheApp->Yield(true);
+        if (ip->guideCard()) { ip->guideCard()->Refresh(false); ip->guideCard()->Update(); }
+        ui::Button* b = ip->stepBackButton();
+        if (!b || !b->IsShownOnScreen()) { c.fail("--isolate-card-step-back: the card shows no Step back"); return; }
+        wxCommandEvent ev(wxEVT_BUTTON, b->GetId());
+        ev.SetEventObject(b);
+        b->ProcessWindowEvent(ev);
+        ip->filter().snap();
+        const Params q = ip->params();
+        Log("isolate-card-step-back: region %s - %s, stereo %s", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(),
+            q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width");
     }
     if (auto s = c.str("isolate-removed")) {
         if (*s != "on" && *s != "off") { c.fail("--isolate-removed: on | off"); return; }
@@ -2501,6 +2739,7 @@ void Apply(CliContext& c)
           << ",\n  \"layout\": " << MapLayoutJson(c, ip)
           << ",\n  \"guide\": " << GuideJson(c, ip) << ",\n  \"stepBack\": " << StepBackJson(ip) << ",\n  \"panelFit\": " << PanelFitJson(c, ip)
           << ",\n  \"regionEstimate\": " << RegionEstimateJson(ip) << ",\n  \"stem\": " << StemJson(c, ip) << ",\n  \"texts\": " << TextsJson(ip)
+          << ",\n  \"refine\": " << RefineJson(c, ip) << ",\n  \"noStemRange\": " << RangeJson(ip) << ",\n  \"separation\": " << ProgressJson(c, ip)
           << ",\n  \"snap\": " << (ip->snap() ? "true" : "false") << ",\n  \"band\": \"" << ip->bandSummary() << "\",\n  \"notesInBand\": \""
           << ip->notesSummary() << "\"";
         const FitResult& r = ip->lastFit();

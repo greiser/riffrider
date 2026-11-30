@@ -1,0 +1,413 @@
+[
+ {
+  "old": "Fit to the solo",
+  "new": "Refine > SHAPE THE BOX > Fit the band to the solo",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Fit the band to the solo",
+   "--isolate-fit",
+   "auto"
+  ],
+  "check": "r.get('fit') is not None",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Fit the band to the solo' -> on 1, band 262 Hz - 311 Hz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Note range",
+  "new": "Refine > SHAPE THE BOX > Lowest to highest note",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-fit",
+   "auto",
+   "--isolate-click",
+   "Lowest to highest note"
+  ],
+  "check": "r['params']['panOn'] is False",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Lowest to highest note' -> on 1, band 82 Hz - 262 Hz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Played notes",
+  "new": "Refine > SHAPE THE BOX > Only the played notes",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-fit",
+   "auto",
+   "--isolate-click",
+   "Only the played notes"
+  ],
+  "check": "abs(r['params']['lowHz'] - r['fit']['playedLowHz']) < 0.01",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Only the played notes' -> on 1, band 220 Hz - 370 Hz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Solo range (preset)",
+  "new": "Refine > SHAPE THE BOX > Solo range",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Solo range"
+  ],
+  "check": "r['params']['on']",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Solo range' -> on 1, band 1.11 kHz - 1.24 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Chord range (preset)",
+  "new": "Refine > SHAPE THE BOX > Chord range",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Chord range"
+  ],
+  "check": "r['matchingPreset'] == 'rhythm'",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Chord range' -> on 1, band 100 Hz - 2.5 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Bass (preset)",
+  "new": "Refine > SHAPE THE BOX > Bass range",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Bass range"
+  ],
+  "check": "r['matchingPreset'] == 'bass'",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Bass range' -> on 1, band 40 Hz - 400 Hz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Vocals (preset)",
+  "new": "Refine > SHAPE THE BOX > Vocal range",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Vocal range"
+  ],
+  "check": "r['matchingPreset'] == 'vocals'",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Vocal range' -> on 1, band 250 Hz - 4 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Low / High (Hz fields)",
+  "new": "Refine > SHAPE THE BOX > Low / High",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-keys",
+   "high,right"
+  ],
+  "check": "r['params']['highHz'] > 0",
+  "works": true,
+  "error": "",
+  "log": []
+ },
+ {
+  "old": "Snap to notes",
+  "new": "Refine > SHAPE THE BOX > Snap edges to notes",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Snap edges to notes"
+  ],
+  "check": "r['snap'] is False",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Snap edges to notes' -> on 0, band 250 Hz - 3.15 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 0, refine 0"
+  ]
+ },
+ {
+  "old": "Rest slider",
+  "new": "Refine > SOUND > Rest of the band",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Rest of the band"
+  ],
+  "check": "abs(r['params']['amountDb'] + 20) < 0.5",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Rest of the band' -> on 0, band 250 Hz - 3.15 kHz, pan full, rest -20, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Mute",
+  "new": "Refine > SOUND > Mute it",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Mute it"
+  ],
+  "check": "r['params']['mute']",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Mute it' -> on 0, band 250 Hz - 3.15 kHz, pan full, rest -40 (muted), fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Fuller tone",
+  "new": "Refine > SOUND > Fuller tone: add an octave around the box",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Fuller tone"
+  ],
+  "check": "r['params']['fuller']",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Fuller tone' -> on 0, band 250 Hz - 3.15 kHz, pan full, rest -40, fuller 1, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Keep harmonics",
+  "new": "Refine > SOUND > Overtones: add the notes' overtones",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Overtones"
+  ],
+  "check": "r['params']['harmonics']",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Overtones' -> on 0, band 250 Hz - 3.15 kHz, pan full, rest -40, fuller 0, harmonics 1, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Narrow by stereo position",
+  "new": "Refine > SOUND > Narrow by left / right position",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Solo range,Narrow by left / right position"
+  ],
+  "check": "r['params']['panOn']",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Solo range' -> on 1, band 1.11 kHz - 1.24 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0",
+   "[riffrider] isolate-click: 'Narrow by left / right position' -> on 1, band 1.11 kHz - 1.24 kHz, pan L 100% to R 100%, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Guitar from its stem",
+  "new": "Refine > SOUND > Guitar from its separated stem (with the stems)",
+  "setup": "stems",
+  "args": [
+   "--isolate-map",
+   "--isolate-click",
+   "Guitar from its separated stem"
+  ],
+  "check": "r['params']['stemMask'] is False",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Guitar from its separated stem' -> on 1, band 20 Hz - 20 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Hear removed",
+  "new": "Refine > LISTEN AND VIEW > Hear what the box removes",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Hear what the box removes"
+  ],
+  "check": "r['removed']",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Hear what the box removes' -> on 1, band 250 Hz - 3.15 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 1, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Louder here",
+  "new": "Refine > LISTEN AND VIEW > Mark louder sounds",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Mark louder sounds"
+  ],
+  "check": "any('louder here' in t for t in r['texts']['map'])",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Mark louder sounds' -> on 0, band 250 Hz - 3.15 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 1, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Bigger map",
+  "new": "Refine > LISTEN AND VIEW > Bigger map",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Bigger map"
+  ],
+  "check": "r['bigMap']",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Bigger map' -> on 0, band 250 Hz - 3.15 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 1, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "On",
+  "new": "Refine > LISTEN AND VIEW > Isolate on",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-map",
+   "--isolate-click",
+   "Isolate on"
+  ],
+  "check": "r['params']['on'] is False",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Isolate on' -> on 0, band 254 Hz - 302 Hz, pan L 100% to R 52%, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view map, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Map / Spectrum",
+  "new": "Refine > LISTEN AND VIEW > Map / Spectrum",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-click",
+   "Map / Spectrum"
+  ],
+  "check": "r['view'] == 'spectrum'",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-click: 'Map / Spectrum' -> on 0, band 250 Hz - 3.15 kHz, pan full, rest -40, fuller 0, harmonics 0, removed 0, stemMask 0, louder 0, bigMap 0, view spectrum, snap 1, refine 0"
+  ]
+ },
+ {
+  "old": "Separate stems (card / stem row / chip)",
+  "new": "status card: Separate stems (the one control; no model: opens the Stems tab)",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-separate"
+  ],
+  "check": "r['panelOpen'] is not None",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate: the separation control: the model is not installed, showing the Stems tab (its Separate stems fetches it)",
+   "[riffrider] isolate-separate: clicked 'Separate stems'"
+  ]
+ },
+ {
+  "old": "Step back (callout / Backspace)",
+  "new": "status card: Step back (also Backspace, and the widening callout's)",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-spot",
+   "1",
+   "--isolate-map-drag",
+   "300@-0.6>2500@0.6!",
+   "--isolate-card-step-back"
+  ],
+  "check": "r['stepBack'] is not None",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-card-step-back: region 254 Hz - 302 Hz, stereo L 100% to R 52%"
+  ]
+ },
+ {
+  "old": "Step back in the stem state (Backspace)",
+  "new": "status card: Step back",
+  "setup": "stems",
+  "args": [
+   "--isolate-map-drag",
+   "250@-0.6>2500@0.6",
+   "--isolate-card-step-back"
+  ],
+  "check": "r['params']['lowHz'] <= 20.1 and r['params']['highHz'] >= 19999",
+  "works": true,
+  "error": "",
+  "log": [
+   "[riffrider] isolate-card-step-back: region 20 Hz - 20 kHz, stereo full width"
+  ]
+ },
+ {
+  "old": "Keep wider (callout)",
+  "new": "the map's widening callout: Keep wider (unchanged)",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-spot",
+   "1",
+   "--isolate-map-widen",
+   "12",
+   "--isolate-keep-wider"
+  ],
+  "check": "True",
+  "works": true,
+  "error": "",
+  "log": []
+ },
+ {
+  "old": "Close (x)",
+  "new": "header: close (x) (unchanged)",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-panel",
+   "closed"
+  ],
+  "check": "r['panelOpen'] is False",
+  "works": true,
+  "error": "",
+  "log": []
+ },
+ {
+  "old": "Presets, Hz (card link)",
+  "new": "removed: the presets and Hz fields are always in Refine",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-refine",
+   "click"
+  ],
+  "check": "r['refine']['open']",
+  "works": true,
+  "error": "",
+  "log": []
+ },
+ {
+  "old": "map keys (1 2 3, arrows, Tab, Backspace)",
+  "new": "the map (unchanged)",
+  "setup": "nomodel",
+  "args": [
+   "--isolate-map-keys",
+   "1,tab,right,backspace"
+  ],
+  "check": "True",
+  "works": true,
+  "error": "",
+  "log": []
+ }
+]

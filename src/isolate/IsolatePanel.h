@@ -233,7 +233,33 @@ public:
     bool startStemSeparation();                       // the separation control (one click): start it here, or show the Stems tab
     wxString separationLine(int form) const;          // the one line about it (form 0 = long .. 2 = shortest)
     ui::Button* separateButton() const;               // the separation control shown now (card, stem row or chip), null = none
-    std::vector<ui::Button*> separateButtons() const; // all three (one shown at a time)
+    std::vector<ui::Button*> separateButtons() const; // round 12: the status card's only (the one control)
+    // Round 12 ("iso-refine"): while separating, the card's control reads "Separating stems 42% · about 6 min left": the time
+    // left from the MEASURED progress rate of this run (the time per finished chunk so far), "estimating..." until the first
+    // few percent; the Cancel button beside it stops the separation (nothing is left in the cache, the no-stem state again).
+    double separationEtaSeconds() const;              // < 0 = still estimating (or not separating)
+    wxString separationLabel(int form = 0) const;     // the control's text while separating (form 0 = long .. 2 = shortest)
+    static wxString FormatTimeLeft(double seconds);   // "about 6 min left", "about 1 min 40 s left", "about 30 s left"
+    ui::Button* cancelSeparationButton() const;       // the card's Cancel (shown while separating), null = none
+    bool cancelStemSeparation();                      // its click
+    wxWindow* separationProgressControl() const;      // the progress control itself (shown while separating)
+    // Round 12: the no-stem readout's calibrated range for the current region (SoloMap.h GainGuess); ok = false in the stem
+    // state, without a map, or with settings it was not calibrated for (guessSettingsOk).
+    GainGuess noStemGuess() const;
+    GainGuess noStemGuessFor(double lowHz, double highHz, double panLo, double panHi) const;
+    bool guessSettingsOk() const;                     // Rest -40 dB (not muted), Fuller tone, Keep harmonics, Hear removed off
+    wxString guessText(const GainGuess& g, int form) const;   // what the readout says (form 0 = long .. 3 = shortest)
+    // Round 12: the Refine group (every control but the status card, the map, Step back and the separation control), collapsed
+    // by default; its open / closed state is kept in the settings store (/isolate/refine).
+    bool refineOpen() const { return m_refineOpen; }
+    void setRefineOpen(bool open);
+    ui::Button* refineButton() const { return m_refineBtn; }
+    // Round 12: Step back in the status card, when it applies (a box to step back to: the box before, or the whole guitar)
+    bool canStepBack() const;
+    ui::Button* stepBackButton() const;
+    // Every control of the panel with where it is now ("visible": outside Refine, "refine": inside it, "hidden"), for the report.
+    std::vector<std::pair<wxWindow*, std::string>> controlPlaces() const;
+    std::string controlName(wxWindow* w) const;      // its name in the report ("Fuller tone", "Separate stems", ...)
     bool stemSwitched() const { return m_stemSwitched; }   // the stems arrived after this song was loaded: switched to them
     double stemSwitchSeconds() const { return m_stemSwitchSec; }   // when (steady clock seconds), 0 = not yet
     // Round 10: a live JSON state report rewritten every 200 ms while the app runs (--isolate-live-report), for checks driven by
@@ -390,6 +416,22 @@ private:
     std::string m_liveLastText;
     void writeLiveReport();
     void syncSeparation();               // the separation controls' labels, the stem row
+    // round 12: the progress clock of this song's running separation (UI timer): when it started, the first and the latest
+    // progress change (the separator reports each finished chunk)
+    struct SepClock { double start = -1, firstT = -1, firstP = 0, lastT = -1, lastP = 0; } m_sepClock;
+    void trackSeparation();
+    bool m_refineOpen = false;
+    ui::Button* m_refineBtn = nullptr;
+    wxSizerItem* m_refineItem = nullptr;
+    wxBoxSizer* m_refineSizer = nullptr;
+    std::vector<ui::Caption*> m_refineHeads;
+    wxSizerItem* m_snapItem = nullptr;
+    wxBoxSizer* m_refineTwo = nullptr;     // SHAPE THE BOX | SOUND (one column when compact)
+    wxSizerItem* m_g2Item = nullptr;
+    wxSizerItem* m_rowBItem = nullptr;     // Isolate on + Map / Spectrum (its own row when compact)
+    wxBoxSizer* m_g3 = nullptr;            // LISTEN AND VIEW: under the map when compact (the column has no room), else in Refine
+    wxBoxSizer* m_leftSizer = nullptr;
+    void syncRefine();
     bool m_wide = false;                // iteration 6: the Bigger map layout (the map across the whole panel)
     wxBoxSizer* m_mainSizer = nullptr;
     wxBoxSizer* m_colSizer = nullptr;
