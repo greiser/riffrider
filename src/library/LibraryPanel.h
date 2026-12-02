@@ -47,6 +47,7 @@ public:
     bool sendKey(int key);                 // the list's key handler (CLI / self-test)
     wxRect collapseButtonRect() const { return m_collapseBtn; }
     wxRect rowRectOf(int i) const { return rowRect(i); }
+    int listTop() const { return headerHeight(); }   // round 13: rows above this are under the header (scrolled)
 
 protected:
     wxSize DoGetBestSize() const override;

@@ -84,6 +84,11 @@ public:
     void tick();     // ~30 Hz UI refresh (playhead, guitar focus strip)
     bool waveShowsGuitar() const { return m_waveGuitar; }
 
+    // Round 13 (startup): the "no song" view (its notice says why a song could not be reopened) and the guitar focus
+    // strip (an in-place area of the startup report).
+    ui::EmptyState* emptyState() const { return m_empty; }
+    wxWindow* focusStrip() const { return m_focusStrip; }
+
     std::function<void()> onOpenRequest;   // empty state's "Open audio file"
     std::function<void()> onShowStems;     // "Split into stems": go to the Stems tab
 

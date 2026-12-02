@@ -76,6 +76,12 @@ if(MSVC)
   # wx.rc embeds the (per-monitor DPI aware) manifest; don't let the linker add another.
   target_link_options(riffrider PRIVATE /MANIFEST:NO)
   set_property(TARGET riffrider PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+  # Round 13 (startup): ONNX Runtime (17 MB, heavy static initialization) loads when stems are first separated, not
+  # before the splash can show.
+  if(ONNXRUNTIME_LIB)
+    target_link_options(riffrider PRIVATE /DELAYLOAD:onnxruntime.dll)
+    target_link_libraries(riffrider PRIVATE delayimp)
+  endif()
 else()
   target_compile_options(riffrider PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()

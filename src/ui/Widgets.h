@@ -112,12 +112,15 @@ private:
 
 class Segmented : public Control {
 public:
-    struct Item { wxString label; Icon icon; wxString badge = {}; Rgb badgeColor = pal::accent; };
+    struct Item { wxString label; Icon icon; wxString badge = {}; Rgb badgeColor = pal::accent; wxString reserve = {}; };
     Segmented(wxWindow* parent, wxWindowID id, std::vector<Item> items);
     int GetSelection() const { return m_sel; }
     void SetSelection(int i);
     // Small status pill after an item's label ("34%", "6"), empty = none. Re-lays out the parent.
     void setBadge(int i, const wxString& badge, Rgb color = pal::accent);
+    // Round 13: item i always keeps room for a badge as wide as `widest` ("8"), so a badge that comes and goes (the stem
+    // count after a song switch or a start) changes nothing else's place; a wider one still re-lays out.
+    void reserveBadge(int i, const wxString& widest);
 
 protected:
     wxSize DoGetBestClientSize() const override;

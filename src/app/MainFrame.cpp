@@ -1,6 +1,7 @@
 #include "app/MainFrame.h"
 #include "app/AppContext.h"
 #include "app/Log.h"
+#include "app/Overlay.h"
 #include "app/PracticePanel.h"
 #include "audio/AudioDecoder.h"
 #include "countin/CountInControls.h"
@@ -19,6 +20,8 @@
 #include "waveform/WaveformPanel.h"
 
 #include <wx/aboutdlg.h>
+#include <wx/app.h>
+#include <wx/time.h>
 #include <wx/config.h>
 #include <wx/dnd.h>
 #include <wx/filedlg.h>
@@ -211,7 +214,12 @@ MainFrame::MainFrame()
         m_recentMenu = new wxMenu;
         file->Insert(1, wxID_ANY, "Open &Recent", m_recentMenu, "Songs you opened lately, most recent first");
         file->Insert(2, ID_AddSongs, "A&dd Songs to the List...", "Add audio files to the song list without opening them");
+        m_menuOpen = true;   // (built now, before the window is shown)
         rebuildRecentMenu();
+        m_menuOpen = false;
+        // Round 13: a change of the recent list while the menus are closed is applied when the File menu opens.
+        Bind(wxEVT_MENU_OPEN, [this](wxMenuEvent& e) { e.Skip(); m_menuOpen = true; if (m_recentDirty) rebuildRecentMenu(); });
+        Bind(wxEVT_MENU_CLOSE, [this](wxMenuEvent& e) { e.Skip(); m_menuOpen = false; });
     }
     syncViewMenu();
     {   // Round 8 focus mode: remembered across restarts
@@ -240,7 +248,43 @@ MainFrame::MainFrame()
 
     Bind(wxEVT_CHAR_HOOK, &MainFrame::onCharHook, this);
     Bind(wxEVT_TIMER, &MainFrame::onTimer, this);
+    // Round 13: the song-switch curtain comes down when the queue is empty and everything is painted.
+    Bind(wxEVT_IDLE, [this](wxIdleEvent& e) {
+        e.Skip();
+        if (!m_liftPending) return;
+        overlay::PaintNow(this);
+        // ... and the new song's stems looked up (the guitar focus strip takes its form from that: the toggle or the
+        // "Split into stems" button), a few ms on a worker thread
+        const bool lookup = m_stems && m_stems->phase() == StemsPanel::Phase::Hashing;
+        if ((lookup || ++m_liftIdles < 2) && wxGetLocalTimeMillis().GetValue() < m_liftDeadlineMs) {   // one more pass: what the
+            if (lookup) wxMilliSleep(2);                                                                   // first one queued
+            e.RequestMore();
+            return;
+        }
+        refreshNow();   // what the 30 Hz refresh would change next (badges, strip), before the curtain goes
+        if (m_library) m_library->syncCurrent();
+        overlay::PaintNow(this);
+        m_liftPending = false;
+        const wxString title = m_heldTitle;
+        m_heldTitle.clear();
+        overlay::Lift(this);
+        if (!title.empty() && GetTitle() != title) SetTitle(title);   // the same composed frame as the curtain going
+    });
     m_timer.Start(33);
+}
+
+void MainFrame::refreshNow()
+{
+    wxTimerEvent e(m_timer);
+    onTimer(e);
+}
+
+void MainFrame::liftCurtainWhenIdle()
+{
+    if (!overlay::Covered()) return;
+    m_liftPending = true;
+    m_liftIdles = 0;
+    m_liftDeadlineMs = wxGetLocalTimeMillis().GetValue() + 2000;
 }
 
 MainFrame::~MainFrame()
@@ -412,6 +456,13 @@ void MainFrame::syncViewMenu()
 void MainFrame::rebuildRecentMenu()
 {
     if (!m_recentMenu || !m_library) return;
+    // Round 13: only when the list changed (changing a menu of the menu bar redraws the whole bar: on every song list
+    // notice that was a visible flicker of the menu bar, e.g. on every song switch); a change while the menus are
+    // closed waits for the File menu to open.
+    if (m_library->recent() == m_recentBuilt) return;
+    if (!m_menuOpen) { m_recentDirty = true; return; }
+    m_recentDirty = false;
+    m_recentBuilt = m_library->recent();
     while (m_recentMenu->GetMenuItemCount() > 0) m_recentMenu->Destroy(m_recentMenu->FindItemByPosition(0));
     const auto& rec = m_library->recent();
     if (rec.empty()) m_recentMenu->Append(ID_NoRecent, "No recent songs")->Enable(false);
@@ -611,7 +662,10 @@ void MainFrame::updateSongInfo()
         meta = wxString::Format(wxString::FromUTF8("Song %d of %zu  \xC2\xB7  "), m_library->current() + 1, m_library->songs().size()) + meta;
     m_top->setSong(edited ? name + " *" : name, meta);
     const wxString title = (edited ? "*" : "") + (app.trackPath().empty() ? wxString("Untitled") : fn.GetFullName()) + " - RiffRider";
-    if (GetTitle() != title) SetTitle(title);
+    // Round 13: under the song-switch curtain the title bar (not covered: the system draws it) keeps the old song's
+    // name until the curtain comes down with the new song.
+    if (overlay::Covered()) m_heldTitle = title;
+    else if (GetTitle() != title) SetTitle(title);
 }
 
 bool MainFrame::selectTab(const wxString& name)

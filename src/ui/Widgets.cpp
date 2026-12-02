@@ -393,7 +393,9 @@ void Segmented::setBadge(int i, const wxString& badge, Rgb color)
     Item& it = m_items[size_t(i)];
     if (it.badge == badge && it.badgeColor.r == color.r && it.badgeColor.g == color.g && it.badgeColor.b == color.b)
         return;
-    const bool resize = it.badge.empty() != badge.empty() || it.badge.length() != badge.length();
+    auto width = [&](const wxString& b) { return b.empty() ? 0 : TextExtent(Font(Type::Caption), b).x + FromDIP(18); };
+    const int reserved = width(it.reserve);
+    const bool resize = std::max(width(it.badge), reserved) != std::max(width(badge), reserved);
     it.badge = badge;
     it.badgeColor = color;
     if (resize) {
@@ -405,6 +407,17 @@ void Segmented::setBadge(int i, const wxString& badge, Rgb color)
     Refresh();
 }
 
+void Segmented::reserveBadge(int i, const wxString& widest)
+{
+    if (i < 0 || i >= int(m_items.size()) || m_items[size_t(i)].reserve == widest) return;
+    m_items[size_t(i)].reserve = widest;
+    m_widths.clear();
+    InvalidateBestSize();
+    SetMinSize(GetBestSize());
+    if (GetParent()) GetParent()->Layout();
+    Refresh();
+}
+
 wxSize Segmented::DoGetBestClientSize() const
 {
     auto& widths = const_cast<std::vector<int>&>(m_widths);
@@ -412,7 +425,9 @@ wxSize Segmented::DoGetBestClientSize() const
     int w = FromDIP(4);
     for (const auto& it : m_items) {
         int iw = TextExtent(GetFont(), it.label).x + FromDIP(28) + (it.icon != Icon::None ? FromDIP(22) : 0);
-        if (!it.badge.empty()) iw += TextExtent(Font(Type::Caption), it.badge).x + FromDIP(18);
+        const int bw = it.badge.empty() ? 0 : TextExtent(Font(Type::Caption), it.badge).x + FromDIP(18);
+        const int rw = it.reserve.empty() ? 0 : TextExtent(Font(Type::Caption), it.reserve).x + FromDIP(18);
+        iw += std::max(bw, rw);
         widths.push_back(iw);
         w += iw;
     }

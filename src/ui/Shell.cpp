@@ -242,6 +242,7 @@ TopBar::TopBar(wxWindow* parent) : wxPanel(parent)
 
     m_tabs = new Segmented(this, wxID_ANY, {{"Practice", Icon::Wave}, {"Stems", Icon::Sliders}});
     m_tabs->SetToolTip("Switch view (Ctrl+1 / Ctrl+2)");
+    m_tabs->reserveBadge(1, "8");   // round 13: the stem count comes and goes without moving the song badge
     m_song = new SongBadge(this);
     m_keys = new Button(this, wxID_ANY, "", Icon::Keyboard, Button::Kind::Ghost);
     m_keys->SetToolTip("Keyboard shortcuts (F1 or ?)");
@@ -285,6 +286,7 @@ void TopBar::insertAction(wxWindow* w)
 }
 wxString TopBar::songTitle() const { return m_song->title(); }
 wxWindow* TopBar::songBadge() const { return m_song; }
+wxWindow* TopBar::tabSwitcher() const { return m_tabs; }
 void TopBar::flashSong() { m_song->flash(); }
 void TopBar::setTab(int index) { m_tabs->SetSelection(index); }
 int TopBar::tab() const { return m_tabs->GetSelection(); }
@@ -543,11 +545,21 @@ void EmptyState::layoutChildren()
     const int zw = std::min(sz.x - FromDIP(64), FromDIP(880));
     const int zh = FromDIP(300);
     const int featH = FromDIP(112);
-    const int total = zh + FromDIP(20) + featH + FromDIP(44);
-    const int top = std::max(FromDIP(24), (sz.y - total) / 2);
+    const int noticeH = m_noticeTitle.empty() ? 0 : FromDIP(72);
+    const int total = noticeH + zh + FromDIP(20) + featH + FromDIP(44);
+    const int top = std::max(FromDIP(24), (sz.y - total) / 2) + noticeH;
     m_zone = wxRect((sz.x - zw) / 2, top, zw, zh);
     const wxSize bs = m_open->GetBestSize();
     m_open->SetSize(m_zone.x + (m_zone.width - bs.x) / 2, m_zone.y + FromDIP(212), bs.x, bs.y);
+}
+
+void EmptyState::setNotice(const wxString& title, const wxString& detail)
+{
+    if (title == m_noticeTitle && detail == m_noticeDetail) return;
+    m_noticeTitle = title;
+    m_noticeDetail = detail;
+    layoutChildren();
+    Refresh(false);
 }
 
 void EmptyState::onPaint(wxPaintEvent&)
@@ -560,6 +572,33 @@ void EmptyState::onPaint(wxPaintEvent&)
     wxGraphicsContext* gc = gcp.get();
     if (m_zone.IsEmpty()) layoutChildren();
     const wxRect z = m_zone;
+
+    // Round 13: a notice above the drop zone (amber edge, title + one detail line).
+    if (!m_noticeTitle.empty()) {
+        const wxRect n(z.x, z.y - FromDIP(72), z.width, FromDIP(58));
+        FillRoundRect(gc, n, FromDIP(10), Mix(C(pal::bg1), C(pal::loop), 0.10), Mix(C(pal::bg1), C(pal::loop), 0.55));
+        double nw = 0, nh = 0;
+        gc->SetFont(Font(Type::BodyStrong), C(pal::text));
+        gc->GetTextExtent(m_noticeTitle, &nw, &nh);
+        gc->DrawText(m_noticeTitle, n.x + FromDIP(16), n.y + FromDIP(10));
+        if (!m_noticeDetail.empty()) {
+            gc->SetFont(Font(Type::Small), C(pal::text2));
+            const wxString ell = wxString::FromUTF8("\xE2\x80\xA6");
+            wxString d = m_noticeDetail;
+            double dw = 0, dh = 0;
+            gc->GetTextExtent(d, &dw, &dh);
+            const double maxW = n.width - FromDIP(32);
+            if (dw > maxW) {
+                while (d.length() > 4) {
+                    d.RemoveLast();
+                    gc->GetTextExtent(d + ell, &dw, &dh);
+                    if (dw <= maxW) break;
+                }
+                d += ell;
+            }
+            gc->DrawText(d, n.x + FromDIP(16), n.y + FromDIP(10) + nh + FromDIP(4));
+        }
+    }
 
     // Drop zone: soft card with a dashed outline.
     gc->SetBrush(wxBrush(C(pal::bg1)));

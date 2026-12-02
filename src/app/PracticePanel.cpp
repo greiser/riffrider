@@ -412,10 +412,13 @@ void PracticePanel::updateFocusStrip()
 {
     if (!m_stems) return;
     // 0 = no song, 1 = stems ready (toggle), 2 = not separated / busy (button)
-    const bool ready = m_stems->guitarReady();
-    const int state = !m_track ? 0 : ready ? 1 : 2;
-    wxString isolate = m_stems->stemsStale() ? "Stems out of date - re-split" : "Split into stems";
     using P = StemsPanel::Phase;
+    const bool ready = m_stems->guitarReady();
+    // Round 13 (startup): stems found in the cache and still loading already get the toggle's place (shown without a
+    // selection and not clickable until they are loaded), so the tool row keeps its layout when they arrive.
+    const bool loadingCached = !ready && m_stems->phase() == P::Loading && !m_stems->stemsStale();
+    const int state = !m_track ? 0 : ready || loadingCached ? 1 : 2;
+    wxString isolate = m_stems->stemsStale() ? "Stems out of date - re-split" : "Split into stems";
     switch (m_stems->phase()) {
     case P::Separating:
         isolate = wxString::Format("Separating stems  %d%%", int(m_stems->separationProgress() * 100));
@@ -428,6 +431,7 @@ void PracticePanel::updateFocusStrip()
     default: break;
     }
     const std::string focus = ready ? m_stems->focus() : std::string();
+    if (m_focus->IsEnabled() != ready) m_focus->Enable(ready);
     // Round 10 ("iso-stem"): while the Isolate panel is open without the stems, its own one separation control (with the
     // line that a clean guitar needs the stems) is the way to split the song; the tool row's button gives way to it, so a
     // first-time player never sees two separation controls.

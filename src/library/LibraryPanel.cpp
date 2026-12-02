@@ -311,6 +311,8 @@ void LibraryPanel::onPaint(wxPaintEvent&)
         if (e.savedLoop) item("loop", ui::C(ui::pal::loop));
         if (e.stems) item("stems", ui::C(ui::pal::accent));
         if (edited) item("edited", ui::C(ui::pal::solo));
+        // round 13: markers still being read (a start with rows whose files changed): a faint ellipsis in their place
+        if (!e.scanned && !e.missing && i != cur && !e.path.empty()) item(wxString::FromUTF8("\xE2\x80\xA6"), ui::C(ui::pal::text3));
     }
     gc->ResetClip();
     // scroll hint
