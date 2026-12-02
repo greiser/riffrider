@@ -177,6 +177,7 @@ public:
     void analyzeNow();
     void setLiveReport(const std::string& path) { m_liveReport = path; }
     std::string liveStateJson();                      // what the live report writes (screen rects), also for --isolate-report
+    void writeLiveReportNow() { m_liveLast = 0; m_liveLastText.clear(); writeLiveReport(); }   // automation: write it at once
     std::function<std::string()> liveReportExtra;     // the CLI adds what it knows (the loop)
     std::function<void()> onClose;                    // the panel's close button
     std::function<void()> onChanged;                  // any setting changed (top-row button state)
@@ -238,7 +239,7 @@ private:
     ui::Button* m_refineBtn = nullptr;
     ui::Caption* m_listenLabel = nullptr;
     std::vector<ui::Button*> m_partBtns;              // Mix + kParts
-    wxWrapSizer* m_partsSizer = nullptr;
+    wxBoxSizer* m_partsSizer = nullptr;
     SepRow* m_sepRow = nullptr;
     BoxField* m_low = nullptr;
     BoxField* m_high = nullptr;

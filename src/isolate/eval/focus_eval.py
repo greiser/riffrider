@@ -362,6 +362,8 @@ def main():
     ap.add_argument("--cache", default=None, help="private cache for runs without stems (default: an empty one under --work)")
     ap.add_argument("--stems-cache", default=None, help="private cache holding the app's own stems of these mixtures (V2)")
     ap.add_argument("--only", default=None)
+    ap.add_argument("--parts-only", action="store_true", help="V2 only: every available part over the whole range, its gain / kept and "
+                    "the correlation of what plays with the app's own stem of that part")
     ap.add_argument("--heard", action="store_true", help="the skilled box from where the target is at least as loud as the rest (heard_box)")
     ap.add_argument("--fracs", default="0.8/0.9", help="the skilled box's energy shares, band/stereo, comma-separated (the first is the reported one)")
     a = ap.parse_args()
@@ -374,6 +376,39 @@ def main():
     if a.only:
         targets = [t for t in targets if a.only.lower() in t["name"].lower()]
     out = []
+    if a.parts_only:
+        import hashlib
+        for t in targets:
+            T = load_target(t, a.work)
+            h = hashlib.sha256(open(T["mix"], "rb").read()).hexdigest()
+            sd = os.path.join(a.stems_cache, "stems", h, "bs_roformer_sw")
+            row = dict(t)
+            row["parts"] = {}
+            for part in ("guitar", "bass", "drums", "vocals", "piano", "other"):
+                stemp = os.path.join(sd, part + ".wav")
+                if not os.path.exists(stemp):
+                    continue
+                spec = spec_of(MIN_HZ, MAX_HZ, -1, 1, part)
+                try:
+                    g, k = measure(sapp, T, [spec], a.work, extra=["--stems-wait"])[0]
+                except RuntimeError:
+                    row["parts"][part] = None
+                    continue
+                # what plays (the mixture through the part, Rest -40 dB) against the app's own stem of that part
+                y = os.path.join(a.work, "play.wav")
+                sapp.run(["--load", T["mix"], "--stems-wait", "--isolate", spec, "--isolate-apply", "%s=%s" % (T["mix"], y)])
+                Y, S = read(y)[SKIP:-SKIP], read(stemp)[SKIP:-SKIP]
+                n = min(len(Y), len(S))
+                corr = float((Y[:n] * S[:n]).sum() / np.sqrt((Y[:n] ** 2).sum() * (S[:n] ** 2).sum() + 1e-30))
+                os.remove(y)
+                row["parts"][part] = {"gainDb": g, "keptDb": k, "corrWithStem": corr, "stemDbfs": db(energy(read(stemp)) / max(1, len(read(stemp)) * 2))}
+            out.append(row)
+            own = {"guitar": "guitar", "bass": "bass", "vocals": "vocals", "hihat": "drums", "keys": "other"}[t["kind"]]
+            pr = row["parts"].get(own)
+            print("%-40s %-6s own part %s: %s; correlations %s" % (t["name"][:40], t["kind"], own,
+                  "%.2f / %.2f" % (pr["gainDb"], pr["keptDb"]) if pr else "-", {k: round(v["corrWithStem"], 4) for k, v in row["parts"].items() if v}), flush=True)
+            json.dump(out, open(a.out, "w"), indent=1)
+        return
     for t in targets:
         T = load_target(t, a.work)
         model = MaskModel(T["m"], T["t"], T["r"])

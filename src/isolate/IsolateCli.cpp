@@ -1430,6 +1430,7 @@ void Apply(CliContext& c)
         pp->Layout();
         wxTheApp->Yield(true);
     }
+    if (c.has("isolate-live-report")) { wxTheApp->Yield(true); ip->writeLiveReportNow(); }   // the state now (a screenshot run exits before the timer)
     if (c.has("isolate-selftest")) SelfTest(c);
     if (auto s = c.str("isolate-report")) {
         if (pp->isolateShown() && !ip->energyMap()) ip->buildMapNow();

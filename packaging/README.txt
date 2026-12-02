@@ -186,7 +186,7 @@ Known limitations in this beta:
   in the same box (the same notes in the same stereo place). Listening through
   a separated part helps there, and that part is only as clean as the
   separation: a little of the rest of the song can remain in it.
-- What you change in Tune in is heard a moment later (about 0.2 s): the
+- What you change in Tune in is heard a moment later (about 0.3 s): the
   playback path keeps a short buffer so it never stutters.
 
 Licenses

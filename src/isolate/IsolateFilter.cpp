@@ -11,7 +11,7 @@ namespace rm::isolate {
 
 namespace {
 constexpr double kPi = 3.14159265358979323846;
-constexpr double kGlide = 0.25;        // per hop (11.6 ms): ~40 ms time constant
+constexpr double kGlide = 0.5;         // per hop (11.6 ms): ~17 ms time constant (round 13: was 0.25, ~40 ms; tuning answers sooner)
 constexpr int kZeroFramesToBypass = 6; // > frames overlapping one sample (4)
 
 int64_t FloorDiv(int64_t a, int64_t b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
@@ -460,48 +460,45 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
         y[j] = m_gain[size_t(b)] * z[j];
     }
     if (part) {
-        // Round 13: the part plays inside the box. Box part (P = keep x part) and its level: normal = g x mix + (1 - g) x P,
-        // Hear removed = mix - (1 - g) x P; blended in with the part's glide (a switch between the mix and a part glides).
+        // Round 13: the part plays inside the box. Per channel and bin, the part is its separated stem S cleaned by its own share
+        // of the mix: P = S x min(a, 1 / a), a = |S| / |M| (never louder than the mix in a bin, and a bin the stem only half
+        // claims plays softer: a cleaner part, src/isolate/eval/results/r13). Then normal = g x mix + (1 - g) x keep x P,
+        // Hear removed = mix - (1 - g) x keep x P, blended in with the part's glide (a switch between the mix and a part glides).
+        // As a ratio of the mix, P = M x (S / M) x min(a, 1 / a); the measurement (setApplyTo) applies that same ratio to the
+        // other source, so the outputs of sources that sum to the mix sum to the output exactly.
         const Spec& st = stemSpec(k);
         const float stw = float(g.stem), mx = float(g.mix), gg = float(g.gain), inv = float(g.inv);
-        if (!m_applyTo) {
-            for (int j = 0; j < kN; ++j) {
-                const int b = j <= kN / 2 ? j : kN - j;
-                const std::complex<float> P = m_keep[size_t(b)] * st.z[j];
-                const std::complex<float> normal = gg * s.z[j] + (1.f - gg) * P, removed = s.z[j] - (1.f - gg) * P;
+        auto unpack = [](const std::complex<float>* a, int b, std::complex<float>& l, std::complex<float>& r) {
+            const std::complex<float> zb = a[b], zm = std::conj(a[(kN - b) % kN]);
+            l = 0.5f * (zb + zm);
+            r = std::complex<float>(0.f, -0.5f) * (zb - zm);
+        };
+        auto ratioOf = [](std::complex<float> sc, std::complex<float> mc) {
+            const float m2 = std::norm(mc), s2 = std::norm(sc);
+            if (!(m2 > 1e-24f) || !(s2 > 0.f)) return std::complex<float>(0.f, 0.f);
+            const float a = std::sqrt(s2 / m2);
+            return (sc / mc) * std::min(a, 1.f / a);
+        };
+        for (int b = 0; b <= kN / 2; ++b) {
+            std::complex<float> ml, mr, sl, sr2, xl, xr;
+            unpack(s.z, b, ml, mr);
+            unpack(st.z, b, sl, sr2);
+            unpack(z, b, xl, xr);
+            const std::complex<float> rl = ratioOf(sl, ml), rr = ratioOf(sr2, mr);
+            const float kb = m_keep[size_t(b)];
+            auto chan = [&](std::complex<float> x, std::complex<float> ratio) {
+                const std::complex<float> P = kb * ratio * x;
+                const std::complex<float> normal = gg * x + (1.f - gg) * P, removed = x - (1.f - gg) * P;
                 const std::complex<float> target = normal + inv * (removed - normal);
-                const std::complex<float> withPart = s.z[j] + mx * (target - s.z[j]);
-                y[j] = (1.f - stw) * y[j] + stw * withPart;
-            }
-        } else {
-            // Measurement: the part's share of each channel's bin is the complex ratio part / mix (per channel), so the
-            // outputs of sources that sum to the mix sum to the output exactly.
-            auto unpack = [](const std::complex<float>* a, int b, std::complex<float>& l, std::complex<float>& r) {
-                const std::complex<float> zb = a[b], zm = std::conj(a[(kN - b) % kN]);
-                l = 0.5f * (zb + zm);
-                r = std::complex<float>(0.f, -0.5f) * (zb - zm);
+                return x + mx * (target - x);
             };
-            for (int b = 0; b <= kN / 2; ++b) {
-                std::complex<float> ml, mr, sl, sr2, xl, xr;
-                unpack(s.z, b, ml, mr);
-                unpack(st.z, b, sl, sr2);
-                unpack(z, b, xl, xr);
-                const std::complex<float> rl = std::norm(ml) > 1e-24f ? sl / ml : 0.f, rr = std::norm(mr) > 1e-24f ? sr2 / mr : 0.f;
-                const float kb = m_keep[size_t(b)];
-                auto chan = [&](std::complex<float> x, std::complex<float> ratio) {
-                    const std::complex<float> P = kb * ratio * x;
-                    const std::complex<float> normal = gg * x + (1.f - gg) * P, removed = x - (1.f - gg) * P;
-                    const std::complex<float> target = normal + inv * (removed - normal);
-                    return x + mx * (target - x);
-                };
-                const std::complex<float> ol = chan(xl, rl), orr = chan(xr, rr);
-                // the no-part output for this bin (channel-wise the same real gain), blended by the part's glide
-                const float gb = m_gain[size_t(b)];
-                const std::complex<float> fl = (1.f - stw) * gb * xl + stw * ol, fr = (1.f - stw) * gb * xr + stw * orr;
-                // pack back: Z[b] = L + iR, Z[N-b] = conj(L) + i conj(R)
-                y[b] = fl + std::complex<float>(0.f, 1.f) * fr;
-                if (b != 0 && b != kN / 2) y[kN - b] = std::conj(fl) + std::complex<float>(0.f, 1.f) * std::conj(fr);
-            }
+            const std::complex<float> ol = chan(xl, rl), orr = chan(xr, rr);
+            // the no-part output for this bin (channel-wise the same real gain), blended by the part's glide
+            const float gb = m_gain[size_t(b)];
+            const std::complex<float> fl = (1.f - stw) * gb * xl + stw * ol, fr = (1.f - stw) * gb * xr + stw * orr;
+            // pack back: Z[b] = L + iR, Z[N-b] = conj(L) + i conj(R)
+            y[b] = fl + std::complex<float>(0.f, 1.f) * fr;
+            if (b != 0 && b != kN / 2) y[kN - b] = std::conj(fl) + std::complex<float>(0.f, 1.f) * std::conj(fr);
         }
     }
     m_fft.inverse(y);

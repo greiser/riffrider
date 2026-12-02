@@ -4,7 +4,7 @@
 
   python -I focus_cache.py --cache <dir> [--check]
 """
-import argparse, hashlib, json, os, shutil, sys
+import argparse, hashlib, json, os, shutil, struct, sys
 import soundfile as sf
 
 MEDIA = r"C:\dev\deps\riffrider\media\stemseval"
@@ -18,6 +18,16 @@ def sha256(p):
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def write_mix(mixp, out):
+    """mix.wav as the app writes it (its decode of the mixture: float32 stereo, a 44-byte header); checked byte for byte
+    against the app's own on the excerpts it separated"""
+    x, sr = sf.read(mixp, dtype="float32", always_2d=True)
+    data = x.astype("<f4").tobytes()
+    n = len(data)
+    hdr = b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 3, 2, sr, sr * 8, 8, 32) + b"data" + struct.pack("<I", n)
+    open(out, "wb").write(hdr + data)
 
 
 def main():
@@ -35,6 +45,8 @@ def main():
             h = sha256(mix)
             d = os.path.join(a.cache, "stems", h, "bs_roformer_sw")
             if os.path.exists(os.path.join(d, "stems.json")):
+                if not os.path.exists(os.path.join(d, "mix.wav")) and not a.check:
+                    write_mix(mix, os.path.join(d, "mix.wav"))
                 if a.check:
                     for s in SOURCES:
                         ok = sha256(os.path.join(d, s + ".wav")) == sha256(os.path.join(src, s + ".wav"))
@@ -48,6 +60,7 @@ def main():
             os.makedirs(d, exist_ok=True)
             for s in SOURCES:
                 shutil.copyfile(os.path.join(src, s + ".wav"), os.path.join(d, s + ".wav"))
+            write_mix(mix, os.path.join(d, "mix.wav"))
             info = sf.info(os.path.join(src, "guitar.wav"))
             js = {"model": "bs_roformer_sw", "model_title": "BS-RoFormer SW (6 stems)", "shifts": 1, "sources": SOURCES,
                   "frames": int(info.frames), "sample_rate": int(info.samplerate), "seconds": 0, "audio_seconds": info.frames / info.samplerate,

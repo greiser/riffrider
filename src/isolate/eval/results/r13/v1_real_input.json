@@ -1,0 +1,1664 @@
+[
+ {
+  "name": "AlbumDB - An Evening To Myself",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   168.27902832903902,
+   282.5075089245509,
+   -0.15,
+   0.25
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   168.7641,
+   283.3218,
+   -0.1447,
+   0.25
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 0.04983179315795906,
+   "highSt": 0.049828787114282555,
+   "panLo": 0.005299999999999999,
+   "panHi": 0.0
+  },
+  "readout": "Box center 219 Hz (A3 -11c) \u00b7 width 9 st (115 Hz) \u00b7 stereo R 5%, 20% of the field",
+  "wheel": {
+   "centerBefore": 218.6654,
+   "centerAfter": 218.6654
+  },
+  "gainDb": 6.566079497779664,
+  "keptDb": -4.255084531382434
+ },
+ {
+  "name": "AlbumDB - Diva",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   251.7850823588334,
+   1336.6878351372288,
+   -0.6,
+   0.35
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   251.0614,
+   1340.5407,
+   -0.6053,
+   0.3553
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.04983089070956388,
+   "highSt": 0.04982925704092326,
+   "panLo": -0.005299999999999971,
+   "panHi": 0.005300000000000027
+  },
+  "readout": "Box center 580 Hz (D5 -21c) \u00b7 width 29 st (1.09 kHz) \u00b7 stereo L 12%, 48% of the field",
+  "wheel": {
+   "centerBefore": 580.1362,
+   "centerAfter": 580.1362
+  },
+  "gainDb": 1.9968744157168388,
+  "keptDb": -4.084291646943219
+ },
+ {
+  "name": "AlbumDB - Extraordinary",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   251.7850823588334,
+   1375.7198246176156,
+   -0.35,
+   0.3
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   251.0614,
+   1375.7198,
+   -0.3553,
+   0.3026
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.04983089070956388,
+   "highSt": -3.097931270688463e-07,
+   "panLo": -0.005300000000000027,
+   "panHi": 0.002599999999999991
+  },
+  "readout": "Box center 588 Hz (D5 +1c) \u00b7 width 29 st (1.12 kHz) \u00b7 stereo L 3%, 33% of the field",
+  "wheel": {
+   "centerBefore": 587.6991,
+   "centerAfter": 587.6991
+  },
+  "gainDb": 0.5341817839274619,
+  "keptDb": -3.777119342009482
+ },
+ {
+  "name": "AlbumDB - Great British Summer",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   188.8121752571847,
+   843.3930068571642,
+   -0.5,
+   0.35
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   188.8122,
+   840.969,
+   -0.5,
+   0.3553
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 2.2686885217058293e-06,
+   "highSt": -0.04982926575551515,
+   "panLo": 0.0,
+   "panHi": 0.005300000000000027
+  },
+  "readout": "Box center 398 Hz (G4 +28c) \u00b7 width 26 st (652 Hz) \u00b7 stereo L 7%, 43% of the field",
+  "wheel": {
+   "centerBefore": 398.4786,
+   "centerAfter": 398.4786
+  },
+  "gainDb": 3.958418843572078,
+  "keptDb": -2.1222147739664576
+ },
+ {
+  "name": "AlbumDB - It Aint Easy (To Mend A Heart)",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   168.27902832903902,
+   218.0368984770255,
+   -0.25,
+   0.4
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   168.7641,
+   218.6654,
+   -0.25,
+   0.3947
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 0.04983179315795906,
+   "highSt": 0.049831841577480857,
+   "panLo": 0.0,
+   "panHi": -0.005300000000000027
+  },
+  "readout": "Box center 192 Hz (G3 -35c) \u00b7 width 4.5 st (50 Hz) \u00b7 stereo R 7%, 32% of the field",
+  "wheel": {
+   "centerBefore": 192.1012,
+   "centerAfter": 192.1012
+  },
+  "gainDb": 8.754418846604484,
+  "keptDb": -5.635201967032665
+ },
+ {
+  "name": "AlbumDB - Karma",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   251.7850823588334,
+   345.5651961015726,
+   -0.15,
+   0.1
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   251.0614,
+   345.5652,
+   -0.1447,
+   0.1053
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.04983089070956388,
+   "highSt": 1.9530584223296363e-07,
+   "panLo": 0.005299999999999999,
+   "panHi": 0.005299999999999999
+  },
+  "readout": "Box center 295 Hz (D4 +5c) \u00b7 width 5.5 st (95 Hz) \u00b7 stereo L 2%, 13% of the field",
+  "wheel": {
+   "centerBefore": 294.5473,
+   "centerAfter": 294.5473
+  },
+  "gainDb": 7.565219071472775,
+  "keptDb": -8.307778381542777
+ },
+ {
+  "name": "AlbumDB - Let The Light In",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   188.8121752571847,
+   2744.921922015124,
+   -0.6,
+   0.3
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   188.8122,
+   2744.9219,
+   -0.6053,
+   0.3026
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 2.2686885217058293e-06,
+   "highSt": -1.3885033378368155e-07,
+   "panLo": -0.005299999999999971,
+   "panHi": 0.002599999999999991
+  },
+  "readout": "Box center 720 Hz (F#5 -48c) \u00b7 width 46 st (2.56 kHz) \u00b7 stereo L 15%, 45% of the field",
+  "wheel": {
+   "centerBefore": 719.913,
+   "centerAfter": 719.913
+  },
+  "gainDb": -0.5540142783813327,
+  "keptDb": -4.562991448255779
+ },
+ {
+  "name": "AlbumDB - Magistrates",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   230.95639693789167,
+   669.9308783156551,
+   0.1,
+   0.6
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   230.2926,
+   671.8619,
+   0.1053,
+   0.6053
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.049829426688526975,
+   "highSt": 0.04982964361406717,
+   "panLo": 0.005299999999999999,
+   "panHi": 0.005299999999999971
+  },
+  "readout": "Box center 393 Hz (G4 +6c) \u00b7 width 19 st (442 Hz) \u00b7 stereo R 36%, 25% of the field",
+  "wheel": {
+   "centerBefore": 393.3508,
+   "centerAfter": 393.3508
+  },
+  "gainDb": 11.756383758812868,
+  "keptDb": -5.769837205954041
+ },
+ {
+  "name": "AlbumDB - No More Mr Nice Guy",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   188.8121752571847,
+   1782.5018762674913,
+   -0.35,
+   0.3
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 393 Hz \u00b7 G4 +6c \u00b7 R 36%",
+    "hzErr": 6.1454545454545455,
+    "panErr": 0.36,
+    "note": "G4"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": null,
+    "hzErr": null,
+    "panErr": null,
+    "note": null
+   }
+  ],
+  "drawnBox": [
+   188.8122,
+   1782.5019,
+   -0.3553,
+   0.3026
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 2.2686885217058293e-06,
+   "highSt": 2.304992081702812e-07,
+   "panLo": -0.005300000000000027,
+   "panHi": 0.002599999999999991
+  },
+  "readout": "Box center 580 Hz (D5 -21c) \u00b7 width 39 st (1.59 kHz) \u00b7 stereo L 3%, 33% of the field",
+  "wheel": {
+   "centerBefore": 580.1362,
+   "centerAfter": 580.1362
+  },
+  "gainDb": 2.3466977955339807,
+  "keptDb": -2.0013505480497416
+ },
+ {
+  "name": "AlbumDB - Take On The Seas",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   211.85074503545778,
+   282.5075089245509,
+   -0.35,
+   0.15
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   211.2419,
+   283.3218,
+   -0.3553,
+   0.1447
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.049826154906928946,
+   "highSt": 0.049828787114282555,
+   "panLo": -0.005300000000000027,
+   "panHi": -0.005299999999999999
+  },
+  "readout": "Box center 245 Hz (B3 -16c) \u00b7 width 5.1 st (72 Hz) \u00b7 stereo L 11%, 25% of the field",
+  "wheel": {
+   "centerBefore": 244.6414,
+   "centerAfter": 244.6414
+  },
+  "gainDb": 14.194110568883383,
+  "keptDb": -6.234348672605174
+ },
+ {
+  "name": "MedleyDB - Liz Nelson - Rainfall",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   106.17688884619767,
+   218.0368984770255,
+   -0.1,
+   0.05
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   105.8717,
+   218.6654,
+   -0.1053,
+   0.0526
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.0498332660095181,
+   "highSt": 0.049831841577480857,
+   "panLo": -0.005299999999999999,
+   "panHi": 0.002599999999999998
+  },
+  "readout": "Box center 152 Hz (D#3 -38c) \u00b7 width 13 st (113 Hz) \u00b7 stereo L 3%, 8% of the field",
+  "wheel": {
+   "centerBefore": 152.1528,
+   "centerAfter": 152.1528
+  },
+  "gainDb": 14.7273622695716,
+  "keptDb": -3.898502375005611
+ },
+ {
+  "name": "Surplus Stems - Harkee",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   106.17688884619767,
+   410.7050052914292,
+   -0.05,
+   0.05
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   105.8717,
+   410.705,
+   -0.0526,
+   0.0526
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.0498332660095181,
+   "highSt": -2.230482307365591e-07,
+   "panLo": -0.002599999999999998,
+   "panHi": 0.002599999999999998
+  },
+  "readout": "Box center 209 Hz (G#3 +7c) \u00b7 width 23 st (305 Hz) \u00b7 stereo C, 5% of the field",
+  "wheel": {
+   "centerBefore": 208.5235,
+   "centerAfter": 208.5235
+  },
+  "gainDb": 1.802010134715533,
+  "keptDb": -2.5312900803276372
+ },
+ {
+  "name": "Surplus Stems - Lunar Yank",
+  "set": "guitar",
+  "stem": "guitar",
+  "kind": "guitar",
+  "intendedBox": [
+   149.9788418664912,
+   435.0408068039046,
+   -0.4,
+   0.3
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   149.5478,
+   436.2948,
+   -0.3947,
+   0.3026
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.04982761241734214,
+   "highSt": 0.04983056356809172,
+   "panLo": 0.005300000000000027,
+   "panHi": 0.002599999999999991
+  },
+  "readout": "Box center 255 Hz (C4 -41c) \u00b7 width 19 st (287 Hz) \u00b7 stereo L 5%, 35% of the field",
+  "wheel": {
+   "centerBefore": 255.4348,
+   "centerAfter": 255.4348
+  },
+  "gainDb": 1.0432353233306149,
+  "keptDb": -3.536363378151
+ },
+ {
+  "name": "Arise - Run Run Run",
+  "set": "musdb20",
+  "stem": "bass",
+  "kind": "bass",
+  "inDb": -2.038955729701313,
+  "intendedBox": [
+   63.24555320336758,
+   109.27730997637083,
+   0.0,
+   0.15
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   63.0638,
+   109.5923,
+   0.0,
+   0.1447
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.049823317654949045,
+   "highSt": 0.049830749054012274,
+   "panLo": 0.0,
+   "panHi": -0.005299999999999999
+  },
+  "readout": "Box center 83 Hz (E2 +15c) \u00b7 width 9.6 st (47 Hz) \u00b7 stereo R 7%, 7% of the field",
+  "wheel": {
+   "centerBefore": 83.1343,
+   "centerAfter": 83.1343
+  },
+  "gainDb": 9.935655562484868,
+  "keptDb": -5.415142945567029
+ },
+ {
+  "name": "Ben Carrigan - We'll Talk About It All Tonight",
+  "set": "musdb20",
+  "stem": "bass",
+  "kind": "bass",
+  "inDb": -3.135063103123623,
+  "intendedBox": [
+   63.24555320336758,
+   109.27730997637083,
+   -0.05,
+   0.1
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   63.0638,
+   109.5923,
+   -0.0526,
+   0.1053
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.049823317654949045,
+   "highSt": 0.049830749054012274,
+   "panLo": -0.002599999999999998,
+   "panHi": 0.005299999999999999
+  },
+  "readout": "Box center 83 Hz (E2 +15c) \u00b7 width 9.6 st (47 Hz) \u00b7 stereo R 3%, 8% of the field",
+  "wheel": {
+   "centerBefore": 83.1343,
+   "centerAfter": 83.1343
+  },
+  "gainDb": 10.904717684921522,
+  "keptDb": -6.325775185360218
+ },
+ {
+  "name": "BKS - Too Much",
+  "set": "musdb20",
+  "stem": "bass",
+  "kind": "bass",
+  "inDb": -4.461542616994168,
+  "intendedBox": [
+   84.33930068571647,
+   109.27730997637083,
+   0.1,
+   0.25
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   84.5824,
+   109.5923,
+   0.1053,
+   0.25
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 0.04982925213638449,
+   "highSt": 0.049830749054012274,
+   "panLo": 0.005299999999999999,
+   "panHi": 0.0
+  },
+  "readout": "Box center 96 Hz (G2 -31c) \u00b7 width 4.5 st (25 Hz) \u00b7 stereo R 18%, 7% of the field",
+  "wheel": {
+   "centerBefore": 96.2787,
+   "centerAfter": 96.2787
+  },
+  "gainDb": 12.252980009792479,
+  "keptDb": -7.362192182620108
+ },
+ {
+  "name": "Al James - Schoolboy Facination",
+  "set": "musdb20",
+  "stem": "vocals",
+  "kind": "vocals",
+  "inDb": -0.3705601947713234,
+  "intendedBox": [
+   399.052462993776,
+   1999.9999999999995,
+   -0.35,
+   0.4
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   400.2027,
+   1994.2518,
+   -0.3553,
+   0.3947
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 0.04982966483370249,
+   "highSt": -0.04982903897492495,
+   "panLo": -0.005300000000000027,
+   "panHi": -0.005300000000000027
+  },
+  "readout": "Box center 893 Hz (A5 +26c) \u00b7 width 28 st (1.59 kHz) \u00b7 stereo R 2%, 37% of the field",
+  "wheel": {
+   "centerBefore": 893.3672,
+   "centerAfter": 893.3672
+  },
+  "gainDb": 5.33488782068284,
+  "keptDb": -2.74399011032153
+ },
+ {
+  "name": "Carlos Gonzalez - A Place For Us",
+  "set": "musdb20",
+  "stem": "vocals",
+  "kind": "vocals",
+  "inDb": -0.42610630446603814,
+  "intendedBox": [
+   335.76080362451205,
+   796.2143411069944,
+   -0.3,
+   0.2
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   336.7286,
+   798.5093,
+   -0.3026,
+   0.1974
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 0.049829281635234056,
+   "highSt": 0.04982824129689466,
+   "panLo": -0.002599999999999991,
+   "panHi": -0.002600000000000019
+  },
+  "readout": "Box center 519 Hz (C5 -16c) \u00b7 width 15 st (462 Hz) \u00b7 stereo L 5%, 25% of the field",
+  "wheel": {
+   "centerBefore": 518.5373,
+   "centerAfter": 518.5373
+  },
+  "gainDb": 4.820866115785116,
+  "keptDb": -3.794998842679103
+ },
+ {
+  "name": "Enda Reilly - Cur An Long Ag Seol",
+  "set": "musdb20",
+  "stem": "vocals",
+  "kind": "vocals",
+  "inDb": -1.0927290619380547,
+  "intendedBox": [
+   211.85074503545778,
+   730.3482545096756,
+   -0.2,
+   0.25
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   211.2419,
+   732.4534,
+   -0.1974,
+   0.25
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.049826154906928946,
+   "highSt": 0.049829066789097466,
+   "panLo": 0.002600000000000019,
+   "panHi": 0.0
+  },
+  "readout": "Box center 393 Hz (G4 +6c) \u00b7 width 22 st (521 Hz) \u00b7 stereo R 3%, 22% of the field",
+  "wheel": {
+   "centerBefore": 393.3508,
+   "centerAfter": 393.3508
+  },
+  "gainDb": 6.137541372727012,
+  "keptDb": -2.936934461833177
+ },
+ {
+  "name": "Georgia Wonder - Siren",
+  "set": "musdb20",
+  "stem": "drums",
+  "kind": "hihat",
+  "inDb": -11.827178611433386,
+  "intendedBox": [
+   5970.765237835917,
+   12619.146889603868,
+   -0.5,
+   -0.1
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   5970.7652,
+   12655.52,
+   -0.5,
+   -0.1053
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -1.0970591930789677e-07,
+   "highSt": 0.04982887484522121,
+   "panLo": 0.0,
+   "panHi": -0.005299999999999999
+  },
+  "readout": "Box center 8.69 kHz (C#9 -35c) \u00b7 width 13 st (6.68 kHz) \u00b7 stereo L 30%, 20% of the field",
+  "wheel": {
+   "centerBefore": 8692.7061,
+   "centerAfter": 8692.7061
+  },
+  "gainDb": 22.52126265637769,
+  "keptDb": -3.2290105129767173
+ },
+ {
+  "name": "AM Contra - Heart Peripheral",
+  "set": "musdb20",
+  "stem": "drums",
+  "kind": "hihat",
+  "inDb": -13.64848310399533,
+  "intendedBox": [
+   5321.45011959762,
+   10617.688884619767,
+   -0.35,
+   0.5
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   5336.7885,
+   10648.2931,
+   -0.3553,
+   0.5
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 0.0498287675657967,
+   "highSt": 0.04982896752808259,
+   "panLo": -0.005300000000000027,
+   "panHi": 0.0
+  },
+  "readout": "Box center 7.54 kHz (A#8 +18c) \u00b7 width 12 st (5.31 kHz) \u00b7 stereo R 7%, 43% of the field",
+  "wheel": {
+   "centerBefore": 7538.4142,
+   "centerAfter": 7538.4142
+  },
+  "gainDb": 19.66669012842003,
+  "keptDb": -3.0983955899404814
+ },
+ {
+  "name": "BKS - Too Much",
+  "set": "musdb20",
+  "stem": "drums",
+  "kind": "hihat",
+  "inDb": -14.271783360573593,
+  "intendedBox": [
+   4226.978079673294,
+   7962.1434110699465,
+   -0.6,
+   0.15
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   4226.9781,
+   7939.2595,
+   -0.6053,
+   0.1447
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 8.325164084318787e-08,
+   "highSt": -0.04982885295281312,
+   "panLo": -0.005299999999999971,
+   "panHi": -0.005299999999999999
+  },
+  "readout": "Box center 5.79 kHz (F#8 -38c) \u00b7 width 11 st (3.71 kHz) \u00b7 stereo L 23%, 37% of the field",
+  "wheel": {
+   "centerBefore": 5793.0196,
+   "centerAfter": 5793.0196
+  },
+  "gainDb": 19.152513196376056,
+  "keptDb": -3.1542948430696898
+ },
+ {
+  "name": "Hollow Ground - Ill Fate",
+  "set": "musdb20",
+  "stem": "other",
+  "kind": "keys",
+  "inDb": -1.5317756901425845,
+  "intendedBox": [
+   106.17688884619767,
+   173.1928646720131,
+   -0.1,
+   0.2
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   105.8717,
+   173.1929,
+   -0.1053,
+   0.1974
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.0498332660095181,
+   "highSt": 3.5313814859674178e-06,
+   "panLo": -0.005299999999999999,
+   "panHi": -0.002600000000000019
+  },
+  "readout": "Box center 135 Hz (C#3 -40c) \u00b7 width 8.5 st (67 Hz) \u00b7 stereo R 5%, 15% of the field",
+  "wheel": {
+   "centerBefore": 135.4113,
+   "centerAfter": 135.4113
+  },
+  "gainDb": 4.883727725537757,
+  "keptDb": -4.391955078514339
+ },
+ {
+  "name": "James Elder & Mark M Thompson - The English Actor",
+  "set": "musdb20",
+  "stem": "other",
+  "kind": "keys",
+  "inDb": -1.795056740575192,
+  "intendedBox": [
+   149.9788418664912,
+   614.5114730534895,
+   -0.25,
+   0.4
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   149.5478,
+   616.2827,
+   -0.25,
+   0.3947
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": -0.04982761241734214,
+   "highSt": 0.049828161075058615,
+   "panLo": 0.0,
+   "panHi": -0.005300000000000027
+  },
+  "readout": "Box center 304 Hz (D#4 -42c) \u00b7 width 25 st (467 Hz) \u00b7 stereo R 7%, 32% of the field",
+  "wheel": {
+   "centerBefore": 303.5848,
+   "centerAfter": 303.5848
+  },
+  "gainDb": 4.153968641463186,
+  "keptDb": -3.9652066155113417
+ },
+ {
+  "name": "Arise - Run Run Run",
+  "set": "musdb20",
+  "stem": "other",
+  "kind": "keys",
+  "inDb": -1.934252570469003,
+  "intendedBox": [
+   42.26978079673294,
+   173.1928646720131,
+   -0.05,
+   0.25
+  ],
+  "hover": [
+   {
+    "wantHz": 55.0,
+    "wantPan": 0.0,
+    "readout": "Pointer 55 Hz \u00b7 A1 -2c \u00b7 C",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "A1"
+   },
+   {
+    "wantHz": 440.0,
+    "wantPan": -0.4,
+    "readout": "Pointer 440 Hz \u00b7 A4 \u00b7 L 39%",
+    "hzErr": 0.0,
+    "panErr": 0.010000000000000009,
+    "note": "A4"
+   },
+   {
+    "wantHz": 2500.0,
+    "wantPan": 0.5,
+    "readout": "Pointer 2.5 kHz \u00b7 D#7 +5c \u00b7 R 50%",
+    "hzErr": 0.0,
+    "panErr": 0.0,
+    "note": "D#7"
+   },
+   {
+    "wantHz": 9000.0,
+    "wantPan": 0.9,
+    "readout": "Pointer 9.04 kHz \u00b7 C#9 +32c \u00b7 R 89%",
+    "hzErr": 0.004444444444444473,
+    "panErr": 0.010000000000000009,
+    "note": "C#9"
+   }
+  ],
+  "drawnBox": [
+   42.3916,
+   173.1929,
+   -0.0526,
+   0.25
+  ],
+  "actions": 1,
+  "boxErr": {
+   "lowSt": 0.049821464306679664,
+   "highSt": 3.5313814859674178e-06,
+   "panLo": -0.002599999999999998,
+   "panHi": 0.0
+  },
+  "readout": "Box center 86 Hz (F2 -32c) \u00b7 width 24 st (131 Hz) \u00b7 stereo R 10%, 15% of the field",
+  "wheel": {
+   "centerBefore": 85.685,
+   "centerAfter": 85.685
+  },
+  "gainDb": -0.8434310610695288,
+  "keptDb": -4.048074722115196
+ }
+]

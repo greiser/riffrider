@@ -13,8 +13,9 @@
 //
 // Listening through a separated part (round 13: any of the song's stems, the player's choice; Params::useStem with the
 // part's stem given by setPartStem): inside the box that part plays instead of the mix, so the rest of the mix inside the
-// box is turned down too: out = g * mix + (1 - g) * box * part. The box's stereo window then weighs each bin by the PART's
-// own stereo position. The player chooses the part; nothing here picks one.
+// box is turned down too: out = g * mix + (1 - g) * box * part, where part = the stem cleaned by its own share of the mix
+// (per channel and bin x min(a, 1 / a), a = |stem| / |mix|). The box's stereo window then weighs each bin by the PART's own
+// stereo position. The player chooses the part; nothing here picks one.
 //
 // Where it sits: between the source and the reader (ISourceFilter), i.e. before
 // the loop wrap and the time-stretcher, so loops, any speed, count-in, stems and
@@ -22,7 +23,7 @@
 // the output at frame p is a function of the source around p (a 2048-frame
 // window centered on each 512-frame hop, read ahead from the source), so it adds
 // NO latency and no state that a seek or loop jump could break. Parameter changes
-// glide per hop, on/off cross-fades the same way: no clicks or zipper
+// glide per hop (about 17 ms), on/off cross-fades the same way: no clicks or zipper
 // noise when the box moves during playback.
 //
 // Real-time safety: all buffers are allocated in the constructor; read() does no

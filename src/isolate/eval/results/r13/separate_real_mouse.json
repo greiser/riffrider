@@ -1,0 +1,399 @@
+{
+ "start": {
+  "afterS": 0.20364928245544434,
+  "separating": true,
+  "queued": false,
+  "note": "",
+  "progressShown": "Separating stems 0% \u00c2\u00b7 estimating..."
+ },
+ "samples": [
+  {
+   "t": 0.20437240600585938,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 30.466
+  },
+  {
+   "t": 5.20756196975708,
+   "progress": 0.0528,
+   "etaSec": -1.0,
+   "shown": "Separating stems \u00c2\u00b7 preparing the model (first use)",
+   "playing": true,
+   "pos": 35.476
+  },
+  {
+   "t": 10.208824396133423,
+   "progress": 0.1848,
+   "etaSec": -1.0,
+   "shown": "Separating stems \u00c2\u00b7 preparing the model (first use)",
+   "playing": true,
+   "pos": 30.476
+  },
+  {
+   "t": 15.52440357208252,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 35.626
+  },
+  {
+   "t": 21.289451122283936,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 31.506
+  },
+  {
+   "t": 26.2905752658844,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 36.536
+  },
+  {
+   "t": 31.29205894470215,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 31.536
+  },
+  {
+   "t": 36.29314112663269,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 36.536
+  },
+  {
+   "t": 41.29416298866272,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 31.546
+  },
+  {
+   "t": 46.295968770980835,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 36.546
+  },
+  {
+   "t": 51.29754829406738,
+   "progress": 0.0,
+   "etaSec": -1.0,
+   "shown": "Separating stems 0% \u00c2\u00b7 estimating...",
+   "playing": true,
+   "pos": 31.516
+  },
+  {
+   "t": 56.29843330383301,
+   "progress": 0.0286,
+   "etaSec": 1402.79,
+   "shown": "Separating stems 3% \u00c2\u00b7 about 23 min left",
+   "playing": true,
+   "pos": 36.566
+  },
+  {
+   "t": 61.31306290626526,
+   "progress": 0.0286,
+   "etaSec": 1397.77,
+   "shown": "Separating stems 3% \u00c2\u00b7 about 23 min left",
+   "playing": true,
+   "pos": 31.586
+  },
+  {
+   "t": 66.33427286148071,
+   "progress": 0.0286,
+   "etaSec": 1392.76,
+   "shown": "Separating stems 3% \u00c2\u00b7 about 23 min left",
+   "playing": true,
+   "pos": 36.596
+  },
+  {
+   "t": 71.33574986457825,
+   "progress": 0.0286,
+   "etaSec": 1387.76,
+   "shown": "Separating stems 3% \u00c2\u00b7 about 23 min left",
+   "playing": true,
+   "pos": 31.596
+  },
+  {
+   "t": 76.33681344985962,
+   "progress": 0.0286,
+   "etaSec": 1382.82,
+   "shown": "Separating stems 3% \u00c2\u00b7 about 23 min left",
+   "playing": true,
+   "pos": 36.536
+  },
+  {
+   "t": 81.33943152427673,
+   "progress": 0.0286,
+   "etaSec": 1377.8,
+   "shown": "Separating stems 3% \u00c2\u00b7 about 23 min left",
+   "playing": true,
+   "pos": 31.556
+  },
+  {
+   "t": 86.34021615982056,
+   "progress": 0.0286,
+   "etaSec": 1372.81,
+   "shown": "Separating stems 3% \u00c2\u00b7 about 23 min left",
+   "playing": true,
+   "pos": 36.546
+  },
+  {
+   "t": 91.34146428108215,
+   "progress": 0.0571,
+   "etaSec": 1208.62,
+   "shown": "Separating stems 6% \u00c2\u00b7 about 20 min left",
+   "playing": true,
+   "pos": 31.586
+  },
+  {
+   "t": 96.34278106689453,
+   "progress": 0.0571,
+   "etaSec": 1203.62,
+   "shown": "Separating stems 6% \u00c2\u00b7 about 20 min left",
+   "playing": true,
+   "pos": 36.596
+  },
+  {
+   "t": 101.3438630104065,
+   "progress": 0.0571,
+   "etaSec": 1198.61,
+   "shown": "Separating stems 6% \u00c2\u00b7 about 20 min left",
+   "playing": true,
+   "pos": 31.606
+  },
+  {
+   "t": 106.34484100341797,
+   "progress": 0.0571,
+   "etaSec": 1193.6,
+   "shown": "Separating stems 6% \u00c2\u00b7 about 20 min left",
+   "playing": true,
+   "pos": 36.606
+  },
+  {
+   "t": 111.52782082557678,
+   "progress": 0.0571,
+   "etaSec": 1188.41,
+   "shown": "Separating stems 6% \u00c2\u00b7 about 20 min left",
+   "playing": true,
+   "pos": 31.796
+  },
+  {
+   "t": 116.52882623672485,
+   "progress": 0.0571,
+   "etaSec": 1183.43,
+   "shown": "Separating stems 6% \u00c2\u00b7 about 20 min left",
+   "playing": true,
+   "pos": 36.786
+  },
+  {
+   "t": 121.52997708320618,
+   "progress": 0.0571,
+   "etaSec": 1178.48,
+   "shown": "Separating stems 6% \u00c2\u00b7 about 20 min left",
+   "playing": true,
+   "pos": 31.726
+  },
+  {
+   "t": 126.53224611282349,
+   "progress": 0.0857,
+   "etaSec": 1168.36,
+   "shown": "Separating stems 9% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 36.776
+  },
+  {
+   "t": 131.53299927711487,
+   "progress": 0.0857,
+   "etaSec": 1163.41,
+   "shown": "Separating stems 9% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 31.716
+  },
+  {
+   "t": 136.53414249420166,
+   "progress": 0.0857,
+   "etaSec": 1158.38,
+   "shown": "Separating stems 9% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 36.756
+  },
+  {
+   "t": 141.5360164642334,
+   "progress": 0.0857,
+   "etaSec": 1153.33,
+   "shown": "Separating stems 9% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 31.806
+  },
+  {
+   "t": 146.54000449180603,
+   "progress": 0.0857,
+   "etaSec": 1148.36,
+   "shown": "Separating stems 9% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 36.776
+  },
+  {
+   "t": 151.5416600704193,
+   "progress": 0.0857,
+   "etaSec": 1143.35,
+   "shown": "Separating stems 9% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 31.776
+  },
+  {
+   "t": 156.54894351959229,
+   "progress": 0.0857,
+   "etaSec": 1138.32,
+   "shown": "Separating stems 9% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 36.806
+  },
+  {
+   "t": 161.55061864852905,
+   "progress": 0.1143,
+   "etaSec": 1130.75,
+   "shown": "Separating stems 9% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 31.776
+  },
+  {
+   "t": 166.5537474155426,
+   "progress": 0.1143,
+   "etaSec": 1125.73,
+   "shown": "Separating stems 11% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 36.786
+  },
+  {
+   "t": 171.55474162101746,
+   "progress": 0.1143,
+   "etaSec": 1120.75,
+   "shown": "Separating stems 11% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 31.776
+  },
+  {
+   "t": 176.6848795413971,
+   "progress": 0.1143,
+   "etaSec": 1115.7,
+   "shown": "Separating stems 11% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 36.816
+  },
+  {
+   "t": 182.14753794670105,
+   "progress": 0.1143,
+   "etaSec": 1110.13,
+   "shown": "Separating stems 11% \u00c2\u00b7 about 19 min left",
+   "playing": true,
+   "pos": 32.396
+  },
+  {
+   "t": 187.15873980522156,
+   "progress": 0.1143,
+   "etaSec": 1105.09,
+   "shown": "Separating stems 11% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 37.426
+  },
+  {
+   "t": 192.1614146232605,
+   "progress": 0.1143,
+   "etaSec": 1100.1,
+   "shown": "Separating stems 11% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 32.426
+  },
+  {
+   "t": 197.16503500938416,
+   "progress": 0.1143,
+   "etaSec": 1095.09,
+   "shown": "Separating stems 11% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 37.426
+  },
+  {
+   "t": 202.16595768928528,
+   "progress": 0.1429,
+   "etaSec": 1085.21,
+   "shown": "Separating stems 14% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 32.406
+  },
+  {
+   "t": 207.16695928573608,
+   "progress": 0.1429,
+   "etaSec": 1080.21,
+   "shown": "Separating stems 14% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 37.406
+  },
+  {
+   "t": 212.16763710975647,
+   "progress": 0.1429,
+   "etaSec": 1075.23,
+   "shown": "Separating stems 14% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 32.396
+  },
+  {
+   "t": 217.1815824508667,
+   "progress": 0.1429,
+   "etaSec": 1070.18,
+   "shown": "Separating stems 14% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 37.446
+  },
+  {
+   "t": 222.18255352973938,
+   "progress": 0.1429,
+   "etaSec": 1065.2,
+   "shown": "Separating stems 14% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 32.416
+  },
+  {
+   "t": 227.18366527557373,
+   "progress": 0.1429,
+   "etaSec": 1060.18,
+   "shown": "Separating stems 14% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 37.436
+  },
+  {
+   "t": 232.19470500946045,
+   "progress": 0.1429,
+   "etaSec": 1055.16,
+   "shown": "Separating stems 14% \u00c2\u00b7 about 18 min left",
+   "playing": true,
+   "pos": 32.456
+  }
+ ],
+ "cancelClicked": true,
+ "afterCancel": {
+  "separating": false,
+  "stemsPhase": "notSeparated",
+  "sepButton": [
+   1135,
+   622,
+   117,
+   32
+  ]
+ },
+ "stemWavsLeft": 0
+}

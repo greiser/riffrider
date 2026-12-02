@@ -518,17 +518,19 @@ void IsolatePanel::buildUi()
     m_status = new ui::Caption(col, "", ui::pal::text2, ui::Type::Small);
 
     // listen through: the mix or a separated part (with the stems); else the one separation control
-    m_listenLabel = new ui::Caption(col, "Listen through", ui::pal::text2, ui::Type::Body);
+    m_listenLabel = new ui::Caption(col, "Listen through", ui::pal::text2, ui::Type::Small);
     m_listenLabel->SetToolTip("What the box listens to: the whole mix, or one separated part of the song (your choice; nothing switches by itself)");
-    m_partsSizer = new wxWrapSizer(wxHORIZONTAL, wxREMOVE_LEADING_SPACES);
-    m_partsSizer->Add(m_listenLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxBOTTOM, FromDIP(4));
+    m_partsSizer = new wxBoxSizer(wxHORIZONTAL);   // one row (compact chips): a predictable height
+    m_partsSizer->Add(m_listenLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(6));
     for (int i = 0; i <= int(kParts.size()); ++i) {
         auto* b = new ui::Button(col, wxID_ANY, PartLabel(i), ui::Icon::None, ui::Button::Kind::Chip);
+        b->setFont(ui::Font(ui::Type::Small));
+        b->setHeight(FromDIP(24));
         b->SetToolTip(i == 0 ? wxString("The box listens to the whole mix")
                              : wxString::Format("The box listens to the song's separated %s part only", kParts[size_t(i - 1)]));
         b->Bind(wxEVT_BUTTON, [this, i](wxCommandEvent&) { setPart(i); });
         m_partBtns.push_back(b);
-        m_partsSizer->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxBOTTOM, FromDIP(4));
+        m_partsSizer->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(3));
     }
     m_sepRow = new SepRow(this, col);
 
@@ -628,7 +630,7 @@ void IsolatePanel::buildUi()
     m_refineItem = cs->Add(m_refineSizer, 0, wxTOP, FromDIP(8));
     cs->AddStretchSpacer();
     col->SetSizer(cs);
-    col->SetMinSize(wxSize(FromDIP(372), -1));
+    col->SetMinSize(wxSize(FromDIP(440), -1));
 
     auto* s = new wxBoxSizer(wxHORIZONTAL);
     s->Add(m_map, 1, wxEXPAND | wxTOP | wxBOTTOM, FromDIP(6));
@@ -686,6 +688,7 @@ void IsolatePanel::setParams(const Params& in, bool persist)
     if (p.part < 0 || p.part > int(kParts.size()) || (p.part > 0 && !partAvailable(p.part))) p.part = 0;
     p.useStem = p.part > 0;
     m_p = p;
+    if (!box().whole() || p.part > 0) m_fresh = false;   // a box (or a part) of the player's: no longer the fresh state
     applyFilterParams();
     if (persist) save();
     syncControls();
@@ -1162,7 +1165,7 @@ void IsolatePanel::setCompact(bool compact)
             it->SetBorder(FromDIP(compact ? 14 : 5));
         }
     }
-    if (m_col) m_col->SetMinSize(wxSize(FromDIP(compact ? 520 : 372), -1));
+    if (m_col) m_col->SetMinSize(wxSize(FromDIP(compact ? 520 : 440), -1));
     syncControls();
     m_col->Layout();
     Layout();
