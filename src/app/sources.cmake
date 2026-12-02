@@ -18,4 +18,8 @@ list(APPEND RM_SOURCES
   src/app/PracticePanel.cpp
   src/app/Screenshot.h
   src/app/Screenshot.cpp
+  src/app/Overlay.h
+  src/app/Overlay.cpp
+  src/app/Startup.h
+  src/app/Startup.cpp
 )

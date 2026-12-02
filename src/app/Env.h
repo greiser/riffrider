@@ -43,6 +43,9 @@ void MigrateLegacySettings();
 bool UsePrivateSettings(const wxString& file, bool scripted);
 // Where this run's settings live, for logs and reports: the file, "memory" or "user".
 wxString SettingsLocation();
+// Round 13: what is wrong with a settings file the store reads (bytes that are no text: NUL, control characters,
+// invalid UTF-8), "" = nothing (or no such file). The store reads such a file silently, as far as it can.
+wxString CheckSettingsFile(const wxString& path);
 
 // The merge itself (registry paths under HKCU on Windows, settings files elsewhere). Returns the number
 // of values copied, 0 when there was nothing to do (no old settings, or already merged), -1 on failure.

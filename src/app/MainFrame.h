@@ -8,6 +8,8 @@
 #include <wx/timer.h>
 
 #include <memory>
+#include <string>
+#include <vector>
 
 class wxSimplebook;
 class wxBookCtrlBase;
@@ -72,7 +74,19 @@ public:
     void stop();
     void showShortcuts();
 
+    // Round 13: takes the song-switch curtain (app/Overlay.h) down once every event queued by the switch has run and
+    // the window has painted all of it.
+    void liftCurtainWhenIdle();
+    // Round 13: what the 30 Hz refresh timer does (transport, top bar badges, song info, guitar focus strip), now.
+    void refreshNow();
+
 private:
+    bool m_liftPending = false;
+    int m_liftIdles = 0;
+    wxString m_heldTitle;
+    std::vector<std::string> m_recentBuilt{"?"};   // the recent list the Open Recent menu shows
+    bool m_recentDirty = false, m_menuOpen = false;
+    long long m_liftDeadlineMs = 0;
     void buildMenu();
     void onOpen(wxCommandEvent&);
     void onTimer(wxTimerEvent&);

@@ -1,0 +1,10810 @@
+{
+ "machine": "Ryzen 7 6800U laptop, one 1920x1080 display at 100 %, Windows 11; other builders' checks ran at the same time (their app windows on screen, CPU at up to 100 %)",
+ "capture": "DXGI desktop duplication, every desktop frame scaled by 2, a plain backdrop window in front, private cache and settings, --exit-after; the verifier's own capture and analysis tools (vcap, vanalyze), in-place areas from the app's report allowed (strict results kept too)",
+ "builds": {
+  "ours": "r13/startup iteration 2",
+  "reference": "451666d"
+ },
+ "matrix": {
+  "configs": [
+   {
+    "songs": "0",
+    "window": "1600x900",
+    "kind": "cold",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      59.5,
+      56.7,
+      182.6
+     ],
+     "mainMs": [
+      778.0,
+      791.2,
+      968.2
+     ],
+     "settledMs": [
+      778.0,
+      791.2,
+      968.2
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      null,
+      null,
+      null
+     ],
+     "decodeMs": [
+      null,
+      null,
+      null
+     ],
+     "appShownMs": [
+      775.9,
+      789.0,
+      853.6
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      491.4,
+      375.6,
+      512.6
+     ],
+     "settledMs": [
+      790.7,
+      757.7,
+      911.3
+     ],
+     "badFrames": [
+      18,
+      17,
+      19
+     ],
+     "unpaintedFrames": [
+      15,
+      16,
+      18
+     ]
+    }
+   },
+   {
+    "songs": "0",
+    "window": "1600x900",
+    "kind": "warm",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      64.2,
+      61.1,
+      61.5
+     ],
+     "mainMs": [
+      832.6,
+      762.5,
+      829.1
+     ],
+     "settledMs": [
+      832.6,
+      762.5,
+      829.1
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      null,
+      null,
+      null
+     ],
+     "decodeMs": [
+      null,
+      null,
+      null
+     ],
+     "appShownMs": [
+      830.4,
+      760.5,
+      827.1
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      406.4,
+      409.2,
+      442.6
+     ],
+     "settledMs": [
+      723.5,
+      724.1,
+      789.8
+     ],
+     "badFrames": [
+      17,
+      17,
+      19
+     ],
+     "unpaintedFrames": [
+      15,
+      15,
+      17
+     ]
+    }
+   },
+   {
+    "songs": "0",
+    "window": "1280x720",
+    "kind": "cold",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      69.7,
+      74.5,
+      67.2
+     ],
+     "mainMs": [
+      822.5,
+      1076.0,
+      819.5
+     ],
+     "settledMs": [
+      822.5,
+      1076.0,
+      819.5
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      null,
+      null,
+      null
+     ],
+     "decodeMs": [
+      null,
+      null,
+      null
+     ],
+     "appShownMs": [
+      820.0,
+      1073.5,
+      817.3
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      425.4,
+      444.8,
+      545.0
+     ],
+     "settledMs": [
+      758.5,
+      792.9,
+      860.0
+     ],
+     "badFrames": [
+      17,
+      17,
+      19
+     ],
+     "unpaintedFrames": [
+      14,
+      15,
+      16
+     ]
+    }
+   },
+   {
+    "songs": "0",
+    "window": "1280x720",
+    "kind": "warm",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      63.7,
+      66.7,
+      59.0
+     ],
+     "mainMs": [
+      798.8,
+      852.4,
+      844.2
+     ],
+     "settledMs": [
+      798.8,
+      852.4,
+      844.2
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      null,
+      null,
+      null
+     ],
+     "decodeMs": [
+      null,
+      null,
+      null
+     ],
+     "appShownMs": [
+      796.5,
+      850.0,
+      841.9
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      463.9,
+      436.7,
+      3404.5
+     ],
+     "settledMs": [
+      779.3,
+      786.7,
+      3693.5
+     ],
+     "badFrames": [
+      18,
+      19,
+      4
+     ],
+     "unpaintedFrames": [
+      15,
+      17,
+      3
+     ]
+    }
+   },
+   {
+    "songs": "1",
+    "window": "1600x900",
+    "kind": "cold",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      935.6,
+      106.0,
+      96.0
+     ],
+     "mainMs": [
+      3236.3,
+      1842.7,
+      1899.7
+     ],
+     "settledMs": [
+      3236.3,
+      1842.7,
+      1899.7
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      1450.2,
+      615.3,
+      672.8
+     ],
+     "decodeMs": [
+      510.2,
+      523.5,
+      589.9
+     ],
+     "appShownMs": [
+      3121.1,
+      1839.8,
+      1897.0
+     ],
+     "deferred": [
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ]
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      468.0,
+      827.0,
+      715.8
+     ],
+     "settledMs": [
+      2768.0,
+      4161.5,
+      4079.1
+     ],
+     "badFrames": [
+      56,
+      80,
+      77
+     ],
+     "unpaintedFrames": [
+      53,
+      77,
+      75
+     ]
+    }
+   },
+   {
+    "songs": "1",
+    "window": "1600x900",
+    "kind": "warm",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      80.5,
+      101.9,
+      87.9
+     ],
+     "mainMs": [
+      1749.5,
+      1856.0,
+      1889.8
+     ],
+     "settledMs": [
+      1749.5,
+      1856.0,
+      1889.8
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      494.0,
+      630.8,
+      654.2
+     ],
+     "decodeMs": [
+      429.0,
+      544.2,
+      580.9
+     ],
+     "appShownMs": [
+      1747.1,
+      1853.4,
+      1886.6
+     ],
+     "deferred": [
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ]
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      418.3,
+      755.5,
+      550.3
+     ],
+     "settledMs": [
+      2768.4,
+      3968.3,
+      3901.5
+     ],
+     "badFrames": [
+      59,
+      77,
+      77
+     ],
+     "unpaintedFrames": [
+      55,
+      73,
+      74
+     ]
+    }
+   },
+   {
+    "songs": "1",
+    "window": "1280x720",
+    "kind": "cold",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      83.6,
+      61.9,
+      70.5
+     ],
+     "mainMs": [
+      1869.1,
+      1664.4,
+      1639.5
+     ],
+     "settledMs": [
+      1869.1,
+      1664.4,
+      1639.5
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      3,
+      3,
+      3
+     ],
+     "decodeEndMs": [
+      614.9,
+      387.2,
+      378.4
+     ],
+     "decodeMs": [
+      543.1,
+      339.0,
+      324.1
+     ],
+     "appShownMs": [
+      1866.5,
+      1662.2,
+      1637.3
+     ],
+     "deferred": [
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ]
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      458.3,
+      420.0,
+      403.5
+     ],
+     "settledMs": [
+      2690.8,
+      2601.9,
+      2602.1
+     ],
+     "badFrames": [
+      55,
+      51,
+      54
+     ],
+     "unpaintedFrames": [
+      52,
+      48,
+      51
+     ]
+    }
+   },
+   {
+    "songs": "1",
+    "window": "1280x720",
+    "kind": "warm",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      68.5,
+      69.1,
+      83.1
+     ],
+     "mainMs": [
+      1671.0,
+      1637.9,
+      1703.0
+     ],
+     "settledMs": [
+      1671.0,
+      1637.9,
+      1703.0
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      2,
+      2,
+      2
+     ],
+     "decodeEndMs": [
+      401.8,
+      381.7,
+      394.8
+     ],
+     "decodeMs": [
+      350.2,
+      328.3,
+      354.5
+     ],
+     "appShownMs": [
+      1668.9,
+      1635.5,
+      1674.5
+     ],
+     "deferred": [
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ]
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      464.5,
+      454.4,
+      864.8
+     ],
+     "settledMs": [
+      2862.8,
+      2686.8,
+      7849.1
+     ],
+     "badFrames": [
+      56,
+      51,
+      59
+     ],
+     "unpaintedFrames": [
+      54,
+      48,
+      43
+     ]
+    }
+   },
+   {
+    "songs": "12",
+    "window": "1600x900",
+    "kind": "cold",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      69.9,
+      80.6,
+      136.5
+     ],
+     "mainMs": [
+      1321.9,
+      1132.3,
+      1538.4
+     ],
+     "settledMs": [
+      1321.9,
+      1132.3,
+      1538.4
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      206.7,
+      211.8,
+      240.0
+     ],
+     "decodeMs": [
+      150.4,
+      143.8,
+      170.7
+     ],
+     "appShownMs": [
+      1319.7,
+      1129.7,
+      1483.4
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      829.4,
+      518.9,
+      738.1
+     ],
+     "settledMs": [
+      2714.1,
+      2717.8,
+      2889.7
+     ],
+     "badFrames": [
+      83,
+      111,
+      99
+     ],
+     "unpaintedFrames": [
+      75,
+      99,
+      88
+     ]
+    }
+   },
+   {
+    "songs": "12",
+    "window": "1600x900",
+    "kind": "warm",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      73.2,
+      74.8,
+      69.0
+     ],
+     "mainMs": [
+      1558.4,
+      1379.4,
+      1303.8
+     ],
+     "settledMs": [
+      1558.4,
+      1379.4,
+      1303.8
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      211.6,
+      210.2,
+      195.9
+     ],
+     "decodeMs": [
+      153.3,
+      149.9,
+      143.3
+     ],
+     "appShownMs": [
+      1555.4,
+      1355.9,
+      1301.5
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      517.4,
+      800.5,
+      460.0
+     ],
+     "settledMs": [
+      2650.2,
+      3667.0,
+      2689.8
+     ],
+     "badFrames": [
+      107,
+      102,
+      113
+     ],
+     "unpaintedFrames": [
+      102,
+      91,
+      107
+     ]
+    }
+   },
+   {
+    "songs": "12",
+    "window": "1280x720",
+    "kind": "cold",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      58.8,
+      60.3,
+      66.7
+     ],
+     "mainMs": [
+      1312.3,
+      1164.3,
+      1485.8
+     ],
+     "settledMs": [
+      3863.7,
+      5936.0,
+      4206.8
+     ],
+     "badFrames": [
+      19,
+      43,
+      20
+     ],
+     "unpaintedFrames": [
+      0,
+      10,
+      0
+     ],
+     "decodeEndMs": [
+      188.4,
+      199.5,
+      235.6
+     ],
+     "decodeMs": [
+      142.8,
+      152.8,
+      181.2
+     ],
+     "appShownMs": [
+      1308.7,
+      1180.3,
+      1483.1
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      445.6,
+      429.8,
+      539.9
+     ],
+     "settledMs": [
+      2340.8,
+      2678.7,
+      12334.9
+     ],
+     "badFrames": [
+      95,
+      110,
+      130
+     ],
+     "unpaintedFrames": [
+      95,
+      110,
+      107
+     ]
+    }
+   },
+   {
+    "songs": "12",
+    "window": "1280x720",
+    "kind": "warm",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      60.4,
+      71.6,
+      86.5
+     ],
+     "mainMs": [
+      1029.8,
+      1323.8,
+      1155.7
+     ],
+     "settledMs": [
+      5784.8,
+      6095.3,
+      4061.0
+     ],
+     "badFrames": [
+      44,
+      45,
+      21
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      189.0,
+      208.4,
+      195.0
+     ],
+     "decodeMs": [
+      140.9,
+      152.8,
+      143.6
+     ],
+     "appShownMs": [
+      1025.6,
+      1321.5,
+      1135.1
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      638.5,
+      605.3,
+      565.1
+     ],
+     "settledMs": [
+      2471.3,
+      2601.5,
+      12960
+     ],
+     "badFrames": [
+      75,
+      86,
+      110
+     ],
+     "unpaintedFrames": [
+      75,
+      86,
+      90
+     ]
+    }
+   },
+   {
+    "songs": "60",
+    "window": "1600x900",
+    "kind": "cold",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      89.8,
+      158.4,
+      81.4
+     ],
+     "mainMs": [
+      1560.4,
+      1597.3,
+      1502.0
+     ],
+     "settledMs": [
+      1560.4,
+      1597.3,
+      1619.1
+     ],
+     "badFrames": [
+      0,
+      0,
+      6
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      6
+     ],
+     "decodeEndMs": [
+      341.4,
+      438.3,
+      266.5
+     ],
+     "decodeMs": [
+      247.8,
+      277.3,
+      190.2
+     ],
+     "appShownMs": [
+      1555.5,
+      1591.4,
+      1516.2
+     ],
+     "deferred": [
+      [
+       "songList",
+       "beatAnalysis"
+      ],
+      [
+       "songList",
+       "beatAnalysis"
+      ],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      1116.7,
+      970.4,
+      660.0
+     ],
+     "settledMs": [
+      8169.6,
+      8189.8,
+      5975.3
+     ],
+     "badFrames": [
+      278,
+      273,
+      238
+     ],
+     "unpaintedFrames": [
+      276,
+      270,
+      235
+     ]
+    }
+   },
+   {
+    "songs": "60",
+    "window": "1600x900",
+    "kind": "warm",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      89.7,
+      82.9,
+      194.9
+     ],
+     "mainMs": [
+      1578.1,
+      1687.8,
+      1583.4
+     ],
+     "settledMs": [
+      1578.1,
+      1687.8,
+      1583.4
+     ],
+     "badFrames": [
+      0,
+      0,
+      0
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      328.7,
+      345.1,
+      263.6
+     ],
+     "decodeMs": [
+      248.6,
+      273.9,
+      204.3
+     ],
+     "appShownMs": [
+      1575.5,
+      1685.5,
+      1461.2
+     ],
+     "deferred": [
+      [
+       "beatAnalysis"
+      ],
+      [
+       "beatAnalysis"
+      ],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      1092.2,
+      559.9,
+      564.0
+     ],
+     "settledMs": [
+      8261.5,
+      4977.9,
+      4899.0
+     ],
+     "badFrames": [
+      276,
+      192,
+      208
+     ],
+     "unpaintedFrames": [
+      273,
+      189,
+      204
+     ]
+    }
+   },
+   {
+    "songs": "60",
+    "window": "1280x720",
+    "kind": "cold",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      71.0,
+      105.8,
+      73.2
+     ],
+     "mainMs": [
+      1539.8,
+      1557.9,
+      1409.4
+     ],
+     "settledMs": [
+      1539.8,
+      6278.4,
+      4344.6
+     ],
+     "badFrames": [
+      0,
+      58,
+      17
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      297.4,
+      278.9,
+      250.6
+     ],
+     "decodeMs": [
+      230.1,
+      203.1,
+      181.9
+     ],
+     "appShownMs": [
+      1537.8,
+      1530.4,
+      1406.5
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 2,
+     "mainMs": [
+      1053.1,
+      550.9
+     ],
+     "settledMs": [
+      21711.4,
+      4283.6
+     ],
+     "badFrames": [
+      769,
+      165
+     ],
+     "unpaintedFrames": [
+      273,
+      162
+     ]
+    }
+   },
+   {
+    "songs": "60",
+    "window": "1280x720",
+    "kind": "warm",
+    "ours": {
+     "runs": 3,
+     "splashMs": [
+      103.1,
+      83.9,
+      180.6
+     ],
+     "mainMs": [
+      8462.5,
+      1902.7,
+      1617.2
+     ],
+     "settledMs": [
+      8462.5,
+      1902.7,
+      2184.7
+     ],
+     "badFrames": [
+      0,
+      0,
+      24
+     ],
+     "unpaintedFrames": [
+      0,
+      0,
+      0
+     ],
+     "decodeEndMs": [
+      7188.0,
+      305.0,
+      227.5
+     ],
+     "decodeMs": [
+      254.4,
+      232.6,
+      177.7
+     ],
+     "appShownMs": [
+      8460.2,
+      1899.9,
+      1498.0
+     ],
+     "deferred": [
+      [],
+      [],
+      []
+     ]
+    },
+    "ref": {
+     "runs": 3,
+     "mainMs": [
+      575.9,
+      836.2,
+      686.3
+     ],
+     "settledMs": [
+      19428.3,
+      21342,
+      17500.8
+     ],
+     "badFrames": [
+      267,
+      269,
+      321
+     ],
+     "unpaintedFrames": [
+      151,
+      244,
+      201
+     ]
+    }
+   }
+  ],
+  "checks": {
+   "splashOver300": [
+    [
+     "m-ours-n1-1600x900-cold-1",
+     935.6,
+     11
+    ]
+   ],
+   "runsWithBadFrames": [
+    [
+     "m-ours-n12-1280x720-cold-1",
+     19,
+     [
+      3515.8,
+      3533.1,
+      3547.9,
+      3565.4,
+      3585.0,
+      3632.9
+     ]
+    ],
+    [
+     "m-ours-n12-1280x720-cold-2",
+     43,
+     [
+      1164.3,
+      1182.0,
+      1199.8,
+      1214.2,
+      1232.4,
+      1251.6
+     ]
+    ],
+    [
+     "m-ours-n12-1280x720-cold-3",
+     20,
+     [
+      3840.2,
+      3856.0,
+      3872.9,
+      3889.9,
+      3907.3,
+      3956.2
+     ]
+    ],
+    [
+     "m-ours-n12-1280x720-warm-1",
+     44,
+     [
+      1331.2,
+      1348.0,
+      1380.7,
+      1398.0,
+      1413.3,
+      1430.0
+     ]
+    ],
+    [
+     "m-ours-n12-1280x720-warm-2",
+     45,
+     [
+      1427.8,
+      1442.9,
+      1461.2,
+      1476.2,
+      1493.4,
+      1508.8
+     ]
+    ],
+    [
+     "m-ours-n12-1280x720-warm-3",
+     21,
+     [
+      3710.4,
+      3725.9,
+      3743.8,
+      3759,
+      3779.9,
+      3793.1
+     ]
+    ],
+    [
+     "m-ours-n60-1600x900-cold-3",
+     6,
+     [
+      1502.0,
+      1519.0,
+      1538.2,
+      1553.3,
+      1570.6,
+      1602.5
+     ]
+    ],
+    [
+     "m-ours-n60-1280x720-cold-2",
+     58,
+     [
+      5049.7,
+      5066.0,
+      5080.4,
+      5099.1,
+      5113.3,
+      5132.6
+     ]
+    ],
+    [
+     "m-ours-n60-1280x720-cold-3",
+     17,
+     [
+      3918.7,
+      3930.6,
+      3946.9,
+      3961.1,
+      3980.5,
+      3996.9
+     ]
+    ],
+    [
+     "m-ours-n60-1280x720-warm-3",
+     24,
+     [
+      1738.2,
+      1754.2,
+      1771.9,
+      1787.3,
+      1802.2,
+      1821.4
+     ]
+    ]
+   ],
+   "runsWithUnpaintedFrames": [
+    [
+     "m-ours-n1-1280x720-cold-1",
+     3
+    ],
+    [
+     "m-ours-n1-1280x720-cold-2",
+     3
+    ],
+    [
+     "m-ours-n1-1280x720-cold-3",
+     3
+    ],
+    [
+     "m-ours-n1-1280x720-warm-1",
+     2
+    ],
+    [
+     "m-ours-n1-1280x720-warm-2",
+     2
+    ],
+    [
+     "m-ours-n1-1280x720-warm-3",
+     2
+    ],
+    [
+     "m-ours-n12-1280x720-cold-2",
+     10
+    ],
+    [
+     "m-ours-n60-1600x900-cold-3",
+     6
+    ]
+   ],
+   "runsWithAllowedInPlaceChanges": [
+    [
+     "m-ours-n1-1600x900-cold-2",
+     4
+    ],
+    [
+     "m-ours-n1-1600x900-cold-3",
+     5
+    ],
+    [
+     "m-ours-n1-1600x900-warm-1",
+     3
+    ],
+    [
+     "m-ours-n1-1600x900-warm-2",
+     6
+    ],
+    [
+     "m-ours-n1-1600x900-warm-3",
+     4
+    ],
+    [
+     "m-ours-n1-1280x720-cold-1",
+     5
+    ],
+    [
+     "m-ours-n1-1280x720-cold-2",
+     5
+    ],
+    [
+     "m-ours-n1-1280x720-cold-3",
+     4
+    ],
+    [
+     "m-ours-n1-1280x720-warm-1",
+     3
+    ],
+    [
+     "m-ours-n1-1280x720-warm-2",
+     3
+    ],
+    [
+     "m-ours-n1-1280x720-warm-3",
+     4
+    ],
+    [
+     "m-ours-n60-1600x900-cold-1",
+     6
+    ],
+    [
+     "m-ours-n60-1600x900-cold-2",
+     8
+    ],
+    [
+     "m-ours-n60-1600x900-warm-1",
+     4
+    ],
+    [
+     "m-ours-n60-1600x900-warm-2",
+     4
+    ]
+   ],
+   "mainOverDecodeEndPlus1500": [
+    [
+     "m-ours-n1-1600x900-cold-1",
+     1671
+    ],
+    [
+     "m-ours-n60-1280x720-warm-2",
+     1595
+    ]
+   ],
+   "mainOverDecodeDurationPlus1500_literal": [
+    [
+     "m-ours-n1-1600x900-cold-1",
+     3236,
+     510.2
+    ],
+    [
+     "m-ours-n60-1280x720-warm-1",
+     8462,
+     254.4
+    ],
+    [
+     "m-ours-n60-1280x720-warm-2",
+     1903,
+     232.6
+    ]
+   ],
+   "mainOverRefSettledMedianPlus500": [],
+   "invalidRuns": [
+    "m-ref-n60-1280x720-cold-1"
+   ],
+   "runsWithEmptySplashFrame": [
+    "m-ours-n12-1600x900-cold-2",
+    "m-ours-n12-1280x720-cold-3",
+    "m-ours-n60-1280x720-warm-2"
+   ],
+   "strictRunsWithChangedFrames(noAreasAllowed)": [
+    [
+     "m-ours-n1-1600x900-warm-1",
+     3,
+     0
+    ],
+    [
+     "m-ours-n1-1600x900-cold-2",
+     4,
+     0
+    ],
+    [
+     "m-ours-n1-1600x900-warm-2",
+     6,
+     0
+    ],
+    [
+     "m-ours-n1-1600x900-cold-3",
+     5,
+     0
+    ],
+    [
+     "m-ours-n1-1600x900-warm-3",
+     4,
+     0
+    ],
+    [
+     "m-ours-n1-1280x720-cold-1",
+     5,
+     3
+    ],
+    [
+     "m-ours-n1-1280x720-warm-1",
+     3,
+     2
+    ],
+    [
+     "m-ours-n1-1280x720-cold-2",
+     5,
+     3
+    ],
+    [
+     "m-ours-n1-1280x720-warm-2",
+     3,
+     2
+    ],
+    [
+     "m-ours-n1-1280x720-cold-3",
+     4,
+     3
+    ],
+    [
+     "m-ours-n1-1280x720-warm-3",
+     4,
+     2
+    ],
+    [
+     "m-ours-n60-1600x900-cold-1",
+     6,
+     0
+    ],
+    [
+     "m-ours-n60-1600x900-warm-1",
+     4,
+     0
+    ],
+    [
+     "m-ours-n60-1600x900-cold-2",
+     8,
+     0
+    ],
+    [
+     "m-ours-n60-1600x900-warm-2",
+     4,
+     0
+    ]
+   ],
+   "songListCurrentRowNotInViewAtShow": [],
+   "appLayoutChangesAfterShow": []
+  }
+ },
+ "runs": [
+  {
+   "name": "m-ours-n12-1600x900-cold-1",
+   "valid": true,
+   "splashMs": 69.9,
+   "mainMs": 1321.9,
+   "settledMs": 1321.9,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1319.7,
+    "decodeStartMs": 56.3,
+    "decodeEndMs": 206.7,
+    "decodeMs": 150.4,
+    "hardDeadlineMs": 1450.4,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 30,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n12-1600x900-warm-1",
+   "valid": true,
+   "splashMs": 73.2,
+   "mainMs": 1558.4,
+   "settledMs": 1558.4,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1555.4,
+    "decodeStartMs": 58.3,
+    "decodeEndMs": 211.6,
+    "decodeMs": 153.3,
+    "hardDeadlineMs": 1453.3,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 30,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n12-1600x900-cold-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 829.4,
+   "settledMs": 2714.1,
+   "badFramesStrict": 83,
+   "badFramesAllowed": 83,
+   "badList": [
+    [
+     2,
+     829.4,
+     5600,
+     2180
+    ],
+    [
+     3,
+     844.8,
+     5575,
+     2110
+    ],
+    [
+     4,
+     861.3,
+     5262,
+     2127
+    ],
+    [
+     5,
+     878.0,
+     5231,
+     2224
+    ],
+    [
+     6,
+     894.2,
+     5249,
+     2231
+    ],
+    [
+     7,
+     911.7,
+     5264,
+     2243
+    ],
+    [
+     8,
+     928.0,
+     5264,
+     2271
+    ],
+    [
+     9,
+     944.6,
+     5264,
+     2271
+    ],
+    [
+     10,
+     961.1,
+     5259,
+     2292
+    ],
+    [
+     11,
+     977.7,
+     5184,
+     2290
+    ],
+    [
+     12,
+     996.6,
+     5137,
+     2283
+    ],
+    [
+     13,
+     1011.6,
+     5117,
+     2281
+    ]
+   ],
+   "unpaintedFrames": 75,
+   "report": null
+  },
+  {
+   "name": "m-ref-n12-1600x900-warm-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 517.4,
+   "settledMs": 2650.2,
+   "badFramesStrict": 107,
+   "badFramesAllowed": 107,
+   "badList": [
+    [
+     1,
+     517.4,
+     5600,
+     2358
+    ],
+    [
+     2,
+     535.0,
+     5600,
+     2202
+    ],
+    [
+     3,
+     550.8,
+     5600,
+     2192
+    ],
+    [
+     4,
+     567.7,
+     5583,
+     2125
+    ],
+    [
+     5,
+     584.1,
+     5249,
+     2139
+    ],
+    [
+     6,
+     600.3,
+     5231,
+     2225
+    ],
+    [
+     7,
+     617.5,
+     5258,
+     2220
+    ],
+    [
+     8,
+     634.5,
+     5271,
+     2273
+    ],
+    [
+     9,
+     650.8,
+     5264,
+     2271
+    ],
+    [
+     10,
+     667.5,
+     5264,
+     2271
+    ],
+    [
+     11,
+     684.3,
+     5260,
+     2288
+    ],
+    [
+     12,
+     700.5,
+     5184,
+     2296
+    ]
+   ],
+   "unpaintedFrames": 102,
+   "report": null
+  },
+  {
+   "name": "m-ours-n12-1600x900-cold-2",
+   "valid": true,
+   "splashMs": 80.6,
+   "mainMs": 1132.3,
+   "settledMs": 1132.3,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1129.7,
+    "decodeStartMs": 68.0,
+    "decodeEndMs": 211.8,
+    "decodeMs": 143.8,
+    "hardDeadlineMs": 1443.8,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 30,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n12-1600x900-warm-2",
+   "valid": true,
+   "splashMs": 74.8,
+   "mainMs": 1379.4,
+   "settledMs": 1379.4,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1355.9,
+    "decodeStartMs": 60.3,
+    "decodeEndMs": 210.2,
+    "decodeMs": 149.9,
+    "hardDeadlineMs": 1449.9,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 30,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n12-1600x900-cold-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 518.9,
+   "settledMs": 2717.8,
+   "badFramesStrict": 111,
+   "badFramesAllowed": 111,
+   "badList": [
+    [
+     1,
+     518.9,
+     5600,
+     2076
+    ],
+    [
+     2,
+     535.5,
+     5600,
+     2108
+    ],
+    [
+     3,
+     551.9,
+     5597,
+     2141
+    ],
+    [
+     4,
+     568.8,
+     5234,
+     2128
+    ],
+    [
+     5,
+     584.6,
+     5161,
+     2209
+    ],
+    [
+     6,
+     602.0,
+     5249,
+     2218
+    ],
+    [
+     7,
+     618.6,
+     5266,
+     2256
+    ],
+    [
+     8,
+     635.3,
+     5262,
+     2271
+    ],
+    [
+     9,
+     651.5,
+     5265,
+     2271
+    ],
+    [
+     10,
+     669.0,
+     5261,
+     2288
+    ],
+    [
+     11,
+     685.0,
+     5197,
+     2288
+    ],
+    [
+     12,
+     702.0,
+     5138,
+     2299
+    ]
+   ],
+   "unpaintedFrames": 99,
+   "report": null
+  },
+  {
+   "name": "m-ref-n12-1600x900-warm-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 800.5,
+   "settledMs": 3667.0,
+   "badFramesStrict": 102,
+   "badFramesAllowed": 102,
+   "badList": [
+    [
+     1,
+     800.5,
+     5600,
+     2373
+    ],
+    [
+     2,
+     818.5,
+     5600,
+     2292
+    ],
+    [
+     3,
+     835.2,
+     5600,
+     2195
+    ],
+    [
+     4,
+     850.6,
+     5564,
+     2145
+    ],
+    [
+     5,
+     869.0,
+     5270,
+     2173
+    ],
+    [
+     6,
+     884.9,
+     5253,
+     2231
+    ],
+    [
+     7,
+     901.1,
+     5247,
+     2256
+    ],
+    [
+     8,
+     916.4,
+     5261,
+     2273
+    ],
+    [
+     9,
+     935.0,
+     5264,
+     2271
+    ],
+    [
+     10,
+     951.1,
+     5262,
+     2271
+    ],
+    [
+     11,
+     966.8,
+     5260,
+     2288
+    ],
+    [
+     12,
+     985.6,
+     5184,
+     2288
+    ]
+   ],
+   "unpaintedFrames": 91,
+   "report": null
+  },
+  {
+   "name": "m-ours-n12-1600x900-cold-3",
+   "valid": true,
+   "splashMs": 136.5,
+   "mainMs": 1538.4,
+   "settledMs": 1538.4,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1483.4,
+    "decodeStartMs": 69.3,
+    "decodeEndMs": 240.0,
+    "decodeMs": 170.7,
+    "hardDeadlineMs": 1470.7,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 30,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n12-1600x900-warm-3",
+   "valid": true,
+   "splashMs": 69.0,
+   "mainMs": 1303.8,
+   "settledMs": 1303.8,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1301.5,
+    "decodeStartMs": 52.6,
+    "decodeEndMs": 195.9,
+    "decodeMs": 143.3,
+    "hardDeadlineMs": 1443.3,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 30,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n12-1600x900-cold-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 738.1,
+   "settledMs": 2889.7,
+   "badFramesStrict": 99,
+   "badFramesAllowed": 99,
+   "badList": [
+    [
+     16,
+     738.1,
+     5600,
+     2170
+    ],
+    [
+     17,
+     756.8,
+     5600,
+     2191
+    ],
+    [
+     18,
+     774.0,
+     5573,
+     2133
+    ],
+    [
+     19,
+     789.3,
+     5262,
+     2133
+    ],
+    [
+     20,
+     805.8,
+     5231,
+     2224
+    ],
+    [
+     21,
+     824.3,
+     5248,
+     2220
+    ],
+    [
+     22,
+     840.1,
+     5261,
+     2243
+    ],
+    [
+     23,
+     857.2,
+     5264,
+     2271
+    ],
+    [
+     24,
+     872.6,
+     5263,
+     2271
+    ],
+    [
+     25,
+     889.8,
+     5260,
+     2288
+    ],
+    [
+     26,
+     907.9,
+     5184,
+     2288
+    ],
+    [
+     27,
+     925.7,
+     5140,
+     2281
+    ]
+   ],
+   "unpaintedFrames": 88,
+   "report": null
+  },
+  {
+   "name": "m-ref-n12-1600x900-warm-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 460.0,
+   "settledMs": 2689.8,
+   "badFramesStrict": 113,
+   "badFramesAllowed": 113,
+   "badList": [
+    [
+     1,
+     460.0,
+     5600,
+     2280
+    ],
+    [
+     2,
+     475.6,
+     5600,
+     2079
+    ],
+    [
+     3,
+     491.1,
+     5600,
+     2147
+    ],
+    [
+     4,
+     506.9,
+     5576,
+     2116
+    ],
+    [
+     5,
+     523.6,
+     5249,
+     2126
+    ],
+    [
+     6,
+     541.7,
+     5231,
+     2225
+    ],
+    [
+     7,
+     557.5,
+     5248,
+     2219
+    ],
+    [
+     8,
+     573.2,
+     5261,
+     2243
+    ],
+    [
+     9,
+     590.0,
+     5263,
+     2278
+    ],
+    [
+     10,
+     607.6,
+     5265,
+     2271
+    ],
+    [
+     11,
+     623.5,
+     5260,
+     2288
+    ],
+    [
+     12,
+     640.4,
+     5184,
+     2288
+    ]
+   ],
+   "unpaintedFrames": 107,
+   "report": null
+  },
+  {
+   "name": "m-ours-n12-1280x720-cold-1",
+   "valid": true,
+   "splashMs": 58.8,
+   "mainMs": 1312.3,
+   "settledMs": 3863.7,
+   "badFramesStrict": 19,
+   "badFramesAllowed": 19,
+   "badList": [
+    [
+     55,
+     3515.8,
+     1,
+     0
+    ],
+    [
+     56,
+     3533.1,
+     1,
+     0
+    ],
+    [
+     57,
+     3547.9,
+     1,
+     0
+    ],
+    [
+     58,
+     3565.4,
+     1,
+     0
+    ],
+    [
+     59,
+     3585.0,
+     1,
+     0
+    ],
+    [
+     60,
+     3632.9,
+     1,
+     0
+    ],
+    [
+     61,
+     3648.5,
+     1,
+     0
+    ],
+    [
+     62,
+     3665.1,
+     1,
+     0
+    ],
+    [
+     63,
+     3683.7,
+     1,
+     0
+    ],
+    [
+     64,
+     3697.8,
+     1,
+     0
+    ],
+    [
+     65,
+     3715.1,
+     1,
+     0
+    ],
+    [
+     66,
+     3732.4,
+     1,
+     0
+    ]
+   ],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1308.7,
+    "decodeStartMs": 45.7,
+    "decodeEndMs": 188.4,
+    "decodeMs": 142.8,
+    "hardDeadlineMs": 1442.8,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 210,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n12-1280x720-warm-1",
+   "valid": true,
+   "splashMs": 60.4,
+   "mainMs": 1029.8,
+   "settledMs": 5784.8,
+   "badFramesStrict": 44,
+   "badFramesAllowed": 44,
+   "badList": [
+    [
+     37,
+     1331.2,
+     1,
+     0
+    ],
+    [
+     38,
+     1348.0,
+     2,
+     0
+    ],
+    [
+     39,
+     1380.7,
+     2,
+     0
+    ],
+    [
+     40,
+     1398.0,
+     2,
+     0
+    ],
+    [
+     41,
+     1413.3,
+     2,
+     0
+    ],
+    [
+     42,
+     1430.0,
+     2,
+     0
+    ],
+    [
+     43,
+     1449.2,
+     2,
+     0
+    ],
+    [
+     44,
+     1464.7,
+     2,
+     0
+    ],
+    [
+     45,
+     1501.0,
+     2,
+     0
+    ],
+    [
+     46,
+     1514.5,
+     2,
+     0
+    ],
+    [
+     47,
+     1531.5,
+     2,
+     0
+    ],
+    [
+     48,
+     1547.5,
+     2,
+     0
+    ]
+   ],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1025.6,
+    "decodeStartMs": 48.1,
+    "decodeEndMs": 189.0,
+    "decodeMs": 140.9,
+    "hardDeadlineMs": 1440.9,
+    "deferred": [],
+    "waitedFor": [
+     "stemsLoading",
+     "beatAnalysis"
+    ],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 210,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n12-1280x720-cold-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 445.6,
+   "settledMs": 2340.8,
+   "badFramesStrict": 95,
+   "badFramesAllowed": 95,
+   "badList": [
+    [
+     1,
+     445.6,
+     3600,
+     1524
+    ],
+    [
+     2,
+     460.7,
+     3600,
+     1403
+    ],
+    [
+     3,
+     476.5,
+     3600,
+     1366
+    ],
+    [
+     4,
+     495.0,
+     3467,
+     1401
+    ],
+    [
+     5,
+     510.0,
+     3412,
+     1422
+    ],
+    [
+     6,
+     526.9,
+     3469,
+     1477
+    ],
+    [
+     7,
+     542.1,
+     3467,
+     1504
+    ],
+    [
+     8,
+     558.7,
+     3468,
+     1503
+    ],
+    [
+     9,
+     574.8,
+     3468,
+     1503
+    ],
+    [
+     10,
+     592.9,
+     3469,
+     1510
+    ],
+    [
+     11,
+     609.2,
+     3462,
+     1494
+    ],
+    [
+     12,
+     624.8,
+     3375,
+     1494
+    ]
+   ],
+   "unpaintedFrames": 95,
+   "report": null
+  },
+  {
+   "name": "m-ref-n12-1280x720-warm-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 638.5,
+   "settledMs": 2471.3,
+   "badFramesStrict": 75,
+   "badFramesAllowed": 75,
+   "badList": [
+    [
+     3,
+     638.5,
+     3600,
+     1487
+    ],
+    [
+     4,
+     657.7,
+     3600,
+     1428
+    ],
+    [
+     5,
+     672.3,
+     3599,
+     1350
+    ],
+    [
+     6,
+     689.2,
+     3458,
+     1414
+    ],
+    [
+     7,
+     706.4,
+     3475,
+     1469
+    ],
+    [
+     8,
+     750.6,
+     3467,
+     1506
+    ],
+    [
+     9,
+     771.1,
+     3471,
+     1505
+    ],
+    [
+     10,
+     788.6,
+     3463,
+     1503
+    ],
+    [
+     11,
+     805.4,
+     3398,
+     1505
+    ],
+    [
+     12,
+     821.4,
+     3371,
+     1494
+    ],
+    [
+     13,
+     838.7,
+     3349,
+     1494
+    ],
+    [
+     14,
+     856.7,
+     3348,
+     1494
+    ]
+   ],
+   "unpaintedFrames": 75,
+   "report": null
+  },
+  {
+   "name": "m-ours-n12-1280x720-cold-2",
+   "valid": true,
+   "splashMs": 60.3,
+   "mainMs": 1164.3,
+   "settledMs": 5936.0,
+   "badFramesStrict": 43,
+   "badFramesAllowed": 43,
+   "badList": [
+    [
+     34,
+     1164.3,
+     3236,
+     1335
+    ],
+    [
+     35,
+     1182.0,
+     3092,
+     1305
+    ],
+    [
+     36,
+     1199.8,
+     3111,
+     1317
+    ],
+    [
+     37,
+     1214.2,
+     3139,
+     1339
+    ],
+    [
+     38,
+     1232.4,
+     3144,
+     1339
+    ],
+    [
+     39,
+     1251.6,
+     3143,
+     1340
+    ],
+    [
+     40,
+     1266.3,
+     3167,
+     1366
+    ],
+    [
+     41,
+     1300.8,
+     2898,
+     1331
+    ],
+    [
+     42,
+     1316.0,
+     2914,
+     1337
+    ],
+    [
+     43,
+     1332.2,
+     2919,
+     1337
+    ],
+    [
+     44,
+     1348.7,
+     2,
+     0
+    ],
+    [
+     45,
+     1364.2,
+     2,
+     0
+    ]
+   ],
+   "unpaintedFrames": 10,
+   "report": {
+    "mainShownMs": 1180.3,
+    "decodeStartMs": 46.6,
+    "decodeEndMs": 199.5,
+    "decodeMs": 152.8,
+    "hardDeadlineMs": 1452.8,
+    "deferred": [],
+    "waitedFor": [
+     "stemsLoading",
+     "beatAnalysis"
+    ],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 210,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n12-1280x720-warm-2",
+   "valid": true,
+   "splashMs": 71.6,
+   "mainMs": 1323.8,
+   "settledMs": 6095.3,
+   "badFramesStrict": 45,
+   "badFramesAllowed": 45,
+   "badList": [
+    [
+     44,
+     1427.8,
+     1,
+     0
+    ],
+    [
+     45,
+     1442.9,
+     2,
+     0
+    ],
+    [
+     46,
+     1461.2,
+     2,
+     0
+    ],
+    [
+     47,
+     1476.2,
+     2,
+     0
+    ],
+    [
+     48,
+     1493.4,
+     2,
+     0
+    ],
+    [
+     49,
+     1508.8,
+     2,
+     0
+    ],
+    [
+     50,
+     1525.7,
+     2,
+     0
+    ],
+    [
+     51,
+     1544.2,
+     2,
+     0
+    ],
+    [
+     52,
+     1591.0,
+     2,
+     0
+    ],
+    [
+     53,
+     1609.9,
+     2,
+     0
+    ],
+    [
+     54,
+     1627.3,
+     2,
+     0
+    ],
+    [
+     55,
+     1643.3,
+     2,
+     0
+    ]
+   ],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1321.5,
+    "decodeStartMs": 55.6,
+    "decodeEndMs": 208.4,
+    "decodeMs": 152.8,
+    "hardDeadlineMs": 1452.8,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 210,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n12-1280x720-cold-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 429.8,
+   "settledMs": 2678.7,
+   "badFramesStrict": 110,
+   "badFramesAllowed": 110,
+   "badList": [
+    [
+     1,
+     429.8,
+     3600,
+     1621
+    ],
+    [
+     3,
+     462.0,
+     3600,
+     1426
+    ],
+    [
+     4,
+     479.5,
+     3599,
+     1349
+    ],
+    [
+     5,
+     495.7,
+     3458,
+     1413
+    ],
+    [
+     6,
+     512.4,
+     3475,
+     1469
+    ],
+    [
+     7,
+     528.8,
+     3467,
+     1489
+    ],
+    [
+     8,
+     545.6,
+     3468,
+     1503
+    ],
+    [
+     9,
+     563.2,
+     3469,
+     1504
+    ],
+    [
+     10,
+     579.4,
+     3470,
+     1512
+    ],
+    [
+     11,
+     597.5,
+     3462,
+     1503
+    ],
+    [
+     12,
+     612.5,
+     3398,
+     1508
+    ],
+    [
+     13,
+     629.0,
+     3371,
+     1494
+    ]
+   ],
+   "unpaintedFrames": 110,
+   "report": null
+  },
+  {
+   "name": "m-ref-n12-1280x720-warm-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 605.3,
+   "settledMs": 2601.5,
+   "badFramesStrict": 86,
+   "badFramesAllowed": 86,
+   "badList": [
+    [
+     1,
+     605.3,
+     3600,
+     1447
+    ],
+    [
+     2,
+     621.3,
+     3600,
+     1388
+    ],
+    [
+     3,
+     636.7,
+     3600,
+     1351
+    ],
+    [
+     4,
+     654.0,
+     3443,
+     1425
+    ],
+    [
+     5,
+     670.7,
+     3414,
+     1469
+    ],
+    [
+     6,
+     686.8,
+     3463,
+     1484
+    ],
+    [
+     7,
+     704.5,
+     3468,
+     1503
+    ],
+    [
+     8,
+     722.5,
+     3469,
+     1504
+    ],
+    [
+     9,
+     738.0,
+     3471,
+     1505
+    ],
+    [
+     10,
+     753.7,
+     3463,
+     1503
+    ],
+    [
+     11,
+     770.2,
+     3404,
+     1502
+    ],
+    [
+     12,
+     786.7,
+     3373,
+     1494
+    ]
+   ],
+   "unpaintedFrames": 86,
+   "report": null
+  },
+  {
+   "name": "m-ours-n12-1280x720-cold-3",
+   "valid": true,
+   "splashMs": 66.7,
+   "mainMs": 1485.8,
+   "settledMs": 4206.8,
+   "badFramesStrict": 20,
+   "badFramesAllowed": 20,
+   "badList": [
+    [
+     64,
+     3840.2,
+     1,
+     0
+    ],
+    [
+     65,
+     3856.0,
+     1,
+     0
+    ],
+    [
+     66,
+     3872.9,
+     1,
+     0
+    ],
+    [
+     67,
+     3889.9,
+     1,
+     0
+    ],
+    [
+     68,
+     3907.3,
+     1,
+     0
+    ],
+    [
+     69,
+     3956.2,
+     1,
+     0
+    ],
+    [
+     70,
+     3973.3,
+     1,
+     0
+    ],
+    [
+     71,
+     3989.8,
+     1,
+     0
+    ],
+    [
+     72,
+     4007.1,
+     1,
+     0
+    ],
+    [
+     73,
+     4022.9,
+     1,
+     0
+    ],
+    [
+     74,
+     4039.9,
+     1,
+     0
+    ],
+    [
+     75,
+     4055.8,
+     1,
+     0
+    ]
+   ],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1483.1,
+    "decodeStartMs": 54.4,
+    "decodeEndMs": 235.6,
+    "decodeMs": 181.2,
+    "hardDeadlineMs": 1481.2,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 210,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n12-1280x720-warm-3",
+   "valid": true,
+   "splashMs": 86.5,
+   "mainMs": 1155.7,
+   "settledMs": 4061.0,
+   "badFramesStrict": 21,
+   "badFramesAllowed": 21,
+   "badList": [
+    [
+     43,
+     3710.4,
+     1,
+     0
+    ],
+    [
+     44,
+     3725.9,
+     1,
+     0
+    ],
+    [
+     45,
+     3743.8,
+     1,
+     0
+    ],
+    [
+     46,
+     3759,
+     1,
+     0
+    ],
+    [
+     47,
+     3779.9,
+     1,
+     0
+    ],
+    [
+     48,
+     3793.1,
+     1,
+     0
+    ],
+    [
+     49,
+     3809.8,
+     1,
+     0
+    ],
+    [
+     50,
+     3827.7,
+     1,
+     0
+    ],
+    [
+     51,
+     3843.7,
+     1,
+     0
+    ],
+    [
+     52,
+     3860.2,
+     1,
+     0
+    ],
+    [
+     53,
+     3877.6,
+     1,
+     0
+    ],
+    [
+     54,
+     3891.8,
+     1,
+     0
+    ]
+   ],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1135.1,
+    "decodeStartMs": 51.4,
+    "decodeEndMs": 195.0,
+    "decodeMs": 143.6,
+    "hardDeadlineMs": 1443.6,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 210,
+     "current": 12,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n12-1280x720-cold-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 539.9,
+   "settledMs": 12334.9,
+   "badFramesStrict": 130,
+   "badFramesAllowed": 130,
+   "badList": [
+    [
+     9,
+     539.9,
+     3600,
+     1656
+    ],
+    [
+     10,
+     553.2,
+     3600,
+     1596
+    ],
+    [
+     11,
+     571.2,
+     3600,
+     1517
+    ],
+    [
+     12,
+     588.4,
+     3600,
+     1418
+    ],
+    [
+     13,
+     604.0,
+     3470,
+     1437
+    ],
+    [
+     14,
+     620.5,
+     3475,
+     1469
+    ],
+    [
+     15,
+     638.6,
+     3463,
+     1488
+    ],
+    [
+     16,
+     653.9,
+     3468,
+     1503
+    ],
+    [
+     17,
+     670.5,
+     3468,
+     1518
+    ],
+    [
+     18,
+     686.8,
+     3470,
+     1509
+    ],
+    [
+     19,
+     703.8,
+     3463,
+     1503
+    ],
+    [
+     20,
+     721.7,
+     3398,
+     1494
+    ]
+   ],
+   "unpaintedFrames": 107,
+   "report": null
+  },
+  {
+   "name": "m-ref-n12-1280x720-warm-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 565.1,
+   "settledMs": 12960,
+   "badFramesStrict": 110,
+   "badFramesAllowed": 110,
+   "badList": [
+    [
+     5,
+     565.1,
+     3600,
+     1425
+    ],
+    [
+     6,
+     584.3,
+     3600,
+     1386
+    ],
+    [
+     7,
+     597.9,
+     3600,
+     1341
+    ],
+    [
+     8,
+     617.9,
+     3458,
+     1413
+    ],
+    [
+     9,
+     631.2,
+     3475,
+     1469
+    ],
+    [
+     10,
+     648.6,
+     3467,
+     1489
+    ],
+    [
+     11,
+     664.3,
+     3468,
+     1503
+    ],
+    [
+     12,
+     680.8,
+     3469,
+     1504
+    ],
+    [
+     13,
+     697.1,
+     3471,
+     1505
+    ],
+    [
+     14,
+     714.8,
+     3463,
+     1503
+    ],
+    [
+     15,
+     730.6,
+     3398,
+     1494
+    ],
+    [
+     16,
+     747.9,
+     3372,
+     1494
+    ]
+   ],
+   "unpaintedFrames": 90,
+   "report": null
+  },
+  {
+   "name": "m-ours-n0-1600x900-cold-1",
+   "valid": true,
+   "splashMs": 59.5,
+   "mainMs": 778.0,
+   "settledMs": 778.0,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 775.9,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1754.0,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ours-n0-1600x900-warm-1",
+   "valid": true,
+   "splashMs": 64.2,
+   "mainMs": 832.6,
+   "settledMs": 832.6,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 830.4,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1817.4,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ref-n0-1600x900-cold-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 491.4,
+   "settledMs": 790.7,
+   "badFramesStrict": 18,
+   "badFramesAllowed": 18,
+   "badList": [
+    [
+     1,
+     491.4,
+     5600,
+     506
+    ],
+    [
+     2,
+     508.8,
+     5600,
+     532
+    ],
+    [
+     3,
+     524.4,
+     5593,
+     495
+    ],
+    [
+     4,
+     542.1,
+     4737,
+     493
+    ],
+    [
+     5,
+     558.2,
+     4698,
+     502
+    ],
+    [
+     6,
+     574.4,
+     3261,
+     458
+    ],
+    [
+     7,
+     590.2,
+     3268,
+     459
+    ],
+    [
+     8,
+     608.7,
+     1690,
+     114
+    ],
+    [
+     9,
+     624.5,
+     1489,
+     90
+    ],
+    [
+     10,
+     641.9,
+     1453,
+     78
+    ],
+    [
+     11,
+     657.5,
+     1181,
+     77
+    ],
+    [
+     12,
+     674.7,
+     966,
+     76
+    ]
+   ],
+   "unpaintedFrames": 15,
+   "report": null
+  },
+  {
+   "name": "m-ref-n0-1600x900-warm-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 406.4,
+   "settledMs": 723.5,
+   "badFramesStrict": 17,
+   "badFramesAllowed": 17,
+   "badList": [
+    [
+     1,
+     406.4,
+     5600,
+     489
+    ],
+    [
+     2,
+     423.7,
+     5600,
+     528
+    ],
+    [
+     3,
+     440.1,
+     5592,
+     490
+    ],
+    [
+     4,
+     459.1,
+     4843,
+     531
+    ],
+    [
+     5,
+     491.9,
+     3251,
+     470
+    ],
+    [
+     6,
+     507.6,
+     3212,
+     462
+    ],
+    [
+     7,
+     525.5,
+     1607,
+     114
+    ],
+    [
+     8,
+     541.3,
+     1481,
+     87
+    ],
+    [
+     9,
+     557.5,
+     1388,
+     78
+    ],
+    [
+     10,
+     575.5,
+     1142,
+     79
+    ],
+    [
+     11,
+     590.1,
+     911,
+     76
+    ],
+    [
+     12,
+     608.8,
+     831,
+     77
+    ]
+   ],
+   "unpaintedFrames": 15,
+   "report": null
+  },
+  {
+   "name": "m-ours-n0-1600x900-cold-2",
+   "valid": true,
+   "splashMs": 56.7,
+   "mainMs": 791.2,
+   "settledMs": 791.2,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 789.0,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1751.9,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ours-n0-1600x900-warm-2",
+   "valid": true,
+   "splashMs": 61.1,
+   "mainMs": 762.5,
+   "settledMs": 762.5,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 760.5,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1763.4,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ref-n0-1600x900-cold-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 375.6,
+   "settledMs": 757.7,
+   "badFramesStrict": 17,
+   "badFramesAllowed": 17,
+   "badList": [
+    [
+     1,
+     375.6,
+     5600,
+     693
+    ],
+    [
+     3,
+     408.8,
+     5600,
+     480
+    ],
+    [
+     4,
+     425.2,
+     5597,
+     525
+    ],
+    [
+     5,
+     441.8,
+     5180,
+     496
+    ],
+    [
+     6,
+     458.4,
+     4742,
+     521
+    ],
+    [
+     7,
+     476.7,
+     4691,
+     518
+    ],
+    [
+     8,
+     491.7,
+     3270,
+     466
+    ],
+    [
+     9,
+     508.0,
+     3211,
+     460
+    ],
+    [
+     10,
+     527.3,
+     1794,
+     177
+    ],
+    [
+     11,
+     542.8,
+     1481,
+     86
+    ],
+    [
+     12,
+     564.1,
+     1377,
+     83
+    ],
+    [
+     13,
+     595.7,
+     899,
+     76
+    ]
+   ],
+   "unpaintedFrames": 16,
+   "report": null
+  },
+  {
+   "name": "m-ref-n0-1600x900-warm-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 409.2,
+   "settledMs": 724.1,
+   "badFramesStrict": 17,
+   "badFramesAllowed": 17,
+   "badList": [
+    [
+     2,
+     409.2,
+     5600,
+     485
+    ],
+    [
+     3,
+     424.5,
+     5600,
+     528
+    ],
+    [
+     4,
+     441.1,
+     5593,
+     492
+    ],
+    [
+     5,
+     459.7,
+     4834,
+     499
+    ],
+    [
+     6,
+     474.4,
+     4714,
+     520
+    ],
+    [
+     7,
+     491.5,
+     3254,
+     460
+    ],
+    [
+     8,
+     508.0,
+     3214,
+     458
+    ],
+    [
+     9,
+     524.8,
+     1804,
+     178
+    ],
+    [
+     10,
+     541.6,
+     1492,
+     87
+    ],
+    [
+     11,
+     577.7,
+     1195,
+     80
+    ],
+    [
+     12,
+     608.8,
+     855,
+     77
+    ],
+    [
+     13,
+     625.2,
+     831,
+     82
+    ]
+   ],
+   "unpaintedFrames": 15,
+   "report": null
+  },
+  {
+   "name": "m-ours-n0-1600x900-cold-3",
+   "valid": true,
+   "splashMs": 182.6,
+   "mainMs": 968.2,
+   "settledMs": 968.2,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 853.6,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1808.7,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ours-n0-1600x900-warm-3",
+   "valid": true,
+   "splashMs": 61.5,
+   "mainMs": 829.1,
+   "settledMs": 829.1,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 827.1,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1766.5,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ref-n0-1600x900-cold-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 512.6,
+   "settledMs": 911.3,
+   "badFramesStrict": 19,
+   "badFramesAllowed": 19,
+   "badList": [
+    [
+     1,
+     512.6,
+     5600,
+     583
+    ],
+    [
+     3,
+     546.0,
+     5600,
+     546
+    ],
+    [
+     4,
+     562.5,
+     5600,
+     536
+    ],
+    [
+     5,
+     579.8,
+     4958,
+     527
+    ],
+    [
+     6,
+     597.2,
+     4901,
+     634
+    ],
+    [
+     7,
+     612.8,
+     4793,
+     545
+    ],
+    [
+     8,
+     629.8,
+     4803,
+     536
+    ],
+    [
+     9,
+     646.9,
+     4647,
+     518
+    ],
+    [
+     10,
+     662.6,
+     3153,
+     453
+    ],
+    [
+     11,
+     680.6,
+     3129,
+     469
+    ],
+    [
+     12,
+     699.6,
+     1591,
+     184
+    ],
+    [
+     13,
+     730.3,
+     955,
+     84
+    ]
+   ],
+   "unpaintedFrames": 18,
+   "report": null
+  },
+  {
+   "name": "m-ref-n0-1600x900-warm-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 442.6,
+   "settledMs": 789.8,
+   "badFramesStrict": 19,
+   "badFramesAllowed": 19,
+   "badList": [
+    [
+     1,
+     442.6,
+     5600,
+     503
+    ],
+    [
+     2,
+     457.5,
+     5600,
+     528
+    ],
+    [
+     3,
+     473.1,
+     5600,
+     525
+    ],
+    [
+     4,
+     490.6,
+     4958,
+     527
+    ],
+    [
+     5,
+     507.5,
+     4807,
+     548
+    ],
+    [
+     6,
+     524.7,
+     4682,
+     521
+    ],
+    [
+     7,
+     541.5,
+     4687,
+     518
+    ],
+    [
+     8,
+     558.0,
+     3183,
+     458
+    ],
+    [
+     9,
+     573.8,
+     3153,
+     453
+    ],
+    [
+     10,
+     591.1,
+     1734,
+     186
+    ],
+    [
+     11,
+     607.5,
+     1253,
+     87
+    ],
+    [
+     12,
+     625.3,
+     1041,
+     82
+    ]
+   ],
+   "unpaintedFrames": 17,
+   "report": null
+  },
+  {
+   "name": "m-ours-n0-1280x720-cold-1",
+   "valid": true,
+   "splashMs": 69.7,
+   "mainMs": 822.5,
+   "settledMs": 822.5,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 820.0,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1814.9,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ours-n0-1280x720-warm-1",
+   "valid": true,
+   "splashMs": 63.7,
+   "mainMs": 798.8,
+   "settledMs": 798.8,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 796.5,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1795.2,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ref-n0-1280x720-cold-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 425.4,
+   "settledMs": 758.5,
+   "badFramesStrict": 17,
+   "badFramesAllowed": 17,
+   "badList": [
+    [
+     1,
+     425.4,
+     3600,
+     530
+    ],
+    [
+     3,
+     459.0,
+     3600,
+     380
+    ],
+    [
+     4,
+     475.1,
+     3600,
+     349
+    ],
+    [
+     5,
+     491.8,
+     3345,
+     393
+    ],
+    [
+     6,
+     509.0,
+     3345,
+     382
+    ],
+    [
+     7,
+     524.6,
+     2150,
+     320
+    ],
+    [
+     8,
+     542.2,
+     2121,
+     319
+    ],
+    [
+     9,
+     558.4,
+     1368,
+     113
+    ],
+    [
+     10,
+     575.8,
+     1246,
+     100
+    ],
+    [
+     11,
+     608.4,
+     1022,
+     75
+    ],
+    [
+     12,
+     642.4,
+     650,
+     72
+    ],
+    [
+     13,
+     659.2,
+     627,
+     68
+    ]
+   ],
+   "unpaintedFrames": 14,
+   "report": null
+  },
+  {
+   "name": "m-ref-n0-1280x720-warm-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 463.9,
+   "settledMs": 779.3,
+   "badFramesStrict": 18,
+   "badFramesAllowed": 18,
+   "badList": [
+    [
+     2,
+     463.9,
+     3600,
+     374
+    ],
+    [
+     3,
+     479.6,
+     3456,
+     421
+    ],
+    [
+     4,
+     496.3,
+     3405,
+     406
+    ],
+    [
+     5,
+     513.3,
+     3309,
+     383
+    ],
+    [
+     6,
+     530.4,
+     3300,
+     378
+    ],
+    [
+     7,
+     563.4,
+     2041,
+     314
+    ],
+    [
+     8,
+     579.9,
+     1168,
+     97
+    ],
+    [
+     9,
+     602.9,
+     1005,
+     85
+    ],
+    [
+     10,
+     615.1,
+     819,
+     82
+    ],
+    [
+     11,
+     629.7,
+     722,
+     80
+    ],
+    [
+     12,
+     652.4,
+     687,
+     72
+    ],
+    [
+     13,
+     663.9,
+     667,
+     72
+    ]
+   ],
+   "unpaintedFrames": 15,
+   "report": null
+  },
+  {
+   "name": "m-ours-n0-1280x720-cold-2",
+   "valid": true,
+   "splashMs": 74.5,
+   "mainMs": 1076.0,
+   "settledMs": 1076.0,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1073.5,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1953.4,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ours-n0-1280x720-warm-2",
+   "valid": true,
+   "splashMs": 66.7,
+   "mainMs": 852.4,
+   "settledMs": 852.4,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 850.0,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1790.9,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ref-n0-1280x720-cold-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 444.8,
+   "settledMs": 792.9,
+   "badFramesStrict": 17,
+   "badFramesAllowed": 17,
+   "badList": [
+    [
+     1,
+     444.8,
+     3600,
+     567
+    ],
+    [
+     3,
+     479.2,
+     3600,
+     385
+    ],
+    [
+     4,
+     494.7,
+     3600,
+     376
+    ],
+    [
+     5,
+     510.7,
+     3421,
+     397
+    ],
+    [
+     6,
+     530.7,
+     3346,
+     382
+    ],
+    [
+     7,
+     560.9,
+     2121,
+     318
+    ],
+    [
+     8,
+     577.0,
+     1363,
+     113
+    ],
+    [
+     9,
+     596.2,
+     1241,
+     101
+    ],
+    [
+     10,
+     610.8,
+     1151,
+     94
+    ],
+    [
+     11,
+     630.0,
+     953,
+     80
+    ],
+    [
+     12,
+     644.2,
+     755,
+     73
+    ],
+    [
+     13,
+     679.4,
+     646,
+     72
+    ]
+   ],
+   "unpaintedFrames": 15,
+   "report": null
+  },
+  {
+   "name": "m-ref-n0-1280x720-warm-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 436.7,
+   "settledMs": 786.7,
+   "badFramesStrict": 19,
+   "badFramesAllowed": 19,
+   "badList": [
+    [
+     1,
+     436.7,
+     3600,
+     531
+    ],
+    [
+     3,
+     470.1,
+     3600,
+     411
+    ],
+    [
+     4,
+     486.3,
+     3600,
+     377
+    ],
+    [
+     5,
+     503.1,
+     3461,
+     422
+    ],
+    [
+     6,
+     519.4,
+     3398,
+     415
+    ],
+    [
+     7,
+     536.8,
+     3323,
+     371
+    ],
+    [
+     8,
+     553.2,
+     3298,
+     376
+    ],
+    [
+     9,
+     571.5,
+     2096,
+     316
+    ],
+    [
+     10,
+     587.1,
+     1396,
+     179
+    ],
+    [
+     11,
+     604.0,
+     1192,
+     96
+    ],
+    [
+     12,
+     620.6,
+     1108,
+     82
+    ],
+    [
+     13,
+     637.0,
+     817,
+     75
+    ]
+   ],
+   "unpaintedFrames": 17,
+   "report": null
+  },
+  {
+   "name": "m-ours-n0-1280x720-cold-3",
+   "valid": true,
+   "splashMs": 67.2,
+   "mainMs": 819.5,
+   "settledMs": 819.5,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 817.3,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1786.0,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ours-n0-1280x720-warm-3",
+   "valid": true,
+   "splashMs": 59.0,
+   "mainMs": 844.2,
+   "settledMs": 844.2,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 841.9,
+    "decodeStartMs": null,
+    "decodeEndMs": null,
+    "decodeMs": null,
+    "hardDeadlineMs": 1792.6,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 0,
+     "currentInView": false
+    }
+   }
+  },
+  {
+   "name": "m-ref-n0-1280x720-cold-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 545.0,
+   "settledMs": 860.0,
+   "badFramesStrict": 19,
+   "badFramesAllowed": 19,
+   "badList": [
+    [
+     2,
+     545.0,
+     3600,
+     501
+    ],
+    [
+     3,
+     561.0,
+     3600,
+     431
+    ],
+    [
+     4,
+     578.4,
+     3600,
+     381
+    ],
+    [
+     5,
+     594.8,
+     3600,
+     430
+    ],
+    [
+     6,
+     610.1,
+     3394,
+     394
+    ],
+    [
+     7,
+     627.1,
+     3346,
+     373
+    ],
+    [
+     8,
+     643.7,
+     3299,
+     381
+    ],
+    [
+     9,
+     661.0,
+     2114,
+     317
+    ],
+    [
+     10,
+     676.9,
+     1338,
+     111
+    ],
+    [
+     11,
+     694.2,
+     1204,
+     97
+    ],
+    [
+     12,
+     713.8,
+     1134,
+     92
+    ],
+    [
+     13,
+     728.9,
+     833,
+     75
+    ]
+   ],
+   "unpaintedFrames": 16,
+   "report": null
+  },
+  {
+   "name": "m-ref-n0-1280x720-warm-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 3404.5,
+   "settledMs": 3693.5,
+   "badFramesStrict": 4,
+   "badFramesAllowed": 4,
+   "badList": [
+    [
+     1,
+     3404.5,
+     3297,
+     370
+    ],
+    [
+     2,
+     3422.2,
+     2079,
+     317
+    ],
+    [
+     3,
+     3614.0,
+     687,
+     72
+    ],
+    [
+     4,
+     3654.6,
+     6,
+     0
+    ]
+   ],
+   "unpaintedFrames": 3,
+   "report": null
+  },
+  {
+   "name": "m-ours-n1-1600x900-cold-1",
+   "valid": true,
+   "splashMs": 935.6,
+   "mainMs": 3236.3,
+   "settledMs": 3236.3,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 3121.1,
+    "decodeStartMs": 940.0,
+    "decodeEndMs": 1450.2,
+    "decodeMs": 510.2,
+    "hardDeadlineMs": 1810.2,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 252,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n1-1600x900-warm-1",
+   "valid": true,
+   "splashMs": 80.5,
+   "mainMs": 1749.5,
+   "settledMs": 2198.0,
+   "badFramesStrict": 3,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1747.1,
+    "decodeStartMs": 65.0,
+    "decodeEndMs": 494.0,
+    "decodeMs": 429.0,
+    "hardDeadlineMs": 1729.0,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 252,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n1-1600x900-cold-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 468.0,
+   "settledMs": 2768.0,
+   "badFramesStrict": 56,
+   "badFramesAllowed": 56,
+   "badList": [
+    [
+     2,
+     468.0,
+     5567,
+     2037
+    ],
+    [
+     3,
+     484.5,
+     5216,
+     2017
+    ],
+    [
+     4,
+     501.1,
+     5204,
+     2119
+    ],
+    [
+     5,
+     518.4,
+     5223,
+     2130
+    ],
+    [
+     6,
+     535.1,
+     5237,
+     2160
+    ],
+    [
+     7,
+     552.1,
+     5239,
+     2178
+    ],
+    [
+     8,
+     569.4,
+     5240,
+     2175
+    ],
+    [
+     9,
+     588.9,
+     5154,
+     2086
+    ],
+    [
+     10,
+     620.4,
+     4806,
+     2071
+    ],
+    [
+     11,
+     652.1,
+     4722,
+     2055
+    ],
+    [
+     12,
+     668.3,
+     4722,
+     2055
+    ],
+    [
+     13,
+     683.4,
+     4722,
+     2055
+    ]
+   ],
+   "unpaintedFrames": 53,
+   "report": null
+  },
+  {
+   "name": "m-ref-n1-1600x900-warm-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 418.3,
+   "settledMs": 2768.4,
+   "badFramesStrict": 59,
+   "badFramesAllowed": 59,
+   "badList": [
+    [
+     1,
+     418.3,
+     5600,
+     2393
+    ],
+    [
+     2,
+     436.3,
+     5600,
+     2099
+    ],
+    [
+     3,
+     452.6,
+     5600,
+     2016
+    ],
+    [
+     4,
+     467.1,
+     5596,
+     2079
+    ],
+    [
+     5,
+     485.2,
+     5556,
+     2034
+    ],
+    [
+     6,
+     502.2,
+     5136,
+     2068
+    ],
+    [
+     7,
+     519.0,
+     5224,
+     2133
+    ],
+    [
+     8,
+     534.9,
+     5242,
+     2155
+    ],
+    [
+     9,
+     552.2,
+     5237,
+     2176
+    ],
+    [
+     10,
+     567.9,
+     5123,
+     2064
+    ],
+    [
+     11,
+     585.5,
+     4969,
+     2065
+    ],
+    [
+     12,
+     601.8,
+     4933,
+     2053
+    ]
+   ],
+   "unpaintedFrames": 55,
+   "report": null
+  },
+  {
+   "name": "m-ours-n1-1600x900-cold-2",
+   "valid": true,
+   "splashMs": 106.0,
+   "mainMs": 1842.7,
+   "settledMs": 2708.1,
+   "badFramesStrict": 4,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1839.8,
+    "decodeStartMs": 91.8,
+    "decodeEndMs": 615.3,
+    "decodeMs": 523.5,
+    "hardDeadlineMs": 1823.5,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 252,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n1-1600x900-warm-2",
+   "valid": true,
+   "splashMs": 101.9,
+   "mainMs": 1856.0,
+   "settledMs": 2821.6,
+   "badFramesStrict": 6,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1853.4,
+    "decodeStartMs": 86.6,
+    "decodeEndMs": 630.8,
+    "decodeMs": 544.2,
+    "hardDeadlineMs": 1844.2,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 252,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n1-1600x900-cold-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 827.0,
+   "settledMs": 4161.5,
+   "badFramesStrict": 80,
+   "badFramesAllowed": 80,
+   "badList": [
+    [
+     1,
+     827.0,
+     5600,
+     2264
+    ],
+    [
+     2,
+     846.1,
+     5600,
+     2065
+    ],
+    [
+     3,
+     867.4,
+     5566,
+     2035
+    ],
+    [
+     4,
+     896.8,
+     5226,
+     2122
+    ],
+    [
+     5,
+     910.8,
+     5221,
+     2139
+    ],
+    [
+     6,
+     929.1,
+     5238,
+     2147
+    ],
+    [
+     7,
+     947.9,
+     5240,
+     2174
+    ],
+    [
+     8,
+     962.6,
+     5237,
+     2175
+    ],
+    [
+     9,
+     981.0,
+     5179,
+     2096
+    ],
+    [
+     10,
+     996.1,
+     5055,
+     2086
+    ],
+    [
+     11,
+     1011.7,
+     4821,
+     2071
+    ],
+    [
+     12,
+     1035.8,
+     4740,
+     2059
+    ]
+   ],
+   "unpaintedFrames": 77,
+   "report": null
+  },
+  {
+   "name": "m-ref-n1-1600x900-warm-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 755.5,
+   "settledMs": 3968.3,
+   "badFramesStrict": 77,
+   "badFramesAllowed": 77,
+   "badList": [
+    [
+     2,
+     755.5,
+     5600,
+     2098
+    ],
+    [
+     3,
+     786.5,
+     5224,
+     2022
+    ],
+    [
+     4,
+     800.7,
+     5226,
+     2115
+    ],
+    [
+     5,
+     817.9,
+     5222,
+     2133
+    ],
+    [
+     6,
+     834.8,
+     5237,
+     2146
+    ],
+    [
+     7,
+     857.0,
+     5140,
+     2074
+    ],
+    [
+     8,
+     887.4,
+     5145,
+     2087
+    ],
+    [
+     9,
+     904.8,
+     4868,
+     2064
+    ],
+    [
+     10,
+     919.1,
+     4784,
+     2059
+    ],
+    [
+     11,
+     940.5,
+     4740,
+     2059
+    ],
+    [
+     12,
+     952.8,
+     4722,
+     2055
+    ],
+    [
+     13,
+     965.3,
+     4722,
+     2055
+    ]
+   ],
+   "unpaintedFrames": 73,
+   "report": null
+  },
+  {
+   "name": "m-ours-n1-1600x900-cold-3",
+   "valid": true,
+   "splashMs": 96.0,
+   "mainMs": 1899.7,
+   "settledMs": 2782.4,
+   "badFramesStrict": 5,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1897.0,
+    "decodeStartMs": 82.9,
+    "decodeEndMs": 672.8,
+    "decodeMs": 589.9,
+    "hardDeadlineMs": 1889.9,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 252,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n1-1600x900-warm-3",
+   "valid": true,
+   "splashMs": 87.9,
+   "mainMs": 1889.8,
+   "settledMs": 2856.6,
+   "badFramesStrict": 4,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1886.6,
+    "decodeStartMs": 73.3,
+    "decodeEndMs": 654.2,
+    "decodeMs": 580.9,
+    "hardDeadlineMs": 1880.9,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 252,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n1-1600x900-cold-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 715.8,
+   "settledMs": 4079.1,
+   "badFramesStrict": 77,
+   "badFramesAllowed": 77,
+   "badList": [
+    [
+     1,
+     715.8,
+     5600,
+     2377
+    ],
+    [
+     3,
+     764.2,
+     5591,
+     2056
+    ],
+    [
+     4,
+     780.0,
+     5222,
+     2019
+    ],
+    [
+     5,
+     796.8,
+     5134,
+     2103
+    ],
+    [
+     6,
+     813.9,
+     5224,
+     2140
+    ],
+    [
+     7,
+     830.2,
+     5243,
+     2145
+    ],
+    [
+     8,
+     847.5,
+     5240,
+     2174
+    ],
+    [
+     9,
+     863.4,
+     5136,
+     2075
+    ],
+    [
+     10,
+     880.8,
+     5155,
+     2086
+    ],
+    [
+     11,
+     896.3,
+     4880,
+     2071
+    ],
+    [
+     12,
+     913.4,
+     4789,
+     2067
+    ],
+    [
+     13,
+     928.8,
+     4727,
+     2055
+    ]
+   ],
+   "unpaintedFrames": 75,
+   "report": null
+  },
+  {
+   "name": "m-ref-n1-1600x900-warm-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 550.3,
+   "settledMs": 3901.5,
+   "badFramesStrict": 77,
+   "badFramesAllowed": 77,
+   "badList": [
+    [
+     2,
+     550.3,
+     5600,
+     2069
+    ],
+    [
+     3,
+     565.7,
+     5579,
+     2053
+    ],
+    [
+     4,
+     582.1,
+     5224,
+     2037
+    ],
+    [
+     5,
+     599.6,
+     5204,
+     2119
+    ],
+    [
+     6,
+     616.1,
+     5222,
+     2141
+    ],
+    [
+     7,
+     633.2,
+     5237,
+     2160
+    ],
+    [
+     8,
+     650.8,
+     5240,
+     2174
+    ],
+    [
+     9,
+     666.9,
+     5134,
+     2081
+    ],
+    [
+     10,
+     683.1,
+     5154,
+     2086
+    ],
+    [
+     11,
+     700.1,
+     4876,
+     2071
+    ],
+    [
+     12,
+     716.6,
+     4767,
+     2055
+    ],
+    [
+     13,
+     733.7,
+     4722,
+     2055
+    ]
+   ],
+   "unpaintedFrames": 74,
+   "report": null
+  },
+  {
+   "name": "m-ours-n1-1280x720-cold-1",
+   "valid": true,
+   "splashMs": 83.6,
+   "mainMs": 1869.1,
+   "settledMs": 2734.8,
+   "badFramesStrict": 5,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 3,
+   "report": {
+    "mainShownMs": 1866.5,
+    "decodeStartMs": 71.8,
+    "decodeEndMs": 614.9,
+    "decodeMs": 543.1,
+    "hardDeadlineMs": 1843.1,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 718,
+      "y": 213,
+      "w": 467,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 597,
+      "y": 369,
+      "w": 986,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 799,
+      "y": 798,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1033,
+      "y": 801,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 357,
+      "y": 342,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n1-1280x720-warm-1",
+   "valid": true,
+   "splashMs": 68.5,
+   "mainMs": 1671.0,
+   "settledMs": 1920.2,
+   "badFramesStrict": 3,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 2,
+   "report": {
+    "mainShownMs": 1668.9,
+    "decodeStartMs": 51.6,
+    "decodeEndMs": 401.8,
+    "decodeMs": 350.2,
+    "hardDeadlineMs": 1650.2,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 718,
+      "y": 213,
+      "w": 467,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 597,
+      "y": 369,
+      "w": 986,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 799,
+      "y": 798,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1033,
+      "y": 801,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 357,
+      "y": 342,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n1-1280x720-cold-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 458.3,
+   "settledMs": 2690.8,
+   "badFramesStrict": 55,
+   "badFramesAllowed": 55,
+   "badList": [
+    [
+     2,
+     458.3,
+     3600,
+     1331
+    ],
+    [
+     3,
+     475.4,
+     3599,
+     1314
+    ],
+    [
+     4,
+     491.8,
+     3459,
+     1362
+    ],
+    [
+     5,
+     508.7,
+     3475,
+     1422
+    ],
+    [
+     6,
+     525.3,
+     3469,
+     1463
+    ],
+    [
+     7,
+     542.3,
+     3392,
+     1359
+    ],
+    [
+     8,
+     558.6,
+     3376,
+     1351
+    ],
+    [
+     9,
+     579.6,
+     3285,
+     1338
+    ],
+    [
+     10,
+     608.6,
+     3156,
+     1311
+    ],
+    [
+     11,
+     624.7,
+     3098,
+     1311
+    ],
+    [
+     12,
+     640.7,
+     3047,
+     1311
+    ],
+    [
+     13,
+     658.8,
+     3047,
+     1311
+    ]
+   ],
+   "unpaintedFrames": 52,
+   "report": null
+  },
+  {
+   "name": "m-ref-n1-1280x720-warm-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 464.5,
+   "settledMs": 2862.8,
+   "badFramesStrict": 56,
+   "badFramesAllowed": 56,
+   "badList": [
+    [
+     1,
+     464.5,
+     3600,
+     1498
+    ],
+    [
+     2,
+     483.1,
+     3600,
+     1392
+    ],
+    [
+     3,
+     497.7,
+     3600,
+     1329
+    ],
+    [
+     4,
+     514.2,
+     3600,
+     1374
+    ],
+    [
+     5,
+     530.7,
+     3412,
+     1363
+    ],
+    [
+     6,
+     548.4,
+     3474,
+     1414
+    ],
+    [
+     7,
+     563.6,
+     3385,
+     1354
+    ],
+    [
+     8,
+     580.8,
+     3315,
+     1342
+    ],
+    [
+     9,
+     597.0,
+     3273,
+     1326
+    ],
+    [
+     10,
+     613.1,
+     3244,
+     1319
+    ],
+    [
+     11,
+     630.0,
+     3231,
+     1323
+    ],
+    [
+     12,
+     647.1,
+     3134,
+     1311
+    ]
+   ],
+   "unpaintedFrames": 54,
+   "report": null
+  },
+  {
+   "name": "m-ours-n1-1280x720-cold-2",
+   "valid": true,
+   "splashMs": 61.9,
+   "mainMs": 1664.4,
+   "settledMs": 1913.8,
+   "badFramesStrict": 5,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 3,
+   "report": {
+    "mainShownMs": 1662.2,
+    "decodeStartMs": 48.3,
+    "decodeEndMs": 387.2,
+    "decodeMs": 339.0,
+    "hardDeadlineMs": 1639.0,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 718,
+      "y": 213,
+      "w": 467,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 597,
+      "y": 369,
+      "w": 986,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 799,
+      "y": 798,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1033,
+      "y": 801,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 357,
+      "y": 342,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n1-1280x720-warm-2",
+   "valid": true,
+   "splashMs": 69.1,
+   "mainMs": 1637.9,
+   "settledMs": 1903.7,
+   "badFramesStrict": 3,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 2,
+   "report": {
+    "mainShownMs": 1635.5,
+    "decodeStartMs": 53.4,
+    "decodeEndMs": 381.7,
+    "decodeMs": 328.3,
+    "hardDeadlineMs": 1628.3,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 718,
+      "y": 213,
+      "w": 467,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 597,
+      "y": 369,
+      "w": 986,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 799,
+      "y": 798,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1033,
+      "y": 801,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 357,
+      "y": 342,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n1-1280x720-cold-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 420.0,
+   "settledMs": 2601.9,
+   "badFramesStrict": 51,
+   "badFramesAllowed": 51,
+   "badList": [
+    [
+     1,
+     420.0,
+     3600,
+     1312
+    ],
+    [
+     2,
+     435.7,
+     3600,
+     1351
+    ],
+    [
+     3,
+     452.1,
+     3599,
+     1325
+    ],
+    [
+     4,
+     468.8,
+     3438,
+     1326
+    ],
+    [
+     5,
+     484.8,
+     3406,
+     1334
+    ],
+    [
+     6,
+     502.5,
+     3326,
+     1325
+    ],
+    [
+     7,
+     518.9,
+     3316,
+     1328
+    ],
+    [
+     8,
+     534.7,
+     3284,
+     1329
+    ],
+    [
+     9,
+     552.8,
+     3252,
+     1324
+    ],
+    [
+     10,
+     568.7,
+     3232,
+     1318
+    ],
+    [
+     11,
+     601.2,
+     3111,
+     1311
+    ],
+    [
+     12,
+     618.4,
+     3047,
+     1311
+    ]
+   ],
+   "unpaintedFrames": 48,
+   "report": null
+  },
+  {
+   "name": "m-ref-n1-1280x720-warm-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 454.4,
+   "settledMs": 2686.8,
+   "badFramesStrict": 51,
+   "badFramesAllowed": 51,
+   "badList": [
+    [
+     1,
+     454.4,
+     3600,
+     1320
+    ],
+    [
+     2,
+     470.5,
+     3600,
+     1345
+    ],
+    [
+     3,
+     487.0,
+     3600,
+     1326
+    ],
+    [
+     4,
+     504.6,
+     3428,
+     1333
+    ],
+    [
+     5,
+     521.5,
+     3345,
+     1317
+    ],
+    [
+     6,
+     537.5,
+     3321,
+     1319
+    ],
+    [
+     7,
+     553.5,
+     3316,
+     1328
+    ],
+    [
+     8,
+     570.4,
+     3280,
+     1325
+    ],
+    [
+     9,
+     586.8,
+     3252,
+     1324
+    ],
+    [
+     10,
+     605.0,
+     3233,
+     1318
+    ],
+    [
+     11,
+     620.2,
+     3162,
+     1311
+    ],
+    [
+     12,
+     637.3,
+     3116,
+     1311
+    ]
+   ],
+   "unpaintedFrames": 48,
+   "report": null
+  },
+  {
+   "name": "m-ours-n1-1280x720-cold-3",
+   "valid": true,
+   "splashMs": 70.5,
+   "mainMs": 1639.5,
+   "settledMs": 1905.8,
+   "badFramesStrict": 4,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 3,
+   "report": {
+    "mainShownMs": 1637.3,
+    "decodeStartMs": 54.3,
+    "decodeEndMs": 378.4,
+    "decodeMs": 324.1,
+    "hardDeadlineMs": 1624.1,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 718,
+      "y": 213,
+      "w": 467,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 597,
+      "y": 369,
+      "w": 986,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 799,
+      "y": 798,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1033,
+      "y": 801,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 357,
+      "y": 342,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n1-1280x720-warm-3",
+   "valid": true,
+   "splashMs": 83.1,
+   "mainMs": 1703.0,
+   "settledMs": 1937.5,
+   "badFramesStrict": 4,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 2,
+   "report": {
+    "mainShownMs": 1674.5,
+    "decodeStartMs": 40.4,
+    "decodeEndMs": 394.8,
+    "decodeMs": 354.5,
+    "hardDeadlineMs": 1654.5,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 718,
+      "y": 213,
+      "w": 467,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 597,
+      "y": 369,
+      "w": 986,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 799,
+      "y": 798,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1033,
+      "y": 801,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 357,
+      "y": 342,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 0,
+     "current": 1,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n1-1280x720-cold-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 403.5,
+   "settledMs": 2602.1,
+   "badFramesStrict": 54,
+   "badFramesAllowed": 54,
+   "badList": [
+    [
+     1,
+     403.5,
+     3600,
+     1651
+    ],
+    [
+     2,
+     421.1,
+     3600,
+     1424
+    ],
+    [
+     3,
+     437.0,
+     3600,
+     1304
+    ],
+    [
+     4,
+     452.5,
+     3600,
+     1329
+    ],
+    [
+     5,
+     469.6,
+     3467,
+     1374
+    ],
+    [
+     6,
+     485.6,
+     3403,
+     1344
+    ],
+    [
+     7,
+     503.7,
+     3402,
+     1323
+    ],
+    [
+     8,
+     520.3,
+     3321,
+     1345
+    ],
+    [
+     9,
+     535.7,
+     3296,
+     1327
+    ],
+    [
+     10,
+     552.2,
+     3270,
+     1325
+    ],
+    [
+     11,
+     568.9,
+     3243,
+     1319
+    ],
+    [
+     12,
+     585.6,
+     3228,
+     1311
+    ]
+   ],
+   "unpaintedFrames": 51,
+   "report": null
+  },
+  {
+   "name": "m-ref-n1-1280x720-warm-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 864.8,
+   "settledMs": 7849.1,
+   "badFramesStrict": 59,
+   "badFramesAllowed": 59,
+   "badList": [
+    [
+     1,
+     864.8,
+     3600,
+     1426
+    ],
+    [
+     2,
+     883.6,
+     3598,
+     1365
+    ],
+    [
+     3,
+     897.4,
+     3411,
+     1370
+    ],
+    [
+     4,
+     911.5,
+     3475,
+     1415
+    ],
+    [
+     5,
+     929.6,
+     3469,
+     1454
+    ],
+    [
+     6,
+     945.6,
+     3393,
+     1359
+    ],
+    [
+     7,
+     963.6,
+     3376,
+     1351
+    ],
+    [
+     8,
+     997.1,
+     3231,
+     1318
+    ],
+    [
+     9,
+     1043.2,
+     3158,
+     1311
+    ],
+    [
+     10,
+     1095.9,
+     3047,
+     1311
+    ],
+    [
+     11,
+     1133.6,
+     3047,
+     1311
+    ],
+    [
+     12,
+     1160.9,
+     3047,
+     1311
+    ]
+   ],
+   "unpaintedFrames": 43,
+   "report": null
+  },
+  {
+   "name": "m-ours-n60-1600x900-cold-1",
+   "valid": true,
+   "splashMs": 89.8,
+   "mainMs": 1560.4,
+   "settledMs": 1796.2,
+   "badFramesStrict": 6,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1555.5,
+    "decodeStartMs": 93.6,
+    "decodeEndMs": 341.4,
+    "decodeMs": 247.8,
+    "hardDeadlineMs": 1547.8,
+    "deferred": [
+     "songList",
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "songList",
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 816,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 384,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 438,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 492,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 546,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 600,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 654,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 708,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 762,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 816,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2622,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n60-1600x900-warm-1",
+   "valid": true,
+   "splashMs": 89.7,
+   "mainMs": 1578.1,
+   "settledMs": 1827.0,
+   "badFramesStrict": 4,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1575.5,
+    "decodeStartMs": 80.1,
+    "decodeEndMs": 328.7,
+    "decodeMs": 248.6,
+    "hardDeadlineMs": 1548.6,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 816,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2622,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n60-1600x900-cold-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 1116.7,
+   "settledMs": 8169.6,
+   "badFramesStrict": 278,
+   "badFramesAllowed": 278,
+   "badList": [
+    [
+     1,
+     1116.7,
+     5556,
+     2094
+    ],
+    [
+     2,
+     1132.6,
+     5208,
+     2104
+    ],
+    [
+     3,
+     1148.6,
+     5189,
+     2199
+    ],
+    [
+     4,
+     1167.5,
+     5208,
+     2209
+    ],
+    [
+     5,
+     1182.3,
+     5223,
+     2234
+    ],
+    [
+     6,
+     1220.6,
+     5226,
+     2261
+    ],
+    [
+     7,
+     1234.7,
+     5222,
+     2278
+    ],
+    [
+     8,
+     1267.2,
+     5098,
+     2276
+    ],
+    [
+     9,
+     1282.9,
+     5089,
+     2276
+    ],
+    [
+     10,
+     1301.0,
+     5089,
+     2276
+    ],
+    [
+     11,
+     1317.2,
+     5089,
+     2276
+    ],
+    [
+     12,
+     1340.9,
+     5089,
+     2276
+    ]
+   ],
+   "unpaintedFrames": 276,
+   "report": null
+  },
+  {
+   "name": "m-ref-n60-1600x900-warm-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 1092.2,
+   "settledMs": 8261.5,
+   "badFramesStrict": 276,
+   "badFramesAllowed": 276,
+   "badList": [
+    [
+     2,
+     1092.2,
+     5583,
+     2086
+    ],
+    [
+     3,
+     1106.9,
+     5217,
+     2142
+    ],
+    [
+     4,
+     1129.6,
+     5188,
+     2199
+    ],
+    [
+     5,
+     1140.7,
+     5214,
+     2233
+    ],
+    [
+     6,
+     1158.0,
+     5223,
+     2234
+    ],
+    [
+     7,
+     1176.0,
+     5226,
+     2262
+    ],
+    [
+     8,
+     1193.5,
+     5224,
+     2261
+    ],
+    [
+     9,
+     1208.3,
+     5220,
+     2286
+    ],
+    [
+     10,
+     1224.5,
+     5145,
+     2278
+    ],
+    [
+     11,
+     1244.7,
+     5109,
+     2276
+    ],
+    [
+     12,
+     1258.5,
+     5089,
+     2276
+    ],
+    [
+     13,
+     1293.2,
+     5089,
+     2276
+    ]
+   ],
+   "unpaintedFrames": 273,
+   "report": null
+  },
+  {
+   "name": "m-ours-n60-1600x900-cold-2",
+   "valid": true,
+   "splashMs": 158.4,
+   "mainMs": 1597.3,
+   "settledMs": 2000.7,
+   "badFramesStrict": 8,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1591.4,
+    "decodeStartMs": 161.0,
+    "decodeEndMs": 438.3,
+    "decodeMs": 277.3,
+    "hardDeadlineMs": 1577.3,
+    "deferred": [
+     "songList",
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "songList",
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 816,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 276,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 330,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 384,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 438,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 492,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 546,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 600,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 654,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 708,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 762,
+      "w": 210,
+      "h": 22
+     },
+     {
+      "name": "rowMarkers",
+      "x": 197,
+      "y": 816,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2622,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n60-1600x900-warm-2",
+   "valid": true,
+   "splashMs": 82.9,
+   "mainMs": 1687.8,
+   "settledMs": 1834.3,
+   "badFramesStrict": 4,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1685.5,
+    "decodeStartMs": 71.2,
+    "decodeEndMs": 345.1,
+    "decodeMs": 273.9,
+    "hardDeadlineMs": 1573.9,
+    "deferred": [
+     "beatAnalysis"
+    ],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [
+     {
+      "name": "songBadge",
+      "x": 558,
+      "y": 123,
+      "w": 787,
+      "h": 44
+     },
+     {
+      "name": "loopLane",
+      "x": 437,
+      "y": 239,
+      "w": 1306,
+      "h": 42
+     },
+     {
+      "name": "loopButton",
+      "x": 977,
+      "y": 888,
+      "w": 38,
+      "h": 38
+     },
+     {
+      "name": "speedTempo",
+      "x": 1193,
+      "y": 891,
+      "w": 546,
+      "h": 51
+     },
+     {
+      "name": "currentRowMarkers",
+      "x": 197,
+      "y": 816,
+      "w": 210,
+      "h": 22
+     }
+    ],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2622,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n60-1600x900-cold-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 970.4,
+   "settledMs": 8189.8,
+   "badFramesStrict": 273,
+   "badFramesAllowed": 273,
+   "badList": [
+    [
+     1,
+     970.4,
+     5600,
+     2134
+    ],
+    [
+     2,
+     985.8,
+     5567,
+     2088
+    ],
+    [
+     3,
+     1007.0,
+     5231,
+     2118
+    ],
+    [
+     4,
+     1038.2,
+     5207,
+     2209
+    ],
+    [
+     5,
+     1055.9,
+     5223,
+     2264
+    ],
+    [
+     6,
+     1071.3,
+     5225,
+     2269
+    ],
+    [
+     7,
+     1086.1,
+     5224,
+     2261
+    ],
+    [
+     8,
+     1103.3,
+     5222,
+     2278
+    ],
+    [
+     9,
+     1120.6,
+     5145,
+     2278
+    ],
+    [
+     10,
+     1138.8,
+     5108,
+     2276
+    ],
+    [
+     11,
+     1153.0,
+     5089,
+     2276
+    ],
+    [
+     12,
+     1171.4,
+     5093,
+     2280
+    ]
+   ],
+   "unpaintedFrames": 270,
+   "report": null
+  },
+  {
+   "name": "m-ref-n60-1600x900-warm-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 559.9,
+   "settledMs": 4977.9,
+   "badFramesStrict": 192,
+   "badFramesAllowed": 192,
+   "badList": [
+    [
+     1,
+     559.9,
+     5600,
+     2041
+    ],
+    [
+     2,
+     576.9,
+     5600,
+     2119
+    ],
+    [
+     3,
+     592.8,
+     5583,
+     2087
+    ],
+    [
+     4,
+     609.9,
+     5190,
+     2108
+    ],
+    [
+     5,
+     625.2,
+     5191,
+     2200
+    ],
+    [
+     6,
+     643.4,
+     5208,
+     2210
+    ],
+    [
+     7,
+     659.8,
+     5227,
+     2234
+    ],
+    [
+     8,
+     676.6,
+     5226,
+     2262
+    ],
+    [
+     9,
+     692.3,
+     5227,
+     2261
+    ],
+    [
+     10,
+     713.0,
+     5223,
+     2278
+    ],
+    [
+     11,
+     727.8,
+     5145,
+     2278
+    ],
+    [
+     12,
+     742.6,
+     5098,
+     2276
+    ]
+   ],
+   "unpaintedFrames": 189,
+   "report": null
+  },
+  {
+   "name": "m-ours-n60-1600x900-cold-3",
+   "valid": true,
+   "splashMs": 81.4,
+   "mainMs": 1502.0,
+   "settledMs": 1619.1,
+   "badFramesStrict": 6,
+   "badFramesAllowed": 6,
+   "badList": [
+    [
+     43,
+     1502.0,
+     5113,
+     1995
+    ],
+    [
+     44,
+     1519.0,
+     3844,
+     1521
+    ],
+    [
+     45,
+     1538.2,
+     4253,
+     1709
+    ],
+    [
+     46,
+     1553.3,
+     4262,
+     1711
+    ],
+    [
+     47,
+     1570.6,
+     3574,
+     1592
+    ],
+    [
+     48,
+     1602.5,
+     3577,
+     1627
+    ]
+   ],
+   "unpaintedFrames": 6,
+   "report": {
+    "mainShownMs": 1516.2,
+    "decodeStartMs": 76.3,
+    "decodeEndMs": 266.5,
+    "decodeMs": 190.2,
+    "hardDeadlineMs": 1490.2,
+    "deferred": [],
+    "waitedFor": [
+     "songList",
+     "beatAnalysis"
+    ],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2622,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n60-1600x900-warm-3",
+   "valid": true,
+   "splashMs": 194.9,
+   "mainMs": 1583.4,
+   "settledMs": 1583.4,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1461.2,
+    "decodeStartMs": 59.3,
+    "decodeEndMs": 263.6,
+    "decodeMs": 204.3,
+    "hardDeadlineMs": 1504.3,
+    "deferred": [],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2622,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n60-1600x900-cold-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 660.0,
+   "settledMs": 5975.3,
+   "badFramesStrict": 238,
+   "badFramesAllowed": 238,
+   "badList": [
+    [
+     1,
+     660.0,
+     5600,
+     2352
+    ],
+    [
+     2,
+     673.8,
+     5600,
+     2133
+    ],
+    [
+     3,
+     693.3,
+     5600,
+     2134
+    ],
+    [
+     4,
+     709.9,
+     5566,
+     2082
+    ],
+    [
+     5,
+     725.3,
+     5218,
+     2110
+    ],
+    [
+     6,
+     739.9,
+     5213,
+     2204
+    ],
+    [
+     7,
+     758.7,
+     5208,
+     2220
+    ],
+    [
+     8,
+     774.5,
+     5223,
+     2235
+    ],
+    [
+     9,
+     790.7,
+     5226,
+     2262
+    ],
+    [
+     10,
+     808.7,
+     5225,
+     2275
+    ],
+    [
+     11,
+     824.8,
+     5222,
+     2278
+    ],
+    [
+     12,
+     841.2,
+     5145,
+     2278
+    ]
+   ],
+   "unpaintedFrames": 235,
+   "report": null
+  },
+  {
+   "name": "m-ref-n60-1600x900-warm-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 564.0,
+   "settledMs": 4899.0,
+   "badFramesStrict": 208,
+   "badFramesAllowed": 208,
+   "badList": [
+    [
+     2,
+     564.0,
+     5600,
+     2110
+    ],
+    [
+     3,
+     579.8,
+     5583,
+     2086
+    ],
+    [
+     4,
+     596.7,
+     5207,
+     2109
+    ],
+    [
+     5,
+     613.8,
+     5189,
+     2200
+    ],
+    [
+     6,
+     629.9,
+     5208,
+     2209
+    ],
+    [
+     7,
+     646.3,
+     5226,
+     2234
+    ],
+    [
+     8,
+     664.1,
+     5226,
+     2262
+    ],
+    [
+     9,
+     679.4,
+     5226,
+     2261
+    ],
+    [
+     10,
+     696.7,
+     5223,
+     2278
+    ],
+    [
+     11,
+     712.9,
+     5146,
+     2278
+    ],
+    [
+     12,
+     730.0,
+     5099,
+     2276
+    ],
+    [
+     13,
+     746.5,
+     5089,
+     2276
+    ]
+   ],
+   "unpaintedFrames": 204,
+   "report": null
+  },
+  {
+   "name": "m-ours-n60-1280x720-cold-1",
+   "valid": true,
+   "splashMs": 71.0,
+   "mainMs": 1539.8,
+   "settledMs": 1539.8,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1537.8,
+    "decodeStartMs": 67.3,
+    "decodeEndMs": 297.4,
+    "decodeMs": 230.1,
+    "hardDeadlineMs": 1530.1,
+    "deferred": [],
+    "waitedFor": [
+     "songList",
+     "beatAnalysis"
+    ],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2802,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n60-1280x720-warm-1",
+   "valid": true,
+   "splashMs": 103.1,
+   "mainMs": 8462.5,
+   "settledMs": 8462.5,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 8460.2,
+    "decodeStartMs": 6933.6,
+    "decodeEndMs": 7188.0,
+    "decodeMs": 254.4,
+    "hardDeadlineMs": 1554.4,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2802,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n60-1280x720-cold-1",
+   "valid": false,
+   "splashMs": null,
+   "mainMs": 602.9,
+   "settledMs": 15185.2,
+   "badFramesStrict": 244,
+   "badFramesAllowed": 244,
+   "badList": [
+    [
+     28,
+     602.9,
+     720,
+     331
+    ],
+    [
+     29,
+     620.8,
+     720,
+     332
+    ],
+    [
+     30,
+     637.8,
+     720,
+     278
+    ],
+    [
+     31,
+     655.5,
+     685,
+     264
+    ],
+    [
+     32,
+     670.3,
+     696,
+     275
+    ],
+    [
+     33,
+     687,
+     691,
+     280
+    ],
+    [
+     34,
+     703.3,
+     694,
+     288
+    ],
+    [
+     35,
+     721.3,
+     695,
+     290
+    ],
+    [
+     36,
+     736.7,
+     693,
+     291
+    ],
+    [
+     37,
+     754.0,
+     692,
+     289
+    ],
+    [
+     38,
+     770.1,
+     680,
+     290
+    ],
+    [
+     39,
+     786.7,
+     656,
+     290
+    ]
+   ],
+   "unpaintedFrames": 234,
+   "report": null
+  },
+  {
+   "name": "m-ref-n60-1280x720-warm-1",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 575.9,
+   "settledMs": 19428.3,
+   "badFramesStrict": 267,
+   "badFramesAllowed": 267,
+   "badList": [
+    [
+     2,
+     575.9,
+     3600,
+     1425
+    ],
+    [
+     3,
+     591.5,
+     3600,
+     1375
+    ],
+    [
+     4,
+     607.9,
+     3598,
+     1336
+    ],
+    [
+     5,
+     624.4,
+     3456,
+     1400
+    ],
+    [
+     6,
+     642.6,
+     3475,
+     1457
+    ],
+    [
+     7,
+     657.7,
+     3468,
+     1487
+    ],
+    [
+     8,
+     674.4,
+     3468,
+     1517
+    ],
+    [
+     9,
+     691.8,
+     3469,
+     1518
+    ],
+    [
+     10,
+     708.0,
+     3471,
+     1506
+    ],
+    [
+     11,
+     725.2,
+     3463,
+     1504
+    ],
+    [
+     12,
+     741.7,
+     3398,
+     1496
+    ],
+    [
+     13,
+     758.0,
+     3372,
+     1496
+    ]
+   ],
+   "unpaintedFrames": 151,
+   "report": null
+  },
+  {
+   "name": "m-ours-n60-1280x720-cold-2",
+   "valid": true,
+   "splashMs": 105.8,
+   "mainMs": 1557.9,
+   "settledMs": 6278.4,
+   "badFramesStrict": 58,
+   "badFramesAllowed": 58,
+   "badList": [
+    [
+     132,
+     5049.7,
+     1,
+     0
+    ],
+    [
+     133,
+     5066.0,
+     1,
+     0
+    ],
+    [
+     134,
+     5080.4,
+     2,
+     0
+    ],
+    [
+     135,
+     5099.1,
+     2,
+     0
+    ],
+    [
+     136,
+     5113.3,
+     2,
+     0
+    ],
+    [
+     137,
+     5132.6,
+     2,
+     0
+    ],
+    [
+     138,
+     5147,
+     2,
+     0
+    ],
+    [
+     139,
+     5164.6,
+     2,
+     0
+    ],
+    [
+     140,
+     5181.6,
+     2,
+     0
+    ],
+    [
+     141,
+     5197.5,
+     2,
+     0
+    ],
+    [
+     142,
+     5213.9,
+     2,
+     0
+    ],
+    [
+     143,
+     5231.4,
+     2,
+     0
+    ]
+   ],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1530.4,
+    "decodeStartMs": 75.7,
+    "decodeEndMs": 278.9,
+    "decodeMs": 203.1,
+    "hardDeadlineMs": 1503.1,
+    "deferred": [],
+    "waitedFor": [
+     "songList",
+     "beatAnalysis"
+    ],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2802,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n60-1280x720-warm-2",
+   "valid": true,
+   "splashMs": 83.9,
+   "mainMs": 1902.7,
+   "settledMs": 1902.7,
+   "badFramesStrict": 0,
+   "badFramesAllowed": 0,
+   "badList": [],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1899.9,
+    "decodeStartMs": 72.3,
+    "decodeEndMs": 305.0,
+    "decodeMs": 232.6,
+    "hardDeadlineMs": 1532.6,
+    "deferred": [],
+    "waitedFor": [],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2802,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n60-1280x720-cold-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 1053.1,
+   "settledMs": 21711.4,
+   "badFramesStrict": 769,
+   "badFramesAllowed": 769,
+   "badList": [
+    [
+     25,
+     1053.1,
+     3600,
+     1664
+    ],
+    [
+     26,
+     1071.1,
+     3600,
+     1485
+    ],
+    [
+     27,
+     1089.6,
+     3600,
+     1428
+    ],
+    [
+     28,
+     1102.5,
+     3600,
+     1424
+    ],
+    [
+     29,
+     1119.8,
+     3457,
+     1400
+    ],
+    [
+     30,
+     1133.8,
+     3474,
+     1457
+    ],
+    [
+     31,
+     1151.2,
+     3465,
+     1475
+    ],
+    [
+     32,
+     1167.4,
+     3469,
+     1505
+    ],
+    [
+     33,
+     1184.6,
+     3470,
+     1506
+    ],
+    [
+     34,
+     1201.7,
+     3470,
+     1520
+    ],
+    [
+     35,
+     1217.8,
+     3463,
+     1504
+    ],
+    [
+     36,
+     1237.0,
+     3399,
+     1496
+    ]
+   ],
+   "unpaintedFrames": 273,
+   "report": null
+  },
+  {
+   "name": "m-ref-n60-1280x720-warm-2",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 836.2,
+   "settledMs": 21342,
+   "badFramesStrict": 269,
+   "badFramesAllowed": 269,
+   "badList": [
+    [
+     13,
+     836.2,
+     3600,
+     1638
+    ],
+    [
+     14,
+     885.0,
+     3598,
+     1380
+    ],
+    [
+     15,
+     900.6,
+     3457,
+     1401
+    ],
+    [
+     16,
+     917.9,
+     3414,
+     1457
+    ],
+    [
+     17,
+     933.2,
+     3465,
+     1475
+    ],
+    [
+     18,
+     951.3,
+     3468,
+     1508
+    ],
+    [
+     19,
+     966.9,
+     3470,
+     1506
+    ],
+    [
+     20,
+     985.1,
+     3471,
+     1506
+    ],
+    [
+     21,
+     1000.6,
+     3463,
+     1504
+    ],
+    [
+     22,
+     1018.3,
+     3402,
+     1500
+    ],
+    [
+     23,
+     1035.6,
+     3372,
+     1496
+    ],
+    [
+     24,
+     1051.4,
+     3351,
+     1496
+    ]
+   ],
+   "unpaintedFrames": 244,
+   "report": null
+  },
+  {
+   "name": "m-ours-n60-1280x720-cold-3",
+   "valid": true,
+   "splashMs": 73.2,
+   "mainMs": 1409.4,
+   "settledMs": 4344.6,
+   "badFramesStrict": 17,
+   "badFramesAllowed": 17,
+   "badList": [
+    [
+     67,
+     3918.7,
+     1,
+     0
+    ],
+    [
+     68,
+     3930.6,
+     1,
+     0
+    ],
+    [
+     69,
+     3946.9,
+     1,
+     0
+    ],
+    [
+     70,
+     3961.1,
+     1,
+     0
+    ],
+    [
+     71,
+     3980.5,
+     1,
+     0
+    ],
+    [
+     72,
+     3996.9,
+     1,
+     0
+    ],
+    [
+     73,
+     4014.7,
+     1,
+     0
+    ],
+    [
+     74,
+     4063.6,
+     1,
+     0
+    ],
+    [
+     75,
+     4080.1,
+     1,
+     0
+    ],
+    [
+     76,
+     4093.9,
+     1,
+     0
+    ],
+    [
+     77,
+     4110.8,
+     1,
+     0
+    ],
+    [
+     78,
+     4130.2,
+     1,
+     0
+    ]
+   ],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1406.5,
+    "decodeStartMs": 68.7,
+    "decodeEndMs": 250.6,
+    "decodeMs": 181.9,
+    "hardDeadlineMs": 1481.9,
+    "deferred": [],
+    "waitedFor": [
+     "songList",
+     "beatAnalysis"
+    ],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2802,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ours-n60-1280x720-warm-3",
+   "valid": true,
+   "splashMs": 180.6,
+   "mainMs": 1617.2,
+   "settledMs": 2184.7,
+   "badFramesStrict": 24,
+   "badFramesAllowed": 24,
+   "badList": [
+    [
+     59,
+     1738.2,
+     1,
+     0
+    ],
+    [
+     60,
+     1754.2,
+     1,
+     0
+    ],
+    [
+     61,
+     1771.9,
+     1,
+     0
+    ],
+    [
+     62,
+     1787.3,
+     1,
+     0
+    ],
+    [
+     63,
+     1802.2,
+     1,
+     0
+    ],
+    [
+     64,
+     1821.4,
+     1,
+     0
+    ],
+    [
+     65,
+     1842.6,
+     1,
+     0
+    ],
+    [
+     66,
+     1871.2,
+     1,
+     0
+    ],
+    [
+     67,
+     1909.0,
+     1,
+     0
+    ],
+    [
+     68,
+     1936.4,
+     1,
+     0
+    ],
+    [
+     69,
+     1951.8,
+     1,
+     0
+    ],
+    [
+     70,
+     1968.4,
+     1,
+     0
+    ]
+   ],
+   "unpaintedFrames": 0,
+   "report": {
+    "mainShownMs": 1498.0,
+    "decodeStartMs": 49.8,
+    "decodeEndMs": 227.5,
+    "decodeMs": 177.7,
+    "hardDeadlineMs": 1477.7,
+    "deferred": [],
+    "waitedFor": [
+     "beatAnalysis"
+    ],
+    "indicators": [],
+    "layoutChangesAfterShow": 0,
+    "songListViewAtShow": {
+     "scroll": 2802,
+     "current": 60,
+     "currentInView": true
+    }
+   }
+  },
+  {
+   "name": "m-ref-n60-1280x720-cold-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 550.9,
+   "settledMs": 4283.6,
+   "badFramesStrict": 165,
+   "badFramesAllowed": 165,
+   "badList": [
+    [
+     1,
+     550.9,
+     3600,
+     1591
+    ],
+    [
+     2,
+     568.1,
+     3600,
+     1422
+    ],
+    [
+     3,
+     582.3,
+     3600,
+     1377
+    ],
+    [
+     4,
+     599.1,
+     3598,
+     1337
+    ],
+    [
+     5,
+     615.1,
+     3456,
+     1401
+    ],
+    [
+     6,
+     633.7,
+     3475,
+     1457
+    ],
+    [
+     7,
+     649.4,
+     3468,
+     1487
+    ],
+    [
+     8,
+     666.8,
+     3469,
+     1505
+    ],
+    [
+     9,
+     682.0,
+     3470,
+     1506
+    ],
+    [
+     10,
+     698.9,
+     3471,
+     1506
+    ],
+    [
+     11,
+     715.2,
+     3463,
+     1504
+    ],
+    [
+     12,
+     732.0,
+     3399,
+     1496
+    ]
+   ],
+   "unpaintedFrames": 162,
+   "report": null
+  },
+  {
+   "name": "m-ref-n60-1280x720-warm-3",
+   "valid": true,
+   "splashMs": null,
+   "mainMs": 686.3,
+   "settledMs": 17500.8,
+   "badFramesStrict": 321,
+   "badFramesAllowed": 321,
+   "badList": [
+    [
+     11,
+     686.3,
+     3600,
+     1397
+    ],
+    [
+     12,
+     700.7,
+     3598,
+     1333
+    ],
+    [
+     13,
+     718.2,
+     3445,
+     1401
+    ],
+    [
+     14,
+     734.0,
+     3475,
+     1457
+    ],
+    [
+     15,
+     750.5,
+     3466,
+     1486
+    ],
+    [
+     16,
+     767.3,
+     3468,
+     1515
+    ],
+    [
+     17,
+     784.3,
+     3470,
+     1506
+    ],
+    [
+     18,
+     800.3,
+     3471,
+     1506
+    ],
+    [
+     19,
+     817.7,
+     3463,
+     1504
+    ],
+    [
+     20,
+     834.2,
+     3399,
+     1496
+    ],
+    [
+     21,
+     851.4,
+     3371,
+     1496
+    ],
+    [
+     22,
+     867.5,
+     3363,
+     1509
+    ]
+   ],
+   "unpaintedFrames": 201,
+   "report": null
+  }
+ ],
+ "switch": {
+  "ours": {
+   "rect": [
+    160,
+    62,
+    1760,
+    962
+   ],
+   "switches": [
+    {
+     "click": 0,
+     "x": 300,
+     "y": 276,
+     "doneMs": 2229.3,
+     "coveredFrames": 0,
+     "frames": 138,
+     "states": {
+      "before": 11,
+      "after": 77,
+      "mixed": 0,
+      "neither": 50
+     },
+     "unpaintedFrames": 48,
+     "bad": [
+      [
+       284,
+       213.0,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       285,
+       227.9,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       286,
+       245.1,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       287,
+       260.1,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       288,
+       276.3,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       289,
+       293.2,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       290,
+       310.7,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       291,
+       326.4,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 1,
+     "x": 300,
+     "y": 330,
+     "doneMs": 2156.2,
+     "coveredFrames": 0,
+     "frames": 69,
+     "states": {
+      "before": 3,
+      "after": 27,
+      "mixed": 0,
+      "neither": 39
+     },
+     "unpaintedFrames": 28,
+     "bad": [
+      [
+       415,
+       205.4,
+       "neither",
+       110,
+       2008,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       416,
+       237.4,
+       "neither",
+       110,
+       2008,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       417,
+       254.2,
+       "neither",
+       110,
+       2008,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       418,
+       304.0,
+       "neither",
+       110,
+       2008,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       419,
+       320.6,
+       "neither",
+       110,
+       2008,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       420,
+       337.2,
+       "neither",
+       110,
+       2008,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       421,
+       354.1,
+       "neither",
+       110,
+       2008,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       422,
+       387.4,
+       "neither",
+       110,
+       2008,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 2,
+     "x": 300,
+     "y": 816,
+     "doneMs": 492.8,
+     "coveredFrames": 0,
+     "frames": 58,
+     "states": {
+      "before": 2,
+      "after": 53,
+      "mixed": 0,
+      "neither": 3
+     },
+     "unpaintedFrames": 0,
+     "bad": [
+      [
+       483,
+       346.6,
+       "neither",
+       108,
+       1802,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       484,
+       361.5,
+       "neither",
+       1687,
+       22,
+       14,
+       [
+        70,
+        8,
+        77,
+        10
+       ]
+      ],
+      [
+       485,
+       478.0,
+       "neither",
+       1695,
+       14,
+       14,
+       [
+        70,
+        8,
+        77,
+        10
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 3,
+     "x": 300,
+     "y": 438,
+     "doneMs": 2336.4,
+     "coveredFrames": 0,
+     "frames": 113,
+     "states": {
+      "before": 1,
+      "after": 66,
+      "mixed": 0,
+      "neither": 46
+     },
+     "unpaintedFrames": 18,
+     "bad": [
+      [
+       540,
+       167.2,
+       "neither",
+       108,
+       1704,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       541,
+       199.8,
+       "neither",
+       108,
+       1704,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       542,
+       232.8,
+       "neither",
+       108,
+       1704,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       543,
+       252.4,
+       "neither",
+       108,
+       1704,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       544,
+       267.0,
+       "neither",
+       108,
+       1704,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       545,
+       300.7,
+       "neither",
+       108,
+       1704,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       546,
+       325.1,
+       "neither",
+       108,
+       1704,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       547,
+       366.8,
+       "neither",
+       108,
+       1704,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 4,
+     "x": 300,
+     "y": 546,
+     "doneMs": 1349.5,
+     "coveredFrames": 0,
+     "frames": 137,
+     "states": {
+      "before": 1,
+      "after": 91,
+      "mixed": 0,
+      "neither": 45
+     },
+     "unpaintedFrames": 38,
+     "bad": [
+      [
+       653,
+       163.6,
+       "neither",
+       108,
+       1471,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       654,
+       197.9,
+       "neither",
+       108,
+       1471,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       655,
+       231.3,
+       "neither",
+       108,
+       1471,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       656,
+       532.7,
+       "neither",
+       108,
+       1471,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       657,
+       548.5,
+       "neither",
+       108,
+       1471,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       658,
+       565.1,
+       "neither",
+       108,
+       1471,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       659,
+       585.2,
+       "neither",
+       1355,
+       112,
+       78,
+       [
+        17,
+        5,
+        89,
+        54
+       ]
+      ],
+      [
+       660,
+       598.2,
+       "neither",
+       1355,
+       112,
+       78,
+       [
+        17,
+        5,
+        89,
+        54
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 5,
+     "x": 300,
+     "y": 762,
+     "doneMs": 2278.1,
+     "coveredFrames": 0,
+     "frames": 144,
+     "states": {
+      "before": 5,
+      "after": 67,
+      "mixed": 0,
+      "neither": 72
+     },
+     "unpaintedFrames": 57,
+     "bad": [
+      [
+       795,
+       172.3,
+       "neither",
+       108,
+       1549,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       796,
+       189.0,
+       "neither",
+       108,
+       1549,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       797,
+       222.3,
+       "neither",
+       108,
+       1549,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       798,
+       239.8,
+       "neither",
+       108,
+       1549,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       799,
+       256.2,
+       "neither",
+       108,
+       1549,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       800,
+       272.2,
+       "neither",
+       108,
+       1549,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       801,
+       305.7,
+       "neither",
+       108,
+       1549,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       802,
+       322.6,
+       "neither",
+       108,
+       1549,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 6,
+     "x": 300,
+     "y": 384,
+     "doneMs": 989.7,
+     "coveredFrames": 0,
+     "frames": 170,
+     "states": {
+      "before": 9,
+      "after": 136,
+      "mixed": 0,
+      "neither": 25
+     },
+     "unpaintedFrames": 18,
+     "bad": [
+      [
+       945,
+       190.5,
+       "neither",
+       108,
+       1759,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       946,
+       206.7,
+       "neither",
+       108,
+       1759,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       947,
+       223.3,
+       "neither",
+       108,
+       1759,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       948,
+       344.3,
+       "neither",
+       108,
+       1759,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       949,
+       371.6,
+       "neither",
+       108,
+       1759,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       950,
+       506.7,
+       "neither",
+       108,
+       1759,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       951,
+       523.0,
+       "neither",
+       108,
+       1759,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       952,
+       541.3,
+       "neither",
+       1632,
+       138,
+       106,
+       [
+        17,
+        5,
+        95,
+        54
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 7,
+     "x": 300,
+     "y": 276,
+     "doneMs": 711.2,
+     "coveredFrames": 0,
+     "frames": 134,
+     "states": {
+      "before": 2,
+      "after": 131,
+      "mixed": 0,
+      "neither": 1
+     },
+     "unpaintedFrames": 1,
+     "bad": [
+      [
+       1109,
+       689.2,
+       "neither",
+       108,
+       2132,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 8,
+     "x": 300,
+     "y": 654,
+     "doneMs": 987.4,
+     "coveredFrames": 0,
+     "frames": 169,
+     "states": {
+      "before": 3,
+      "after": 139,
+      "mixed": 0,
+      "neither": 27
+     },
+     "unpaintedFrames": 20,
+     "bad": [
+      [
+       1246,
+       169.1,
+       "neither",
+       110,
+       2132,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1247,
+       185.7,
+       "neither",
+       110,
+       2132,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1248,
+       219.8,
+       "neither",
+       110,
+       2132,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1249,
+       237.1,
+       "neither",
+       110,
+       2132,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1250,
+       303.8,
+       "neither",
+       110,
+       2132,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1251,
+       436.4,
+       "neither",
+       110,
+       2132,
+       110,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1252,
+       487.1,
+       "neither",
+       2038,
+       138,
+       95,
+       [
+        17,
+        5,
+        93,
+        54
+       ]
+      ],
+      [
+       1253,
+       573.2,
+       "neither",
+       2038,
+       138,
+       95,
+       [
+        17,
+        5,
+        93,
+        54
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 9,
+     "x": 300,
+     "y": 708,
+     "doneMs": 1064.9,
+     "coveredFrames": 0,
+     "frames": 139,
+     "states": {
+      "before": 4,
+      "after": 122,
+      "mixed": 0,
+      "neither": 13
+     },
+     "unpaintedFrames": 3,
+     "bad": [
+      [
+       1418,
+       180.7,
+       "neither",
+       108,
+       1500,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1419,
+       198.3,
+       "neither",
+       108,
+       1500,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1420,
+       214.4,
+       "neither",
+       108,
+       1500,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1421,
+       230.9,
+       "neither",
+       108,
+       1500,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1422,
+       266.6,
+       "neither",
+       108,
+       1500,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1423,
+       282.1,
+       "neither",
+       108,
+       1500,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1424,
+       302.0,
+       "neither",
+       108,
+       1500,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ],
+      [
+       1425,
+       451.7,
+       "neither",
+       108,
+       1500,
+       108,
+       [
+        47,
+        29,
+        69,
+        34
+       ]
+      ]
+     ]
+    }
+   ],
+   "totalBad": 268,
+   "totalMixed": 0,
+   "totalNeither": 321
+  },
+  "ref": {
+   "rect": [
+    0,
+    0,
+    1600,
+    900
+   ],
+   "switches": [
+    {
+     "click": 0,
+     "x": 140,
+     "y": 214,
+     "doneMs": 2198.6,
+     "coveredFrames": 0,
+     "frames": 136,
+     "states": {
+      "before": 0,
+      "after": 84,
+      "mixed": 0,
+      "neither": 52
+     },
+     "unpaintedFrames": 51,
+     "bad": [
+      [
+       271,
+       31.2,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       272,
+       94.9,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       273,
+       112.3,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       274,
+       128.5,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       275,
+       145.5,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       276,
+       164.0,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       277,
+       180.8,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       278,
+       195.2,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 1,
+     "x": 140,
+     "y": 268,
+     "doneMs": 2190.9,
+     "coveredFrames": 0,
+     "frames": 145,
+     "states": {
+      "before": 0,
+      "after": 68,
+      "mixed": 0,
+      "neither": 77
+     },
+     "unpaintedFrames": 77,
+     "bad": [
+      [
+       411,
+       30.9,
+       "neither",
+       20,
+       1942,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       412,
+       55.7,
+       "neither",
+       20,
+       1942,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       413,
+       72.6,
+       "neither",
+       20,
+       1942,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       414,
+       89.2,
+       "neither",
+       20,
+       1942,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       415,
+       105.0,
+       "neither",
+       20,
+       1942,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       416,
+       121.3,
+       "neither",
+       20,
+       1942,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       417,
+       138.6,
+       "neither",
+       20,
+       1942,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       418,
+       154.6,
+       "neither",
+       20,
+       1942,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 2,
+     "x": 140,
+     "y": 754,
+     "doneMs": 849.0,
+     "coveredFrames": 0,
+     "frames": 150,
+     "states": {
+      "before": 1,
+      "after": 126,
+      "mixed": 4,
+      "neither": 19
+     },
+     "unpaintedFrames": 8,
+     "bad": [
+      [
+       559,
+       161.0,
+       "mixed",
+       17,
+       1678,
+       0,
+       null
+      ],
+      [
+       560,
+       297.1,
+       "mixed",
+       1606,
+       89,
+       0,
+       null
+      ],
+      [
+       561,
+       312.4,
+       "mixed",
+       1606,
+       89,
+       0,
+       null
+      ],
+      [
+       562,
+       328.7,
+       "mixed",
+       1613,
+       82,
+       0,
+       null
+      ],
+      [
+       563,
+       362.7,
+       "neither",
+       1624,
+       82,
+       11,
+       [
+        80,
+        9,
+        91,
+        10
+       ]
+      ],
+      [
+       564,
+       380.0,
+       "neither",
+       1624,
+       82,
+       11,
+       [
+        80,
+        9,
+        91,
+        10
+       ]
+      ],
+      [
+       565,
+       412.1,
+       "neither",
+       1633,
+       82,
+       20,
+       [
+        64,
+        9,
+        91,
+        10
+       ]
+      ],
+      [
+       566,
+       429.4,
+       "neither",
+       1634,
+       81,
+       20,
+       [
+        64,
+        9,
+        91,
+        10
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 3,
+     "x": 140,
+     "y": 376,
+     "doneMs": 2280.3,
+     "coveredFrames": 0,
+     "frames": 111,
+     "states": {
+      "before": 0,
+      "after": 55,
+      "mixed": 0,
+      "neither": 56
+     },
+     "unpaintedFrames": 53,
+     "bad": [
+      [
+       708,
+       31.1,
+       "neither",
+       22,
+       1596,
+       14,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       709,
+       707.3,
+       "neither",
+       22,
+       1596,
+       14,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       710,
+       724.4,
+       "neither",
+       22,
+       1596,
+       14,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       711,
+       870.4,
+       "neither",
+       43,
+       1578,
+       17,
+       [
+        28,
+        5,
+        74,
+        53
+       ]
+      ],
+      [
+       712,
+       1240.4,
+       "neither",
+       1577,
+       125,
+       83,
+       [
+        17,
+        5,
+        93,
+        54
+       ]
+      ],
+      [
+       713,
+       1408.8,
+       "neither",
+       1577,
+       125,
+       83,
+       [
+        17,
+        5,
+        93,
+        54
+       ]
+      ],
+      [
+       714,
+       1429.0,
+       "neither",
+       1577,
+       125,
+       83,
+       [
+        17,
+        5,
+        93,
+        54
+       ]
+      ],
+      [
+       715,
+       1448.6,
+       "neither",
+       1577,
+       125,
+       83,
+       [
+        17,
+        5,
+        93,
+        54
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 4,
+     "x": 140,
+     "y": 484,
+     "doneMs": 1208.9,
+     "coveredFrames": 0,
+     "frames": 120,
+     "states": {
+      "before": 0,
+      "after": 87,
+      "mixed": 0,
+      "neither": 33
+     },
+     "unpaintedFrames": 33,
+     "bad": [
+      [
+       820,
+       31.3,
+       "neither",
+       18,
+       1371,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       821,
+       54.7,
+       "neither",
+       18,
+       1371,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       822,
+       71.8,
+       "neither",
+       18,
+       1371,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       823,
+       517.4,
+       "neither",
+       18,
+       1371,
+       13,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       824,
+       539.8,
+       "neither",
+       1351,
+       108,
+       74,
+       [
+        17,
+        5,
+        89,
+        53
+       ]
+      ],
+      [
+       825,
+       555.2,
+       "neither",
+       1355,
+       112,
+       78,
+       [
+        17,
+        5,
+        89,
+        54
+       ]
+      ],
+      [
+       826,
+       756.1,
+       "neither",
+       1355,
+       112,
+       78,
+       [
+        17,
+        5,
+        89,
+        54
+       ]
+      ],
+      [
+       827,
+       772.9,
+       "neither",
+       1355,
+       112,
+       78,
+       [
+        17,
+        5,
+        89,
+        54
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 5,
+     "x": 140,
+     "y": 700,
+     "doneMs": 1899.3,
+     "coveredFrames": 0,
+     "frames": 91,
+     "states": {
+      "before": 0,
+      "after": 64,
+      "mixed": 0,
+      "neither": 27
+     },
+     "unpaintedFrames": 26,
+     "bad": [
+      [
+       942,
+       31.6,
+       "neither",
+       16,
+       1461,
+       14,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       943,
+       46.9,
+       "neither",
+       16,
+       1461,
+       14,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       944,
+       64.0,
+       "neither",
+       16,
+       1461,
+       14,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       945,
+       81.2,
+       "neither",
+       16,
+       1461,
+       14,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       946,
+       97.7,
+       "neither",
+       16,
+       1461,
+       14,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       947,
+       114.7,
+       "neither",
+       16,
+       1461,
+       14,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       948,
+       132.0,
+       "neither",
+       16,
+       1461,
+       14,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ],
+      [
+       949,
+       147.7,
+       "neither",
+       16,
+       1461,
+       14,
+       [
+        28,
+        5,
+        41,
+        7
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 6,
+     "x": 140,
+     "y": 322,
+     "doneMs": 841.2,
+     "coveredFrames": 0,
+     "frames": 111,
+     "states": {
+      "before": 0,
+      "after": 89,
+      "mixed": 0,
+      "neither": 22
+     },
+     "unpaintedFrames": 21,
+     "bad": [
+      [
+       1033,
+       31.7,
+       "neither",
+       22,
+       1654,
+       13,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1034,
+       182.9,
+       "neither",
+       22,
+       1654,
+       13,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1035,
+       459.8,
+       "neither",
+       1579,
+       197,
+       112,
+       [
+        17,
+        5,
+        95,
+        54
+       ]
+      ],
+      [
+       1036,
+       476.2,
+       "neither",
+       1579,
+       197,
+       112,
+       [
+        17,
+        5,
+        95,
+        54
+       ]
+      ],
+      [
+       1037,
+       492.7,
+       "neither",
+       1579,
+       197,
+       112,
+       [
+        17,
+        5,
+        95,
+        54
+       ]
+      ],
+      [
+       1038,
+       510.5,
+       "neither",
+       1579,
+       197,
+       112,
+       [
+        17,
+        5,
+        95,
+        54
+       ]
+      ],
+      [
+       1039,
+       526.7,
+       "neither",
+       1579,
+       197,
+       112,
+       [
+        17,
+        5,
+        95,
+        54
+       ]
+      ],
+      [
+       1040,
+       542.8,
+       "neither",
+       1579,
+       197,
+       112,
+       [
+        17,
+        5,
+        95,
+        54
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 7,
+     "x": 140,
+     "y": 214,
+     "doneMs": 693.0,
+     "coveredFrames": 0,
+     "frames": 56,
+     "states": {
+      "before": 3,
+      "after": 52,
+      "mixed": 1,
+      "neither": 0
+     },
+     "unpaintedFrames": 0,
+     "bad": [
+      [
+       1150,
+       226.5,
+       "mixed",
+       17,
+       2038,
+       0,
+       null
+      ]
+     ]
+    },
+    {
+     "click": 8,
+     "x": 140,
+     "y": 592,
+     "doneMs": 1234.6,
+     "coveredFrames": 0,
+     "frames": 134,
+     "states": {
+      "before": 0,
+      "after": 88,
+      "mixed": 0,
+      "neither": 46
+     },
+     "unpaintedFrames": 46,
+     "bad": [
+      [
+       1205,
+       30.7,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1206,
+       52.7,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1207,
+       69.1,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1208,
+       86.2,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1209,
+       103.0,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1210,
+       117.7,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1211,
+       134.9,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1212,
+       151.1,
+       "neither",
+       22,
+       2052,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ]
+     ]
+    },
+    {
+     "click": 9,
+     "x": 140,
+     "y": 646,
+     "doneMs": 1281.6,
+     "coveredFrames": 0,
+     "frames": 93,
+     "states": {
+      "before": 0,
+      "after": 70,
+      "mixed": 0,
+      "neither": 23
+     },
+     "unpaintedFrames": 22,
+     "bad": [
+      [
+       1339,
+       45.7,
+       "neither",
+       22,
+       1386,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1340,
+       209.4,
+       "neither",
+       22,
+       1386,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1341,
+       309.7,
+       "neither",
+       22,
+       1386,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1342,
+       326.8,
+       "neither",
+       22,
+       1386,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1343,
+       342.8,
+       "neither",
+       22,
+       1386,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1344,
+       359.6,
+       "neither",
+       22,
+       1386,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1345,
+       683.6,
+       "neither",
+       22,
+       1386,
+       15,
+       [
+        28,
+        5,
+        40,
+        7
+       ]
+      ],
+      [
+       1346,
+       695.0,
+       "neither",
+       1293,
+       188,
+       84,
+       [
+        17,
+        5,
+        95,
+        53
+       ]
+      ]
+     ]
+    }
+   ],
+   "totalBad": 289,
+   "totalMixed": 5,
+   "totalNeither": 355
+  }
+ },
+ "failCases": [
+  "ours-damaged: splash 66.2 main 1004.6 settled 3321.8 bad 51 unp 0 cov 0.866 empty 0 msg [{\"title\":\"Some settings could not be read\",\"detail\":\"RiffRider started with its defaults for them: the settings file C:\\\\dev\\\\startup-eval-i2\\\\fail\\\\ours-damaged\\\\settings.ini is damaged (163 bytes are not text); the song list may be incomplete\"}]",
+  "ref-damaged: splash  main 559.8 settled 6750.2 bad 16 unp 9 cov 1.0 empty 0 msg [\"\"]",
+  "ours-garbage: splash 80.8 main 882.7 settled 882.7 bad 0 unp 0 cov 0.0 empty 0 msg [{\"title\":\"Some settings could not be read\",\"detail\":\"RiffRider started with its defaults for them: the settings file C:\\\\dev\\\\startup-eval-i2\\\\fail\\\\ours-garbage\\\\settings.ini is damaged (2193 bytes are not text); the song list may be incomplete\"}]",
+  "ref-garbage: splash  main 395.7 settled 711.2 bad 19 unp 16 cov 0.0 empty 0 msg [\"\"]",
+  "ours-missing: splash 75.5 main 844.8 settled 844.8 bad 0 unp 0 cov 0.0 empty 0 msg [{\"title\":\"Couldn\u2019t find \u201cstems-c-1235-moved\u201d, the song you had open\",\"detail\":\"It may have been moved, renamed or deleted: C:\\\\dev\\\\startup-eval-i2\\\\work\\\\songs\\\\stems-c-1235-moved.mp3\"}]",
+  "ref-missing: splash  main 508.0 settled 508.0 bad 0 unp 0 cov 1.0 empty 0 msg [\"\"]",
+  "ours-undecodable: splash 73.2 main 1559.1 settled 1559.1 bad 0 unp 0 cov 0.0 empty 0 msg [{\"title\":\"Couldn\u2019t open \u201cbroken-song\u201d\",\"detail\":\"miniaudio: Invalid file / ffmpeg failed (rc=69): [mp3float @ 000002be52878cc0] Header missing  C:\\\\dev\\\\startup-eval-i2\\\\fail\\\\broken-song.mp3\"}]",
+  "ref-undecodable: splash  main 499.8 settled 499.8 bad 0 unp 0 cov 1.0 empty 0 msg [\"\"]",
+  "ours-nosplash: splash  main 1114.2 settled 1114.2 bad 0 unp 0 cov 0.0 empty 0 msg []"
+ ],
+ "regressions": {
+  "selftests.txt": [
+   "ours isolate exit 3 (25 s)",
+   "ours loop exit 3 (7 s)",
+   "ours edit exit 0 (13 s)",
+   "ours wave exit 0 (8 s)",
+   "ours stems exit 0 (8 s)",
+   "ours countin exit 0 (51 s)",
+   "ref isolate exit 3 (296 s)",
+   "ref loop exit 3 (122 s)",
+   "ref edit exit 0 (208 s)",
+   "ref wave exit 0 (13 s)",
+   "ref stems exit 0 (9 s)",
+   "ref countin exit 0 (51 s)"
+  ],
+  "renders.txt": [
+   "ours render plain exit 0 CD508F4C8C7A446BE0324FE2C489E773A07CA807C3929B6371C0BB44D7F75D91",
+   "ours render speed exit 0 AB804E67E5325F9EB413C1CB50BEE9BC6F1A6001C541785B1FC3F5522B66E74F",
+   "ours render loop exit 0 9891449C0D313DBD717DB79C2AA1EBD1659ADA56418E375E9D2AE75A575E95DA",
+   "ours render pitch exit 0 0BF3443DDB205C5B7F18B4F53ACFC2541955B0E102E267244AFD2DF9993AFBC8",
+   "ours render countin exit 0 917603D50A286F6D53876D0CF6B68237FFE319E60EF6B1B6048C84AA6E8A44C9",
+   "ours render isolate exit 0 8CABB48F7AC86084DFA112D09DA43D7912D3F449F24437471936044858A6C6C1",
+   "ref render plain exit 0 CD508F4C8C7A446BE0324FE2C489E773A07CA807C3929B6371C0BB44D7F75D91",
+   "ref render speed exit 0 AB804E67E5325F9EB413C1CB50BEE9BC6F1A6001C541785B1FC3F5522B66E74F",
+   "ref render loop exit 0 9891449C0D313DBD717DB79C2AA1EBD1659ADA56418E375E9D2AE75A575E95DA",
+   "ref render pitch exit 0 0BF3443DDB205C5B7F18B4F53ACFC2541955B0E102E267244AFD2DF9993AFBC8",
+   "ref render countin exit 0 917603D50A286F6D53876D0CF6B68237FFE319E60EF6B1B6048C84AA6E8A44C9",
+   "ref render isolate exit 0 8CABB48F7AC86084DFA112D09DA43D7912D3F449F24437471936044858A6C6C1"
+  ],
+  "headless.txt": [
+   "ours screenshot exit 0",
+   "ours exit-after exit 0",
+   "ours no-splash(scripted) exit 0",
+   "ref screenshot exit 0",
+   "ref exit-after exit 0",
+   "ref no-splash(scripted) exit 1"
+  ],
+  "checks.txt": [
+   "ours library_check exit 1",
+   "ours focus_check exit 0",
+   "ref library_check exit 0",
+   "ref focus_check exit 0",
+   "done"
+  ]
+ },
+ "notes": [
+  "library_check: ours 28/29 in the first run (one switch-back took 17 s during a machine stall), 29/29 on the rerun; 451666d 29/29.",
+  "Self-tests: isolate 'widening warning' and loop 'both count-ins one beat apart' fail on both builds (known); isolate 'with the stems: a drag from the L / R row' fails on both builds with the fixture stems (each stem = the mix / 6, made for timing; no separation model ran); 451666d also failed two timing checks under load.",
+  "Empty splash frames (3 of 48 runs): the frame is pure backdrop (no border or shadow) and the next frame is the complete splash; the capture lists windows after it takes the frame, so a frame composed just before the splash appeared is labeled with it. Reproduced once in 22 dedicated launches with the frames kept (runs/splash-21: frame 2 backdrop only, frame 3 the whole splash).",
+  "Bad frames with 1-2 blocks: the window's left border column only (x = its left edge), from another program's window activity behind it.",
+  "Two runs (ours n60 1600x900 cold-3, n12 1280x720 cold-2) show 6-8 frames (~100 ms) right after the window appeared in which most of the window differs from its settled frame with large flat areas (a fade-in like blend); not reproduced in 8 further runs with the frames kept; cause not found."
+ ]
+}

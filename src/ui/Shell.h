@@ -35,6 +35,7 @@ public:
     // (with the song list hidden, the badge is where the player sees which song is now loaded).
     wxString songTitle() const;
     wxWindow* songBadge() const;
+    wxWindow* tabSwitcher() const;   // round 13 (startup report): the Practice / Stems switcher
     void flashSong();
 
     std::function<void(int)> onTab;
@@ -104,11 +105,15 @@ class EmptyState : public wxWindow {
 public:
     explicit EmptyState(wxWindow* parent);
     std::function<void()> onOpen;
+    // Round 13 (startup): a message above the drop zone, e.g. the song open last time could not be found; empty = none.
+    void setNotice(const wxString& title, const wxString& detail = {});
+    wxString notice() const { return m_noticeTitle; }
 
 private:
     void onPaint(wxPaintEvent&);
     void layoutChildren();
     wxRect m_zone;
+    wxString m_noticeTitle, m_noticeDetail;
     Button* m_open;
 };
 

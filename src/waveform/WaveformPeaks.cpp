@@ -292,6 +292,11 @@ static std::shared_ptr<const WaveformPeaks::Pyramid> PyramidFor(const AudioDataP
     return p;
 }
 
+void WaveformPeaks::Prepare(const AudioDataPtr& audio)
+{
+    if (audio && audio->frames() > 0) PyramidFor(audio, nullptr);
+}
+
 void WaveformPeaks::build(const AudioDataPtr& audio)
 {
     if (!audio || audio->frames() <= 0) { clear(); return; }

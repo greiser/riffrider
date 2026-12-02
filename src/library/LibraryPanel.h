@@ -47,6 +47,11 @@ public:
     bool sendKey(int key);                 // the list's key handler (CLI / self-test)
     wxRect collapseButtonRect() const { return m_collapseBtn; }
     wxRect rowRectOf(int i) const { return rowRect(i); }
+    int listTop() const { return headerHeight(); }   // round 13: rows above this are under the header (scrolled)
+    int listBottom() const { return GetClientSize().y - footerHeight(); }   // round 13: rows below this are under the footer
+    int scrollPos() const { return m_scroll; }        // round 13: the startup layout check (a scroll is a layout change)
+    // Round 13: where row i's meta line (length and markers) is drawn, client coordinates (the in-place area of its markers).
+    wxRect markerRectOf(int i) const;
 
 protected:
     wxSize DoGetBestSize() const override;
@@ -73,6 +78,7 @@ private:
     int m_lastCurrent = -1;   // the library's current song at the last change notice
     int m_cursor = -1;
     int m_scroll = 0;
+    bool m_followCurrent = true;   // round 13: keep the current song in view (until the wheel or the keyboard moves away)
     bool m_resizing = false;
     int m_resizeX0 = 0, m_resizeW0 = 0;
     enum class Hot { None, Open, Collapse };

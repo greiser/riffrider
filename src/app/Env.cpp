@@ -8,6 +8,7 @@
 #include <wx/stdpaths.h>
 #include <wx/utils.h>
 #include <wx/fileconf.h>
+#include <wx/ffile.h>
 #ifdef __WXMSW__
 #include <wx/msw/registry.h>
 #endif
@@ -103,6 +104,28 @@ bool UsePrivateSettings(const wxString& file, bool scripted)
 }
 
 wxString SettingsLocation() { return g_settingsLocation; }
+
+wxString CheckSettingsFile(const wxString& path)
+{
+    if (path.empty() || !wxFileName::FileExists(path)) return {};
+    wxFFile f(path, "rb");
+    if (!f.IsOpened()) return "the settings file " + path + " could not be opened";
+    std::string bytes;
+    char buf[65536];
+    for (size_t n; (n = f.Read(buf, sizeof buf)) > 0;) bytes.append(buf, n);
+    size_t bad = 0;
+    for (size_t i = 0; i < bytes.size();) {
+        const unsigned char c = static_cast<unsigned char>(bytes[i]);
+        int len = c < 0x80 ? 1 : (c >> 5) == 6 ? 2 : (c >> 4) == 14 ? 3 : (c >> 3) == 30 ? 4 : 0;
+        if (len == 1 && c < 0x20 && c != '\t' && c != '\r' && c != '\n') ++bad;
+        if (len == 0 || i + len > bytes.size()) { ++bad; ++i; continue; }
+        for (int k = 1; k < len; ++k)
+            if ((static_cast<unsigned char>(bytes[i + k]) >> 6) != 2) { ++bad; len = 1; break; }
+        i += size_t(len);
+    }
+    if (!bad) return {};
+    return wxString::Format("the settings file %s is damaged (%zu bytes are not text); the song list may be incomplete", path, bad);
+}
 
 namespace {
 constexpr const char kMigratedMarker[] = "settingsMigrated";   // set in the new settings once they were merged
