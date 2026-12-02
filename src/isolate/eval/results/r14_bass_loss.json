@@ -1,0 +1,134 @@
+{
+ "what": "Round 14: the one shared target lost in round 13 (a bass line in a MUSDB18 excerpt, region 42.27-129.88 Hz, stereo -0.15..0.05), investigated. Gain = target-over-rest change in dB, kept = target level change in dB.",
+ "round13": {
+  "reference practice app (estimator)": [
+   7.8,
+   9.21
+  ],
+  "ours exact": [
+   2.8,
+   -3.67
+  ],
+  "ours estimator": [
+   3.29,
+   -3.01
+  ],
+  "reference tries (estimator)": {
+   "no filter": [
+    7.8,
+    9.21
+   ],
+   "high-pass at 42 Hz": [
+    7.8,
+    9.21
+   ],
+   "low-pass at 130 Hz": [
+    7.19,
+    5.96
+   ]
+  }
+ },
+ "ours_exact_this_build": {
+  "f=42.27-129.88,pan=-0.15..0.05": [
+   2.81,
+   -3.67
+  ],
+  "f=42.27-129.88,pan=-0.15..0.05,octaves": [
+   2.67,
+   -3.55
+  ],
+  "f=42.27-129.88,pan=-0.15..0.05,fuller": [
+   2.75,
+   -3.65
+  ],
+  "f=42.27-260,pan=-0.15..0.05": [
+   2.86,
+   -2.29
+  ],
+  "f=42.27-129.88 (whole stereo)": [
+   3.12,
+   -2.71
+  ],
+  "f=20-20000,pan=-0.15..0.05 (stereo range only)": [
+   0.18,
+   -1.18
+  ],
+  "f=42.27-129.88,pan=-0.14..-0.02": [
+   5.63,
+   -5.54
+  ],
+  "f=42.27-129.88,pan=-0.12..-0.04,octaves": [
+   8.01,
+   -6.58
+  ]
+ },
+ "model_studies": {
+  "best level-based stereo window on this excerpt, any position / width / edge, whole band": [
+   5.86,
+   -10.55
+  ],
+  "same with kept >= -9 dB": [
+   5.61,
+   -8.06
+  ],
+  "mid (L+R)/2 to both channels, exact": [
+   0.17,
+   -0.05
+  ],
+  "stereo edge width 0.08 .. 0.01, 25 shared targets mean": {
+   "e08": [
+    7.28,
+    -2.83
+   ],
+   "e05": [
+    7.33,
+    -2.9
+   ],
+   "e04": [
+    7.34,
+    -2.92
+   ],
+   "e03": [
+    7.36,
+    -2.95
+   ],
+   "e02": [
+    7.37,
+    -2.97
+   ],
+   "e01": [
+    7.39,
+    -3.0
+   ]
+  },
+  "L/R coherence weighting (coh^p x window), 25 shared targets mean": {
+   "cur": [
+    7.28,
+    -2.83
+   ],
+   "d1": [
+    6.25,
+    -5.18
+   ],
+   "d2": [
+    6.04,
+    -6.12
+   ],
+   "d4": [
+    5.78,
+    -7.38
+   ],
+   "d8": [
+    5.47,
+    -9.01
+   ],
+   "d2s": [
+    6.79,
+    -4.62
+   ]
+  },
+  "target / rest energy by stereo position (bins of 0.02, from -0.20)": "rest 42 % within 0.00..+0.04 (a dead-center kick drum and voice), the bass spread -0.12..+0.10"
+ },
+ "reference stereo window at minimum width, response by frequency (round 13 calibration on another song)": "63-126 Hz about -30 dB, above 1 kHz -44 .. -68 dB: its window passes the low end 15-20 dB more",
+ "conclusion": "The reference's gain lead on this region is real but comes from its window favoring the low end, not from a sharper stereo separation; its kept lead is its louder output (+9.2 dB above the original part). Coherence weighting was rejected (worse on the 25-target mean). A player tuning the stereo range off dead center with Keep harmonics reaches +8.01 dB (kept -6.58 dB)."
+}

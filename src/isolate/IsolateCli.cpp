@@ -145,7 +145,9 @@ bool ParseSpec(const std::string& spec, Params& p, std::string& err)
             if (i < 0) { err = "unknown part '" + v + "' (mix, guitar, bass, drums, vocals, piano, other)"; return false; }
             p.part = i;
             p.useStem = i > 0;
-        } else if (k == "stem") {   // the round 6 spelling: the guitar's stem
+        } else if (k == "stem") {   // the round 6 spelling: the guitar's stem (on / off only; round 14: stem=mask, the
+                                    // removed guitar-share mask, is refused instead of falling back to the mix)
+            if (!On(v) && v != "off" && v != "0" && v != "false") { err = "bad stem '" + v + "' (on or off; stem=mask was removed)"; return false; }
             p.part = On(v) ? 1 : 0;
             p.useStem = p.part > 0;
         } else if (k == "fuller" || k == "tone") {

@@ -2,7 +2,7 @@
 
   click_check.py <dry.wav> <processed.wav> [--json out.json] [--inject]
 
-Two independent detectors, both must stay clean:
+Three independent detectors, all must stay clean:
  1. Edge test: a click or a zipper step is a sample-to-sample jump the music does not have. The second
     difference |y[n] - 2 y[n-1] + y[n-2]| of the processed render must stay below 1.5x the largest
     second difference of the DRY render (Isolate off, same start and speed) within +-3 ms, plus 1e-3.
@@ -10,6 +10,11 @@ Two independent detectors, both must stay clean:
  2. HF-burst test: a discontinuity is broadband, so it shows above 12 kHz, where the swept bands of the
     test keep the output 40 dB down. The 12 kHz high-passed output's 0.5 ms peak envelope must stay
     below 6x its own median over +-25 ms (or below 2e-3 absolute).
+ 3. Difference test (round 14): the two tests above judge the render against the music's own edges, so they cannot see
+    a step in a render that is (nearly) the whole song: a loud master's own sample-to-sample edges and highs hide a
+    -30 dBFS step. A filter that only takes energy away leaves y - dry as smooth as the part it removed, so the second
+    difference of y - dry must stay below 12x its own median over +-25 ms wherever the dry render has no such spike of
+    its own within +-10 ms (or below 1e-3 absolute). With Isolate off y - dry is 0 and any step stands out.
 --inject adds 0.03 steps (-30 dBFS clicks) at three places to prove the detectors see them (exit 0 then
 means: detected).
 """
@@ -52,9 +57,23 @@ def check(dry, y, sr=44100):
     # in the dry render too)
     burst = (ry > 6) & (ry > 2 * rd) & (env > 1e-3)   # above -60 dBFS, like the edge test's floor
     ev1, ev2 = events_of(edge, sr), events_of(burst, sr)
-    return dict(frames=int(n), edge_clicks=len(ev1), hf_bursts=len(ev2), clicks=len(ev1) + len(ev2),
+
+    def sharp_ratio(x):
+        e = np.abs(x[2:] - 2 * x[1:-1] + x[:-2]).max(axis=1)
+        dec = 16
+        med = median_filter(e[::dec], size=int(0.05 * sr / dec) | 1)
+        med = np.repeat(med, dec)[:len(e)]
+        return e, e / np.maximum(med, 1e-9)
+
+    e_d, r_d = sharp_ratio(y - dry)
+    _, r_dry = sharp_ratio(dry)
+    r_dry = maximum_filter1d(r_dry, size=int(0.02 * sr) | 1)
+    ev3 = events_of((r_d > 12) & (r_d > 2 * r_dry) & (e_d > 1e-3), sr)
+    return dict(frames=int(n), edge_clicks=len(ev1), hf_bursts=len(ev2), diff_clicks=len(ev3),
+                clicks=len(ev1) + len(ev2) + len(ev3),
                 edge_worst_ratio=float(np.max(e_y / (1.5 * ref + 1e-3))),
-                edge_first=[round(i / sr, 4) for i in ev1[:10]], hf_first=[round(i / sr, 4) for i in ev2[:10]])
+                edge_first=[round(i / sr, 4) for i in ev1[:10]], hf_first=[round(i / sr, 4) for i in ev2[:10]],
+                diff_first=[round(i / sr, 4) for i in ev3[:10]])
 
 
 def main():
@@ -77,7 +96,12 @@ def main():
     print(json.dumps(r, indent=1))
     if out:
         json.dump(r, open(out, "w"), indent=1)
-    ok = (r["clicks"] == 0) if not inject else (r["edge_clicks"] >= 3 or r["hf_bursts"] >= 3)
+    # injected: every one of the three steps must be found, at its place (+-10 ms), by at least one detector
+    if inject:
+        found = r["edge_first"] + r["hf_first"] + r["diff_first"]
+        r["injected_found"] = [any(abs(f - t * len(y) / sr) <= 0.01 for f in found) for t in (0.3, 0.55, 0.8)]
+        print(json.dumps({"injected_found": r["injected_found"]}))
+    ok = (r["clicks"] == 0) if not inject else all(r["injected_found"])
     sys.exit(0 if ok else 1)
 
 

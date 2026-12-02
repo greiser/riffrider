@@ -35,6 +35,8 @@ public:
     double hzOf(double x) const;
     double yOf(double pan) const;
     double panOf(double y) const;
+    int edgeX(int x) const;   // the plot's last column / row and beyond are its edge (20 kHz, R100)
+    int edgeY(int y) const;
     void mapChanged();                   // a new energy map: re-render the picture
 
     // Synthetic input through the same handlers as the mouse (self-test, CLI).

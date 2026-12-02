@@ -21,7 +21,9 @@ constexpr double kFloorDb = -60.0;      // the darkest the map shows (below the 
 constexpr double kTiltDbPerOct = 3.0;   // display only: +3 dB per octave around 1 kHz, so a sound's brightness does not
                                         // depend on its register (music falls about that much per octave)
 constexpr int kDragPx = 4;              // a press that moves less than this is a click
-constexpr int kFlatPx = 8;              // a new box drawn flatter than this takes the whole stereo width (a band)
+constexpr int kFlatPx = 4;              // a new box drawn flatter than this (DIP) takes the whole stereo width (a band),
+                                        // narrower than this the whole frequency range; anything taller is the stereo
+                                        // range it covers (round 14: was 8, so a narrow centered range could only be typed)
 constexpr double kSpotSt = 1.0, kSpotPan = 0.12;   // the spot heard with the right button: +-1 semitone x +-0.12
 
 wxColour Ramp(double t)
@@ -96,6 +98,22 @@ double FocusMapView::hzOf(double x) const
 {
     const wxRect p = plot();
     return std::clamp(kMapLoHz * std::exp((x - p.x) / p.width * std::log(kMapHiHz / kMapLoHz)), kMinHz, kMaxHz);
+}
+// A pointer on the plot's last column / row or past the border is the map's edge itself: exactly 20 Hz / 20 kHz, L100 /
+// R100 (round 14: the last pixel column was 19.83 kHz and the last row R98.7, so the edges could not be drawn to).
+int FocusMapView::edgeX(int x) const
+{
+    const wxRect p = plot();
+    if (x <= p.x) return p.x;
+    if (x >= p.GetRight()) return p.x + p.width;
+    return x;
+}
+int FocusMapView::edgeY(int y) const
+{
+    const wxRect p = plot();
+    if (y <= p.y) return p.y;
+    if (y >= p.GetBottom()) return p.y + p.height;
+    return y;
 }
 double FocusMapView::yOf(double pan) const
 {
@@ -201,8 +219,8 @@ void FocusMapView::press(int x, int y, bool shift, bool ctrl, bool right, bool a
     m_hi0 = b.highHz;
     m_pl0 = b.panLo;
     m_ph0 = b.panHi;
-    m_hz0 = hzOf(std::clamp(x, p.x, p.GetRight()));
-    m_pan0 = panOf(std::clamp(y, p.y, p.GetBottom()));
+    m_hz0 = hzOf(edgeX(x));
+    m_pan0 = panOf(edgeY(y));
     if (!HasCapture()) CaptureMouse();
     m_owner->beginGesture();
     m_owner->setLiveDrag(true);
@@ -213,7 +231,8 @@ void FocusMapView::move(int x, int y, bool shift, bool ctrl)
 {
     (void)ctrl;
     const wxRect p = plot();
-    const int cx = std::clamp(x, p.x, p.GetRight()), cy = std::clamp(y, p.y, p.GetBottom());
+    const int cx = edgeX(x), cy = edgeY(y);
+    (void)p;
     if (m_listening) {
         m_owner->moveSpotListen(hzOf(cx), panOf(cy));
         Refresh(false);
@@ -318,8 +337,8 @@ void FocusMapView::updateHover(int x, int y)
     if (p.Contains(x, y)) {
         m_hoverX = x;
         m_hoverY = y;
-        m_hoverHz = hzOf(x);
-        m_hoverPan = panOf(y);
+        m_hoverHz = hzOf(edgeX(x));
+        m_hoverPan = panOf(edgeY(y));
     } else {
         m_hoverX = m_hoverY = -1;
     }
