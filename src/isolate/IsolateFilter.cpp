@@ -1,4 +1,5 @@
 #include "isolate/IsolateFilter.h"
+#include "isolate/FocusStage.h"
 
 #include <algorithm>
 #include <cctype>
@@ -12,7 +13,9 @@ namespace rm::isolate {
 namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kGlide = 0.5;         // per hop (11.6 ms): ~17 ms time constant (round 13: was 0.25, ~40 ms; tuning answers sooner)
+                                       // (the Output role does not glide: the stage crossfades each change, FocusStage)
 constexpr int kZeroFramesToBypass = 6; // > frames overlapping one sample (4)
+constexpr float kPartCeiling = 1.5f;   // a part plays at most this times the mix in a bin (src/isolate/eval/results/r13)
 
 int64_t FloorDiv(int64_t a, int64_t b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
 int Mod(int64_t a, int m) { const int r = int(a % m); return r < 0 ? r + m : r; }
@@ -117,8 +120,8 @@ void Fft::run(std::complex<float>* a, bool inv) const noexcept
 }
 
 // ---------------------------------------------------------------------------
-IsolateFilter::IsolateFilter()
-    : m_fft(kN), m_win(size_t(kN)), m_spec(std::make_unique<Spec[]>(kSpecRing)),
+IsolateFilter::IsolateFilter(FilterRole role)
+    : m_role(role), m_fft(kN), m_win(size_t(kN)), m_spec(std::make_unique<Spec[]>(kSpecRing)),
       m_applySpec(std::make_unique<Spec[]>(kSpecRing)), m_stemSpec(std::make_unique<Spec[]>(kSpecRing)),
       m_out(std::make_unique<OutFrame[]>(kOutRing)), m_buf(size_t(kN) * kChannels), m_work(size_t(kN)), m_gain(size_t(kBins)),
       m_keep(size_t(kBins)), m_panPart(size_t(kBins), 0.f), m_tmpL(size_t(kBins), 0.f), m_tmpR(size_t(kBins), 0.f)
@@ -132,7 +135,21 @@ IsolateFilter::IsolateFilter()
     }
     for (int i = 0; i < kOutRing; ++i) std::fill(std::begin(m_out[i].y), std::end(m_out[i].y), 0.f);
     m_sweep.reserve(64);
+    if (m_role == FilterRole::Source) m_stage = std::make_shared<FocusStage>();
 }
+
+IsolateFilter::~IsolateFilter() = default;
+
+namespace {
+// What the output stage applies: everything but the part (the source-domain filter plays the part).
+Params StageParams(const Params& p)
+{
+    Params q = p;
+    q.useStem = false;
+    q.part = 0;
+    return q;
+}
+} // namespace
 
 void IsolateFilter::setParams(const Params& p)
 {
@@ -156,6 +173,7 @@ void IsolateFilter::setParams(const Params& p)
     m_setNs.store(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(),
                   std::memory_order_relaxed);
     m_setSeq.fetch_add(1, std::memory_order_release);
+    if (m_stage) m_stage->filter().setParams(StageParams(p));
 }
 
 Params IsolateFilter::params() const
@@ -179,8 +197,45 @@ Params IsolateFilter::params() const
     return p;
 }
 
-void IsolateFilter::setPartStem(AudioDataPtr stem, int64_t offset)
+double PartLevel(const AudioData& stem, int64_t offset, const AudioData& mix)
 {
+    const int64_t a = std::max<int64_t>(0, offset), b = std::min<int64_t>(mix.frames(), stem.frames() + offset);
+    double es = 0.0, em = 0.0;
+    for (int64_t i = a; i < b; ++i) {
+        const float* s = stem.samples.data() + (i - offset) * kChannels;
+        const float* m = mix.samples.data() + i * kChannels;
+        es += double(s[0]) * s[0] + double(s[1]) * s[1];
+        em += double(m[0]) * m[0] + double(m[1]) * m[1];
+    }
+    if (!(em > 0.0)) return 1.0;
+    return std::clamp(std::sqrt(es / em), 1e-6, 1.0);
+}
+
+double PartPresence(const AudioData& stem, int64_t offset, const AudioData& mix)
+{
+    const int64_t sec = std::max(1, mix.sampleRate);
+    const int64_t a = std::max<int64_t>(0, offset), b = std::min<int64_t>(mix.frames(), stem.frames() + offset);
+    int counted = 0, present = 0;
+    for (int64_t w = a; w + sec / 2 <= b; w += sec) {
+        const int64_t e = std::min(b, w + sec);
+        double es = 0.0, em = 0.0;
+        for (int64_t i = w; i < e; ++i) {
+            const float* s = stem.samples.data() + (i - offset) * kChannels;
+            const float* m = mix.samples.data() + i * kChannels;
+            es += double(s[0]) * s[0] + double(s[1]) * s[1];
+            em += double(m[0]) * m[0] + double(m[1]) * m[1];
+        }
+        if (em < 1e-10 * double(e - w)) continue;   // a silent second of the song
+        ++counted;
+        if (es >= 1e-6 * em) ++present;               // within 60 dB of the mix
+    }
+    if (counted && present < 2) return 0.0;          // one second or less of it: nothing to listen to
+    return counted ? double(present) / counted : 1.0;
+}
+
+void IsolateFilter::setPartStem(AudioDataPtr stem, int64_t offset, double level)
+{
+    m_partLevel = std::clamp(level, 1e-6, 1.0);
     if (stem.get() == m_stem.load() && offset == m_stemOffset.load()) return;
     // The previous stem stays alive until the next change (seconds later), so a block the
     // render thread is computing right now never reads a freed buffer.
@@ -190,7 +245,44 @@ void IsolateFilter::setPartStem(AudioDataPtr stem, int64_t offset)
     m_stem = m_stemHold[0].get();
 }
 
-void IsolateFilter::snap() { m_snap = true; }
+void IsolateFilter::snap()
+{
+    m_snap = true;
+    if (m_stage) m_stage->filter().snap();
+}
+
+bool IsolateFilter::effectiveOn() const noexcept
+{
+    const bool on = m_on.load(std::memory_order_relaxed);
+    if (!m_stageMode) return on;
+    return on && m_useStem.load(std::memory_order_relaxed) && m_stem.load(std::memory_order_relaxed) != nullptr &&
+           !m_removed.load(std::memory_order_relaxed);
+}
+
+void IsolateFilter::setOutputStageActive(bool on) noexcept
+{
+    if (on == m_stageMode) return;
+    m_stageMode = on;
+    invalidate();
+    m_lastK = INT64_MIN;   // the glides snap to the new mode's targets
+}
+
+void IsolateFilter::forgetFrom(int64_t frame) noexcept
+{
+    for (int i = 0; i < kOutRing; ++i)
+        if (m_out[i].k != INT64_MIN && m_out[i].k * kHop + kN / 2 > frame) m_out[i].k = INT64_MIN;
+}
+
+void IsolateFilter::forgetBeyond(int64_t frame) noexcept
+{
+    for (int i = 0; i < kSpecRing; ++i) {
+        if (m_spec[i].k != INT64_MIN && m_spec[i].k * kHop + kN / 2 > frame) m_spec[i].k = INT64_MIN;
+        if (m_stemSpec[i].k != INT64_MIN && m_stemSpec[i].k * kHop + kN / 2 > frame) m_stemSpec[i].k = INT64_MIN;
+    }
+    // a frame's stereo estimate also reads the next frame's spectrum
+    for (int i = 0; i < kOutRing; ++i)
+        if (m_out[i].k != INT64_MIN && (m_out[i].k + 1) * kHop + kN / 2 > frame) m_out[i].k = INT64_MIN;
+}
 
 void IsolateFilter::setSweep(std::vector<SweepPoint> pts)
 {
@@ -209,7 +301,7 @@ void IsolateFilter::sourceChanged() noexcept { invalidate(); }
 // ---------------------------------------------------------------------------
 size_t IsolateFilter::read(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept
 {
-    const bool on = m_on.load(std::memory_order_relaxed);
+    const bool on = effectiveOn();
     if (m_active && !on && m_zeroFrames >= kZeroFramesToBypass) m_active = false;   // faded out completely
     if (!m_active && !on) {
         m_engagedPub.store(false, std::memory_order_relaxed);
@@ -221,7 +313,7 @@ size_t IsolateFilter::read(IAudioSource& src, int64_t pos, float* dst, size_t fr
         m_zeroFrames = 0;
         invalidate();
         m_g.mix = 0.0;
-        m_rampStartK = m_snap.load() ? INT64_MIN : FloorDiv(pos + kN / 2, kHop) + 1;
+        m_rampStartK = (m_snap.load() || m_role == FilterRole::Output) ? INT64_MIN : FloorDiv(pos + kN / 2, kHop) + 1;
         m_lastK = INT64_MIN;
     }
     m_engagedPub.store(true, std::memory_order_relaxed);
@@ -347,9 +439,10 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
     t.pan = m_panOn.load() ? 1.0 : 0.0;
     t.inv = m_removed.load() ? 1.0 : 0.0;
     t.stem = (m_useStem.load() && m_stem.load()) ? 1.0 : 0.0;   // round 13: a part, also measured through setApplyTo
-    t.mix = m_on.load() ? 1.0 : 0.0;
+    t.mix = effectiveOn() ? 1.0 : 0.0;
     t.fuller = m_fuller.load() ? 1.0 : 0.0;
     t.harm = m_harm.load() ? 1.0 : 0.0;
+    if (m_stageMode) t.pan = t.inv = t.fuller = t.harm = 0.0;   // the output stage has the box
     // The switch-on hold covers only the frames played right after switching on. A seek or loop jump
     // (a frame that does not follow the last one) or passing the switch-on point ends it; otherwise
     // going back to before that point would keep the earlier audio dry until playback got there again.
@@ -361,25 +454,35 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         m_g = t;
         if (m_lastK == INT64_MIN && m_rampStartK != INT64_MIN) m_g.mix = mix;   // a switch-on still glides in
     } else {
-        auto go = [](double& v, double target) {
-            v += (target - v) * kGlide;
+        // The Output role (FocusStage) takes the box at once (the stage crossfades each change in the callback that hears
+        // it); the rest level, Hear removed, a part and on / off still glide, one step per NEW frame (a recomputed frame
+        // does not step), so toggling them stays as soft as before.
+        const bool output = m_role == FilterRole::Output;
+        const bool step = !output || k > m_maxK;
+        m_recompute = output && !step;
+        if (output && k > m_maxK) m_maxK = k;
+        auto go = [](double& v, double target, double glide) {
+            v += (target - v) * glide;
             if (std::abs(target - v) < 1e-4) v = target;
         };
-        go(m_g.lo2, t.lo2);
-        go(m_g.hi2, t.hi2);
-        go(m_g.gain, t.gain);
-        go(m_g.panLo, t.panLo);
-        go(m_g.panHi, t.panHi);
-        go(m_g.pan, t.pan);
-        go(m_g.stem, t.stem);
-        go(m_g.fuller, t.fuller);
-        go(m_g.inv, t.inv);
-        go(m_g.harm, t.harm);
-        if (!hold) go(m_g.mix, t.mix);
+        const double box = output ? 1.0 : kGlide;
+        go(m_g.lo2, t.lo2, box);
+        go(m_g.hi2, t.hi2, box);
+        go(m_g.panLo, t.panLo, box);
+        go(m_g.panHi, t.panHi, box);
+        go(m_g.pan, t.pan, box);
+        go(m_g.fuller, t.fuller, box);
+        go(m_g.harm, t.harm, box);
+        if (step) {
+            go(m_g.gain, t.gain, kGlide);
+            go(m_g.stem, t.stem, kGlide);
+            go(m_g.inv, t.inv, kGlide);
+            if (!hold) go(m_g.mix, t.mix, kGlide);
+        }
     }
     if (hold) m_g.mix = 0.0;
     m_lastK = k;
-    if (!m_on.load() && m_g.mix == 0.0) ++m_zeroFrames;
+    if (!effectiveOn() && m_g.mix == 0.0) ++m_zeroFrames;
     else m_zeroFrames = 0;
 }
 
@@ -387,8 +490,15 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
 {
     OutFrame& o = m_out[Mod(k, kOutRing)];
     if (o.k == k) return o;
+    m_recompute = false;
     advanceGlide(k);
-    const Glide& g = m_g;
+    Glide g = m_g;
+    if (m_role == FilterRole::Output) {
+        // a recomputed frame (the box changed) keeps the rest level / Hear removed / on-off glide it had: only the box is new
+        Saved& sv = m_saved[size_t(Mod(k, kOutRing))];
+        if (m_recompute && sv.k == k) { g.gain = sv.gain; g.stem = sv.stem; g.inv = sv.inv; g.mix = sv.mix; }
+        else sv = {k, g.gain, g.stem, g.inv, g.mix};
+    }
     const double sr = double(src.sampleRate() > 0 ? src.sampleRate() : kEngineSampleRate);
     const double lowHz = std::exp2(g.lo2), highHz = std::exp2(g.hi2), edge = m_edgeOct.load();
     const double harmLvl = g.harm * std::pow(10.0, m_harmDb.load() / 20.0);
@@ -431,6 +541,8 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
             if (harmLvl > 0.0) kw = std::max(kw, harmLvl * OctaveWeight(b * sr / kN, lowHz, highHz, edge));
             m_keep[size_t(b)] = float(kw * (1.0 + g.pan * (pw - 1.0)));
         }
+    } else if (m_stageMode) {
+        std::fill(m_keep.begin(), m_keep.end(), 1.f);   // the box is the output stage's: here the whole sound
     } else {
         for (int b = 0; b < kBins; ++b) m_keep[size_t(b)] = float(KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller));
         if (harmLvl > 0.0)
@@ -460,14 +572,15 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
         y[j] = m_gain[size_t(b)] * z[j];
     }
     if (part) {
-        // Round 13: the part plays inside the box. Per channel and bin, the part is its separated stem S cleaned by its own share
-        // of the mix: P = S x min(a, 1 / a), a = |S| / |M| (never louder than the mix in a bin, and a bin the stem only half
-        // claims plays softer: a cleaner part, src/isolate/eval/results/r13). Then normal = g x mix + (1 - g) x keep x P,
-        // Hear removed = mix - (1 - g) x keep x P, blended in with the part's glide (a switch between the mix and a part glides).
+        // Round 13: the part plays inside the box. Per channel and bin, the part is its separated stem S, at most 1.5 x the
+        // mix: P = S x min(1, 1.5 / a), a = |S| / |M| (round 13 iteration 2: what plays is the app's stem, correlation > 0.99
+        // on every part of the eval excerpts; iteration 1's x min(a, 1 / a) "cleaning" changed it too much). Then
+        // normal = g' x mix + (1 - g') x keep x P, Hear removed = mix - (1 - g') x keep x P, g' = the rest level under the
+        // part's own loudness (PartLevel), blended in with the part's glide (a switch between the mix and a part glides).
         // As a ratio of the mix, P = M x (S / M) x min(a, 1 / a); the measurement (setApplyTo) applies that same ratio to the
         // other source, so the outputs of sources that sum to the mix sum to the output exactly.
         const Spec& st = stemSpec(k);
-        const float stw = float(g.stem), mx = float(g.mix), gg = float(g.gain), inv = float(g.inv);
+        const float stw = float(g.stem), mx = float(g.mix), gg = float(g.gain * m_partLevel.load(std::memory_order_relaxed)), inv = float(g.inv);
         auto unpack = [](const std::complex<float>* a, int b, std::complex<float>& l, std::complex<float>& r) {
             const std::complex<float> zb = a[b], zm = std::conj(a[(kN - b) % kN]);
             l = 0.5f * (zb + zm);
@@ -477,7 +590,7 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
             const float m2 = std::norm(mc), s2 = std::norm(sc);
             if (!(m2 > 1e-24f) || !(s2 > 0.f)) return std::complex<float>(0.f, 0.f);
             const float a = std::sqrt(s2 / m2);
-            return (sc / mc) * std::min(a, 1.f / a);
+            return (sc / mc) * std::min(1.f, kPartCeiling / a);
         };
         for (int b = 0; b <= kN / 2; ++b) {
             std::complex<float> ml, mr, sl, sr2, xl, xr;
@@ -522,7 +635,10 @@ std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, co
     q.on = true;
     q.useStem = p.useStem && stem;
     f->setParams(q);
-    if (q.useStem) f->setPartStem(std::move(stem), stemOffset);
+    if (q.useStem) {
+        const double level = PartLevel(*stem, stemOffset, *mix);
+        f->setPartStem(std::move(stem), stemOffset, level);
+    }
     f->snap();
     BufferSource mixSrc(mix), otherSrc(other);
     f->setApplyTo(&otherSrc);

@@ -4,6 +4,8 @@
 list(APPEND RM_SOURCES
   src/isolate/IsolateFilter.h
   src/isolate/IsolateFilter.cpp
+  src/isolate/FocusStage.h
+  src/isolate/FocusStage.cpp
   src/isolate/FocusMap.h
   src/isolate/FocusMap.cpp
   src/isolate/FocusMapView.h

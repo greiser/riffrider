@@ -101,6 +101,7 @@ struct PlaybackEngine::Slot {
     int64_t playhead = 0;        // audible position after this block (-1: unchanged)
     bool end = false;            // the source ended in this block
     int64_t ciHeard = -1;        // count-in frames done after this block (-1: none in progress)
+    uint32_t ciOff = 0, ciLen = 0;   // frames holding count-in clicks (they bypass the output stage)
 };
 
 // ---------------------------------------------------------------------------
@@ -114,6 +115,7 @@ PlaybackEngine::PlaybackEngine()
     : m_stretch(CreateDefaultTimeStretch()), m_reader(std::make_unique<Reader>()), m_slots(std::make_unique<Slot[]>(kSlots))
 {
     m_stage.assign(4 * kMaxBlock * kChannels, 0.0f);
+    m_clickBuf.assign(size_t(kSlotFrames) * 8 * kChannels, 0.0f);
     m_stretch->prepare(kEngineSampleRate, kChannels, kMaxBlock);
     // First touch of the FIFO here, not in the first callback.
     for (uint32_t i = 0; i < kSlots; ++i) std::memset(m_slots[i].data, 0, sizeof m_slots[i].data);
@@ -134,6 +136,11 @@ bool PlaybackEngine::openDevice()
     cfg.playback.channels = kChannels;
     cfg.sampleRate = kEngineSampleRate;         // miniaudio resamples to the device rate if needed
     cfg.periodSizeInMilliseconds = 10;
+    // Round 13 iteration 2: two periods (20 ms) in the device's buffer instead of miniaudio's default three. The callback
+    // only copies from the render-ahead FIFO (and runs the Focus output stage, well under 1 ms), so it never needs the
+    // third period's slack, and whatever the callback writes (a Focus tuning step) is heard ~10 ms sooner. Measured with
+    // WASAPI loopback: callback to sound 20-35 ms with two periods, 42-52 ms with three (this laptop, shared mode).
+    cfg.periods = 2;
     cfg.dataCallback = DataCallback;
     cfg.pUserData = this;
     cfg.wasapi.usage = ma_wasapi_usage_pro_audio;   // MMCSS "Pro Audio" for the device thread (Windows)
@@ -154,7 +161,8 @@ bool PlaybackEngine::openDevice()
         return false;
     }
     m_device = dev;
-    Log("audio: device '%s' @ %u Hz, render-ahead %.0f ms", m_deviceName.c_str(), dev->playback.internalSampleRate,
+    Log("audio: device '%s' @ %u Hz, period %u frames x %u, render-ahead %.0f ms", m_deviceName.c_str(), dev->playback.internalSampleRate,
+        dev->playback.internalPeriodSizeInFrames, dev->playback.internalPeriods,
         1000.0 * double(aheadTarget()) / std::max(1, m_sampleRate.load()));
     return true;
 }
@@ -212,7 +220,10 @@ int64_t PlaybackEngine::aheadTarget() const noexcept
     const int64_t block = std::clamp<int64_t>(sr / 100, 64, kSlotFrames);
     const int64_t cb = m_lastCallbackFrames.load(std::memory_order_relaxed);
     const int64_t want = int64_t(m_aheadMs.load(std::memory_order_relaxed) * 0.001 * sr);
-    return std::min<int64_t>(std::max<int64_t>(want, 2 * cb + block), int64_t(kSlots - 2) * block);
+    // An output stage that looks ahead into the FIFO (round 13 iteration 2) gets that much more queued.
+    const IOutputStage* st = m_outStage.load(std::memory_order_acquire);
+    const int64_t look = st ? std::max<int64_t>(0, st->lookaheadFrames()) : 0;
+    return std::min<int64_t>(std::max<int64_t>(want, 2 * cb + block) + look, int64_t(kSlots - 2) * block);
 }
 
 int64_t PlaybackEngine::fillTarget() const noexcept
@@ -273,7 +284,10 @@ bool PlaybackEngine::renderSlot()
     int64_t ph = -1;
     bool ended = false, seeked = false, counting = false;
     m_blockFrames = block;
+    if (m_filter) m_filter->setOutputStageActive(m_outStage.load(std::memory_order_acquire) != nullptr);
     renderChunk(s.data, block, ph, ended, seeked, counting, false);
+    s.ciOff = uint32_t(std::min<size_t>(m_chunkCiLo, block));
+    s.ciLen = uint32_t(std::min<size_t>(m_chunkCiHi, block) - s.ciOff);
     if (seeked && !counting) {
         m_endQueued = false;
         // A seek while playing: the stretcher's first block is a short fade of
@@ -352,6 +366,11 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
     const uint32_t gen = m_seekGen.load(std::memory_order_acquire) & 0xFFFFFF;
     const int64_t block = std::clamp<int64_t>(m_sampleRate.load() / 100, 64, kSlotFrames);
     size_t done = 0;
+    // Output stage bookkeeping (round 13 iteration 2): clicks are taken out of `out` while it runs.
+    m_cbStage = frames <= m_clickBuf.size() / kChannels ? m_outStage.load(std::memory_order_acquire) : nullptr;
+    m_cbClicks = m_cbStream = m_cbBreakAfter = false;
+    m_cbEpoch = epoch;
+    m_cbGen = gen;
 
     if (gen != m_audioGen) {
         // Seek requested since the last callback. Fade out what was queued
@@ -371,6 +390,8 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
                     for (int c = 0; c < kChannels; ++c)
                         out[size_t(i + k) * kChannels + c] = s.data[size_t(m_readOffset + k) * kChannels + c] * g;
                 }
+                takeClicks(s, m_readOffset, n, out, i);
+                m_cbStream = true;
                 m_readOffset += n;
                 i += n;
                 m_fifoFrames.fetch_sub(n);
@@ -381,6 +402,11 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
         }
         m_audioGen = gen;
         m_waitFrames = std::max(m_waitFrames, std::min(aheadTarget(), 3 * block));
+        m_cbBreakAfter = true;                         // what follows is the new position
+    }
+    if (const uint32_t r0 = m_slotR.load(std::memory_order_relaxed); r0 != m_slotW.load(std::memory_order_acquire)) {
+        const Slot& s0 = m_slots[r0 % kSlots];
+        if (s0.epoch != epoch || s0.gen != gen) m_stageBreak = true;   // flushed: the stream starts over
     }
     dropStale(epoch, gen);
 
@@ -404,6 +430,8 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
                     for (int c = 0; c < kChannels; ++c)
                         out[(done + i + k) * kChannels + c] = s.data[size_t(m_readOffset + k) * kChannels + c] * g;
                 }
+                takeClicks(s, m_readOffset, n, out, done + i);
+                m_cbStream = true;
                 m_readOffset += n;
                 i += n;
                 m_fifoFrames.fetch_sub(n);
@@ -415,6 +443,7 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
         silenceRest();
         m_playing = false;
         m_audible = false;
+        m_cbBreakAfter = true;
         m_fadeOutPlayed.store(faded, std::memory_order_relaxed);
         m_fadeOutReq.store(false, std::memory_order_release);
         return;
@@ -433,6 +462,7 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
         } else {
             silenceRest();
             m_audible = false;
+            m_stageBreak = true;                       // the music starts again after silence
             wakeWorker();
             return;
         }
@@ -447,9 +477,11 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
             break;
         }
         const Slot& s = m_slots[r % kSlots];
-        if (s.epoch != epoch || s.gen != gen) { dropSlot(r); continue; }   // flushed / sought meanwhile
+        if (s.epoch != epoch || s.gen != gen) { dropSlot(r); m_stageBreak = true; continue; }   // flushed / sought meanwhile
         const uint32_t n = std::min<uint32_t>(uint32_t(frames - done), s.frames - m_readOffset);
         std::memcpy(out + done * kChannels, s.data + size_t(m_readOffset) * kChannels, size_t(n) * kChannels * sizeof(float));
+        takeClicks(s, m_readOffset, n, out, done);
+        m_cbStream = true;
         m_readOffset += n;
         done += n;
         m_fifoFrames.fetch_sub(n);
@@ -469,6 +501,74 @@ void PlaybackEngine::consume(float* out, uint32_t frames) noexcept
         }
     }
     m_audible = true;
+    wakeWorker();
+}
+
+// Audio thread: frames [from, from + n) of slot s were just copied to out[at..]; move its count-in clicks (if any) into
+// the click buffer so the output stage never processes them (runOutputStage adds them back after it).
+void PlaybackEngine::takeClicks(const Slot& s, uint32_t from, uint32_t n, float* out, size_t at) noexcept
+{
+    if (!m_cbStage || s.ciLen == 0) return;
+    const uint32_t a = std::max(from, s.ciOff), b = std::min(from + n, s.ciOff + s.ciLen);
+    if (a >= b) return;
+    if (!m_cbClicks) {
+        std::memset(m_clickBuf.data(), 0, m_clickBuf.size() * sizeof(float));
+        m_cbClicks = true;
+    }
+    const size_t off = at + size_t(a - from);
+    std::memcpy(m_clickBuf.data() + off * kChannels, out + off * kChannels, size_t(b - a) * kChannels * sizeof(float));
+    std::memset(out + off * kChannels, 0, size_t(b - a) * kChannels * sizeof(float));
+}
+
+// Audio thread: the FIFO after the read head, for an output stage's look-ahead (the slots between the read and the
+// write index are not touched by the render thread). Stops at a stale slot (a flush or seek since this callback).
+size_t PlaybackEngine::peekAhead(int64_t offset, float* dst, size_t n) const noexcept
+{
+    size_t got = 0;
+    uint32_t r = m_slotR.load(std::memory_order_relaxed);
+    const uint32_t w = m_slotW.load(std::memory_order_acquire);
+    int64_t skip = offset + int64_t(m_readOffset);
+    while (got < n && r != w) {
+        const Slot& s = m_slots[r % kSlots];
+        if (s.epoch != m_cbEpoch || s.gen != m_cbGen) break;
+        if (skip >= int64_t(s.frames)) { skip -= int64_t(s.frames); ++r; continue; }
+        const uint32_t from = uint32_t(skip);
+        const uint32_t k = uint32_t(std::min<int64_t>(int64_t(n - got), int64_t(s.frames) - skip));
+        std::memcpy(dst + got * kChannels, s.data + size_t(from) * kChannels, size_t(k) * kChannels * sizeof(float));
+        if (s.ciLen > 0) {                                  // clicks read as silence
+            const uint32_t a = std::max(from, s.ciOff), b = std::min(from + k, s.ciOff + s.ciLen);
+            if (a < b) std::memset(dst + (got + (a - from)) * kChannels, 0, size_t(b - a) * kChannels * sizeof(float));
+        }
+        got += k;
+        skip = 0;
+        ++r;
+    }
+    return got;
+}
+
+void PlaybackEngine::runOutputStage(float* out, uint32_t frames) noexcept
+{
+    IOutputStage* st = m_cbStage;
+    if (!st) return;
+    if (m_cbStream) {
+        if (m_stageBreak) { st->reset(); m_stageBreak = false; }
+        struct Ahead final : IAheadReader {
+            const PlaybackEngine* e;
+            explicit Ahead(const PlaybackEngine* x) : e(x) {}
+            size_t peek(int64_t offset, float* dst, size_t n) const noexcept override { return e->peekAhead(offset, dst, n); }
+        } ahead(this);
+        st->process(out, frames, ahead);
+    }
+    if (m_cbClicks)
+        for (size_t i = 0, m = size_t(frames) * kChannels; i < m; ++i) out[i] += m_clickBuf[i];
+    if (m_cbBreakAfter) m_stageBreak = true;
+}
+
+void PlaybackEngine::setOutputStage(OutputStagePtr s)
+{
+    m_outStage.store(s.get(), std::memory_order_release);
+    m_outStageHold[1] = std::move(m_outStageHold[0]);
+    m_outStageHold[0] = std::move(s);
     wakeWorker();
 }
 
@@ -808,6 +908,8 @@ void PlaybackEngine::renderChunk(float* out, size_t frames, int64_t& playhead, b
 {
     playhead = -1;
     ended = seeked = counting = false;
+    m_chunkCiLo = m_chunkCiHi = 0;
+    size_t shift = 0;                                   // frames of the old stream's fade before `out`
     int64_t outBase = m_outCount;
     m_outCount += int64_t(frames);
     if (m_freshStart.exchange(false)) m_musicLive = false;
@@ -839,6 +941,7 @@ void PlaybackEngine::renderChunk(float* out, size_t frames, int64_t& playhead, b
             out += n * kChannels;
             frames -= n;
             outBase += int64_t(n);
+            shift = n;
         }
         stopStage();
         m_reader->pos = start;                          // the plan's start position wins
@@ -877,6 +980,8 @@ void PlaybackEngine::renderChunk(float* out, size_t frames, int64_t& playhead, b
             const size_t n = size_t(std::min<int64_t>(int64_t(frames - done), m_ciTotal - m_ciDone));
             if (m_countIn) m_countIn->render(out + done * kChannels, m_ciDone, n);
             else std::memset(out + done * kChannels, 0, n * kChannels * sizeof(float));
+            if (m_chunkCiHi == m_chunkCiLo) m_chunkCiLo = shift + done;
+            m_chunkCiHi = shift + done + n;
             m_ciDone += int64_t(n);
             done += n;
             m_musicLive = false;
@@ -948,6 +1053,7 @@ void PlaybackEngine::renderDirect(float* out, uint32_t frames) noexcept
 void PlaybackEngine::renderDirectLocked(float* out, uint32_t frames) noexcept
 {
     m_blockFrames = std::min<size_t>(frames, kMaxBlock);
+    if (m_filter) m_filter->setOutputStageActive(false);   // no output stage on the direct path (and in renders)
     size_t done = 0;
     while (done < frames) {
         const size_t n = std::min<size_t>(kMaxBlock, frames - done);
@@ -971,8 +1077,12 @@ void PlaybackEngine::renderDirectLocked(float* out, uint32_t frames) noexcept
 
 void PlaybackEngine::renderBlock(float* out, uint32_t frames) noexcept
 {
-    if (m_renderAhead.load(std::memory_order_acquire)) consume(out, frames);
-    else renderDirect(out, frames);
+    if (m_renderAhead.load(std::memory_order_acquire)) {
+        consume(out, frames);
+        runOutputStage(out, frames);
+    } else {
+        renderDirect(out, frames);
+    }
 }
 
 std::vector<float> PlaybackEngine::renderOffline(int64_t frames)

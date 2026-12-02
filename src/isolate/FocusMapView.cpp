@@ -367,33 +367,26 @@ void FocusMapView::simulateWheel(double hz, double pan, int steps, bool shift, b
 }
 
 // ---- painting
-void FocusMapView::onPaint(wxPaintEvent&)
+void FocusMapView::drawStill(wxDC& dc, const wxRect& p, bool havePic)
 {
-    wxAutoBufferedPaintDC dc(this);
     dc.SetBackground(wxBrush(ui::C(ui::pal::bg1)));
     dc.Clear();
-    std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
-    if (!gc) return;
-    if (auto m = m_owner->energyMap(); m && m->done && m_owner->mapSerial() != m_picSerial) {
-        renderPicture(*m);
-        m_picSerial = m_owner->mapSerial();
-    }
-    const wxRect p = plot();
-    const wxSize cs = GetClientSize();
-    // the plot: the energy picture (or an empty ground while it is measured)
-    gc->SetPen(*wxTRANSPARENT_PEN);
-    gc->SetBrush(wxBrush(ui::C(ui::pal::bg0)));
-    gc->DrawRectangle(p.x, p.y, p.width, p.height);
-    const bool havePic = m_picImg.IsOk() && m_owner->energyMap();
+    // the plot: the energy picture (or an empty ground while it is measured). Round 13 iteration 2: blitted with the DC
+    // before the graphics context exists (drawing the picture through the graphics context cost 10-15 ms per paint, and a
+    // paint in progress holds up the wheel / key event that tunes the box).
+    dc.SetPen(*wxTRANSPARENT_PEN);
+    dc.SetBrush(wxBrush(ui::C(ui::pal::bg0)));
+    dc.DrawRectangle(p);
     if (havePic) {
         // scaled once per picture and plot size (a smooth picture without scaling it on every paint)
         if (!m_pic.IsOk() || m_picSize != p.GetSize()) {
             m_pic = wxBitmap(m_picImg.Scale(p.width, p.height, wxIMAGE_QUALITY_BILINEAR));
             m_picSize = p.GetSize();
         }
-        gc->SetInterpolationQuality(wxINTERPOLATION_NONE);
-        gc->DrawBitmap(m_pic, p.x, p.y, p.width, p.height);
+        dc.DrawBitmap(m_pic, p.x, p.y);
     }
+    std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
+    if (!gc) return;
     // frequency grid: decades and the octave C's (faint), stereo center line
     const wxFont small = ui::Font(ui::Type::Caption);
     gc->SetFont(small, ui::C(ui::pal::text2));
@@ -427,6 +420,34 @@ void FocusMapView::onPaint(wxPaintEvent&)
         const wxSize te = ui::TextExtent(small, t);
         gc->DrawText(t, p.x - FromDIP(14) - te.x / 2.0, yOf(pan) - te.y / 2.0);
     }
+}
+
+void FocusMapView::onPaint(wxPaintEvent&)
+{
+    wxAutoBufferedPaintDC dc(this);
+    if (auto m = m_owner->energyMap(); m && m->done && m_owner->mapSerial() != m_picSerial) {
+        renderPicture(*m);
+        m_picSerial = m_owner->mapSerial();
+    }
+    const wxRect p = plot();
+    const wxSize cs = GetClientSize();
+    const bool havePic = m_picImg.IsOk() && m_owner->energyMap();
+    // Round 13 iteration 2: the still part (ground, picture, grid, labels) is drawn once per picture / size into a bitmap
+    // and blitted; only what moves (the live line, the box, the pointer, the readouts) is drawn on every paint. A full
+    // paint took 15-20 ms and runs ~30 times a second for the live line, holding up the wheel / key events that tune.
+    if (!m_static.IsOk() || m_staticSize != cs || m_staticSerial != m_picSerial || m_staticPic != havePic) {
+        m_static = wxBitmap(std::max(1, cs.x), std::max(1, cs.y));
+        wxMemoryDC md(m_static);
+        drawStill(md, p, havePic);
+        md.SelectObject(wxNullBitmap);
+        m_staticSize = cs;
+        m_staticSerial = m_picSerial;
+        m_staticPic = havePic;
+    }
+    dc.DrawBitmap(m_static, 0, 0);
+    std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
+    if (!gc) return;
+    const wxFont small = ui::Font(ui::Type::Caption);
     // the live spectrum at the playhead, a thin line in the lower part of the plot
     const LiveSpectrum& lv = m_owner->live();
     if (lv.valid && !lv.db.empty()) {

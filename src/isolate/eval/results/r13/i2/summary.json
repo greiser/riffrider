@@ -1,0 +1,52 @@
+{
+ "region": {
+  "dragTestRc": 0,
+  "dragTest": "[riffrider] isolate-drag-test: box drag, 143 steps picked up (0 missed): input to audio thread mean 2.27 ms, p95 15.98 ms, max 16.50 ms, 0 over 30 ms; input to the paced callbacks playing it (143 measured) mean 3.4 ms, p95 17.2 ms, max 17.9 ms (render-ahead FIFO 60 ms; a device adds its buffer); map painted after each step, mean 9.3 ms, max 14.2 ms; RESULT PASS",
+  "clickCheck": "{\n \"frames\": 244303,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.14148215727425237,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-empty.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\drag-region.wav\",\n \"lag_samples\": -1775\n}",
+  "clickRc": 0
+ },
+ "stereo": {
+  "dragTestRc": 0,
+  "dragTest": "[riffrider] isolate-drag-test: stereo-range drag, 142 steps picked up (0 missed): input to audio thread mean 2.60 ms, p95 16.04 ms, max 16.72 ms, 0 over 30 ms; input to the paced callbacks playing it (142 measured) mean 3.6 ms, p95 17.4 ms, max 18.6 ms (render-ahead FIFO 60 ms; a device adds its buffer); map painted after each step, mean 10.7 ms, max 16.2 ms; RESULT PASS",
+  "clickCheck": "{\n \"frames\": 241725,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.008929128616070939,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-empty.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\drag-stereo.wav\",\n \"lag_samples\": -4353\n}",
+  "clickRc": 0
+ },
+ "removed": {
+  "dragTestRc": 0,
+  "dragTest": "[riffrider] isolate-drag-test: Hear removed toggle, 150 steps picked up (0 missed): input to audio thread mean 2.57 ms, p95 16.04 ms, max 16.27 ms, 0 over 30 ms; input to the paced callbacks playing it (150 measured) mean 3.4 ms, p95 17.4 ms, max 18.0 ms (render-ahead FIFO 60 ms; a device adds its buffer); map painted after each step, mean 8.4 ms, max 12.4 ms; RESULT PASS",
+  "clickCheck": "{\n \"frames\": 237713,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.2889435124438746,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-empty.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\drag-removed.wav\",\n \"lag_samples\": -7483\n}",
+  "clickRc": 0
+ },
+ "spot": {
+  "dragTestRc": 0,
+  "dragTest": "[riffrider] isolate-drag-test: spot listening, 150 steps picked up (0 missed): input to audio thread mean 3.28 ms, p95 16.00 ms, max 16.55 ms, 0 over 30 ms; input to the paced callbacks playing it (150 measured) mean 3.5 ms, p95 17.3 ms, max 17.9 ms (render-ahead FIFO 60 ms; a device adds its buffer); map painted after each step, mean 9.8 ms, max 16.2 ms; RESULT PASS",
+  "clickCheck": "{\n \"frames\": 237846,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.007009975447266483,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-empty.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\drag-spot.wav\",\n \"lag_samples\": -8673\n}",
+  "clickRc": 0
+ },
+ "wheel": {
+  "dragTestRc": 0,
+  "dragTest": "[riffrider] isolate-drag-test: wheel steps, 150 steps picked up (0 missed): input to audio thread mean 2.39 ms, p95 16.04 ms, max 16.34 ms, 0 over 30 ms; input to the paced callbacks playing it (150 measured) mean 3.3 ms, p95 17.3 ms, max 17.9 ms (render-ahead FIFO 60 ms; a device adds its buffer); map painted after each step, mean 9.4 ms, max 13.3 ms; RESULT PASS",
+  "clickCheck": "{\n \"frames\": 245637,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.14293512204868858,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-empty.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\drag-wheel.wav\",\n \"lag_samples\": 5391\n}",
+  "clickRc": 0
+ },
+ "keys": {
+  "dragTestRc": 0,
+  "dragTest": "[riffrider] isolate-drag-test: arrow keys, 150 steps picked up (0 missed): input to audio thread mean 1.04 ms, p95 15.50 ms, max 16.18 ms, 0 over 30 ms; input to the paced callbacks playing it (150 measured) mean 2.2 ms, p95 10.3 ms, max 17.6 ms (render-ahead FIFO 60 ms; a device adds its buffer); map painted after each step, mean 8.6 ms, max 12.8 ms; RESULT PASS",
+  "clickCheck": "{\n \"frames\": 245637,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.14293512204868858,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-empty.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\drag-keys.wav\",\n \"lag_samples\": 5832\n}",
+  "clickRc": 0
+ },
+ "inject-cache-empty": {
+  "out": "{\n \"frames\": 1411200,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.8223776374490835,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-empty.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-empty.wav\",\n \"injected\": true\n}",
+  "rc": 1
+ },
+ "part": {
+  "dragTestRc": 3,
+  "dragTest": "[riffrider] isolate-drag-test: box drag with part switches, 143 steps picked up (0 missed): input to audio thread mean 5.79 ms, p95 16.13 ms, max 47.63 ms, 5 over 30 ms; input to the paced callbacks playing it (143 measured) mean 6.7 ms, p95 17.8 ms, max 48.1 ms (render-ahead FIFO 60 ms; a device adds its buffer); map painted after each step, mean 11.6 ms, max 36.4 ms; RESULT FAIL",
+  "clickCheck": "{\n \"frames\": 250488,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.02532741784394354,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-song.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\drag-part.wav\",\n \"lag_samples\": 723\n}",
+  "clickRc": 0
+ },
+ "inject-cache-song": {
+  "out": "{\n \"frames\": 1411200,\n \"edge_clicks\": 0,\n \"hf_bursts\": 0,\n \"clicks\": 0,\n \"edge_worst_ratio\": 0.8223776374490835,\n \"edge_first\": [],\n \"hf_first\": [],\n \"dry\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-song.wav\",\n \"processed\": \"C:\\\\dev\\\\fa-i2\\\\click\\\\dry-cache-song.wav\",\n \"injected\": true\n}",
+  "rc": 1
+ }
+}

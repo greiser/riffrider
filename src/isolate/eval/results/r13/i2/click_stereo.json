@@ -1,0 +1,12 @@
+{
+ "frames": 241725,
+ "edge_clicks": 0,
+ "hf_bursts": 0,
+ "clicks": 0,
+ "edge_worst_ratio": 0.008929128616070939,
+ "edge_first": [],
+ "hf_first": [],
+ "dry": "C:\\dev\\fa-i2\\click\\dry-cache-empty.wav",
+ "processed": "C:\\dev\\fa-i2\\click\\drag-stereo.wav",
+ "lag_samples": -4353
+}

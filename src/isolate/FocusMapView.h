@@ -59,6 +59,7 @@ public:
 
 private:
     void onPaint(wxPaintEvent&);
+    void drawStill(wxDC& dc, const wxRect& p, bool havePic);   // the still layer of the map
     void onDown(wxMouseEvent& e);
     void onMotion(wxMouseEvent& e);
     void onUp(wxMouseEvent& e);
@@ -76,6 +77,10 @@ private:
     wxImage m_picImg;                    // the energy map, one pixel per cell
     wxBitmap m_pic;                      // ... scaled to the plot (rebuilt when either changes)
     wxSize m_picSize;
+    wxBitmap m_static;                   // the still layer (ground, picture, grid, labels), redrawn when these change
+    wxSize m_staticSize;
+    uint64_t m_staticSerial = ~uint64_t(0);
+    bool m_staticPic = false;
     uint64_t m_picSerial = ~uint64_t(0);
     int m_drag = None, m_lastDrag = None;
     bool m_listening = false;

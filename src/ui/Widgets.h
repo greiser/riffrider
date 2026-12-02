@@ -53,6 +53,7 @@ public:
     void setDropdown(bool on) { m_dropdown = on; InvalidateBestSize(); Refresh(); }
     void setAccent(const wxColour& c) { m_accent = c; Refresh(); }   // Toggle/Chip "on" color
     void setMinWidth(int w) { m_minWidth = w; InvalidateBestSize(); }
+    void setPadX(int px) { m_padX = px; InvalidateBestSize(); }   // the text's horizontal padding in all (0 = the kind's default)
     void setHeight(int h) { m_height = h; InvalidateBestSize(); }
     void setIconSize(int px) { m_iconPx = px; InvalidateBestSize(); }
     void setFont(const wxFont& f) { SetFont(f); InvalidateBestSize(); Refresh(); }
@@ -67,7 +68,7 @@ private:
     Kind m_kind;
     bool m_checked = false, m_dropdown = false;
     wxColour m_accent;
-    int m_minWidth = 0, m_height = 0, m_iconPx = 0;
+    int m_minWidth = 0, m_height = 0, m_iconPx = 0, m_padX = 0;
 };
 
 class Switch : public Control {

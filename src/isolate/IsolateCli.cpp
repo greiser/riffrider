@@ -26,6 +26,7 @@
 #include "app/PracticePanel.h"
 #include "audio/AudioDecoder.h"
 #include "isolate/FocusMapView.h"
+#include "isolate/FocusStage.h"
 #include "isolate/IsolatePanel.h"
 #include "loop/LoopControls.h"
 #include "rt/RtThread.h"
@@ -438,7 +439,8 @@ void NumericTests(CliContext& c, Tester& t)
         p.highHz = kMaxHz;
         p.useStem = true;
         p.part = 1;
-        f.setPartStem(stem, 0);
+        const double lvl = PartLevel(*stem, 0, *mix);   // the part's Rest level is under its own loudness
+        f.setPartStem(stem, 0, lvl);
         f.setParams(p);
         f.snap();
         auto y = RunFilter(f, mix);
@@ -450,7 +452,7 @@ void NumericTests(CliContext& c, Tester& t)
         p.panOn = true;
         p.panLo = -1.0;
         p.panHi = -0.4;
-        f2.setPartStem(stem, 0);
+        f2.setPartStem(stem, 0, lvl);
         f2.setParams(p);
         f2.snap();
         auto y2 = RunFilter(f2, mix);
@@ -497,6 +499,83 @@ void NumericTests(CliContext& c, Tester& t)
         const double sineD2 = amp * std::pow(2 * kPi * hz / sr, 2);
         std::snprintf(buf, sizeof buf, "max 2nd difference %.5f (pure sine %.5f; a click would be > %.4f)", d2max, sineD2, 2 * sineD2);
         t.check(d2max < 1.5 * sineD2, "no clicks or zipper noise while the box moves and the filter toggles", buf);
+    }
+    // 5b. Round 13 iteration 2: the output stage (FocusStage, after the FIFO): off it leaves the stream bit for bit; on it plays
+    //     what the source-domain filter computes for the same stream; a tuning step is fully heard kXfade frames into the
+    //     next callback, with no click (440 Hz sine, the box toggled between the tone and an octave above every 0.1 s).
+    {
+        const double amp = 0.5, hz = 440;
+        AudioDataPtr a = MakeAudio(int64_t(sr * 4), [&](int64_t i, float& l, float& r) {
+            l = float(amp * std::sin(2 * kPi * hz * i / sr) + 0.2 * std::sin(2 * kPi * 3000 * i / sr));
+            r = float(amp * std::sin(2 * kPi * hz * i / sr + 0.3));
+        });
+        struct Ahead final : IAheadReader {
+            const AudioData* d = nullptr;
+            int64_t end = 0;
+            size_t peek(int64_t off, float* dst, size_t n) const noexcept override {
+                const int64_t p0 = end + off;
+                const int64_t m = std::clamp<int64_t>(d->frames() - p0, 0, int64_t(n));
+                if (m > 0) std::memcpy(dst, d->samples.data() + p0 * 2, size_t(m) * 2 * sizeof(float));
+                return size_t(m);
+            }
+        } ahead;
+        ahead.d = a.get();
+        auto runStage = [&](FocusStage& st, const std::function<void(int64_t)>& at) {
+            std::vector<float> y(a->samples.size());
+            for (int64_t pos = 0; pos < a->frames(); pos += 441) {
+                at(pos);
+                const size_t n = size_t(std::min<int64_t>(441, a->frames() - pos));
+                std::memcpy(y.data() + pos * 2, a->samples.data() + pos * 2, n * 2 * sizeof(float));
+                ahead.end = pos + int64_t(n);
+                st.process(y.data() + pos * 2, n, ahead);
+            }
+            return y;
+        };
+        Params p;
+        auto st0 = std::make_shared<FocusStage>();
+        st0->filter().setParams(p);   // off
+        const auto y0 = runStage(*st0, [](int64_t) {});
+        const bool offExact = std::memcmp(y0.data(), a->samples.data(), y0.size() * sizeof(float)) == 0;
+        p.on = true;
+        p.lowHz = 300;
+        p.highHz = 600;
+        auto st1 = std::make_shared<FocusStage>();
+        st1->filter().setParams(p);
+        const auto y1 = runStage(*st1, [](int64_t) {});
+        IsolateFilter src;
+        src.setParams(p);
+        src.snap();
+        const auto yr = RunFilter(src, a);
+        double dmax = 0;
+        for (size_t i = size_t(FocusStage::kStartFade) * 2; i < y1.size(); ++i) dmax = std::max(dmax, double(std::abs(y1[i] - yr[i])));
+        // tuning steps: the box jumps between the tone (300-600 Hz) and an octave up (600-1200 Hz) every 0.1 s
+        auto st2 = std::make_shared<FocusStage>();
+        st2->filter().setParams(p);
+        int steps = 0;
+        std::vector<int64_t> stepAt;
+        const auto y2 = runStage(*st2, [&](int64_t pos) {
+            if (pos > 0 && pos % int64_t(sr / 10) < 441) {
+                Params q = p;
+                if (++steps % 2) { q.lowHz = 600; q.highHz = 1200; }
+                st2->filter().setParams(q);
+                stepAt.push_back(pos);
+            }
+        });
+        // after each step that moved the box off the tone: the tone is down 40 dB from kXfade frames into that callback on
+        double worstLeft = -999;
+        for (size_t k = 0; k < stepAt.size(); k += 2) {
+            const int64_t b0 = stepAt[k] + FocusStage::kXfade + 64, b1 = std::min<int64_t>(stepAt[k] + int64_t(sr / 20), a->frames());
+            worstLeft = std::max(worstLeft, ToneDb(y2, 1, hz, b0, b1) - 20 * std::log10(amp));
+        }
+        double d2max = 0;
+        for (int64_t i = 2; i < a->frames(); ++i)
+            d2max = std::max(d2max, double(std::abs(y2[size_t(2 * i + 1)] - 2 * y2[size_t(2 * (i - 1) + 1)] + y2[size_t(2 * (i - 2) + 1)])));
+        const double sineD2 = amp * std::pow(2 * kPi * hz / sr, 2);
+        std::snprintf(buf, sizeof buf, "off bit for bit %s; on: differs from the source-domain filter by %.2g; %zu steps: the tone %.1f dB "
+                      "from %d frames into the callback after a step away from it; max 2nd difference %.5f (pure sine %.5f)",
+                      offExact ? "yes" : "NO", dmax, stepAt.size(), worstLeft, FocusStage::kXfade + 64, d2max, sineD2);
+        t.check(offExact && dmax < 1e-4 && worstLeft < -35 && d2max < 1.5 * sineD2,
+                "the output stage: off untouched, on the same box, a step heard in the next callback without a click", buf);
     }
     // 6. Fuller tone and Keep octaves above.
     {
@@ -836,7 +915,10 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, LiveKind kind)
     using Clock = std::chrono::steady_clock;
     auto& eng = c.app.engine();
     if (eng.length() <= 0) { c.fail("--isolate-drag-test: load a song"); return false; }
-    IsolateFilter& f = ip->filter();
+    // Round 13 iteration 2: with render-ahead running the box is the output stage's (FocusStage, after the FIFO): its
+    // filter picks the step up in the callback that plays it.
+    FocusStage* stage = ip->filter().liveStage().get();
+    IsolateFilter& f = stage ? stage->filter() : ip->filter();
     const bool hadDevice = eng.hasDevice();
     if (hadDevice) eng.closeDevice();
     const bool hadAhead = eng.renderAheadRunning();
@@ -940,7 +1022,8 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, LiveKind kind)
             continue;
         }
         lat.push_back(double(f.lastSetNs() - tInNs) * 1e-6 + f.pickupMs());   // the setParams() of this step to its pickup
-        heardWant.push_back({tInNs, f.pickupFrame() - IsolateFilter::kN / 2});
+        if (stage && stage->heardSeq() >= seq) aud.push_back(double(stage->heardNs() - tInNs) * 1e-6);   // the callback playing it
+        else heardWant.push_back({tInNs, f.pickupFrame() - IsolateFilter::kN / 2});
         const Params q = ip->params();
         char b[96];
         std::snprintf(b, sizeof b, "%s%.4f=%.2f-%.2f@%.3f..%.3f", sweep.empty() ? "" : ",", FramesToSeconds(f.pickupFrame()), q.lowHz, q.highHz,

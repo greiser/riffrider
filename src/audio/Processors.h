@@ -147,7 +147,37 @@ public:
     virtual size_t read(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept = 0;
     // Graph mutex held: the engine's source was replaced (new song, stems, edit); drop caches.
     virtual void sourceChanged() noexcept {}
+    // Graph thread, before each chunk (round 13 iteration 2): true when this chunk is rendered ahead for the device and
+    // an output stage (IOutputStage) will process it after the FIFO; false on the direct path and in renderOffline().
+    // A filter that hands part of its work to its output stage does only the rest while this is true.
+    virtual void setOutputStageActive(bool) noexcept {}
 };
 using SourceFilterPtr = std::shared_ptr<ISourceFilter>;
+
+// Round 13 iteration 2 (isolate piece): the FIFO's queued audio after the block an output stage is processing.
+class IAheadReader {
+public:
+    virtual ~IAheadReader() = default;
+    // Audio thread: copy up to n queued output frames starting `offset` frames after the block being processed
+    // (count-in clicks read as silence). Returns the frames copied (fewer when less is queued).
+    virtual size_t peek(int64_t offset, float* dst, size_t n) const noexcept = 0;
+};
+
+// Output-domain stage (round 13 iteration 2, isolate piece): runs in the device callback on the music about to be
+// played, AFTER the render-ahead FIFO and the time-stretcher, so a change to it is heard at once (the FIFO and the
+// stretcher's latency are in front of every source-domain change). It may look ahead into the FIFO (IAheadReader);
+// the engine keeps lookaheadFrames() more queued while it asks for them. Count-in clicks bypass it. Only with
+// render-ahead running (a device, or the paced test consumers); the direct path and renderOffline() never call it.
+class IOutputStage {
+public:
+    virtual ~IOutputStage() = default;
+    // Any thread: frames of look-ahead wanted beyond the block (0 = idle).
+    virtual int64_t lookaheadFrames() const noexcept = 0;
+    // Audio thread, real-time safe: process `frames` interleaved stereo frames of music in place.
+    virtual void process(float* io, size_t frames, const IAheadReader& ahead) noexcept = 0;
+    // Audio thread: the stream broke (seek, flush, new source): forget what was played before.
+    virtual void reset() noexcept = 0;
+};
+using OutputStagePtr = std::shared_ptr<IOutputStage>;
 
 } // namespace rm

@@ -334,11 +334,12 @@ void PracticePanel::setStems(StemsPanel* s)
 // takes the whole column; closing the panel or switching it off brings them back.
 void PracticePanel::fitIsolate()
 {
-    // Isolate round 12 ("iso-refine"): in a short window (1280x720) the open Refine group takes the column too, as the Bigger
-    // map does, so neither the panel nor the waveform's controls are cut off; closing Refine brings the waveform back
+    // Round 13 iteration 2: in a short window (1280x720) the open Refine group stands beside the panel's tuning controls
+    // (IsolatePanel::placeRefine), so the waveform, the ruler and the loop lane stay; only Bigger map takes the column
+    // (round 12 gave the open Refine group the waveform's room too).
     const int ch = GetClientSize().y;
     const bool shortWin = ch < FromDIP(640);
-    const bool big = m_isoPanel && m_isoPanel->IsShown() && (m_isoPanel->bigMap() || (shortWin && m_isoPanel->refineOpen())) && m_track;
+    const bool big = m_isoPanel && m_isoPanel->IsShown() && m_isoPanel->bigMap() && m_track;
     if (m_wave && m_wave->IsShown() == big) {
         m_wave->Show(!big);
         m_loop->lane()->Show(!big);

@@ -95,3 +95,57 @@ live changes): a box with Keep octaves, a part at 75 % speed, and during a separ
 (default song, with and without stems): isolate 38/38, loop 97/97, edit, wave, stems 11/11, count-in check 0 failures; on
 1235.mp3 only the known loop failure ("both count-ins one beat apart", the same on 451666d; 451666d's isolate widening-warning
 failure is gone with the warning). library_check 29/29, focus_check 48/48, ctest 4/4, check-american and check-names pass.
+
+# Iteration 2: the box after the FIFO, the part as the split made it (files in `i2/`)
+
+All runs: private settings, private cache, `--exit-after`. Stems: the app's own separation (the eval excerpts' cache from
+`focus_cache.py`; the default test song separated by the app into a private cache, 2453 s under load).
+
+## Responsiveness (F2 / V1 latency)
+
+| | iteration 1 | iteration 2 |
+|---|---|---|
+| real Ctrl+wheel octave step on a 1 kHz tone, WASAPI loopback, median of 16 (onset 10 % / midpoint 50 % in dB) | 285 / 296 ms | 47.9 / 50.0 ms, 47.2 / 49.8 ms (two runs) |
+| real Ctrl+Arrow octave step | 282 / 291 ms | 44.5 / 49.5 ms, 44.2 / 47.9 ms |
+| split of the median (live report `stage`, QPC clock): input to the filter / to the callback that plays it / callback to loopback | - | 0.8-3.0 / 6.4-8.1 / 34.4-35.1 ms |
+| `--isolate-drag-test` (paced callbacks, 7 kinds): input to the callback that plays the step | ~190 ms | mean 2.2-3.6 ms, max 18.6 ms |
+
+The box is now applied after the render-ahead FIFO and the stretcher (`FocusStage`); the device buffer is two periods. The
+30 ms bar is **not met**: on this laptop the path from the callback to the loopback capture alone measured 20-42 ms over all
+runs (two 10 ms periods plus the Windows audio engine; this Realtek's shared-mode engine period is 10 ms, IAudioClient3 gives
+no smaller one). The reference practice app measured 120 ms onset / 134 ms midpoint on the same rig.
+
+Click checks (`drag_check.py`, what the paced callbacks played vs a dry render): box drag, stereo drag, Hear removed toggled
+every step, the spot, wheel, keys, and a box drag with part switches every 15 steps: 0 clicks each. `--rt-bench` (3 x 20 s,
+live changes): a box with pan, octaves and fuller (the stage recomputing on every change): mean 0.71 ms, max 4.5 ms per 10 ms
+callback; a part at 75 %: max 1.7 ms; during a separation: max 2.8 ms; 0 over budget, 0 underruns.
+
+## Listening through a part (V2)
+
+`v2_parts.json` (the verifier's script): the part is the stem, at most 1.5 x the mix in a bin, the rest under the part's own
+loudness. Guitar part on the 13 guitar excerpts, whole range: **+12.36 dB, kept -1.15 dB**, 13 of 13 at >= +8 / -6 (7 at
+>= +12 / -3). Correlation of what plays with the app's stem: **72 of 72 parts > 0.99** (min 0.9925, AlbumDB - Karma's
+guitar). Hollow Ground's "Other" (digital silence but a blip in its last second) is no longer offered (an empty part).
+
+## The note when stems finish (F3)
+
+`note_check.json`: a real separation of a 30 s excerpt finishing with Tune in open: the status label read "Stems ready:
+choose a part under Listen through" in every sample after the stems were ready; the source stayed the mix.
+
+## Layout
+
+At 1600 x 900 a song with all six parts shows Mix + six chips at their full width (Other 41 px, was squeezed to 28 px). At
+1280 x 720 the open Refine group stands beside the tuning controls: the waveform, ruler and loop lane stay. No clipping or
+overlap in any of 10 states at both sizes (the panel's own report).
+
+## Not changed in iteration 2
+
+The box through the mix computes what 451666d computes (renders of Focus off and full-width boxes bit-identical, 5 of 5
+comparable cases with and without stems), so V0 and V1 through the mask are as in iteration 1 / the verifier's numbers:
+V1 (verifier's set) 10 of 25 heard boxes at >= 70 % of the oracle's gain (bar 18) and V0 5 of 8 (bar 6): **both still fail**.
+
+## Regression
+
+Self-tests on the default song without stems (isolate 39/39 incl. the new output-stage check, loop 97/97, edit, wave,
+count-in 0 failures) and with stems (the same plus stems 11/11); on 1235.mp3 only the known loop failure ("both count-ins
+one beat apart", the same on 451666d). ctest 4/4, library_check 29/29, focus_check 48/48, check-american and check-names pass.

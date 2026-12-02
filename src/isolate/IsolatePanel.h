@@ -21,6 +21,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <vector>
 
 class wxTextCtrl;
@@ -67,6 +68,8 @@ public:
     ~IsolatePanel() override;
 
     IsolateFilter& filter() { return *m_filter; }
+    double partLevel(int part);
+    void fitParts();              // the Listen through row fits the column (the caption gives way, never a chip)   // the part's RMS under the mix (its Rest level is the slider's times this)
     const Params& params() const { return m_p; }
     // Apply new settings (UI, CLI). persist = remember the sound settings (Rest, Mute, the Refine switches) for the next
     // session; the box itself is never kept across sessions (Tune in opens passing everything).
@@ -225,6 +228,10 @@ private:
     // the song's separated parts (index = part number - 1), null = not available
     std::vector<AudioDataPtr> m_partStems;
     int64_t m_partOffset = 0;
+    // stem, mix, offset -> (PartLevel, empty): measured once when the stems arrive (a part switch never waits for it)
+    std::vector<std::tuple<const AudioData*, const AudioData*, int64_t, double, bool>> m_emptyOf;
+    bool emptyPart(const AudioData& stem, int64_t offset, const AudioData& mix);
+    double levelOf(const AudioData& stem, int64_t offset, const AudioData& mix);
     const void* m_stemsFor = nullptr;                 // the mixer the parts were read from
     bool m_partsNote = false;
     double m_partsNoteUntil = 0;
@@ -258,6 +265,12 @@ private:
     ui::Button* m_bigBtn = nullptr;
     ui::Switch* m_onSw = nullptr;
     wxBoxSizer* m_refineSizer = nullptr;
+    wxBoxSizer* m_refRows[3] = {nullptr, nullptr, nullptr};
+    wxBoxSizer* m_csMain = nullptr;      // the main column (tuning controls)
+    wxBoxSizer* m_colOuter = nullptr;    // main column + (short window) the Refine group beside it
+    bool m_refineSide = false;
+    void placeRefine(bool side);
+    void sizeColumn();
     wxSizerItem* m_refineItem = nullptr;
     wxBoxSizer* m_boxRows = nullptr;                  // Low / High and Left / Right: two rows, one row when compact
     wxBoxSizer* m_mainSizer = nullptr;

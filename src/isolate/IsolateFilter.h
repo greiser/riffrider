@@ -13,11 +13,21 @@
 //
 // Listening through a separated part (round 13: any of the song's stems, the player's choice; Params::useStem with the
 // part's stem given by setPartStem): inside the box that part plays instead of the mix, so the rest of the mix inside the
-// box is turned down too: out = g * mix + (1 - g) * box * part, where part = the stem cleaned by its own share of the mix
-// (per channel and bin x min(a, 1 / a), a = |stem| / |mix|). The box's stereo window then weighs each bin by the PART's own
-// stereo position. The player chooses the part; nothing here picks one.
+// box is turned down too: out = g' * mix + (1 - g') * box * part, where part = the stem, never more than 1.5 x the mix in a
+// bin (per channel: x min(1, 1.5 / a), a = |stem| / |mix|; round 13 iteration 2: it plays the app's own stem, correlation
+// > 0.99, instead of a stem "cleaned" by its share of the mix) and g' = the Rest level under the PART's own loudness
+// (g x the part's RMS / the mix's RMS, at most g): the rest stays under what the player listens to, also for a quiet part.
+// The box's stereo window then weighs each bin by the PART's own stereo position. The player chooses the part; nothing
+// here picks one.
 //
-// Where it sits: between the source and the reader (ISourceFilter), i.e. before
+// Where it sits (round 13 iteration 2): while the song plays on a device, the box is applied AFTER the render-ahead FIFO
+// and the time-stretcher, in the device callback (FocusStage, an IOutputStage holding a second IsolateFilter in the
+// Output role): a tuning step is heard in the next callback instead of behind the FIFO (60 ms) and the stretcher
+// (93 ms). The source-domain filter then only does what needs the song's own timeline: a chosen part (the part plus the
+// rest at the Rest level, out = part + g x (mix - part)), which the output stage's box then narrows. Renders
+// (renderOffline) and the direct path have no output stage: there this filter does everything, exactly as before.
+//
+// The source-domain filter sits between the source and the reader (ISourceFilter), i.e. before
 // the loop wrap and the time-stretcher, so loops, any speed, count-in, stems and
 // edited audio all work unchanged. It is random access on the source timeline:
 // the output at frame p is a function of the source around p (a 2048-frame
@@ -116,19 +126,30 @@ struct SweepPoint {
     double lowHz = 250, highHz = 3150, panLo = -1, panHi = 1;
 };
 
+class FocusStage;
+
+// Source: the filter the engine runs before the stretcher (it owns the output stage, liveStage()). Output: the copy inside
+// FocusStage, run on the played stream: no glide (a change is crossfaded by the stage in the callback that hears it) and
+// no switch-on hold.
+enum class FilterRole { Source, Output };
+
 class IsolateFilter final : public ISourceFilter {
 public:
     static constexpr int kN = 2048;          // window (46 ms)
     static constexpr int kHop = 512;         // 11.6 ms
     static constexpr int kBins = kN / 2 + 1;
 
-    IsolateFilter();
+    explicit IsolateFilter(FilterRole role = FilterRole::Source);
+    ~IsolateFilter() override;
+
+    // The output stage (Source role; null in the Output role). setParams() / snap() reach it too.
+    std::shared_ptr<FocusStage> liveStage() const { return m_stage; }
 
     // ---- UI thread (lock-free; the audio thread picks the values up per hop) ----
     void setParams(const Params& p);
     Params params() const;
     // The part a box listens through (Params::useStem; null = none). stemFrame = pos - offset.
-    void setPartStem(AudioDataPtr stem, int64_t offset);
+    void setPartStem(AudioDataPtr stem, int64_t offset, double level = 1.0);   // level: PartLevel() of the stem
     bool hasPartStem() const { return m_stem.load() != nullptr; }
     AudioDataPtr partStem() const { return m_stemHold[0]; }   // UI thread (measurements: --isolate-apply)
     int64_t partStemOffset() const { return m_stemOffset.load(); }
@@ -154,6 +175,14 @@ public:
     // ---- ISourceFilter (audio thread) ----
     size_t read(IAudioSource& src, int64_t pos, float* dst, size_t frames) noexcept override;
     void sourceChanged() noexcept override;
+    // Rendered ahead for the output stage: only a chosen part is applied here (the box is the stage's).
+    void setOutputStageActive(bool on) noexcept override;
+
+    // ---- Output role (FocusStage, audio thread) ----
+    bool idle() const noexcept { return !m_active && !m_on.load(std::memory_order_relaxed); }   // passing the stream through
+    bool onTarget() const noexcept { return m_on.load(std::memory_order_relaxed); }
+    void forgetFrom(int64_t frame) noexcept;     // drop computed frames that reach `frame` or later (recomputed on demand)
+    void forgetBeyond(int64_t frame) noexcept;   // drop spectra / frames that read audio at `frame` or later
 
 private:
     struct Spec {
@@ -177,7 +206,11 @@ private:
     void advanceGlide(int64_t k) noexcept;
     void readWindow(IAudioSource& src, int64_t start, float* buf) noexcept;
     void invalidate() noexcept;
+    bool effectiveOn() const noexcept;           // m_on, reduced to "a part is chosen" while the output stage has the box
 
+    const FilterRole m_role;
+    std::shared_ptr<FocusStage> m_stage;          // Source role: the output stage
+    bool m_stageMode = false;                     // graph thread: this chunk goes through the output stage
     Fft m_fft;
     std::vector<float> m_win;                 // sqrt periodic Hann
     std::unique_ptr<Spec[]> m_spec;           // spectra of the playing audio
@@ -200,6 +233,7 @@ private:
     std::atomic<int> m_part{0};
     std::atomic<const AudioData*> m_stem{nullptr};
     std::atomic<int64_t> m_stemOffset{0};
+    std::atomic<double> m_partLevel{1.0};
     AudioDataPtr m_stemHold[2];
     std::atomic<bool> m_snap{false};
 
@@ -209,10 +243,21 @@ private:
     int m_zeroFrames = 0;                     // consecutive frames computed at mix 0 while off
     int64_t m_rampStartK = INT64_MIN;         // frames before this one (covering the switch-on point) stay dry
     int64_t m_lastK = INT64_MIN;
+    int64_t m_maxK = INT64_MIN;               // Output role: the newest frame computed (its glides step once per new frame)
+    bool m_recompute = false;                 // Output role: the frame being computed was computed before (the box changed)
+    struct Saved { int64_t k = INT64_MIN; double gain = 0, stem = 0, inv = 0, mix = 0; };
+    Saved m_saved[kOutRing];                  // Output role: each frame's own rest / removed / part / on glide
     std::atomic<bool> m_engagedPub{false};
     std::vector<SweepPoint> m_sweep;
     IAudioSource* m_applyTo = nullptr;
 };
+
+// A part's loudness under the mix: RMS(stem) / RMS(mix) over the frames they share (stem frame = mix frame - offset),
+// clamped to [1e-6, 1]. The Rest level of a part is the Rest slider times this (UI thread; one pass over both).
+double PartLevel(const AudioData& stem, int64_t offset, const AudioData& mix);
+// The share of the song's seconds (with sound in the mix) in which the part is no more than 60 dB under the mix: near 0 for a
+// part the split found next to nothing for (a blip and digital silence around it; 0 when only one second has it). UI thread, one pass.
+double PartPresence(const AudioData& stem, int64_t offset, const AudioData& mix);
 
 // Offline measurement helper: the mask computed from `mix` applied to `other` (both on
 // the same timeline), whole file, glides snapped. Returns interleaved stereo. With p.useStem the part's stem (stem frame =

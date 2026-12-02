@@ -117,7 +117,7 @@ wxSize Button::DoGetBestClientSize() const
     if (m_kind == Kind::Round) return wxSize(h, h);
     const int icon = m_icon == Icon::None ? 0 : (m_iconPx ? m_iconPx : FromDIP(16));
     if (m_label.empty()) return wxSize(std::max(h, m_minWidth), h);
-    int w = TextExtent(GetFont(), m_label).x + FromDIP(m_kind == Kind::Chip ? 24 : 26);
+    int w = TextExtent(GetFont(), m_label).x + (m_padX ? m_padX : FromDIP(m_kind == Kind::Chip ? 24 : 26));
     if (icon) w += icon + FromDIP(7) - FromDIP(3);
     if (m_dropdown) w += FromDIP(14);
     return wxSize(std::max(w, m_minWidth), h);

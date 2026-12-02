@@ -1,0 +1,12 @@
+{
+ "frames": 245637,
+ "edge_clicks": 0,
+ "hf_bursts": 0,
+ "clicks": 0,
+ "edge_worst_ratio": 0.14293512204868858,
+ "edge_first": [],
+ "hf_first": [],
+ "dry": "C:\\dev\\fa-i2\\click\\dry-cache-empty.wav",
+ "processed": "C:\\dev\\fa-i2\\click\\drag-wheel.wav",
+ "lag_samples": 5391
+}

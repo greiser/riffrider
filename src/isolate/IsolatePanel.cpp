@@ -1,4 +1,5 @@
 #include "isolate/IsolatePanel.h"
+#include "isolate/FocusStage.h"
 
 #include "isolate/FocusMapView.h"
 
@@ -486,6 +487,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
     AppContext::Get().addTrackListener([this](const AudioDataPtr&, const std::string&) { setFresh(true); });
     applyFilterParams();
     AppContext::Get().engine().setSourceFilter(m_filter);
+    AppContext::Get().engine().setOutputStage(m_filter->liveStage());   // the box, applied after the FIFO while playing
     syncRefine();
     syncControls();
     syncParts();
@@ -496,6 +498,7 @@ IsolatePanel::IsolatePanel(wxWindow* parent)
 IsolatePanel::~IsolatePanel()
 {
     m_timer.Stop();
+    AppContext::Get().engine().setOutputStage(nullptr);
     AppContext::Get().engine().setSourceFilter(nullptr);
 }
 
@@ -526,11 +529,12 @@ void IsolatePanel::buildUi()
         auto* b = new ui::Button(col, wxID_ANY, PartLabel(i), ui::Icon::None, ui::Button::Kind::Chip);
         b->setFont(ui::Font(ui::Type::Small));
         b->setHeight(FromDIP(24));
+        b->setPadX(FromDIP(12));   // round 13 iteration 2: seven chips fit the column at 1600 x 900 (the last one was squeezed)
         b->SetToolTip(i == 0 ? wxString("The box listens to the whole mix")
                              : wxString::Format("The box listens to the song's separated %s part only", kParts[size_t(i - 1)]));
         b->Bind(wxEVT_BUTTON, [this, i](wxCommandEvent&) { setPart(i); });
         m_partBtns.push_back(b);
-        m_partsSizer->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(3));
+        m_partsSizer->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(2));
     }
     m_sepRow = new SepRow(this, col);
 
@@ -563,7 +567,7 @@ void IsolatePanel::buildUi()
     amt->Add(label("Rest", 40), 0, wxALIGN_CENTER_VERTICAL);
     m_amount = new ui::Slider(col, wxID_ANY, int(m_p.amountDb), int(kMinAmountDb), 0, FromDIP(110));
     m_amount->setDefault(-40);
-    m_amount->SetToolTip("How loud everything outside the box is: 0 to -60 dB (double-click: -40 dB)");
+    m_amount->SetToolTip("How loud everything else is, under what you listen through (the mix, or the part): 0 to -60 dB (double-click: -40 dB)");
     amt->Add(m_amount, 1, wxALIGN_CENTER_VERTICAL);
     m_amountText = new ui::Caption(col, "-40 dB", ui::pal::text, ui::Type::BodyStrong);
     m_amountText->SetMinSize(wxSize(FromDIP(50), -1));
@@ -609,6 +613,9 @@ void IsolatePanel::buildUi()
     auto* r3 = new wxBoxSizer(wxHORIZONTAL);
     r3->Add(m_removedBtn, 0, wxALIGN_CENTER_VERTICAL);
     r3->Add(m_bigBtn, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(4));
+    m_refRows[0] = r1;
+    m_refRows[1] = r2;
+    m_refRows[2] = r3;
     m_refineSizer = new wxBoxSizer(wxVERTICAL);
     m_refineSizer->Add(r1, 0, 0);
     m_refineSizer->Add(r2, 0, wxTOP, FromDIP(5));
@@ -629,8 +636,13 @@ void IsolatePanel::buildUi()
     cs->Add(acts, 0, wxTOP, FromDIP(6));
     m_refineItem = cs->Add(m_refineSizer, 0, wxTOP, FromDIP(8));
     cs->AddStretchSpacer();
-    col->SetSizer(cs);
+    // round 13 iteration 2: the column's own sizer holds the main column and, in a short window, Refine beside it
+    m_csMain = cs;
+    m_colOuter = new wxBoxSizer(wxHORIZONTAL);
+    m_colOuter->Add(cs, 1, wxEXPAND);
+    col->SetSizer(m_colOuter);
     col->SetMinSize(wxSize(FromDIP(440), -1));
+    col->Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { e.Skip(); CallAfter([this] { fitParts(); }); });
 
     auto* s = new wxBoxSizer(wxHORIZONTAL);
     s->Add(m_map, 1, wxEXPAND | wxTOP | wxBOTTOM, FromDIP(6));
@@ -670,8 +682,17 @@ void IsolatePanel::applyFilterParams()
     q.on = engagedSettings();
     const AudioDataPtr st = m_p.part > 0 && size_t(m_p.part) <= m_partStems.size() ? m_partStems[size_t(m_p.part - 1)] : nullptr;
     q.useStem = m_p.part > 0 && st;
-    if (st) m_filter->setPartStem(st, m_partOffset);
+    if (st) m_filter->setPartStem(st, m_partOffset, partLevel(m_p.part));
     m_filter->setParams(q);
+}
+
+double IsolatePanel::partLevel(int part)
+{
+    if (part <= 0 || size_t(part) > m_partStems.size() || !m_partStems[size_t(part - 1)]) return 1.0;
+    const AudioDataPtr& st = m_partStems[size_t(part - 1)];
+    const AudioDataPtr mix = AppContext::Get().track();
+    if (!mix) return 1.0;
+    return levelOf(*st, m_partOffset, *mix);
 }
 
 void IsolatePanel::setParams(const Params& in, bool persist)
@@ -935,6 +956,30 @@ bool IsolatePanel::setPart(int part)
     return true;
 }
 
+namespace {
+constexpr double kEmptyPartLevel = 1e-3;      // -60 dB under the mix over the song ...
+constexpr double kEmptyPartPresence = 0.05;    // ... or within 60 dB of the mix in fewer than 1 in 20 of its seconds (or 2 s)
+} // namespace
+
+bool IsolatePanel::emptyPart(const AudioData& stem, int64_t offset, const AudioData& mix)
+{
+    for (const auto& [st, mx, off, level, empty] : m_emptyOf)
+        if (st == &stem && mx == &mix && off == offset) return empty;
+    const double level = PartLevel(stem, offset, mix);
+    const bool empty = level < kEmptyPartLevel || PartPresence(stem, offset, mix) < kEmptyPartPresence;
+    if (m_emptyOf.size() > 32) m_emptyOf.clear();
+    m_emptyOf.emplace_back(&stem, &mix, offset, level, empty);
+    return empty;
+}
+
+double IsolatePanel::levelOf(const AudioData& stem, int64_t offset, const AudioData& mix)
+{
+    emptyPart(stem, offset, mix);
+    for (const auto& [st, mx, off, level, empty] : m_emptyOf)
+        if (st == &stem && mx == &mix && off == offset) return level;
+    return 1.0;
+}
+
 void IsolatePanel::refreshStems()
 {
     std::vector<AudioDataPtr> parts(kParts.size());
@@ -944,9 +989,14 @@ void IsolatePanel::refreshStems()
         if (auto mx = m_stems->mixer()) {
             mixerId = mx.get();
             offset = mx->stemOffset();
+            const AudioDataPtr mix = AppContext::Get().track();
             for (int i = 0; i < mx->stemCount(); ++i) {
                 const int idx = PartIndex(mx->name(i));
-                if (idx > 0 && mx->stem(i)) parts[size_t(idx - 1)] = mx->stem(i);
+                if (idx <= 0 || !mx->stem(i)) continue;
+                // round 13 iteration 2: a part the split found next to nothing for (more than 60 dB under the mix, or that
+                // loud only in one second, or in fewer than 1 in 20) is empty for listening: it is not offered (what played was the rest of the mix)
+                if (mix && emptyPart(*mx->stem(i), offset, *mix)) continue;
+                parts[size_t(idx - 1)] = mx->stem(i);
             }
         }
     }
@@ -966,6 +1016,7 @@ void IsolatePanel::refreshStems()
             m_partsNoteUntil = SteadyNow() + kPartsNoteSec;
             Log("isolate: the stems are ready: the parts are offered under Listen through (the source stays %s)", PartLabel(m_p.part));
         }
+        syncControls();   // round 13 iteration 2: the status line shows the note now (it was only set before)
         if (m_p.part > 0 && !partAvailable(m_p.part)) {   // the parts went away (another song, an edit): the mix
             Params p = m_p;
             p.part = 0;
@@ -1000,6 +1051,22 @@ void IsolatePanel::syncParts()
         m_col->Layout();
         Layout();
         fitToContent();
+    }
+    fitParts();
+}
+
+void IsolatePanel::fitParts()
+{
+    // Every chip keeps its full size: when the row is wider than the column, the "Listen through" caption goes (its
+    // tooltip and the chips' own say what they are) instead of a chip being squeezed under its label.
+    if (!m_col || !m_listenLabel || m_partBtns.empty() || !stemsReady()) return;
+    int need = m_listenLabel->GetBestSize().x + FromDIP(6);
+    for (ui::Button* b : m_partBtns)
+        if (b->IsShown()) need += b->GetBestSize().x + FromDIP(2);
+    const bool label = need <= m_col->GetClientSize().x;
+    if (m_listenLabel->IsShown() != label) {
+        m_listenLabel->Show(label);
+        m_col->Layout();
     }
 }
 
@@ -1157,6 +1224,7 @@ void IsolatePanel::setCompact(bool compact)
     syncRefine();
     if (compact == m_compact) { m_col->Layout(); Layout(); return; }
     m_compact = compact;
+    placeRefine(compact);
     // short window: Low / High and Left / Right side by side
     if (m_boxRows) {
         m_boxRows->SetOrientation(compact ? wxHORIZONTAL : wxVERTICAL);
@@ -1165,10 +1233,48 @@ void IsolatePanel::setCompact(bool compact)
             it->SetBorder(FromDIP(compact ? 14 : 5));
         }
     }
-    if (m_col) m_col->SetMinSize(wxSize(FromDIP(compact ? 520 : 440), -1));
+    sizeColumn();
     syncControls();
     m_col->Layout();
     Layout();
+}
+
+void IsolatePanel::placeRefine(bool side)
+{
+    // Round 13 iteration 2: in a short window (1280 x 720) the open Refine group stands beside the tuning controls, one
+    // item per line, instead of under them: the panel keeps its height, so the waveform, the ruler and the loop lane stay
+    // (round 12 gave the open group the waveform's room). In a tall window it sits under them, two per line.
+    if (!m_refineSizer || !m_colOuter || !m_csMain || side == m_refineSide) return;
+    if (m_refineSide) m_colOuter->Detach(m_refineSizer);
+    else m_csMain->Detach(m_refineSizer);
+    for (wxBoxSizer* r : m_refRows) {
+        if (!r) continue;
+        r->SetOrientation(side ? wxVERTICAL : wxHORIZONTAL);
+        if (wxSizerItem* a = r->GetItem(size_t(0))) a->SetFlag(side ? 0 : wxALIGN_CENTER_VERTICAL);
+        if (wxSizerItem* b = r->GetItem(size_t(1))) {
+            const bool chip = b->GetWindow() == m_bigBtn;
+            b->SetFlag(side ? wxTOP : (wxALIGN_CENTER_VERTICAL | wxLEFT));
+            b->SetBorder(FromDIP(side ? 3 : (chip ? 4 : 14)));
+        }
+    }
+    if (wxSizerItem* it = m_refineSizer->GetItem(size_t(1))) it->SetBorder(FromDIP(side ? 3 : 5));
+    if (wxSizerItem* it = m_refineSizer->GetItem(size_t(2))) it->SetBorder(FromDIP(side ? 5 : 5));
+    for (ui::Button* b : {m_removedBtn, m_bigBtn})
+        if (b) b->setHeight(side ? FromDIP(24) : 0);
+    if (side) m_refineItem = m_colOuter->Add(m_refineSizer, 0, wxLEFT | wxTOP, FromDIP(16));
+    else m_refineItem = m_csMain->Insert(m_csMain->GetItemCount() - 1, m_refineSizer, 0, wxTOP, FromDIP(8));
+    m_refineSide = side;
+    if (m_refineItem) m_refineItem->Show(m_refineOpen);
+    sizeColumn();
+}
+
+void IsolatePanel::sizeColumn()
+{
+    // the column's minimum width: the tuning controls, plus the Refine group when it stands beside them and is open
+    if (!m_col) return;
+    int w = FromDIP(m_compact ? 520 : 440);
+    if (m_refineSide && m_refineOpen && m_refineSizer) w += m_refineSizer->CalcMin().x + FromDIP(16);
+    m_col->SetMinSize(wxSize(w, -1));
 }
 
 void IsolatePanel::setRefineOpen(bool open)
@@ -1194,6 +1300,7 @@ void IsolatePanel::syncRefine()
     if (!m_refineItem || !m_refineSizer) return;
     m_refineSizer->ShowItems(m_refineOpen);
     m_refineItem->Show(m_refineOpen);
+    sizeColumn();
     if (m_refineBtn) {
         m_refineBtn->setChecked(m_refineOpen);
         m_refineBtn->SetToolTip(m_refineOpen ? "Hide the Refine group" : "More: snap to notes, keep octaves, fuller tone, Hear removed, Bigger map, on / off");
@@ -1210,8 +1317,8 @@ wxString IsolatePanel::statusText() const
     if (!m_p.on) return "Off: you hear the song untouched";
     if (m_p.removed) return "Hear removed: you hear everything except the box";
     if (b.whole() && m_p.part == 0) return "You hear the whole sound. Drag a box on the map around what you want";
-    if (b.whole()) return "You hear the separated " + part + ", the rest " + rest;
-    if (m_p.part > 0) return "You hear the separated " + part + " inside the box, the rest " + rest;
+    if (b.whole()) return "You hear the separated " + part + ", the rest " + rest + " under it";
+    if (m_p.part > 0) return "You hear the separated " + part + " inside the box, the rest " + rest + " under it";
     return "You hear the box, the rest of the mix " + rest;
 }
 
@@ -1654,6 +1761,15 @@ std::string IsolatePanel::liveStateJson()
     for (size_t i = 0; i < m_partBtns.size(); ++i)
         text += std::string(i ? ", " : "") + "\"" + (i == 0 ? std::string("mix") : std::string(kParts[i - 1])) + "\": " + rectOf(m_partBtns[i]);
     text += "}";
+    if (const auto st = m_filter->liveStage()) {
+        // round 13 iteration 2: the output stage's timing (steady_clock ns = QPC ticks scaled to ns on Windows): the last
+        // setParams() and the start of the callback that played it; the FIFO short-reads so far
+        char t[256];
+        std::snprintf(t, sizeof t, ", \"stage\": {\"setNs\": %lld, \"setSeq\": %llu, \"heardNs\": %lld, \"heardSeq\": %llu, \"shortReads\": %llu}",
+                      (long long)st->filter().lastSetNs(), (unsigned long long)st->filter().paramSeq(), (long long)st->heardNs(),
+                      (unsigned long long)st->heardSeq(), (unsigned long long)st->shortReads());
+        text += t;
+    }
     if (liveReportExtra) text += ", " + liveReportExtra();
     text += "}";
     return text;

@@ -98,6 +98,9 @@ public:
     void setLoopController(LoopControllerPtr lc);      // null -> no looping
     // Source-domain filter between the source and the reader (isolate piece). null = none.
     void setSourceFilter(SourceFilterPtr f);
+    // Output-domain stage after the render-ahead FIFO (isolate piece, round 13 iteration 2; see IOutputStage). null = none.
+    // The previous stage stays alive until the next change, so a callback still using it never sees a freed object.
+    void setOutputStage(OutputStagePtr s);
     LoopControllerPtr loopController() const;
     // Count-in (output domain, see ICountIn). null = none.
     void setCountIn(CountInPtr ci);
@@ -213,6 +216,9 @@ private:
     void renderDirect(float* out, uint32_t frames) noexcept;
     void renderDirectLocked(float* out, uint32_t frames) noexcept;   // graph mutex held
     void consume(float* out, uint32_t frames) noexcept;
+    void runOutputStage(float* out, uint32_t frames) noexcept;
+    void takeClicks(const Slot& s, uint32_t from, uint32_t n, float* out, size_t at) noexcept;   // clicks out of the stage's way
+    size_t peekAhead(int64_t offset, float* dst, size_t n) const noexcept;
     void dropSlot(uint32_t r) noexcept;
     void dropStale(uint32_t epoch, uint32_t gen) noexcept;
     void workerLoop();
@@ -231,6 +237,8 @@ private:
     std::unique_ptr<Reader> m_reader;
     CountInPtr m_countIn;
     SourceFilterPtr m_filter;
+    OutputStagePtr m_outStageHold[2];                 // UI thread (the current one and the one before)
+    std::atomic<IOutputStage*> m_outStage{nullptr};
 
     // ---- count-in (graph thread = render thread or direct path, under the graph mutex) ----
     // UI -> graph: a plan armed by play()/seek()/renderOffline().
@@ -251,6 +259,7 @@ private:
     std::atomic<bool> m_nearCountIn{false};           // render thread: the read head stops at B for a count-in soon
     std::atomic<int64_t> m_ciHeard{-1};               // count-in frames heard (see countInHeard())
     int64_t m_ciAfterChunk = -1;                      // count-in frames done after the last chunk (-1: none)
+    size_t m_chunkCiLo = 0, m_chunkCiHi = 0;          // output frames of the last chunk that hold count-in clicks
     std::atomic<int> m_ciPendingTrigger{0};
     int m_ciTrigger = 0;
     int64_t m_ciSource = 0;
@@ -296,6 +305,12 @@ private:
     uint32_t m_audioGen = 0;                           // seek generation the callback is playing
     int64_t m_waitFrames = 0;                          // > 0: silence until this many current frames are queued
     bool m_audible = false;                            // the last callback played queued audio
+    // output stage (audio thread): this callback's count-in clicks (kept out of the stage), whether it played queued
+    // music, where the read head and the FIFO's epoch / generation were, and stream breaks (seek, flush, wait)
+    std::vector<float> m_clickBuf;
+    bool m_cbClicks = false, m_cbStream = false, m_cbBreakAfter = false, m_stageBreak = true;
+    IOutputStage* m_cbStage = nullptr;
+    uint32_t m_cbEpoch = 0, m_cbGen = 0;
     std::atomic<bool> m_fadeOutReq{false};             // pauseFaded(): fade out, then pause (callback clears it)
     std::atomic<bool> m_fadeOutPlayed{false};
     // diagnostics

@@ -132,8 +132,9 @@ Getting started
   the box listens to: "Listen through" offers the Mix and every part the
   split found (Guitar, Bass, Drums, Vocals, Piano, Other). Choose one and the
   box narrows that part only, the map shows that part, and the rest of the
-  song stays down by "Rest". Nothing switches by itself: the box listens to
-  the mix until you choose a part.
+  song stays down by "Rest" (under that part, so even a quiet part stays on
+  top). What plays is the part as the split made it. Nothing switches by
+  itself: the box listens to the mix until you choose a part.
   Without the stems the panel offers "Separate stems" (to hear one part by
   itself). A click starts the split right there (or, if the song is still
   being read, as soon as it is; the first time, the Stems tab opens, where
@@ -151,8 +152,8 @@ Getting started
   below and above your band, softer), "Tune in on" (off: the untouched song,
   to compare), "Hear removed" (only what the box turns down, to check that
   nothing you want is outside it) and "Bigger map" (the map takes the
-  waveform's room). In a short window (1280x720) the open Refine group takes
-  the waveform's place until you close it.
+  waveform's room). In a short window (1280x720) the open Refine group stands
+  beside the other controls, and the waveform stays.
 - The Stems tab splits a song into stems once; after that the stems load
   instantly. Use "Guitar only" or "Play along" (everything but the guitar).
   A stem the split finds nothing for (for example no piano in a rock song)
@@ -186,8 +187,11 @@ Known limitations in this beta:
   in the same box (the same notes in the same stereo place). Listening through
   a separated part helps there, and that part is only as clean as the
   separation: a little of the rest of the song can remain in it.
-- What you change in Tune in is heard a moment later (about 0.3 s): the
-  playback path keeps a short buffer so it never stutters.
+- What you change in Tune in (the box, by mouse, wheel, keys or typing) is
+  heard almost at once: on our test laptop about 45-50 ms after the wheel
+  notch, most of it the sound card's own buffer. Changing the speed, the
+  pitch or the part you listen through still takes a moment (about 0.2 s):
+  the playback path keeps a short buffer so it never stutters.
 
 Licenses
 --------
