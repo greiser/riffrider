@@ -25,6 +25,9 @@ namespace rm::overlay {
 
 // Milliseconds since the process was created (the clock every startup time is reported in).
 double MsSinceLaunch();
+// The calling thread runs above normal priority (on) or at normal priority again (off): the start's critical path (the
+// main thread until the window is on screen, the song's decode, the splash) keeps going on a busy machine.
+void BoostThread(bool on);
 
 // ---- splash
 bool StartSplash(const wxString& status);    // false: not available here

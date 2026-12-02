@@ -88,6 +88,9 @@ public:
     // strip (an in-place area of the startup report).
     ui::EmptyState* emptyState() const { return m_empty; }
     wxWindow* focusStrip() const { return m_focusStrip; }
+    // Round 13: the song list's "stems" marker for path (the song about to open): while its stems are looked up the
+    // tool row already gives the guitar focus toggle its place when it says so (no layout change when they are found).
+    void setStemsHint(const std::string& path, bool has) { m_stemsHintPath = path; m_stemsHint = has; }
 
     std::function<void()> onOpenRequest;   // empty state's "Open audio file"
     std::function<void()> onShowStems;     // "Split into stems": go to the Stems tab
@@ -130,6 +133,8 @@ private:
     ui::Button* m_isoBtn = nullptr;
     bool m_isoWanted = false;
     AudioDataPtr m_track;
+    std::string m_stemsHintPath;
+    bool m_stemsHint = false;
     bool m_waveGuitar = false;
     std::string m_shownFocus = "?";
     int m_shownState = -1;

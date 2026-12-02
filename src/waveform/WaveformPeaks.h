@@ -44,6 +44,9 @@ public:
     };
 
     void build(const AudioDataPtr& audio);    // UI thread; multithreaded
+    // Round 13 (startup): builds the pyramid of `audio` now on any thread and keeps it in the cache that build() looks
+    // in (the song the app reopens, right after its decode, while the window is being built).
+    static void Prepare(const AudioDataPtr& audio);
     // `audio` is the contiguous document (raw sample access), `pieces` how it is made
     // of buffers (lengths must add up to audio->frames()). UI thread.
     void buildPieces(const AudioDataPtr& audio, const std::vector<AudioPiece>& pieces);

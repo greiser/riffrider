@@ -1,4 +1,7 @@
 #include "app/MainFrame.h"
+#include "app/Env.h"
+// dev (RIFFRIDER_PROFILE_STARTUP=1): where building the window spends its time, in the log
+#define PMARK(what) do { static const bool p_ = !rm::AppEnv("PROFILE_STARTUP").empty(); if (p_) rm::Log("profile: %s at %.0f ms", what, rm::overlay::MsSinceLaunch()); } while (0)
 #include "app/AppContext.h"
 #include "app/Log.h"
 #include "app/Overlay.h"
@@ -101,15 +104,15 @@ MainFrame::MainFrame()
     m_speed = new SpeedControl(m_transport);
     m_transport->setRightControl(m_speed);
 
-    m_practice = new PracticePanel(m_book);
+    PMARK("frame: top bar, transport, speed"); m_practice = new PracticePanel(m_book); PMARK("frame: practice panel");
     m_practice->setSpeedControl(m_speed);
-    m_stems = new StemsPanel(m_book);
+    m_stems = new StemsPanel(m_book); PMARK("frame: stems panel");
     m_book->AddPage(m_practice, "Practice", true);
     m_book->AddPage(m_stems, "Stems");
 
     // Round 8: the song list at the left of both tabs.
-    m_library = std::make_unique<SongLibrary>(this);
-    m_songList = new LibraryPanel(root, m_library.get());
+    m_library = std::make_unique<SongLibrary>(this); PMARK("frame: song library");
+    m_songList = new LibraryPanel(root, m_library.get()); PMARK("frame: song list");
     m_songList->SetMinSize(m_songList->GetBestSize());
     // Round 8 focus mode: the edge strip at the far left (hidden outside focus mode).
     m_edge = new ui::EdgeStrip(root);
@@ -206,8 +209,8 @@ MainFrame::MainFrame()
     AppContext::Get().addEditListener([this](const AudioDataPtr&, const AppContext::TrackEdit&) { updateSongInfo(); }, "title");
 
     // Waveform editing (edit piece): document + history, then its toolbar, menus and dialogs.
-    m_editor = new Editor(this, m_practice, m_stems);
-    m_editUi = new EditController(this, m_editor);
+    PMARK("frame: before editor"); m_editor = new Editor(this, m_practice, m_stems); PMARK("frame: editor");
+    m_editUi = new EditController(this, m_editor); PMARK("frame: edit controller");
     m_editUi->populateMenus(GetMenuBar());
     {   // File > Open Recent and Add Songs, right after Open (the edit piece put Save / Save As / Export there)
         wxMenu* file = GetMenuBar()->GetMenu(0);

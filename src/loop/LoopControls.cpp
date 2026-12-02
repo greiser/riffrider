@@ -374,6 +374,18 @@ void LoopControls::primeRunningAnalysis(const std::string& path, int64_t frames,
     m_primedJob = std::move(job);
 }
 
+std::shared_ptr<void> LoopControls::StartAnalysis(const AudioDataPtr& audio, std::function<void()> onThread)
+{
+    if (!audio) return nullptr;
+    auto job = std::make_shared<Job>();
+    std::thread([job, audio, onThread = std::move(onThread)] {
+        if (onThread) onThread();
+        job->result = AnalyzeSong(*audio);
+        job->done = true;
+    }).detach();
+    return job;
+}
+
 std::shared_ptr<void> LoopControls::runningAnalysis() const
 {
     if (m_analysisReady || !m_job) return nullptr;

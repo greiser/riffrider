@@ -417,7 +417,10 @@ void PracticePanel::updateFocusStrip()
     // Round 13 (startup): stems found in the cache and still loading already get the toggle's place (shown without a
     // selection and not clickable until they are loaded), so the tool row keeps its layout when they arrive.
     const bool loadingCached = !ready && m_stems->phase() == P::Loading && !m_stems->stemsStale();
-    const int state = !m_track ? 0 : ready || loadingCached ? 1 : 2;
+    // ... and so do stems the song list knows this song has while the cache is still being looked up (the hint)
+    const bool hinted = !ready && m_stems->phase() == P::Hashing && !m_stems->stemsStale() && m_stemsHint &&
+                        !m_stemsHintPath.empty() && m_stemsHintPath == AppContext::Get().trackPath();
+    const int state = !m_track ? 0 : ready || loadingCached || hinted ? 1 : 2;
     wxString isolate = m_stems->stemsStale() ? "Stems out of date - re-split" : "Split into stems";
     switch (m_stems->phase()) {
     case P::Separating:

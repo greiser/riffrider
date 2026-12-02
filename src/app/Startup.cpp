@@ -13,6 +13,7 @@
 #include "stems/StemsPanel.h"
 #include "ui/Shell.h"
 #include "waveform/WaveformPanel.h"
+#include "waveform/WaveformPeaks.h"
 
 #include <wx/app.h>
 #include <wx/ffile.h>
@@ -110,16 +111,20 @@ std::string Num(double v)
 struct WinRect {
     wxWindow* w;
     wxRect r;
-    bool operator==(const WinRect& o) const { return w == o.w && r == o.r; }
+    long long v1 = 0, v2 = 0;   // what scrolls inside it: the song list's scroll, the waveform's view
+    bool operator==(const WinRect& o) const { return w == o.w && r == o.r && v1 == o.v1 && v2 == o.v2; }
 };
 
-// Every shown window of the frame with its rect in screen pixels: the layout. Equal = nothing moved, resized,
-// appeared or disappeared.
+// Every shown window of the frame with its rect in screen pixels and what it shows scrolled: the layout. Equal =
+// nothing moved, resized, appeared, disappeared or scrolled.
 void Collect(wxWindow* w, std::vector<WinRect>& out)
 {
     for (wxWindow* c : w->GetChildren()) {
         if (!c->IsShown() || c->IsTopLevel()) continue;
-        out.push_back({c, c->GetScreenRect()});
+        WinRect wr{c, c->GetScreenRect()};
+        if (auto* lp = dynamic_cast<LibraryPanel*>(c)) wr.v1 = lp->scrollPos();
+        else if (auto* wp = dynamic_cast<WaveformPanel*>(c)) { wr.v1 = wp->viewStart(); wr.v2 = wp->viewEnd(); }
+        out.push_back(wr);
         Collect(c, out);
     }
 }
@@ -188,12 +193,15 @@ public:
         overlay::SplashStatus(n == 0 ? wxString("Starting") + Ellipsis()
                                      : wxString::Format("Loading %d song%s", n, n == 1 ? "" : "s") + Ellipsis(), 0.15);
         if (lib) { m_wasQuiet = m_o.scripted; lib->setQuiet(true); }   // no dialog before the window is up
-        // The song first (the window still hidden: nothing is painted twice), then the window shown cloaked (laid out
-        // and painted as on screen, never composed) at its size, centered on the display; then the command line's
-        // flags and the wait for a final layout.
+        // Every row kept from the last session is checked again now, while the window is built (its loop file and its
+        // stems in the cache, with the file's hash kept with the row: a few ms a row), so a row never changes after
+        // the window is shown because the cache changed while the app was closed.
+        if (lib) lib->verifyAll();
+        // The window shown cloaked (laid out and painted as on screen, never composed) at its final size, centered on
+        // the display, while it is still empty and cheap to lay out (no paint runs before the song is in: the event
+        // loop does not run in between); then the song, laid out and painted once; then the command line's flags and
+        // the wait for a final layout.
         if (m_o.clientSize.x > 0) m_frame->SetClientSize(m_o.clientSize);
-        openSong();
-        if (!m_frame) return finishNow();
         SetCloaked(m_frame, true);
         m_cloaked = true;
         m_frame->Show();
@@ -202,6 +210,8 @@ public:
         wxRect r = m_frame->GetRect();
         m_frame->Move(wa.x + std::max(0, (wa.width - r.width) / 2), wa.y + std::max(0, (wa.height - r.height) / 2));
         step("shown cloaked");
+        openSong();
+        if (!m_frame) return finishNow();
         m_frame->CallAfter([this] { applyFlags(); });
     }
 
@@ -241,16 +251,20 @@ private:
             overlay::SplashStatus("Opening " + title + Ellipsis(), 0.3);
             m_decodeStart = overlay::MsSinceLaunch();
             // decoded on a worker thread since before the window was built (StartPreDecode): wait for it, hand it over
+            bool preFailed = false;
+            std::string preError;
             if (m_o.pre && wxFileName(wxString::FromUTF8(m_o.pre->path)).SameAs(wxFileName(wxString::FromUTF8(song)))) {
                 const DecodeResult& r = m_o.pre->result.get();
                 m_decodeStart = m_o.pre->startMs;
                 m_decodeEnd = m_o.pre->endMs;
                 step("song decoded (worker)");
-                if (r.audio && lib) lib->adoptDecoded(song, r.audio);
+                if (r.audio && lib) lib->adoptDecoded(song, r.audio, m_o.pre->analysis);
+                // it does not decode: said at once (loading it would decode it again, as long once more)
+                if (!r.audio) { preFailed = true; preError = r.error.empty() ? std::string("could not decode the file") : r.error; }
             } else {
                 step("decode start");
             }
-            const bool ok = m_frame->loadFile(wxString::FromUTF8(song));
+            const bool ok = !preFailed && m_frame->loadFile(wxString::FromUTF8(song));
             if (!m_frame) return finishNow();
             if (m_decodeEnd < 0) m_decodeEnd = overlay::MsSinceLaunch();
             m_loaded = overlay::MsSinceLaunch();
@@ -258,7 +272,7 @@ private:
             m_songOk = ok;
             if (!ok)
                 notice(wxString::FromUTF8("Couldn\xE2\x80\x99t open \xE2\x80\x9C") + title + wxString::FromUTF8("\xE2\x80\x9D"),
-                       wxString::FromUTF8(lib ? lib->lastError() : std::string()) + "  " + wxString::FromUTF8(song));
+                       wxString::FromUTF8(preFailed ? preError : lib ? lib->lastError() : std::string()) + "  " + wxString::FromUTF8(song));
         }
         for (const wxString& m : m_o.notices) {
             notice("Some settings could not be read", "RiffRider started with its defaults for them: " + m);
@@ -278,10 +292,16 @@ private:
             step("command-line flags applied");
         }
         const double now = overlay::MsSinceLaunch();
-        // dev: RIFFRIDER_STARTUP_BUDGET_MS shortens the wait (to see deferred work fill in place)
-        long budget = 1400;
+        // The limit: the window is on screen at the latest 1.5 s after the song's decode, counted either way (after the
+        // decode ended, and from the launch minus the decode's duration), with a margin for the process start and the
+        // last paint; without a song 1.5 s after the window was built. What is not done then fills in place.
+        // dev: RIFFRIDER_STARTUP_BUDGET_MS changes it (to see deferred work fill in place).
+        long budget = 1300;
         if (const wxString b = AppEnv("STARTUP_BUDGET_MS"); !b.empty()) b.ToLong(&budget);
-        m_deadline = m_decodeEnd > 0 ? m_decodeEnd + budget : now + budget + 100;
+        if (m_decodeEnd > 0) m_hardDeadline = std::min(m_decodeEnd + budget + 50, (m_decodeEnd - std::max(0.0, m_decodeStart)) + budget);
+        else m_hardDeadline = (m_steps.empty() ? now : m_steps.front().second) + budget + 100;
+        m_deadline = m_hardDeadline - 250;   // from here on what is not done but changes nothing's place is deferred
+        Log("startup: deadline %.0f ms, at the latest %.0f ms (decode %.0f..%.0f ms)", m_deadline, m_hardDeadline, m_decodeStart, m_decodeEnd);
         m_tick.Start(15);
     }
 
@@ -292,13 +312,13 @@ private:
         must = false;
         SongLibrary* lib = m_frame->library();
         const bool track = bool(AppContext::Get().track());
-        if (lib && !lib->allScanned()) p.push_back("songList");
+        if (lib && (!lib->allScanned() || lib->scansRunning())) p.push_back("songList");
         if (track) {
             const auto ph = m_frame->stems()->phase();
             if (ph == StemsPanel::Phase::Hashing || ph == StemsPanel::Phase::NoTrack) { p.push_back("stemsLookup"); must = true; }
-            // stems found in the cache and loading: the Stems tab's badge (the stem count) comes with them and widens the tab\r
-            // switcher, so they are waited for too (never longer than the hard limit)\r
-            else if (ph == StemsPanel::Phase::Loading) { p.push_back("stemsLoading"); must = true; }
+            // stems found in the cache and loading: the guitar focus toggle already has its place and the Stems tab's badge
+            // (the stem count) a reserved one, so they fill in place (waited for until the deadline, not longer)
+            else if (ph == StemsPanel::Phase::Loading) p.push_back("stemsLoading");
             if (!m_frame->practice()->loopControls()->analysisReady()) p.push_back("beatAnalysis");
         }
         return p;
@@ -350,32 +370,53 @@ private:
         overlay::SplashStatus(line, prog);
         const bool stable = now - m_stableSince >= 80;   // no window moved for 80 ms (more than two 30 Hz refreshes)
         if (p.empty() && stable) return present(p, false);
-        if (now >= m_deadline && !must && stable) return present(p, true);
-        if (now >= m_deadline + 1500) return present(p, true);   // never wait longer than this
+        // the beat analysis is waited for up to the limit (its bars, tempo and the speed caption fill in place, but every
+        // fill-in after the window is shown is one more change on screen); the song list's rows and stems still loading
+        // only up to the earlier deadline
+        const bool onlyLate = std::all_of(p.begin(), p.end(), [](const std::string& s) { return s == "songList" || s == "stemsLoading"; });
+        if (now >= m_deadline && !must && onlyLate && stable) return present(p, true);
+        if (now >= m_hardDeadline - 20) return present(p, true);   // never later than this (what is left fills in place)
     }
 
+    // Row i's meta line (length and markers) on screen, if it is in view (empty otherwise).
+    wxRect markerScreenRect(int i) const
+    {
+        LibraryPanel* lp = m_frame->songList();
+        if (!lp || !lp->IsShownOnScreen() || i < 0) return {};
+        wxRect r = lp->markerRectOf(i);
+        if (r.IsEmpty() || r.y < lp->listTop() || r.GetBottom() >= lp->listBottom()) return {};
+        r.SetPosition(lp->ClientToScreen(r.GetPosition()));
+        return r;
+    }
+
+    // The in-place areas of what was deferred: only the small places that fill in (never a whole panel).
     std::vector<std::pair<std::string, wxRect>> indicatorsFor(const std::vector<std::string>& p) const
     {
         std::vector<std::pair<std::string, wxRect>> v;
         auto has = [&](const char* s) { return std::find(p.begin(), p.end(), s) != p.end(); };
+        auto add = [&](const char* name, wxWindow* w) { if (w && w->IsShownOnScreen()) v.push_back({name, w->GetScreenRect()}); };
         PracticePanel* pp = m_frame->practice();
+        SongLibrary* lib = m_frame->library();
         if (has("beatAnalysis")) {
-            if (wxWindow* b = m_frame->topBar()->songBadge()) v.push_back({"songBadge", b->GetScreenRect()});
-            v.push_back({"loopLane", pp->loopControls()->lane()->GetScreenRect()});
-            if (pp->sideColumnVisible()) v.push_back({"rightColumn", pp->loopControls()->sidePanel()->GetScreenRect()});
-            if (wxWindow* l = m_frame->transport()->control("loop")) v.push_back({"loopButton", l->GetScreenRect()});
-            if (wxWindow* s = m_frame->transport()->control("speed")) v.push_back({"speedTempo", s->GetScreenRect()});
-            v.push_back({"waveformGrid", pp->waveform()->GetScreenRect()});
-            if (m_frame->songList() && m_frame->songList()->IsShownOnScreen()) v.push_back({"songListMarkers", m_frame->songList()->GetScreenRect()});
+            add("songBadge", m_frame->topBar()->songBadge());          // "detecting tempo..." -> the tempo and meter
+            add("loopLane", pp->loopControls()->lane());               // the bar numbers
+            add("loopButton", m_frame->transport()->control("loop"));  // enabled once bars are known
+            add("speedTempo", m_frame->transport()->control("speed")); // the speed caption's tempo
+            if (lib) if (wxRect r = markerScreenRect(lib->current()); !r.IsEmpty()) v.push_back({"currentRowMarkers", r});
         }
-        if (has("songList") && m_frame->songList()) v.push_back({"songList", m_frame->songList()->GetScreenRect()});
+        if (has("songList") && lib) {
+            for (size_t i = 0; i < lib->songs().size(); ++i) {
+                const auto& e = lib->songs()[i];
+                if (e.missing || e.path.empty() || (e.scanned && !lib->scanPending(int(i)))) continue;
+                if (wxRect r = markerScreenRect(int(i)); !r.IsEmpty()) v.push_back({"rowMarkers", r});   // the faint "..." / its markers
+            }
+        }
         if (has("stemsLoading")) {
-            if (pp->focusStrip()->IsShown()) v.push_back({"guitarFocusStrip", pp->focusStrip()->GetScreenRect()});
-            v.push_back({"stemsTabBadge", m_frame->topBar()->tabSwitcher()->GetScreenRect()});
+            add("guitarFocusToggle", pp->focusStrip());                // enabled once the stems are in
+            add("stemsTabBadge", m_frame->topBar()->tabSwitcher());    // the stem count (its place reserved)
         }
         return v;
     }
-
     void present(const std::vector<std::string>& p, bool deadline)
     {
         m_tick.Stop();
@@ -390,9 +431,17 @@ private:
         Compose();   // composed on screen ...
         m_shown = overlay::MsSinceLaunch();
         step("main window on screen");
+        overlay::BoostThread(false);   // the main thread at normal priority again (App::OnInit raised it for the start)
         overlay::CloseSplash();   // ... before the splash goes
         m_splashClosed = overlay::MsSinceLaunch();
         m_shownLayout = Layout(m_frame);
+        if (SongLibrary* lib = m_frame->library(); lib && m_frame->songList()) {
+            const int cur = lib->current();
+            char b[160];
+            std::snprintf(b, sizeof b, "{\"scroll\":%d,\"current\":%d,\"currentInView\":%s}", m_frame->songList()->scrollPos(), cur + 1,
+                          cur >= 0 && !markerScreenRect(cur).IsEmpty() ? "true" : "false");
+            m_listViewAtShow = b;
+        }
         if (SongLibrary* lib = m_frame->library()) m_switchesAtShow = lib->stats().count;
         m_frame->Raise();
         if (SongLibrary* lib = m_frame->library()) lib->setQuiet(m_wasQuiet);
@@ -412,8 +461,7 @@ private:
         m_watch.Start(40);
         m_live.Start(250);
         writeReport();
-        // later, in the background: every row's markers read again (files changed while the app was closed)
-        m_verifyAt = m_shown + 3000;
+        // (every row's markers were read again while the window was built: start())
     }
 
     void onWatch()
@@ -436,6 +484,10 @@ private:
                     const wxRect before = it == m_shownLayout.end() ? wxRect() : it->r;
                     if (!inPlace(before) || !inPlace(a.r)) outside = true;
                     if (n++ < 6) what += std::string(NameOf(a.w).utf8_str().data()) + " " + RectJson(before) + "->" + RectJson(a.r) + "; ";
+                } else if (it->v1 != a.v1 || it->v2 != a.v2) {   // scrolled (the song list) or zoomed / panned (the waveform)
+                    outside = true;
+                    if (n++ < 6) what += std::string(NameOf(a.w).utf8_str().data()) + " scrolled " + std::to_string(it->v1) + "," +
+                                        std::to_string(it->v2) + "->" + std::to_string(a.v1) + "," + std::to_string(a.v2) + "; ";
                 }
             }
             for (const auto& b : m_shownLayout)
@@ -497,6 +549,7 @@ private:
         kv("songOpenMs", Num(m_loaded));
         kv("preDecoded", m_o.pre ? "true" : "false");
         kv("deadlineMs", Num(m_deadline));
+        kv("hardDeadlineMs", Num(m_hardDeadline));
         kv("deadlineHit", m_deadlineHit ? "true" : "false");
         auto list = [](const std::vector<std::string>& v) {
             std::string s = "[";
@@ -540,6 +593,14 @@ private:
                      ",\"current\":" + (int(i) == lib->current() ? "true" : "false") + ",\"rect\":" + (visible ? RectJson(r) : "null") + "}";
             }
             kv("rows", s + "]");
+            if (lp) {   // the list's scroll and whether the current song's row is in view (expected: always, from the first frame)
+                const int cur = lib->current();
+                char b[200];
+                std::snprintf(b, sizeof b, "{\"scroll\":%d,\"current\":%d,\"currentInView\":%s,\"shown\":%s}", lp->scrollPos(), cur + 1,
+                              cur >= 0 && !markerScreenRect(cur).IsEmpty() ? "true" : "false", lp->IsShownOnScreen() ? "true" : "false");
+                kv("songListView", b);
+                kv("songListViewAtShow", m_listViewAtShow.empty() ? "null" : m_listViewAtShow);
+            }
             const auto& st = lib->stats();
             char b[256];
             std::snprintf(b, sizeof b, "{\"count\":%d,\"fromMemory\":%d,\"lastMs\":%.1f,\"lastFromMemory\":%s,\"maxMemoryMs\":%.1f,\"maxDecodeMs\":%.1f}",
@@ -587,6 +648,7 @@ private:
         m_watch.Stop();
         m_live.Stop();
         g_running = false;
+        overlay::BoostThread(false);
         overlay::CloseSplash();
         CaptureStartupLog(false);
     }
@@ -595,9 +657,9 @@ private:
     StartupOptions m_o;
     wxTimer m_tick, m_watch, m_live;
     bool m_cloaked = false, m_wasQuiet = false, m_songOk = false, m_deadlineHit = false;
-    std::string m_song, m_lastPending = "?";
+    std::string m_song, m_lastPending = "?", m_listViewAtShow;
     wxString m_noticeTitle, m_noticeDetail;
-    double m_decodeStart = -1, m_decodeEnd = -1, m_loaded = -1, m_deadline = 0, m_shown = -1, m_splashClosed = -1, m_settled = -1;
+    double m_decodeStart = -1, m_decodeEnd = -1, m_loaded = -1, m_deadline = 0, m_hardDeadline = 0, m_shown = -1, m_splashClosed = -1, m_settled = -1;
     double m_watchStart = 0, m_verifyAt = -1;
     int m_switchesAtShow = 0, m_inPlaceChanges = 0;
     double m_stableSince = 1e18;
@@ -619,8 +681,16 @@ std::shared_ptr<PreDecode> StartPreDecode(const std::string& pathUtf8)
     pre->startMs = overlay::MsSinceLaunch();
     PreDecode* raw = pre.get();   // the future is part of *pre, which outlives the task (get() is waited for)
     pre->result = std::async(std::launch::async, [raw, pathUtf8] {
+        overlay::BoostThread(true);   // on the start's critical path (std::async may run it on a pool thread: reset below)
         DecodeResult r = DecodeAudioFile(pathUtf8);
         raw->endMs = overlay::MsSinceLaunch();
+        // the beat analysis starts now, while the window is still being built (it used to start when the song was
+        // handed to the window: most of it ran after the window was otherwise ready)
+        if (r.audio) raw->analysis = LoopControls::StartAnalysis(r.audio, [] { overlay::BoostThread(true); });
+        // ... and its waveform peaks are built here, not on the UI thread when the song is handed to the window
+        if (r.audio) WaveformPeaks::Prepare(r.audio);
+        raw->peaksMs = overlay::MsSinceLaunch();
+        overlay::BoostThread(false);
         return r;
     }).share();
     return pre;

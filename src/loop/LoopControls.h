@@ -264,6 +264,10 @@ public:
     // The current song's analysis while it is still running (null when finished or none): hand it to
     // primeRunningAnalysis on the way back.
     std::shared_ptr<void> runningAnalysis() const;
+    // Round 13 (startup): starts the beat analysis of `audio` on a thread of its own now (the song the app reopens, as
+    // soon as it is decoded, before the window exists); hand it to primeRunningAnalysis. `onThread` runs first on that
+    // thread (the startup raises its priority).
+    static std::shared_ptr<void> StartAnalysis(const AudioDataPtr& audio, std::function<void()> onThread = {});
     int analysisPasses() const { return m_analysisPassCount; }   // background analysis passes finished this session
     int analysisReuses() const { return m_analysisReuseCount; }  // songs switched back to with their analysis kept
     int analysisTakeovers() const { return m_analysisTakeoverCount; }   // ... with their analysis still running

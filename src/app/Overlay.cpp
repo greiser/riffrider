@@ -267,7 +267,11 @@ void ShowPainted(HWND h, HWND after, const RECT& r)
 {
     SetCloak(h, TRUE);
     SetWindowPos(h, after, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_SHOWWINDOW | SWP_NOACTIVATE);
-    RedrawWindow(h, nullptr, nullptr, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ERASE);
+    RedrawWindow(h, nullptr, nullptr, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ERASE | RDW_FRAME);
+    // The GDI paint reaches the window's surface and the compositor takes it in (still cloaked) before the window is
+    // uncloaked: without this its first composed frame could be the border and shadow around a surface not filled yet.
+    GdiFlush();
+    DwmFlush();
     SetCloak(h, FALSE);
 }
 
@@ -465,6 +469,7 @@ LRESULT CALLBACK CtlProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 void ThreadMain()
 {
     State& s = S();
+    BoostThread(true);   // the splash animates and the curtain goes up on time on a busy machine (light work)
     WNDCLASSW wc{};
     wc.lpfnWndProc = CtlProc;
     wc.hInstance = GetModuleHandleW(nullptr);
@@ -498,6 +503,8 @@ LRESULT Send(UINT msg, LPARAM lp = 0)
 }
 
 } // namespace
+
+void BoostThread(bool on) { SetThreadPriority(GetCurrentThread(), on ? THREAD_PRIORITY_ABOVE_NORMAL : THREAD_PRIORITY_NORMAL); }
 
 double MsSinceLaunch()
 {
@@ -630,6 +637,7 @@ double g_shown = -1;
 } // namespace
 
 double MsSinceLaunch() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - g_start).count(); }
+void BoostThread(bool) {}
 
 bool StartSplash(const wxString& status)
 {

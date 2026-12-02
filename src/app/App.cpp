@@ -20,6 +20,7 @@
 #include "ui/Theme.h"
 
 #include <wx/app.h>
+#include <typeinfo>
 #include <wx/cmdline.h>
 #include <wx/filename.h>
 #include <wx/image.h>
@@ -45,8 +46,11 @@ public:
         const double t0 = overlay::MsSinceLaunch();
         wxApp::CallEventHandler(handler, functor, event);
         const double dt = overlay::MsSinceLaunch() - t0;
-        if (dt > 15) Log("profile: %.0f ms in event type %d on %s (from %.0f ms)", dt, int(event.GetEventType()),
-                         handler->GetClassInfo() ? static_cast<const char*>(wxString(handler->GetClassInfo()->GetClassName()).utf8_str()) : "?", t0);
+        if (dt > 15) {
+            wxObject* o = event.GetEventObject();
+            Log("profile: %.0f ms in event type %d on %s (from %.0f ms)", dt, int(event.GetEventType()),
+                o ? typeid(*o).name() : handler->GetClassInfo() ? static_cast<const char*>(wxString(handler->GetClassInfo()->GetClassName()).utf8_str()) : "?", t0);
+        }
     }
     int FilterEvent(wxEvent& event) override
     {
@@ -146,8 +150,12 @@ bool RiffRiderApp::OnInit()
     // Round 13: an interactive start (or a scripted one with --startup) shows the splash at once and the main window
     // only when its layout is final (app/Startup.h). Other scripted runs are as before.
     const bool startupRun = !automated || m_cli->Found("startup");
+    if (startupRun) overlay::BoostThread(true);   // until the window is on screen (Startup.cpp lowers it again)
     if (startupRun && !m_cli->Found("no-splash")) overlay::StartSplash("Starting RiffRider" + wxString::FromUTF8("\xE2\x80\xA6"));
     if (startupRun) CaptureStartupLog(true);   // no message box before the window is up: errors become a notice
+    static const bool profile = !AppEnv("PROFILE_STARTUP").empty();   // dev: where the start spends its time
+    auto mark = [](const char* what) { if (profile) Log("profile: %s at %.0f ms", what, overlay::MsSinceLaunch()); };
+    mark("splash started");
     // Where settings live (round 8): --settings <file> or RIFFRIDER_SETTINGS = a private settings file
     // (scripted runs, tests); otherwise a scripted run gets an empty in-memory store that is never
     // written, and only an interactive start uses the user's own settings (registry / settings file).
@@ -193,9 +201,15 @@ bool RiffRiderApp::OnInit()
     }
     // Automated / timed runs never use (or overwrite) the user's saved count-in choice.
     if (automated || m_cli->Found("exit-after")) CountIn::Get().useDefaultsForAutomation();
+    mark("settings read, song decoding");
     ui::InitAppearance(*this);   // dark, palette-matched native controls on every OS
+    mark("appearance");
     m_frame = new MainFrame();
+    mark("main window built");
     m_frame->setQuiet(automated);
+    // Round 13: the song-switch curtain belongs to an interactive start (and --startup runs, which start as one); other
+    // scripted runs switch songs as before, with no curtain.
+    if (!startupRun && m_frame->library()) m_frame->library()->setCurtain(false);
     wxSize clientSize(-1, -1);
     if (m_cli->Found("window", &v)) {
         auto sz = ParseSize(v.utf8_string());
@@ -203,8 +217,23 @@ bool RiffRiderApp::OnInit()
         clientSize = wxSize(sz->first, sz->second);
         if (!startupRun) m_frame->SetClientSize(clientSize);
     }
+    // The modules' flags (and --seek, --tab, --play ...) of a --startup run run before the window is shown, as in any
+    // scripted run; a start with none of them skips that step (the loop module would wait for the beat analysis there).
+    static const char* const kStartupFlags[] = {"settings", "startup", "no-splash", "startup-report", "log", "exit-after",
+                                                 "window", "window-frame", "no-audio", "audio", "load"};
+    bool moduleFlags = false;
+    for (int i = 1; i < argc; ++i) {
+        const wxString a(argv[i]);
+        if (!a.StartsWith("--")) continue;
+        const wxString name = a.Mid(2).BeforeFirst('=');
+        if (std::none_of(std::begin(kStartupFlags), std::end(kStartupFlags), [&](const char* k) { return name == k; })) moduleFlags = true;
+    }
     const bool wantDevice = !m_cli->Found("no-audio") && (!automated || m_cli->Found("play") || m_cli->Found("audio"));
-    if (wantDevice) AppContext::Get().engine().openDevice();
+    // Round 13: a start (interactive, or --startup without module flags) opens the audio device once the window is on
+    // screen (~100-400 ms of the start that nothing on screen needs; nothing can play before the window is there).
+    const bool deviceLater = startupRun && !moduleFlags;
+    if (wantDevice && !deviceLater) AppContext::Get().engine().openDevice();
+    mark("audio device");
 
     m_shotTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent&) {
         wxString png;
@@ -230,19 +259,11 @@ bool RiffRiderApp::OnInit()
         m_cli->Found("startup-report", &o.reportPath);
         o.notices = settingsNotices;
         o.pre = pre;
-        // The modules' flags (and --seek, --tab, --play ...) run before the window is shown, as in any scripted run;
-        // a start with none of them skips that step (the loop module would wait for the beat analysis there).
-        static const char* const kStartupFlags[] = {"settings", "startup", "no-splash", "startup-report", "log", "exit-after",
-                                                     "window", "window-frame", "no-audio", "audio", "load"};
-        bool moduleFlags = false;
-        for (int i = 1; i < argc; ++i) {
-            const wxString a(argv[i]);
-            if (!a.StartsWith("--")) continue;
-            const wxString name = a.Mid(2).BeforeFirst('=');
-            if (std::none_of(std::begin(kStartupFlags), std::end(kStartupFlags), [&](const char* k) { return name == k; })) moduleFlags = true;
-        }
         if (moduleFlags) o.afterSong = [this] { return runAutomation(true); };
-        o.onShown = [this] { afterShown(); };
+        o.onShown = [this, openLater = wantDevice && deviceLater] {
+            if (openLater) CallAfter([] { AppContext::Get().engine().openDevice(); });
+            afterShown();
+        };
         SetTopWindow(m_frame);
         BeginStartup(m_frame, std::move(o));
         return true;

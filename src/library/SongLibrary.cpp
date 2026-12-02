@@ -210,10 +210,13 @@ bool SongLibrary::open(const wxString& pathIn)
     m_frame->showLoading(wxFileName(wpath).GetName());
     wxStopWatch sw;
     DecodeResult r;
-    if (m_adopted && SamePath(m_adoptedPath, path)) r.audio = m_adopted;   // decoded while the window was built
+    std::shared_ptr<void> analysis;
+    if (m_adopted && SamePath(m_adoptedPath, path)) { r.audio = m_adopted; analysis = m_adoptedAnalysis; }   // decoded while the window was built
     else r = DecodeAudioFile(path);
     m_adopted.reset();
+    m_adoptedAnalysis.reset();
     m_adoptedPath.clear();
+    if (analysis && r.audio) m_frame->practice()->loopControls()->primeRunningAnalysis(path, r.audio->frames(), analysis);
     if (!r.audio) {
         Log("load failed: %s: %s", path.c_str(), r.error.c_str());
         m_lastError = r.error.empty() ? std::string("could not decode the file") : r.error;
@@ -224,6 +227,7 @@ bool SongLibrary::open(const wxString& pathIn)
         return false;
     }
     const long decodeMs = sw.Time();
+    m_frame->practice()->setStemsHint(path, false);
     AppContext::Get().setTrack(r.audio, path);
     if (covered) uncover(false);
     m_stats.maxDecodeMs = std::max(m_stats.maxDecodeMs, double(sw.Time()));   // first open: decode + the new song
@@ -301,6 +305,7 @@ bool SongLibrary::switchTo(int i)
         m_frame->practice()->loopControls()->primeRunningAnalysis(e->path, audio->frames(), e->session.runningAnalysis);
     e->session.runningAnalysis.reset();
     m_pendingKey = key;
+    m_frame->practice()->setStemsHint(e->path, e->stems);
     const auto t1 = clk::now();
     AppContext::Get().setTrack(audio, e->path);
     m_pendingKey.clear();
@@ -334,17 +339,22 @@ bool SongLibrary::switchTo(int i)
     return true;
 }
 
-void SongLibrary::adoptDecoded(const std::string& pathUtf8, const AudioDataPtr& audio)
+void SongLibrary::adoptDecoded(const std::string& pathUtf8, const AudioDataPtr& audio, std::shared_ptr<void> analysis)
 {
     if (!audio) return;
     const std::string path = Normalize(W(pathUtf8));
     if (const int i = indexOfPath(path); i >= 0) {
         SongEntry& e = m_songs[size_t(i)];
-        if (!e.session.audio) { e.session.audio = audio; e.seconds = audio->durationSeconds(); }
+        if (!e.session.audio) {
+            e.session.audio = audio;
+            e.seconds = audio->durationSeconds();
+            if (analysis && !e.session.hasAnalysis) e.session.runningAnalysis = std::move(analysis);
+        }
         return;
     }
     m_adoptedPath = path;
     m_adopted = audio;
+    m_adoptedAnalysis = std::move(analysis);
 }
 
 bool SongLibrary::coverForSwitch(const wxString& title)
@@ -358,7 +368,9 @@ bool SongLibrary::coverForSwitch(const wxString& title)
     if (WaveformPanel* w = m_frame->practice()->waveform(); w && w->IsShownOnScreen()) area = w;
     wxRect r = area->GetScreenRect();
     r.SetPosition(m_frame->ScreenToClient(r.GetPosition()));
-    overlay::CoverLoading(m_frame, r, "Loading " + title + wxString::FromUTF8("\xE2\x80\xA6"), 300);
+    // the card shows 200 ms after the curtain went up: with the click before it and the paint after it, a switch that
+    // takes over ~300 ms from the click to the new song on screen has it
+    overlay::CoverLoading(m_frame, r, "Loading " + title + wxString::FromUTF8("\xE2\x80\xA6"), 200);
     return true;
 }
 
@@ -402,7 +414,7 @@ void SongLibrary::onLeaving()
     // what the list shows while the song is not on screen
     e.sections = int(lc->sections().size());
     e.savedLoop = lc->hasRegion();
-    e.stems = m_frame->stems() && m_frame->stems()->phase() == StemsPanel::Phase::Ready;
+    e.stems = stemsMarker(e);
     e.scanned = true;
     if (Editor* ed = m_frame->editor()) s.parked = ed->park();
     if (e.path.empty() && !s.audio) s.audio = AppContext::Get().track();   // untitled: only in memory
@@ -714,22 +726,27 @@ void SongLibrary::pumpScans()
         if (!entry || entry->path.empty()) continue;
         const std::string path = entry->path;
         const bool wantSeconds = entry->seconds <= 0;
+        // round 13: the file's hash kept with its stamp: an unchanged file is not read again to look up its stems
+        const std::string knownHash = entry->fileHash;
+        const long long knownSize = entry->fileSize, knownTime = entry->fileTime;
         std::weak_ptr<int> alive = m_alive;
         ++m_scanRunning;
-        std::thread([this, alive, key, path, wantSeconds] {
-            struct R { bool ok = false; int sections = 0; bool loop = false; bool stems = false; double seconds = -1; long long size = -1, time = -1; } r;
+        m_scanActive.push_back(key);
+        std::thread([this, alive, key, path, wantSeconds, knownHash, knownSize, knownTime] {
+            struct R { bool ok = false; int sections = 0; bool loop = false; bool stems = false; double seconds = -1; long long size = -1, time = -1; std::string hash; } r;
             if (wxFileExists(W(path))) {
                 r.ok = true;
                 FileStamp(path, r.size, r.time);
                 SongLoopState st;
                 if (LoadSongLoopState(path, st)) { r.sections = int(st.sections.size()); r.loop = st.loopB > st.loopA; }
-                const std::string hash = HashFileSha256(path);
-                r.stems = !hash.empty() && !StemCache::Find(hash, "bs_roformer_sw").empty();
+                r.hash = !knownHash.empty() && knownSize >= 0 && r.size == knownSize && r.time == knownTime ? knownHash : HashFileSha256(path);
+                r.stems = !r.hash.empty() && !StemCache::Find(r.hash, "bs_roformer_sw").empty();
                 if (wantSeconds) r.seconds = ProbeSeconds(path);
             }
             if (wxTheApp) wxTheApp->CallAfter([this, alive, key, r] {
                 if (alive.expired()) return;
                 --m_scanRunning;
+                if (auto it = std::find(m_scanActive.begin(), m_scanActive.end(), key); it != m_scanActive.end()) m_scanActive.erase(it);
                 SongEntry* e = find(key);
                 if (e) {
                     if (!r.ok) e->missing = true;
@@ -740,6 +757,7 @@ void SongLibrary::pumpScans()
                         }
                         if (r.seconds > 0 && e->seconds <= 0) { e->seconds = r.seconds; m_saveWanted = true; }
                         if (e->fileSize != r.size || e->fileTime != r.time) { e->fileSize = r.size; e->fileTime = r.time; m_saveWanted = true; }
+                        if (e->fileHash != r.hash) { e->fileHash = r.hash; m_saveWanted = true; }
                         e->scanned = true;
                     }
                 }
@@ -801,10 +819,33 @@ int SongLibrary::scannedCount() const
     return n;
 }
 
+bool SongLibrary::scanPending(int i) const
+{
+    if (i < 0 || i >= int(m_songs.size())) return false;
+    const std::string& k = m_songs[size_t(i)].key;
+    return std::find(m_scanQueue.begin(), m_scanQueue.end(), k) != m_scanQueue.end() ||
+           std::find(m_scanActive.begin(), m_scanActive.end(), k) != m_scanActive.end();
+}
+
 void SongLibrary::verifyAll()
 {
     for (size_t i = 0; i < m_songs.size(); ++i)
         if (!m_songs[i].missing && !m_songs[i].path.empty() && int(i) != m_current) scan(int(i));
+}
+
+// Round 13: the current song's "stems" marker: stems found in the cache count while they load, and while the cache is
+// still being looked up the row keeps what it showed (the marker never blinks off and on while a song opens).
+bool SongLibrary::stemsMarker(const SongEntry& e) const
+{
+    StemsPanel* s = m_frame->stems();
+    if (!s) return false;
+    using P = StemsPanel::Phase;
+    switch (s->phase()) {
+    case P::Ready: return true;
+    case P::Loading: return !s->stemsStale();
+    case P::Hashing: case P::NoTrack: return e.stems && !s->stemsStale();
+    default: return false;
+    }
 }
 
 // Round 13: the current song's row markers right now (the startup sequence and the switch curtain call this before
@@ -816,7 +857,7 @@ void SongLibrary::syncCurrent()
     LoopControls* lc = m_frame->practice()->loopControls();
     const int secs = int(lc->sections().size());
     const bool loop = lc->hasRegion();
-    const bool stems = m_frame->stems() && m_frame->stems()->phase() == StemsPanel::Phase::Ready;
+    const bool stems = stemsMarker(e);
     if (secs != e.sections || loop != e.savedLoop || stems != e.stems) {
         e.sections = secs; e.savedLoop = loop; e.stems = stems; e.scanned = true;
         m_saveWanted = true;
@@ -833,7 +874,7 @@ void SongLibrary::onTimer(wxTimerEvent&)
         LoopControls* lc = m_frame->practice()->loopControls();
         const int secs = int(lc->sections().size());
         const bool loop = lc->hasRegion();
-        const bool stems = m_frame->stems() && m_frame->stems()->phase() == StemsPanel::Phase::Ready;
+        const bool stems = stemsMarker(e);
         if (secs != e.sections || loop != e.savedLoop || stems != e.stems) {
             e.sections = secs; e.savedLoop = loop; e.stems = stems; e.scanned = true; changed = true;
             m_saveWanted = true;   // round 13: the markers are kept in the settings store
@@ -894,6 +935,7 @@ void SongLibrary::load()
                 e.sections = int(c->ReadLong(g + "sections", 0));
                 e.savedLoop = c->ReadBool(g + "loop", false);
                 e.stems = c->ReadBool(g + "stems", false);
+                e.fileHash = c->Read(g + "hash", "").utf8_string();
                 e.scanned = true;
             }
         }
@@ -930,6 +972,7 @@ void SongLibrary::save() const
             c->Write(g + "sections", long(e.sections));
             c->Write(g + "loop", e.savedLoop);
             c->Write(g + "stems", e.stems);
+            if (!e.fileHash.empty()) c->Write(g + "hash", W(e.fileHash));   // (its stems are looked up without reading it)
         }
     }
     c->Write("/library/count", n);

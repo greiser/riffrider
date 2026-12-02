@@ -30,13 +30,15 @@ the data folder listed below.
 When it starts, a small RiffRider window shows what is loading ("Loading 12
 songs...", the song it is opening) with a progress bar. The main window
 appears once it is complete: your song list, your panels as you left them,
-and the song you had open when you last closed the app, ready to play. A few
-things may still fill in where they belong for a moment (the tempo, bars and
-song markers show a quiet "..." or "detecting tempo..." until then). If the
-song you had open is gone, or the settings could not be read, the window
-says so instead of opening the song. Switching songs works the same way: the
-window keeps showing the current song until the next one is complete, with a
-small "Loading..." card when that takes more than a moment.
+and the song you had open when you last closed the app, ready to play, with
+its row in view in the song list. A few things may still fill in where they
+belong for a moment (the tempo, bars and song markers show a quiet "..." or
+"detecting tempo..." until then). If the song you had open is gone, does not
+open, or the settings could not be read, the window says so instead of
+opening the song. Switching songs works the same way: the window keeps
+showing the current song until the next one is complete, with a small
+"Loading..." card when that takes more than a moment. To start without the
+small loading window, run: riffrider.exe --no-splash
 
 
 Getting started

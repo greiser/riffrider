@@ -72,6 +72,7 @@ struct SongEntry {
     // start shows every row's markers at once and reads again only the files that changed)
     long long fileSize = -1;
     long long fileTime = -1;
+    std::string fileHash;   // its SHA-256 (the stem cache key), kept with the stamp
     SongSession session;
 };
 
@@ -150,6 +151,9 @@ public:
     // Every row's markers are known (read in the background, or kept from the last session for unchanged files).
     bool allScanned() const;
     int scannedCount() const;
+    // Marker reads (scans or a verifyAll) still running or queued.
+    bool scansRunning() const { return m_scanRunning > 0 || !m_scanQueue.empty(); }
+    bool scanPending(int i) const;   // row i's markers are being read (queued or running)
     // Read every row's markers again in the background (files changed while the app was closed, stems split or
     // deleted elsewhere); rows change in place only where something differs.
     void verifyAll();
@@ -159,7 +163,8 @@ public:
     void setCurtain(bool on) { m_curtain = on; }
     // Startup: the song to reopen was decoded on a worker thread while the window was being built; the next open()
     // / switchTo() of that path uses this audio instead of decoding it again.
-    void adoptDecoded(const std::string& pathUtf8, const AudioDataPtr& audio);
+    // `analysis`: its beat analysis, started as soon as it was decoded (LoopControls::StartAnalysis): taken over.
+    void adoptDecoded(const std::string& pathUtf8, const AudioDataPtr& audio, std::shared_ptr<void> analysis = nullptr);
     // The current song's row markers (sections, loop, stems) from the live state now, not at the next 2 Hz tick.
     void syncCurrent();
 
@@ -168,6 +173,7 @@ private:
     void notifySoon();
     bool m_notifyPending = false;
     long long m_lastNotifyMs = 0;
+    bool stemsMarker(const SongEntry& e) const;
     bool coverForSwitch(const wxString& title);
     void uncover(bool now);
     void onLeaving();
@@ -205,9 +211,11 @@ private:
     std::string m_savedCurrent;        // the settings' current song at load
     std::string m_adoptedPath;         // adoptDecoded() for a song not in the list yet
     AudioDataPtr m_adopted;
+    std::shared_ptr<void> m_adoptedAnalysis;
     std::string m_lastError;
     std::vector<std::string> m_scanQueue;   // keys waiting for a marker scan (bounded pool, round 13)
     int m_scanRunning = 0;
+    std::vector<std::string> m_scanActive;   // keys being read now
     bool m_saveWanted = false;         // markers changed: written with the next save
     bool m_curtain = true;
 };

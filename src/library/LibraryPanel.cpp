@@ -73,7 +73,14 @@ LibraryPanel::LibraryPanel(wxWindow* parent, SongLibrary* lib)
         e.Skip();
     });
     Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& e) { Refresh(false); e.Skip(); });
-    Bind(wxEVT_SIZE, [this](wxSizeEvent& e) { clampScroll(); Refresh(false); e.Skip(); });
+    // Round 13: the current song stays in view when the list's size changes (the window being laid out at startup: the
+    // scroll for the current row was computed for the list's size before; a later notice used to jump it into view).
+    Bind(wxEVT_SIZE, [this](wxSizeEvent& e) {
+        clampScroll();
+        if (m_followCurrent && m_lib->current() >= 0) ensureVisible(m_lib->current());
+        Refresh(false);
+        e.Skip();
+    });
     m_lib->addListener([this] {
         const int n = int(m_lib->songs().size());
         if (m_cursor >= n) m_cursor = n - 1;
@@ -83,7 +90,7 @@ LibraryPanel::LibraryPanel(wxWindow* parent, SongLibrary* lib)
         const int cur = m_lib->current();
         if (cur >= 0 && (cur != m_lastCurrent || !HasFocus())) m_cursor = cur;
         m_lastCurrent = cur;
-        if (m_lib->current() >= 0) ensureVisible(m_lib->current());
+        if (m_lib->current() >= 0) { ensureVisible(m_lib->current()); m_followCurrent = true; }
         Refresh(false);
     });
 }
@@ -98,6 +105,7 @@ void LibraryPanel::setAutoRail(bool on)
     if (on == m_autoRail) return;
     m_autoRail = on;
     m_scroll = 0;
+    if (m_followCurrent) ensureVisible(m_lib->current());
     InvalidateBestSize();
     SetMinSize(wxSize(FromDIP(collapsed() ? kRailDip : m_widthDip), FromDIP(200)));
     if (onLayoutWanted) onLayoutWanted();
@@ -110,6 +118,7 @@ void LibraryPanel::setCollapsed(bool c, bool persist)
     m_collapsed = c;
     if (!c) m_autoRail = false;
     m_scroll = 0;
+    if (m_followCurrent) ensureVisible(m_lib->current());
     if (persist && !m_holdLayout) if (auto* cfg = wxConfigBase::Get()) { cfg->Write("/layout/songList", !c); cfg->Flush(); }
     InvalidateBestSize();
     SetMinSize(wxSize(FromDIP(collapsed() ? kRailDip : m_widthDip), FromDIP(200)));
@@ -141,6 +150,14 @@ wxRect LibraryPanel::rowRect(int i) const
     return wxRect(0, y, GetClientSize().x - FromDIP(1), rowHeight());
 }
 
+wxRect LibraryPanel::markerRectOf(int i) const
+{
+    const wxRect r = rowRect(i);
+    if (collapsed()) return r;
+    const int textX = FromDIP(36), right = r.GetRight() - FromDIP(12);
+    return wxRect(textX, r.y + FromDIP(27), std::max(0, right - textX), FromDIP(22));
+}
+
 int LibraryPanel::rowAt(const wxPoint& p) const
 {
     if (p.y < headerHeight() || p.y >= GetClientSize().y - footerHeight()) return -1;
@@ -160,6 +177,7 @@ void LibraryPanel::ensureVisible(int i)
 {
     if (i < 0) return;
     const int avail = GetClientSize().y - headerHeight() - footerHeight();
+    if (avail <= 0) return;   // not laid out yet (the size event places it)
     const int top = i * rowHeight(), bottom = top + rowHeight();
     if (top < m_scroll) m_scroll = top;
     else if (bottom > m_scroll + avail) m_scroll = bottom - avail;
@@ -172,6 +190,7 @@ void LibraryPanel::setCursor(int i)
     if (n == 0) { m_cursor = -1; return; }
     m_cursor = std::clamp(i, 0, n - 1);
     ensureVisible(m_cursor);
+    m_followCurrent = m_cursor == m_lib->current();
     Refresh(false);
 }
 
@@ -354,6 +373,7 @@ void LibraryPanel::onMouse(wxMouseEvent& e)
     if (e.GetEventType() == wxEVT_MOUSEWHEEL) {
         m_scroll -= e.GetWheelRotation() * rowHeight() / std::max(1, e.GetWheelDelta()) ;
         clampScroll();
+        m_followCurrent = false;
         Refresh(false);
         return;
     }

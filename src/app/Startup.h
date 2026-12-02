@@ -41,7 +41,10 @@ class MainFrame;
 struct PreDecode {
     std::string path;
     std::shared_future<DecodeResult> result;
-    std::atomic<double> startMs{-1}, endMs{-1};   // MsSinceLaunch
+    std::atomic<double> startMs{-1}, endMs{-1};   // MsSinceLaunch (the decode)
+    std::atomic<double> peaksMs{-1};               // its waveform peaks built (WaveformPeaks::Prepare)
+    // its beat analysis, started on a thread of its own as soon as the decode ended (set before esult is ready)
+    std::shared_ptr<void> analysis;
 };
 // Starts decoding `pathUtf8` now ("" or a missing file: null).
 std::shared_ptr<PreDecode> StartPreDecode(const std::string& pathUtf8);
