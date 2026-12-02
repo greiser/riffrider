@@ -40,6 +40,7 @@
 // that this path only try_locks (silence for one block if it loses the race).
 // renderOffline() always uses the direct path, so renders are unchanged.
 #include "audio/AudioSource.h"
+#include "audio/LowLatencyOutput.h"
 #include "audio/Processors.h"
 
 #include <algorithm>
@@ -74,7 +75,9 @@ public:
     // Opening the device starts the render-ahead thread; closing stops it.
     bool openDevice();
     void closeDevice();
-    bool hasDevice() const { return m_device != nullptr; }
+    bool hasDevice() const { return m_device != nullptr || m_lowOut != nullptr; }
+    // The low-latency output (Windows): its pacing, for the measurement reports. Null with the portable device layer.
+    const LowLatencyOutput* lowLatencyOutput() const { return m_lowOut.get(); }
     std::string deviceName() const { return m_deviceName; }
 
     // Render-ahead thread (see the header comment). openDevice() starts it;
@@ -228,6 +231,7 @@ private:
     void wakeWorker() noexcept;
 
     ma_device* m_device = nullptr;
+    std::unique_ptr<LowLatencyOutput> m_lowOut;     // Windows: preferred over m_device (see LowLatencyOutput.h)
     std::string m_deviceName;
 
     mutable std::mutex m_graphMutex;                  // guards the 3 pointers below + the reader

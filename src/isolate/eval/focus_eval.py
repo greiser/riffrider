@@ -31,7 +31,7 @@ SR = 44100
 SKIP = SR
 MIN_HZ, MAX_HZ = 20.0, 20000.0
 EDGE_OCT = 1.0 / 6.0
-PAN_EDGE = 0.12
+PAN_EDGE = 0.08       # outside the stereo range (round 13 iteration 3), as IsolateFilter.h
 REST_DB = -40.0
 KEEP_FLOOR_DB = -9.0
 
@@ -141,8 +141,8 @@ def band_w(f, lo, hi):
 
 
 def pan_w(p, lo, hi):
-    a = np.ones_like(p) if lo <= -1 else np.clip((p - (lo - 0.5 * PAN_EDGE)) / PAN_EDGE, 0, 1)
-    b = np.ones_like(p) if hi >= 1 else np.clip(((hi + 0.5 * PAN_EDGE) - p) / PAN_EDGE, 0, 1)
+    a = np.ones_like(p) if lo <= -1 else np.clip((p - (lo - PAN_EDGE)) / PAN_EDGE, 0, 1)
+    b = np.ones_like(p) if hi >= 1 else np.clip(((hi + PAN_EDGE) - p) / PAN_EDGE, 0, 1)
     return 0.5 - 0.5 * np.cos(np.pi * np.minimum(a, b))
 
 

@@ -1,0 +1,65 @@
+{
+ "never": {
+  "hashes": {
+   "ours": "c92ed35b9b7cf07f",
+   "ref": "c92ed35b9b7cf07f"
+  },
+  "identical": true
+ },
+ "never-75-loop": {
+  "hashes": {
+   "ours": "3ce3638fcda31116",
+   "ref": "3ce3638fcda31116"
+  },
+  "identical": true
+ },
+ "box-then-off": {
+  "hashes": {
+   "ours": "9901516fe10acfe7",
+   "ref": "9901516fe10acfe7"
+  },
+  "identical": true
+ },
+ "band-300-3k": {
+  "hashes": {
+   "ours": "44f1b1aa1b154b1d",
+   "ref": "44f1b1aa1b154b1d"
+  },
+  "identical": true
+ },
+ "band-80-250-mute": {
+  "hashes": {
+   "ours": "53e89daeb48a7728",
+   "ref": "53e89daeb48a7728"
+  },
+  "identical": true
+ },
+ "band-2k-12k-loop50": {
+  "hashes": {
+   "ours": "8925197de64fa6d6",
+   "ref": "8925197de64fa6d6"
+  },
+  "identical": true
+ },
+ "band-A3-E5": {
+  "hashes": {
+   "ours": "8d7e17b1853a7747",
+   "ref": "8d7e17b1853a7747"
+  },
+  "identical": true
+ },
+ "whole-range": {
+  "hashes": {
+   "ours": "c644a5ce2782923a",
+   "ref": "be09f26927ba96f3"
+  },
+  "identical": false
+ },
+ "stereo-range (changed on purpose)": {
+  "hashes": {
+   "ours": "a0408a53b8305097",
+   "ref": "871729ab5d6d5242"
+  },
+  "identical": false
+ }
+}

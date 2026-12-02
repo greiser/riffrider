@@ -103,7 +103,9 @@ double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double
 // "Keep octaves": the band's copies 1..kOctavesUp octaves up (0..1, the max of them).
 double OctaveWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept;
 double PanWeight(double pan, double lo, double hi) noexcept;                          // 0..1
-inline constexpr double kPanEdge = 0.12;   // soft edge of the stereo window (pan units)
+// Round 13 iteration 3: the stereo range the player sets passes in full; the soft edge (0.08) lies outside it (it was 0.12
+// centered on each edge, which took up to 0.12 of a narrow range: a 0.15-wide range kept little of a centered bass).
+inline constexpr double kPanEdge = 0.08;   // soft edge of the stereo window (pan units), outside the range
 double OutsideGain(double amountDb, bool mute) noexcept;                              // linear
 
 // Radix-2 complex FFT of a fixed size (tables built in the constructor).

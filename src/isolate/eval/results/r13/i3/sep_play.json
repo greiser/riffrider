@@ -1,0 +1,15 @@
+{
+ "captureSeconds": 45.015,
+ "rms": 0.20365609455438155,
+ "zeroRunsAt": [
+  0.001
+ ],
+ "zeroRuns": 1,
+ "log": [
+  "[riffrider] audio: device 'Speakers (Realtek High Definition Audio)' @ 44100 Hz, low-latency shared stream: engine period 441 frames, buffer 1764, kept 441 + 88 frames, top-up 0.0 ms after the period, render-ahead 60 ms",
+  "[riffrider] stems: separation requested: model bs_roformer_sw quality 1 for C:\\dev\\deps\\riffrider\\media\\bradsucks_bad_sign.mp3 -> C:\\dev\\fa-b3\\tmp\\seppl_2fw2rxy1\\cache\\stems\\7f9295b4580a2a53edf6278a2d6aee2d12238a21dcfcc497085f6788b38d187b\\bs_roformer_sw",
+  "[riffrider] stems: stopping the separation (app closing)",
+  "[riffrider] stems: separation stopped",
+  "[riffrider] audio: low-latency output closed (late top-ups 0, margin 88 frames, delay 0.0 ms; least held 88 frames, longest period gap 13.8 ms, latest wake 0.0 ms)"
+ ]
+}

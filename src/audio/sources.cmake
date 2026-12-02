@@ -7,5 +7,7 @@ list(APPEND RM_SOURCES
   src/audio/AudioDecoder.cpp
   src/audio/PlaybackEngine.h
   src/audio/PlaybackEngine.cpp
+  src/audio/LowLatencyOutput.h
+  src/audio/LowLatencyOutput.cpp
   src/audio/miniaudio_impl.c
 )

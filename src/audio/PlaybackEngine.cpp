@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
 
 namespace rm {
@@ -129,7 +130,27 @@ PlaybackEngine::~PlaybackEngine()
 
 bool PlaybackEngine::openDevice()
 {
-    if (m_device) return true;
+    if (m_device || m_lowOut) return true;
+    // Round 13 iteration 3: on Windows the low-latency output (LowLatencyOutput.h): a Focus tuning step reaches the
+    // system mixer at its next pass instead of behind a full client buffer. RIFFRIDER_AUDIO=portable selects the
+    // portable device layer below (comparison, troubleshooting).
+    const char* pick = std::getenv("RIFFRIDER_AUDIO");
+    if (!(pick && std::strcmp(pick, "portable") == 0)) {
+        auto lo = std::make_unique<LowLatencyOutput>();
+        startRenderAhead();
+        if (lo->open(kEngineSampleRate, [](void* u, float* out, uint32_t n) { static_cast<PlaybackEngine*>(u)->renderBlock(out, n); },
+                     this)) {
+            m_lowOut = std::move(lo);
+            m_deviceName = m_lowOut->deviceName();
+            Log("audio: device '%s' @ %d Hz, low-latency shared stream: engine period %u frames, buffer %u, kept %u + %u frames, "
+                "top-up %.1f ms after the period, render-ahead %.0f ms",
+                m_deviceName.c_str(), kEngineSampleRate, m_lowOut->periodFrames(), m_lowOut->bufferFrames(), m_lowOut->periodFrames(),
+                m_lowOut->marginFrames(), m_lowOut->delayMs(), 1000.0 * double(aheadTarget()) / std::max(1, m_sampleRate.load()));
+            return true;
+        }
+        stopRenderAhead();
+        Log("audio: low-latency output not available, using the portable device layer");
+    }
     auto* dev = new ma_device;
     ma_device_config cfg = ma_device_config_init(ma_device_type_playback);
     cfg.playback.format = ma_format_f32;
@@ -169,6 +190,19 @@ bool PlaybackEngine::openDevice()
 
 void PlaybackEngine::closeDevice()
 {
+    if (m_lowOut) {
+        const uint64_t late = m_lowOut->lateCount();
+        const uint32_t margin = m_lowOut->marginFrames();
+        const double delay = m_lowOut->delayMs();
+        const uint32_t minPad = m_lowOut->minPadFrames();
+        const double gap = double(m_lowOut->maxPeriodGapUs()), wake = double(m_lowOut->maxWakeLateUs());
+        m_lowOut->close();          // joins the render thread: no callback runs after this
+        m_lowOut.reset();
+        stopRenderAhead();
+        Log("audio: low-latency output closed (late top-ups %llu, margin %u frames, delay %.1f ms; least held %u frames, longest "
+            "period gap %.1f ms, latest wake %.1f ms)", (unsigned long long)late, margin, delay, minPad, gap / 1000.0, wake / 1000.0);
+        return;
+    }
     if (!m_device) return;
     ma_device_uninit(m_device);     // blocks until the callback has returned
     delete m_device;
@@ -1091,6 +1125,7 @@ std::vector<float> PlaybackEngine::renderOffline(int64_t frames)
     if (m_length.load() <= 0 || frames <= 0) return result;
     const bool hadDevice = m_device != nullptr;
     if (hadDevice) ma_device_stop(m_device);
+    if (m_lowOut) m_lowOut->pause();    // returns once no callback runs
     m_offline = true;                   // render thread idles from here on
     result.reserve(size_t(frames) * kChannels);
     // A render is a fresh "play": it counts in like play() does.
@@ -1137,6 +1172,7 @@ std::vector<float> PlaybackEngine::renderOffline(int64_t frames)
     }
     m_offline = false;
     if (hadDevice) ma_device_start(m_device);
+    if (m_lowOut) m_lowOut->resume();
     return result;
 }
 

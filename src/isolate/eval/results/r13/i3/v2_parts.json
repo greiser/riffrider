@@ -1,0 +1,570 @@
+{
+ "rows": [
+  {
+   "name": "AlbumDB - An Evening To Myself",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 11.58903773248019,
+     "keptDb": -1.2623872344690454,
+     "corrWithStem": 0.9988967283068005
+    },
+    "bass": {
+     "gainDb": -4.452357678328285,
+     "keptDb": -9.487390085142604,
+     "corrWithStem": 0.9978608500174775
+    },
+    "drums": {
+     "gainDb": -9.65663399525532,
+     "keptDb": -15.262307240724526,
+     "corrWithStem": 0.9994378790663571
+    },
+    "vocals": {
+     "gainDb": -6.777979089205308,
+     "keptDb": -11.428068931403942,
+     "corrWithStem": 0.999738397664302
+    },
+    "piano": null,
+    "other": {
+     "gainDb": 10.230592003524642,
+     "keptDb": -29.086226370690518,
+     "corrWithStem": 0.9998685532673712
+    }
+   }
+  },
+  {
+   "name": "AlbumDB - Diva",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 10.093675420799913,
+     "keptDb": -2.4036277117561813,
+     "corrWithStem": 0.998391136884717
+    },
+    "bass": {
+     "gainDb": -2.3459744994371485,
+     "keptDb": -6.614372719782329,
+     "corrWithStem": 0.9986862638835251
+    },
+    "drums": {
+     "gainDb": -8.745184803174613,
+     "keptDb": -16.25840572478332,
+     "corrWithStem": 0.9993125283596204
+    },
+    "vocals": {
+     "gainDb": -4.172667031588644,
+     "keptDb": -9.032426683277667,
+     "corrWithStem": 0.9994260174902495
+    },
+    "piano": null,
+    "other": {
+     "gainDb": -1.6566507595840507,
+     "keptDb": -50.89105141206282,
+     "corrWithStem": 0.99986693321978
+    }
+   }
+  },
+  {
+   "name": "AlbumDB - Extraordinary",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 14.652925471362241,
+     "keptDb": -1.2794310840361813,
+     "corrWithStem": 0.9983754714625246
+    },
+    "bass": {
+     "gainDb": -8.449119306782027,
+     "keptDb": -14.974931491155193,
+     "corrWithStem": 0.999519478218782
+    },
+    "drums": {
+     "gainDb": -7.093474519441838,
+     "keptDb": -12.450727977776705,
+     "corrWithStem": 0.999379816743853
+    },
+    "vocals": {
+     "gainDb": -5.173318281831305,
+     "keptDb": -8.729364298036286,
+     "corrWithStem": 0.9995875939050953
+    },
+    "piano": null,
+    "other": null
+   }
+  },
+  {
+   "name": "AlbumDB - Great British Summer",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 14.705232764747201,
+     "keptDb": -1.88696220835434,
+     "corrWithStem": 0.9988629117729247
+    },
+    "bass": {
+     "gainDb": -5.804745097128512,
+     "keptDb": -10.595583466009336,
+     "corrWithStem": 0.9982932752814636
+    },
+    "drums": {
+     "gainDb": -7.541480777344578,
+     "keptDb": -12.483775512424513,
+     "corrWithStem": 0.9991769543615228
+    },
+    "vocals": {
+     "gainDb": -3.419102753152112,
+     "keptDb": -8.9156948081764,
+     "corrWithStem": 0.998526559237098
+    },
+    "piano": null,
+    "other": null
+   }
+  },
+  {
+   "name": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 10.074225564386435,
+     "keptDb": -1.1848489677326737,
+     "corrWithStem": 0.9990139995229977
+    },
+    "bass": {
+     "gainDb": -7.564256239731802,
+     "keptDb": -14.593796216666888,
+     "corrWithStem": 0.999474412348727
+    },
+    "drums": null,
+    "vocals": {
+     "gainDb": -8.665448133758868,
+     "keptDb": -11.210710119814937,
+     "corrWithStem": 0.9992352126937671
+    },
+    "piano": null,
+    "other": {
+     "gainDb": -3.4340321553553608,
+     "keptDb": -11.857795320343612,
+     "corrWithStem": 0.9991455714866077
+    }
+   }
+  },
+  {
+   "name": "AlbumDB - Karma",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 9.323350922790429,
+     "keptDb": -0.9252650219708437,
+     "corrWithStem": 0.9924945153579131
+    },
+    "bass": {
+     "gainDb": -0.4037461952568817,
+     "keptDb": -4.4183444631354005,
+     "corrWithStem": 0.9958446962021799
+    },
+    "drums": {
+     "gainDb": -8.414014959512354,
+     "keptDb": -18.062265852068453,
+     "corrWithStem": 0.999512775848063
+    },
+    "vocals": {
+     "gainDb": -8.258950683208905,
+     "keptDb": -11.727827530998841,
+     "corrWithStem": 0.9995680797747079
+    },
+    "piano": null,
+    "other": null
+   }
+  },
+  {
+   "name": "AlbumDB - Let The Light In",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 12.997882393115384,
+     "keptDb": -2.1866643261824437,
+     "corrWithStem": 0.9979191614299252
+    },
+    "bass": {
+     "gainDb": -1.5862052813417602,
+     "keptDb": -8.894057360263389,
+     "corrWithStem": 0.9977334916758255
+    },
+    "drums": {
+     "gainDb": -8.65976439532665,
+     "keptDb": -13.561845671161489,
+     "corrWithStem": 0.9995258383286119
+    },
+    "vocals": {
+     "gainDb": -6.901904449633118,
+     "keptDb": -10.731870951752407,
+     "corrWithStem": 0.9996124340592217
+    },
+    "piano": null,
+    "other": {
+     "gainDb": 3.0288667366914614,
+     "keptDb": -18.033241094461744,
+     "corrWithStem": 0.9989791882948144
+    }
+   }
+  },
+  {
+   "name": "AlbumDB - Magistrates",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 14.644179034955144,
+     "keptDb": -1.4373564425676952,
+     "corrWithStem": 0.9990565564096462
+    },
+    "bass": {
+     "gainDb": -3.3172394657957103,
+     "keptDb": -9.322261896287445,
+     "corrWithStem": 0.9995076208036939
+    },
+    "drums": {
+     "gainDb": -10.838696715521532,
+     "keptDb": -15.774444485476735,
+     "corrWithStem": 0.9995505943270354
+    },
+    "vocals": {
+     "gainDb": -6.968858978708472,
+     "keptDb": -11.090736314166561,
+     "corrWithStem": 0.9996499271325692
+    },
+    "piano": {
+     "gainDb": 4.4638101633424165,
+     "keptDb": -21.123205570032795,
+     "corrWithStem": 0.9993565682846492
+    },
+    "other": {
+     "gainDb": 14.166482386763054,
+     "keptDb": -19.089322146995368,
+     "corrWithStem": 0.9997285650590191
+    }
+   }
+  },
+  {
+   "name": "AlbumDB - No More Mr Nice Guy",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 17.39360084613514,
+     "keptDb": -1.3802141231173333,
+     "corrWithStem": 0.9991041882515955
+    },
+    "bass": {
+     "gainDb": -5.0730747543922,
+     "keptDb": -9.947438020430608,
+     "corrWithStem": 0.9991516589541262
+    },
+    "drums": {
+     "gainDb": -7.981165430688259,
+     "keptDb": -12.466685967179867,
+     "corrWithStem": 0.9992503906713118
+    },
+    "vocals": {
+     "gainDb": -7.231715449950256,
+     "keptDb": -12.91453994826317,
+     "corrWithStem": 0.9997603768455634
+    },
+    "piano": null,
+    "other": {
+     "gainDb": 18.238999194959817,
+     "keptDb": -23.736464415492165,
+     "corrWithStem": 0.9992496736240134
+    }
+   }
+  },
+  {
+   "name": "AlbumDB - Take On The Seas",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 14.935332642325577,
+     "keptDb": -0.5609078475945973,
+     "corrWithStem": 0.999362674128361
+    },
+    "bass": {
+     "gainDb": -7.3192760268407575,
+     "keptDb": -12.925573350704854,
+     "corrWithStem": 0.999184704527494
+    },
+    "drums": {
+     "gainDb": -15.372827601651327,
+     "keptDb": -19.96252593663853,
+     "corrWithStem": 0.9994336569945867
+    },
+    "vocals": {
+     "gainDb": -6.745459631258189,
+     "keptDb": -11.500913852524421,
+     "corrWithStem": 0.9994015030844362
+    },
+    "piano": null,
+    "other": {
+     "gainDb": 1.5510510342325503,
+     "keptDb": -41.55846104405322,
+     "corrWithStem": 0.9997921027129485
+    }
+   }
+  },
+  {
+   "name": "MedleyDB - Liz Nelson - Rainfall",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 12.160695050906007,
+     "keptDb": -0.1560224590041029,
+     "corrWithStem": 0.999647505292226
+    },
+    "bass": null,
+    "drums": null,
+    "vocals": {
+     "gainDb": -13.82740773799997,
+     "keptDb": -14.018943484844566,
+     "corrWithStem": 0.9993494773685727
+    },
+    "piano": null,
+    "other": null
+   }
+  },
+  {
+   "name": "Surplus Stems - Harkee",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 9.866235687128537,
+     "keptDb": -0.1609956805936891,
+     "corrWithStem": 0.9997812711394101
+    },
+    "bass": null,
+    "drums": {
+     "gainDb": -14.516593122276674,
+     "keptDb": -15.024703810777476,
+     "corrWithStem": 0.9992230079755322
+    },
+    "vocals": null,
+    "piano": null,
+    "other": null
+   }
+  },
+  {
+   "name": "Surplus Stems - Lunar Yank",
+   "set": "guitar",
+   "stem": "guitar",
+   "kind": "guitar",
+   "parts": {
+    "guitar": {
+     "gainDb": 8.186010403052478,
+     "keptDb": -0.1798009596573477,
+     "corrWithStem": 0.9997167863166094
+    },
+    "bass": null,
+    "drums": {
+     "gainDb": -13.745777036347263,
+     "keptDb": -14.600699777370828,
+     "corrWithStem": 0.9986197104887861
+    },
+    "vocals": null,
+    "piano": null,
+    "other": null
+   }
+  },
+  {
+   "name": "Buitraker - Revo X",
+   "set": "musdb20",
+   "stem": "bass",
+   "kind": "bass",
+   "parts": {
+    "guitar": {
+     "gainDb": -2.22005736369392,
+     "keptDb": -8.895090209602381,
+     "corrWithStem": 0.9994825745276354
+    },
+    "bass": {
+     "gainDb": 12.403171004872108,
+     "keptDb": -1.1962273481521262,
+     "corrWithStem": 0.9991224289969132
+    },
+    "drums": {
+     "gainDb": -6.097530826346322,
+     "keptDb": -9.853246836559258,
+     "corrWithStem": 0.9996899067891019
+    },
+    "vocals": {
+     "gainDb": -15.459731562303709,
+     "keptDb": -24.03012234065671,
+     "corrWithStem": 0.9994463539599308
+    },
+    "piano": null,
+    "other": {
+     "gainDb": -13.30625043576866,
+     "keptDb": -24.751788267069838,
+     "corrWithStem": 0.9996628983974617
+    }
+   }
+  },
+  {
+   "name": "Angels In Amplifiers - I'm Alright",
+   "set": "musdb20",
+   "stem": "vocals",
+   "kind": "vocals",
+   "parts": {
+    "guitar": {
+     "gainDb": -11.406748277800126,
+     "keptDb": -17.082440938712242,
+     "corrWithStem": 0.998873659951196
+    },
+    "bass": {
+     "gainDb": -17.014308687597158,
+     "keptDb": -24.807956248261416,
+     "corrWithStem": 0.9981289741385958
+    },
+    "drums": {
+     "gainDb": -15.698591584052894,
+     "keptDb": -22.090166104935296,
+     "corrWithStem": 0.9990670572403657
+    },
+    "vocals": {
+     "gainDb": 14.150959786708064,
+     "keptDb": -0.23675596680722136,
+     "corrWithStem": 0.9997785308152626
+    },
+    "piano": {
+     "gainDb": -10.557151968113532,
+     "keptDb": -18.26432367306138,
+     "corrWithStem": 0.9995119861530682
+    },
+    "other": null
+   }
+  },
+  {
+   "name": "BKS - Bulldozer",
+   "set": "musdb20",
+   "stem": "drums",
+   "kind": "drums",
+   "parts": {
+    "guitar": {
+     "gainDb": -9.26614069263198,
+     "keptDb": -15.025664904070783,
+     "corrWithStem": 0.9994870599369805
+    },
+    "bass": {
+     "gainDb": -6.582073151562806,
+     "keptDb": -13.898596271737606,
+     "corrWithStem": 0.9992257489735992
+    },
+    "drums": {
+     "gainDb": 13.219331968869051,
+     "keptDb": -0.4999635930847393,
+     "corrWithStem": 0.9994979242517099
+    },
+    "vocals": {
+     "gainDb": -15.264172255417293,
+     "keptDb": -20.304586839584367,
+     "corrWithStem": 0.9995359779886918
+    },
+    "piano": {
+     "gainDb": -11.430066340064641,
+     "keptDb": -30.436375290834633,
+     "corrWithStem": 0.999137215196269
+    },
+    "other": null
+   }
+  },
+  {
+   "name": "Carlos Gonzalez - A Place For Us",
+   "set": "musdb20",
+   "stem": "other",
+   "kind": "keys",
+   "parts": {
+    "guitar": {
+     "gainDb": 8.255496978126136,
+     "keptDb": -5.78642233475002,
+     "corrWithStem": 0.9978740026883975
+    },
+    "bass": {
+     "gainDb": -5.642627606045069,
+     "keptDb": -26.046582307180714,
+     "corrWithStem": 0.9973259702018789
+    },
+    "drums": {
+     "gainDb": -8.1029279985635,
+     "keptDb": -14.389544936164489,
+     "corrWithStem": 0.9990128461526984
+    },
+    "vocals": {
+     "gainDb": -6.332047066075022,
+     "keptDb": -8.581365667815192,
+     "corrWithStem": 0.9994418969320217
+    },
+    "piano": {
+     "gainDb": 7.774904401711872,
+     "keptDb": -9.359390546323707,
+     "corrWithStem": 0.9981994230923481
+    },
+    "other": {
+     "gainDb": 10.859811564301944,
+     "keptDb": -8.660907684626194,
+     "corrWithStem": 0.9986592903189327
+    }
+   }
+  }
+ ],
+ "narrow": [
+  {
+   "name": "AlbumDB - An Evening To Myself",
+   "inBandChangeDb": -0.0003196223116471342,
+   "outOfBandChangeDb": -38.96229123332259
+  },
+  {
+   "name": "AlbumDB - Diva",
+   "inBandChangeDb": -6.442782769938509e-05,
+   "outOfBandChangeDb": -36.27698675689507
+  },
+  {
+   "name": "AlbumDB - Extraordinary",
+   "inBandChangeDb": -0.00035020225925762885,
+   "outOfBandChangeDb": -34.33859651633866
+  },
+  {
+   "name": "AlbumDB - Great British Summer",
+   "inBandChangeDb": -0.0004188526510928351,
+   "outOfBandChangeDb": -34.54463419299621
+  },
+  {
+   "name": "AlbumDB - It Aint Easy (To Mend A Heart)",
+   "inBandChangeDb": -0.0007635503273571687,
+   "outOfBandChangeDb": -41.42392895909783
+  },
+  {
+   "name": "AlbumDB - Karma",
+   "inBandChangeDb": -0.0014040709028710597,
+   "outOfBandChangeDb": -39.498534227660286
+  }
+ ]
+}

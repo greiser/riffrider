@@ -1,0 +1,178 @@
+{
+ "summary": {
+  "inputToSetMedMs": 1.9705,
+  "setToCallbackMedMs": 7.72445,
+  "callbackToOnsetMedMs": 12.149000000001186,
+  "mode": "keys",
+  "events": 16,
+  "measured": 16,
+  "onsetMedianMs": 23.654900000000225,
+  "onsetMaxMs": 27.57690000000025,
+  "midMedianMs": 28.654900000000225,
+  "midMaxMs": 32.57690000000025,
+  "centersAfter": [
+   1989.9749,
+   994.9874,
+   1989.9749,
+   994.9874,
+   1989.9749,
+   994.9874,
+   1989.9749,
+   994.9874,
+   1989.9749,
+   994.9874,
+   1989.9749,
+   994.9874,
+   1989.9749,
+   994.9874,
+   1989.9749,
+   994.9874
+  ]
+ },
+ "events": [
+  {
+   "onsetMs": 20.841700000000145,
+   "midMs": 25.841700000000145,
+   "preDb": -13.468114714997451,
+   "postDb": -53.46791893695409,
+   "inputToSetMs": 2.7879,
+   "setToCallbackMs": 3.1759,
+   "callbackToOnsetMs": 14.877900000000146
+  },
+  {
+   "onsetMs": 16.590399999999477,
+   "midMs": 21.590399999999477,
+   "preDb": -53.467921226977104,
+   "postDb": -13.468093000927063,
+   "inputToSetMs": 0.6007,
+   "setToCallbackMs": 5.4838,
+   "callbackToOnsetMs": 10.505899999999476
+  },
+  {
+   "onsetMs": 27.44730000000004,
+   "midMs": 32.44730000000004,
+   "preDb": -13.468116030922763,
+   "postDb": -53.46792160522571,
+   "inputToSetMs": 2.0982,
+   "setToCallbackMs": 10.0381,
+   "callbackToOnsetMs": 15.31100000000004
+  },
+  {
+   "onsetMs": 27.57690000000025,
+   "midMs": 32.57690000000025,
+   "preDb": -53.46792202672819,
+   "postDb": -13.468109589229107,
+   "inputToSetMs": 7.962,
+   "setToCallbackMs": 9.6988,
+   "callbackToOnsetMs": 9.916100000000252
+  },
+  {
+   "onsetMs": 18.5487999999998,
+   "midMs": 23.5487999999998,
+   "preDb": -13.468043635042232,
+   "postDb": -53.46792776946522,
+   "inputToSetMs": 1.6473,
+   "setToCallbackMs": 2.0006,
+   "callbackToOnsetMs": 14.900899999999801
+  },
+  {
+   "onsetMs": 18.36419999999862,
+   "midMs": 23.36419999999862,
+   "preDb": -53.467912723657726,
+   "postDb": -13.46801275388897,
+   "inputToSetMs": 1.6645,
+   "setToCallbackMs": 7.7762,
+   "callbackToOnsetMs": 8.923499999998619
+  },
+  {
+   "onsetMs": 26.044600000000173,
+   "midMs": 31.044600000000173,
+   "preDb": -13.468041328731768,
+   "postDb": -53.467912571271235,
+   "inputToSetMs": 1.7769,
+   "setToCallbackMs": 9.2292,
+   "callbackToOnsetMs": 15.038500000000173
+  },
+  {
+   "onsetMs": 16.31560000000036,
+   "midMs": 21.31560000000036,
+   "preDb": -53.46791462008204,
+   "postDb": -13.468043496529882,
+   "inputToSetMs": 0.5052,
+   "setToCallbackMs": 6.5512,
+   "callbackToOnsetMs": 9.259200000000359
+  },
+  {
+   "onsetMs": 23.203399999999874,
+   "midMs": 28.203399999999874,
+   "preDb": -13.468042680044864,
+   "postDb": -53.46792433621431,
+   "inputToSetMs": 0.8299,
+   "setToCallbackMs": 7.6727,
+   "callbackToOnsetMs": 14.700799999999875
+  },
+  {
+   "onsetMs": 14.606699999999364,
+   "midMs": 19.606699999999364,
+   "preDb": -53.46792421499548,
+   "postDb": -13.46809676562729,
+   "inputToSetMs": 1.9256,
+   "setToCallbackMs": 3.4971,
+   "callbackToOnsetMs": 9.183999999999365
+  },
+  {
+   "onsetMs": 25.82719999999881,
+   "midMs": 30.82719999999881,
+   "preDb": -13.468115409942202,
+   "postDb": -53.467922796965034,
+   "inputToSetMs": 2.0154,
+   "setToCallbackMs": 9.002,
+   "callbackToOnsetMs": 14.80979999999881
+  },
+  {
+   "onsetMs": 15.109899999997651,
+   "midMs": 20.10989999999765,
+   "preDb": -53.46791403404251,
+   "postDb": -13.468091946336106,
+   "inputToSetMs": 0.6334,
+   "setToCallbackMs": 4.7786,
+   "callbackToOnsetMs": 9.697899999997652
+  },
+  {
+   "onsetMs": 26.247400000002017,
+   "midMs": 31.247400000002017,
+   "preDb": -13.468116042072216,
+   "postDb": -53.46791683855314,
+   "inputToSetMs": 2.6507,
+   "setToCallbackMs": 8.8823,
+   "callbackToOnsetMs": 14.714400000002017
+  },
+  {
+   "onsetMs": 24.106400000000576,
+   "midMs": 29.106400000000576,
+   "preDb": -53.467934062672384,
+   "postDb": -13.468074409204984,
+   "inputToSetMs": 3.9456,
+   "setToCallbackMs": 10.406,
+   "callbackToOnsetMs": 9.754800000000577
+  },
+  {
+   "onsetMs": 25.541000000002896,
+   "midMs": 30.541000000002896,
+   "preDb": -13.468043035088048,
+   "postDb": -53.46792539578642,
+   "inputToSetMs": 4.7938,
+   "setToCallbackMs": 6.9551,
+   "callbackToOnsetMs": 13.792100000002895
+  },
+  {
+   "onsetMs": 26.150299999999334,
+   "midMs": 31.150299999999334,
+   "preDb": -53.46791641440008,
+   "postDb": -13.468012605980007,
+   "inputToSetMs": 7.147,
+   "setToCallbackMs": 9.4648,
+   "callbackToOnsetMs": 9.538499999999335
+  }
+ ]
+}

@@ -149,3 +149,74 @@ V1 (verifier's set) 10 of 25 heard boxes at >= 70 % of the oracle's gain (bar 18
 Self-tests on the default song without stems (isolate 39/39 incl. the new output-stage check, loop 97/97, edit, wave,
 count-in 0 failures) and with stems (the same plus stems 11/11); on 1235.mp3 only the known loop failure ("both count-ins
 one beat apart", the same on 451666d). ctest 4/4, library_check 29/29, focus_check 48/48, check-american and check-names pass.
+
+# Iteration 3: a tuning step heard at the mixer's next pass, a stereo range that passes in full (files in `i3/`)
+
+All runs: private settings, private cache, `--exit-after`. Stems: the eval excerpts' cache from `focus_cache.py` (the app's
+own `--stems-separate` wrote byte-identical stems for musdb "BKS - Too Much", 6 of 6 files); the default test song separated
+by the app into a private cache (906 s).
+
+## Responsiveness (F2 / V1 latency)
+
+The verifier's `lat_ours.py` (1 kHz tone, box on it, real Ctrl+wheel / Ctrl+Arrow octave steps by SendInput, WASAPI
+loopback on the QPC clock, 16 events per run; onset = 10 %, midpoint = 50 % of the level change in dB). One change to the
+harness copy: after bringing the window to the front it clicks the title bar, because the Alt tap it uses to take the
+foreground sometimes left the menu bar in menu mode, which swallowed every wheel notch (0 of 16 measured; the same with the
+old device layer). `i3/latency/`:
+
+| run | wheel onset / midpoint (max onset) | keys onset / midpoint (max onset) |
+|---|---|---|
+| quiet 1 | 14.6 / 19.6 ms (20.2) | 19.9 / 24.9 ms (26.9) |
+| quiet 2 | 11.6 / 16.6 ms (18.8) | 21.2 / 26.2 ms (29.9) |
+| quiet 3 | 10.3 / 15.3 ms (17.4) | (input lost: 1 of 16 measured) |
+| under load 1 (the V0 script rendering with the app meanwhile) | 19.7 / 24.7 ms (27.1) | 9.0 / 14.0 ms (19.9) |
+| under load 2 | 12.3 / 17.3 ms (21.5) | 9.6 / 14.6 ms (16.7) |
+| final build (the commit), quiet 1 / 2 | 10.0 / 15.0 ms (16.1), 21.0 / 26.0 ms (29.5) | 23.7 / 28.7 ms (27.6), 21.0 / 26.0 ms (31.4) |
+| same build, old device layer (`RIFFRIDER_AUDIO=portable`) | 33.0 / 37.7 and 40.9 / 44.6 ms | - |
+
+Split (medians): input to the filter 1.0-3.2 ms, to the callback that plays it 4.1-7.3 ms, callback to loopback 1.7-12.2 ms
+(was 20-42 ms; the loopback tool's own clock offset moves between two levels about one 10 ms period apart from run to run).
+The output never ran dry in these runs (log: late top-ups 0, the buffer held at least the 2 ms margin). A loopback capture
+of 45 s of the looping song with a box on while a separation ran: no dropout (`sep_play.json`). Pacing trials
+(`pace_trials.md`): a 2 ms wait before each top-up gained about 2 ms but dropped out twice in six runs under load (a timer
+wake 10 ms late); a 5 ms margin cost 5-8 ms. The 30 ms bar is met by the median onset and midpoint of every complete run
+(onset 9-24 ms, midpoint 14-29 ms); single steps reached 31 ms onset / 36 ms midpoint (the old device layer: medians 33-41 ms).
+
+## The stereo range passes in full (V0)
+
+`v0_ours.json`: the 8 V0 targets with the boxes and the reference practice app's stored measurements (`bar\v0_results.json`,
+unchanged), our side measured through the app's own mask: **7 of 8** within 1 dB of the reference's gain or better and
+within 2 dB of its kept or better (was 5 of 8): bass 1 +9.46 / -5.63 dB (reference +9.39 / -4.35), bass 2 +10.73 / -5.35
+(+6.36 / -4.38); guitar 1 still keeps 2.3 dB less (-6.24 vs -3.91; +14.11 vs +4.20 dB gain). Mean gain +12.02 vs +6.61 dB.
+Actions to tune in: 1 drag vs 4-5 controls.
+
+## V1 (the verifier's iteration-2 set of 25 targets, re-measured)
+
+`v1_verifier_set.json`: the heard (0.65 / 0.85) box reaches 70 % of the oracle's gain with kept >= -9 dB on **8 of 25**
+(iteration 2: 10 of 25; bar 18): Magistrates (guitar) and James Elder (vocals) dropped below 70 % because the stereo edge
+outside the range lets the oracle's narrow ranges keep more, so the oracle's gain rose (16.1 -> 17.2 dB, 9.2 -> 10.9 dB).
+The heard boxes' own numbers moved by -1.3 .. +0.2 dB gain and +0.2 .. +2.0 dB kept. **V1 still fails**: on most failing
+targets the heard rule's box lies in a region where the target does not stand out (e.g. Harkee: heard 106-411 Hz +0.6 dB,
+oracle 679-1358 Hz +12.0 dB), which no mask change answers without guessing where the sound is.
+
+## Listening through a part (V2, unchanged path, re-measured)
+
+`v2_parts.json`: guitar part on the 13 guitar excerpts, whole range: **+12.36 dB, kept -1.15 dB**, 13 of 13 at >= +8 / -6;
+74 of 74 parts correlate > 0.99 with the app's stem (min 0.9925); a box narrows the part (in band 0.00 dB, out of band
+-34 .. -41 dB).
+
+## Renders (regression)
+
+`ident_nostems.json`, `ident_stems.json`: a fresh 451666d build vs this build, the same private caches (stems: both
+`--stems-wait`): Focus never opened, at 75 % in a loop, a box then off, four full-width bands (one muted): **identical, 7 of
+7 without stems and 7 of 7 with stems**. Different, as intended: the whole-range box (plays the untouched song, round 13)
+and a box with a stereo range (the edge moved outside the range).
+
+## Regression
+
+Self-tests on the default song without stems (isolate 39/39, loop 97/97, edit, wave, count-in 0 failures) and with stems
+(the same plus stems 11/11); on 1235.mp3 only the known loop failure ("both count-ins one beat apart"). Click checks
+(`drag_check.py` on the paced callbacks, 7 kinds incl. part switches): 0 clicks. `--rt-bench` (3 x 20 s): box with pan,
+octaves and fuller max 4.5 ms, a part at 75 % max 1.7 ms, during a separation max 2.3 ms per 10 ms callback; 0 over budget.
+ctest 4/4, library_check 29/29, focus_check 48/48, check-american and check-names pass. 15 Focus states at 1600 x 900 and
+1280 x 720: no clipping or overlap.

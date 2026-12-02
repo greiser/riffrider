@@ -127,6 +127,8 @@ Getting started
   "Step back" (or Backspace) returns to your box before the last change (a
   quick run of wheel or key steps counts as one change); "Whole sound" lets
   everything through again.
+  Across the box's stereo range everything plays at full level right up to
+  its top and bottom edges; the sound fades out just beyond them.
   A box keeps everything in its range, so other instruments playing the same
   notes in the same place stay in. With the song's stems you can choose what
   the box listens to: "Listen through" offers the Mix and every part the
@@ -188,8 +190,8 @@ Known limitations in this beta:
   a separated part helps there, and that part is only as clean as the
   separation: a little of the rest of the song can remain in it.
 - What you change in Tune in (the box, by mouse, wheel, keys or typing) is
-  heard almost at once: on our test laptop about 45-50 ms after the wheel
-  notch, most of it the sound card's own buffer. Changing the speed, the
+  heard almost at once: on our test laptop about 10-30 ms after the wheel
+  notch or key press. Changing the speed, the
   pitch or the part you listen through still takes a moment (about 0.2 s):
   the playback path keeps a short buffer so it never stutters.
 

@@ -661,6 +661,8 @@ void MainFrame::onTimer(wxTimerEvent&)
     if (m_stems->phase() == StemsPanel::Phase::Separating) {
         // round 12 iteration 3: rounded as the Isolate card rounds it (it truncated: 16 % next to the card's 17 %)
         badge = wxString::Format("%d%%", int(std::lround(m_stems->separationProgress() * 100.0)));
+        // round 13 iteration 3: while the model is prepared the Focus card shows no percent; neither does the badge
+        if (m_stems->separationStage().rfind("Preparing", 0) == 0) badge = wxString::FromUTF8("\xE2\x80\xA6");
         badgeColor = ui::pal::loop;
     } else if (m_stems->phase() == StemsPanel::Phase::Ready && m_stems->mixer()) {
         badge = wxString::Format("%d", m_stems->mixer()->stemCount());

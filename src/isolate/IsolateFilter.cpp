@@ -69,8 +69,8 @@ double OctaveWeight(double hz, double lowHz, double highHz, double edgeOct) noex
 
 double PanWeight(double pan, double lo, double hi) noexcept
 {
-    const double a = lo <= -1.0 ? 1.0 : std::clamp((pan - (lo - 0.5 * kPanEdge)) / kPanEdge, 0.0, 1.0);
-    const double b = hi >= 1.0 ? 1.0 : std::clamp(((hi + 0.5 * kPanEdge) - pan) / kPanEdge, 0.0, 1.0);
+    const double a = lo <= -1.0 ? 1.0 : std::clamp((pan - (lo - kPanEdge)) / kPanEdge, 0.0, 1.0);
+    const double b = hi >= 1.0 ? 1.0 : std::clamp(((hi + kPanEdge) - pan) / kPanEdge, 0.0, 1.0);
     const double w = std::min(a, b);
     return 0.5 - 0.5 * std::cos(kPi * w);
 }
