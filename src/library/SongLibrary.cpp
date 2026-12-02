@@ -313,7 +313,7 @@ void SongLibrary::onLeaving()
     s.selA = w->hasSelection() ? w->selectionStart() : 0;
     s.selB = w->hasSelection() ? w->selectionEnd() : 0;
     if (SpeedControl* sc = pp->speedControl()) { s.speed = sc->speed(); s.pitch = sc->pitch(); }
-    if (auto* iso = pp->isolate()) { s.iso = iso->params(); s.isoGuiding = iso->guiding(); }
+    if (auto* iso = pp->isolate()) { s.iso = iso->params(); s.isoFresh = iso->fresh(); }
     s.isoShown = pp->isolateShown();
     SongAnalysis a;
     if (lc->analysisForReuse(a)) { s.analysis = std::move(a); s.hasAnalysis = true; s.runningAnalysis.reset(); }
@@ -407,7 +407,7 @@ void SongLibrary::restore(SongEntry& e)
         p.on = s.isoShown && s.iso.on;
         iso->setParams(p, false);
         if (s.isoShown != pp->isolateShown()) pp->showIsolate(s.isoShown);
-        iso->setGuiding(s.isoGuiding);
+        iso->setFresh(s.isoFresh);
     }
     auto& eng = AppContext::Get().engine();
     const int64_t len = eng.length();

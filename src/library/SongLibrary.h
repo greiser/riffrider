@@ -50,7 +50,7 @@ struct SongSession {
     int64_t selA = 0, selB = 0;
     double speed = 1.0, pitch = 0.0;
     isolate::Params iso;
-    bool isoShown = false, isoGuiding = true;
+    bool isoShown = false, isoFresh = true;   // round 13: isoFresh = the whole sound, nothing tuned yet
     bool hasAnalysis = false;
     std::shared_ptr<void> runningAnalysis;   // its beat analysis, still running when the song was left
     SongAnalysis analysis;

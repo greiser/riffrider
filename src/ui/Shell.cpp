@@ -687,7 +687,7 @@ const std::vector<Group>& Groups()
                   {"1 - 9", "Loop section 1 - 9"},
                   {"C / T", "Count-in / auto speed-up"}}},
         {"Guitar & stems", {{"G", "Guitar only \xE2\x86\x92 Play along \xE2\x86\x92 Full mix"},
-                            {"I", "Isolate solo: keep a frequency band"},
+                            {"I", "Tune in: hear one box of the sound"},
                             {"Z", "Zoom the view to the loop"},
                             {"Shift+, / Shift+.", "Retune a semitone (alternate tunings)"},
                             {"Ctrl+click S", "Solo one stem exclusively"},

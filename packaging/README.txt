@@ -3,7 +3,7 @@ RiffRider - beta
 
 RiffRider helps guitar players learn songs by ear: load a song, zoom into the
 waveform, loop any passage exactly, slow it down without changing the pitch,
-isolate the guitar, and split the song into stems (guitar, vocals, drums,
+tune into any sound in the mix, and split the song into stems (guitar, vocals, drums,
 bass, piano/keys, other).
 
 Thank you for testing it. This is a pre-release build; expect rough edges.
@@ -88,81 +88,71 @@ Getting started
   overwrites them. Nothing is detected until you ask. To delete sections,
   select one and click "Remove" (or press Del), or click "Clear all" above
   the Sections list.
-- "Isolate solo" turns down everything outside a region so a guitar solo
-  stands out. Its map shows the loop by frequency (left to right) and stereo
-  position (top = left, bottom = right).
-  When the song has been split into stems (the Stems tab, once), opening
-  Isolate plays the whole guitar from its separated stem: press Play and you
-  hear the guitar with the rest of the band turned down ("Rest" sets how
-  far). Nothing needs clicking first. The map then shows the separated
-  guitar itself. Drag a box on it to narrow the guitar to the frequencies
-  and the part of the stereo image you choose; the readout says how much of
-  the separated guitar your box keeps, measured on the stem through your
-  box (it says "measuring..." for a moment while you drag). "Step back" in
-  the panel's status card (or Backspace) returns to the box before, and from
-  your first box to the whole guitar. A drag that starts on the top
-  or bottom row of the full map moves only that edge up or down, even if
-  you also move sideways, and stops before the box would lose most of the
-  guitar; to draw a box that reaches the top or bottom, start it inside the
-  map and drag towards the edge. With the whole guitar on, "Hear removed"
-  plays the band without the separated guitar, and the panel says so.
-  Without the stems the map shows the built-in analysis's idea of where the
-  guitar is in amber and puts box 1, a suggestion from the mix, on as soon as
-  the map is ready ("Box 1 is on"). Box 1 is a box over the guitar's whole
-  register (its low edge between about 100 and 400 Hz, its top between 1.5
-  and 5 kHz), the one whose guess the app can stand behind best (see the
-  range below), so it lifts the guitar only a few dB, and on some songs not
-  at all. A box then keeps everything in its range, the band too. The
-  panel's status card says so ("Now a guess from the mix") and that a clean
-  guitar needs the stems separated, with one
-  button, "Separate stems": it splits the song right there (or, the first
-  time, opens the Stems tab, where the model is downloaded once), and when it
-  is done Isolate switches to the whole guitar from its stem by itself, your
-  loop kept. While it splits, the same place shows the progress and the time
-  left, for example "Separating stems 42%" and "about 6 min left" ("estimating..."
-  for the first few percent; the time left is measured from how fast this
-  split goes, so it settles after a minute or two). The song keeps playing
-  and looping meanwhile. "Cancel" beside it stops the split: nothing is kept,
-  and the panel offers "Separate stems" again.
-  You can also drag a box on the map; you hear it live while dragging (while
-  box 1 is still the app's suggestion, any drag draws your own box, even one
-  that starts on box 1's edge; once you pick box 1 by its number, its edges
-  can be dragged). For
-  box 1 and for a box you draw, the readout gives a RANGE, for example "Lifts
-  the guitar over the rest by about +3 to +11 dB": how much louder the guitar
-  gets against the rest of the band than in the plain song. It is a guess
-  from the mix, so it is a range, not one number. It was set on 29 pieces of
-  10 songs and then checked on 13 other excerpts (10 of them other parts of
-  those same songs, 3 from other songs). Boxes over the guitar's whole
-  register (like box 1, and like most boxes players draw) get a range set
-  for them, a little higher at the top, because the guitar is often louder
-  there than the guess says. In that check: box 1 held the true value on
-  13 of the 13 excerpts and 27 of the 29 pieces; the boxes players
-  drew in an earlier test on 13 of 13; boxes drawn at random on about
-  97 in 100. A typical range is about 10 dB from end to end. Where the
-  range would be wider than 14 dB the readout says the mix does not allow a
-  useful guess and shows no number. The range is for the default settings
-  (Rest -40 dB, Fuller tone and Overtones off).
-  If you widen box 1 (or a box you picked or drew) a lot, the map says so at
-  once; "Step back" (or Backspace) returns to that box, "Keep wider" keeps
-  your wider box.
-- Everything else is in "Refine" (the button next to "ISOLATE SOLO";
-  closed at first, and the app remembers whether you left it open), under
-  three headings:
-  SHAPE THE BOX: "Fit the band to the solo" picks a band from the current
-  loop; "Lowest to highest note" and "Only the played notes" (after a fit)
-  put the band on the notes the guitar plays; the presets "Solo range",
-  "Chord range", "Bass range", "Vocal range"; the Low / High fields in Hz
-  and "Snap edges to notes".
-  SOUND: "Rest of the band" (how quiet everything outside the box is) and
-  "Mute it"; "Fuller tone: add an octave around the box"; "Overtones: add
-  the notes' overtones"; "Narrow by left / right position"; and, with the
-  stems, "Guitar from its separated stem".
-  LISTEN AND VIEW: "Hear what the box removes", "Mark louder sounds" (what
-  is louder in this loop than in the rest of the song), "Bigger map",
-  "Isolate on" (off: the untouched song, to compare) and Map / Spectrum.
-  In a short window (1280x720) the open Refine group takes the waveform's
-  place until you close it.
+- "Tune in" (the button at the right of the tool row, or I) lets you hear
+  one sound out of the mix: a bass line, a keyboard voicing, a vocal
+  harmony, a hi-hat pattern, a second guitar, anything. Its map shows the
+  loop's sound (or, without a loop, the highlighted part or the whole song)
+  by frequency, low to high from left to right, and stereo position, left
+  at the top and right at the bottom; brighter is louder. The map only
+  shows the sound: it does not guess where any instrument is, and Tune in
+  never picks a range for you. When you open it, everything plays as
+  before ("Whole sound: 20 Hz - 20 kHz").
+  Tune into a sound the way you would turn a radio dial, while the loop
+  plays:
+  * Drag a box on the map around where you think the sound is. A flat drag
+    (left to right only) takes the whole stereo width.
+  * Drag inside the box to move it: its center sweeps through the
+    frequencies and across the stereo field, and you hear it as you go.
+    Drag an edge or a corner to make it wider or narrower. A click beside
+    the box moves the box there; a double-click lets the whole sound
+    through again.
+  * The mouse wheel over the map moves the box a semitone (Shift: 5 cents,
+    Ctrl: an octave); Alt + wheel makes it wider or narrower. Over the
+    L / C / R labels the wheel moves the box left or right in the stereo
+    field (Alt: wider or narrower there).
+  * With the map clicked (it has the keyboard): Left / Right move the box a
+    semitone (Shift 5 cents, Ctrl an octave), Alt + Left / Right or - / +
+    make it narrower or wider, Up / Down move it in the stereo field,
+    PageUp / PageDown widen or narrow it there, Backspace steps back, Home
+    lets the whole sound through.
+  * Or type the box: Low and High take Hz ("440", "1.2k") or notes ("A4",
+    "C#3", "A4+20c"); Left and Right take stereo positions ("L40", "C",
+    "R20"). Up / Down in a field step it.
+  * Hold the right mouse button on the map to hear only the small spot
+    under the pointer; let go to hear your box again.
+  Above the map the readout gives the box's center (Hz and note), its width
+  (semitones and Hz) and its stereo position and width, and, under it, the
+  frequency, note and stereo position under the pointer. "Rest" sets how
+  loud everything outside the box stays (0 to -60 dB), "Mute" silences it.
+  "Step back" (or Backspace) returns to your box before the last change (a
+  quick run of wheel or key steps counts as one change); "Whole sound" lets
+  everything through again.
+  A box keeps everything in its range, so other instruments playing the same
+  notes in the same place stay in. With the song's stems you can choose what
+  the box listens to: "Listen through" offers the Mix and every part the
+  split found (Guitar, Bass, Drums, Vocals, Piano, Other). Choose one and the
+  box narrows that part only, the map shows that part, and the rest of the
+  song stays down by "Rest". Nothing switches by itself: the box listens to
+  the mix until you choose a part.
+  Without the stems the panel offers "Separate stems" (to hear one part by
+  itself). A click starts the split right there (or, if the song is still
+  being read, as soon as it is; the first time, the Stems tab opens, where
+  the model is downloaded once); a click that cannot start says why. While
+  it splits, the same place shows the progress and the time left, for
+  example "Separating stems 42% · about 6 min left" ("estimating..." for the
+  first few percent). The song keeps playing and looping meanwhile.
+  "Cancel" stops the split and keeps nothing. When the split is done the
+  parts appear under "Listen through" and a short note says so; what you
+  hear does not change until you choose a part.
+- "Refine" (next to "TUNE IN"; closed at first, and the app remembers
+  whether you left it open) holds the extras: "Snap edges to notes" (off at
+  first), "Keep octaves above" (your band one, two and three octaves up,
+  softer: the octave overtones of the notes in it), "Fuller tone" (an octave
+  below and above your band, softer), "Tune in on" (off: the untouched song,
+  to compare), "Hear removed" (only what the box turns down, to check that
+  nothing you want is outside it) and "Bigger map" (the map takes the
+  waveform's room). In a short window (1280x720) the open Refine group takes
+  the waveform's place until you close it.
 - The Stems tab splits a song into stems once; after that the stems load
   instantly. Use "Guitar only" or "Play along" (everything but the guitar).
   A stem the split finds nothing for (for example no piano in a rock song)
@@ -192,25 +182,12 @@ Please send:
 
 Known limitations in this beta:
 - Stem separation runs on the CPU and is slow on most machines.
-- "Fit to the solo" is a little stronger after the song has been split into
-  stems once. On some songs it picks a narrow, thin-sounding band of
-  overtones; use "Only the played notes" or drag the band's handles instead.
-- Without the stems the range for a box is wide (about 10 dB from end to
-  end for a typical box, 11 to 12 dB for a box over the whole register)
-  because the guess from the mix is often off by a few dB, and a few boxes
-  in 100 still fall outside it, most often a small box on a solo where the
-  guitar is even louder than the range says; for a clean, measured result
-  split the song into stems.
-- Without the stems, box 1 and the amber on the map are guesses from the
-  mix, and a box cannot keep the guitar apart from the other parts playing
-  in its range: split the song into stems for a clean guitar. The widening
-  note is based on that guess too: it can show for a wider box that in fact
-  sounds about as isolated, and on a few songs it misses a small widening.
-- With the stems, the guitar is only as clean as the separation: a little of
-  the band can remain, and the separated stem holds every guitar in the
-  song; a box narrows it by frequency and stereo position only, so guitars
-  that play in the same register and the same place in the stereo image
-  cannot be told apart.
+- Tune in turns down what is outside the box; it cannot pull apart two sounds
+  in the same box (the same notes in the same stereo place). Listening through
+  a separated part helps there, and that part is only as clean as the
+  separation: a little of the rest of the song can remain in it.
+- What you change in Tune in is heard a moment later (about 0.2 s): the
+  playback path keeps a short buffer so it never stutters.
 
 Licenses
 --------

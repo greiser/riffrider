@@ -54,12 +54,12 @@ PracticePanel::PracticePanel(wxWindow* parent) : wxPanel(parent)
     });
     m_isolate->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { if (onShowStems) onShowStems(); });
 
-    // Isolate piece: "Isolate solo" toggle in the tool row, its panel under the waveform.
+    // Isolate piece: the "Tune in" toggle in the tool row (round 13; "Isolate solo" before), its panel under the waveform.
     m_isoPanel = new isolate::IsolatePanel(this);
     m_isoPanel->Hide();
-    m_isoBtn = new ui::Button(this, wxID_ANY, "Isolate solo", ui::Icon::Sliders, ui::Button::Kind::Toggle);
-    m_isoBtn->SetToolTip("Isolate a solo by frequency: keep a band you set with two handles over a live spectrum and "
-                         "turn the rest down (I)");
+    m_isoBtn = new ui::Button(this, wxID_ANY, "Tune in", ui::Icon::Sliders, ui::Button::Kind::Toggle);
+    m_isoBtn->SetToolTip("Tune in to any sound: draw a box on a map of the sound around the frequencies and stereo position "
+                         "you want to hear, then move and shape it by ear; the rest is turned down (I)");
     m_isoBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { toggleIsolate(); });
     m_isoPanel->onClose = [this] { showIsolate(false); };
     m_isoPanel->onChanged = [this] { if (m_isoBtn) m_isoBtn->setChecked(isolateShown() && m_isoPanel->isOn()); };

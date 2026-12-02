@@ -59,6 +59,8 @@ public:
     // computed the request is queued. Returns false with lastError() on failure.
     bool startSeparation(bool force = false);
     void cancelSeparation();
+    // Round 13: a separation asked for while the song was still being identified (it starts when the hash is done).
+    bool separationPending() const { return m_pendingSeparate; }
     bool deleteCachedStems();
 
     double separationProgress() const { return m_job.running() ? m_job.progress() : 0.0; }   // 0..1

@@ -115,7 +115,7 @@ MainFrame::MainFrame()
         {Edge_Songs, ui::Icon::PanelLeft, "Songs", "Show or hide the song list without leaving focus mode (Ctrl+B)"},
         {Edge_Loop, ui::Icon::PanelRight, "Loop", "Show or hide the Loop range and Sections panel (Ctrl+R)"},
         {Edge_Tools, ui::Icon::PanelTop, "Tools", "Show or hide the tool row: edit tools, History, Save audio, Split into stems, "
-                                                  "Isolate solo"},
+                                                  "Tune in"},
         {Edge_View, ui::Icon::PanelBottom, "View", "Show or hide the waveform's controls: Selection / View times, Level, "
                                                    "Waveform / Split / Spectrum, zoom buttons"},
     });

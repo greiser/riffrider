@@ -18,34 +18,20 @@ int64_t FloorDiv(int64_t a, int64_t b) { return a >= 0 ? a / b : -((-a + b - 1) 
 int Mod(int64_t a, int m) { const int r = int(a % m); return r < 0 ? r + m : r; }
 } // namespace
 
-const std::array<Preset, 4>& Presets()
+const char* PartLabel(int part)
 {
-    // Guitar: low E 82 Hz, 24th fret on the high E 1319 Hz; pick attack and amp
-    // presence up to ~5 kHz. A solo sits mostly above the rhythm parts' and the
-    // bass's fundamentals, below the cymbals.
-    static const std::array<Preset, 4> p{{
-        {"lead", "Solo range", 250.0, 3150.0, "Solo register (B3 up) and pick attack. With a loop or selection it fits the handles to the solo there (Fit to the solo)"},
-        {"rhythm", "Chord range", 100.0, 2500.0, "Chord body from the low E string up; drops bass, kick and cymbals"},
-        {"bass", "Bass", 40.0, 400.0, "Bass guitar fundamentals and the low end"},
-        {"vocals", "Vocals", 250.0, 4000.0, "Voice range; drops bass, kick and cymbals"},
-    }};
-    return p;
+    static const char* labels[] = {"Mix", "Guitar", "Bass", "Drums", "Vocals", "Piano", "Other"};
+    return part >= 0 && part <= int(kParts.size()) ? labels[part] : "Mix";
 }
 
-const Preset* FindPreset(const std::string& s)
+int PartIndex(const std::string& name)
 {
     std::string k;
-    for (char c : s) k += char(std::tolower(static_cast<unsigned char>(c)));
-    for (const auto& p : Presets()) {
-        std::string l;
-        for (const char* c = p.label; *c; ++c) l += char(std::tolower(static_cast<unsigned char>(*c)));
-        if (k == p.id || k == l) return &p;
-    }
-    // round 11: the chips say "Solo range" / "Chord range" (no part names with the stems); the older names still work here
-    if (k == "solo" || k == "lead-guitar" || k == "lead-guitar-solo" || k == "lead guitar solo") return &Presets()[0];
-    if (k == "rhythm-guitar" || k == "rhythm guitar" || k == "chords") return &Presets()[1];
-    if (k == "vocal" || k == "voice") return &Presets()[3];
-    return nullptr;
+    for (char c : name) k += char(std::tolower(static_cast<unsigned char>(c)));
+    if (k.empty() || k == "mix" || k == "off") return 0;
+    for (size_t i = 0; i < kParts.size(); ++i)
+        if (k == kParts[i]) return int(i) + 1;
+    return -1;
 }
 
 double BandWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept
@@ -68,19 +54,12 @@ double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double
     return std::max(b, fuller * skirt);
 }
 
-double HarmonicWeight(double hz, const std::vector<int>& notes) noexcept
+double OctaveWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept
 {
     double w = 0.0;
-    const double rel = std::exp2(kHarmCents / 1200.0) - 1.0;
-    for (int m : notes) {
-        const double f0 = 440.0 * std::exp2((m - 69) / 12.0);
-        for (int k = 1; k <= kHarmPartials; ++k) {
-            const double fk = f0 * k;
-            if (fk > 10000.0) break;
-            const double half = std::max(fk * rel, kHarmMinHz);
-            const double d = std::abs(hz - fk) / half;   // flat top to half way, then a raised-cosine edge
-            if (d < 1.0) w = std::max(w, d <= 0.5 ? 1.0 : 0.5 + 0.5 * std::cos(kPi * (d - 0.5) * 2.0));
-        }
+    for (int k = 1; k <= kOctavesUp; ++k) {
+        const double m = double(1 << k);
+        w = std::max(w, BandWeight(hz, lowHz * m, highHz * m, edgeOct));
     }
     return w;
 }
@@ -140,13 +119,10 @@ void Fft::run(std::complex<float>* a, bool inv) const noexcept
 // ---------------------------------------------------------------------------
 IsolateFilter::IsolateFilter()
     : m_fft(kN), m_win(size_t(kN)), m_spec(std::make_unique<Spec[]>(kSpecRing)),
-      m_applySpec(std::make_unique<Spec[]>(kSpecRing)), m_out(std::make_unique<OutFrame[]>(kOutRing)),
-      m_buf(size_t(kN) * kChannels), m_work(size_t(kN)), m_stemZ(size_t(kN)), m_gain(size_t(kBins)), m_keep(size_t(kBins)),
-      m_harmTarget(std::make_unique<std::atomic<float>[]>(kBins)), m_harmG(size_t(kBins), 0.f),
-      m_stemSpec(std::make_unique<Spec[]>(kSpecRing)), m_share(size_t(kBins), 0.f), m_panMix(size_t(kBins), 0.f),
-      m_panStem(size_t(kBins), 0.f), m_tmpL(size_t(kBins), 0.f), m_tmpR(size_t(kBins), 0.f)
+      m_applySpec(std::make_unique<Spec[]>(kSpecRing)), m_stemSpec(std::make_unique<Spec[]>(kSpecRing)),
+      m_out(std::make_unique<OutFrame[]>(kOutRing)), m_buf(size_t(kN) * kChannels), m_work(size_t(kN)), m_gain(size_t(kBins)),
+      m_keep(size_t(kBins)), m_panPart(size_t(kBins), 0.f), m_tmpL(size_t(kBins), 0.f), m_tmpR(size_t(kBins), 0.f)
 {
-    for (int b = 0; b < kBins; ++b) m_harmTarget[b].store(0.f, std::memory_order_relaxed);
     for (int j = 0; j < kN; ++j) m_win[size_t(j)] = float(std::sqrt(0.5 - 0.5 * std::cos(2.0 * kPi * j / kN)));
     // First touch of every buffer here, not on the audio thread.
     for (int i = 0; i < kSpecRing; ++i) {
@@ -170,24 +146,11 @@ void IsolateFilter::setParams(const Params& p)
     m_panHi = std::clamp(std::max(p.panLo, p.panHi), -1.0, 1.0);
     m_panOn = p.panOn;
     m_useStem = p.useStem;
-    m_stemMask = p.stemMask;
+    m_part = p.part;
     m_edgeOct = std::clamp(p.edgeOct, 0.02, 2.0);
     m_fuller = p.fuller;
-    // Keep harmonics: rebuild the per-bin target only when it changes.
-    const double harmDb = std::clamp(p.harmDb, kMinAmountDb, 0.0);
-    if (p.harmonics != m_harmOn || p.harmNotes != m_harmNotes || harmDb != m_harmDb) {
-        m_harmOn = p.harmonics;
-        m_harmNotes = p.harmNotes;
-        m_harmDb = harmDb;
-        const double lvl = std::pow(10.0, harmDb / 20.0);
-        bool any = false;
-        for (int b = 0; b < kBins; ++b) {
-            const float v = m_harmOn ? float(lvl * HarmonicWeight(b * double(kEngineSampleRate) / kN, m_harmNotes)) : 0.f;
-            any |= v > 0.f;
-            m_harmTarget[b].store(v, std::memory_order_relaxed);
-        }
-        m_harmAny.store(any, std::memory_order_release);
-    }
+    m_harm = p.harmonics;
+    m_harmDb = std::clamp(p.harmDb, kMinAmountDb, 0.0);
     m_removed = p.removed;
     m_on = p.on;
     m_setNs.store(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(),
@@ -207,17 +170,16 @@ Params IsolateFilter::params() const
     p.panLo = m_panLo;
     p.panHi = m_panHi;
     p.useStem = m_useStem;
-    p.stemMask = m_stemMask;
+    p.part = m_part;
     p.edgeOct = m_edgeOct;
     p.fuller = m_fuller;
-    p.harmonics = m_harmOn;
-    p.harmNotes = m_harmNotes;
+    p.harmonics = m_harm;
     p.harmDb = m_harmDb;
     p.removed = m_removed;
     return p;
 }
 
-void IsolateFilter::setGuitarStem(AudioDataPtr stem, int64_t offset)
+void IsolateFilter::setPartStem(AudioDataPtr stem, int64_t offset)
 {
     if (stem.get() == m_stem.load() && offset == m_stemOffset.load()) return;
     // The previous stem stays alive until the next change (seconds later), so a block the
@@ -226,16 +188,6 @@ void IsolateFilter::setGuitarStem(AudioDataPtr stem, int64_t offset)
     m_stemHold[0] = std::move(stem);
     m_stemOffset = offset;
     m_stem = m_stemHold[0].get();
-}
-
-void IsolateFilter::setHarmShare(std::shared_ptr<const HarmShareGrid> grid)
-{
-    if (grid.get() == m_harmGrid.load()) return;
-    // Like the guitar stem: the previous grid stays alive until the next change, so a hop the audio
-    // thread is computing right now never reads a freed table.
-    m_harmGridHold[1] = std::move(m_harmGridHold[0]);
-    m_harmGridHold[0] = std::move(grid);
-    m_harmGrid = m_harmGridHold[0].get();
 }
 
 void IsolateFilter::snap() { m_snap = true; }
@@ -394,18 +346,10 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
     t.panHi = std::max(panLo, panHi);
     t.pan = m_panOn.load() ? 1.0 : 0.0;
     t.inv = m_removed.load() ? 1.0 : 0.0;
-    t.stem = (m_useStem.load() && m_stem.load() && !m_applyTo && t.inv == 0.0) ? 1.0 : 0.0;
-    t.smask = (m_stemMask.load() && m_stem.load()) ? 1.0 : 0.0;   // round 10 (also measured through setApplyTo)
-    // round 10 iteration 2: a box that narrows the guitar from its stem (IsolateFilter.h, kStemNarrowPow)
-    {
-        const bool panNarrow = t.pan > 0.0 && (t.panLo > -0.999 || t.panHi < 0.999);
-        t.narrow = t.smask > 0.0 && (std::min(lowHz, highHz) > 30.0 || std::max(lowHz, highHz) < 15000.0 || panNarrow) ? 1.0 : 0.0;
-        // round 11 iteration 2 ("iso-trim"): no steering of any kind. Round 10's side rule (a window that leaves out one hard
-        // side took the box's sound from one channel, canceling what was panned to the other side) is removed with the named
-        // null: a box only weights bins (band x stereo window x the stem's share), it never cancels a direction.
-    }
+    t.stem = (m_useStem.load() && m_stem.load()) ? 1.0 : 0.0;   // round 13: a part, also measured through setApplyTo
     t.mix = m_on.load() ? 1.0 : 0.0;
     t.fuller = m_fuller.load() ? 1.0 : 0.0;
+    t.harm = m_harm.load() ? 1.0 : 0.0;
     // The switch-on hold covers only the frames played right after switching on. A seek or loop jump
     // (a frame that does not follow the last one) or passing the switch-on point ends it; otherwise
     // going back to before that point would keep the earlier audio dry until playback got there again.
@@ -430,36 +374,8 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
         go(m_g.stem, t.stem);
         go(m_g.fuller, t.fuller);
         go(m_g.inv, t.inv);
-        go(m_g.smask, t.smask);
-        go(m_g.narrow, t.narrow);
+        go(m_g.harm, t.harm);
         if (!hold) go(m_g.mix, t.mix);
-    }
-    // Keep harmonics: glide every bin toward its target (snap: jump). Skipped while all are 0.
-    {
-        const bool jump = m_g.mix == 0.0 || m_lastK == INT64_MIN;
-        if (m_harmAny.load(std::memory_order_acquire) || m_g.harm) {
-            // Following the guitar: the share row of the analysis frame centered nearest this hop's
-            // window (centered on k x kHop), else the range's share per bin.
-            const HarmShareGrid* hg = m_harmGrid.load(std::memory_order_acquire);
-            const float* row = nullptr;
-            int rowBins = 0;
-            if (hg && hg->frames > 0 && hg->bins > 0) {
-                const double fpos = double(k * kHop - hg->start - hg->window / 2) / double(hg->hop);
-                const int64_t f = int64_t(std::floor(fpos + 0.5));
-                row = f >= 0 && f < hg->frames ? hg->share.data() + size_t(f) * size_t(hg->bins) : hg->mean.data();
-                rowBins = hg->bins;
-            }
-            bool any = false;
-            for (int b = 0; b < kBins; ++b) {
-                float tv = m_harmTarget[b].load(std::memory_order_relaxed);
-                if (row) tv *= b < rowBins ? row[b] : 0.f;
-                float& v = m_harmG[size_t(b)];
-                v = jump ? tv : v + (tv - v) * float(kGlide);
-                if (std::abs(tv - v) < 1e-5f) v = tv;
-                any |= v > 0.f;
-            }
-            m_g.harm = any;
-        }
     }
     if (hold) m_g.mix = 0.0;
     m_lastK = k;
@@ -475,45 +391,12 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
     const Glide& g = m_g;
     const double sr = double(src.sampleRate() > 0 ? src.sampleRate() : kEngineSampleRate);
     const double lowHz = std::exp2(g.lo2), highHz = std::exp2(g.hi2), edge = m_edgeOct.load();
+    const double harmLvl = g.harm * std::pow(10.0, m_harmDb.load() / 20.0);
+    const bool part = g.stem > 0.0 && m_stem.load(std::memory_order_acquire) != nullptr;
 
     // Per-bin keep weight: band x (optional) stereo window.
     const Spec& s = spectrum(src, m_spec.get(), k);
-    // Round 10: "Guitar from its stem": x the stem's share of each bin, the stereo window by the stem's own position.
-    // A separate path, so everything without it computes exactly what it did before.
-    const bool smask = g.smask > 0.0 && m_stem.load(std::memory_order_acquire) != nullptr;
-    if (smask) {
-        const Spec& st = stemSpec(k);
-        for (int b = 0; b < kBins; ++b) {
-            const std::complex<float> zb = s.z[b], zm = std::conj(s.z[(kN - b) % kN]);
-            const std::complex<float> sb = st.z[b], sm = std::conj(st.z[(kN - b) % kN]);
-            const double pm = double(std::norm(0.5f * (zb + zm))) + double(std::norm(std::complex<float>(0.f, -0.5f) * (zb - zm)));
-            const double ps = double(std::norm(0.5f * (sb + sm))) + double(std::norm(std::complex<float>(0.f, -0.5f) * (sb - sm)));
-            m_share[size_t(b)] = float(pm > 1e-24 ? std::min(1.0, ps / pm) : 0.0);
-        }
-        if (g.pan > 0.0) {
-            const Spec* fm[3] = {&spectrum(src, m_spec.get(), k - 1), &s, &spectrum(src, m_spec.get(), k + 1)};
-            PanOf3(fm, m_tmpL.data(), m_tmpR.data(), m_panMix.data());
-            const Spec* fs[3] = {&stemSpec(k - 1), &stemSpec(k), &stemSpec(k + 1)};
-            PanOf3(fs, m_tmpL.data(), m_tmpR.data(), m_panStem.data());
-        }
-        for (int b = 0; b < kBins; ++b) {
-            double kw = KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller);
-            if (g.harm) kw = std::max<double>(kw, m_harmG[size_t(b)]);
-            if (g.pan > 0.0) {
-                const double pw0 = PanWeight(m_panMix[size_t(b)], g.panLo, g.panHi), pw1 = PanWeight(m_panStem[size_t(b)], g.panLo, g.panHi);
-                // round 11 iteration 2: a box that narrows the guitar keeps a bin only as far as BOTH the stem's and the mix's
-                // position are inside the window (min of the two weights, glided in with `narrow`): what the side rule's
-                // canceling did for a window leaving out one side (Diva's (p6) box), done by weighting bins, canceling nothing
-                const double pwS = pw0 + g.smask * (pw1 - pw0), pwB = std::min(pw0, pw1);
-                const double pw = pwS + g.narrow * (pwB - pwS);
-                kw *= 1.0 + g.pan * (pw - 1.0);
-            }
-            // iteration 2: a narrowed box takes the share more strictly (share ^ kStemNarrowPow, glided)
-            double sh = double(m_share[size_t(b)]);
-            if (g.narrow > 0.0 && sh > 0.0) sh = std::pow(sh, 1.0 + g.narrow * (kStemNarrowPow - 1.0));
-            m_keep[size_t(b)] = float(kw * (1.0 + g.smask * (sh - 1.0)));
-        }
-    } else if (g.pan > 0.0) {
+    if (g.pan > 0.0) {
         // Stereo position per bin from 3 frames x 3 bins of channel power (steadier than one bin).
         const Spec& sp = spectrum(src, m_spec.get(), k - 1);
         const Spec& sn = spectrum(src, m_spec.get(), k + 1);
@@ -532,23 +415,30 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
             pl[b] = l2;
             pr[b] = r2;
         }
+        if (part) {   // round 13: a part's box weighs each bin by the PART's own stereo position
+            const Spec* fs[3] = {&stemSpec(k - 1), &stemSpec(k), &stemSpec(k + 1)};
+            PanOf3(fs, m_tmpL.data(), m_tmpR.data(), m_panPart.data());
+        }
         for (int b = 0; b < kBins; ++b) {
             const int b0 = std::max(0, b - 1), b1 = std::min(kBins - 1, b + 1);
             float l2 = 0.f, r2 = 0.f;
             for (int i = b0; i <= b1; ++i) { l2 += pl[i]; r2 += pr[i]; }
             const double al = std::sqrt(double(l2)), ar = std::sqrt(double(r2));
             const double pan = (al + ar) > 1e-20 ? (ar - al) / (ar + al) : 0.0;
-            const double pw = PanWeight(pan, g.panLo, g.panHi);
-            const double kw = std::max<double>(KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller), g.harm ? m_harmG[size_t(b)] : 0.f);
+            double pw = PanWeight(pan, g.panLo, g.panHi);
+            if (part) pw += g.stem * (PanWeight(m_panPart[size_t(b)], g.panLo, g.panHi) - pw);
+            double kw = KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller);
+            if (harmLvl > 0.0) kw = std::max(kw, harmLvl * OctaveWeight(b * sr / kN, lowHz, highHz, edge));
             m_keep[size_t(b)] = float(kw * (1.0 + g.pan * (pw - 1.0)));
         }
     } else {
         for (int b = 0; b < kBins; ++b) m_keep[size_t(b)] = float(KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller));
-        if (g.harm)
-            for (int b = 0; b < kBins; ++b) m_keep[size_t(b)] = std::max(m_keep[size_t(b)], m_harmG[size_t(b)]);
+        if (harmLvl > 0.0)
+            for (int b = 0; b < kBins; ++b)
+                m_keep[size_t(b)] = std::max(m_keep[size_t(b)], float(harmLvl * OctaveWeight(b * sr / kN, lowHz, highHz, edge)));
     }
     if (g.inv > 0.0) {
-        // "Hear what's removed": blend toward the complement (the region down by the rest level, the rest at 0 dB)
+        // "Hear what's removed": blend toward the complement (the box down by the rest level, the rest at 0 dB)
         for (int b = 0; b < kBins; ++b) {
             const double keep = m_keep[size_t(b)];
             const double gain = g.gain + (1.0 - g.gain) * keep, removed = 1.0 - (1.0 - g.gain) * keep;
@@ -569,13 +459,49 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
         const int b = j <= kN / 2 ? j : kN - j;
         y[j] = m_gain[size_t(b)] * z[j];
     }
-    if (g.stem > 0.0 && !m_applyTo) {
-        stemSpectrum(k, m_stemZ.data());
-        const float st = float(g.stem), mx = float(g.mix), gg = float(g.gain);
-        for (int j = 0; j < kN; ++j) {
-            const int b = j <= kN / 2 ? j : kN - j;
-            const std::complex<float> withStem = s.z[j] + mx * ((gg * s.z[j] + (1.f - gg) * m_keep[size_t(b)] * m_stemZ[size_t(j)]) - s.z[j]);
-            y[j] = (1.f - st) * y[j] + st * withStem;
+    if (part) {
+        // Round 13: the part plays inside the box. Box part (P = keep x part) and its level: normal = g x mix + (1 - g) x P,
+        // Hear removed = mix - (1 - g) x P; blended in with the part's glide (a switch between the mix and a part glides).
+        const Spec& st = stemSpec(k);
+        const float stw = float(g.stem), mx = float(g.mix), gg = float(g.gain), inv = float(g.inv);
+        if (!m_applyTo) {
+            for (int j = 0; j < kN; ++j) {
+                const int b = j <= kN / 2 ? j : kN - j;
+                const std::complex<float> P = m_keep[size_t(b)] * st.z[j];
+                const std::complex<float> normal = gg * s.z[j] + (1.f - gg) * P, removed = s.z[j] - (1.f - gg) * P;
+                const std::complex<float> target = normal + inv * (removed - normal);
+                const std::complex<float> withPart = s.z[j] + mx * (target - s.z[j]);
+                y[j] = (1.f - stw) * y[j] + stw * withPart;
+            }
+        } else {
+            // Measurement: the part's share of each channel's bin is the complex ratio part / mix (per channel), so the
+            // outputs of sources that sum to the mix sum to the output exactly.
+            auto unpack = [](const std::complex<float>* a, int b, std::complex<float>& l, std::complex<float>& r) {
+                const std::complex<float> zb = a[b], zm = std::conj(a[(kN - b) % kN]);
+                l = 0.5f * (zb + zm);
+                r = std::complex<float>(0.f, -0.5f) * (zb - zm);
+            };
+            for (int b = 0; b <= kN / 2; ++b) {
+                std::complex<float> ml, mr, sl, sr2, xl, xr;
+                unpack(s.z, b, ml, mr);
+                unpack(st.z, b, sl, sr2);
+                unpack(z, b, xl, xr);
+                const std::complex<float> rl = std::norm(ml) > 1e-24f ? sl / ml : 0.f, rr = std::norm(mr) > 1e-24f ? sr2 / mr : 0.f;
+                const float kb = m_keep[size_t(b)];
+                auto chan = [&](std::complex<float> x, std::complex<float> ratio) {
+                    const std::complex<float> P = kb * ratio * x;
+                    const std::complex<float> normal = gg * x + (1.f - gg) * P, removed = x - (1.f - gg) * P;
+                    const std::complex<float> target = normal + inv * (removed - normal);
+                    return x + mx * (target - x);
+                };
+                const std::complex<float> ol = chan(xl, rl), orr = chan(xr, rr);
+                // the no-part output for this bin (channel-wise the same real gain), blended by the part's glide
+                const float gb = m_gain[size_t(b)];
+                const std::complex<float> fl = (1.f - stw) * gb * xl + stw * ol, fr = (1.f - stw) * gb * xr + stw * orr;
+                // pack back: Z[b] = L + iR, Z[N-b] = conj(L) + i conj(R)
+                y[b] = fl + std::complex<float>(0.f, 1.f) * fr;
+                if (b != 0 && b != kN / 2) y[kN - b] = std::conj(fl) + std::complex<float>(0.f, 1.f) * std::conj(fr);
+            }
         }
     }
     m_fft.inverse(y);
@@ -590,18 +516,16 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
 }
 
 // ---------------------------------------------------------------------------
-std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other,
-                                    std::shared_ptr<const HarmShareGrid> harmShare, AudioDataPtr stem, int64_t stemOffset)
+std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& other, AudioDataPtr stem, int64_t stemOffset)
 {
     std::vector<float> out;
     if (!mix || !other) return out;
     auto f = std::make_unique<IsolateFilter>();
     Params q = p;
     q.on = true;
-    q.useStem = false;
+    q.useStem = p.useStem && stem;
     f->setParams(q);
-    f->setHarmShare(std::move(harmShare));
-    if (q.stemMask && stem) f->setGuitarStem(std::move(stem), stemOffset);
+    if (q.useStem) f->setPartStem(std::move(stem), stemOffset);
     f->snap();
     BufferSource mixSrc(mix), otherSrc(other);
     f->setApplyTo(&otherSrc);
@@ -614,148 +538,6 @@ std::vector<float> ApplyMaskOffline(const Params& p, const AudioDataPtr& mix, co
         pos += int64_t(got);
     }
     return out;
-}
-
-// Round 11 iteration 2 ("iso-trim"): the share of the guitar stem a region keeps, measured by running this filter.
-namespace {
-// The stem on the mix's timeline (stem frame = pos - offset), silence outside it.
-class OffsetSource final : public IAudioSource {
-public:
-    OffsetSource(AudioDataPtr d, int64_t off) : m_d(std::move(d)), m_off(off) {}
-    int sampleRate() const noexcept override { return m_d ? m_d->sampleRate : kEngineSampleRate; }
-    int64_t length() const noexcept override { return m_d ? m_d->frames() + m_off : 0; }
-    size_t read(int64_t pos, float* dst, size_t frames) noexcept override
-    {
-        const int64_t n = m_d ? m_d->frames() : 0;
-        for (size_t i = 0; i < frames; ++i) {
-            const int64_t f = pos + int64_t(i) - m_off;
-            const bool in = f >= 0 && f < n;
-            for (int c = 0; c < kChannels; ++c)
-                dst[i * kChannels + size_t(c)] = in ? m_d->samples[size_t(f) * size_t(m_d->channels) + size_t(std::min(c, m_d->channels - 1))] : 0.f;
-        }
-        return frames;
-    }
-private:
-    AudioDataPtr m_d;
-    int64_t m_off;
-};
-} // namespace
-
-bool MeasureStemKept(const Params& p, const AudioDataPtr& mix, const AudioDataPtr& stem, int64_t stemOffset, int64_t a, int64_t b,
-                     double& keptDb, std::shared_ptr<const HarmShareGrid> harmShare, const std::atomic<bool>* cancel)
-{
-    if (!mix || !stem) return false;
-    a = std::max<int64_t>(0, a);
-    b = std::min<int64_t>(mix->frames(), b);
-    if (b - a < IsolateFilter::kN) return false;
-    auto f = std::make_unique<IsolateFilter>();
-    Params q = p;
-    q.on = true;
-    q.useStem = false;
-    q.removed = false;
-    q.stemMask = true;
-    f->setParams(q);
-    f->setHarmShare(std::move(harmShare));
-    f->setGuitarStem(stem, stemOffset);
-    f->snap();
-    BufferSource mixSrc(mix);
-    OffsetSource stemSrc(stem, stemOffset);
-    f->setApplyTo(&stemSrc);
-    std::vector<float> out(size_t(4096) * kChannels), in(out.size());
-    double eo = 0, es = 0;
-    for (int64_t pos = a; pos < b;) {
-        if (cancel && cancel->load(std::memory_order_relaxed)) return false;
-        const size_t n = size_t(std::min<int64_t>(4096, b - pos));
-        const size_t got = f->read(mixSrc, pos, out.data(), n);
-        if (!got) break;
-        stemSrc.read(pos, in.data(), got);
-        for (size_t i = 0; i < got * kChannels; ++i) {
-            eo += double(out[i]) * double(out[i]);
-            es += double(in[i]) * double(in[i]);
-        }
-        pos += int64_t(got);
-    }
-    if (!(es > 0)) return false;
-    keptDb = 10.0 * std::log10(std::max(eo, 1e-30) / es);
-    return true;
-}
-
-bool StemKeepMeter::Same(const Job& x, const Job& y)
-{
-    const Params &a = x.p, &b = y.p;
-    const bool pa = a.panOn && (a.panLo > -1.0 || a.panHi < 1.0), pb = b.panOn && (b.panLo > -1.0 || b.panHi < 1.0);
-    return x.mix == y.mix && x.stem == y.stem && x.offset == y.offset && x.a == y.a && x.b == y.b && x.harm == y.harm &&
-           a.lowHz == b.lowHz && a.highHz == b.highHz && pa == pb && (!pa || (a.panLo == b.panLo && a.panHi == b.panHi)) &&
-           a.amountDb == b.amountDb && a.mute == b.mute && a.edgeOct == b.edgeOct && a.fuller == b.fuller &&
-           a.harmonics == b.harmonics && (!a.harmonics || (a.harmNotes == b.harmNotes && a.harmDb == b.harmDb));
-}
-
-StemKeepMeter::~StemKeepMeter()
-{
-    {
-        std::lock_guard<std::mutex> l(m_mutex);
-        m_quit = true;
-        m_cancel = true;
-    }
-    m_cv.notify_all();
-    if (m_thread.joinable()) m_thread.join();
-}
-
-bool StemKeepMeter::get(const Job& j, double& keptDb)
-{
-    std::lock_guard<std::mutex> l(m_mutex);
-    if (m_haveDone && Same(m_done, j)) {
-        keptDb = m_doneDb;
-        return m_doneOk;
-    }
-    if (m_running && Same(m_run, j) && !m_cancel.load()) { m_haveWant = false; return false; }   // being measured now
-    if (!m_haveWant || !Same(m_want, j)) {
-        m_want = j;
-        m_haveWant = true;
-        m_cancel = true;   // the job running (if any) is not wanted any more
-        if (!m_thread.joinable()) m_thread = std::thread([this] { run(); });
-        m_cv.notify_all();
-    }
-    return false;
-}
-
-bool StemKeepMeter::measureNow(const Job& j, double& keptDb)
-{
-    const bool ok = MeasureStemKept(j.p, j.mix, j.stem, j.offset, j.a, j.b, keptDb, j.harm);
-    std::lock_guard<std::mutex> l(m_mutex);
-    m_done = j;
-    m_haveDone = true;
-    m_doneOk = ok;
-    m_doneDb = ok ? keptDb : 0.0;
-    ++m_serial;
-    return ok;
-}
-
-void StemKeepMeter::run()
-{
-    std::unique_lock<std::mutex> l(m_mutex);
-    for (;;) {
-        m_cv.wait(l, [this] { return m_quit || (m_haveWant && !(m_haveDone && Same(m_done, m_want))); });
-        if (m_quit) return;
-        const Job j = m_want;
-        m_haveWant = false;
-        m_cancel = false;
-        m_run = j;
-        m_running = true;
-        l.unlock();
-        double db = 0;
-        const bool ok = MeasureStemKept(j.p, j.mix, j.stem, j.offset, j.a, j.b, db, j.harm, &m_cancel);
-        const bool canceled = m_cancel.load();
-        l.lock();
-        m_running = false;
-        if (!canceled) {
-            m_done = j;
-            m_haveDone = true;
-            m_doneOk = ok;
-            m_doneDb = db;
-            ++m_serial;
-        }
-    }
 }
 
 } // namespace rm::isolate

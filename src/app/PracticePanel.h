@@ -44,7 +44,7 @@ public:
     void setEditBar(wxWindow* bar);
     wxWindow* editBar() const { return m_editBar; }
 
-    // Isolate piece: the "Isolate solo" panel under the waveform (frequency handles over a live spectrum).
+    // Isolate piece: the "Tune in" panel under the waveform (a box on a map of the sound, round 13).
     isolate::IsolatePanel* isolate() const { return m_isoPanel; }
     void showIsolate(bool show);                             // opening switches it on, closing switches it off
     bool isolateShown() const;
