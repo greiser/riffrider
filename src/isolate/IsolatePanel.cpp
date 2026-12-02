@@ -1769,6 +1769,29 @@ std::string IsolatePanel::liveStateJson()
                       (long long)st->filter().lastSetNs(), (unsigned long long)st->filter().paramSeq(), (long long)st->heardNs(),
                       (unsigned long long)st->heardSeq(), (unsigned long long)st->shortReads());
         text += t;
+        // Round 14 iteration 2: every tuning step the report saw played, oldest first (seq, setNs, heardNs; the last 64),
+        // so a measurement of input-to-speaker time can split it into input-to-setParams, setParams-to-callback (both in
+        // the app) and callback-to-speaker (the device and the system after it) for each step, not just the last one.
+        const uint64_t hs = st->heardSeq();
+        if (hs != 0 && hs == st->filter().paramSeq() && (m_steps.empty() || m_steps.back().seq != hs)) {
+            m_steps.push_back({hs, st->filter().lastSetNs(), st->heardNs()});
+            if (m_steps.size() > 64) m_steps.erase(m_steps.begin());
+        }
+        text += ", \"steps\": [";
+        for (size_t i = 0; i < m_steps.size(); ++i) {
+            std::snprintf(t, sizeof t, "%s[%llu, %lld, %lld]", i ? ", " : "", (unsigned long long)m_steps[i].seq, (long long)m_steps[i].setNs,
+                          (long long)m_steps[i].heardNs);
+            text += t;
+        }
+        text += "]";
+    }
+    if (const LowLatencyOutput* lo = AppContext::Get().engine().lowLatencyOutput()) {
+        // Round 14 iteration 2: the device path a step takes after the callback (the low-latency stream's period, margin
+        // and late top-ups); absent = the portable device layer.
+        char t[256];
+        std::snprintf(t, sizeof t, ", \"output\": {\"periodFrames\": %u, \"bufferFrames\": %u, \"marginFrames\": %u, \"late\": %llu, \"delayMs\": %.2f}",
+                      lo->periodFrames(), lo->bufferFrames(), lo->marginFrames(), (unsigned long long)lo->lateCount(), lo->delayMs());
+        text += t;
     }
     if (liveReportExtra) text += ", " + liveReportExtra();
     text += "}";

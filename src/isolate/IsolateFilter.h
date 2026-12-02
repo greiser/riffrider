@@ -5,7 +5,7 @@
 // What it does: every time-frequency bin of the playing audio gets a real gain
 //   g + (1 - g) * band(f) * pan(p)
 // where band(f) is 1 between the Low and High edges (raised-cosine edges,
-// 1/6 octave by default), pan(p) is 1 inside the optional stereo window (p = the
+// 1/6 octave by default; outside the band when the box has a stereo range, round 14), pan(p) is 1 inside the optional stereo window (p = the
 // bin's stereo position, -1 = left .. +1 = right; off = 1 everywhere) and g is the
 // "rest" level (0 to -60 dB, or mute). Both channels get the same gain, so the
 // stereo image inside the box is untouched. Nothing inside the box is ever
@@ -97,11 +97,12 @@ inline constexpr double kFullerEdgeOct = 1.0 / 3.0;
 inline constexpr int kOctavesUp = 3;                // "Keep octaves": the band 1, 2 and 3 octaves up
 
 // Mask pieces, shared by the filter and the panel's display.
-double BandWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept;   // 0..1
+// outside: 0 = each soft edge centered on the band's edge, 1 = wholly outside the band (round 14: a box with a stereo range)
+double BandWeight(double hz, double lowHz, double highHz, double edgeOct, double outside = 0.0) noexcept;   // 0..1
 // Band weight including the optional "Fuller tone" skirt (fuller = 0..1 blend; the filter glides it).
-double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double fuller) noexcept;
+double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double fuller, double outside = 0.0) noexcept;
 // "Keep octaves": the band's copies 1..kOctavesUp octaves up (0..1, the max of them).
-double OctaveWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept;
+double OctaveWeight(double hz, double lowHz, double highHz, double edgeOct, double outside = 0.0) noexcept;
 double PanWeight(double pan, double lo, double hi) noexcept;                          // 0..1
 // Round 13 iteration 3: the stereo range the player sets passes in full; the soft edge (0.08) lies outside it (it was 0.12
 // centered on each edge, which took up to 0.12 of a narrow range: a 0.15-wide range kept little of a centered bass).

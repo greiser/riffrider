@@ -305,6 +305,8 @@ private:
     std::string m_liveReport;
     long long m_liveLast = 0;
     std::string m_liveLastText;
+    struct Step { uint64_t seq; int64_t setNs, heardNs; };
+    std::vector<Step> m_steps;                        // live report: the tuning steps heard (last 64)
 };
 
 // Formatting / parsing shared with the map and the CLI.

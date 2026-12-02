@@ -37,32 +37,37 @@ int PartIndex(const std::string& name)
     return -1;
 }
 
-double BandWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept
+double BandWeight(double hz, double lowHz, double highHz, double edgeOct, double outside) noexcept
 {
     if (hz <= 0.0) return 0.0;
     const double e = std::max(1e-3, edgeOct);
     const double l = std::log2(hz);
-    const double a = std::clamp((l - (std::log2(lowHz) - 0.5 * e)) / e, 0.0, 1.0);
-    const double b = std::clamp(((std::log2(highHz) + 0.5 * e) - l) / e, 0.0, 1.0);
+    // Round 14 iteration 2: with outside = 1 the band the player sets passes in full and each soft edge lies outside it
+    // (centered on the edge, outside = 0, it took up to half an edge from a narrow band), as the stereo window's edge
+    // does since round 13. The filter uses it for a box with a stereo range; a band alone keeps its centered edges, so
+    // its renders stay bit-identical to earlier rounds.
+    const double o = (0.5 + 0.5 * std::clamp(outside, 0.0, 1.0)) * e;
+    const double a = std::clamp((l - (std::log2(lowHz) - o)) / e, 0.0, 1.0);
+    const double b = std::clamp(((std::log2(highHz) + o) - l) / e, 0.0, 1.0);
     const double w = std::min(a, b);
     return 0.5 - 0.5 * std::cos(kPi * w);
 }
 
-double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double fuller) noexcept
+double KeepWeight(double hz, double lowHz, double highHz, double edgeOct, double fuller, double outside) noexcept
 {
-    const double b = BandWeight(hz, lowHz, highHz, edgeOct);
+    const double b = BandWeight(hz, lowHz, highHz, edgeOct, outside);
     if (fuller <= 0.0) return b;
     const double r = std::exp2(kFullerOct);
     const double skirt = std::pow(10.0, kFullerDb / 20.0) * BandWeight(hz, lowHz / r, highHz * r, kFullerEdgeOct);
     return std::max(b, fuller * skirt);
 }
 
-double OctaveWeight(double hz, double lowHz, double highHz, double edgeOct) noexcept
+double OctaveWeight(double hz, double lowHz, double highHz, double edgeOct, double outside) noexcept
 {
     double w = 0.0;
     for (int k = 1; k <= kOctavesUp; ++k) {
         const double m = double(1 << k);
-        w = std::max(w, BandWeight(hz, lowHz * m, highHz * m, edgeOct));
+        w = std::max(w, BandWeight(hz, lowHz * m, highHz * m, edgeOct, outside));
     }
     return w;
 }
@@ -507,6 +512,11 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
     // Per-bin keep weight: band x (optional) stereo window.
     const Spec& s = spectrum(src, m_spec.get(), k);
     if (g.pan > 0.0) {
+        // Round 14: a box that narrows the stereo width puts its band edges outside the band. How far: as much as the
+        // stereo range is narrowed, up to one stereo edge (continuous, so narrowing a box from the whole width glides);
+        // a box of the whole stereo width stays exactly the band alone.
+        const double narrowed = std::max(g.panLo + 1.0, 1.0 - g.panHi);
+        const double outside = g.pan * std::clamp(narrowed / kPanEdge, 0.0, 1.0);
         // Stereo position per bin from 3 frames x 3 bins of channel power (steadier than one bin).
         const Spec& sp = spectrum(src, m_spec.get(), k - 1);
         const Spec& sn = spectrum(src, m_spec.get(), k + 1);
@@ -537,8 +547,8 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
             const double pan = (al + ar) > 1e-20 ? (ar - al) / (ar + al) : 0.0;
             double pw = PanWeight(pan, g.panLo, g.panHi);
             if (part) pw += g.stem * (PanWeight(m_panPart[size_t(b)], g.panLo, g.panHi) - pw);
-            double kw = KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller);
-            if (harmLvl > 0.0) kw = std::max(kw, harmLvl * OctaveWeight(b * sr / kN, lowHz, highHz, edge));
+            double kw = KeepWeight(b * sr / kN, lowHz, highHz, edge, g.fuller, outside);   // round 14: edges outside the box
+            if (harmLvl > 0.0) kw = std::max(kw, harmLvl * OctaveWeight(b * sr / kN, lowHz, highHz, edge, outside));
             m_keep[size_t(b)] = float(kw * (1.0 + g.pan * (pw - 1.0)));
         }
     } else if (m_stageMode) {

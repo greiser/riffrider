@@ -1,0 +1,824 @@
+{
+ "what": "Round 14 iteration 2: the 12 shared targets of the round 14 verifier (both apps set to the same region; the reference practice app by real input, best of 3 filter settings, its own export; ours by the typed box and by the box one real drag gave, read back). Gain = target-over-rest change, kept = target level change (dB). 'est' = the same per-bin estimator on each app's output; 'exact' = our mask applied to the true stems. Pass = gain >= reference - 1 dB and kept >= reference - 2 dB.",
+ "change": "band edges outside a box that has a stereo range (BandWeight outside = 1)",
+ "summaryBefore": {
+  "typed_Est": 11,
+  "drag_Est": 10,
+  "typed_Exact": 11,
+  "drag_Exact": 11,
+  "meanGainRef": 5.942442441891302,
+  "meanGain_typed_est": 8.960170748651642,
+  "meanKept_typed_est": -3.10154616252816,
+  "meanGain_typed_exact": 9.703852189088304,
+  "meanKept_typed_exact": -3.5074526089946283,
+  "meanGain_drag_est": 8.898648459578913,
+  "meanKept_drag_est": -3.108736039328825,
+  "meanGain_drag_exact": 9.659730879324796,
+  "meanKept_drag_exact": -3.533791826745389
+ },
+ "summaryAfter": {
+  "typed_Est": 11,
+  "drag_Est": 11,
+  "typed_Exact": 12,
+  "drag_Exact": 12,
+  "meanGainRef": 5.942442441891302,
+  "meanGain_typed_est": 8.92812690240938,
+  "meanKept_typed_est": -2.177939657609613,
+  "meanGain_typed_exact": 9.564168337311157,
+  "meanKept_typed_exact": -2.5735489463180192,
+  "meanGain_drag_est": 8.90433336426855,
+  "meanKept_drag_est": -2.172435323274818,
+  "meanGain_drag_exact": 9.550509082851109,
+  "meanKept_drag_exact": -2.575293022656303
+ },
+ "rows": [
+  {
+   "target": "AlbumDB - Take On The Seas",
+   "kind": "guitar",
+   "referenceEstimator": [
+    4.2,
+    -3.91
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      12.5,
+      -5.87
+     ],
+     "exact": [
+      14.11,
+      -6.24
+     ]
+    },
+    "drag": {
+     "est": [
+      12.07,
+      -6.38
+     ],
+     "exact": [
+      13.53,
+      -6.79
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      13.32,
+      -2.91
+     ],
+     "exact": [
+      14.62,
+      -3.09
+     ]
+    },
+    "drag": {
+     "est": [
+      13.27,
+      -2.93
+     ],
+     "exact": [
+      14.63,
+      -3.11
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "AlbumDB - Magistrates",
+   "kind": "guitar",
+   "referenceEstimator": [
+    2.45,
+    -3.48
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      9.96,
+      -4.14
+     ],
+     "exact": [
+      10.27,
+      -4.66
+     ]
+    },
+    "drag": {
+     "est": [
+      9.65,
+      -4.06
+     ],
+     "exact": [
+      9.89,
+      -4.54
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      9.84,
+      -3.98
+     ],
+     "exact": [
+      10.1,
+      -4.49
+     ]
+    },
+    "drag": {
+     "est": [
+      9.54,
+      -3.9
+     ],
+     "exact": [
+      9.74,
+      -4.36
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "Ben Carrigan - We'll Talk About It All Tonight",
+   "kind": "bass",
+   "referenceEstimator": [
+    9.39,
+    -4.35
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      6.99,
+      -4.5
+     ],
+     "exact": [
+      9.46,
+      -5.63
+     ]
+    },
+    "drag": {
+     "est": [
+      7.08,
+      -4.59
+     ],
+     "exact": [
+      9.77,
+      -5.76
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      7.27,
+      -2.8
+     ],
+     "exact": [
+      9.77,
+      -3.71
+     ]
+    },
+    "drag": {
+     "est": [
+      7.4,
+      -2.87
+     ],
+     "exact": [
+      10.03,
+      -3.77
+     ]
+    }
+   },
+   "passAfterDragEst": false,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "BKS - Too Much",
+   "kind": "bass",
+   "referenceEstimator": [
+    6.36,
+    -4.38
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      8.76,
+      -5.06
+     ],
+     "exact": [
+      10.73,
+      -5.35
+     ]
+    },
+    "drag": {
+     "est": [
+      8.49,
+      -4.78
+     ],
+     "exact": [
+      10.42,
+      -5.11
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      8.83,
+      -2.52
+     ],
+     "exact": [
+      10.8,
+      -2.8
+     ]
+    },
+    "drag": {
+     "est": [
+      8.66,
+      -2.4
+     ],
+     "exact": [
+      10.57,
+      -2.71
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "Enda Reilly - Cur An Long Ag Seol",
+   "kind": "vocals",
+   "referenceEstimator": [
+    6.52,
+    -3.27
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      5.77,
+      -2.69
+     ],
+     "exact": [
+      5.98,
+      -2.74
+     ]
+    },
+    "drag": {
+     "est": [
+      5.72,
+      -2.68
+     ],
+     "exact": [
+      5.93,
+      -2.73
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      5.99,
+      -1.96
+     ],
+     "exact": [
+      6.18,
+      -2.01
+     ]
+    },
+    "drag": {
+     "est": [
+      5.94,
+      -1.98
+     ],
+     "exact": [
+      6.12,
+      -2.03
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "Georgia Wonder - Siren",
+   "kind": "hihat",
+   "referenceEstimator": [
+    11.17,
+    -4.16
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      20.68,
+      -2.76
+     ],
+     "exact": [
+      21.2,
+      -2.83
+     ]
+    },
+    "drag": {
+     "est": [
+      20.81,
+      -2.81
+     ],
+     "exact": [
+      21.35,
+      -2.88
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      20.68,
+      -2.38
+     ],
+     "exact": [
+      21.19,
+      -2.45
+     ]
+    },
+    "drag": {
+     "est": [
+      20.8,
+      -2.43
+     ],
+     "exact": [
+      21.34,
+      -2.5
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "AM Contra - Heart Peripheral",
+   "kind": "hihat",
+   "referenceEstimator": [
+    10.35,
+    -2.91
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      19.73,
+      -2.87
+     ],
+     "exact": [
+      19.81,
+      -2.89
+     ]
+    },
+    "drag": {
+     "est": [
+      19.81,
+      -2.88
+     ],
+     "exact": [
+      19.88,
+      -2.9
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      19.15,
+      -2.29
+     ],
+     "exact": [
+      19.21,
+      -2.31
+     ]
+    },
+    "drag": {
+     "est": [
+      19.19,
+      -2.29
+     ],
+     "exact": [
+      19.25,
+      -2.31
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "Hollow Ground - Ill Fate",
+   "kind": "keys",
+   "referenceEstimator": [
+    2.48,
+    -5.81
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      3.73,
+      -3.24
+     ],
+     "exact": [
+      4.6,
+      -3.88
+     ]
+    },
+    "drag": {
+     "est": [
+      3.67,
+      -3.1
+     ],
+     "exact": [
+      4.51,
+      -3.75
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      3.45,
+      -2.23
+     ],
+     "exact": [
+      4.17,
+      -2.91
+     ]
+    },
+    "drag": {
+     "est": [
+      3.41,
+      -2.18
+     ],
+     "exact": [
+      4.13,
+      -2.88
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "Arise - Run Run Run",
+   "kind": "bass",
+   "referenceEstimator": [
+    3.04,
+    -1.49
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      4.54,
+      -1.07
+     ],
+     "exact": [
+      6.03,
+      -2.06
+     ]
+    },
+    "drag": {
+     "est": [
+      4.64,
+      -0.95
+     ],
+     "exact": [
+      6.4,
+      -2.05
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      3.71,
+      -0.58
+     ],
+     "exact": [
+      4.54,
+      -1.71
+     ]
+    },
+    "drag": {
+     "est": [
+      3.73,
+      -0.57
+     ],
+     "exact": [
+      4.62,
+      -1.75
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "Juliet's Rescue - Heartbeats",
+   "kind": "bass",
+   "referenceEstimator": [
+    5.97,
+    -5.04
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      5.54,
+      -2.07
+     ],
+     "exact": [
+      5.15,
+      -2.53
+     ]
+    },
+    "drag": {
+     "est": [
+      5.55,
+      -2.1
+     ],
+     "exact": [
+      5.13,
+      -2.59
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      5.47,
+      -1.88
+     ],
+     "exact": [
+      4.97,
+      -2.46
+     ]
+    },
+    "drag": {
+     "est": [
+      5.49,
+      -1.92
+     ],
+     "exact": [
+      4.97,
+      -2.52
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "AlbumDB - Great British Summer",
+   "kind": "guitar",
+   "referenceEstimator": [
+    4.57,
+    -3.11
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      4.37,
+      -1.13
+     ],
+     "exact": [
+      4.17,
+      -1.42
+     ]
+    },
+    "drag": {
+     "est": [
+      4.36,
+      -1.14
+     ],
+     "exact": [
+      4.17,
+      -1.43
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      4.35,
+      -0.92
+     ],
+     "exact": [
+      4.15,
+      -1.22
+     ]
+    },
+    "drag": {
+     "est": [
+      4.35,
+      -0.92
+     ],
+     "exact": [
+      4.15,
+      -1.23
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  },
+  {
+   "target": "Buitraker - Revo X",
+   "kind": "keys",
+   "referenceEstimator": [
+    4.8,
+    -4.67
+   ],
+   "before": {
+    "typed": {
+     "est": [
+      4.94,
+      -1.82
+     ],
+     "exact": [
+      4.94,
+      -1.87
+     ]
+    },
+    "drag": {
+     "est": [
+      4.95,
+      -1.83
+     ],
+     "exact": [
+      4.94,
+      -1.87
+     ]
+    }
+   },
+   "after": {
+    "typed": {
+     "est": [
+      5.06,
+      -1.69
+     ],
+     "exact": [
+      5.05,
+      -1.73
+     ]
+    },
+    "drag": {
+     "est": [
+      5.06,
+      -1.69
+     ],
+     "exact": [
+      5.06,
+      -1.74
+     ]
+    }
+   },
+   "passAfterDragEst": true,
+   "passAfterDragExact": true
+  }
+ ],
+ "bassMissStudy": {
+  "target": "Ben Carrigan - We'll Talk About It All Tonight (MUSDB18), bass, 63.06-108.65 Hz, stereo -0.053..+0.092",
+  "reference_estimator": [
+   9.39,
+   -4.35
+  ],
+  "model_check": "a Python model of the filter reproduces the app's render: est 7.08/-4.59, exact 9.77/-5.76 (app: identical to 0.01 dB)",
+  "variants_est_exact": {
+   "current": {
+    "est": [
+     7.08,
+     -4.59
+    ],
+    "exact": [
+     9.77,
+     -5.76
+    ]
+   },
+   "edges outside (adopted)": {
+    "est": [
+     7.4,
+     -2.87
+    ],
+    "exact": [
+     10.03,
+     -3.77
+    ]
+   },
+   "stereo estimate 1 bin x 3 frames": {
+    "est": [
+     7.39,
+     -4.88
+    ],
+    "exact": [
+     11.64,
+     -6.05
+    ]
+   },
+   "stereo estimate 1 bin x 1 frame": {
+    "est": [
+     7.22,
+     -5.12
+    ],
+    "exact": [
+     12.38,
+     -6.58
+    ]
+   },
+   "stereo edge 0.02, 1 bin": {
+    "est": [
+     7.58,
+     -5.26
+    ],
+    "exact": [
+     13.58,
+     -6.55
+    ]
+   },
+   "stereo estimate 1 bin x 5 frames, edge 0.04": {
+    "est": [
+     7.69,
+     -5.11
+    ],
+    "exact": [
+     12.03,
+     -6.16
+    ]
+   },
+   "mask smoothed over 3 frames": {
+    "est": [
+     7.08,
+     -4.65
+    ],
+    "exact": [
+     9.64,
+     -5.78
+    ]
+   },
+   "mask smoothed over 3 bins": {
+    "est": [
+     7.23,
+     -6.03
+    ],
+    "exact": [
+     9.29,
+     -6.84
+    ]
+   },
+   "mask squared": {
+    "est": [
+     6.8,
+     -5.97
+    ],
+    "exact": [
+     9.82,
+     -7.49
+    ]
+   },
+   "rest muted": {
+    "est": [
+     7.05,
+     -4.61
+    ],
+    "exact": [
+     9.81,
+     -5.81
+    ]
+   },
+   "mono output (edges outside)": {
+    "est": [
+     7.68,
+     -2.94
+    ],
+    "exact": [
+     10.37,
+     -3.77
+    ]
+   },
+   "window 512 / 1024 / 4096 / 8192 / 16384 / 32768 (stereo 1 bin x 1 frame)": {
+    "est": [
+     6.56,
+     6.18,
+     7.24,
+     7.34,
+     6.95,
+     7.02
+    ],
+    "exact": [
+     7.78,
+     9.82,
+     13.76,
+     13.31,
+     12.73,
+     11.75
+    ]
+   }
+  },
+  "reference_output": "its export for this setting, aligned: side / mid -25 dB (nearly mono); power gain by the mix's stereo position at the estimator's resolution (60-105 Hz): -2.8 dB at 0.00, -4.2 at +0.06, -7.0 at -0.10, -7.6 at +0.14, -11.7 at +0.18 (ours: the same range passes in full); mean power gain where the rest is >= 10 x the part 0.11 (ours 0.22), 0.3-1 x: 0.37 (0.54), part-dominated >= 10 x: 0.47 (0.50). Inside its window its gain correlates 0.55 with the true part-over-rest ratio, but at most |0.26| with the bin's stereo position, phase difference, level or level change.",
+  "conclusion": "The estimator reads our bass render 2.4-2.6 dB below its exact gain and no variant of our mask moves it past +7.7 dB; the reference's lead here is in how it turns down kick-drum bins inside the same stereo range, by a rule we could not identify from its output. Left as the one allowed miss; exact-vs-estimator our +10.03 beats its +9.39."
+ }
+}

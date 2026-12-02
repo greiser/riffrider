@@ -133,10 +133,13 @@ def pan_of(L, R):
     return np.where(al + ar > 1e-20, (ar - al) / np.maximum(al + ar, 1e-20), 0.0)
 
 
-def band_w(f, lo, hi):
+def band_w(f, lo, hi, outside=0.0):
+    # round 14 i2: outside = 1 (a box narrowed by at least PAN_EDGE in stereo) puts the soft edges wholly outside the band,
+    # 0 (the whole stereo width) centers them, as IsolateFilter does
     l = np.log2(np.maximum(f, 1e-3))
-    a = np.clip((l - (np.log2(lo) - 0.5 * EDGE_OCT)) / EDGE_OCT, 0, 1)
-    b = np.clip(((np.log2(hi) + 0.5 * EDGE_OCT) - l) / EDGE_OCT, 0, 1)
+    o = (0.5 + 0.5 * outside) * EDGE_OCT
+    a = np.clip((l - (np.log2(lo) - o)) / EDGE_OCT, 0, 1)
+    b = np.clip(((np.log2(hi) + o) - l) / EDGE_OCT, 0, 1)
     return 0.5 - 0.5 * np.cos(np.pi * np.minimum(a, b))
 
 
@@ -173,7 +176,7 @@ class MaskModel:
         self.g = 10 ** (REST_DB / 20)
 
     def score(self, lo, hi, plo, phi):
-        w = band_w(self.f, lo, hi)[:, None] * pan_w(self.pq, plo, phi)[None, :]
+        w = band_w(self.f, lo, hi, min(1.0, max(0.0, max(plo + 1, 1 - phi) / PAN_EDGE)))[:, None] * pan_w(self.pq, plo, phi)[None, :]
         gain = (self.g + (1 - self.g) * w) ** 2
         et, er = (self.Ht * gain).sum(), (self.Hr * gain).sum()
         return db(et / er) - db(self.Et / self.Er), db(et / self.Et)
@@ -193,9 +196,10 @@ class MaskModel:
         pre = {pr: (self.Ht @ pw, self.Ht @ pw ** 2, self.Hr @ pw, self.Hr @ pw ** 2) for pr, pw in G.items()}
         for i, lo in enumerate(edges):
             for hi in edges[i + 1:]:
-                bw = band_w(F, lo, hi)
-                bw2 = bw * bw
+                bws = {0.0: band_w(F, lo, hi, 0.0), 1.0: band_w(F, lo, hi, 1.0)}
                 for pr, (t1, t2, r1, r2) in pre.items():
+                    bw = bws[0.0 if pr == (-1.0, 1.0) else 1.0]
+                    bw2 = bw * bw
                     et = g * g * self.Et + 2 * g * (1 - g) * (bw @ t1) + (1 - g) ** 2 * (bw2 @ t2)
                     if db(et / self.Et) < KEEP_FLOOR_DB:
                         continue
