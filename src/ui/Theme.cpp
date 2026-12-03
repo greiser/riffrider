@@ -178,7 +178,16 @@ void StylePanel(wxWindow* w, Rgb bg)
 wxGraphicsContext* CreateGc(wxDC& dc)
 {
 #if defined(__WXMSW__) && wxUSE_GRAPHICS_DIRECT2D
-    static wxGraphicsRenderer* d2d = wxGraphicsRenderer::GetDirect2DRenderer();
+    // wx asks for the Direct2D debug layer whenever an assert handler is set (also in release builds). Where the
+    // Windows Graphics Tools are installed that layer then breaks into the debugger at exit over the contexts we keep
+    // for the session (an APPCRASH 0x80000003 after a clean exit), and where they are not, the factory can fail to
+    // be created. So the factory is created once here with the handler off: no debug layer.
+    static wxGraphicsRenderer* d2d = [] {
+        wxAssertHandler_t old = wxSetAssertHandler(nullptr);
+        wxGraphicsRenderer* r = wxGraphicsRenderer::GetDirect2DRenderer();
+        wxSetAssertHandler(old);
+        return r;
+    }();
     if (d2d) {
         if (wxGraphicsContext* gc = d2d->CreateContextFromUnknownDC(dc)) return gc;
     }
