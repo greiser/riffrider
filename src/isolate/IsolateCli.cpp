@@ -200,18 +200,7 @@ std::string JsStr(const wxString& w)
 AudioDataPtr PartStemFor(IsolatePanel* ip, const Params& p)
 {
     if (!p.parts || !ip->partsAvailable(p.parts)) return nullptr;
-    IsolateFilter& f = ip->filter();
-    // the panel installs the chosen parts' stem in the filter; for other parts (a batch line) switch it temporarily
-    Params cur = ip->params();
-    if (cur.parts != p.parts) {
-        Params q = cur;
-        q.parts = p.parts;
-        ip->setParams(q, false);
-        AudioDataPtr s = f.partStem();
-        ip->setParams(cur, false);
-        return s;
-    }
-    return f.partStem();
+    return ip->partsAudio(p.parts);   // one part's stem, or the sum the filter plays for several (built here for the measurement)
 }
 
 bool ApplyFiles(const Params& p, const AudioDataPtr& mix, const std::string& list, std::string& err, AudioDataPtr stem, int64_t stemOffset)
@@ -883,23 +872,29 @@ void UiTests(CliContext& c, Tester& t)
         // round 15: several parts together play their sum (a tick adds, a second tick takes it out)
         if (parts.size() >= 2) {
             const int a = parts[0], pb = parts[1];
+            const auto t0 = std::chrono::steady_clock::now();
             const bool added = ip->togglePart(pb);
-            const AudioDataPtr sum = ip->filter().partStem();
+            const double tickMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            // round 15 iteration 2: the filter holds every part and sums the ticked ones itself (nothing built on a tick)
+            IsolateFilter& fl = ip->filter();
+            const bool holds = fl.partSlot(a) == ip->partsAudio(PartBit(a)).get() && fl.partSlot(pb) == ip->partsAudio(PartBit(pb)).get() &&
+                               fl.params().parts == (PartBit(a) | PartBit(pb)) && fl.hasPartStem() && !fl.partStem();
+            const AudioDataPtr sum = ip->partsAudio(PartBit(a) | PartBit(pb));
             const auto& sa = ip->partsAudio(PartBit(a));
             const auto& sb = ip->partsAudio(PartBit(pb));
-            bool exact = sum && sa && sb && sum->frames() == std::max(sa->frames(), sb->frames());
+            bool exact = holds && sum && sa && sb && sum->frames() == std::max(sa->frames(), sb->frames());
             if (exact) {
                 const size_t n = std::min(sa->samples.size(), sb->samples.size());
                 for (size_t j = 0; j < n && exact; j += 997) exact = std::fabs(sum->samples[j] - (sa->samples[j] + sb->samples[j])) < 1e-6f;
             }
             const auto mp2 = ip->buildMapNow();
-            std::snprintf(buf, sizeof buf, "%s: %d parts, filter stem = the sum %d, map of %s", PartsLabel(ip->parts()).c_str(), PartCount(ip->parts()),
-                          exact, mp2 ? mp2->source.c_str() : "-");
-            t.check(added && ip->parts() == (PartBit(a) | PartBit(pb)) && exact && ip->filter().params().useStem && mp2 &&
+            std::snprintf(buf, sizeof buf, "%s: %d parts, the filter holds both and sums them %d, the tick took %.1f ms, map of %s", PartsLabel(ip->parts()).c_str(),
+                          PartCount(ip->parts()), exact, tickMs, mp2 ? mp2->source.c_str() : "-");
+            t.check(added && ip->parts() == (PartBit(a) | PartBit(pb)) && exact && ip->filter().params().useStem && mp2 && tickMs < 30.0 &&
                         mp2->source == PartsName(PartBit(a) | PartBit(pb)),
                     "ticking a second part plays both together (their sum) and the map shows the sum", buf);
             ip->togglePart(pb);
-            t.check(ip->parts() == PartBit(a) && ip->filter().partStem() == ip->partsAudio(PartBit(a)), "unticking it leaves the first part");
+            t.check(ip->parts() == PartBit(a) && ip->filter().params().parts == PartBit(a) && ip->filter().hasPartStem(), "unticking it leaves the first part");
             ip->togglePart(a);
             t.check(ip->parts() == 0 && !ip->filter().params().useStem, "unticking the last part is the mix again");
         }

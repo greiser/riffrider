@@ -19,6 +19,7 @@
 #include <wx/timer.h>
 
 #include <functional>
+#include <future>
 #include <memory>
 #include <string>
 #include <tuple>
@@ -113,7 +114,9 @@ public:
     bool partsAvailable(int parts) const;
     std::vector<int> availableParts() const;
     ui::Button* partButton(int part) const;
-    AudioDataPtr partsAudio(int parts);               // one part's stem, or the sum of several (built once, kept while chosen)
+    // One part's stem, or the sum of several built now (measurements and checks only: playback, the map and the live
+    // spectrum sum the parts as they read them, so choosing parts never waits for this).
+    AudioDataPtr partsAudio(int parts);
 
     // ---- the map
     std::shared_ptr<const EnergyMap> energyMap() const { return m_mapBuilder.latest(); }
@@ -237,12 +240,16 @@ private:
     std::vector<std::tuple<const AudioData*, const AudioData*, int64_t, double, bool>> m_emptyOf;
     bool emptyPart(const AudioData& stem, int64_t offset, const AudioData& mix);
     double levelOf(const AudioData& stem, int64_t offset, const AudioData& mix);
-    // round 15: the sum of the chosen parts (when more than one), built on the UI thread when chosen
+    // round 15: partsAudio's last sum (measurements only)
     int m_sumParts = 0;
-    AudioDataPtr m_sumAudio, m_sumPrev;
-    double m_sumLevel = 1.0;
-    int m_sumPrevParts = 0;    // the set chosen before (its sum kept one change longer, reused when chosen again)
-    double m_sumPrevLevel = 1.0;
+    AudioDataPtr m_sumAudio;
+    // round 15 iteration 2: the parts' pairwise inner products (every set's level), measured on a worker thread when
+    // the stems arrive; until then a set's level is the root of its parts' squared levels
+    std::future<PartGram> m_gramJob;
+    std::vector<std::future<PartGram>> m_gramRetired;   // jobs for stems that went away, left to finish
+    std::shared_ptr<const PartGram> m_gram;
+    const void* m_gramFor = nullptr;
+    void pollGram();
     const void* m_stemsFor = nullptr;                 // the mixer the parts were read from
     bool m_partsNote = false;
     double m_partsNoteUntil = 0;

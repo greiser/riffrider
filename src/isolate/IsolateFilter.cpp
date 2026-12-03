@@ -269,6 +269,46 @@ double PartLevel(const AudioData& stem, int64_t offset, const AudioData& mix)
     return std::clamp(std::sqrt(es / em), 1e-6, 1.0);
 }
 
+double PartGram::level(int parts) const noexcept
+{
+    double e = 0.0;
+    for (size_t i = 0; i < kParts.size(); ++i)
+        for (size_t j = 0; j < kParts.size(); ++j)
+            if ((parts & (1 << i)) && (parts & (1 << j))) e += g[i][j];
+    if (!(mix > 0.0) || !(e > 0.0)) return !(mix > 0.0) ? 1.0 : 1e-6;
+    return std::clamp(std::sqrt(e / mix), 1e-6, 1.0);
+}
+
+PartGram MeasurePartGram(const std::array<AudioDataPtr, kParts.size()>& stems, int64_t offset, const AudioData& mix)
+{
+    // one pass: every pair's inner product over the frames the mix has (a stem frame = mix frame - offset; a stem that
+    // ends early is silence after its end), and the mix's energy over the frames any stem covers, as PartLevel counts them
+    PartGram r;
+    constexpr size_t n = kParts.size();
+    int64_t a = INT64_MAX, b = 0;
+    for (const auto& s : stems)
+        if (s) { a = std::min(a, std::max<int64_t>(0, offset)); b = std::max(b, std::min<int64_t>(mix.frames(), s->frames() + offset)); }
+    if (a >= b) return r;
+    for (int64_t i = a; i < b; ++i) {
+        float l[n], rr[n];
+        for (size_t s = 0; s < n; ++s) {
+            l[s] = rr[s] = 0.f;
+            if (stems[s] && i - offset < stems[s]->frames()) {
+                const float* x = stems[s]->samples.data() + (i - offset) * kChannels;
+                l[s] = x[0];
+                rr[s] = x[1];
+            }
+        }
+        for (size_t s = 0; s < n; ++s)
+            for (size_t t = s; t < n; ++t) r.g[s][t] += double(l[s]) * l[t] + double(rr[s]) * rr[t];
+        const float* m = mix.samples.data() + i * kChannels;
+        r.mix += double(m[0]) * m[0] + double(m[1]) * m[1];
+    }
+    for (size_t s = 0; s < n; ++s)
+        for (size_t t = 0; t < s; ++t) r.g[s][t] = r.g[t][s];
+    return r;
+}
+
 double PartPresence(const AudioData& stem, int64_t offset, const AudioData& mix)
 {
     const int64_t sec = std::max(1, mix.sampleRate);
@@ -291,17 +331,54 @@ double PartPresence(const AudioData& stem, int64_t offset, const AudioData& mix)
     return counted ? double(present) / counted : 1.0;
 }
 
+namespace {
+bool SameStems(const std::array<AudioDataPtr, kParts.size() + 1>& a, const std::array<AudioDataPtr, kParts.size() + 1>& b)
+{
+    for (size_t i = 0; i < a.size(); ++i)
+        if (a[i] != b[i]) return false;
+    return true;
+}
+} // namespace
+
+void IsolateFilter::setPartLevel(double level) { m_partLevel = std::clamp(level, 1e-6, 1.0); }
+
+void IsolateFilter::setPartStems(const PartStems& stems, int64_t offset, double level)
+{
+    setPartLevel(level);
+    std::array<AudioDataPtr, kSlots> want{};
+    for (size_t i = 0; i < stems.size(); ++i) want[i] = stems[i];
+    if (SameStems(want, m_stemHold[0]) && offset == m_stemOffset.load()) return;
+    // The stems before stay alive until the next change (seconds later), so a block the render thread is computing
+    // right now never reads a freed buffer.
+    m_stemHold[1] = std::move(m_stemHold[0]);
+    m_stemHold[0] = std::move(want);
+    m_stemOffset = offset;
+    for (size_t i = 0; i < kSlots; ++i) m_stem[i].store(m_stemHold[0][i].get(), std::memory_order_release);
+    m_stemGen.fetch_add(1, std::memory_order_release);
+}
+
 void IsolateFilter::setPartStem(AudioDataPtr stem, int64_t offset, double level)
 {
-    m_partLevel = std::clamp(level, 1e-6, 1.0);
-    if (stem.get() == m_stem.load() && offset == m_stemOffset.load()) return;
-    // The previous stem stays alive until the next change (seconds later), so a block the
-    // render thread is computing right now never reads a freed buffer.
+    setPartLevel(level);
+    if (stem == m_stemHold[0][kParts.size()] && offset == m_stemOffset.load()) return;
+    std::array<AudioDataPtr, kSlots> want{};
+    want[kParts.size()] = std::move(stem);
     m_stemHold[1] = std::move(m_stemHold[0]);
-    m_stemHold[0] = std::move(stem);
+    m_stemHold[0] = std::move(want);
     m_stemOffset = offset;
-    m_stem = m_stemHold[0].get();
+    for (size_t i = 0; i < kSlots; ++i) m_stem[i].store(m_stemHold[0][i].get(), std::memory_order_release);
+    m_stemGen.fetch_add(1, std::memory_order_release);
 }
+
+bool IsolateFilter::partReady(int mask) const noexcept
+{
+    if (m_stem[kParts.size()].load(std::memory_order_acquire)) return true;
+    for (size_t i = 0; i < kParts.size(); ++i)
+        if ((mask & (1 << i)) && m_stem[i].load(std::memory_order_acquire)) return true;
+    return false;
+}
+
+bool IsolateFilter::hasPartStem() const { return partReady(m_part.load()); }
 
 void IsolateFilter::snap()
 {
@@ -313,7 +390,7 @@ bool IsolateFilter::effectiveOn() const noexcept
 {
     const bool on = m_on.load(std::memory_order_relaxed);
     if (!m_stageMode) return on;
-    return on && m_useStem.load(std::memory_order_relaxed) && m_stem.load(std::memory_order_relaxed) != nullptr &&
+    return on && m_useStem.load(std::memory_order_relaxed) && partReady(m_part.load(std::memory_order_relaxed)) &&
            !m_removed.load(std::memory_order_relaxed);
 }
 
@@ -412,33 +489,43 @@ const IsolateFilter::Spec& IsolateFilter::spectrum(IAudioSource& src, Spec* ring
     return s;
 }
 
-void IsolateFilter::stemSpectrum(int64_t k, std::complex<float>* z) noexcept
+void IsolateFilter::stemSpectrum(int64_t k, int mask, std::complex<float>* z) noexcept
 {
-    const AudioData* st = m_stem.load(std::memory_order_acquire);
+    // the given stem, else the sum of the chosen parts (round 15 iteration 2: summed here, as they are read)
     const int64_t start = k * kHop - kN / 2 - m_stemOffset.load(std::memory_order_relaxed);
-    const int64_t len = st ? st->frames() : 0;
-    for (int j = 0; j < kN; ++j) {
-        const int64_t p = start + j;
-        float l = 0.f, r = 0.f;
-        if (p >= 0 && p < len) { l = st->samples[size_t(2 * p)]; r = st->samples[size_t(2 * p + 1)]; }
-        z[j] = {m_win[size_t(j)] * l, m_win[size_t(j)] * r};
+    std::fill(z, z + kN, std::complex<float>(0.f, 0.f));
+    const AudioData* one = m_stem[kParts.size()].load(std::memory_order_acquire);
+    for (size_t i = 0; i < kSlots; ++i) {
+        const AudioData* st = m_stem[i].load(std::memory_order_acquire);
+        if (!st) continue;
+        if (one ? i != kParts.size() : !(mask & (1 << i))) continue;
+        const int64_t len = st->frames();
+        const int64_t a = std::clamp<int64_t>(-start, 0, kN), b = std::clamp<int64_t>(len - start, 0, kN);
+        const float* x = st->samples.data();
+        for (int64_t j = a; j < b; ++j) {
+            const size_t p = size_t(start + j);
+            z[j] += std::complex<float>(x[2 * p], x[2 * p + 1]);
+        }
     }
+    for (int j = 0; j < kN; ++j) z[j] *= m_win[size_t(j)];
     m_fft.forward(z);
 }
 
 const IsolateFilter::Spec& IsolateFilter::stemSpec(int64_t k) noexcept
 {
-    // the ring holds one stem at one offset: a new stem (or offset) starts it over
-    const AudioData* st = m_stem.load(std::memory_order_acquire);
+    // the ring holds one set of stems at one offset: other stems, another set (or offset) start it over
+    const uint32_t gen = m_stemGen.load(std::memory_order_acquire);
+    const int mask = m_part.load(std::memory_order_relaxed);
     const int64_t off = m_stemOffset.load(std::memory_order_relaxed);
-    if (st != m_stemRingFor || off != m_stemRingOff) {
+    if (gen != m_stemRingGen || mask != m_stemRingMask || off != m_stemRingOff) {
         for (int i = 0; i < kSpecRing; ++i) m_stemSpec[i].k = INT64_MIN;
-        m_stemRingFor = st;
+        m_stemRingGen = gen;
+        m_stemRingMask = mask;
         m_stemRingOff = off;
     }
     Spec& s = m_stemSpec[Mod(k, kSpecRing)];
     if (s.k == k) return s;
-    stemSpectrum(k, s.z);
+    stemSpectrum(k, mask, s.z);
     s.k = k;
     return s;
 }
@@ -496,7 +583,7 @@ void IsolateFilter::advanceGlide(int64_t k) noexcept
     t.panHi = std::max(panLo, panHi);
     t.pan = m_panOn.load() ? 1.0 : 0.0;
     t.inv = m_removed.load() ? 1.0 : 0.0;
-    t.stem = (m_useStem.load() && m_stem.load()) ? 1.0 : 0.0;   // round 13: a part, also measured through setApplyTo
+    t.stem = (m_useStem.load() && partReady(m_part.load())) ? 1.0 : 0.0;   // round 13: a part, also measured through setApplyTo
     t.mix = effectiveOn() ? 1.0 : 0.0;
     t.fuller = m_fuller.load() ? 1.0 : 0.0;
     t.harm = m_harm.load() ? 1.0 : 0.0;
@@ -560,7 +647,7 @@ const IsolateFilter::OutFrame& IsolateFilter::outFrame(IAudioSource& src, int64_
     const double sr = double(src.sampleRate() > 0 ? src.sampleRate() : kEngineSampleRate);
     const double lowHz = std::exp2(g.lo2), highHz = std::exp2(g.hi2), edge = m_edgeOct.load();
     const double harmLvl = g.harm * std::pow(10.0, m_harmDb.load() / 20.0);
-    const bool part = g.stem > 0.0 && m_stem.load(std::memory_order_acquire) != nullptr;
+    const bool part = g.stem > 0.0 && partReady(m_part.load(std::memory_order_relaxed));
 
     // Per-bin keep weight: band x (optional) stereo window.
     const Spec& s = spectrum(src, m_spec.get(), k);

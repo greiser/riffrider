@@ -44,10 +44,11 @@ struct EnergyMap {
 
 struct EnergyRequest {
     AudioDataPtr audio;          // what to measure (the mix, or a part's stem)
+    std::vector<AudioDataPtr> more;   // round 15 iteration 2: further parts, summed with `audio` as they are read
     int64_t offset = 0;          // audio frame = song frame - offset
     int64_t a = 0, b = 0;        // song frames
     std::string source, range;
-    bool same(const EnergyRequest& o) const { return audio == o.audio && offset == o.offset && a == o.a && b == o.b && source == o.source; }
+    bool same(const EnergyRequest& o) const { return audio == o.audio && more == o.more && offset == o.offset && a == o.a && b == o.b && source == o.source; }
 };
 
 // Builds the map synchronously (cancel: stop early, returns false).

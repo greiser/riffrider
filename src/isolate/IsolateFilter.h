@@ -12,7 +12,8 @@
 // removed: there is no inverse / karaoke mode (Hear removed is a listening check).
 //
 // Listening through a separated part (round 13: any of the song's stems, the player's choice; round 15: or the sum of
-// several, which the panel builds and hands over as one; Params::useStem with the part's stem given by setPartStem): inside the box that part plays instead of the mix, so the rest of the mix inside the
+// several, summed here as they are read (iteration 2; the panel gives every part once, setPartStems, and Params::parts
+// chooses); Params::useStem): inside the box that part plays instead of the mix, so the rest of the mix inside the
 // box is turned down too: out = g' * mix + (1 - g') * box * part, where part = the stem, never more than 1.5 x the mix in a
 // bin (per channel: x min(1, 1.5 / a), a = |stem| / |mix|; round 13 iteration 2: it plays the app's own stem, correlation
 // > 0.99, instead of a stem "cleaned" by its share of the mix) and g' = the Rest level under the PART's own loudness
@@ -162,10 +163,19 @@ public:
     // ---- UI thread (lock-free; the audio thread picks the values up per hop) ----
     void setParams(const Params& p);
     Params params() const;
-    // The part a box listens through (Params::useStem; null = none). stemFrame = pos - offset.
+    // The parts a box listens through (Params::useStem). Round 15 iteration 2: the filter holds every separated part of
+    // the song (slot n - 1 for kParts[n - 1], null = not there) and plays the sum of the ones in Params::parts, summed as
+    // it reads them (a few additions per frame), so ticking a part is a parameter change like any other: picked up at
+    // the next hop, nothing built on the UI thread (iteration 1 summed the stems there: 78-109 ms per switch). stemFrame =
+    // pos - offset. level: the chosen set's PartLevel (the panel's PartsLevel).
+    using PartStems = std::array<AudioDataPtr, kParts.size()>;
+    void setPartStems(const PartStems& stems, int64_t offset, double level);
+    // One given stem plays inside the box whatever Params::parts says (measurements, renders of a ready-made sum).
     void setPartStem(AudioDataPtr stem, int64_t offset, double level = 1.0);   // level: PartLevel() of the stem
-    bool hasPartStem() const { return m_stem.load() != nullptr; }
-    AudioDataPtr partStem() const { return m_stemHold[0]; }   // UI thread (measurements: --isolate-apply)
+    void setPartLevel(double level);
+    bool hasPartStem() const;                 // a part (of the chosen set) is there to play
+    AudioDataPtr partStem() const { return m_stemHold[0][kParts.size()]; }   // the one given stem (setPartStem), else null
+    const AudioData* partSlot(int part) const { return part > 0 && part <= int(kParts.size()) ? m_stem[size_t(part - 1)].load() : nullptr; }
     int64_t partStemOffset() const { return m_stemOffset.load(); }
     // Non-RT, nothing playing: jump the glides to the targets (a render starts fully engaged).
     void snap();
@@ -214,7 +224,7 @@ private:
 
     const OutFrame& outFrame(IAudioSource& src, int64_t k) noexcept;
     const Spec& spectrum(IAudioSource& src, Spec* ring, int64_t k) noexcept;
-    void stemSpectrum(int64_t k, std::complex<float>* z) noexcept;
+    void stemSpectrum(int64_t k, int mask, std::complex<float>* z) noexcept;
     const Spec& stemSpec(int64_t k) noexcept;    // the part's spectra, cached like the mix's
     static void PanOf3(const Spec* fr[3], float* pl, float* pr, float* pan) noexcept;   // per bin, 3 frames x 3 bins
     void advanceGlide(int64_t k) noexcept;
@@ -234,8 +244,10 @@ private:
     std::vector<float> m_buf;                 // kN stereo frames
     std::vector<std::complex<float>> m_work;
     std::vector<float> m_gain, m_keep;        // per bin
-    const AudioData* m_stemRingFor = nullptr; // audio thread: the stem (and offset) m_stemSpec holds
+    uint32_t m_stemRingGen = 0;               // audio thread: the stems, set and offset m_stemSpec holds
+    int m_stemRingMask = -1;
     int64_t m_stemRingOff = 0;
+    bool partReady(int mask) const noexcept;  // the given stem, or a stem of the set, is there
     std::vector<float> m_panPart, m_tmpL, m_tmpR;   // per bin (a part's own stereo position)
 
     // targets (UI thread)
@@ -245,10 +257,13 @@ private:
     uint64_t m_seenSeq = 0;                   // audio thread
     std::atomic<double> m_lowHz{kMinHz}, m_highHz{kMaxHz}, m_amountDb{-40}, m_panLo{-1}, m_panHi{1}, m_edgeOct{1.0 / 6.0}, m_harmDb{-12.0};
     std::atomic<int> m_part{0};
-    std::atomic<const AudioData*> m_stem{nullptr};
+    // slots 0..5: the song's parts (kParts order); slot 6: one given stem (setPartStem), which wins when set
+    static constexpr size_t kSlots = kParts.size() + 1;
+    std::array<std::atomic<const AudioData*>, kSlots> m_stem{};
+    std::atomic<uint32_t> m_stemGen{0};
     std::atomic<int64_t> m_stemOffset{0};
     std::atomic<double> m_partLevel{1.0};
-    AudioDataPtr m_stemHold[2];
+    std::array<AudioDataPtr, kSlots> m_stemHold[2];   // the stems given now and the ones before (alive one change longer)
     std::atomic<bool> m_snap{false};
 
     // audio-thread state
@@ -269,6 +284,14 @@ private:
 // A part's loudness under the mix: RMS(stem) / RMS(mix) over the frames they share (stem frame = mix frame - offset),
 // clamped to [1e-6, 1]. The Rest level of a part is the Rest slider times this (UI thread; one pass over both).
 double PartLevel(const AudioData& stem, int64_t offset, const AudioData& mix);
+// Round 15 iteration 2: the level of any SUM of parts without building it. One pass over all of them (a worker thread)
+// gives every pair's inner product; a set's level is then sqrt(sum over its pairs / mix energy), as PartLevel of the sum.
+struct PartGram {
+    std::array<std::array<double, kParts.size()>, kParts.size()> g{};
+    double mix = 0.0;
+    double level(int parts) const noexcept;   // PartLevel of the set's sum (1 when there is nothing to measure)
+};
+PartGram MeasurePartGram(const std::array<AudioDataPtr, kParts.size()>& stems, int64_t offset, const AudioData& mix);
 // The share of the song's seconds (with sound in the mix) in which the part is no more than 60 dB under the mix: near 0 for a
 // part the split found next to nothing for (a blip and digital silence around it; 0 when only one second has it). UI thread, one pass.
 double PartPresence(const AudioData& stem, int64_t offset, const AudioData& mix);

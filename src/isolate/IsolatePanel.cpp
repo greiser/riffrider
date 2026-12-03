@@ -685,19 +685,34 @@ void IsolatePanel::applyFilterParams()
     if (m_spotListen) return;   // while a spot is heard on its own the filter plays the spot
     Params q = m_p;
     q.on = engagedSettings();
-    const AudioDataPtr st = m_p.parts ? partsAudio(m_p.parts) : nullptr;
-    q.useStem = m_p.parts != 0 && st;
-    if (st) m_filter->setPartStem(st, m_partOffset, partsLevel(m_p.parts));
+    q.useStem = m_p.parts != 0 && partsAvailable(m_p.parts);
+    // Round 15 iteration 2: the filter holds every part and sums the chosen ones as it reads them: a new set is only
+    // a parameter change (nothing is built here)
+    IsolateFilter::PartStems ps{};
+    for (size_t i = 0; i < ps.size() && i < m_partStems.size(); ++i) ps[i] = m_partStems[i];
+    m_filter->setPartStems(ps, m_partOffset, q.useStem ? partsLevel(m_p.parts) : 1.0);
     m_filter->setParams(q);
+}
+
+void IsolatePanel::pollGram()
+{
+    if (m_gramJob.valid() && m_gramJob.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        m_gram = std::make_shared<const PartGram>(m_gramJob.get());
+        if (PartCount(m_p.parts) > 1) applyFilterParams();   // the set's exact level (it was the uncorrelated estimate)
+    }
+    std::erase_if(m_gramRetired, [](std::future<PartGram>& f) { return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready; });
 }
 
 double IsolatePanel::partsLevel(int parts)
 {
-    const AudioDataPtr st = partsAudio(parts);
     const AudioDataPtr mix = AppContext::Get().track();
-    if (!st || !mix) return 1.0;
-    if (PartCount(parts) > 1) return m_sumLevel;
-    return levelOf(*st, m_partOffset, *mix);
+    if (!parts || !partsAvailable(parts) || !mix) return 1.0;
+    if (const int one = SinglePart(parts)) return levelOf(*m_partStems[size_t(one - 1)], m_partOffset, *mix);
+    if (m_gram) return m_gram->level(parts);
+    double e = 0.0;   // until the pairs are measured: as if the parts did not correlate
+    for (int i = 1; i <= int(kParts.size()); ++i)
+        if ((parts & PartBit(i)) && m_partStems[size_t(i - 1)]) { const double l = levelOf(*m_partStems[size_t(i - 1)], m_partOffset, *mix); e += l * l; }
+    return std::clamp(std::sqrt(e), 1e-6, 1.0);
 }
 
 AudioDataPtr IsolatePanel::partsAudio(int parts)
@@ -705,14 +720,7 @@ AudioDataPtr IsolatePanel::partsAudio(int parts)
     if (!parts || !partsAvailable(parts)) return nullptr;
     if (const int one = SinglePart(parts)) return m_partStems[size_t(one - 1)];
     if (m_sumAudio && m_sumParts == parts) return m_sumAudio;
-    if (m_sumPrev && m_sumPrevParts == parts) {   // back to the set before: its sum is still here
-        std::swap(m_sumAudio, m_sumPrev);
-        std::swap(m_sumParts, m_sumPrevParts);
-        std::swap(m_sumLevel, m_sumPrevLevel);
-        if (m_sumAudio && m_sumParts == parts) return m_sumAudio;
-    }
-    // Round 15: several parts play as their sum (the parts the split wrote sum to about the mix, so two of them are what
-    // those two played). Built once when chosen (a 4-minute song: about 0.1 s); kept while this set is chosen.
+    // Several parts as one buffer, for measurements (--isolate-apply, the self-test); playback never waits for it.
     auto sum = std::make_shared<AudioData>();
     int64_t frames = 0;
     for (int i = 1; i <= int(kParts.size()); ++i)
@@ -726,8 +734,6 @@ AudioDataPtr IsolatePanel::partsAudio(int parts)
         float* y = sum->samples.data();
         for (size_t j = 0; j < x.size(); ++j) y[j] += x[j];
     }
-    const AudioDataPtr mix = AppContext::Get().track();
-    m_sumLevel = mix ? PartLevel(*sum, m_partOffset, *mix) : 1.0;
     m_sumParts = parts;
     m_sumAudio = std::move(sum);
     return m_sumAudio;
@@ -748,14 +754,6 @@ void IsolatePanel::setParams(const Params& in, bool persist)
     if (p.parts && !partsAvailable(p.parts)) p.parts = 0;
     p.useStem = p.parts != 0;
     m_p = p;
-    if (m_sumParts && m_sumParts != p.parts) {
-        // another set: this sum is dropped one change later (the filter also keeps the stem it played until its next
-        // change), so a block the render thread is computing never reads a freed buffer
-        m_sumPrev = std::move(m_sumAudio);
-        m_sumPrevParts = m_sumParts;
-        m_sumPrevLevel = m_sumLevel;
-        m_sumParts = 0;
-    }
     if (!box().whole() || p.parts) m_fresh = false;   // a box (or a part) of the player's: no longer the fresh state
     applyFilterParams();
     if (persist) save();
@@ -1078,9 +1076,18 @@ void IsolatePanel::refreshStems()
             Log("isolate: the stems are ready: the parts are offered under Listen through (the source stays %s)", PartsLabel(m_p.parts).c_str());
         }
         syncControls();   // round 13 iteration 2: the status line shows the note now (it was only set before)
-        if (m_sumAudio) m_sumPrev = std::move(m_sumAudio);   // the stems changed: a sum is built again from the new ones
+        m_sumAudio.reset();   // the stems changed: a sum is built again from the new ones (measurements only)
         m_sumParts = 0;
-        m_sumPrevParts = 0;   // (kept alive one change longer, never reused)
+        // every pair of the new parts measured on a worker thread (a 4-minute song: well under a second); until then a
+        // set's level is estimated, then corrected without a step anyone hears (the rest level by a fraction of a dB)
+        m_gram.reset();
+        if (m_gramJob.valid()) m_gramRetired.push_back(std::move(m_gramJob));
+        const AudioDataPtr gmix = AppContext::Get().track();
+        int count = 0;
+        std::array<AudioDataPtr, kParts.size()> gs{};
+        for (size_t i = 0; i < gs.size() && i < parts.size(); ++i) { gs[i] = parts[i]; count += parts[i] ? 1 : 0; }
+        if (gmix && count > 1)
+            m_gramJob = std::async(std::launch::async, [gs, gmix, offset] { return MeasurePartGram(gs, offset, *gmix); });
         if (m_p.parts && !partsAvailable(m_p.parts)) {   // the parts went away (another song, an edit): the mix
             Params p = m_p;
             p.parts = 0;
@@ -1175,9 +1182,13 @@ bool IsolatePanel::mapRequest(EnergyRequest& r) const
     r.a = std::clamp<int64_t>(a, 0, len);
     r.b = std::clamp<int64_t>(b, 0, len);
     r.range = what;
-    AudioDataPtr pa = m_p.parts ? const_cast<IsolatePanel*>(this)->partsAudio(m_p.parts) : nullptr;
-    if (pa) {
-        r.audio = pa;
+    if (m_p.parts && partsAvailable(m_p.parts)) {
+        // the chosen parts, summed by the map builder as it reads them (round 15 iteration 2)
+        for (int i = 1; i <= int(kParts.size()); ++i) {
+            if (!(m_p.parts & PartBit(i)) || !m_partStems[size_t(i - 1)]) continue;
+            if (!r.audio) r.audio = m_partStems[size_t(i - 1)];
+            else r.more.push_back(m_partStems[size_t(i - 1)]);
+        }
         r.offset = m_partOffset;
         r.source = PartsName(m_p.parts);
     } else {
@@ -1232,8 +1243,7 @@ void IsolatePanel::moveSpotListen(double hz, double pan)
     q.removed = false;
     q.fuller = false;
     q.harmonics = false;
-    const AudioDataPtr st = m_p.parts ? partsAudio(m_p.parts) : nullptr;
-    q.useStem = bool(st);
+    q.useStem = m_p.parts != 0 && partsAvailable(m_p.parts);
     m_filter->setParams(q);
     if (m_map) m_map->Refresh(false);
 }
@@ -1518,7 +1528,16 @@ void IsolatePanel::analyzeNow()
     auto& app = AppContext::Get();
     AudioDataPtr track = app.track();
     int64_t off = 0;
-    if (m_p.parts) { if (AudioDataPtr pa = partsAudio(m_p.parts)) { track = pa; off = m_partOffset; } }
+    std::vector<const AudioData*> more;   // several parts: summed as they are read
+    if (m_p.parts && partsAvailable(m_p.parts)) {
+        AudioDataPtr first;
+        for (int i = 1; i <= int(kParts.size()); ++i) {
+            if (!(m_p.parts & PartBit(i)) || !m_partStems[size_t(i - 1)]) continue;
+            if (!first) first = m_partStems[size_t(i - 1)];
+            else more.push_back(m_partStems[size_t(i - 1)].get());
+        }
+        if (first) { track = first; off = m_partOffset; }
+    }
     if (!track || track->frames() <= 0) { m_live.valid = false; return; }
     const int64_t pos = app.engine().position();
     const bool moving = pos != m_lastPos;
@@ -1535,6 +1554,8 @@ void IsolatePanel::analyzeNow()
             const int64_t p = start + j;
             float l = 0, r = 0;
             if (p >= 0 && p < len) { l = s[2 * p]; r = s[2 * p + 1]; }
+            for (const AudioData* x : more)
+                if (p >= 0 && p < x->frames()) { l += x->samples[size_t(2 * p)]; r += x->samples[size_t(2 * p + 1)]; }
             m_fftBuf[size_t(j)] = {m_win[size_t(j)] * l, m_win[size_t(j)] * r};
         }
         m_fft->forward(m_fftBuf.data());
@@ -1556,6 +1577,7 @@ void IsolatePanel::analyzeNow()
 void IsolatePanel::tick()
 {
     refreshStems();
+    pollGram();
     syncSeparation();
     writeLiveReport();
     if (!IsShownOnScreen()) {

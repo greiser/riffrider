@@ -72,6 +72,11 @@ bool BuildEnergyMap(const EnergyRequest& r, EnergyMap& m, const std::atomic<bool
                 l = au.samples[size_t(p) * size_t(au.channels)];
                 rr = au.samples[size_t(p) * size_t(au.channels) + size_t(std::min(1, au.channels - 1))];
             }
+            for (const AudioDataPtr& x : r.more) {   // several parts: their sum
+                if (!x || p < 0 || p >= x->frames()) continue;
+                l += x->samples[size_t(p) * size_t(x->channels)];
+                rr += x->samples[size_t(p) * size_t(x->channels) + size_t(std::min(1, x->channels - 1))];
+            }
             z[size_t(j)] = {win[size_t(j)] * l, win[size_t(j)] * rr};
         }
         fft.forward(z.data());
