@@ -118,7 +118,7 @@ wxSize Button::DoGetBestClientSize() const
     const int icon = m_icon == Icon::None ? 0 : (m_iconPx ? m_iconPx : FromDIP(16));
     if (m_label.empty()) return wxSize(std::max(h, m_minWidth), h);
     int w = TextExtent(GetFont(), m_label).x + (m_padX ? m_padX : FromDIP(m_kind == Kind::Chip ? 24 : 26));
-    if (icon) w += icon + FromDIP(7) - FromDIP(3);
+    if (icon) w += icon + (icon <= FromDIP(10) ? FromDIP(4) : FromDIP(7) - FromDIP(3));   // a small icon (a chip's tick) sits closer
     if (m_dropdown) w += FromDIP(14);
     return wxSize(std::max(w, m_minWidth), h);
 }
@@ -184,7 +184,7 @@ void Button::paint(wxGraphicsContext* gc, const wxRect& r)
     double tw = 0, th = 0;
     if (!m_label.empty()) gc->GetTextExtent(m_label, &tw, &th);
     const double chevron = m_dropdown ? FromDIP(14) : 0;
-    const double gap = (icon && !m_label.empty()) ? FromDIP(7) : 0;
+    const double gap = (icon && !m_label.empty()) ? (icon <= FromDIP(10) ? FromDIP(4) : FromDIP(7)) : 0;
     const double content = icon + gap + tw + chevron;
     double x = r.x + (r.width - content) / 2;
     if (icon) {

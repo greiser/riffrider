@@ -11,8 +11,8 @@
 // stereo image inside the box is untouched. Nothing inside the box is ever
 // removed: there is no inverse / karaoke mode (Hear removed is a listening check).
 //
-// Listening through a separated part (round 13: any of the song's stems, the player's choice; Params::useStem with the
-// part's stem given by setPartStem): inside the box that part plays instead of the mix, so the rest of the mix inside the
+// Listening through a separated part (round 13: any of the song's stems, the player's choice; round 15: or the sum of
+// several, which the panel builds and hands over as one; Params::useStem with the part's stem given by setPartStem): inside the box that part plays instead of the mix, so the rest of the mix inside the
 // box is turned down too: out = g' * mix + (1 - g') * box * part, where part = the stem, never more than 1.5 x the mix in a
 // bin (per channel: x min(1, 1.5 / a), a = |stem| / |mix|; round 13 iteration 2: it plays the app's own stem, correlation
 // > 0.99, instead of a stem "cleaned" by its share of the mix) and g' = the Rest level under the PART's own loudness
@@ -68,8 +68,11 @@ struct Params {
     bool mute = false;            // outside the box fully silent
     bool panOn = false;           // narrow by stereo position
     double panLo = -1.0, panHi = 1.0;
-    bool useStem = false;         // inside the box: the chosen part's stem instead of the mix (set by the panel from `part`)
-    int part = 0;                 // round 13: what the box listens through: 0 = the mix, 1.. = kParts[part - 1] (the player's choice)
+    bool useStem = false;         // inside the box: the chosen parts' stems instead of the mix (set by the panel from `parts`)
+    // Round 15: what the box listens through, the player's choice: 0 = the mix, else a set of separated parts, bit
+    // PartBit(n) for kParts[n - 1] (round 13 had one part; several ticked together play their sum, e.g. piano + other
+    // for keys the split put in both).
+    int parts = 0;
     double edgeOct = 1.0 / 6.0;   // width of each band edge (octaves)
     bool fuller = false;          // "Fuller tone": an octave either side of the band kept at kFullerDb
     // "Keep octaves" (round 13, replaces round 6's Keep harmonics that followed a guessed guitar): the player's own band
@@ -87,6 +90,14 @@ struct Params {
 inline constexpr std::array<const char*, 6> kParts{"guitar", "bass", "drums", "vocals", "piano", "other"};
 const char* PartLabel(int part);   // "Mix", "Guitar", "Bass", ... (0 = Mix)
 int PartIndex(const std::string& name);   // "mix" / "" -> 0, "guitar" -> 1, ...; -1 = unknown
+// Round 15: a set of parts (Params::parts).
+inline constexpr int PartBit(int part) { return part > 0 && part <= int(kParts.size()) ? 1 << (part - 1) : 0; }
+inline constexpr int kAllParts = (1 << int(kParts.size())) - 1;
+int PartCount(int parts);
+int SinglePart(int parts);                 // the part number when exactly one is in the set, else 0
+std::string PartsLabel(int parts);         // "Mix", "Bass", "Piano + Other"
+std::string PartsName(int parts);          // "mix", "bass", "piano+other" (what ParseParts reads)
+int ParseParts(const std::string& names);  // "mix" -> 0, "bass", "piano+other" (also ' / & or space between); -1 = unknown
 
 // "Fuller tone": a narrow band sounds thin because the notes' body and overtones outside it are
 // turned down with the rest. This keeps a soft skirt of one octave either side of the band at

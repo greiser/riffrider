@@ -50,6 +50,7 @@ public:
     void setIcon(Icon icon);
     void setChecked(bool on);
     bool checked() const { return m_checked; }
+    Icon icon() const { return m_icon; }
     void setDropdown(bool on) { m_dropdown = on; InvalidateBestSize(); Refresh(); }
     void setAccent(const wxColour& c) { m_accent = c; Refresh(); }   // Toggle/Chip "on" color
     void setMinWidth(int w) { m_minWidth = w; InvalidateBestSize(); }

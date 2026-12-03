@@ -145,11 +145,16 @@ Getting started
   A box keeps everything in its range, so other instruments playing the same
   notes in the same place stay in. With the song's stems you can choose what
   the box listens to: "Listen through" offers the Mix and every part the
-  split found (Guitar, Bass, Drums, Vocals, Piano, Other). Choose one and the
-  box narrows that part only, the map shows that part, and the rest of the
-  song stays down by "Rest" (under that part, so even a quiet part stays on
-  top). What plays is the part as the split made it. Nothing switches by
-  itself: the box listens to the mix until you choose a part.
+  split found (Guitar, Bass, Drums, Vocals, Piano, Other). Tick a part (its
+  "+") and the box narrows that part only, the map shows that part, and the
+  rest of the song stays down by "Rest" (under that part, so even a quiet
+  part stays on top). Tick more than one and they play together: a split
+  does not always keep a sound in one part (keyboards, for example, can end
+  up partly in Piano and partly in Other), so tick each part you hear it in
+  and the box narrows their sum. A ticked part shows a check mark; click it
+  again to take it out, or click "Mix" to go back to the whole mix. What
+  plays is the parts as the split made them. Nothing switches by itself:
+  the box listens to the mix until you tick a part.
   Without the stems the panel offers "Separate stems" (to hear one part by
   itself). A click starts the split right there (or, if the song is still
   being read, as soon as it is; the first time, the Stems tab opens, where
@@ -159,7 +164,7 @@ Getting started
   first few percent). The song keeps playing and looping meanwhile.
   "Cancel" stops the split and keeps nothing. When the split is done the
   parts appear under "Listen through" and a short note says so; what you
-  hear does not change until you choose a part.
+  hear does not change until you tick a part.
 - "Refine" (next to "TUNE IN"; closed at first, and the app remembers
   whether you left it open) holds the extras: "Snap edges to notes" (off at
   first), "Keep octaves above" (your band one, two and three octaves up,

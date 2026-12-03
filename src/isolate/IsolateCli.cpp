@@ -141,15 +141,15 @@ bool ParseSpec(const std::string& spec, Params& p, std::string& err)
             if (!ParsePanRange(v, p.panLo, p.panHi)) { err = "bad pan '" + v + "' (want LO..HI within -1..1, or L40..R20)"; return false; }
             p.panOn = !(p.panLo <= -1.0 && p.panHi >= 1.0);
         } else if (k == "part" || k == "source") {
-            const int i = PartIndex(v);
-            if (i < 0) { err = "unknown part '" + v + "' (mix, guitar, bass, drums, vocals, piano, other)"; return false; }
-            p.part = i;
-            p.useStem = i > 0;
+            const int m = ParseParts(v);   // round 15: one or more, e.g. part=piano+other
+            if (m < 0) { err = "unknown part '" + v + "' (mix, guitar, bass, drums, vocals, piano, other; several joined by +)"; return false; }
+            p.parts = m;
+            p.useStem = m != 0;
         } else if (k == "stem") {   // the round 6 spelling: the guitar's stem (on / off only; round 14: stem=mask, the
                                     // removed guitar-share mask, is refused instead of falling back to the mix)
             if (!On(v) && v != "off" && v != "0" && v != "false") { err = "bad stem '" + v + "' (on or off; stem=mask was removed)"; return false; }
-            p.part = On(v) ? 1 : 0;
-            p.useStem = p.part > 0;
+            p.parts = On(v) ? PartBit(1) : 0;
+            p.useStem = p.parts != 0;
         } else if (k == "fuller" || k == "tone") {
             p.fuller = On(v);
         } else if (k == "removed") {
@@ -180,7 +180,7 @@ std::string ParamsJson(const Params& p)
                   "\"panHi\": %.4f, \"part\": \"%s\", \"useStem\": %s, \"edgeOct\": %.4f, \"fuller\": %s, \"octaves\": %s, \"harmDb\": %.1f, "
                   "\"removed\": %s}",
                   p.on ? "true" : "false", p.lowHz, p.highHz, p.amountDb, p.mute ? "true" : "false", p.panOn ? "true" : "false", p.panLo,
-                  p.panHi, p.part > 0 ? kParts[size_t(p.part - 1)] : "mix", p.useStem ? "true" : "false", p.edgeOct, p.fuller ? "true" : "false",
+                  p.panHi, PartsName(p.parts).c_str(), p.useStem ? "true" : "false", p.edgeOct, p.fuller ? "true" : "false",
                   p.harmonics ? "true" : "false", p.harmDb, p.removed ? "true" : "false");
     return b;
 }
@@ -196,16 +196,16 @@ std::string JsStr(const wxString& w)
     return o + "\"";
 }
 
-// The part stem the panel has for p.part (null = the mix).
+// The part stem (or the sum of the parts) the panel has for p.parts (null = the mix).
 AudioDataPtr PartStemFor(IsolatePanel* ip, const Params& p)
 {
-    if (p.part <= 0 || !ip->partAvailable(p.part)) return nullptr;
+    if (!p.parts || !ip->partsAvailable(p.parts)) return nullptr;
     IsolateFilter& f = ip->filter();
-    // the panel installs the chosen part's stem in the filter; for another part (a batch line) switch it temporarily
+    // the panel installs the chosen parts' stem in the filter; for other parts (a batch line) switch it temporarily
     Params cur = ip->params();
-    if (cur.part != p.part) {
+    if (cur.parts != p.parts) {
         Params q = cur;
-        q.part = p.part;
+        q.parts = p.parts;
         ip->setParams(q, false);
         AudioDataPtr s = f.partStem();
         ip->setParams(cur, false);
@@ -216,9 +216,9 @@ AudioDataPtr PartStemFor(IsolatePanel* ip, const Params& p)
 
 bool ApplyFiles(const Params& p, const AudioDataPtr& mix, const std::string& list, std::string& err, AudioDataPtr stem, int64_t stemOffset)
 {
-    if (p.part > 0 && !stem) { err = std::string("part=") + kParts[size_t(p.part - 1)] + " needs the song's stems (add --stems-wait)"; return false; }
+    if (p.parts && !stem) { err = "part=" + PartsName(p.parts) + " needs the song's stems (add --stems-wait)"; return false; }
     Params q = p;
-    q.useStem = p.part > 0;
+    q.useStem = p.parts != 0;
     for (const auto& pair : Split(list, ",;")) {
         const auto eq = pair.find('=');
         if (eq == std::string::npos) { err = "bad pair '" + pair + "' (want in.wav=out.wav)"; return false; }
@@ -440,7 +440,7 @@ void NumericTests(CliContext& c, Tester& t)
         p.lowHz = kMinHz;
         p.highHz = kMaxHz;
         p.useStem = true;
-        p.part = 1;
+        p.parts = PartBit(1);
         const double lvl = PartLevel(*stem, 0, *mix);   // the part's Rest level is under its own loudness
         f.setPartStem(stem, 0, lvl);
         f.setParams(p);
@@ -702,7 +702,7 @@ void UiTests(CliContext& c, Tester& t)
     // opening: the whole sound, nothing chosen, the filter idle (the untouched song)
     {
         const Box b = ip->box();
-        t.check(pp->isolateShown() && ip->isOn() && b.whole() && !ip->engagedSettings() && !ip->filter().params().on && ip->part() == 0,
+        t.check(pp->isolateShown() && ip->isOn() && b.whole() && !ip->engagedSettings() && !ip->filter().params().on && ip->parts() == 0,
                 "Tune in opens passing the whole sound through the mix (no range chosen, the song untouched)");
     }
     const auto m = ip->buildMapNow();
@@ -880,8 +880,31 @@ void UiTests(CliContext& c, Tester& t)
                       ip->filter().params().useStem, mp ? mp->source.c_str() : "-");
         t.check(ok && ip->filter().params().on && ip->filter().params().useStem && ip->filter().hasPartStem() && mp && mp->source == kParts[size_t(pick - 1)],
                 "with the stems: choosing a part plays it and the map shows it", buf);
+        // round 15: several parts together play their sum (a tick adds, a second tick takes it out)
+        if (parts.size() >= 2) {
+            const int a = parts[0], pb = parts[1];
+            const bool added = ip->togglePart(pb);
+            const AudioDataPtr sum = ip->filter().partStem();
+            const auto& sa = ip->partsAudio(PartBit(a));
+            const auto& sb = ip->partsAudio(PartBit(pb));
+            bool exact = sum && sa && sb && sum->frames() == std::max(sa->frames(), sb->frames());
+            if (exact) {
+                const size_t n = std::min(sa->samples.size(), sb->samples.size());
+                for (size_t j = 0; j < n && exact; j += 997) exact = std::fabs(sum->samples[j] - (sa->samples[j] + sb->samples[j])) < 1e-6f;
+            }
+            const auto mp2 = ip->buildMapNow();
+            std::snprintf(buf, sizeof buf, "%s: %d parts, filter stem = the sum %d, map of %s", PartsLabel(ip->parts()).c_str(), PartCount(ip->parts()),
+                          exact, mp2 ? mp2->source.c_str() : "-");
+            t.check(added && ip->parts() == (PartBit(a) | PartBit(pb)) && exact && ip->filter().params().useStem && mp2 &&
+                        mp2->source == PartsName(PartBit(a) | PartBit(pb)),
+                    "ticking a second part plays both together (their sum) and the map shows the sum", buf);
+            ip->togglePart(pb);
+            t.check(ip->parts() == PartBit(a) && ip->filter().partStem() == ip->partsAudio(PartBit(a)), "unticking it leaves the first part");
+            ip->togglePart(a);
+            t.check(ip->parts() == 0 && !ip->filter().params().useStem, "unticking the last part is the mix again");
+        }
         ip->setPart(0);
-        t.check(ip->part() == 0 && !ip->filter().params().useStem, "back to the mix");
+        t.check(ip->parts() == 0 && !ip->filter().params().useStem, "back to the mix");
     } else {
         t.check(ip->separateButton() != nullptr || ip->separating() || ip->separationQueued() || ip->separationAction() == IsolatePanel::SepAction::None,
                 "without the stems: the one Separate stems control (no part choice)");
@@ -939,9 +962,12 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, LiveKind kind)
     else ip->setRegion(250.0, 750.0, -0.5, 0.5, false);
     std::vector<int> parts;
     if (kind == LiveKind::Part) {
-        parts = ip->availableParts();
-        if (parts.empty()) { c.fail("--isolate-drag-test part: the song's stems are not loaded (separate it first, add --stems-wait)"); return false; }
-        parts.insert(parts.begin(), 0);
+        const auto avail = ip->availableParts();
+        if (avail.empty()) { c.fail("--isolate-drag-test part: the song's stems are not loaded (separate it first, add --stems-wait)"); return false; }
+        // the sets switched through (round 15: also two parts together): the mix, each part, the first two ticked together
+        parts.push_back(0);
+        for (int i : avail) parts.push_back(PartBit(i));
+        if (avail.size() >= 2) parts.push_back(PartBit(avail[0]) | PartBit(avail[1]));
     }
     f.snap();
     std::atomic<bool> stop{false};
@@ -987,7 +1013,7 @@ bool DragLatencyTest(CliContext& c, IsolatePanel* ip, LiveKind kind)
         const auto tIn = Clock::now();
         const int64_t tInNs = std::chrono::duration_cast<std::chrono::nanoseconds>(tIn.time_since_epoch()).count();
         if (kind == LiveKind::Part && i % 15 == 0) {
-            ip->setPart(parts[size_t(i / 15) % parts.size()]);
+            ip->setParts(parts[size_t(i / 15) % parts.size()]);
         } else if (kind == LiveKind::Region || kind == LiveKind::Stereo || kind == LiveKind::Part) {
             mv->simulateMove(hz, pan, true);
         } else if (kind == LiveKind::Removed) {
@@ -1228,14 +1254,18 @@ void Apply(CliContext& c)
         any = true;
     }
     if (auto s = c.str("isolate-part")) {
-        const int i = PartIndex(*s);
-        if (i < 0) { c.fail("--isolate-part: mix | guitar | bass | drums | vocals | piano | other"); return; }
-        if (i > 0 && !ip->partAvailable(i)) { c.fail("--isolate-part: the song has no separated " + *s + " (separate it, add --stems-wait)"); return; }
-        p.part = i;
+        const int m = ParseParts(*s);
+        if (m < 0) { c.fail("--isolate-part: mix | guitar | bass | drums | vocals | piano | other, several joined by + (piano+other)"); return; }
+        if (m && !ip->partsAvailable(m)) { c.fail("--isolate-part: the song has no separated " + *s + " (separate it, add --stems-wait)"); return; }
+        p.parts = m;
         p.on = true;
         any = true;
     }
-    if (p.part > 0 && !ip->partAvailable(p.part)) { c.fail(std::string("part=") + kParts[size_t(p.part - 1)] + ": the song's stems are not loaded (add --stems-wait)"); return; }
+    if (p.parts && !ip->partsAvailable(p.parts)) {
+        c.fail("part=" + PartsName(p.parts) + (ip->stemsReady() ? ": the song's stems have no such part (available: " + PartsName([&] { int m = 0; for (int i : ip->availableParts()) m |= PartBit(i); return m; }()) + ")"
+                                                                : std::string(": the song's stems are not loaded (add --stems-wait)")));
+        return;
+    }
     if (c.has("isolate-sweep")) { p.on = true; any = true; }
     if (c.has("isolate-off")) { p.on = false; any = true; }
     if (any) {
@@ -1267,7 +1297,7 @@ void Apply(CliContext& c)
         const Params q = ip->params();
         Log("isolate: %s, box %s - %s (%s - %s), stereo %s, through %s, rest %s, engaged %s, added latency 0 ms",
             q.on ? "ON" : "off", FormatHz(q.lowHz).c_str(), FormatHz(q.highHz).c_str(), NoteName(q.lowHz).c_str(), NoteName(q.highHz).c_str(),
-            q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width", PartLabel(q.part),
+            q.panOn ? (FormatPan(q.panLo) + " to " + FormatPan(q.panHi)).c_str() : "full width", PartsLabel(q.parts).c_str(),
             q.mute ? "muted" : (std::to_string(int(std::lround(q.amountDb))) + " dB").c_str(), ip->engagedSettings() ? "yes" : "no");
     }
     const std::string panel = c.str("isolate-panel").value_or(ip->params().on ? "open" : "");
@@ -1488,7 +1518,7 @@ void Apply(CliContext& c)
         if (!c.app.track()) { c.fail("--isolate-apply needs --load"); return; }
         const Params q = ip->params();
         if (!ApplyFiles(q, c.app.track(), *s, err, PartStemFor(ip, q), ip->filter().partStemOffset())) { c.fail("--isolate-apply: " + err); return; }
-        Log("isolate-apply: done (%s)", PartLabel(q.part));
+        Log("isolate-apply: done (%s)", PartsLabel(q.parts).c_str());
     }
     if (auto s = c.str("isolate-batch")) {
         if (!c.app.track()) { c.fail("--isolate-batch needs --load"); return; }

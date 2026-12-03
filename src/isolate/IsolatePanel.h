@@ -7,8 +7,8 @@
 // (a semitone, Shift 5 cents, Ctrl an octave), or typed (Low / High in Hz or as notes, Left / Right stereo positions).
 // Nothing is guessed or chosen for the player: the panel opens passing the whole sound (20 Hz - 20 kHz, the whole stereo
 // width), there are no presets, no "likely" coloring, no fit. With the song's stems the box can listen through any
-// separated part the player chooses ("Listen through": Mix, Guitar, Bass, Drums, Vocals, Piano, Other); nothing switches
-// the source by itself. Without stems one control separates them (progress, time left, Cancel).
+// separated part the player chooses ("Listen through": Mix, Guitar, Bass, Drums, Vocals, Piano, Other; round 15: several
+// ticked together play their sum); nothing switches the source by itself. Without stems one control separates them (progress, time left, Cancel).
 //
 // The panel owns the IsolateFilter and installs it in the engine as the source filter (see IsolateFilter.h for the
 // signal path and why it adds no latency).
@@ -68,8 +68,8 @@ public:
     ~IsolatePanel() override;
 
     IsolateFilter& filter() { return *m_filter; }
-    double partLevel(int part);
-    void fitParts();              // the Listen through row fits the column (the caption gives way, never a chip)   // the part's RMS under the mix (its Rest level is the slider's times this)
+    double partsLevel(int parts);   // the chosen parts' RMS under the mix (their Rest level is the slider's times this)
+    void fitParts();              // the Listen through row fits the column (the caption gives way, never a chip)
     const Params& params() const { return m_p; }
     // Apply new settings (UI, CLI). persist = remember the sound settings (Rest, Mute, the Refine switches) for the next
     // session; the box itself is never kept across sessions (Tune in opens passing everything).
@@ -104,12 +104,16 @@ public:
     void setSnap(bool on);
     double snapHz(double hz) const;                   // to the nearest note when Snap is on
 
-    // ---- listen through: the mix (0) or a separated part (1..kParts)
-    int part() const { return m_p.part; }
-    bool setPart(int part);                           // false: that part is not available
+    // ---- listen through: the mix (0) or one or more separated parts (round 15: a set, Params::parts)
+    int parts() const { return m_p.parts; }
+    bool setParts(int parts);                         // false: one of them is not available (nothing changes)
+    bool setPart(int part) { return setParts(PartBit(part)); }   // that part alone (0 = the mix)
+    bool togglePart(int part);                        // a part chip's click: tick / untick it (none left = the mix)
     bool partAvailable(int part) const;
+    bool partsAvailable(int parts) const;
     std::vector<int> availableParts() const;
     ui::Button* partButton(int part) const;
+    AudioDataPtr partsAudio(int parts);               // one part's stem, or the sum of several (built once, kept while chosen)
 
     // ---- the map
     std::shared_ptr<const EnergyMap> energyMap() const { return m_mapBuilder.latest(); }
@@ -209,6 +213,7 @@ private:
     void buildUi();
     void syncControls();
     void syncParts();
+    void markPart(size_t i);
     void syncSeparation();
     void syncRefine();
     void save() const;
@@ -232,6 +237,12 @@ private:
     std::vector<std::tuple<const AudioData*, const AudioData*, int64_t, double, bool>> m_emptyOf;
     bool emptyPart(const AudioData& stem, int64_t offset, const AudioData& mix);
     double levelOf(const AudioData& stem, int64_t offset, const AudioData& mix);
+    // round 15: the sum of the chosen parts (when more than one), built on the UI thread when chosen
+    int m_sumParts = 0;
+    AudioDataPtr m_sumAudio, m_sumPrev;
+    double m_sumLevel = 1.0;
+    int m_sumPrevParts = 0;    // the set chosen before (its sum kept one change longer, reused when chosen again)
+    double m_sumPrevLevel = 1.0;
     const void* m_stemsFor = nullptr;                 // the mixer the parts were read from
     bool m_partsNote = false;
     double m_partsNoteUntil = 0;

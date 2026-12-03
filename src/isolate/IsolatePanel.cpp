@@ -447,11 +447,11 @@ public:
             m_sep->Enable(true);   // round 13: always clickable; a click that cannot start says why
             m_sep->SetToolTip(a == IsolatePanel::SepAction::GetModel
                                   ? "Split this song into stems: the Stems tab opens, where the separation model is downloaded once"
-                                  : "Split this song into stems here (once; kept for next time). Then you can listen through one part");
+                                  : "Split this song into stems here (once; kept for next time). Then you can listen through one or more of its parts");
             wxString t = m_owner->separationNote();
             if (t.empty()) {
                 const bool failed = m_owner->separationAction() == IsolatePanel::SepAction::None && !m_owner->stemsReady();
-                t = failed ? wxString("Split the song to listen through one part")
+                t = failed ? wxString("Split the song to listen through its parts")
                            : a == IsolatePanel::SepAction::GetModel ? wxString("To hear one part by itself (the model downloads once)")
                                                                      : wxString("To hear one part by itself (guitar, bass, voice...)");
             }
@@ -522,17 +522,22 @@ void IsolatePanel::buildUi()
 
     // listen through: the mix or a separated part (with the stems); else the one separation control
     m_listenLabel = new ui::Caption(col, "Listen through", ui::pal::text2, ui::Type::Small);
-    m_listenLabel->SetToolTip("What the box listens to: the whole mix, or one separated part of the song (your choice; nothing switches by itself)");
+    m_listenLabel->SetToolTip("What the box listens to: the whole mix, or one or more separated parts of the song together "
+                              "(tick each one you want; your choice, nothing switches by itself)");
     m_partsSizer = new wxBoxSizer(wxHORIZONTAL);   // one row (compact chips): a predictable height
     m_partsSizer->Add(m_listenLabel, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(6));
     for (int i = 0; i <= int(kParts.size()); ++i) {
-        auto* b = new ui::Button(col, wxID_ANY, PartLabel(i), ui::Icon::None, ui::Button::Kind::Chip);
+        // round 15: a part chip is a tick (+ to add it, a check mark when it plays); several play together, so keys the
+        // split put partly in Piano and partly in Other can be heard through both. Mix clears the ticks.
+        auto* b = new ui::Button(col, wxID_ANY, PartLabel(i), i == 0 ? ui::Icon::None : ui::Icon::Plus, ui::Button::Kind::Chip);
         b->setFont(ui::Font(ui::Type::Small));
         b->setHeight(FromDIP(24));
-        b->setPadX(FromDIP(12));   // round 13 iteration 2: seven chips fit the column at 1600 x 900 (the last one was squeezed)
-        b->SetToolTip(i == 0 ? wxString("The box listens to the whole mix")
-                             : wxString::Format("The box listens to the song's separated %s part only", kParts[size_t(i - 1)]));
-        b->Bind(wxEVT_BUTTON, [this, i](wxCommandEvent&) { setPart(i); });
+        if (i > 0) b->setIconSize(FromDIP(9));
+        b->setPadX(FromDIP(i == 0 ? 12 : 9));   // seven chips (and the caption) fit the column at 1600 x 900
+        b->SetToolTip(i == 0 ? wxString("The box listens to the whole mix (clears the ticked parts)")
+                             : wxString::Format("Tick to add the song's separated %s part to what the box listens to; "
+                                                "untick to take it out (several parts play together)", kParts[size_t(i - 1)]));
+        b->Bind(wxEVT_BUTTON, [this, i](wxCommandEvent&) { if (i == 0) setParts(0); else togglePart(i); });
         m_partBtns.push_back(b);
         m_partsSizer->Add(b, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(2));
     }
@@ -672,7 +677,7 @@ void IsolatePanel::buildUi()
 bool IsolatePanel::engagedSettings() const
 {
     if (!m_p.on) return false;
-    return !(box().whole() && m_p.part == 0 && !m_p.removed);   // the whole sound through the mix = the untouched song
+    return !(box().whole() && m_p.parts == 0 && !m_p.removed);   // the whole sound through the mix = the untouched song
 }
 
 void IsolatePanel::applyFilterParams()
@@ -680,19 +685,52 @@ void IsolatePanel::applyFilterParams()
     if (m_spotListen) return;   // while a spot is heard on its own the filter plays the spot
     Params q = m_p;
     q.on = engagedSettings();
-    const AudioDataPtr st = m_p.part > 0 && size_t(m_p.part) <= m_partStems.size() ? m_partStems[size_t(m_p.part - 1)] : nullptr;
-    q.useStem = m_p.part > 0 && st;
-    if (st) m_filter->setPartStem(st, m_partOffset, partLevel(m_p.part));
+    const AudioDataPtr st = m_p.parts ? partsAudio(m_p.parts) : nullptr;
+    q.useStem = m_p.parts != 0 && st;
+    if (st) m_filter->setPartStem(st, m_partOffset, partsLevel(m_p.parts));
     m_filter->setParams(q);
 }
 
-double IsolatePanel::partLevel(int part)
+double IsolatePanel::partsLevel(int parts)
 {
-    if (part <= 0 || size_t(part) > m_partStems.size() || !m_partStems[size_t(part - 1)]) return 1.0;
-    const AudioDataPtr& st = m_partStems[size_t(part - 1)];
+    const AudioDataPtr st = partsAudio(parts);
     const AudioDataPtr mix = AppContext::Get().track();
-    if (!mix) return 1.0;
+    if (!st || !mix) return 1.0;
+    if (PartCount(parts) > 1) return m_sumLevel;
     return levelOf(*st, m_partOffset, *mix);
+}
+
+AudioDataPtr IsolatePanel::partsAudio(int parts)
+{
+    if (!parts || !partsAvailable(parts)) return nullptr;
+    if (const int one = SinglePart(parts)) return m_partStems[size_t(one - 1)];
+    if (m_sumAudio && m_sumParts == parts) return m_sumAudio;
+    if (m_sumPrev && m_sumPrevParts == parts) {   // back to the set before: its sum is still here
+        std::swap(m_sumAudio, m_sumPrev);
+        std::swap(m_sumParts, m_sumPrevParts);
+        std::swap(m_sumLevel, m_sumPrevLevel);
+        if (m_sumAudio && m_sumParts == parts) return m_sumAudio;
+    }
+    // Round 15: several parts play as their sum (the parts the split wrote sum to about the mix, so two of them are what
+    // those two played). Built once when chosen (a 4-minute song: about 0.1 s); kept while this set is chosen.
+    auto sum = std::make_shared<AudioData>();
+    int64_t frames = 0;
+    for (int i = 1; i <= int(kParts.size()); ++i)
+        if (parts & PartBit(i)) frames = std::max(frames, m_partStems[size_t(i - 1)]->frames());
+    sum->sampleRate = kEngineSampleRate;
+    sum->channels = kChannels;
+    sum->samples.assign(size_t(frames) * kChannels, 0.f);
+    for (int i = 1; i <= int(kParts.size()); ++i) {
+        if (!(parts & PartBit(i))) continue;
+        const std::vector<float>& x = m_partStems[size_t(i - 1)]->samples;
+        float* y = sum->samples.data();
+        for (size_t j = 0; j < x.size(); ++j) y[j] += x[j];
+    }
+    const AudioDataPtr mix = AppContext::Get().track();
+    m_sumLevel = mix ? PartLevel(*sum, m_partOffset, *mix) : 1.0;
+    m_sumParts = parts;
+    m_sumAudio = std::move(sum);
+    return m_sumAudio;
 }
 
 void IsolatePanel::setParams(const Params& in, bool persist)
@@ -706,10 +744,19 @@ void IsolatePanel::setParams(const Params& in, bool persist)
     p.panHi = std::clamp(p.panHi, -1.0, 1.0);
     if (p.panLo > p.panHi) std::swap(p.panLo, p.panHi);
     if (!p.panOn) { p.panLo = -1.0; p.panHi = 1.0; }
-    if (p.part < 0 || p.part > int(kParts.size()) || (p.part > 0 && !partAvailable(p.part))) p.part = 0;
-    p.useStem = p.part > 0;
+    p.parts &= kAllParts;
+    if (p.parts && !partsAvailable(p.parts)) p.parts = 0;
+    p.useStem = p.parts != 0;
     m_p = p;
-    if (!box().whole() || p.part > 0) m_fresh = false;   // a box (or a part) of the player's: no longer the fresh state
+    if (m_sumParts && m_sumParts != p.parts) {
+        // another set: this sum is dropped one change later (the filter also keeps the stem it played until its next
+        // change), so a block the render thread is computing never reads a freed buffer
+        m_sumPrev = std::move(m_sumAudio);
+        m_sumPrevParts = m_sumParts;
+        m_sumPrevLevel = m_sumLevel;
+        m_sumParts = 0;
+    }
+    if (!box().whole() || p.parts) m_fresh = false;   // a box (or a part) of the player's: no longer the fresh state
     applyFilterParams();
     if (persist) save();
     syncControls();
@@ -931,6 +978,14 @@ bool IsolatePanel::partAvailable(int part) const
     return part > 0 && size_t(part) <= m_partStems.size() && m_partStems[size_t(part - 1)] != nullptr;
 }
 
+bool IsolatePanel::partsAvailable(int parts) const
+{
+    if (parts & ~kAllParts) return false;
+    for (int i = 1; i <= int(kParts.size()); ++i)
+        if ((parts & PartBit(i)) && !partAvailable(i)) return false;
+    return true;
+}
+
 std::vector<int> IsolatePanel::availableParts() const
 {
     std::vector<int> v;
@@ -943,17 +998,23 @@ ui::Button* IsolatePanel::partButton(int part) const
     return part >= 0 && size_t(part) < m_partBtns.size() ? m_partBtns[size_t(part)] : nullptr;
 }
 
-bool IsolatePanel::setPart(int part)
+bool IsolatePanel::setParts(int parts)
 {
-    if (!partAvailable(part)) return false;
+    if (!partsAvailable(parts)) return false;
     Params p = m_p;
-    p.part = part;
+    p.parts = parts;
     p.on = true;
     m_partsNote = false;
     setParams(p, false);
     requestMap();
-    Log("isolate: listening through %s", PartLabel(part));
+    Log("isolate: listening through %s", PartsLabel(parts).c_str());
     return true;
+}
+
+bool IsolatePanel::togglePart(int part)
+{
+    if (part <= 0 || !partAvailable(part)) return false;
+    return setParts(m_p.parts ^ PartBit(part));
 }
 
 namespace {
@@ -1014,12 +1075,15 @@ void IsolatePanel::refreshStems()
             // NOT change (the player chooses)
             m_partsNote = true;
             m_partsNoteUntil = SteadyNow() + kPartsNoteSec;
-            Log("isolate: the stems are ready: the parts are offered under Listen through (the source stays %s)", PartLabel(m_p.part));
+            Log("isolate: the stems are ready: the parts are offered under Listen through (the source stays %s)", PartsLabel(m_p.parts).c_str());
         }
         syncControls();   // round 13 iteration 2: the status line shows the note now (it was only set before)
-        if (m_p.part > 0 && !partAvailable(m_p.part)) {   // the parts went away (another song, an edit): the mix
+        if (m_sumAudio) m_sumPrev = std::move(m_sumAudio);   // the stems changed: a sum is built again from the new ones
+        m_sumParts = 0;
+        m_sumPrevParts = 0;   // (kept alive one change longer, never reused)
+        if (m_p.parts && !partsAvailable(m_p.parts)) {   // the parts went away (another song, an edit): the mix
             Params p = m_p;
-            p.part = 0;
+            p.parts = 0;
             setParams(p, false);
         } else {
             applyFilterParams();
@@ -1034,6 +1098,18 @@ void IsolatePanel::refreshStems()
     if (m_partsNote && SteadyNow() > m_partsNoteUntil) { m_partsNote = false; syncControls(); }
 }
 
+void IsolatePanel::markPart(size_t i)
+{
+    // Mix lit when nothing is ticked; a part chip shows + (add it) or a check mark (it plays)
+    ui::Button* b = m_partBtns[i];
+    const bool on = i == 0 ? m_p.parts == 0 : (m_p.parts & PartBit(int(i))) != 0;
+    if (b->checked() != on) b->setChecked(on);
+    if (i > 0) {
+        const ui::Icon ic = on ? ui::Icon::Check : ui::Icon::Plus;
+        if (b->icon() != ic) b->setIcon(ic);
+    }
+}
+
 void IsolatePanel::syncParts()
 {
     if (m_partBtns.empty()) return;
@@ -1043,7 +1119,7 @@ void IsolatePanel::syncParts()
     show(m_listenLabel, stems);
     for (size_t i = 0; i < m_partBtns.size(); ++i) {
         show(m_partBtns[i], stems && partAvailable(int(i)));
-        m_partBtns[i]->setChecked(int(i) == m_p.part);
+        markPart(i);
     }
     show(m_sepRow, !stems);
     if (m_sepRow->IsShown() && m_sepRow->sync()) relayout = true;
@@ -1099,10 +1175,11 @@ bool IsolatePanel::mapRequest(EnergyRequest& r) const
     r.a = std::clamp<int64_t>(a, 0, len);
     r.b = std::clamp<int64_t>(b, 0, len);
     r.range = what;
-    if (m_p.part > 0 && partAvailable(m_p.part)) {
-        r.audio = m_partStems[size_t(m_p.part - 1)];
+    AudioDataPtr pa = m_p.parts ? const_cast<IsolatePanel*>(this)->partsAudio(m_p.parts) : nullptr;
+    if (pa) {
+        r.audio = pa;
         r.offset = m_partOffset;
-        r.source = kParts[size_t(m_p.part - 1)];
+        r.source = PartsName(m_p.parts);
     } else {
         r.audio = track;
         r.offset = 0;
@@ -1155,7 +1232,7 @@ void IsolatePanel::moveSpotListen(double hz, double pan)
     q.removed = false;
     q.fuller = false;
     q.harmonics = false;
-    const AudioDataPtr st = m_p.part > 0 && partAvailable(m_p.part) ? m_partStems[size_t(m_p.part - 1)] : nullptr;
+    const AudioDataPtr st = m_p.parts ? partsAudio(m_p.parts) : nullptr;
     q.useStem = bool(st);
     m_filter->setParams(q);
     if (m_map) m_map->Refresh(false);
@@ -1206,7 +1283,7 @@ void IsolatePanel::setFresh(bool on)
     p.panOn = false;
     p.panLo = -1.0;
     p.panHi = 1.0;
-    p.part = 0;
+    p.parts = 0;
     p.removed = false;
     setParams(p, false);
     m_partsNote = false;
@@ -1312,13 +1389,17 @@ wxString IsolatePanel::statusText() const
 {
     const Box b = box();
     const wxString rest = m_p.mute ? wxString("muted") : wxString::Format("at %+.0f dB", m_p.amountDb);
-    const wxString part = m_p.part > 0 ? wxString(PartLabel(m_p.part)).Lower() : wxString();
+    // more than two parts: "3 separated parts" (the chips show which), so the line stays on one row of the column
+    const wxString part = !m_p.parts ? wxString()
+                          : PartCount(m_p.parts) > 2 ? wxString::Format("%d", PartCount(m_p.parts))
+                                                     : wxString::FromUTF8(PartsLabel(m_p.parts)).Lower();
+    const wxString what = PartCount(m_p.parts) > 2 ? part + " separated parts" : "the separated " + part;
     if (m_spotListen) return "You hear only the spot under the pointer";
     if (!m_p.on) return "Off: you hear the song untouched";
     if (m_p.removed) return "Hear removed: you hear everything except the box";
-    if (b.whole() && m_p.part == 0) return "You hear the whole sound. Drag a box on the map around what you want";
-    if (b.whole()) return "You hear the separated " + part + ", the rest " + rest + " under it";
-    if (m_p.part > 0) return "You hear the separated " + part + " inside the box, the rest " + rest + " under it";
+    if (b.whole() && m_p.parts == 0) return "You hear the whole sound. Drag a box on the map around what you want";
+    if (b.whole()) return "You hear " + what + ", the rest " + rest + " under it";
+    if (m_p.parts) return "You hear " + what + " inside the box, the rest " + rest + " under it";
     return "You hear the box, the rest of the mix " + rest;
 }
 
@@ -1340,9 +1421,9 @@ void IsolatePanel::syncControls()
     if (m_bigBtn) m_bigBtn->setChecked(m_bigMap);
     if (m_stepBtn) m_stepBtn->Enable(canStepBack());
     if (m_wholeBtn) m_wholeBtn->Enable(!box().whole());
-    for (size_t i = 0; i < m_partBtns.size(); ++i) m_partBtns[i]->setChecked(int(i) == m_p.part);
+    for (size_t i = 0; i < m_partBtns.size(); ++i) markPart(i);
     wxString st = statusText();
-    if (m_partsNote) st = "Stems ready: choose a part under Listen through";
+    if (m_partsNote) st = "Stems ready: tick one or more parts under Listen through";
     if (m_status->GetLabel() != st) m_status->SetLabel(st);
     m_status->setColor(m_partsNote ? ui::pal::accentHi : ui::pal::text2);
     m_status->SetToolTip(st);
@@ -1437,7 +1518,7 @@ void IsolatePanel::analyzeNow()
     auto& app = AppContext::Get();
     AudioDataPtr track = app.track();
     int64_t off = 0;
-    if (m_p.part > 0 && partAvailable(m_p.part)) { track = m_partStems[size_t(m_p.part - 1)]; off = m_partOffset; }
+    if (m_p.parts) { if (AudioDataPtr pa = partsAudio(m_p.parts)) { track = pa; off = m_partOffset; } }
     if (!track || track->frames() <= 0) { m_live.valid = false; return; }
     const int64_t pos = app.engine().position();
     const bool moving = pos != m_lastPos;
@@ -1545,7 +1626,7 @@ bool IsolatePanel::startStemSeparation()
         Log("isolate: Separate stems: %s", t.utf8_string().c_str());
     };
     if (!m_stems || !AppContext::Get().track()) { note("Open a song first"); return false; }
-    if (stemsReady()) { note("The stems are ready: choose a part under Listen through"); return false; }
+    if (stemsReady()) { note("The stems are ready: tick one or more parts under Listen through"); return false; }
     if (separating()) { note("Already separating: see the progress"); return true; }
     if (separationQueued()) { note("Starting as soon as the song is read"); return true; }
     if (m_stems->phase() == StemsPanel::Phase::Loading) { note("Loading this song's stems (a few seconds)"); return true; }
@@ -1734,14 +1815,14 @@ std::string IsolatePanel::liveStateJson()
     char hdr[1400];
     std::snprintf(hdr, sizeof hdr,
                   "{\"wallMs\": %lld, \"panelShown\": %s, \"on\": %s, \"engaged\": %s, \"box\": [%.4f, %.4f, %.4f, %.4f], \"whole\": %s, "
-                  "\"centerHz\": %.4f, \"widthSt\": %.4f, \"panCenter\": %.4f, \"panWidth\": %.4f, \"part\": \"%s\", \"parts\": %s, "
+                  "\"centerHz\": %.4f, \"widthSt\": %.4f, \"panCenter\": %.4f, \"panWidth\": %.4f, \"part\": \"%s\", \"chosenParts\": %d, \"parts\": %s, "
                   "\"amountDb\": %.2f, \"mute\": %s, \"removed\": %s, \"spotListening\": %s, \"snap\": %s, \"octaves\": %s, \"fuller\": %s, "
                   "\"history\": %zu, \"stemsPhase\": \"%s\", \"stemsReady\": %s, \"separating\": %s, \"queued\": %s, \"progress\": %.4f, "
                   "\"etaSec\": %.2f, \"refineOpen\": %s, \"bigMap\": %s, \"compact\": %s, \"playing\": %s, \"posSec\": %.3f, "
                   "\"paramSeq\": %llu, \"pickedSeq\": %llu, \"pickupMs\": %.3f, \"renderAheadMs\": %.1f, \"aheadFrames\": %lld",
                   now, IsShownOnScreen() ? "true" : "false", m_p.on ? "true" : "false", engagedSettings() ? "true" : "false", b.lowHz,
                   b.highHz, b.panLo, b.panHi, b.whole() ? "true" : "false", b.centerHz(), b.widthSt(), b.panCenter(), b.panWidth(),
-                  m_p.part > 0 ? kParts[size_t(m_p.part - 1)] : "mix", parts.c_str(), m_p.amountDb, m_p.mute ? "true" : "false",
+                  PartsName(m_p.parts).c_str(), PartCount(m_p.parts), parts.c_str(), m_p.amountDb, m_p.mute ? "true" : "false",
                   m_p.removed ? "true" : "false", m_spotListen ? "true" : "false", m_snap ? "true" : "false", m_p.harmonics ? "true" : "false",
                   m_p.fuller ? "true" : "false", m_history.size(), phase, stemsReady() ? "true" : "false", separating() ? "true" : "false",
                   separationQueued() ? "true" : "false", separationProgress(), separationEtaSeconds(), m_refineOpen ? "true" : "false",

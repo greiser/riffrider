@@ -37,6 +37,59 @@ int PartIndex(const std::string& name)
     return -1;
 }
 
+int PartCount(int parts)
+{
+    int n = 0;
+    for (size_t i = 0; i < kParts.size(); ++i) n += (parts >> i) & 1;
+    return n;
+}
+
+int SinglePart(int parts)
+{
+    if (PartCount(parts) != 1) return 0;
+    for (size_t i = 0; i < kParts.size(); ++i)
+        if (parts & (1 << i)) return int(i) + 1;
+    return 0;
+}
+
+std::string PartsLabel(int parts)
+{
+    std::string s;
+    for (int i = 1; i <= int(kParts.size()); ++i)
+        if (parts & PartBit(i)) s += (s.empty() ? "" : " + ") + std::string(PartLabel(i));
+    return s.empty() ? "Mix" : s;
+}
+
+std::string PartsName(int parts)
+{
+    std::string s;
+    for (int i = 1; i <= int(kParts.size()); ++i)
+        if (parts & PartBit(i)) s += (s.empty() ? "" : "+") + std::string(kParts[size_t(i - 1)]);
+    return s.empty() ? "mix" : s;
+}
+
+int ParseParts(const std::string& names)
+{
+    int mask = 0;
+    bool any = false;
+    std::string cur;
+    auto flush = [&]() {
+        if (cur.empty()) return true;
+        const int i = PartIndex(cur);
+        cur.clear();
+        if (i < 0) return false;
+        mask |= PartBit(i);
+        any = true;
+        return true;
+    };
+    for (char c : names) {
+        if (c == '+' || c == '/' || c == '&' || c == ' ' || c == '|') { if (!flush()) return -1; }
+        else cur += c;
+    }
+    if (!flush()) return -1;
+    return any || names.empty() ? mask : 0;
+}
+
 double BandWeight(double hz, double lowHz, double highHz, double edgeOct, double outside) noexcept
 {
     if (hz <= 0.0) return 0.0;
@@ -151,7 +204,7 @@ Params StageParams(const Params& p)
 {
     Params q = p;
     q.useStem = false;
-    q.part = 0;
+    q.parts = 0;
     return q;
 }
 } // namespace
@@ -168,7 +221,7 @@ void IsolateFilter::setParams(const Params& p)
     m_panHi = std::clamp(std::max(p.panLo, p.panHi), -1.0, 1.0);
     m_panOn = p.panOn;
     m_useStem = p.useStem;
-    m_part = p.part;
+    m_part = p.parts;
     m_edgeOct = std::clamp(p.edgeOct, 0.02, 2.0);
     m_fuller = p.fuller;
     m_harm = p.harmonics;
@@ -193,7 +246,7 @@ Params IsolateFilter::params() const
     p.panLo = m_panLo;
     p.panHi = m_panHi;
     p.useStem = m_useStem;
-    p.part = m_part;
+    p.parts = m_part;
     p.edgeOct = m_edgeOct;
     p.fuller = m_fuller;
     p.harmonics = m_harm;
