@@ -1,5 +1,6 @@
 #include "waveform/WaveformPanel.h"
 #include "app/AppContext.h"
+#include "ui/Theme.h"
 
 #include <wx/dcclient.h>
 #include <wx/dcmemory.h>
@@ -15,6 +16,7 @@
 #include <cmath>
 #include <cstdio>
 #include <limits>
+#include <memory>
 #include <numeric>
 
 namespace rm {
@@ -71,7 +73,7 @@ wxString GroupDigits(long long v)
 
 enum {
     BTN_OUT = 1, BTN_IN, BTN_FIT, BTN_SEL, BTN_FOLLOW, BTN_STYLE, BTN_AMP_IN, BTN_AMP_OUT,
-    BTN_VIEW_WAVE, BTN_VIEW_SPLIT, BTN_VIEW_SPEC, BTN_ZOOM_MENU
+    BTN_VIEW_WAVE, BTN_VIEW_SPLIT, BTN_VIEW_SPEC, BTN_ZOOM_MENU, BTN_MUTE_L, BTN_MUTE_R
 };
 enum { G_NONE = 0, G_ZOOM_IN, G_ZOOM_OUT, G_AMP_IN, G_AMP_OUT, G_CLOCK };
 
@@ -172,8 +174,6 @@ WaveformPanel::WaveformPanel(wxWindow* parent)
         Bind(wxEVT_GESTURE_ZOOM, &WaveformPanel::OnZoomGesture, this);
         Bind(wxEVT_GESTURE_PAN, &WaveformPanel::OnPanGesture, this);
     }
-    SetToolTip("Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  drag: select (Shift+click extends)  |  "
-               "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum");
 }
 
 WaveformPanel::~WaveformPanel()
@@ -302,12 +302,6 @@ void WaveformPanel::setLoopOverlay(int64_t a, int64_t b, bool enabled)
     m_loopOn = enabled && b > a;
     m_loopA = m_loopOn ? a : 0;
     m_loopB = m_loopOn ? b : 0;
-    // The tool tip says what a drag does, which depends on the loop: refresh it now when it is the one shown.
-    if (m_hoverButton >= 1001 && m_hoverButton != defaultTipCode()) {
-        m_hoverButton = defaultTipCode();
-        m_tipNow = defaultTip();
-        SetToolTip(m_tipNow);
-    }
     m_baseDirty = true;
     Refresh(false);
 }
@@ -1092,14 +1086,18 @@ void WaveformPanel::drawSpecGutter(wxDC& dc, const Layout& L)
 
 std::vector<WaveformPanel::Button> WaveformPanel::buttons(const Layout& L) const
 {
-    const int cacheKey = int(m_viewMode) | (int(m_style) << 2) | (m_follow ? 16 : 0);
+    const PlaybackEngine& eng = AppContext::Get().engine();
+    const bool muteL = eng.leftMuted(), muteR = eng.rightMuted();
+    const int cacheKey = int(m_viewMode) | (int(m_style) << 2) | (m_follow ? 16 : 0) | (muteL ? 32 : 0) | (muteR ? 64 : 0);
     if (cacheKey == m_btnCacheKey && L.status == m_btnCacheRect) return m_btnCache;
     std::vector<Button> out;
     wxFont f = GetFont();
     f.SetPointSize(8);
     struct Def { int id; wxString label; bool active; int glyph; const char* tip; int gapBefore; };
     const Def row1[] = {
-        {BTN_VIEW_WAVE, "Waveform", m_viewMode == WaveView::Wave, G_NONE, "Waveform only (S cycles the views)", 0},
+        {BTN_MUTE_L, "Mute L", muteL, G_NONE, "Mute the left channel: hear only the right (Shift+L)", 0},
+        {BTN_MUTE_R, "Mute R", muteR, G_NONE, "Mute the right channel: hear only the left (Shift+R)", 0},
+        {BTN_VIEW_WAVE, "Waveform", m_viewMode == WaveView::Wave, G_NONE, "Waveform only (S cycles the views)", 10},
         {BTN_VIEW_SPLIT, "Split", m_viewMode == WaveView::Split, G_NONE, "Waveform above, spectrum below (drag the divider)", 0},
         {BTN_VIEW_SPEC, "Spectrum", m_viewMode == WaveView::Spectrum, G_NONE, "Spectral display: see the notes (Alt+wheel zooms frequency)", 0},
         {BTN_STYLE, "Band tint", m_style == WaveStyle::Spectral, G_NONE, "Lightly tint the waveform by its bass / mid / treble balance (off: solid single color)", 10},
@@ -1167,6 +1165,8 @@ void WaveformPanel::onButton(int id)
             if (b.id == BTN_ZOOM_MENU) showZoomMenu(wxPoint(b.r.x, b.r.y));
         break;
     }
+    case BTN_MUTE_L: toggleChannelMute(0); return;
+    case BTN_MUTE_R: toggleChannelMute(1); return;
     }
     m_baseDirty = true;
     Refresh(false);
@@ -1203,7 +1203,8 @@ void WaveformPanel::drawButtons(wxDC& dc, const Layout& L)
 {
     const auto bs = buttons(L);
     const wxSize sz(L.status.width, L.status.height);
-    const int key = int(m_viewMode) | (int(m_style) << 2) | (m_follow ? 16 : 0);
+    const PlaybackEngine& eng = AppContext::Get().engine();
+    const int key = int(m_viewMode) | (int(m_style) << 2) | (m_follow ? 16 : 0) | (eng.leftMuted() ? 32 : 0) | (eng.rightMuted() ? 64 : 0);
     if (!m_btnBmp.IsOk() || m_btnSize != sz || m_btnKey != key) {
         m_btnBmp.Create(std::max(1, sz.x), std::max(1, sz.y), 24);
         wxMemoryDC md(m_btnBmp);
@@ -1902,6 +1903,27 @@ wxRect WaveformPanel::loopChipRect() const
     return wxRect(x, L.main.y + FromDIP(8), w, h);
 }
 
+void WaveformPanel::toggleChannelMute(int channel)
+{
+    PlaybackEngine& eng = AppContext::Get().engine();
+    bool l = eng.leftMuted(), r = eng.rightMuted();
+    (channel == 0 ? l : r) = !(channel == 0 ? l : r);
+    eng.setChannelMute(l, r);
+    syncChannelMute();
+    showToast(l && r ? wxString("Both channels muted: nothing is heard (Shift+L / Shift+R)")
+              : l    ? wxString("Left channel muted: you hear only the right (Shift+L brings it back)")
+              : r    ? wxString("Right channel muted: you hear only the left (Shift+R brings it back)")
+                     : wxString("Both channels on"),
+              2500);
+}
+
+void WaveformPanel::syncChannelMute()
+{
+    m_btnCacheKey = -1;
+    m_baseDirty = true;
+    Refresh(false);
+}
+
 void WaveformPanel::showToast(const wxString& text, int ms)
 {
     m_toast = text;
@@ -1910,22 +1932,6 @@ void WaveformPanel::showToast(const wxString& text, int ms)
 }
 
 wxString WaveformPanel::toastText() const { return m_toast; }
-
-int WaveformPanel::defaultTipCode() const { return m_linkLoop ? 1001 : m_loopOn ? 1002 : 1003; }
-
-wxString WaveformPanel::defaultTip() const
-{
-    // What a drag does depends on the loop: said here, where the user drags.
-    wxString drag;
-    if (m_linkLoop) drag = "Drag: loop exactly the part you drag (Link is on; Ctrl+drag: highlight only)";
-    else if (m_loopOn)
-        drag = "Drag: the loop moves to the part you drag (Ctrl+drag: highlight only, the loop stays, also through L off / on). "
-               "Drag its edges to resize it, its grip on the ruler to move it";
-    else if (dragTipLoopOffText) drag = dragTipLoopOffText();   // round 9 loop-feel i4: what L does now
-    else drag = "Drag: highlight a part, then click Loop this (or press L) to loop exactly it";
-    return drag + "\nShift+click extends  |  Wheel: zoom at the pointer  |  Shift+wheel / right-drag: scroll  |  "
-                  "Alt+wheel: amplitude (spectrum: frequency)  |  Z: zoom to selection  |  F: whole song  |  S: waveform / split / spectrum";
-}
 
 void WaveformPanel::render(wxDC& dc)
 {
@@ -1965,6 +1971,7 @@ void WaveformPanel::render(wxDC& dc)
         }
         if (L.lanes.height >= 8 && m_waveBmp.IsOk()) bdc.DrawBitmap(m_waveBmp, L.lanes.x, L.lanes.y);
         if (L.spec.height >= 8 && m_specBmp.IsOk()) bdc.DrawBitmap(m_specBmp, L.spec.x, L.spec.y);
+        drawMuteShade(bdc, L);
         const auto t2 = std::chrono::steady_clock::now();
         m_stats.blitMs = std::chrono::duration<double, std::milli>(t2 - t1).count();
         drawRuler(bdc, L);
@@ -1982,6 +1989,41 @@ void WaveformPanel::render(wxDC& dc)
     }
     drawDynamic(dc, L);
     m_stats.composeMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+
+// A muted channel's lane (Mute L / Mute R) is dimmed and labeled, so the waveform shows what is not heard. Same lane
+// split as the waveform's (two lanes for stereo, gap 3 DIP); a mono song shows one lane, dimmed only when both are muted.
+void WaveformPanel::drawMuteShade(wxDC& dc, const Layout& L)
+{
+    const PlaybackEngine& eng = AppContext::Get().engine();
+    const bool muted[2] = {eng.leftMuted(), eng.rightMuted()};
+    if ((!muted[0] && !muted[1]) || L.lanes.height < 8) return;
+    const int nch = std::max(1, m_peaks.channels());
+    const int gap = FromDIP(3);
+    const int h0 = nch >= 2 ? (L.lanes.height - gap) / 2 : L.lanes.height;
+    std::vector<std::pair<wxRect, wxString>> shade;
+    if (nch >= 2) {
+        if (muted[0]) shade.push_back({wxRect(L.lanes.x, L.lanes.y, L.lanes.width, h0), "muted"});
+        if (muted[1]) shade.push_back({wxRect(L.lanes.x, L.lanes.y + h0 + gap, L.lanes.width, L.lanes.height - h0 - gap), "muted"});
+    } else if (muted[0] && muted[1]) {
+        shade.push_back({L.lanes, "muted"});
+    }
+    if (shade.empty()) return;
+    std::unique_ptr<wxGraphicsContext> gc(ui::CreateGc(dc));
+    if (!gc) return;
+    wxFont f = GetFont();
+    f.SetPointSize(9);
+    for (const auto& [r, label] : shade) {
+        const wxColour bg = wc::kBg;
+        gc->SetPen(*wxTRANSPARENT_PEN);
+        gc->SetBrush(wxBrush(wxColour(bg.Red(), bg.Green(), bg.Blue(), 170)));
+        gc->DrawRectangle(r.x, r.y, r.width, r.height);
+        gc->SetFont(f, wc::kText);
+        double tw = 0, th = 0;
+        gc->GetTextExtent(label, &tw, &th);
+        // after the lane's L / R / M badge (drawn over the lane at x 8 DIP, 22 x 18 DIP), on its middle
+        gc->DrawText(label, r.x + FromDIP(36), r.y + FromDIP(6) + (FromDIP(18) - th) / 2);
+    }
 }
 
 void WaveformPanel::OnPaint(wxPaintEvent&)
@@ -2144,12 +2186,9 @@ void WaveformPanel::updateHover(const wxPoint& p, bool fromTimer)
             cur = wxCURSOR_HAND; hb = 300;
             tip = chipTipText ? chipTipText() : wxString("Loop exactly this highlight and play it.");
         } else if (loopHit == LoopHitStart || loopHit == LoopHitEnd) {
-            cur = wxCURSOR_SIZEWE; hb = 200 + loopHit;
-            tip = wxString(loopHit == LoopHitStart ? "Drag to move the start of the loop" : "Drag to move the end of the loop") +
-                  " (snaps to bars, beats and sections when Snap is on; hold Alt to move freely)";
+            cur = wxCURSOR_SIZEWE;
         } else if (loopHit == LoopHitMove) {
-            cur = wxCURSOR_SIZING; hb = 210;
-            tip = "Drag to move the whole loop (its length stays; snaps to bars and beats, hold Alt to move freely). Click: play from here";
+            cur = wxCURSOR_SIZING;
         }
         else if (m_hoverHit == Hit::Lanes || m_hoverHit == Hit::Spec) cur = wxCURSOR_IBEAM;
         else if (m_hoverHit == Hit::Ruler) cur = wxCURSOR_HAND;
@@ -2164,15 +2203,12 @@ void WaveformPanel::updateHover(const wxPoint& p, bool fromTimer)
                 if (fr.r.Contains(p)) { cur = wxCURSOR_IBEAM; hb = 100 + int(fr.f); tip = "Click to type an exact time (m:ss.fff, seconds, 120ms or #samples)"; }
             for (const Button& b : buttons(L)) if (b.r.Contains(p)) { cur = wxCURSOR_HAND; hb = b.id; tip = b.tip; }
         }
-        if (hb < 0) {
-            tip = defaultTip();
-            hb = defaultTipCode();
-        }
-        // Round 9 loop-feel i4: the text of a tip can change while the pointer rests (what L does now), so it is
-        // set again whenever it differs, not only when the pointer enters another zone; the tip on screen follows.
+        // No tool tip over the waveform itself, only over its buttons, time fields and the "Loop this" chip. The text
+        // of a tip can change while the pointer rests (what L does now); it is set only when it differs and taken
+        // away only on leaving those controls, so the tip on screen does not blink.
         if (hb != m_hoverButton || tip != m_tipNow) {
             m_hoverButton = hb;
-            SetToolTip(tip);
+            ui::SetTip(this, tip);
         }
         m_tipNow = tip;
         m_cursorName = cur == wxCURSOR_SIZEWE ? "resize" : cur == wxCURSOR_SIZING ? "move" : cur == wxCURSOR_IBEAM ? "ibeam"
@@ -2657,6 +2693,38 @@ std::vector<std::string> WaveformPanel::runSelfTest(bool& allPassed)
         const bool ready = m_spec.wait(30);
         check("spectrum_ready", ready, wxString::Format("%d log bins, built in %.0f ms, display %.0f..%.0f dBFS", m_spec.bins(), m_spec.buildMs(),
                                                         m_spec.displayLoDb(), m_spec.displayHiDb()));
+    }
+    // 16. Mute L / Mute R: a click on each button mutes that channel in the engine and lights the button; a second
+    //     click brings it back. No tool tip over the lanes (only over the buttons, fields and the Loop this chip).
+    {
+        PlaybackEngine& eng = AppContext::Get().engine();
+        const bool saveL = eng.leftMuted(), saveR = eng.rightMuted();
+        eng.setChannelMute(false, false);
+        syncChannelMute();
+        auto click = [&](int id) {
+            for (const Button& b : buttons(layout()))
+                if (b.id == id) {
+                    const wxPoint c(b.r.x + b.r.width / 2, b.r.y + b.r.height / 2);
+                    mouse(wxEVT_LEFT_DOWN, c.x, c.y, true);
+                    mouse(wxEVT_LEFT_UP, c.x, c.y, false);
+                    return true;
+                }
+            return false;
+        };
+        auto lit = [&](int id) { for (const Button& b : buttons(layout())) if (b.id == id) return b.active; return false; };
+        const bool found = click(BTN_MUTE_L);
+        const bool l1 = eng.leftMuted() && !eng.rightMuted() && lit(BTN_MUTE_L) && !lit(BTN_MUTE_R);
+        click(BTN_MUTE_R);
+        const bool l2 = eng.leftMuted() && eng.rightMuted() && lit(BTN_MUTE_R);
+        click(BTN_MUTE_L);
+        click(BTN_MUTE_R);
+        const bool l3 = !eng.leftMuted() && !eng.rightMuted() && !lit(BTN_MUTE_L) && !lit(BTN_MUTE_R);
+        check("mute_left_right_buttons", found && l1 && l2 && l3,
+              wxString::Format("found %d, L only %d, both %d, both back %d", found, l1, l2, l3));
+        mouse(wxEVT_MOTION, L.waveW / 2, laneY, false);
+        check("no_tip_over_lanes", GetToolTip() == nullptr, GetToolTip() ? GetToolTipText() : wxString("none"));
+        eng.setChannelMute(saveL, saveR);
+        syncChannelMute();
     }
     setViewMode(saveMode);
     m_follow = saveFollow;

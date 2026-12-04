@@ -1117,6 +1117,24 @@ void PlaybackEngine::renderBlock(float* out, uint32_t frames) noexcept
     } else {
         renderDirect(out, frames);
     }
+    applyChannelMute(out, frames, m_chanGain);
+}
+
+void PlaybackEngine::applyChannelMute(float* out, uint32_t frames, float* gain) const noexcept
+{
+    const int m = m_chanMute.load(std::memory_order_relaxed);
+    const float target[2] = {(m & 1) ? 0.0f : 1.0f, (m & 2) ? 0.0f : 1.0f};
+    if (gain[0] == 1.0f && gain[1] == 1.0f && target[0] == 1.0f && target[1] == 1.0f) return;   // the usual case: nothing to do
+    const float step = 1.0f / (0.005f * float(std::max(1, m_sampleRate.load(std::memory_order_relaxed))));   // 5 ms ramp
+    for (int c = 0; c < 2; ++c) {
+        float g = gain[c];
+        const float t = target[c];
+        for (uint32_t i = 0; i < frames; ++i) {
+            if (g != t) g = g < t ? std::min(t, g + step) : std::max(t, g - step);
+            out[size_t(i) * kChannels + size_t(c)] *= g;
+        }
+        gain[c] = g;
+    }
 }
 
 std::vector<float> PlaybackEngine::renderOffline(int64_t frames)
@@ -1138,6 +1156,7 @@ std::vector<float> PlaybackEngine::renderOffline(int64_t frames)
     m_playing = true;
     std::vector<float> block(kMaxBlock * kChannels);
     int64_t done = 0;
+    float muteGain[2] = {leftMuted() ? 0.0f : 1.0f, rightMuted() ? 0.0f : 1.0f};   // a render starts at the mute as set
     // Seeks while playing at given output frames (--render-seek): exactly what a click on the
     // waveform during playback does (seek() -> count-in when it is on).
     std::vector<std::pair<int64_t, int64_t>> seeks = m_renderSeeks;
@@ -1156,6 +1175,7 @@ std::vector<float> PlaybackEngine::renderOffline(int64_t frames)
             if (m_playing.load() && m_source) renderDirectLocked(block.data(), n);
             else std::memset(block.data(), 0, size_t(n) * kChannels * sizeof(float));
         }
+        applyChannelMute(block.data(), n, muteGain);
         result.insert(result.end(), block.begin(), block.begin() + size_t(n) * kChannels);
         done += n;
     }

@@ -34,7 +34,7 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "RiffRider"
-            VALUE "FileDescription", "RiffRider - learn songs by ear"
+            VALUE "FileDescription", "RiffRider"
             VALUE "FileVersion", RIFFRIDER_VERSION
             VALUE "InternalName", "riffrider"
             VALUE "OriginalFilename", "riffrider.exe"

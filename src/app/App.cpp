@@ -100,6 +100,7 @@ void RiffRiderApp::registerOptions(wxCmdLineParser& p)
     p.AddLongSwitch("play", "start playback after loading");
     p.AddLongOption("render-wav", "render through the playback path to a WAV file", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("render-seconds", "length of --render-wav output in seconds (default: to end)", wxCMD_LINE_VAL_STRING);
+    p.AddLongOption("mute", "mute an output channel: left | right | both (what Mute L / Mute R do)", wxCMD_LINE_VAL_STRING);
     p.AddLongSwitch("render-float", "write --render-wav as 32-bit float WAV (no 16-bit quantization or clamping)");
     p.AddLongOption("screenshot", "save the main window client area to PNG, then exit", wxCMD_LINE_VAL_STRING);
     p.AddLongOption("screenshot-delay", "ms to wait for layout/paint before the screenshot (default 400)", wxCMD_LINE_VAL_NUMBER);
@@ -329,6 +330,12 @@ bool RiffRiderApp::runAutomation(bool fromStartup)
             engine.countInFramesForStart();
             if (m_frame->countIn()) m_frame->countIn()->tick();
         }
+    }
+    if (p.Found("mute", &v)) {
+        if (v != "left" && v != "right" && v != "both") { Log("error: --mute takes left, right or both"); finish(3); return false; }
+        engine.setChannelMute(v != "right", v != "left");
+        if (m_frame->practice() && m_frame->practice()->waveform()) m_frame->practice()->waveform()->syncChannelMute();
+        Log("mute: %s", v.utf8_str().data());
     }
     if (ctx.exitCode) { finish(ctx.exitCode); return false; }
 

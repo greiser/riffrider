@@ -84,11 +84,9 @@ public:
     enum class TurnOn { AlreadyOn, Highlight, Restore, RestoreKeepHighlight, Bar, Nothing };
     TurnOn turnOnAction(int64_t* a = nullptr, int64_t* b = nullptr) const;
     // The tool tip of both Loop buttons (transport bar, Loop & sections panel): the rule, stated for the state the
-    // song is in now (updated while it shows). chipTip / dragTipLoopOffText: the waveform's "Loop this" tip and its lanes' tip
-    // line for a drag while the loop is off, likewise for now.
+    // song is in now (updated while it shows). chipTip: the waveform's "Loop this" tip, likewise for now.
     wxString loopButtonTip() const;
     wxString chipTip() const;
-    wxString dragTipLoopOffText() const;
     static const char* turnOnName(TurnOn t);
     // What a press at client x of the waveform / lane grabs of a loop drawn from xa to xb: WaveformPanel::LoopHit
     // (start / end edge within kEdgeTolDip outside and up to a quarter of the loop inside, else move when

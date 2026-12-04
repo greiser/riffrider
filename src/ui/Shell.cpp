@@ -442,7 +442,7 @@ void TransportBar::fitColumns()
 
 void TransportBar::setLoopTip(const wxString& tip)
 {
-    if (!tip.empty() && m_loop->GetToolTipText() != tip) m_loop->SetToolTip(tip);
+    if (!tip.empty()) SetTip(m_loop, tip);
 }
 
 void TransportBar::update(bool hasTrack, bool playing, double posSec, double lenSec, bool loopOn, bool loopAvailable)
@@ -700,6 +700,7 @@ const std::vector<Group>& Groups()
         {"Playback", {{"Space", "Play / pause"},
                       {", / .", "Slower / faster (5 %)"},
                       {"/", "Back to 100 % speed"},
+                      {"Shift+L / Shift+R", "Mute the left / right channel"},
                       {"Shift+, / Shift+.", "Pitch down / up a semitone"},
                       {"Ctrl+O", "Open a song"},
                       {"Alt+\xE2\x86\x91 / Alt+\xE2\x86\x93", "Previous / next song in the list"},

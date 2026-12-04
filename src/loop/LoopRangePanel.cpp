@@ -373,7 +373,7 @@ wxWindow* LoopRangePanel::loopButton() const { return m_loopBtn; }
 
 void LoopRangePanel::setLoopTip(const wxString& tip)
 {
-    if (m_loopBtn->GetToolTipText() != tip) m_loopBtn->SetToolTip(tip);
+    ui::SetTip(m_loopBtn, tip);
 }
 
 void LoopRangePanel::refresh()

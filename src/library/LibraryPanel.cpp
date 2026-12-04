@@ -402,14 +402,14 @@ void LibraryPanel::onMouse(wxMouseEvent& e)
             m_hot = hot;
             if (hov >= 0) {
                 const SongEntry& s = m_lib->songs()[size_t(hov)];
-                SetToolTip(s.path.empty() ? s.title + " (not saved yet)" : s.title + "\n" + wxString::FromUTF8(s.path) +
+                ui::SetTip(this, s.path.empty() ? s.title + " (not saved yet)" : s.title + "\n" + wxString::FromUTF8(s.path) +
                                                                             (s.missing ? "\nFile missing" : ""));
             } else if (hot == Hot::Open) {
-                SetToolTip("Open a song (Ctrl+O)");
+                ui::SetTip(this, "Open a song (Ctrl+O)");
             } else if (hot == Hot::Collapse) {
-                SetToolTip(collapsed() ? "Show the song list (Ctrl+B)" : "Collapse the song list (Ctrl+B)");
+                ui::SetTip(this, collapsed() ? "Show the song list (Ctrl+B)" : "Collapse the song list (Ctrl+B)");
             } else {
-                UnsetToolTip();
+                ui::SetTip(this, wxString());
             }
             Refresh(false);
         }

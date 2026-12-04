@@ -10,6 +10,7 @@
 #include <wx/settings.h>
 #include <wx/stattext.h>
 #include <wx/toplevel.h>
+#include <wx/tooltip.h>
 #include <wx/window.h>
 
 #ifdef __WXMSW__
@@ -139,6 +140,22 @@ void InitAppearance(wxApp& app)
     app.MSWEnableDarkMode(wxApp::DarkMode_Always, new DarkSettings);
 #else
     app.SetAppearance(wxApp::Appearance::Dark);
+#endif
+#if wxUSE_TOOLTIPS
+    wxToolTip::Enable(true);              // (creates the app's one tip control on Windows, so the timing below sticks)
+    wxToolTip::SetAutoPop(kTipShowMs);    // shorter than the system's 5 s
+#endif
+}
+
+void SetTip(wxWindow* w, const wxString& tip)
+{
+    if (!w) return;
+#if wxUSE_TOOLTIPS
+    if (tip.empty()) {
+        if (w->GetToolTip()) w->UnsetToolTip();
+    } else if (!w->GetToolTip() || w->GetToolTipText() != tip) {
+        w->SetToolTip(tip);
+    }
 #endif
 }
 

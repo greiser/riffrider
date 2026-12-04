@@ -36,6 +36,7 @@
 #include <wx/simplebook.h>
 #include <wx/sizer.h>
 #include <wx/spinctrl.h>
+#include <wx/stdpaths.h>
 #include <wx/stopwatch.h>
 #include <wx/textctrl.h>
 #include <wx/utils.h>
@@ -48,7 +49,7 @@ namespace {
 
 enum {
     ID_PlayPause = wxID_HIGHEST + 1, ID_Stop, ID_Slower, ID_Faster, ID_NormalSpeed, ID_PitchDown, ID_PitchUp,
-    ID_TabPractice, ID_TabStems, ID_Shortcuts, ID_CountIn, ID_CountInSettings, ID_ClearLoop, ID_DetectSections, ID_RemoveSection, ID_ClearSections,
+    ID_TabPractice, ID_TabStems, ID_Shortcuts, ID_UserGuide, ID_CountIn, ID_CountInSettings, ID_ClearLoop, ID_DetectSections, ID_RemoveSection, ID_ClearSections,
     ID_SongList, ID_RightColumn, ID_FocusMode, ID_PrevSong, ID_NextSong, ID_AddSongs, ID_ClearRecent, ID_NoRecent,
     ID_Recent0,   // .. ID_Recent0 + SongLibrary::kMaxRecent - 1
 };
@@ -527,6 +528,7 @@ void MainFrame::buildMenu()
     view->Append(ID_TabPractice, "&Practice\tCtrl+1");
     view->Append(ID_TabStems, "&Stems\tCtrl+2");
     auto* help = new wxMenu;
+    help->Append(ID_UserGuide, "&User Guide", "Open the user guide in your web browser");
     help->Append(ID_Shortcuts, "&Keyboard shortcuts\tF1");
     help->Append(wxID_ABOUT, "&About RiffRider");
     auto* bar = new wxMenuBar;
@@ -581,11 +583,22 @@ void MainFrame::buildMenu()
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { selectTab(0); }, ID_TabPractice);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { selectTab(1); }, ID_TabStems);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { showShortcuts(); }, ID_Shortcuts);
+    Bind(wxEVT_MENU, [this](wxCommandEvent&) {
+        // UserGuide.html sits next to riffrider.exe in the package (in a build tree: the source's packaging folder).
+        const wxString dir = wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPath();
+        for (const wxString& rel : {wxString("UserGuide.html"), wxString("../packaging/UserGuide.html")}) {
+            wxFileName f(dir + wxFileName::GetPathSeparator() + rel);
+            f.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE);
+            if (f.FileExists()) { wxLaunchDefaultBrowser(wxFileName::FileNameToURL(f)); return; }
+        }
+        wxMessageBox("The user guide (UserGuide.html) is missing from the RiffRider folder.", "RiffRider",
+                     wxOK | wxICON_INFORMATION, this);
+    }, ID_UserGuide);
     Bind(wxEVT_MENU, [](wxCommandEvent&) {
         wxAboutDialogInfo info;
         info.SetName("RiffRider");
         info.SetVersion(RIFFRIDER_VERSION);
-        info.SetDescription("Learn songs by ear: waveform, loops, slow-down, stems.");
+        info.SetDescription("Waveform, loops, slow-down, stems.");
         wxAboutBox(info);
     }, wxID_ABOUT);
 }
@@ -608,6 +621,10 @@ void MainFrame::onCharHook(wxKeyEvent& e)
     case '.': case '>': ProcessCommand(shift || k == '>' ? ID_PitchUp : ID_Faster); return;
     case '/': case '?': if (shift || k == '?') showShortcuts(); else m_speed->setSpeed(1.0); return;
     case WXK_F1: showShortcuts(); return;
+    case 'L': case 'R':
+        // Mute the left / right channel (Shift+L / Shift+R), on either tab
+        if (shift && m_practice && m_practice->waveform()) { m_practice->waveform()->toggleChannelMute(k == 'L' ? 0 : 1); return; }
+        break;
     case 'I': case 'i':
         // Isolate solo panel (Practice tab): open = on, close = off.
         if (!shift && m_book->GetSelection() == 0) { m_practice->toggleIsolate(); return; }

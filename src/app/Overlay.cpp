@@ -91,7 +91,7 @@ struct State {
     RECT splashRect{};
     UINT dpi = 96;
     HICON icon = nullptr;
-    HFONT fTitle = nullptr, fTag = nullptr, fStatus = nullptr, fCard = nullptr;
+    HFONT fTitle = nullptr, fStatus = nullptr, fCard = nullptr;
     bool animations = true, highContrast = false;
     ULONGLONG animStart = 0;
     // curtain
@@ -183,12 +183,8 @@ void PaintSplash(HWND h, HDC target)
     const int tx = pad + iconSz + Dip(18);
     SelectObject(dc, s.fTitle);
     SetTextColor(dc, c.text);
-    RECT tr{tx, Dip(34), W - pad, Dip(34) + Dip(36)};
-    DrawTextW(dc, L"RiffRider", -1, &tr, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
-    SelectObject(dc, s.fTag);
-    SetTextColor(dc, c.text2);
-    RECT gr{tx, Dip(34) + Dip(36), W - pad, Dip(34) + Dip(58)};
-    DrawTextW(dc, L"Learn songs by ear", -1, &gr, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
+    RECT tr{tx, Dip(34), W - pad, Dip(34) + iconSz};   // the name alone, centered on the icon
+    DrawTextW(dc, L"RiffRider", -1, &tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     std::wstring status;
     double progress;
     {
@@ -342,7 +338,6 @@ void CreateSplash()
     SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &anim, 0);
     s.animations = anim != FALSE;
     s.fTitle = MakeFont(22, FW_SEMIBOLD);
-    s.fTag = MakeFont(10, FW_NORMAL);
     s.fStatus = MakeFont(9.5, FW_NORMAL);
     s.fCard = MakeFont(9.5, FW_SEMIBOLD);
     s.icon = static_cast<HICON>(LoadImageW(inst, L"riffrider", IMAGE_ICON, Dip(56), Dip(56), LR_DEFAULTCOLOR));

@@ -85,7 +85,6 @@ LoopControls::LoopControls(wxWindow* parent, WaveformPanel* waveform)
     m_wave->onLoopHighlight = [this] { loopHighlight(true); };
     // Round 9 loop-feel i4: the waveform's tips say what L does now (the same rule as setEnabled).
     m_wave->chipTipText = [this] { return chipTip(); };
-    m_wave->dragTipLoopOffText = [this] { return dragTipLoopOffText(); };
 
     // Grab the loop directly on the waveform: its edges on the lanes and on the time ruler, the
     // whole loop (move) on the ruler between them. These handlers are bound after the waveform's
@@ -676,27 +675,6 @@ wxString LoopControls::chipTip() const
     case TurnOn::Restore:
         s += "L (or the Loop button) brings back the loop " + fmtRange(m_a, m_b) +
              " instead: this highlight was made while the loop was on (or before the loop last changed).";
-        break;
-    default:
-        break;
-    }
-    return s;
-}
-
-wxString LoopControls::dragTipLoopOffText() const
-{
-    wxString s = "Drag: highlight a part, then click Loop this (or press L) to loop exactly it";
-    switch (turnOnAction()) {
-    case TurnOn::Highlight:
-        if (hasRegion()) s += " (L now loops the highlight, in place of the loop " + fmtRange(m_a, m_b) + ")";
-        break;
-    case TurnOn::RestoreKeepHighlight:
-        s = "Drag: highlight a new part, then click Loop this (or press L) to loop exactly it.\n"
-            "Now L brings back the loop " + fmtRange(m_a, m_b) + ": the highlight shown was made while the "
-            "loop was on (Loop this loops it)";
-        break;
-    case TurnOn::Restore:
-        s += ". Without a new highlight, L brings back the loop " + fmtRange(m_a, m_b);
         break;
     default:
         break;
@@ -1539,8 +1517,7 @@ std::string LoopControls::liveStateJson() const
         std::snprintf(b, sizeof b, "  \"turnOnWould\": {\"action\": \"%s\", \"a\": %lld, \"b\": %lld},\n", turnOnName(t), (long long)wa,
                       (long long)wb);
         j += b;
-        j += "  \"tips\": {\"loopButton\": \"" + esc(loopButtonTip()) + "\", \"chip\": \"" + esc(chipTip()) +
-             "\", \"dragLoopOff\": \"" + esc(dragTipLoopOffText()) + "\"},\n";
+        j += "  \"tips\": {\"loopButton\": \"" + esc(loopButtonTip()) + "\", \"chip\": \"" + esc(chipTip()) + "\"},\n";
         // the two Loop buttons as the user sees them: where they are and the tool tip each carries now
         j += "  \"loopButtons\": {\n";
         auto btn = [&](const char* name, wxWindow* w) {

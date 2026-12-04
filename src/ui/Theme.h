@@ -71,6 +71,12 @@ void StyleTopLevel(wxTopLevelWindow* w);
 // palette's background/foreground.
 void StylePanel(wxWindow* w, Rgb bg = pal::bg1);
 
+// How long a tool tip stays up (InitAppearance sets it for every tip in the app).
+inline constexpr int kTipShowMs = 3000;
+// Set a window's tool tip only when the text differs: on Windows, setting it again (even to the same text) blanks the
+// shown tip and draws it anew, which blinks. An empty text removes the tip.
+void SetTip(wxWindow* w, const wxString& tip);
+
 // Graphics context for custom painting: Direct2D/DirectWrite on Windows (crisp,
 // properly kerned text), the platform default elsewhere. Caller owns the result.
 wxGraphicsContext* CreateGc(wxDC& dc);

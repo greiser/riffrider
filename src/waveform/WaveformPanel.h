@@ -123,16 +123,18 @@ public:
     std::function<void()> onLoopHighlight;
     // Round 9 loop-feel i4: set by the loop piece, the "Loop this" chip's tip and the lanes' tip line for a drag
     // while the loop is off, both saying what L does NOW (empty function: the built-in text).
-    std::function<wxString()> chipTipText, dragTipLoopOffText;
+    std::function<wxString()> chipTipText;
     // Recompute the tip (and cursor) under a pointer that rests on the waveform: the state changed without the
     // mouse moving (L, a click elsewhere, the loop timer). The tip shown is updated in place.
     void refreshHoverTip();
     wxRect loopChipRect() const;          // client rect of the chip (empty = not shown)
     // A short message over the lanes for a few seconds (e.g. "the loop moved to your highlight").
     void showToast(const wxString& text, int ms = 3500);
+    // Mute the left (0) or right (1) output channel on / off (Mute L / Mute R buttons, Shift+L / Shift+R). The engine keeps
+    // the state; the buttons show it and a muted channel's lane is dimmed.
+    void toggleChannelMute(int channel);
+    void syncChannelMute();   // redraw after the engine's mute changed elsewhere
     wxString toastText() const;           // the message shown now (empty = none)
-    wxString defaultTip() const;          // the lanes' tool tip: what a drag does now (depends on the loop and Link)
-    int defaultTipCode() const;
     // What a drag started now would do: true = it becomes the loop (Link on, or the loop is on and
     // Ctrl is not held); the drag is then previewed as the new loop.
     bool dragSetsLoop(bool ctrl) const { return !ctrl && (m_linkLoop || m_loopOn); }
@@ -264,6 +266,7 @@ private:
     void buildGridAndTint(int width, std::vector<uint8_t>& grid, std::vector<uint8_t>* tint) const;
     void drawRuler(wxDC& dc, const Layout& L);
     void drawGutter(wxDC& dc, const Layout& L);
+    void drawMuteShade(wxDC& dc, const Layout& L);
     void drawSpecGutter(wxDC& dc, const Layout& L);
     void drawStatus(wxDC& dc, const Layout& L);
     void drawButtons(wxDC& dc, const Layout& L);

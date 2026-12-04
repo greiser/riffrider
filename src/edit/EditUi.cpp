@@ -247,7 +247,7 @@ void EditBar::onMouse(wxMouseEvent& e)
     if (e.Moving() || e.Dragging()) {
         if (h != m_hover) {
             m_hover = h;
-            SetToolTip(h >= 0 ? m_items[size_t(h)].tip : wxString());
+            ui::SetTip(this, h >= 0 ? m_items[size_t(h)].tip : wxString());
             Refresh(false);
         }
         return;
@@ -647,7 +647,7 @@ void LevelControl::updateTip()
         tip = "Left and right differ (Amplify dialog, Link off): left / right dB; on the knob the outer arc and long needle are "
               "left, the inner arc and short needle right.\n" + tip;
     if (clipping()) tip = "Peaks go over 0 dBFS: kept in memory and in 32-bit float WAV; 16/24-bit WAV, FLAC and MP3 clip them.\n" + tip;
-    if (GetToolTipText() != tip) SetToolTip(tip);
+    ui::SetTip(this, tip);
 }
 
 void LevelControl::onMouse(wxMouseEvent& e)

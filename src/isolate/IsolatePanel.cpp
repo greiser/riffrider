@@ -440,12 +440,12 @@ public:
                 m_prog->setState(0.0, {"Starting: reading the song first...", "Starting...", "Starting"});
             else
                 m_prog->setState(m_owner->separationProgress(), {m_owner->separationLabel(0), m_owner->separationLabel(1), m_owner->separationLabel(2)});
-            m_prog->SetToolTip("Splitting this song into stems on this computer; the time left is measured from how fast it goes. "
+            ui::SetTip(m_prog, "Splitting this song into stems on this computer; the time left is measured from how fast it goes. "
                                "The song keeps playing meanwhile.");
         } else {
             const auto a = m_owner->separationAction();
             m_sep->Enable(true);   // round 13: always clickable; a click that cannot start says why
-            m_sep->SetToolTip(a == IsolatePanel::SepAction::GetModel
+            ui::SetTip(m_sep, a == IsolatePanel::SepAction::GetModel
                                   ? "Split this song into stems: the Stems tab opens, where the separation model is downloaded once"
                                   : "Split this song into stems here (once; kept for next time). Then you can listen through one or more of its parts");
             wxString t = m_owner->separationNote();
@@ -1390,7 +1390,7 @@ void IsolatePanel::syncRefine()
     sizeColumn();
     if (m_refineBtn) {
         m_refineBtn->setChecked(m_refineOpen);
-        m_refineBtn->SetToolTip(m_refineOpen ? "Hide the Refine group" : "More: snap to notes, keep octaves, fuller tone, Hear removed, Bigger map, on / off");
+        ui::SetTip(m_refineBtn, m_refineOpen ? "Hide the Refine group" : "More: snap to notes, keep octaves, fuller tone, Hear removed, Bigger map, on / off");
     }
     if (m_col) m_col->Layout();
 }
@@ -1436,7 +1436,7 @@ void IsolatePanel::syncControls()
     if (m_partsNote) st = "Stems ready: tick one or more parts under Listen through";
     if (m_status->GetLabel() != st) m_status->SetLabel(st);
     m_status->setColor(m_partsNote ? ui::pal::accentHi : ui::pal::text2);
-    m_status->SetToolTip(st);
+    ui::SetTip(m_status, st);
     if (m_map) m_map->Refresh(false);
 }
 

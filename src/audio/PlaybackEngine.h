@@ -153,6 +153,12 @@ public:
     int64_t length() const;
     int sampleRate() const;
 
+    // Mute the left and / or right output channel (any thread, lock-free). Applied last, in the device callback, so it
+    // is heard at once (with a 5 ms ramp: no click); count-in clicks are muted with it. renderOffline() applies it too.
+    void setChannelMute(bool left, bool right) noexcept { m_chanMute.store((left ? 1 : 0) | (right ? 2 : 0)); }
+    bool leftMuted() const noexcept { return (m_chanMute.load() & 1) != 0; }
+    bool rightMuted() const noexcept { return (m_chanMute.load() & 2) != 0; }
+
     // Speed forwards to the time-stretch processor (pitch preserved). Lock-free.
     void setSpeed(double speed);
     double speed() const;
@@ -229,6 +235,8 @@ private:
     bool renderSlot();
     void flushAhead();                                 // graph mutex held
     void wakeWorker() noexcept;
+    // Channel mute on interleaved stereo output; `gain` (left, right) ramps toward the target and keeps its state.
+    void applyChannelMute(float* out, uint32_t frames, float* gain) const noexcept;
 
     ma_device* m_device = nullptr;
     std::unique_ptr<LowLatencyOutput> m_lowOut;     // Windows: preferred over m_device (see LowLatencyOutput.h)
@@ -317,6 +325,8 @@ private:
     uint32_t m_cbEpoch = 0, m_cbGen = 0;
     std::atomic<bool> m_fadeOutReq{false};             // pauseFaded(): fade out, then pause (callback clears it)
     std::atomic<bool> m_fadeOutPlayed{false};
+    std::atomic<int> m_chanMute{0};                    // bit 0 left, bit 1 right (setChannelMute)
+    float m_chanGain[2] = {1.0f, 1.0f};                // audio thread: the gains now (ramping to the mute target)
     // diagnostics
     std::atomic<float*> m_timingBuf{nullptr};
     std::atomic<size_t> m_timingCap{0};

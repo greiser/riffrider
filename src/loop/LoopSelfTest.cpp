@@ -228,11 +228,10 @@ int RunLoopSelfTest(LoopControls& L)
             {
                 int64_t wa = -1, wb = -1;
                 const auto act = L.turnOnAction(&wa, &wb);
-                const wxString tip = L.loopButtonTip(), chipT = L.chipTip(), dragT = L.dragTipLoopOffText();
+                const wxString tip = L.loopButtonTip(), chipT = L.chipTip();
                 T.check(act == LoopControls::TurnOn::RestoreKeepHighlight && wa == la && wb == lb &&
                             tip.Contains("bring back the loop") && !tip.Contains("loop exactly your highlight") &&
                             chipT.Contains("brings back the loop") && !chipT.Contains("also loops it") &&
-                            dragT.Contains("Now L brings back the loop") && wave->defaultTip().Contains("Now L brings back the loop") &&
                             wave->toastText().Contains("L brings back the loop"),
                         "loop off with that highlight: every tip and a note say L brings the loop back (not the highlight)", wa, la);
             }
@@ -248,7 +247,7 @@ int RunLoopSelfTest(LoopControls& L)
                 int64_t wa = -1, wb = -1;
                 const auto act = L.turnOnAction(&wa, &wb);
                 T.check(act == LoopControls::TurnOn::Highlight && wa == na && wb == nb && L.loopButtonTip().Contains("loop exactly your highlight") &&
-                            L.chipTip().Contains("also loops it") && !wave->defaultTip().Contains("Now L brings back"),
+                            L.chipTip().Contains("also loops it"),
                         "a highlight made while the loop is off: the tips say L loops exactly it", wa, na);
             }
             T.key('L');
