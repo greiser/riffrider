@@ -1,5 +1,9 @@
-RiffRider - third-party notices
-===============================
+RiffRider - license and third-party notices
+===========================================
+
+RiffRider
+  Copyright (c) 2026 greiser
+  GNU General Public License, version 3 or later - LICENSE.txt
 
 This package includes or links the following third-party components. Their
 license texts are in the "licenses" folder.

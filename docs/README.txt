@@ -219,5 +219,7 @@ Known limitations:
 
 Licenses
 --------
+RiffRider is free software under the GNU General Public License, version 3
+or later (LICENSE.txt). Source code: https://github.com/greiser/riffrider
 See NOTICE.txt and the "licenses" folder for the third-party components
 included in this package and their licenses.
