@@ -584,9 +584,9 @@ void MainFrame::buildMenu()
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { selectTab(1); }, ID_TabStems);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) { showShortcuts(); }, ID_Shortcuts);
     Bind(wxEVT_MENU, [this](wxCommandEvent&) {
-        // UserGuide.html sits next to riffrider.exe in the package (in a build tree: the source's packaging folder).
+        // UserGuide.html sits next to riffrider.exe in the package (in a build tree: the source's docs folder).
         const wxString dir = wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPath();
-        for (const wxString& rel : {wxString("UserGuide.html"), wxString("../packaging/UserGuide.html")}) {
+        for (const wxString& rel : {wxString("UserGuide.html"), wxString("../docs/UserGuide.html")}) {
             wxFileName f(dir + wxFileName::GetPathSeparator() + rel);
             f.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE);
             if (f.FileExists()) { wxLaunchDefaultBrowser(wxFileName::FileNameToURL(f)); return; }

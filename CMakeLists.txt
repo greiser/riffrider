@@ -154,9 +154,9 @@ foreach(pair
     message(WARNING "License file not found, not packaged: ${file}")
   endif()
 endforeach()
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/packaging/NOTICE.txt"
-              "${CMAKE_CURRENT_SOURCE_DIR}/packaging/README.txt"
-              "${CMAKE_CURRENT_SOURCE_DIR}/packaging/UserGuide.html" DESTINATION ".")
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/docs/NOTICE.txt"
+              "${CMAKE_CURRENT_SOURCE_DIR}/docs/README.txt"
+              "${CMAKE_CURRENT_SOURCE_DIR}/docs/UserGuide.html" DESTINATION ".")
 if(MSVC)
   set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${RM_INSTALL_RUNTIME}")
   set(CMAKE_INSTALL_UCRT_LIBRARIES OFF)
