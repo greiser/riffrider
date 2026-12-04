@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(RiffRider VERSION 0.1.0 LANGUAGES C CXX)
+project(RiffRider VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -155,7 +155,8 @@ foreach(pair
   endif()
 endforeach()
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/packaging/NOTICE.txt"
-              "${CMAKE_CURRENT_SOURCE_DIR}/packaging/README.txt" DESTINATION ".")
+              "${CMAKE_CURRENT_SOURCE_DIR}/packaging/README.txt"
+              "${CMAKE_CURRENT_SOURCE_DIR}/packaging/UserGuide.html" DESTINATION ".")
 if(MSVC)
   set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${RM_INSTALL_RUNTIME}")
   set(CMAKE_INSTALL_UCRT_LIBRARIES OFF)
@@ -164,7 +165,7 @@ endif()
 set(CPACK_PACKAGE_NAME "RiffRider")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_GENERATOR "ZIP")
-set(RIFFRIDER_RELEASE_TAG "beta9" CACHE STRING "Suffix for the package file name (empty for a release)")
+set(RIFFRIDER_RELEASE_TAG "" CACHE STRING "Suffix for the package file name (empty for a release)")
 if(RIFFRIDER_RELEASE_TAG)
   set(CPACK_PACKAGE_FILE_NAME "RiffRider-${PROJECT_VERSION}-${RIFFRIDER_RELEASE_TAG}-${CMAKE_SYSTEM_NAME}-x64")
 else()

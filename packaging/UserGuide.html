@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiffRider User Guide</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #ffffff; --text: #1b1f27; --text2: #4a5263; --line: #dde1e8;
+    --accent: #0e7fa6; --accent-soft: #e3f3f9; --note: #fff6e0; --note-line: #e8c66a; --kbd: #eef0f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151b; --surface: #191d25; --text: #e6e9ef; --text2: #a3abba; --line: #2c3240;
+            --accent: #45c3ea; --accent-soft: #15303b; --note: #2a2414; --note-line: #7a6427; --kbd: #252b36; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  .wrap { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+  nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 28px 18px 28px 22px;
+        border-right: 1px solid var(--line); font-size: 14px; }
+  nav .brand { font-weight: 650; font-size: 18px; margin-bottom: 2px; }
+  nav .ver { color: var(--text2); font-size: 13px; margin-bottom: 18px; }
+  nav ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  nav li { counter-increment: s; }
+  nav a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--text2); text-decoration: none; }
+  nav a::before { content: counter(s) ". "; color: var(--text2); opacity: .7; }
+  nav a:hover { background: var(--accent-soft); color: var(--text); }
+  main { padding: 36px 48px 80px; min-width: 0; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
+  .lead { color: var(--text2); font-size: 18px; margin: 0 0 28px; max-width: 62ch; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 28px 14px;
+            margin: 0 0 22px; scroll-margin-top: 16px; }
+  h2 { font-size: 23px; margin: 0 0 10px; }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  p, li { max-width: 74ch; }
+  ul, ol.steps { padding-left: 22px; }
+  li { margin: 3px 0; }
+  a { color: var(--accent); }
+  kbd { font: 600 13px/1 "Cascadia Mono", Consolas, monospace; background: var(--kbd); border: 1px solid var(--line);
+        border-bottom-width: 2px; border-radius: 5px; padding: 2px 6px; white-space: nowrap; }
+  .ui { font-weight: 600; }
+  .note { background: var(--note); border-left: 4px solid var(--note-line); border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--text2); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
+  td:first-child { white-space: nowrap; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 28px; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); }
+    kbd { white-space: normal; overflow-wrap: anywhere; }
+    table { table-layout: fixed; }
+    nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 18px 16px; }
+    main { padding: 22px 16px 60px; }
+    section { padding: 18px 16px 10px; }
+    td:first-child { white-space: normal; }
+  }
+  @media print {
+    nav { display: none; }
+    .wrap { display: block; }
+    section { break-inside: avoid-page; border: 0; padding: 0; }
+    body { background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Contents">
+  <div class="brand">RiffRider</div>
+  <div class="ver">User Guide · version 1.0.0</div>
+  <ol>
+    <li><a href="#welcome">Welcome</a></li>
+    <li><a href="#install">Install and start</a></li>
+    <li><a href="#tour">A quick tour</a></li>
+    <li><a href="#songs">Songs and the song list</a></li>
+    <li><a href="#playback">Playing, speed and pitch</a></li>
+    <li><a href="#countin">Count-in</a></li>
+    <li><a href="#waveform">The waveform</a></li>
+    <li><a href="#loops">Loops</a></li>
+    <li><a href="#looppanel">The Loop &amp; sections panel</a></li>
+    <li><a href="#sections">Song sections</a></li>
+    <li><a href="#trainer">The practice trainer</a></li>
+    <li><a href="#tunein">Tune in: hear one sound</a></li>
+    <li><a href="#stems">Stems: split a song into parts</a></li>
+    <li><a href="#export-stems">Exporting stems</a></li>
+    <li><a href="#editing">Editing audio</a></li>
+    <li><a href="#saving">Saving and exporting audio</a></li>
+    <li><a href="#layout">Focus mode and layout</a></li>
+    <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+    <li><a href="#data">Your data and settings</a></li>
+    <li><a href="#trouble">Troubleshooting and limits</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1>RiffRider User Guide</h1>
+<p class="lead">RiffRider helps you learn songs by ear. Open a song, zoom in on the part you want, loop it exactly, slow
+it down without changing the pitch, pick one sound out of the mix, and split the song into stems.</p>
+
+<section id="welcome">
+  <h2>1. Welcome</h2>
+  <p>RiffRider is built for practicing with recordings, mostly by guitar players. These are the things it does most often:</p>
+  <ul>
+    <li><b>Loop any passage exactly</b> and play it over and over, with an optional count-in before each pass.</li>
+    <li><b>Slow it down</b> to 25% without changing the pitch, or speed it up to 200%. A trainer can raise the speed for you as you go.</li>
+    <li><b>Change the pitch</b> by semitones and cents, for example to play along with a song tuned to E♭ or D.</li>
+    <li><b>See the music</b> as a waveform or a spectrum that shows the notes, with bars, beats and sections marked.</li>
+    <li><b>Tune in</b> to one sound in the mix (a bass line, a keyboard voicing, a second guitar) by framing it on a map of the sound.</li>
+    <li><b>Split a song into stems</b> (guitar, vocals, drums, bass, piano/keys, other) and mix them: play just the guitar, or play along with everything but the guitar.</li>
+    <li><b>Edit audio</b>: cut, copy, paste, change the level and fade, then save or export.</li>
+  </ul>
+  <p>Press <kbd>?</kbd> or <kbd>F1</kbd> in the app at any time to see every keyboard shortcut.</p>
+</section>
+
+<section id="install">
+  <h2>2. Install and start</h2>
+  <h3>Requirements</h3>
+  <ul>
+    <li>Windows 10 or 11, 64-bit.</li>
+    <li>About 2 GB of free disk space for the stem-separation model and the stems it makes.</li>
+    <li>An internet connection the first time you split a song into stems (to download the model).</li>
+  </ul>
+  <h3>Install</h3>
+  <ol class="steps">
+    <li>Unzip the RiffRider folder anywhere you like, for example on your Desktop. Keep all its files together: the app needs the files and the <span class="ui">models</span> folder next to it.</li>
+    <li>Double-click <span class="ui">riffrider.exe</span>.</li>
+    <li>RiffRider is not code-signed, so Windows may show "Windows protected your PC". Click <span class="ui">More info</span>, then <span class="ui">Run anyway</span>.</li>
+  </ol>
+  <p>Nothing is installed system-wide. To remove RiffRider, delete its folder and the data folder described in <a href="#data">Your data and settings</a>.</p>
+  <h3>Starting up</h3>
+  <p>A small RiffRider window shows what is loading, with a progress bar. The main window appears when it is complete,
+  with your song list, your panels as you left them, and the song you had open last time, ready to play. A few details,
+  such as the tempo and bar numbers, may fill in a moment later; they show "..." until then. If the last song is missing
+  or cannot be opened, the window says so instead.</p>
+  <div class="tip">To start without the small loading window, run <kbd>riffrider.exe --no-splash</kbd>.</div>
+</section>
+
+<section id="tour">
+  <h2>3. A quick tour</h2>
+  <p>The main window has two views, <span class="ui">Practice</span> and <span class="ui">Stems</span>, switched at the top left (<kbd>Ctrl+1</kbd> / <kbd>Ctrl+2</kbd>). The Practice view, from top to bottom:</p>
+  <table>
+    <tr><th>Area</th><th>What it is for</th></tr>
+    <tr><td>Top bar</td><td>The song's name, length, tempo, time signature and bar count; buttons for <span class="ui">Loop &amp; sections</span>, <span class="ui">Focus</span>, the keyboard sheet and <span class="ui">Open song</span>.</td></tr>
+    <tr><td>Song list (left)</td><td>Every song you have opened. Click one to switch.</td></tr>
+    <tr><td>Tool row</td><td>Edit tools (cut, copy, paste, delete, crop), undo / redo, <span class="ui">History</span>, <span class="ui">Amplify</span>, <span class="ui">Normalize</span>, fades, <span class="ui">Loop it</span>, <span class="ui">Link</span>, <span class="ui">Save audio</span>, <span class="ui">Split into stems</span> and <span class="ui">Tune in</span>. A note says whether edits and effects apply to the selection or the whole song.</td></tr>
+    <tr><td>Bar ruler</td><td>Bar numbers, song sections and the loop. Drag here to make a loop.</td></tr>
+    <tr><td>Overview</td><td>The whole song in one strip, with a box showing the part you are zoomed in on.</td></tr>
+    <tr><td>Time ruler</td><td>Minutes and seconds. Click to jump; the loop's edges and grip are here too.</td></tr>
+    <tr><td>Waveform</td><td>The song itself, one lane per channel (L and R), or a spectrum.</td></tr>
+    <tr><td>Status strip</td><td>Exact times of the selection and the view, the <span class="ui">Level</span> knob, readouts, and the view, zoom and mute buttons.</td></tr>
+    <tr><td>Transport (bottom)</td><td>Stop, back 5 s, play / pause, forward 5 s, loop, count-in, the position bar, practice speed and pitch.</td></tr>
+  </table>
+  <p>Every button tells you what it does when you rest the pointer on it. Tips disappear on their own after a few seconds.</p>
+</section>
+
+<section id="songs">
+  <h2>4. Songs and the song list</h2>
+  <h3>Opening songs</h3>
+  <ul>
+    <li>Click <span class="ui">Open song</span> or press <kbd>Ctrl+O</kbd>, or drag an audio file onto the window. If you drop several files, the first one opens and the rest are added to the list.</li>
+    <li><span class="ui">File &gt; Add Songs to the List...</span> adds songs without opening them.</li>
+    <li><span class="ui">File &gt; Open Recent</span> lists up to 10 songs you opened lately (<span class="ui">Clear List</span> forgets them; the files stay).</li>
+    <li>WAV, MP3 and FLAC open directly. OGG, M4A/AAC, Opus, AIFF and WMA need ffmpeg (see <a href="#trouble">Troubleshooting</a>).</li>
+  </ul>
+  <h3>The song list</h3>
+  <ul>
+    <li>Click a song, or press <kbd>Alt+↑</kbd> / <kbd>Alt+↓</kbd> from anywhere, to switch songs. With the list clicked, <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd> <kbd>End</kbd> and <kbd>PgUp</kbd> <kbd>PgDn</kbd> move and <kbd>Enter</kbd> switches.</li>
+    <li>Each row shows the song's number, title and length, and marks such as <i>n sections</i>, <i>loop</i>, <i>stems</i> and <i>edited</i> (unsaved edits, in amber).</li>
+    <li>Right-click a song for <span class="ui">Switch to this song</span>, <span class="ui">Show in folder</span>, <span class="ui">Locate the file...</span> (when it is missing) and <span class="ui">Remove from the list</span>. <kbd>Del</kbd> also removes it. Removing a song never touches the file; RiffRider asks first only if the song has unsaved edits.</li>
+    <li>If a file has been moved or deleted, its row says <i>File missing</i>. Opening it offers <span class="ui">Remove from list</span>, <span class="ui">Locate...</span> or <span class="ui">Keep</span>.</li>
+    <li><kbd>Ctrl+B</kbd> (or the « button) collapses the list to a narrow numbered rail, and back. Drag its right edge to make it wider or narrower. In a narrow window it collapses by itself.</li>
+  </ul>
+  <h3>What each song remembers</h3>
+  <p>Your loop, sections, trainer settings and time signature are saved with each song and come back next time, even if you rename or move the file. While the app is open each song also keeps its position, zoom, selection, speed, pitch and edits, so you can switch back and forth freely. Switching songs while one plays fades it out smoothly; a small <i>Loading...</i> card shows if the next song takes a moment.</p>
+</section>
+
+<section id="playback">
+  <h2>5. Playing, speed and pitch</h2>
+  <h3>Transport</h3>
+  <ul>
+    <li><kbd>Space</kbd> or the large button plays and pauses.</li>
+    <li>The stop button stops and returns to the start of the song, or to the loop start when a loop is on.</li>
+    <li>The back and forward buttons jump 5 seconds.</li>
+    <li>Click or drag the position bar, or click the waveform or the time ruler, to jump anywhere.</li>
+  </ul>
+  <h3>Practice speed</h3>
+  <ul>
+    <li>Use the <span class="ui">Speed</span> slider and its − / + buttons at the bottom right. The pitch stays the same at any speed from 25% to 200%.</li>
+    <li>The buttons, and the <kbd>,</kbd> and <kbd>.</kbd> keys, step 5% at a time. <kbd>/</kbd> goes back to 100%.</li>
+    <li>The speed menu offers 50, 60, 70, 75, 80, 85, 90, 100, 110, 125, 150 and 200%. The caption shows the tempo you are practicing at, for example "88 OF 110 BPM".</li>
+  </ul>
+  <h3>Pitch and tuning</h3>
+  <ul>
+    <li>The <span class="ui">Pitch</span> control changes the key up or down 12 semitones, with a fine tune of ±50 cents. <kbd>Shift+,</kbd> and <kbd>Shift+.</kbd> step a semitone.</li>
+    <li>Its menu has guitar tuning shortcuts: <span class="ui">E♭ song → standard</span> (+1), <span class="ui">D song → standard</span> (+2), <span class="ui">A432 → A440</span>, <span class="ui">For E♭ tuning</span> (−1), <span class="ui">For D tuning</span> (−2) and <span class="ui">Original</span>.</li>
+    <li>The reset button returns both speed and pitch to the original.</li>
+  </ul>
+  <h3>Muting a channel</h3>
+  <ul>
+    <li><span class="ui">Mute L</span> and <span class="ui">Mute R</span> under the waveform silence the left or right channel. <kbd>Shift+L</kbd> and <kbd>Shift+R</kbd> do the same from either view.</li>
+    <li>This is useful when a song has one guitar hard left and another hard right.</li>
+    <li>A muted channel's lane is dimmed and marked <i>muted</i>. Click again to hear it. Both channels always play again when the app starts.</li>
+  </ul>
+</section>
+
+<section id="countin">
+  <h2>6. Count-in</h2>
+  <p>A count-in plays clicks before the music so you can come in on time. Turn it on with the metronome button in the transport bar or <kbd>C</kbd>. The small arrow next to the button opens its settings (also <span class="ui">Playback &gt; Count-in settings...</span>):</p>
+  <ul>
+    <li><span class="ui">Length</span>: 1 bar (the default), 2 bars, or 1 to 8 beats. Choosing a length turns the count-in on.</li>
+    <li><span class="ui">Click volume</span>: 0 to 100%.</li>
+    <li><span class="ui">Before every loop pass</span>: count in again before each repeat of the loop, not only the first.</li>
+    <li><span class="ui">Start on the nearest bar line</span>: if you start in the middle of a bar, start on the closest downbeat instead, so the music comes in on beat 1.</li>
+  </ul>
+  <p>The clicks follow the song's own beats at your practice speed, with beat 1 of each bar accented. Starting on beat 3 in 4/4 counts "3 4 1 2", and the music comes in exactly where you start. The count-in plays when you press Play, when you jump while playing, and when a loop starts. Your choices are remembered.</p>
+</section>
+
+<section id="waveform">
+  <h2>7. The waveform</h2>
+  <h3>Views</h3>
+  <ul>
+    <li><span class="ui">Waveform</span>, <span class="ui">Split</span> and <span class="ui">Spectrum</span> (cycle with <kbd>S</kbd>).</li>
+    <li>Split shows the waveform above the spectrum. Drag the divider between them; double-click it to reset.</li>
+    <li>The spectrum shows the notes. The open strings of a guitar (E2, A2, D3, G3, B3, E4) are marked at the left, and the readout under the pointer gives the note, cents and Hz.</li>
+    <li><span class="ui">Band tint</span> lightly colors the waveform by its bass, mid and treble balance.</li>
+    <li><span class="ui">Follow</span> (<kbd>P</kbd>) pages the view along with the playhead while the song plays.</li>
+  </ul>
+  <h3>Zooming and moving around</h3>
+  <table>
+    <tr><th>Do this</th><th>To</th></tr>
+    <tr><td>Mouse wheel, <kbd>+</kbd> / <kbd>−</kbd>, <kbd>↑</kbd> / <kbd>↓</kbd></td><td>Zoom in and out in time, at the pointer</td></tr>
+    <tr><td><kbd>Shift</kbd>+wheel, right-drag or middle-drag, <kbd>←</kbd> / <kbd>→</kbd></td><td>Scroll (<kbd>Shift+←</kbd> / <kbd>Shift+→</kbd>: a page)</td></tr>
+    <tr><td><kbd>Alt</kbd>+wheel, <kbd>Shift+↑</kbd> / <kbd>Shift+↓</kbd></td><td>Zoom the amplitude (in the spectrum: the frequency range)</td></tr>
+    <tr><td><kbd>F</kbd> or <kbd>0</kbd>, the <span class="ui">Full</span> button</td><td>Show the whole song</td></tr>
+    <tr><td><kbd>Z</kbd>, the <span class="ui">Selection</span> button</td><td>Zoom to the selection or the loop</td></tr>
+    <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Go to the start or end of the song</td></tr>
+    <tr><td><kbd>Shift+C</kbd></td><td>Center the view on the playhead</td></tr>
+    <tr><td>Double-click the waveform</td><td>Inside the loop: zoom to the loop. Elsewhere: zoom in 2× there.</td></tr>
+    <tr><td><span class="ui">Zoom to ▾</span></td><td>Zoom to a fixed span (30 s down to 5 ms, enough to see single cycles and sample points), or to 100 ms around the loop start, loop end or playhead</td></tr>
+  </table>
+  <h3>The overview and the rulers</h3>
+  <ul>
+    <li><b>Overview</b>: drag the box to move the view and its edges to resize it, click outside it to center the view there, and double-click to see the whole song.</li>
+    <li><b>Time ruler</b>: click to jump, drag to scroll. While a loop is on, drag its edges here to resize it and its middle grip to move it.</li>
+    <li><b>Bar ruler</b>: click to jump, click a section to loop it, drag to make a new loop, double-click a section to rename it, and right-click for the section or loop menus.</li>
+  </ul>
+  <h3>Selecting and exact times</h3>
+  <ul>
+    <li>Drag on the waveform to highlight a part; <kbd>Shift</kbd>+click extends it. A single click jumps there. See <a href="#loops">Loops</a> for how a drag relates to the loop.</li>
+    <li>The status strip shows the <span class="ui">Selection</span> (or the playhead when nothing is selected) and the <span class="ui">View</span>, each with start, end and duration. Click a value to type an exact time: <i>1:04.700</i>, seconds (<i>83.25</i>), <i>120ms</i> or a sample number (<i>#123456</i>). <kbd>Enter</kbd> applies, <kbd>Esc</kbd> cancels and <kbd>Tab</kbd> moves to the next field.</li>
+  </ul>
+</section>
+
+<section id="loops">
+  <h2>8. Loops</h2>
+  <h3>Making a loop</h3>
+  <ul>
+    <li><b>Highlight and loop</b>: drag across a part of the waveform, then click <span class="ui">Loop this</span> on the highlight (it loops and plays), or press <kbd>L</kbd>, or click the loop button.</li>
+    <li><b>Drag on the bar ruler</b> to make a loop directly. Edges snap to bars and beats; hold <kbd>Alt</kbd> to place them freely.</li>
+    <li><b>Quick loops</b>: <kbd>B</kbd> loops the current bar, <kbd>Shift+B</kbd> the current section, and <kbd>1</kbd>–<kbd>9</kbd> loop sections 1 to 9. <kbd>[</kbd> and <kbd>]</kbd> set the loop start and end at the playhead.</li>
+  </ul>
+  <h3>Changing a loop</h3>
+  <ul>
+    <li>While the loop is on, dragging a new part on the waveform moves the loop there at once, even while it plays; a short note says so.</li>
+    <li>Hold <kbd>Ctrl</kbd> while dragging to highlight a part without moving the loop, for example to copy it.</li>
+    <li>Drag the loop's edges (on the waveform or the handles on the rulers) to resize it, and its grip on the time or bar ruler to move it. The pointer turns into a resize or move arrow where you can grab. A short loop gets a wider grip, so it is easy to hit.</li>
+    <li><kbd>Ctrl+←</kbd> / <kbd>Ctrl+→</kbd> nudge the start a beat (add <kbd>Shift</kbd> for the end); <kbd>Ctrl+↑</kbd> / <kbd>Ctrl+↓</kbd> double or halve the loop; <kbd>PgUp</kbd> / <kbd>PgDn</kbd> move the whole loop back or forward by its length.</li>
+  </ul>
+  <h3>Turning it off and on</h3>
+  <ul>
+    <li><kbd>L</kbd> turns the loop off and on. A loop that is off is not drawn, so the waveform looks as usual; press <kbd>L</kbd> again to bring the same loop back.</li>
+    <li>A part you highlight while the loop is off becomes the loop when you press <kbd>L</kbd>. A part you highlighted with <kbd>Ctrl</kbd>+drag while the loop was on never replaces it; click <span class="ui">Loop this</span> on it to loop it.</li>
+    <li>Not sure what <kbd>L</kbd> will do? Rest the pointer on the loop button: its tip says what a click does right now, with the times.</li>
+    <li><kbd>Esc</kbd>, <span class="ui">Clear loop</span>, or <span class="ui">Playback &gt; Clear Loop</span> removes the loop.</li>
+  </ul>
+  <h3>Link</h3>
+  <p><span class="ui">Link</span> in the tool row makes every drag on the waveform set the loop, even when the loop is off. With Link on, <kbd>Ctrl</kbd>+drag still only highlights. Your choice is remembered. <kbd>Ctrl+L</kbd> loops the current selection and <kbd>Ctrl+Shift+L</kbd> selects the loop.</p>
+  <div class="tip">The right-click menu on the bar ruler (and the loop tools button in the Loop &amp; sections panel) lists every loop action with its shortcut, including <span class="ui">Loop 2 bars from here</span>, <span class="ui">Loop 4 bars from here</span> and <span class="ui">Bar 1 starts at playhead</span> (use this when the bar numbers are off).</div>
+</section>
+
+<section id="looppanel">
+  <h2>9. The Loop &amp; sections panel</h2>
+  <p>Open it with the <span class="ui">Loop &amp; sections</span> button at the top right or <kbd>Ctrl+R</kbd>. It starts hidden to give the waveform room.</p>
+  <h3>Loop range</h3>
+  <ul>
+    <li>The start, end and length of the loop in three units: <b>time</b>, <b>bars</b> and <b>samples</b>. Type into any field.
+      <ul>
+        <li>Time: <i>1:04.7</i>, <i>64.7</i> or <i>1m4.7s</i>.</li>
+        <li>Bars: <i>33</i>, <i>33.2</i> (bar 33, beat 2) or <i>33.2.480</i> (with ticks, 960 per beat).</li>
+        <li>Any field also takes another unit: <i>b33.2</i>, <i>2853270smp</i> or <i>1:04.7</i>. A leading + or − moves the value by that much.</li>
+      </ul>
+    </li>
+    <li><kbd>↑</kbd> / <kbd>↓</kbd>, the small arrows and the mouse wheel nudge a field by the <span class="ui">Step</span> you choose (1 sample, 1 ms, 10 ms, a beat or a bar). <kbd>Shift</kbd> moves a bar, <kbd>Alt</kbd> one sample.</li>
+    <li><span class="ui">Snap</span> makes dragged loop edges land on bars, beats, sections and the playhead (hold <kbd>Alt</kbd> to bypass).</li>
+    <li><span class="ui">Zero-cross</span> moves edges to the nearest zero crossing within 10 ms, which can soften a click at the loop seam.</li>
+    <li><span class="ui">Save as section</span> (<kbd>M</kbd>) keeps the loop as a named section; <span class="ui">Clear loop</span> (<kbd>Esc</kbd>) removes it.</li>
+    <li>The time signature menu (2/4 to 7/4) corrects the bar grid if the song is not in 4/4.</li>
+  </ul>
+</section>
+
+<section id="sections">
+  <h2>10. Song sections</h2>
+  <ul>
+    <li><b>Make your own</b>: loop a part and press <kbd>M</kbd> (Save as section). The new section opens for renaming.</li>
+    <li><b>Detect them</b>: <span class="ui">Detect sections</span> (above the bar ruler, in the panel, or <span class="ui">Playback &gt; Detect Sections</span>) finds the intro, verses, choruses, solo and so on. They always start on a bar line. Nothing is detected until you ask, and detecting again never overwrites sections you made or edited.</li>
+    <li><b>Use them</b>: click a section (in the list or on the bar ruler) to loop it, or press its number <kbd>1</kbd>–<kbd>9</kbd>. In the list, <kbd>Enter</kbd> loops the selected section.</li>
+    <li><b>Rename</b>: double-click the name, or press <kbd>F2</kbd>. The right-click menu offers common names (Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Instrumental, Outro) or a custom one.</li>
+    <li><b>Adjust</b>: click a section's start or end time to type it, and use <span class="ui">Split at playhead</span> from the right-click menu to cut one in two.</li>
+    <li><b>Remove</b>: select one and click <span class="ui">Remove</span> or press <kbd>Del</kbd>. <span class="ui">Clear all</span> removes every section of the song after asking; your loop stays.</li>
+  </ul>
+</section>
+
+<section id="trainer">
+  <h2>11. The practice trainer</h2>
+  <p>The trainer, in the Loop &amp; sections panel, speeds you up gradually while a loop repeats. Click the arrow next to <span class="ui">PRACTICE TRAINER</span> to show or hide its settings.</p>
+  <ul>
+    <li><span class="ui">Speed up from</span> <i>70</i>% <span class="ui">to</span> <i>100</i>% <span class="ui">by +</span> <i>5</i>% <span class="ui">every</span> <i>2</i> passes. Set each number to suit you (25–200% for the speeds).</li>
+    <li>Turn it on or off with its switch or <kbd>T</kbd>, then turn the loop on and play. The status line shows the pass and how many passes until the target speed.</li>
+    <li>The count-in switch here is the same setting as the metronome button; <span class="ui">every pass</span> counts in before each repeat.</li>
+    <li>Trainer settings are saved with each song.</li>
+  </ul>
+</section>
+
+<section id="tunein">
+  <h2>12. Tune in: hear one sound</h2>
+  <p><span class="ui">Tune in</span> (the button at the right of the tool row, or <kbd>I</kbd>) lets you hear one sound out of the mix: a bass line, a keyboard voicing, a vocal harmony, a hi-hat pattern, a second guitar, anything.</p>
+  <h3>The map</h3>
+  <p>The map shows the sound of the loop (or, without a loop, the highlighted part or the whole song). Frequency runs from low at the left to high at the right, and stereo position from left at the top to right at the bottom. Brighter means louder. The map only shows the sound: RiffRider never guesses where an instrument is or picks a range for you. When you open Tune in, everything plays as before ("Whole sound: 20 Hz – 20 kHz").</p>
+  <h3>Tuning in, like turning a radio dial</h3>
+  <p>Do this while the loop plays:</p>
+  <ul>
+    <li><b>Draw a box</b> on the map around where you think the sound is. A flat drag (left to right) takes the whole stereo width.</li>
+    <li><b>Move it</b>: drag inside the box. You hear it change as you go. Drag an edge or a corner to make the box wider or narrower. A click beside the box moves it there; a double-click lets the whole sound through again.</li>
+    <li><b>Wheel</b> over the map: move the box a semitone (<kbd>Shift</kbd>: 5 cents, <kbd>Ctrl</kbd>: an octave). <kbd>Alt</kbd>+wheel makes it wider or narrower. Over the L / C / R labels the wheel moves it across the stereo field.</li>
+    <li><b>Keys</b> (click the map first): <kbd>←</kbd> / <kbd>→</kbd> move a semitone (<kbd>Shift</kbd> 5 cents, <kbd>Ctrl</kbd> an octave); <kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> or <kbd>−</kbd> / <kbd>+</kbd> narrow or widen; <kbd>↑</kbd> / <kbd>↓</kbd> move across the stereo field; <kbd>PgUp</kbd> / <kbd>PgDn</kbd> widen or narrow it there; <kbd>Backspace</kbd> steps back; <kbd>Home</kbd> lets the whole sound through.</li>
+    <li><b>Type it</b>: <span class="ui">Low</span> and <span class="ui">High</span> take Hz (<i>440</i>, <i>1.2k</i>) or notes (<i>A4</i>, <i>C#3</i>, <i>A4+20c</i>); <span class="ui">Left</span> and <span class="ui">Right</span> take stereo positions (<i>L40</i>, <i>C</i>, <i>R20</i>).</li>
+    <li><b>Spot listen</b>: hold the right mouse button on the map to hear only the small spot under the pointer; let go to hear your box again.</li>
+  </ul>
+  <p>Above the map, the readout gives the box's center (Hz and note), width (semitones and Hz) and stereo position, and the frequency, note and position under the pointer.</p>
+  <h3>Controls</h3>
+  <ul>
+    <li><span class="ui">Rest</span> sets how loud everything outside the box stays (0 to −60 dB); <span class="ui">Mute</span> silences it.</li>
+    <li><span class="ui">Step back</span> (<kbd>Backspace</kbd>) returns to the box before your last change; <span class="ui">Whole sound</span> lets everything through.</li>
+    <li><span class="ui">Refine</span> holds the extras: <span class="ui">Snap edges to notes</span>, <span class="ui">Keep octaves above</span> (the octave overtones of the notes in your band), <span class="ui">Fuller tone</span> (an octave below and above, softer), <span class="ui">Tune in on</span> (off: the untouched song, to compare), <span class="ui">Hear removed</span> (only what the box turns down, to check nothing you want is outside it) and <span class="ui">Bigger map</span>.</li>
+  </ul>
+  <h3>Listening through a separated part</h3>
+  <p>A box keeps everything in its range, so another instrument playing the same notes in the same place stays in. If the song has stems, <span class="ui">Listen through</span> lets the box work on one or more parts instead of the whole mix: tick <span class="ui">Guitar</span>, <span class="ui">Bass</span>, <span class="ui">Drums</span>, <span class="ui">Vocals</span>, <span class="ui">Piano</span> or <span class="ui">Other</span>. The map then shows those parts, and the rest of the song stays down by the <span class="ui">Rest</span> amount. A split does not always keep a sound in one part (keyboards can end up partly in Piano and partly in Other), so tick each part you hear it in. Click <span class="ui">Mix</span> to go back. Nothing switches by itself.</p>
+  <p>Without stems, the panel offers <span class="ui">Separate stems</span>, which starts the split right there and shows its progress and time left (<span class="ui">Cancel</span> stops it). The song keeps playing meanwhile.</p>
+</section>
+
+<section id="stems">
+  <h2>13. Stems: split a song into parts</h2>
+  <h3>Splitting</h3>
+  <ul>
+    <li>Open the <span class="ui">Stems</span> view (<kbd>Ctrl+2</kbd>) and click <span class="ui">Separate stems</span>, or use <span class="ui">Split into stems</span> on the Practice view.</li>
+    <li>The first time, RiffRider downloads the separation model (about 700 MB); the progress shows how much is left. After that it works offline.</li>
+    <li>Splitting runs on your computer. On a typical laptop a 4-minute song takes roughly 12 to 20 minutes, with the progress and the time left shown. Each song is split only once: next time its stems load instantly, even if you rename or move the file.</li>
+    <li>The quality menu next to the button offers <span class="ui">Standard</span> (6 stems: guitar, vocals, drums, bass, keys, other) and <span class="ui">Max quality</span> (a second pass and a dedicated vocal model, about 4 times as long, plus another download of about 640 MB). It also chooses the hardware: automatic, CPU only, GPU + CPU, or GPU only.</li>
+    <li>A stem the split finds nothing for (for example no piano in a rock song) is not shown.</li>
+    <li>The trash button deletes this song's stems right away (without asking) and plays the original again.</li>
+    <li>If you edit the song's audio, its stems are marked out of date until you split it again; undoing the edits brings them back.</li>
+  </ul>
+  <h3>The stem mixer</h3>
+  <ul>
+    <li><span class="ui">Guitar only</span> plays just the guitar so you can learn it; <span class="ui">Play along</span> plays everything except the guitar; <span class="ui">Full mix</span> plays all. <kbd>G</kbd> cycles them, also from the Practice view.</li>
+    <li>Each stem has a volume fader (0–150%; double-click for 100%), a pan control (double-click to center), <span class="ui">Mute</span> and <span class="ui">Solo</span>. <kbd>Ctrl</kbd>+click a Solo button to solo only that stem.</li>
+    <li>Quick mixes: <span class="ui">Guitar up, band quiet</span>, <span class="ui">No vocals</span>, <span class="ui">No drums</span>, <span class="ui">No bass</span>, <span class="ui">No keys</span>, <span class="ui">Vocals only</span>, <span class="ui">Drums + bass</span>.</li>
+    <li><span class="ui">Compare original</span> switches between your stem mix and the original recording; <span class="ui">Reset</span> puts every stem back to 100%, centered, with nothing muted or soloed.</li>
+  </ul>
+  <h3>Looping on the Stems view</h3>
+  <ul>
+    <li>Drag on the ruler above the lanes, or <kbd>Shift</kbd>+drag on a lane, to make a loop. A click jumps there.</li>
+    <li>The loop row has start and end fields (<i>1:02.35</i> or <i>62.35</i>), <span class="ui">A at playhead</span> and <span class="ui">B at playhead</span>, the loop switch, <span class="ui">Zoom to loop</span> (<kbd>Z</kbd>) and a button to clear it. It is the same loop as on the Practice view.</li>
+  </ul>
+</section>
+
+<section id="export-stems">
+  <h2>14. Exporting stems</h2>
+  <p>Click <span class="ui">Export</span> on the Stems view when the stems are ready.</p>
+  <ul>
+    <li><b>Which stems</b>: tick them one by one, or use <span class="ui">Guitar only</span>, <span class="ui">Everything but guitar</span>, <span class="ui">All stems</span> or <span class="ui">As heard in the mixer</span>.</li>
+    <li><b>Output</b>: <span class="ui">One file per stem</span> or <span class="ui">Combined into one file</span>. <span class="ui">Use the mixer's volume, pan and mute</span> exports what you hear; off, every stem is at 100% and centered.</li>
+    <li><b>Range and speed</b>: the whole song or the loop, and optionally your practice speed and pitch.</li>
+    <li><b>Format</b>: WAV (16-bit, 24-bit or 32-bit float), FLAC (16 or 24-bit) or MP3 (320 kbps, needs ffmpeg). <span class="ui">Lower the level so it does not clip</span> turns a file down only as much as needed.</li>
+    <li><b>Save to</b>: a folder (by default <i>Documents\RiffRider exports</i>) and a name that starts every file. Existing files are never overwritten; a number is added instead.</li>
+  </ul>
+  <p>After the export, <span class="ui">Show in folder</span> opens the folder. <span class="ui">Cancel</span> during an export leaves no files behind.</p>
+</section>
+
+<section id="editing">
+  <h2>15. Editing audio</h2>
+  <p>Edits happen in memory. Your original file is not changed unless you save (see <a href="#saving">Saving</a>). Edits and effects apply to the selection, or to the whole song when nothing is selected; the tool row always says which.</p>
+  <div class="grid2">
+  <div>
+  <h3>Cut, copy and paste</h3>
+  <ul>
+    <li><kbd>Ctrl+X</kbd> cut, <kbd>Ctrl+C</kbd> copy.</li>
+    <li><kbd>Ctrl+V</kbd> pastes at the playhead, replacing the selection if there is one.</li>
+    <li><kbd>Ctrl+Alt+V</kbd> (<span class="ui">Paste to New</span>) starts a new untitled song from the clipboard.</li>
+    <li><kbd>Del</kbd> deletes the selection; <kbd>Ctrl+T</kbd> crops to it.</li>
+    <li><span class="ui">Edit &gt; Silence</span> replaces it with silence and keeps the length.</li>
+    <li><kbd>Ctrl+A</kbd> selects the whole song; <kbd>Ctrl+Shift+A</kbd> deselects.</li>
+  </ul>
+  </div>
+  <div>
+  <h3>Level and fades</h3>
+  <ul>
+    <li><b>Level knob</b> (under the waveform): drag up or right to make it louder (<kbd>Shift</kbd> for fine steps). You hear it live, and letting go applies it. Click the value to type dB.</li>
+    <li><b>Amplify</b>: left and right gain (−40 to +40 dB, linked or separate), with a live preview, quick −6 / −3 / +3 / +6 dB choices and the peak level before and after.</li>
+    <li><b>Normalize</b>: bring the peak to a level (default −1 dBFS), all channels equally or each on its own.</li>
+    <li><b>Fade in / fade out</b>: the tool row buttons fade linearly; the Edit menu also offers logarithmic and S-curve fades.</li>
+  </ul>
+  </div>
+  </div>
+  <h3>Undo and history</h3>
+  <p><kbd>Ctrl+Z</kbd> undoes and <kbd>Ctrl+Y</kbd> (or <kbd>Ctrl+Shift+Z</kbd>) redoes. <span class="ui">History</span> lists every edit; click one to go back to that point. Each song keeps its own edits and history while the app is open.</p>
+  <div class="note">When a level goes over 0 dBFS, RiffRider warns you. The extra level is kept in memory and in 32-bit float WAV files; 16- and 24-bit WAV, FLAC and MP3 files clip it.</div>
+</section>
+
+<section id="saving">
+  <h2>16. Saving and exporting audio</h2>
+  <ul>
+    <li>An edited song shows <i>edited</i> in the song list, a <b>*</b> after its name and in the window title, and <i>Edited, not saved</i> in the top bar.</li>
+    <li><b>Save</b> (<kbd>Ctrl+S</kbd> or <span class="ui">Save audio</span>) writes over the file. The first time, RiffRider asks, and by default keeps a backup of the original as <i>name (backup).ext</i>. An existing backup is never overwritten.</li>
+    <li><b>Save As...</b> (<kbd>Ctrl+Shift+S</kbd>) and <b>Export...</b> (<kbd>Ctrl+Shift+E</kbd>) write a new file. Choose WAV, FLAC or MP3, the sample rate, the bit depth (16-bit, 24-bit or 32-bit float), the MP3 bit rate (128–320 kbps or variable), and dithering. Export can write only the selection. The dialog estimates the file size and warns about clipping.</li>
+    <li>MP3 is re-encoded each time you save it, which loses a little quality; FLAC or WAV keeps it all. Writing MP3 needs ffmpeg.</li>
+    <li>Closing the app with unsaved edits, or removing a song that has them, asks first. Unsaved edits live only in memory.</li>
+  </ul>
+</section>
+
+<section id="layout">
+  <h2>17. Focus mode and layout</h2>
+  <ul>
+    <li><b>Focus mode</b> (the <span class="ui">Focus</span> button, <span class="ui">View &gt; Focus Mode</span> or <kbd>F11</kbd>) hides the panels and toolbars so the waveform gets the window. Play, loop, position, speed and pitch stay. The strip at the left edge brings back one piece at a time; press <kbd>F11</kbd> again to restore your layout.</li>
+    <li><kbd>Ctrl+B</kbd> shows or hides the song list, and <kbd>Ctrl+R</kbd> the Loop &amp; sections panel.</li>
+    <li>RiffRider remembers your layout, the song list's width, and whether Refine was open.</li>
+    <li>RiffRider fits a 1280×720 window. In a smaller window some areas rearrange themselves rather than cut anything off.</li>
+  </ul>
+</section>
+
+<section id="shortcuts">
+  <h2>18. Keyboard shortcuts</h2>
+  <p>Single-key shortcuts work whenever you are not typing in a field. Press <kbd>?</kbd> or <kbd>F1</kbd> in the app for the same list.</p>
+  <div class="grid2">
+  <div>
+  <h3>Playback</h3>
+  <table>
+    <tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr>
+    <tr><td><kbd>,</kbd> / <kbd>.</kbd></td><td>Slower / faster (5%)</td></tr>
+    <tr><td><kbd>/</kbd></td><td>Back to 100% speed</td></tr>
+    <tr><td><kbd>Shift+,</kbd> / <kbd>Shift+.</kbd></td><td>Pitch down / up a semitone</td></tr>
+    <tr><td><kbd>Shift+L</kbd> / <kbd>Shift+R</kbd></td><td>Mute the left / right channel</td></tr>
+    <tr><td><kbd>C</kbd></td><td>Count-in on / off</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Trainer speed-up on / off</td></tr>
+    <tr><td><kbd>Ctrl+O</kbd></td><td>Open a song</td></tr>
+    <tr><td><kbd>Alt+↑</kbd> / <kbd>Alt+↓</kbd></td><td>Previous / next song</td></tr>
+    <tr><td><kbd>Ctrl+1</kbd> / <kbd>Ctrl+2</kbd></td><td>Practice / Stems view</td></tr>
+    <tr><td><kbd>Ctrl+B</kbd> / <kbd>Ctrl+R</kbd></td><td>Song list / Loop &amp; sections panel</td></tr>
+    <tr><td><kbd>F11</kbd></td><td>Focus mode</td></tr>
+    <tr><td><kbd>F1</kbd> or <kbd>?</kbd></td><td>Keyboard shortcuts</td></tr>
+  </table>
+  <h3>Waveform</h3>
+  <table>
+    <tr><td><kbd>+</kbd> / <kbd>−</kbd>, <kbd>↑</kbd> / <kbd>↓</kbd></td><td>Zoom in / out</td></tr>
+    <tr><td><kbd>Shift+↑</kbd> / <kbd>Shift+↓</kbd></td><td>Amplitude zoom (spectrum: frequency)</td></tr>
+    <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Scroll (<kbd>Shift</kbd>: a page)</td></tr>
+    <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Start / end of the song</td></tr>
+    <tr><td><kbd>0</kbd> or <kbd>F</kbd></td><td>Whole song</td></tr>
+    <tr><td><kbd>Z</kbd></td><td>Zoom to the selection or loop</td></tr>
+    <tr><td><kbd>Shift+C</kbd></td><td>Center on the playhead</td></tr>
+    <tr><td><kbd>P</kbd></td><td>Follow the playhead on / off</td></tr>
+    <tr><td><kbd>S</kbd></td><td>Waveform / Split / Spectrum</td></tr>
+  </table>
+  </div>
+  <div>
+  <h3>Loop and sections</h3>
+  <table>
+    <tr><td><kbd>L</kbd></td><td>Loop on / off</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Clear the loop (or the highlight)</td></tr>
+    <tr><td><kbd>[</kbd> / <kbd>]</kbd></td><td>Loop start / end at the playhead</td></tr>
+    <tr><td><kbd>B</kbd> / <kbd>Shift+B</kbd></td><td>Loop this bar / this section</td></tr>
+    <tr><td><kbd>Ctrl+←</kbd> / <kbd>Ctrl+→</kbd></td><td>Nudge the start a beat (<kbd>Shift</kbd>: the end)</td></tr>
+    <tr><td><kbd>Ctrl+↑</kbd> / <kbd>Ctrl+↓</kbd></td><td>Double / halve the loop</td></tr>
+    <tr><td><kbd>PgUp</kbd> / <kbd>PgDn</kbd></td><td>Move the loop back / forward</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Save the loop as a section</td></tr>
+    <tr><td><kbd>1</kbd> – <kbd>9</kbd></td><td>Loop section 1 – 9</td></tr>
+    <tr><td><kbd>Alt</kbd>+drag</td><td>Place loop edges without snapping</td></tr>
+  </table>
+  <h3>Tune in and stems</h3>
+  <table>
+    <tr><td><kbd>I</kbd></td><td>Open / close Tune in</td></tr>
+    <tr><td><kbd>G</kbd></td><td>Guitar only → Play along → Full mix</td></tr>
+    <tr><td><kbd>Z</kbd> (Stems view)</td><td>Zoom the lanes to the loop</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+click Solo</td><td>Solo one stem only</td></tr>
+    <tr><td><kbd>Shift</kbd>+drag a lane</td><td>New loop on the Stems view</td></tr>
+  </table>
+  <h3>Editing</h3>
+  <table>
+    <tr><td><kbd>Ctrl+X</kbd> / <kbd>C</kbd> / <kbd>V</kbd></td><td>Cut / copy / paste</td></tr>
+    <tr><td><kbd>Ctrl+Alt+V</kbd></td><td>Paste to a new song</td></tr>
+    <tr><td><kbd>Del</kbd> / <kbd>Ctrl+T</kbd></td><td>Delete / crop to the selection</td></tr>
+    <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Undo / redo</td></tr>
+    <tr><td><kbd>Ctrl+A</kbd> / <kbd>Ctrl+Shift+A</kbd></td><td>Select all / deselect</td></tr>
+    <tr><td><kbd>Ctrl+L</kbd> / <kbd>Ctrl+Shift+L</kbd></td><td>Loop the selection / select the loop</td></tr>
+    <tr><td><kbd>Ctrl+S</kbd></td><td>Save</td></tr>
+    <tr><td><kbd>Ctrl+Shift+S</kbd> / <kbd>Ctrl+Shift+E</kbd></td><td>Save As / Export</td></tr>
+  </table>
+  </div>
+  </div>
+</section>
+
+<section id="data">
+  <h2>19. Your data and settings</h2>
+  <ul>
+    <li>Everything RiffRider keeps is in <i>%LOCALAPPDATA%\RiffRider</i>: each song's loop and sections, the stems it made, and the downloaded models. Paste that path into File Explorer's address bar to open it.</li>
+    <li>Settings (layout, count-in, Link, the song list and recent songs) are stored in your Windows user profile.</li>
+    <li>Stems take the most space. To free it, delete a song's stems with the trash button on the Stems view, or delete the <i>stems</i> folder there.</li>
+    <li>Exported stems go to <i>Documents\RiffRider exports</i> unless you choose another folder.</li>
+  </ul>
+  <table>
+    <tr><th>Remembered between runs</th><th>Only while the app is open</th></tr>
+    <tr><td style="white-space:normal">The song list and the song you had open, recent songs, each song's loop, sections, trainer and time signature, stems, count-in settings, layout, Link, Normalize settings, the Refine group.</td>
+        <td style="white-space:normal">Position, zoom and waveform view, speed and pitch, Mute L / Mute R, unsaved edits and their history, the stem mixer, stem quality, export choices.</td></tr>
+  </table>
+</section>
+
+<section id="trouble">
+  <h2>20. Troubleshooting and limits</h2>
+  <h3>Common questions</h3>
+  <ul>
+    <li><b>Windows will not start it</b>: click <span class="ui">More info</span>, then <span class="ui">Run anyway</span>. Keep all files of the folder together.</li>
+    <li><b>A file type will not open</b> (OGG, M4A/AAC and others), or MP3 cannot be saved: install ffmpeg and make sure it is on your PATH. RiffRider then uses it automatically.</li>
+    <li><b>The bar numbers are off</b>: play to the first downbeat and choose <span class="ui">Bar 1 starts at playhead</span> from the loop tools menu, and set the time signature if the song is not in 4/4.</li>
+    <li><b>I hear nothing</b>: check that <span class="ui">Mute L</span> and <span class="ui">Mute R</span> are off, that Tune in is not set to a narrow box with <span class="ui">Mute</span> on, and on the Stems view that no stem is soloed.</li>
+    <li><b>Splitting is slow</b>: it runs on your computer and can take 12 to 20 minutes for a 4-minute song on a typical laptop. Try <span class="ui">Hardware: automatic</span> or a GPU choice if your computer has one. Each song is split only once.</li>
+  </ul>
+  <h3>Known limitations</h3>
+  <ul>
+    <li>Tune in turns down what is outside the box. It cannot pull apart two sounds in the same box (the same notes in the same stereo place). Listening through a separated part helps there, but that part is only as clean as the split: a little of the rest of the song can remain in it.</li>
+    <li>Changes in Tune in are heard almost at once (about 10–30 ms on our test laptop). Changing the speed, the pitch or the part you listen through takes a moment (about 0.2 s), because playback keeps a short buffer so it never stutters.</li>
+  </ul>
+  <h3>Reporting a problem</h3>
+  <p>Please include what you did, step by step, and what you expected; a screenshot if something looks wrong; and the audio file's format and length and your Windows version.</p>
+  <h3>Licenses</h3>
+  <p>See <i>NOTICE.txt</i> and the <i>licenses</i> folder next to the app for the third-party components included and their licenses.</p>
+</section>
+</main>
+</div>
+</body>
+</html>

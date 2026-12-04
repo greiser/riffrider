@@ -1,12 +1,13 @@
-RiffRider - beta
-================
+RiffRider 1.0.0
+===============
 
 RiffRider helps guitar players learn songs by ear: load a song, zoom into the
 waveform, loop any passage exactly, slow it down without changing the pitch,
 tune into any sound in the mix, and split the song into stems (guitar, vocals, drums,
 bass, piano/keys, other).
 
-Thank you for testing it. This is a pre-release build; expect rough edges.
+The full user guide is UserGuide.html in this folder (also Help > User Guide
+in the app).
 
 
 Requirements
@@ -21,7 +22,7 @@ Install and run
 1. Unzip this folder anywhere you like (for example, your Desktop). Keep all
    files together; the app needs the DLLs and the "models" folder next to it.
 2. Double-click riffrider.exe.
-3. This beta is not code-signed, so Windows may show "Windows protected your
+3. RiffRider is not code-signed, so Windows may show "Windows protected your
    PC". Click "More info", then "Run anyway".
 
 Nothing is installed system-wide. To remove RiffRider, delete this folder and
@@ -72,9 +73,9 @@ Getting started
 - Not sure what L will do? Rest the pointer on the Loop button: its tip
   says what a click (or L) does right now, with the times, for example
   "bring back the loop 1:00.071-1:03.952" or "loop exactly your highlight
-  1:30.014-1:35.005". The tips of "Loop this" and of the waveform say the
-  same, and turning the loop off while another part is highlighted shows
-  a short note that L brings the loop back.
+  1:30.014-1:35.005". The tip of "Loop this" says the same, and turning
+  the loop off while another part is highlighted shows a short note that L
+  brings the loop back.
 - For exact start and end times and the list of sections, open the Loop &
   sections panel (button at the top right, or Ctrl+R); it starts hidden to
   give the waveform room.
@@ -178,6 +179,9 @@ Getting started
   instantly. Use "Guitar only" or "Play along" (everything but the guitar).
   A stem the split finds nothing for (for example no piano in a rock song)
   is not shown.
+- "Mute L" and "Mute R" (under the waveform, or Shift+L / Shift+R) silence the
+  left or right channel; click again to hear it. A muted channel's waveform
+  is dimmed. Both channels play again each time the app starts.
 - Press ? in the app to see every keyboard shortcut.
 
 
@@ -201,7 +205,7 @@ Please send:
 - a screenshot if something looks wrong;
 - the audio file format and length, and your Windows version.
 
-Known limitations in this beta:
+Known limitations:
 - Stem separation runs on the CPU and is slow on most machines.
 - Tune in turns down what is outside the box; it cannot pull apart two sounds
   in the same box (the same notes in the same stereo place). Listening through
