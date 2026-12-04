@@ -29,3 +29,6 @@ Thumbs.db
 
 # Claude Code local settings and skills
 .claude/
+
+# Local design notes (not published)
+ARCHITECTURE.md

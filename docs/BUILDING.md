@@ -152,5 +152,5 @@ the Visual C++ runtime, the `models` folder (model graphs only; the app download
 
 - The application contains no Python. Python scripts under `src\*\eval` and `src\stems\export` are
   development tools for measurements and are never built or shipped.
-- `ARCHITECTURE.md` describes the modules, the threading model and the command-line options used for
-  headless runs and screenshots.
+- The command-line options used for headless runs, tests and screenshots are defined in each module's
+  `*Cli.cpp` file under `src`; `toolsun-headless.ps1` runs the app with them and prints its log.

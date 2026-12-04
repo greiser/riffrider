@@ -116,9 +116,6 @@ cd build; ctest; cpack                                   # tests, then the relea
 | `docs` | User guide (Markdown with screenshots, and the HTML copy shipped in the zip), build guide, end-user README and notices |
 | `resources` | Application icon and Windows resources |
 
-`ARCHITECTURE.md` explains the design in depth: threading, the real-time audio path, caching and the
-command-line options used for headless testing.
-
 ## License
 
 RiffRider is free software, released under the [GNU General Public License v3.0 or later](LICENSE). The
