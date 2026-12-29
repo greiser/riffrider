@@ -108,6 +108,13 @@ if(MSVC)
     /wd4100 /wd4996)
   target_compile_definitions(riffrider PRIVATE NOMINMAX _CRT_SECURE_NO_WARNINGS
     WIN32_LEAN_AND_MEAN)
+  # __FILE__ (in assert texts, also those of the wxWidgets headers) holds no build-machine folder: paths under
+  # the deps and source folders are stored relative to them. docs/BUILDING.md builds wxWidgets the same way.
+  # (One call per option: a path that ends in a backslash right before a list separator would swallow it.)
+  foreach(dir "${RIFFRIDER_DEPS}" "${CMAKE_CURRENT_SOURCE_DIR}")
+    file(TO_NATIVE_PATH "${dir}" RM_TRIM_DIR)
+    target_compile_options(riffrider PRIVATE "/d1trimfile:${RM_TRIM_DIR}\\")
+  endforeach()
   # wx.rc embeds the (per-monitor DPI aware) manifest; don't let the linker add another.
   target_link_options(riffrider PRIVATE /MANIFEST:NO)
   set_property(TARGET riffrider PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")

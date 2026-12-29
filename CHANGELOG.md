@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The executable no longer contains the source folder paths of the machine that built wxWidgets and the app
+  (the library and the app are compiled with the file names in assert texts stored relative to their folders).
+
 ## 1.0.1 - 2026-12-29
 
 - Detect sections: section starts are found by a small neural network that listens to the whole song (compiled

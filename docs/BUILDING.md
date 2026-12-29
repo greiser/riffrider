@@ -51,7 +51,11 @@ $src  = "$deps\src"                       # where you unpacked the downloads
 
 ### wxWidgets (static, Debug and Release)
 
+The `CL` line keeps the folder of your machine out of the library: wxWidgets stores the source file name in
+its assert texts, and with this compiler option it stores `src\msw\app.cpp` instead of the full path.
+
 ```powershell
+$env:CL = "/d1trimfile:$src\wxWidgets-3.3.3\"
 cmake -S "$src\wxWidgets-3.3.3" -B "$deps\build\wx" -G "Ninja Multi-Config" `
   -DCMAKE_CONFIGURATION_TYPES="Debug;Release" -DwxBUILD_SHARED=OFF -DwxBUILD_SAMPLES=OFF `
   -DwxBUILD_TESTS=OFF -DwxBUILD_DEMOS=OFF -DwxBUILD_BENCHMARKS=OFF -DwxUSE_WEBVIEW=OFF `
