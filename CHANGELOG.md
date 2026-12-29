@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3 - 2026-12-29
+
+- ffmpeg opens a song as an audio file only (`-format_whitelist`): a playlist or script file with a song's file
+  extension (HLS, concat) is refused and can no longer make ffmpeg read other files, on this computer or on a
+  network share.
+- The 6-hour limit also covers files read through ffmpeg: a file refused as too long is not handed to ffmpeg,
+  and the decoded copy ffmpeg writes ends just past the limit.
+
 ## 1.0.2 - 2026-12-29
 
 - The executable no longer contains the source folder paths of the machine that built wxWidgets and the app

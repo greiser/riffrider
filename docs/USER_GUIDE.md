@@ -1,6 +1,6 @@
 # RiffRider User Guide
 
-*Version 1.0.2. The same guide ships with the app as `UserGuide.html` (Help > User Guide).*
+*Version 1.0.3. The same guide ships with the app as `UserGuide.html` (Help > User Guide).*
 
 RiffRider helps you learn songs by ear. Open a song, zoom in on the part you want, loop it exactly, slow it down without changing the pitch, pick one sound out of the mix, and split the song into stems.
 

@@ -22,6 +22,13 @@ namespace {
 constexpr ma_uint64 kReserveFramesMax = ma_uint64(kEngineSampleRate) * 60 * 30;       // 30 minutes
 constexpr ma_uint64 kDecodeFramesMax = ma_uint64(kEngineSampleRate) * 3600 * 6;       // 6 hours
 
+constexpr const char kTooLong[] = "the file is longer than 6 hours";
+
+// What ffmpeg may read a song as: audio containers and raw audio streams. Not on the list, on purpose: playlists
+// and scripts (hls, concat, dash ...) that make ffmpeg open other files, on this computer or on a network share.
+constexpr const char kFfmpegFormats[] =
+    "aac,ac3,aiff,amr,ape,asf,au,caf,dsf,dts,eac3,flac,matroska,mlp,mov,mp3,mpc,mpc8,ogg,oma,tak,truehd,tta,w64,wav,wv,xwma";
+
 struct DecoderGuard {   // closes the decoder on every way out, also when memory runs out
     ma_decoder* dec;
     ~DecoderGuard() { ma_decoder_uninit(dec); }
@@ -54,7 +61,7 @@ bool DecodeWithMiniaudio(const std::string& path, AudioData& out, std::string& e
         out.samples.insert(out.samples.end(), buf.begin(), buf.begin() + size_t(got) * kChannels);
         if (out.samples.size() / kChannels > kDecodeFramesMax) {
             out.samples = {};
-            err = "the file is longer than 6 hours";
+            err = kTooLong;
             return false;
         }
         if (r != MA_SUCCESS || got < chunk) break;
@@ -75,10 +82,13 @@ bool DecodeWithFfmpeg(const std::string& path, AudioData& out, std::string& err)
     if (tmpDir.empty()) { err = "cannot create temp folder"; return false; }
     struct TempDirGuard { wxString dir; ~TempDirGuard() { RemovePrivateTempDir(dir); } } const cleanup{tmpDir};
     const wxString tmp = tmpDir + wxFILE_SEP_PATH + "decoded.wav";
-    // -protocol_whitelist file: the song is a local file, and so is everything it may refer to. A playlist or
-    // container that points to a network address is not followed. Each path is one quoted argument (QuoteArg).
-    wxString cmd = wxString::Format("%s -hide_banner -loglevel error -nostdin -y -protocol_whitelist file -i %s -vn -ac 2 -ar %d -c:a pcm_f32le %s",
-                                    QuoteArg(ffmpeg), QuoteArg(wxString::FromUTF8(path)), kEngineSampleRate, QuoteArg(tmp));
+    // -format_whitelist: the song is read as an audio file, never as a playlist that names other files.
+    // -protocol_whitelist file: and nothing is fetched from a network address. -t: the decoded copy on disk ends
+    // just past the length limit, however long the file claims to be. Each path is one quoted argument (QuoteArg).
+    wxString cmd = wxString::Format("%s -hide_banner -loglevel error -nostdin -y -protocol_whitelist file -format_whitelist %s -i %s "
+                                    "-vn -ac 2 -ar %d -c:a pcm_f32le -t %llu %s",
+                                    QuoteArg(ffmpeg), kFfmpegFormats, QuoteArg(wxString::FromUTF8(path)), kEngineSampleRate,
+                                    static_cast<unsigned long long>(kDecodeFramesMax / kEngineSampleRate + 1), QuoteArg(tmp));
     wxArrayString outLines, errLines;
     long rc = wxExecute(cmd, outLines, errLines, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
     bool ok = rc == 0 && wxFileExists(tmp);
@@ -104,6 +114,7 @@ DecodeResult DecodeAudioFile(const std::string& pathUtf8)
     try {
         std::string err1;
         if (DecodeWithMiniaudio(pathUtf8, *data, err1)) { res.audio = data; return res; }
+        if (err1 == kTooLong) { res.error = err1; return res; }   // read fine, just too long: ffmpeg would only repeat it
         Log("decode: %s; trying ffmpeg", err1.c_str());
         std::string err2;
         if (DecodeWithFfmpeg(pathUtf8, *data, err2)) { res.audio = data; res.usedFfmpeg = true; return res; }
