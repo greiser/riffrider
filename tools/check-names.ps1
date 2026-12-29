@@ -6,6 +6,8 @@
 #      evidence and results may name competing products, so files under any "results" folder are not checked
 #      for them. The product ruled out by legal and the old app name (the rules marked 'everywhere'
 #      below) are still checked in results folders.
+#   3. a personal path: a path inside a Windows user profile folder (it carries the account name) or inside the
+#      developer's private music folder. Checked everywhere, results and logs included.
 #   .\tools\check-names.ps1            # whole tree (tracked + new files, not ignored ones), prints file:line: text
 #   .\tools\check-names.ps1 -Path x    # one file or folder instead
 # Both are checked case-insensitively in file contents and in file paths; a space, '-' or '_' between the
@@ -52,7 +54,10 @@ $rules = @(
     @{ re = (WordsPattern (Decode 'c2V2ZW50aCBzdHJpbmc=') $false); what = $product },
     @{ re = (WordsPattern (Decode 'bXZzZXA=') $false); what = $product },
     @{ re = (WordsPattern (Decode 'dWx0aW1hdGUgdm9jYWwgcmVtb3Zlcg==') $false); what = $product },
-    @{ re = (WordsPattern (Decode 'dXZy') $true); what = $product; credits = $true }
+    @{ re = (WordsPattern (Decode 'dXZy') $true); what = $product; credits = $true },
+    # 3. Personal paths: a path inside a Windows user profile (it carries the account name) or inside the
+    #    developer's own music folder. Results and logs included: write %TEMP%\... or a neutral path instead.
+    @{ re = '(?i)[a-z]:[\\/]+(users[\\/]+[^\\/"\s<%$]|guitar[\\/])'; what = 'personal path (user profile or private folder; use %TEMP% or a neutral path)'; everywhere = $true }
 )
 # The allowlist (see the header): exact credit phrases removed before matching a rule marked 'credits'.
 $creditPhrases = '(?i)(' + ((@('YWxsX3B1YmxpY191dnJfbW9kZWxz', 'VVZSIGNvbW11bml0eQ==', 'VVZSIG1vZGVsIHJlcG9zaXRvcnk=') |

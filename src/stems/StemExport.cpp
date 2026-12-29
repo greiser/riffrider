@@ -266,34 +266,6 @@ bool ParseExportFormat(const std::string& id, ExportFormat& out)
     return false;
 }
 
-std::string FindFfmpeg()
-{
-    if (const std::string ffEnv = AppEnvUtf8("FFMPEG"); !ffEnv.empty()) {
-        const char* e = ffEnv.c_str();
-        std::error_code ec;
-        if (fs::exists(U8Path(e), ec)) return e;
-    }
-#ifdef _WIN32
-    wchar_t buf[MAX_PATH * 2];
-    if (SearchPathW(nullptr, L"ffmpeg.exe", nullptr, DWORD(std::size(buf)), buf, nullptr)) return PathU8(fs::path(buf));
-    return {};
-#else
-    const char* path = std::getenv("PATH");
-    if (!path) return {};
-    std::string p = path;
-    size_t a = 0;
-    while (a <= p.size()) {
-        size_t b = p.find(':', a);
-        if (b == std::string::npos) b = p.size();
-        const fs::path c = fs::path(p.substr(a, b - a)) / "ffmpeg";
-        std::error_code ec;
-        if (fs::exists(c, ec)) return c.string();
-        a = b + 1;
-    }
-    return {};
-#endif
-}
-
 StemMixSnapshot StemMixSnapshot::From(const StemMixer& m)
 {
     StemMixSnapshot s;

@@ -180,7 +180,7 @@
     "To narrow it to one part, click 1 on the map or drag a box",
     "From this song's stem separation"
    ],
-   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\vtwo\\W1-overlap\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report C:\\Users\\greiser\\AppDat"
+   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\vtwo\\W1-overlap\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report %TEMP%"
   },
   "W2-overlap": {
    "apart": false,
@@ -265,7 +265,7 @@
     "To narrow it to one part, click 1 on the map or drag a box",
     "From this song's stem separation"
    ],
-   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\vtwo\\W3-overlap\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report C:\\Users\\greiser\\AppDat"
+   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\vtwo\\W3-overlap\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report %TEMP%"
   }
  },
  "S3": {}

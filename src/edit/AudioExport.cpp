@@ -37,11 +37,7 @@ FILE* OpenWrite(const std::string& path)
 #endif
 }
 
-wxString FfmpegExe()
-{
-    if (wxString env = AppEnv("FFMPEG"); !env.empty()) return env;
-    return "ffmpeg";
-}
+wxString FfmpegExe() { return W(FindFfmpeg()); }   // absolute path or "" (app/Env.h), never the bare name
 
 // ---------------------------------------------------------------- sample conversion
 
@@ -506,7 +502,8 @@ bool FfmpegAvailable()
     static int state = -1;
     if (state < 0) {
         wxArrayString o, e;
-        const long rc = wxExecute("\"" + FfmpegExe() + "\" -hide_banner -version", o, e, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
+        const wxString ffmpeg = FfmpegExe();
+        const long rc = ffmpeg.empty() ? -1 : wxExecute("\"" + ffmpeg + "\" -hide_banner -version", o, e, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
         state = rc == 0 ? 1 : 0;
         Log("edit: ffmpeg %s", state ? "found (MP3 export available)" : "not found (MP3 export unavailable)");
     }
@@ -523,7 +520,7 @@ WriteResult WriteAudioFile(const std::string& pathUtf8, const AudioData& audio, 
         return res;
     }
     if (fmt.container == Container::Mp3 && !FfmpegAvailable()) {
-        res.error = "MP3 needs ffmpeg (install it and put it on PATH, or set RIFFRIDER_FFMPEG)";
+        res.error = "MP3 needs ffmpeg (put ffmpeg.exe next to the app or on PATH, or set RIFFRIDER_FFMPEG)";
         return res;
     }
     if (fmt.container == Container::Mp3 && fmt.sampleRate > 48000) fmt.sampleRate = 48000;   // MPEG-1 layer III limit

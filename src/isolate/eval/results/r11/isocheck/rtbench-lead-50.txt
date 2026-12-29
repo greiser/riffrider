@@ -1,5 +1,5 @@
 ﻿[riffrider] settings: private file C:\dev\git\riffrider-wt\iso-trim-work\isocheck\run-settings-59.ini
-[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
+[riffrider] cache: %TEMP%\riffrider-isolate-check-cache
 [riffrider] loop: restored 0 sections for this song
 [riffrider] library: added C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3 (song 1)
 [riffrider] loaded C:\dev\deps\riffrider\media\bradsucks_bad_sign.mp3: 232.15 s, 10237871 frames, decode 193 ms

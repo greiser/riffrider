@@ -1,4 +1,4 @@
-RiffRider 1.0.0
+RiffRider 1.0.1
 ===============
 
 RiffRider helps guitar players learn songs by ear: load a song, zoom into the
@@ -15,6 +15,30 @@ Requirements
 - Windows 10 or 11, 64-bit.
 - About 2 GB of free disk space for the stem-separation model and cached stems.
 - An internet connection the first time you split a song into stems.
+- Optional: ffmpeg, for more file types and MP3 export. It is NOT included
+  in this folder; see the next section.
+
+
+ffmpeg (optional, not included)
+-------------------------------
+RiffRider opens WAV, MP3 and FLAC and writes WAV and FLAC on its own. Two
+things need ffmpeg, a free audio tool that is a separate download:
+- opening other file types (OGG, M4A/AAC, Opus, AIFF, WMA);
+- writing MP3 files (Save As, Export and stem export).
+Without ffmpeg everything else works.
+
+To get ffmpeg, do one of these:
+- With winget (easiest): open the Start menu, type cmd and press Enter.
+  Then type this and press Enter:
+      winget install Gyan.FFmpeg
+- By hand: go to https://ffmpeg.org/download.html, choose Windows and
+  download a build (an "essentials" build is enough). Unzip it and copy
+  ffmpeg.exe from its "bin" folder into this folder, next to riffrider.exe.
+
+Then close RiffRider and start it again. RiffRider finds ffmpeg next to
+riffrider.exe or on your PATH and uses it automatically. If ffmpeg is
+somewhere else, set the environment variable RIFFRIDER_FFMPEG to the full
+path of ffmpeg.exe.
 
 
 Install and run
@@ -45,7 +69,7 @@ small loading window, run: riffrider.exe --no-splash
 Getting started
 ---------------
 - Open a song with "Open song" or drag an audio file onto the window.
-  WAV, MP3 and FLAC open directly.
+  WAV, MP3 and FLAC open directly; other types need ffmpeg (see above).
 - Every song you open is added to the song list on the left; click a song
   (or press Alt+Up / Alt+Down) to switch. Each song keeps its own loop,
   sections, zoom, speed, pitch and position. Ctrl+B hides or shows the list.
@@ -97,8 +121,8 @@ Getting started
 - Mark your own song sections: loop a part and press M (Save as section),
   then double-click its name to rename it. If you'd like a head start,
   "Detect sections" (above the bar ruler, or Playback > Detect Sections)
-  finds the intro, verses, choruses, solo and so on; they always start on a
-  bar line. Sections you edit or save are yours; detecting again never
+  finds the intro, verses, choruses, solo and so on; they start on a bar
+  line (a change in the middle of a bar starts on its beat). Sections you edit or save are yours; detecting again never
   overwrites them. Nothing is detected until you ask. To delete sections,
   select one and click "Remove" (or press Del), or click "Clear all" above
   the Sections list.
@@ -192,8 +216,8 @@ Good to know
   12 to 20 minutes. Each song is split only once.
 - Your data (saved loops and sections, cached stems, downloaded models,
   settings) is stored in %LOCALAPPDATA%\RiffRider.
-- Optional: other formats (OGG, M4A/AAC and more) and MP3 export need ffmpeg.
-  If ffmpeg is installed and on your PATH, RiffRider uses it automatically.
+- Other formats (OGG, M4A/AAC and more) and MP3 export need ffmpeg, which is
+  not included. See "ffmpeg (optional, not included)" near the top.
 - Edits are not written to your original file unless you choose Save; Save
   asks before overwriting and keeps a backup by default.
 

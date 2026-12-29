@@ -1,5 +1,5 @@
 ﻿[riffrider] settings: private file C:\dev\git\riffrider-wt\iss3-work\isocheck2\run-settings-61.ini
-[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
+[riffrider] cache: %TEMP%\riffrider-isolate-check-cache
 [riffrider] loop: restored 0 sections for this song
 [riffrider] library: added C:\dev\deps\riffrider\media\stemseval\guitar\AlbumDB - Diva\mixture.wav (song 1)
 [riffrider] loaded C:\dev\deps\riffrider\media\stemseval\guitar\AlbumDB - Diva\mixture.wav: 25.00 s, 1102500 frames, decode 6 ms
@@ -7,10 +7,10 @@
 [riffrider] loop: analysis 0.05 s: 75.0 BPM (onset cal +21.5 ms), 31 beats, 8 bars, 0 auto sections
 [riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.000)
 [riffrider] stems: sha256 7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e (66 ms)
-[riffrider] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw (bs_roformer_sw, 6 stems)
-[riffrider] stems: loaded 5 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw in 47 ms (timeline offset 0 frames)
+[riffrider] stems: cache hit %TEMP%\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw (bs_roformer_sw, 6 stems)
+[riffrider] stems: loaded 5 stems from %TEMP%\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw in 47 ms (timeline offset 0 frames)
 [riffrider] stems: hidden (no output): piano
-[riffrider] stems: ready C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw model=bs_roformer_sw shifts=1 stems=5 frames=1102500 offset=0 separated_in=174.1s recon=33.41dB
+[riffrider] stems: ready %TEMP%\riffrider-isolate-check-cache\stems\7d257fd58ed3f66cf6602b7460fd1b353a06deced08e5d81dd136aff5f8e920e\bs_roformer_sw model=bs_roformer_sw shifts=1 stems=5 frames=1102500 offset=0 separated_in=174.1s recon=33.41dB
 [riffrider] isolate: stems settled after 0.00 s
 [riffrider] isolate: ON, band 300 Hz - 4 kHz (D4 - B7), rest -30 dB, stereo window off, guitar stem on, edges 0.167 oct, added latency 0 ms
 [riffrider] rt-bench: 3 run(s) x 2000 device callbacks of 441 frames (20.0 s each, budget 10000 us), paced like a device, render-ahead path (what a device gets), FIFO target 60 ms, no UI changes; speed 0.750, pitch +0.00 st, loop off, start 6.25 s, stretcher rubberband-r3

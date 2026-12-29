@@ -90,9 +90,13 @@ static std::string Shipped(const std::string& file)
     const wxString res = wxStandardPaths::Get().GetResourcesDir() + "/models/" + W(file);
     if (wxFileExists(res)) return res.utf8_string();
 #endif
+#ifdef RIFFRIDER_SOURCE_DIR   // developer builds only (-DRIFFRIDER_DEV_PATHS=ON): the source tree
     wxFileName src(W(RIFFRIDER_SOURCE_DIR "/src/stems/models/") + W(file));
     src.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE);
     return src.GetFullPath().utf8_string();
+#else
+    return nextToExe.utf8_string();   // not there: the caller reports the missing file
+#endif
 }
 
 std::string GraphSource(const ModelSpec& m) { return Shipped(m.id + ".onnx"); }

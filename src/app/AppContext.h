@@ -59,7 +59,8 @@ public:
     // Directory for per-user caches (stems, loops, models). $RIFFRIDER_CACHE, else %LOCALAPPDATA%\RiffRider
     // (moved from the folder of the app's old name on first use, see app/Env.h). Created on demand.
     std::string cacheDir() const;
-    // Shared deps root (venv, models, media). $RIFFRIDER_DEPS or the build-time default.
+    // Shared deps root (venv, models, media). $RIFFRIDER_DEPS; else "" (a developer build made with
+    // -DRIFFRIDER_DEV_PATHS=ON falls back to its build-time deps folder).
     std::string depsDir() const;
 
 private:

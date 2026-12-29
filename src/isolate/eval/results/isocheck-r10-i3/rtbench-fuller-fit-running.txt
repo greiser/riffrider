@@ -1,5 +1,5 @@
 ﻿[riffrider] settings: private file C:\dev\git\riffrider-wt\iss3-work\isocheck2\run-settings-63.ini
-[riffrider] cache: C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache
+[riffrider] cache: %TEMP%\riffrider-isolate-check-cache
 [riffrider] loop: restored 0 sections for this song
 [riffrider] library: added C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav (song 1)
 [riffrider] loaded C:\dev\deps\riffrider\media\stemseval\guitar\Surplus Stems - Harkee\mixture.wav: 25.00 s, 1102500 frames, decode 6 ms
@@ -8,8 +8,8 @@
 [riffrider] loop: meter 4/4 (detected 4/4, accent score 3/4 0.000, 4/4 0.000)
 [riffrider] loop: on A=88200 B=882000 frames (2.000000..20.000000 s, 793800 frames), xfade 353 frames, count-in 0 beats, speed-up off
 [riffrider] stems: sha256 0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1 (65 ms)
-[riffrider] stems: cache hit C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1\bs_roformer_sw (bs_roformer_sw, 6 stems)
-[riffrider] stems: loaded 2 stems from C:\Users\greiser\AppData\Local\Temp\riffrider-isolate-check-cache\stems\0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1\bs_roformer_sw in 41 ms (timeline offset 0 frames)
+[riffrider] stems: cache hit %TEMP%\riffrider-isolate-check-cache\stems\0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1\bs_roformer_sw (bs_roformer_sw, 6 stems)
+[riffrider] stems: loaded 2 stems from %TEMP%\riffrider-isolate-check-cache\stems\0968835e284fb22698618be4cddb04481bca44d01f9bf5365d6e8fa689445db1\bs_roformer_sw in 41 ms (timeline offset 0 frames)
 [riffrider] stems: hidden (no output): vocals, bass, piano, other
 [riffrider] isolate: stems settled after 0.50 s
 [riffrider] isolate: ON, band 250 Hz - 3.15 kHz (B3 - G7), rest -40 dB, stereo window off, guitar stem off, edges 0.167 oct, added latency 0 ms

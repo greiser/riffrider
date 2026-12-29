@@ -6,7 +6,7 @@
  "edge_worst_ratio": 0.5914530852345543,
  "edge_first": [],
  "hf_first": [],
- "dry": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\isocheck\\drag-dry.wav",
- "processed": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\isostem\\isocheck\\drag-region.wav",
+ "dry": "%TEMP%\\scratch\\isostem\\isocheck\\drag-dry.wav",
+ "processed": "%TEMP%\\scratch\\isostem\\isocheck\\drag-region.wav",
  "lag_samples": -882
 }

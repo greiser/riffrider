@@ -1,5 +1,6 @@
 #include "loop/SongAnalysis.h"
 #include "loop/SongSections.h"
+#include "loop/SectionNet.h"
 #include "app/Env.h"
 
 #include <algorithm>
@@ -9,6 +10,7 @@
 #include <complex>
 #include <cstdio>
 #include <cstdlib>
+#include <future>
 #include <numeric>
 
 namespace rm {
@@ -380,6 +382,10 @@ SongAnalysis AnalyzeSong(const AudioData& audio, SongFeatures* features)
     const auto t0 = std::chrono::steady_clock::now();
     SongAnalysis R;
     if (audio.frames() < audio.sampleRate * 4) return R;
+    // The section network listens to the song on its own threads while the beats are tracked here.
+    const std::string netSwitch = AppEnvUtf8("SECNET");
+    std::future<SectionNetOutput> netJob;
+    if (netSwitch != "off") netJob = std::async(std::launch::async, [&audio] { return RunSectionNet(audio); });
     Frames F = ComputeFrames(audio);
     const double fps = F.fps;
     const double framesPerHop = double(kHop) * kDecim;   // source frames per analysis frame
@@ -554,6 +560,23 @@ SongAnalysis AnalyzeSong(const AudioData& audio, SongFeatures* features)
         in.motion = bmotion;
         in.lowOnset = blow;
         in.onset = bonset;
+        if (netJob.valid()) {
+            SectionNetOutput net = netJob.get();
+            if (net.valid) {
+                in.netStep = net.stepSeconds;
+                in.netBoundary = std::move(net.boundary);
+                in.netDownbeat = std::move(net.downbeat);
+                auto num = [](const char* name, double fallback) {
+                    const std::string v = AppEnvUtf8(name);
+                    return v.empty() ? fallback : std::atof(v.c_str());
+                };
+                in.netThreshold = num("SECNET_THR", in.netThreshold);
+                in.netWindow = int(num("SECNET_WIN", in.netWindow));
+                in.netPhase = int(num("SECNET_PHASE", in.netPhase));
+                in.netCutTrees = num("SECNET_CUT", in.netCutTrees ? 1 : 0) != 0;
+                in.netMerge = num("SECNET_MERGE", in.netMerge);
+            }
+        }
         if (features) {
             features->chroma = bchroma;
             features->mfcc = bmfcc;

@@ -46,6 +46,38 @@ wxString AppEnv(const char* name)
     return {};
 }
 
+std::string FindFfmpeg()
+{
+#ifdef _WIN32
+    const wxString exeName = "ffmpeg.exe";
+    const wxChar listSep = ';';
+#else
+    const wxString exeName = "ffmpeg";
+    const wxChar listSep = ':';
+#endif
+    const auto usable = [](const wxString& file) { return wxFileName(file).IsAbsolute() && wxFileExists(file); };
+    const auto inFolder = [&](wxString dir) -> wxString {
+        dir.Trim(true).Trim(false);
+        if (dir.length() >= 2 && dir.StartsWith("\"") && dir.EndsWith("\"")) dir = dir.Mid(1, dir.length() - 2);
+        if (dir.empty() || !wxFileName::DirName(dir).IsAbsolute()) return {};   // "", "." and relative entries
+        const wxString file = wxFileName(dir, exeName).GetFullPath();
+        return usable(file) ? file : wxString();
+    };
+    if (const wxString env = AppEnv("FFMPEG"); !env.empty() && usable(env)) return env.utf8_string();
+    if (const wxString f = inFolder(wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPath()); !f.empty())
+        return f.utf8_string();
+    wxString path;
+    if (!wxGetEnv("PATH", &path)) return {};
+    size_t a = 0;
+    while (a <= path.length()) {
+        size_t b = path.find(listSep, a);
+        if (b == wxString::npos) b = path.length();
+        if (const wxString f = inFolder(path.Mid(a, b - a)); !f.empty()) return f.utf8_string();
+        a = b + 1;
+    }
+    return {};
+}
+
 wxString DefaultCacheDir()
 {
     wxString root;
@@ -220,7 +252,7 @@ bool SettingsMigrationSelfTest()
         ci.Create(); iso.Create(); ed.Create();
         ci.SetValue("bars", 1L); ci.SetValue("beats", 2L); ci.SetValue("volume", 80L);
         iso.SetValue("low", 250L); iso.SetValue("high", 3150L); iso.SetValue("amount", -40L);
-        ed.SetValue("lastDir", "C:\\guitar\\music-scratch");
+        ed.SetValue("lastDir", "C:\\Music\\Practice");
         // what a scripted run of the renamed exe already left in the new settings (the state that blocked
         // the old copy-only-when-missing migration)
         wxRegKey n(wxRegKey::HKCU, newLoc), ned(n, "edit");
@@ -236,7 +268,7 @@ bool SettingsMigrationSelfTest()
               "countin bars=1 beats=2 volume=80 copied");
         check(iso.QueryValue("low", &v) && v == 250 && iso.QueryValue("high", &v) && v == 3150 && iso.QueryValue("amount", &v) && v == -40,
               "isolate low=250 high=3150 amount=-40 copied");
-        check(ed.QueryValue("lastDir", s) && s == "C:\\guitar\\music-scratch", "edit lastDir copied");
+        check(ed.QueryValue("lastDir", s) && s == "C:\\Music\\Practice", "edit lastDir copied");
         check(ed.QueryValue("linkLoop", &v) && v == 0, "value only in the new key kept (edit linkLoop=0)");
         // a later change in the new settings must survive the next start
         iso.SetValue("low", 500L);

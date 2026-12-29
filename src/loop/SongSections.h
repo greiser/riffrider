@@ -2,6 +2,15 @@
 // Automatic song sections from beat-synchronous features. Owned by: loop/region piece.
 //
 // Pure computation, no wx, no allocation on any audio thread (runs inside AnalyzeSong on a worker).
+//
+// Round 8: when the caller passes the section network's curves (SectionInput::net*, loop/SectionNet.*),
+//  * the bar grid's downbeat phase is the one where the network's "a bar starts here" is highest on average;
+//  * the boundaries are the peaks of its "a section starts here" curve (above 0.4, the highest within 6 s),
+//    each moved to the bar line within one beat of its nearest beat, or left on that beat when there is none
+//    (a change in the middle of a bar); at least 8 beats apart, the strongest first;
+//  * the second look of the cut trees is skipped; two neighbors with the same letter across a peak below
+//    0.55 are one section.
+// Noise ends, letters and Solo are as below. Without the curves everything below applies unchanged.
 // Round 7, iterations 2 to 4 (see ARCHITECTURE.md and src/loop/eval/sections_train.py):
 //  * bar grid: the downbeat phase is the one where the short-range change (4-beat checkerboard novelty
 //    of timbre and harmony), the chord change and the low-band onsets are strongest on average; the
@@ -50,6 +59,15 @@ struct SectionInput {
     std::vector<std::vector<double>> motion;       // 16: frame-to-frame change (MFCC 1..12, 3 octaves), band peakiness
     std::vector<double> lowOnset, onset;           // low-band / full-band onset strength at the beat
     double durationSeconds = 0;
+    // What the section network hears (loop/SectionNet.*). netStep 0: no network, the trees find the boundaries.
+    double netStep = 0;                            // seconds per step; step i is centered on (i + 0.5) * netStep
+    std::vector<float> netBoundary, netDownbeat;   // per step: a section starts here / a bar starts here
+    // Dev switches for measurements (RIFFRIDER_SECNET_*); the defaults are what ships.
+    double netThreshold = 0.4;                     // boundary peaks above this ...
+    int netWindow = 64;                            // ... that are the highest within +-this many steps
+    int netPhase = 1;                              // bar grid: 0 as without the network, 1 from its bar starts, 2 both
+    bool netCutTrees = false;                      // also the second look of the cut trees
+    double netMerge = 0.55;                        // same label on both sides and a peak below this: one section
 };
 
 struct SectionCut {

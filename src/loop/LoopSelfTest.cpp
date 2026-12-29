@@ -10,6 +10,7 @@
 #include "loop/LoopRange.h"
 #include "loop/LoopSidePanel.h"
 #include "loop/SongSections.h"
+#include "loop/SectionNet.h"
 #include "waveform/WaveformPanel.h"
 
 #include <wx/event.h>
@@ -506,6 +507,11 @@ int RunLoopSelfTest(LoopControls& L)
         // The compiled section trees give the training script's probabilities on its reference rows.
         const double d = SectionTreesSelfCheck();
         T.check(d < 1e-9, "section trees: probabilities match the training script (sections_train.py) within 1e-9", long(d * 1e12), 1000);
+    }
+    {
+        // The compiled section network gives the export script's outputs on its reference input.
+        const double d = SectionNetSelfCheck();
+        T.check(d >= 0 && d < 5e-3, "section network: outputs match the export script (sections_net_export.py) within 0.005", long(d * 1e6), 5000);
     }
 
     // 9b. re-detecting never replaces or cuts a section you saved, typed, renamed or resized

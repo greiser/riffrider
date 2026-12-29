@@ -15,6 +15,7 @@ using Mat = std::vector<std::vector<double>>;
 // ---- tuning (chosen on 71 SALAMI songs outside both eval sets; src/loop/eval/sections_train.py) ----
 constexpr int kMinBeats = 8;         // sections are at least 8 beats long
 constexpr int kPeakWindow = 6;       // a boundary is the highest "change near" within +-6 beats
+constexpr int kNetSnap = 1;      // the network's peaks: to a bar line within +-1 beat, else on their own beat
 constexpr int kSnap = 2;             // ... placed on the bar line within +-2 beats where the change is most exact
 constexpr double kCandidateThreshold = 0.15;   // candidate boundaries: "change near" peaks above this ...
 constexpr double kCutKeep = 0.30;              // ... kept while the cut trees give them at least this
@@ -900,6 +901,15 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
     for (int i = 1; i < n; ++i)
         ch[size_t(i)] = 1.0 - std::inner_product(in.chroma[size_t(i)].begin(), in.chroma[size_t(i)].end(), in.chroma[size_t(i - 1)].begin(), 0.0);
 
+    // The section network's curves, when the caller has them (loop/SectionNet.*).
+    const bool useNet = in.netStep > 0 && in.netBoundary.size() > 8 && in.netDownbeat.size() == in.netBoundary.size();
+    auto netAt = [&](const std::vector<float>& p, double t) {
+        const double x = std::clamp(t / in.netStep - 0.5, 0.0, double(p.size() - 1));
+        const size_t i = std::min(size_t(x), p.size() - 2);
+        const double f = x - double(i);
+        return double(p[i]) * (1.0 - f) + double(p[i + 1]) * f;
+    };
+
     // ---- downbeat phase: short-range change + chord change + low-band onsets ----
     {
         std::vector<double> fine(static_cast<size_t>(n)), score(static_cast<size_t>(n));
@@ -907,6 +917,20 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
         const double mf = MeanOf(fine) + 1e-9, mc = MeanOf(ch) + 1e-9, ml = MeanOf(in.lowOnset) + 1e-9;
         for (int i = 0; i < n; ++i) score[size_t(i)] = fine[size_t(i)] / mf + ch[size_t(i)] / mc + in.lowOnset[size_t(i)] / ml;
         res.downbeat = PhaseOf(score, n, bpb);
+        if (useNet && in.netPhase > 0) {
+            // The network's "a bar starts here" at each beat (the highest of the three steps around it).
+            std::vector<double> bar(static_cast<size_t>(n));
+            for (int i = 0; i < n; ++i) {
+                const double t = in.beatTimes[size_t(i)];
+                bar[size_t(i)] = std::max({netAt(in.netDownbeat, t - in.netStep), netAt(in.netDownbeat, t), netAt(in.netDownbeat, t + in.netStep)});
+            }
+            if (in.netPhase == 1) res.downbeat = PhaseOf(bar, n, bpb);
+            else {
+                const double mb = MeanOf(bar) + 1e-9, ms = MeanOf(score) + 1e-9;
+                for (int i = 0; i < n; ++i) score[size_t(i)] = score[size_t(i)] / ms + bar[size_t(i)] / mb;
+                res.downbeat = PhaseOf(score, n, bpb);
+            }
+        }
     }
     const int db = res.downbeat;
     auto phaseAt = [&](int i, int period) { return ((i - db) % period + period) % period; };
@@ -993,7 +1017,32 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
     std::vector<std::pair<int, double>> cutProb;   // (boundary beat, the cut trees' probability)
     {
         std::vector<std::pair<int, double>> peaks;     // (bar beat, peak value), in order of first appearance
-        for (int c = 1; c < n - 1; ++c) {
+        if (useNet) {
+            // The network's peaks: each goes to the bar line within one beat of its nearest beat; with none
+            // there (a change in the middle of a bar) it stays on that beat.
+            const std::vector<float>& nb = in.netBoundary;
+            const int m = int(nb.size());
+            for (int s = 1; s < m - 1; ++s) {
+                const float v = nb[size_t(s)];
+                if (v < in.netThreshold) continue;
+                const int lo = std::max(0, s - in.netWindow), hi = std::min(m, s + in.netWindow + 1);
+                if (v < *std::max_element(nb.begin() + lo, nb.begin() + hi)) continue;
+                const double l = nb[size_t(s - 1)], r = nb[size_t(s + 1)], den = l - 2.0 * v + r;
+                const double t = (s + 0.5 + (den < -1e-9 ? std::clamp(0.5 * (l - r) / den, -0.5, 0.5) : 0.0)) * in.netStep;
+                int c = int(std::lower_bound(in.beatTimes.begin(), in.beatTimes.end(), t) - in.beatTimes.begin());
+                if (c > 0 && (c >= n || t - in.beatTimes[size_t(c - 1)] < in.beatTimes[size_t(c)] - t)) --c;   // the nearest beat
+                c = std::clamp(c, 1, n - 2);
+                int best = -1;
+                for (int i = std::max(1, c - kNetSnap); i <= std::min(n - 2, c + kNetSnap); ++i)
+                    if (phaseAt(i, bpb) == 0 && (best < 0 || std::abs(in.beatTimes[size_t(i)] - t) < std::abs(in.beatTimes[size_t(best)] - t))) best = i;
+                if (best < 0) best = c;                  // no bar line within a beat: the change is on this beat
+                if (best < 0) continue;
+                auto it = std::find_if(peaks.begin(), peaks.end(), [&](const std::pair<int, double>& p) { return p.first == best; });
+                if (it == peaks.end()) peaks.push_back({best, double(v)});
+                else it->second = std::max(it->second, double(v));
+            }
+        }
+        for (int c = 1; c < n - 1 && !useNet; ++c) {
             const double mx = *std::max_element(pNear.begin() + std::max(0, c - kPeakWindow), pNear.begin() + std::min(n, c + kPeakWindow + 1));
             if (pNear[size_t(c)] != mx) continue;
             int best = -1;
@@ -1006,7 +1055,7 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
         }
         std::stable_sort(peaks.begin(), peaks.end(), [](const std::pair<int, double>& a, const std::pair<int, double>& b) { return a.second > b.second; });
         for (const auto& [c, v] : peaks) {
-            if (v < kCandidateThreshold) break;
+            if (v < (useNet ? in.netThreshold : kCandidateThreshold)) break;
             bool ok = true;
             for (int x : cuts) if (std::abs(c - x) < kMinBeats) ok = false;
             if (ok) cuts.push_back(c);
@@ -1042,7 +1091,11 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
             const CutDiag dg = CutDiagOf(cx, cuts);
             for (size_t k = 0; k < cuts.size(); ++k) debug->cutFeatures.push_back(CutFeatures(cx, cuts, peak, k, dg));
         }
-        while (!cuts.empty()) {
+        if (useNet && !in.netCutTrees) {
+            // The network has heard each boundary in the context of the whole song: its peaks stand.
+            for (size_t k = 0; k < cuts.size(); ++k) cutProb.push_back({cuts[k], peak[k]});
+        }
+        while (!cuts.empty() && !(useNet && !in.netCutTrees)) {
             size_t worst = 0;
             double wp = 2.0;
             std::vector<double> pk(cuts.size());
@@ -1213,7 +1266,7 @@ SectionResult DetectSections(const SectionInput& in, SectionDebug* debug)
         if (!res.cuts.empty() && s > 0 && !noise[size_t(s)] && !noise[size_t(s - 1)] && res.cuts.back().label == c.label) {
             if (c.label == "Solo") continue;
             auto it = std::find_if(cutProb.begin(), cutProb.end(), [&](const std::pair<int, double>& x) { return x.first == c.beat; });
-            if (it != cutProb.end() && it->second < kSameMerge) continue;
+            if (it != cutProb.end() && it->second < (useNet && !in.netCutTrees ? in.netMerge : kSameMerge)) continue;
         }
         res.cuts.push_back(c);
     }

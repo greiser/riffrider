@@ -26,7 +26,7 @@ works offline.
 - Drag across the waveform or the bar ruler to loop a passage; edges snap to bars and beats, or set them to
   the sample by typing times, bars or sample numbers.
 - Tempo, bars and time signature are detected when a song opens. **Detect sections** marks the intro,
-  verses, choruses and solo, always on a bar line; save your own sections with <kbd>M</kbd>.
+  verses, choruses and solo, on bar lines; save your own sections with <kbd>M</kbd>.
 - A count-in plays the song's own beats leading into your start, at your practice speed.
 - The practice trainer raises the speed step by step as you repeat a loop, up to the tempo you set.
 
@@ -74,15 +74,27 @@ The [user guide](docs/USER_GUIDE.md) describes every feature, with screenshots.
 
 ## Install
 
-1. Download `RiffRider-1.0.0-Windows-x64.zip` from the
+1. Download `RiffRider-1.0.1-Windows-x64.zip` from the
    [latest release](https://github.com/greiser/riffrider/releases/latest).
 2. Unzip it anywhere and run `riffrider.exe`. Nothing is installed system-wide.
 3. RiffRider is not code-signed yet, so Windows may show "Windows protected your PC": click **More info**,
    then **Run anyway**.
 
-Requirements: Windows 10 or 11, 64-bit. WAV, MP3 and FLAC open directly; with
-[ffmpeg](https://ffmpeg.org/) on your `PATH`, OGG, M4A/AAC and more open too, and MP3 export is available.
-The first stem split downloads the separation model (about 700 MB) once.
+Requirements: Windows 10 or 11, 64-bit. The first stem split downloads the separation model (about 700 MB)
+once.
+
+### ffmpeg (optional, not included)
+
+WAV, MP3 and FLAC open directly, and WAV and FLAC export is built in. Opening other file types (OGG, M4A/AAC,
+Opus, AIFF, WMA) and exporting MP3 need [ffmpeg](https://ffmpeg.org/), which is **not part of the zip**. To
+get it, do one of these, then restart RiffRider:
+
+- Run `winget install Gyan.FFmpeg` in a command window, or
+- download a Windows build from [ffmpeg.org/download.html](https://ffmpeg.org/download.html), unzip it, and
+  copy `bin\ffmpeg.exe` into the RiffRider folder next to `riffrider.exe`.
+
+RiffRider finds ffmpeg next to `riffrider.exe` or on your `PATH` automatically. To use a copy somewhere else,
+set the `RIFFRIDER_FFMPEG` environment variable to the full path of `ffmpeg.exe`.
 
 ## Building from source
 

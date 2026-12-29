@@ -17,6 +17,7 @@
 //   * range = loop: exactly loopB - loopA frames starting at loopA.
 //   * "Apply mixer settings": stem volume and pan (balance law, as the mixer plays them); in a
 //     combined file also mute / solo. Otherwise every stem is taken at unity ("flat").
+#include "app/Env.h"
 #include "audio/AudioTypes.h"
 #include "stretch/TimeStretch.h"
 
@@ -45,8 +46,7 @@ const std::vector<ExportFormatInfo>& ExportFormats();
 const ExportFormatInfo& FormatInfo(ExportFormat f);
 bool ParseExportFormat(const std::string& id, ExportFormat& out);
 
-// ffmpeg for MP3 (RIFFRIDER_FFMPEG or ffmpeg on PATH). Empty = not installed.
-std::string FindFfmpeg();
+// ffmpeg for MP3: rm::FindFfmpeg() in app/Env.h (an absolute path; empty = not installed).
 
 // What the mixer looked like when the export started (UI thread snapshot; the export runs on
 // worker threads and never touches the live mixer).

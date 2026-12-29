@@ -71,7 +71,11 @@ std::string AppContext::depsDir() const
 {
     const wxString env = AppEnv("DEPS");
     if (!env.empty()) return env.utf8_string();
+#ifdef RIFFRIDER_DEPS_DIR   // developer builds only (-DRIFFRIDER_DEV_PATHS=ON)
     return RIFFRIDER_DEPS_DIR;
+#else
+    return {};
+#endif
 }
 
 } // namespace rm

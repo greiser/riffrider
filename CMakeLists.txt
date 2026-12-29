@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(RiffRider VERSION 1.0.0 LANGUAGES C CXX)
+project(RiffRider VERSION 1.0.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -64,9 +64,44 @@ target_compile_definitions(riffrider PRIVATE
   RIFFRIDER_VERSION="${PROJECT_VERSION}"
   RIFFRIDER_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
   RIFFRIDER_VERSION_MINOR=${PROJECT_VERSION_MINOR}
-  RIFFRIDER_VERSION_PATCH=${PROJECT_VERSION_PATCH}
-  RIFFRIDER_DEPS_DIR="${RIFFRIDER_DEPS}"
-  RIFFRIDER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  RIFFRIDER_VERSION_PATCH=${PROJECT_VERSION_PATCH})
+# Developer builds only: compile this machine's deps and source folders in, as fallbacks when RIFFRIDER_DEPS is not
+# set and no models folder sits next to the executable. Off by default, so a released executable holds no build
+# machine path and never looks for model files in a folder outside the app.
+option(RIFFRIDER_DEV_PATHS "Compile the deps and source folders in as fallbacks (never for a release)" OFF)
+if(RIFFRIDER_DEV_PATHS)
+  target_compile_definitions(riffrider PRIVATE
+    RIFFRIDER_DEPS_DIR="${RIFFRIDER_DEPS}"
+    RIFFRIDER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+endif()
+
+# Memory-safety switches.
+#   RIFFRIDER_STL_HARDENING (default ON): the standard library checks every vector/string/span index and
+#     front()/back() call in release builds too; a wrong index stops the app instead of touching other memory.
+#   RIFFRIDER_ASAN (default OFF): AddressSanitizer, for a separate test build (never for a release):
+#     cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DRIFFRIDER_ASAN=ON
+option(RIFFRIDER_STL_HARDENING "Bounds-check standard containers in release builds" ON)
+option(RIFFRIDER_ASAN "Build with AddressSanitizer (test builds only)" OFF)
+if(RIFFRIDER_STL_HARDENING)
+  if(MSVC)
+    target_compile_definitions(riffrider PRIVATE _MSVC_STL_HARDENING=1)
+  else()
+    target_compile_definitions(riffrider PRIVATE _GLIBCXX_ASSERTIONS
+      _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST)
+  endif()
+endif()
+if(RIFFRIDER_ASAN)
+  if(MSVC)
+    # The prebuilt dependencies are not instrumented, so the container annotations (which must match across every
+    # object that shares a vector or string) are off; heap, stack and global overflows and use-after-free are caught.
+    target_compile_options(riffrider PRIVATE /fsanitize=address /Zi)
+    target_compile_definitions(riffrider PRIVATE _DISABLE_STL_ANNOTATION)
+    target_link_options(riffrider PRIVATE /INCREMENTAL:NO /DEBUG)
+  else()
+    target_compile_options(riffrider PRIVATE -fsanitize=address -fno-omit-frame-pointer -g)
+    target_link_options(riffrider PRIVATE -fsanitize=address)
+  endif()
+endif()
 
 if(MSVC)
   target_compile_options(riffrider PRIVATE /W4 /permissive- /utf-8 /MP

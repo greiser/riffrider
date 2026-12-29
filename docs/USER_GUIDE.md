@@ -1,6 +1,6 @@
 # RiffRider User Guide
 
-*Version 1.0.0. The same guide ships with the app as `UserGuide.html` (Help > User Guide).*
+*Version 1.0.1. The same guide ships with the app as `UserGuide.html` (Help > User Guide).*
 
 RiffRider helps you learn songs by ear. Open a song, zoom in on the part you want, loop it exactly, slow it down without changing the pitch, pick one sound out of the mix, and split the song into stems.
 
@@ -25,6 +25,25 @@ Press <kbd>?</kbd> or <kbd>F1</kbd> in the app at any time to see every keyboard
 - Windows 10 or 11, 64-bit.
 - About 2 GB of free disk space for the stem-separation model and the stems it makes.
 - An internet connection the first time you split a song into stems (to download the model).
+- Optional: **ffmpeg**, for more file types and for MP3 export. It is not included in the RiffRider folder; see [ffmpeg](#ffmpeg-optional) below.
+
+### ffmpeg (optional)
+
+RiffRider opens WAV, MP3 and FLAC files and writes WAV and FLAC files on its own. Two things need **ffmpeg**, a free audio tool that is not part of the RiffRider download:
+
+- Opening other file types: OGG, M4A/AAC, Opus, AIFF and WMA.
+- Writing MP3 files (**Save As...**, **Export...** and stem export).
+
+Without ffmpeg, everything else works; those files do not open, and the MP3 choice in the save and export windows says that it needs ffmpeg.
+
+To get ffmpeg, do one of these:
+
+- **With winget (easiest).** Open the Start menu, type <kbd>cmd</kbd> and press <kbd>Enter</kbd>. Type <kbd>winget install Gyan.FFmpeg</kbd> and press <kbd>Enter</kbd>.
+- **By hand.** Go to [ffmpeg.org/download.html](https://ffmpeg.org/download.html), choose **Windows**, and download a build (an "essentials" build is enough). Unzip it and copy **ffmpeg.exe** from its **bin** folder into the RiffRider folder, next to **riffrider.exe**.
+
+Then close RiffRider and start it again. RiffRider finds ffmpeg next to **riffrider.exe** or on your PATH and uses it automatically; there is nothing to set up in the app.
+
+> **Tip:** To check a winget install, open a new command window and run <kbd>ffmpeg -version</kbd>. If ffmpeg is somewhere else, set the environment variable <kbd>RIFFRIDER_FFMPEG</kbd> to the full path of **ffmpeg.exe**.
 
 ### Install
 
@@ -67,7 +86,7 @@ Every button tells you what it does when you rest the pointer on it. Tips disapp
 - Click **Open song** or press <kbd>Ctrl+O</kbd>, or drag an audio file onto the window. If you drop several files, the first one opens and the rest are added to the list.
 - **File > Add Songs to the List...** adds songs without opening them.
 - **File > Open Recent** lists up to 10 songs you opened lately (**Clear List** forgets them; the files stay).
-- WAV, MP3 and FLAC open directly. OGG, M4A/AAC, Opus, AIFF and WMA need ffmpeg (see [Troubleshooting](#troubleshooting-and-limits)).
+- WAV, MP3 and FLAC open directly. OGG, M4A/AAC, Opus, AIFF and WMA need ffmpeg, which is a separate download (see [ffmpeg](#ffmpeg-optional)).
 
 ### The song list
 
@@ -206,7 +225,7 @@ The start, end and length of the loop in three units: **time**, **bars** and **s
 ## Song sections
 
 - **Make your own**: loop a part and press <kbd>M</kbd> (Save as section). The new section opens for renaming.
-- **Detect them**: **Detect sections** (above the bar ruler, in the panel, or **Playback > Detect Sections**) finds the intro, verses, choruses, solo and so on. They always start on a bar line. Nothing is detected until you ask, and detecting again never overwrites sections you made or edited.
+- **Detect them**: **Detect sections** (above the bar ruler, in the panel, or **Playback > Detect Sections**) finds the intro, verses, choruses, solo and so on. They start on a bar line; a change in the middle of a bar starts on its beat. Nothing is detected until you ask, and detecting again never overwrites sections you made or edited.
 - **Use them**: click a section (in the list or on the bar ruler) to loop it, or press its number <kbd>1</kbd>–<kbd>9</kbd>. In the list, <kbd>Enter</kbd> loops the selected section.
 - **Rename**: double-click the name, or press <kbd>F2</kbd>. The right-click menu offers common names (Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Instrumental, Outro) or a custom one.
 - **Adjust**: click a section's start or end time to type it, and use **Split at playhead** from the right-click menu to cut one in two.
@@ -325,7 +344,7 @@ Edits happen in memory. Your original file is not changed unless you save (see [
 - An edited song shows *edited* in the song list, a * after its name and in the window title, and *Edited, not saved* in the top bar.
 - **Save** (<kbd>Ctrl+S</kbd> or **Save audio**) writes over the file. The first time, RiffRider asks, and by default keeps a backup of the original as *name (backup).ext*. An existing backup is never overwritten.
 - **Save As...** (<kbd>Ctrl+Shift+S</kbd>) and **Export...** (<kbd>Ctrl+Shift+E</kbd>) write a new file. Choose WAV, FLAC or MP3, the sample rate, the bit depth (16-bit, 24-bit or 32-bit float), the MP3 bit rate (128–320 kbps or variable), and dithering. Export can write only the selection. The dialog estimates the file size and warns about clipping.
-- MP3 is re-encoded each time you save it, which loses a little quality; FLAC or WAV keeps it all. Writing MP3 needs ffmpeg.
+- MP3 is re-encoded each time you save it, which loses a little quality; FLAC or WAV keeps it all. Writing MP3 needs ffmpeg (see [ffmpeg](#ffmpeg-optional)).
 - Closing the app with unsaved edits, or removing a song that has them, asks first. Unsaved edits live only in memory.
 
 ## Focus mode and layout
@@ -422,7 +441,7 @@ Single-key shortcuts work whenever you are not typing in a field. Press <kbd>?</
 ### Common questions
 
 - **Windows will not start it**: click **More info**, then **Run anyway**. Keep all files of the folder together.
-- **A file type will not open** (OGG, M4A/AAC and others), or MP3 cannot be saved: install ffmpeg and make sure it is on your PATH. RiffRider then uses it automatically.
+- **A file type will not open** (OGG, M4A/AAC and others), or MP3 cannot be saved: these need ffmpeg, which is not included. Follow the steps in [ffmpeg](#ffmpeg-optional), then restart RiffRider.
 - **The bar numbers are off**: play to the first downbeat and choose **Bar 1 starts at playhead** from the loop tools menu, and set the time signature if the song is not in 4/4.
 - **I hear nothing**: check that **Mute L** and **Mute R** are off, that Tune in is not set to a narrow box with **Mute** on, and on the Stems view that no stem is soloed.
 - **Splitting is slow**: it runs on your computer and can take 12 to 20 minutes for a 4-minute song on a typical laptop. Try **Hardware: automatic** or a GPU choice if your computer has one. Each song is split only once.

@@ -15,6 +15,12 @@ namespace rm {
 wxString AppEnv(const char* name);
 inline std::string AppEnvUtf8(const char* name) { return AppEnv(name).utf8_string(); }
 
+// The ffmpeg executable as an absolute UTF-8 path, "" when there is none. Looked for, in this order: the file
+// RIFFRIDER_FFMPEG names (an absolute path), next to the app's executable, then in each absolute folder of PATH.
+// Never the current folder and never a relative PATH entry: a file that merely sits beside a song the user opens
+// must not be run. Every caller starts ffmpeg through this path, never by its bare name. Thread-safe.
+std::string FindFfmpeg();
+
 // The per-user data folder's name under the OS cache root (%LOCALAPPDATA% on Windows, ~/.cache on
 // Linux, ~/Library/Caches on macOS) and the name it had before the rename.
 extern const char* const kCacheFolderName;

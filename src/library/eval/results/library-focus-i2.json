@@ -73,7 +73,7 @@
   {
    "check": "restart: settings in the private store",
    "pass": true,
-   "detail": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\lc\\settings.ini"
+   "detail": "%TEMP%\\scratch\\lc\\settings.ini"
   },
   {
    "check": "missing recent file: list shows it missing before",
@@ -83,7 +83,7 @@
   {
    "check": "missing recent file: message + removal offer",
    "pass": true,
-   "detail": "Can't find \"practice_copy.mp3\". It may have been moved, renamed or deleted. | C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\lc\\practice_copy.mp3"
+   "detail": "Can't find \"practice_copy.mp3\". It may have been moved, renamed or deleted. | %TEMP%\\scratch\\lc\\practice_copy.mp3"
   },
   {
    "check": "missing recent file: removed from the recent list and the song list",
@@ -187,6 +187,6 @@
   "click": false,
   "faded": true,
   "frames": 209475,
-  "wav": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\lc\\switch.wav"
+  "wav": "%TEMP%\\scratch\\lc\\switch.wav"
  }
 }

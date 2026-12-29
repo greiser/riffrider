@@ -33,6 +33,8 @@
 #include "loop/LoopControls.h"
 #include "loop/LoopRangePanel.h"
 #include "loop/LoopSidePanel.h"
+#include "loop/SectionNet.h"
+#include "app/Env.h"
 #include "waveform/WaveformPanel.h"
 #include "stretch/TimeStretch.h"
 
@@ -150,6 +152,23 @@ bool BatchOne(const std::string& in, const std::string& out, bool withFeatures, 
         vec("pNoise", feats.debug.pNoise);
         vec("pVoice", feats.debug.pVoice);
         vec("pSolo", feats.debug.pSolo);
+        {   // the section network (loop/SectionNet.*): its outputs per step; RIFFRIDER_SECTIONS_MEL=1 also writes
+            // the mel-spectrogram it saw as raw 32-bit floats (frames x 80) to <out>.mel
+            std::vector<float> mel;
+            const bool wantMel = !AppEnvUtf8("SECTIONS_MEL").empty();
+            const SectionNetOutput net = RunSectionNet(*d.audio, wantMel ? &mel : nullptr);
+            auto fvec = [&](const char* name, const std::vector<float>& v) {
+                j << ",\n \"" << name << "\": [";
+                for (size_t i = 0; i < v.size(); ++i) j << (i ? "," : "") << v[i];
+                j << "]";
+            };
+            j << ",\n \"netStep\": " << net.stepSeconds << ", \"netSeconds\": " << net.seconds;
+            fvec("netBoundary", net.boundary);
+            fvec("netBeat", net.beat);
+            fvec("netDownbeat", net.downbeat);
+            fvec("netClasses", net.classes);
+            if (wantMel && !mel.empty()) WriteText(out + ".mel", std::string(reinterpret_cast<const char*>(mel.data()), mel.size() * sizeof(float)));
+        }
         mat("cutFeatures", feats.debug.cutFeatures);
         {
             std::vector<double> cb(feats.debug.cutBeats.begin(), feats.debug.cutBeats.end());

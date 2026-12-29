@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.1 - 2026-12-29
+
+- Detect sections: section starts are found by a small neural network that listens to the whole song (compiled
+  into the app, runs locally in under a second, nothing downloaded). Measured against hand-marked sections,
+  starts within half a second of the marked change rose from 32% to 41% (F-measure) on live recordings; on 114
+  studio pop and rock test songs the network alone reaches 61%. The bar ruler's first beat of the bar also
+  follows the network. A change in the middle of a bar now starts on its beat instead of the nearest bar line.
+- Security: ffmpeg is now started only from a full path: the file `RIFFRIDER_FFMPEG` names, the RiffRider
+  folder, or a folder on `PATH`. Before, a file named `ffmpeg.exe` in the folder the app was started from (for
+  example next to a downloaded song) could be run instead. `ffmpeg.exe` placed next to `riffrider.exe` is now
+  found without any setup.
+- Security: the standard library's bounds checks are on in release builds, so a wrong index stops the app
+  instead of touching other memory.
+- The executable no longer contains folder paths of the machine it was built on, and never looks for model
+  files outside its own folder and its data folder.
+- The guides say clearly that ffmpeg is not included and how to get it.
+
 ## 1.0.0 - 2026-12-04
 
 First public release.

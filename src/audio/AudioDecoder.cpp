@@ -48,20 +48,17 @@ bool DecodeWithMiniaudio(const std::string& path, AudioData& out, std::string& e
     return true;
 }
 
-wxString FfmpegExe()
-{
-    if (wxString env = AppEnv("FFMPEG"); !env.empty()) return env;
-    return "ffmpeg";
-}
-
 bool DecodeWithFfmpeg(const std::string& path, AudioData& out, std::string& err)
 {
+    // An absolute path (see FindFfmpeg): a bare "ffmpeg" would also be looked for in the current folder.
+    const wxString ffmpeg = wxString::FromUTF8(FindFfmpeg());
+    if (ffmpeg.empty()) { err = "this file type needs ffmpeg, which was not found"; return false; }
     wxString tmp = wxFileName::CreateTempFileName("riffrider_dec");
     if (tmp.empty()) { err = "cannot create temp file"; return false; }
     RemoveFileIfExists(tmp);
     tmp += ".wav";
     wxString cmd = wxString::Format("\"%s\" -hide_banner -loglevel error -nostdin -y -i \"%s\" -vn -ac 2 -ar %d -c:a pcm_f32le \"%s\"",
-                                    FfmpegExe(), wxString::FromUTF8(path), kEngineSampleRate, tmp);
+                                    ffmpeg, wxString::FromUTF8(path), kEngineSampleRate, tmp);
     wxArrayString outLines, errLines;
     long rc = wxExecute(cmd, outLines, errLines, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
     bool ok = rc == 0 && wxFileExists(tmp);

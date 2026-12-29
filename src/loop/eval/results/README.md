@@ -24,3 +24,21 @@ Round 7, iteration 4 (this build's trees: `sections_train.py` fitted the per-bea
   the five per-beat tables come out byte-identical to iteration 2, the cut table is new).
 - Blind visual evidence: `riffrider-judge/r7/sections/i4` (6 eval songs drawn with `random.Random(20261104)`,
   `sections_evidence.py --ours-side A --ref r-ai1`).
+
+## Round 8: the section network
+
+`sections_eval_net.md` (60 eval songs) and `sections_eval_net_heldout45.md` (the 44 held-out songs): row `s` is
+the build with the section network (`loop/SectionNet.*`, weights `src/loop/sections-net.bin`), row `old` the
+1.0.0 build (boosted trees only). Boundary F@0.5 s 0.411 / 0.320 (eval) and 0.429 / 0.324 (held-out); F@3 s
+0.595 / 0.592 and 0.558 / 0.597.
+
+The network alone, in Python on the Harmonix Set's mel-spectrograms (no audio there, so the app cannot be run):
+114 test songs it was not trained on, F@0.5 s 0.610, F@3 s 0.738; with the app's rule for bar lines on the
+annotated beats 0.580 / 0.744 (`sections_net_twin.py`).
+
+Reproduce: `sections_net_prep.py` (mel-spectrograms of the SALAMI songs), `sections_net_train.py --name v1
+--epochs 30` (684 Harmonix + 192 SALAMI training songs; about 2.5 hours on 8 CPU threads),
+`sections_net_export.py <deps>/_lab/secnn/runs/v1.pt` (writes `src/loop/sections-net.bin`), build, then
+`sections_eval.py --refs "" --exe s=<new build> --exe old=<1.0.0 build>` as above. The thresholds (peak 0.4
+within 6 s, same-letter merge 0.55) were chosen on 114 Harmonix and 30 SALAMI validation songs that are in no
+eval set and were not trained on.

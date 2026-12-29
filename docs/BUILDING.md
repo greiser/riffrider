@@ -136,6 +136,33 @@ foreach ($t in 'loop', 'wave', 'edit', 'isolate') {
 
 Each prints its passed and failed checks and exits with 0 when everything passed.
 
+### Memory-safety builds
+
+Two CMake options guard against reading or writing outside a buffer:
+
+- `RIFFRIDER_STL_HARDENING` (on by default): the standard library checks every `vector`, `string` and `span`
+  index in release builds too. A wrong index stops the app at once instead of touching other memory. Turn it
+  off with `-DRIFFRIDER_STL_HARDENING=OFF` only to compare speed.
+- `RIFFRIDER_ASAN` (off by default): builds with AddressSanitizer, which reports heap, stack and global
+  overflows and use-after-free where they happen. It is a test build, several times slower, never a release:
+
+```powershell
+cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DRIFFRIDER_ASAN=ON
+cmake --build build-asan
+$env:RM_EXE = "build-asan\riffrider.exe"     # then run the self-tests above
+```
+
+Run the sanitizer build from a shell set up by `tools\devenv.ps1`, so the sanitizer's runtime DLL is found. A report starts
+with `ERROR: AddressSanitizer` in the log and the app exits with a nonzero code.
+
+A third option is for development convenience only:
+
+- `RIFFRIDER_DEV_PATHS` (off by default): compiles this machine's dependency and source folders into the
+  executable as fallbacks, so a developer build finds an already downloaded model checkpoint under
+  `<deps>\models` without `RIFFRIDER_DEPS` being set. Leave it off for anything you give to others: a release
+  executable holds no build-machine path. With it off, set the `RIFFRIDER_DEPS` environment variable
+  (`tools\devenv.ps1` does) to get the same behavior.
+
 ## 5. Package
 
 ```powershell
@@ -153,4 +180,4 @@ the Visual C++ runtime, the `models` folder (model graphs only; the app download
 - The application contains no Python. Python scripts under `src\*\eval` and `src\stems\export` are
   development tools for measurements and are never built or shipped.
 - The command-line options used for headless runs, tests and screenshots are defined in each module's
-  `*Cli.cpp` file under `src`; `toolsun-headless.ps1` runs the app with them and prints its log.
+  `*Cli.cpp` file under `src`; `tools\run-headless.ps1` runs the app with them and prints its log.

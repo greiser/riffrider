@@ -84,7 +84,7 @@
     "To narrow it to one part, click 1 on the map or drag a box",
     "From this song's stem separation"
    ],
-   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\dtwo\\D2-pan-left1\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report C:\\Users\\greiser\\AppD"
+   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\dtwo\\D2-pan-left1\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report %TEMP%"
   },
   "D3-pan-right075": {
    "apart": true,
@@ -265,7 +265,7 @@
     "To narrow it to one part, click 1 on the map or drag a box",
     "From this song's stem separation"
    ],
-   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\dtwo\\D6-register\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report C:\\Users\\greiser\\AppDa"
+   "spot2": "rc 3 for --load C:\\dev\\git\\riffrider-wt\\iss3-work\\dtwo\\D6-register\\mixture.wav --loop 0:25 --window 1600x900 --isolate-panel open --isolate-map --isolate-spot 2 --isolate-report %TEMP%"
   }
  },
  "S3": {}

@@ -2358,9 +2358,9 @@
    "badFrames": 0,
    "message": {
     "title": "Couldn\u2019t find \u201cmissing-1000\u201d, the song you had open",
-    "detail": "It may have been moved, renamed or deleted: C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\work\\songs\\missing-1000.mp3"
+    "detail": "It may have been moved, renamed or deleted: %TEMP%\\scratch\\work\\songs\\missing-1000.mp3"
    },
-   "song": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\work\\songs\\missing-1000.mp3"
+   "song": "%TEMP%\\scratch\\work\\songs\\missing-1000.mp3"
   },
   "corrupt-settings": {
    "exit": 0,
@@ -2369,7 +2369,7 @@
    "badFrames": 0,
    "message": {
     "title": "Some settings could not be read",
-    "detail": "RiffRider started with its defaults for them: the settings file C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\work\\case-corrupt-settings.ini is damaged (630 bytes are not text); the song list may be incomplete"
+    "detail": "RiffRider started with its defaults for them: the settings file %TEMP%\\scratch\\work\\case-corrupt-settings.ini is damaged (630 bytes are not text); the song list may be incomplete"
    },
    "song": null
   },
@@ -2379,7 +2379,7 @@
    "mainMs": 1589.57,
    "badFrames": 0,
    "message": null,
-   "song": "C:\\Users\\greiser\\AppData\\Local\\Temp\\claude\\51c3bcba608aa6c2\\cc14e2ea-a127-4a1f-8cd9-19fbf161f407\\scratchpad\\work\\songs\\stems-c-1235.mp3"
+   "song": "%TEMP%\\scratch\\work\\songs\\stems-c-1235.mp3"
   }
  }
 }

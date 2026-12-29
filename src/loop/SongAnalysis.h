@@ -6,8 +6,10 @@
 //    local linear fit so beat spacing is jitter-free)
 //  * meter (3/4 or 4/4 from beat-synchronous accents) and bar grid (downbeat phase: where the short-range
 //    change, chord changes and low-band onsets are strongest; loop/SongSections.*)
-//  * automatic song sections (loop/SongSections.*: boundaries on bar lines from boosted trees on beat
-//    novelty features, Intro / Outro for noise at the ends, repeated parts share a letter, Solo)
+//  * automatic song sections (loop/SongSections.*: boundaries from the section network, loop/SectionNet.*,
+//    on bar lines where one is within a beat; Intro / Outro for noise at the ends, repeated parts share a
+//    letter, Solo). The network also gives the downbeat phase. Without it (RIFFRIDER_SECNET=off, dev) the
+//    boosted trees on beat novelty features find the boundaries as before.
 //
 // Pure computation, no wx. Runs on a worker thread (~0.5 s for a 4 min song).
 #include "audio/AudioTypes.h"
