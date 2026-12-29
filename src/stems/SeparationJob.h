@@ -100,6 +100,7 @@ private:
     std::unique_ptr<wxFFile> m_dlFile;
     std::string m_dlPath;
     uint64_t m_dlBytes = 0;
+    bool m_dlOversize = false;        // more bytes arrived than the model has: the download was stopped
 };
 
 } // namespace rm

@@ -11,9 +11,21 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <exception>
+#include <new>
 
 namespace rm {
 namespace {
+
+// What a file's header says about its length is not trusted: memory is set aside up front for at most this much
+// audio (longer songs grow as they are read), and a file that decodes to more than the limit is refused.
+constexpr ma_uint64 kReserveFramesMax = ma_uint64(kEngineSampleRate) * 60 * 30;       // 30 minutes
+constexpr ma_uint64 kDecodeFramesMax = ma_uint64(kEngineSampleRate) * 3600 * 6;       // 6 hours
+
+struct DecoderGuard {   // closes the decoder on every way out, also when memory runs out
+    ma_decoder* dec;
+    ~DecoderGuard() { ma_decoder_uninit(dec); }
+};
 
 std::wstring Widen(const std::string& s) { return wxString::FromUTF8(s).ToStdWstring(); }
 
@@ -27,11 +39,12 @@ bool DecodeWithMiniaudio(const std::string& path, AudioData& out, std::string& e
     ma_result r = ma_decoder_init_file(path.c_str(), &cfg, &dec);
 #endif
     if (r != MA_SUCCESS) { err = std::string("miniaudio: ") + ma_result_description(r); return false; }
+    const DecoderGuard guard{&dec};
 
     ma_uint64 total = 0;
     if (ma_decoder_get_length_in_pcm_frames(&dec, &total) != MA_SUCCESS) total = 0;
     out.samples.clear();
-    out.samples.reserve(size_t(total ? total : kEngineSampleRate * 240) * kChannels);
+    out.samples.reserve(size_t(std::min<ma_uint64>(total ? total : ma_uint64(kEngineSampleRate) * 240, kReserveFramesMax)) * kChannels);
 
     const ma_uint64 chunk = 65536;
     std::vector<float> buf(size_t(chunk) * kChannels);
@@ -39,9 +52,13 @@ bool DecodeWithMiniaudio(const std::string& path, AudioData& out, std::string& e
         ma_uint64 got = 0;
         r = ma_decoder_read_pcm_frames(&dec, buf.data(), chunk, &got);
         out.samples.insert(out.samples.end(), buf.begin(), buf.begin() + size_t(got) * kChannels);
+        if (out.samples.size() / kChannels > kDecodeFramesMax) {
+            out.samples = {};
+            err = "the file is longer than 6 hours";
+            return false;
+        }
         if (r != MA_SUCCESS || got < chunk) break;
     }
-    ma_decoder_uninit(&dec);
     out.sampleRate = kEngineSampleRate;
     out.channels = kChannels;
     if (out.samples.empty()) { err = "miniaudio: decoded 0 frames"; return false; }
@@ -53,12 +70,15 @@ bool DecodeWithFfmpeg(const std::string& path, AudioData& out, std::string& err)
     // An absolute path (see FindFfmpeg): a bare "ffmpeg" would also be looked for in the current folder.
     const wxString ffmpeg = wxString::FromUTF8(FindFfmpeg());
     if (ffmpeg.empty()) { err = "this file type needs ffmpeg, which was not found"; return false; }
-    wxString tmp = wxFileName::CreateTempFileName("riffrider_dec");
-    if (tmp.empty()) { err = "cannot create temp file"; return false; }
-    RemoveFileIfExists(tmp);
-    tmp += ".wav";
-    wxString cmd = wxString::Format("\"%s\" -hide_banner -loglevel error -nostdin -y -i \"%s\" -vn -ac 2 -ar %d -c:a pcm_f32le \"%s\"",
-                                    ffmpeg, wxString::FromUTF8(path), kEngineSampleRate, tmp);
+    // A folder of its own for the decoded copy: nobody else can put a file or a link of that name there first.
+    const wxString tmpDir = CreatePrivateTempDir("riffrider_dec");
+    if (tmpDir.empty()) { err = "cannot create temp folder"; return false; }
+    struct TempDirGuard { wxString dir; ~TempDirGuard() { RemovePrivateTempDir(dir); } } const cleanup{tmpDir};
+    const wxString tmp = tmpDir + wxFILE_SEP_PATH + "decoded.wav";
+    // -protocol_whitelist file: the song is a local file, and so is everything it may refer to. A playlist or
+    // container that points to a network address is not followed. Each path is one quoted argument (QuoteArg).
+    wxString cmd = wxString::Format("%s -hide_banner -loglevel error -nostdin -y -protocol_whitelist file -i %s -vn -ac 2 -ar %d -c:a pcm_f32le %s",
+                                    QuoteArg(ffmpeg), QuoteArg(wxString::FromUTF8(path)), kEngineSampleRate, QuoteArg(tmp));
     wxArrayString outLines, errLines;
     long rc = wxExecute(cmd, outLines, errLines, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
     bool ok = rc == 0 && wxFileExists(tmp);
@@ -67,7 +87,6 @@ bool DecodeWithFfmpeg(const std::string& path, AudioData& out, std::string& err)
         err = "ffmpeg failed (rc=" + std::to_string(rc) + ")";
         if (!errLines.empty()) err += ": " + errLines[0].utf8_string();
     }
-    RemoveFileIfExists(tmp);
     return ok;
 }
 
@@ -80,12 +99,20 @@ DecodeResult DecodeAudioFile(const std::string& pathUtf8)
     data->sourcePath = pathUtf8;
     if (!wxFileExists(wxString::FromUTF8(pathUtf8))) { res.error = "file not found: " + pathUtf8; return res; }
 
-    std::string err1;
-    if (DecodeWithMiniaudio(pathUtf8, *data, err1)) { res.audio = data; return res; }
-    Log("decode: %s; trying ffmpeg", err1.c_str());
-    std::string err2;
-    if (DecodeWithFfmpeg(pathUtf8, *data, err2)) { res.audio = data; res.usedFfmpeg = true; return res; }
-    res.error = err1 + " / " + err2;
+    // Callers decode on worker threads that have no handler of their own: nothing may leave this function
+    // as an exception (a damaged file that asks for more memory than there is would end the app).
+    try {
+        std::string err1;
+        if (DecodeWithMiniaudio(pathUtf8, *data, err1)) { res.audio = data; return res; }
+        Log("decode: %s; trying ffmpeg", err1.c_str());
+        std::string err2;
+        if (DecodeWithFfmpeg(pathUtf8, *data, err2)) { res.audio = data; res.usedFfmpeg = true; return res; }
+        res.error = err1 + " / " + err2;
+    } catch (const std::bad_alloc&) {
+        res.error = "not enough memory to load this file";
+    } catch (const std::exception& e) {
+        res.error = std::string("could not decode this file: ") + e.what();
+    }
     return res;
 }
 

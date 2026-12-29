@@ -161,6 +161,7 @@ void SeparationJob::startDownload(const sep::ModelSpec& spec)
     m_dlFile = std::make_unique<wxFFile>(W(m_dlPath + ".part"), "wb");
     if (!m_dlFile->IsOpened()) { finish(State::Failed, "cannot write " + m_dlPath + ".part"); return; }
     m_dlBytes = 0;
+    m_dlOversize = false;
     m_request = wxWebSession::GetDefault().CreateRequest(this, W(spec.url));
     if (!m_request.IsOk()) { finish(State::Failed, "cannot create a download request (no network backend)"); return; }
     m_request.SetStorage(wxWebRequest::Storage_None);
@@ -174,6 +175,13 @@ void SeparationJob::onDownloadData(wxWebRequestEvent& e)
     if (!m_dlFile || !m_dlFile->IsOpened()) return;
     m_dlFile->Write(e.GetDataBuffer(), e.GetDataSize());
     m_dlBytes += e.GetDataSize();
+    // The model's size is known: a server that sends more is not sending the model (and must not fill the disk
+    // before the checksum is looked at).
+    if (m_dlSpec && m_dlBytes > m_dlSpec->bytes && !m_dlOversize) {
+        m_dlOversize = true;
+        Log("stems: the download is larger than the model (%.0f MB): stopped", double(m_dlSpec->bytes) / 1e6);
+        if (m_request.IsOk()) m_request.Cancel();   // the State_Cancelled event reports the failure
+    }
 }
 
 void SeparationJob::onDownloadState(wxWebRequestEvent& e)
@@ -182,7 +190,7 @@ void SeparationJob::onDownloadState(wxWebRequestEvent& e)
     case wxWebRequest::State_Completed: {
         m_downloading = false;
         const int status = e.GetResponse().IsOk() ? e.GetResponse().GetStatus() : 0;
-        const bool ok = m_dlFile && m_dlFile->Close() && status >= 200 && status < 300;
+        const bool ok = m_dlFile && m_dlFile->Close() && status >= 200 && status < 300 && !m_dlOversize;
         m_dlFile.reset();
         if (m_state != State::Running) { RemoveFileIfExists(W(m_dlPath + ".part")); return; }
         if (!ok) {
@@ -199,12 +207,13 @@ void SeparationJob::onDownloadState(wxWebRequestEvent& e)
     case wxWebRequest::State_Failed:
     case wxWebRequest::State_Cancelled:
     case wxWebRequest::State_Unauthorized: {
-        const bool canceled = e.GetState() == wxWebRequest::State_Cancelled || m_state == State::Canceled;
+        const bool canceled = (e.GetState() == wxWebRequest::State_Cancelled && !m_dlOversize) || m_state == State::Canceled;
         m_downloading = false;
         if (m_dlFile) m_dlFile->Close();
         m_dlFile.reset();
         RemoveFileIfExists(W(m_dlPath + ".part"));
         if (canceled) finish(State::Canceled);
+        else if (m_dlOversize) finish(State::Failed, "model download failed: the server sent more data than the model has");
         else finish(State::Failed, "model download failed: " + e.GetErrorDescription().utf8_string() +
                                    " - check the internet connection and try again");
         break;

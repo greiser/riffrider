@@ -1,6 +1,7 @@
 #include "stems/StemExportDialog.h"
 
 #include "app/AppContext.h"
+#include "app/FileOps.h"
 #include "app/Log.h"
 #include "loop/LoopControls.h"
 #include "stems/StemMixerView.h"
@@ -826,13 +827,7 @@ void StemExportDialog::showInFolder()
 {
     if (m_lastFile.empty()) return;
     Log("stems-export: show in folder: %s", m_lastFile.c_str());
-#ifdef __WXMSW__
-    wxString path = wxString::FromUTF8(m_lastFile);
-    path.Replace("/", "\\");
-    wxExecute("explorer.exe /select,\"" + path + "\"", wxEXEC_ASYNC);
-#else
-    wxLaunchDefaultApplication(wxFileName(wxString::FromUTF8(m_lastFile)).GetPath());
-#endif
+    ShowFileInFolder(wxString::FromUTF8(m_lastFile));   // app/FileOps.h: no program is started by its bare name
 }
 
 void StemExportDialog::onClose()

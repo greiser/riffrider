@@ -95,8 +95,8 @@ bool DefaultGpuIsIntegrated(std::string& name)
 {
 #ifdef _WIN32
     bool uma = true;   // unknown -> treat as integrated (CPU only)
-    HMODULE dxgi = LoadLibraryW(L"dxgi.dll");
-    HMODULE d3d12 = LoadLibraryW(L"d3d12.dll");
+    HMODULE dxgi = LoadLibraryExW(L"dxgi.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);     // system folder only
+    HMODULE d3d12 = LoadLibraryExW(L"d3d12.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
     using CreateFactoryFn = HRESULT(WINAPI*)(REFIID, void**);
     using CreateDeviceFn = HRESULT(WINAPI*)(IUnknown*, D3D_FEATURE_LEVEL, REFIID, void**);
     auto createFactory = dxgi ? reinterpret_cast<CreateFactoryFn>(GetProcAddress(dxgi, "CreateDXGIFactory1")) : nullptr;

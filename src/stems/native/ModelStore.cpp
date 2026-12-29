@@ -260,6 +260,7 @@ bool Prepare(const ModelSpec& m, const std::string& checkpoint, const Progress& 
     // 2. Rebuild the ONNX external weights from it.
     const wxString tmp = WeightsPath(m) + ".tmp";
     {
+        // Order matters: the checksum above comes first, so the reader below only ever sees the published file.
         TorchCheckpoint ck;   // scoped: the checkpoint file must be closed before it can be deleted below
         if (!ck.open(checkpoint)) { error = "cannot read model checkpoint: " + ck.error(); return false; }
         wxFFile out(tmp, "wb");

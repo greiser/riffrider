@@ -1,4 +1,4 @@
-RiffRider 1.0.1
+RiffRider 1.0.2
 ===============
 
 RiffRider helps guitar players learn songs by ear: load a song, zoom into the

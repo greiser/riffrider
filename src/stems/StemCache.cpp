@@ -8,6 +8,7 @@
 #include <wx/log.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 #include <ctime>
@@ -238,6 +239,13 @@ std::optional<StemSet> Read(const std::string& variantDir)
     s.reconstructionDb = std::atof(JsonRaw(js, "reconstruction_db").c_str());
     s.created = Unquote(JsonRaw(js, "created"));
     if (s.model.empty() || s.sources.empty() || s.frames <= 0 || s.sampleRate <= 0) return std::nullopt;
+    // A stem's name becomes a file name in this folder: plain names only, never a path out of it.
+    if (s.sources.size() > 32) return std::nullopt;
+    for (const auto& name : s.sources) {
+        if (name.empty() || name.size() > 64) return std::nullopt;
+        for (const char c : name)
+            if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '-')) return std::nullopt;
+    }
     for (const auto& name : s.sources)
         if (!wxFileName::FileExists(W(s.stemPath(name)))) return std::nullopt;
     s.bytes = DirBytes(variantDir);

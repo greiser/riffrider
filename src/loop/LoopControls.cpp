@@ -238,8 +238,15 @@ void LoopControls::onTrack(const AudioDataPtr& audio, const std::string& path)
     m_analysisReady = false;
     m_state = SongLoopState{};
     if (!m_path.empty()) {
-        if (LoadSongLoopState(m_path, m_state)) Log("loop: restored %zu sections for this song", m_state.sections.size());
         const int64_t len = audio->frames();
+        if (LoadSongLoopState(m_path, m_state)) {
+            // What the file says is checked against this song: a section ends where the song ends at the latest,
+            // and one that would start past the end is not kept.
+            auto& secs = m_state.sections;
+            for (Section& s : secs) s.b = std::min(s.b, len);
+            secs.erase(std::remove_if(secs.begin(), secs.end(), [](const Section& s) { return s.a < 0 || s.b <= s.a; }), secs.end());
+            Log("loop: restored %zu sections for this song", secs.size());
+        }
         if (m_state.loopB > m_state.loopA && m_state.loopB <= len) {
             m_a = m_state.loopA;
             m_b = m_state.loopB;

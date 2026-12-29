@@ -20,6 +20,9 @@
 #include "ui/Theme.h"
 
 #include <wx/app.h>
+#ifdef __WXMSW__
+#include <wx/msw/wrapwin.h>
+#endif
 #include <typeinfo>
 #include <wx/cmdline.h>
 #include <wx/filename.h>
@@ -127,6 +130,12 @@ void RiffRiderApp::registerOptions(wxCmdLineParser& p)
 
 bool RiffRiderApp::OnInit()
 {
+#ifdef _WIN32
+    // DLLs named without a path (ONNX Runtime is loaded on first use, and it loads DirectML) come from the app's
+    // folder or the system folder only: never from the current folder or PATH, where a file beside a song
+    // could take their place. Before anything else can load a library.
+    SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS);
+#endif
     InitLogConsole();
     wxInitAllImageHandlers();
     SetAppName("RiffRider");

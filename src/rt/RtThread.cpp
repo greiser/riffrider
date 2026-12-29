@@ -26,7 +26,7 @@ struct Avrt {
     AvRevertFn revert = nullptr;
     Avrt()
     {
-        if (HMODULE m = LoadLibraryW(L"avrt.dll")) {
+        if (HMODULE m = LoadLibraryExW(L"avrt.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32)) {
             set = reinterpret_cast<AvSetFn>(reinterpret_cast<void*>(GetProcAddress(m, "AvSetMmThreadCharacteristicsW")));
             revert = reinterpret_cast<AvRevertFn>(reinterpret_cast<void*>(GetProcAddress(m, "AvRevertMmThreadCharacteristics")));
         }

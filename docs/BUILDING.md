@@ -174,7 +174,8 @@ cd build
 cpack
 ```
 
-This writes `build\RiffRider-<version>-Windows-x64.zip`: `riffrider.exe`, the ONNX Runtime and DirectML DLLs,
+This writes `build\RiffRider-<version>-Windows-x64.zip` and its checksum `RiffRider-<version>-Windows-x64.zip.sha256`
+(publish both, so a download can be checked with `Get-FileHash`). The zip holds `riffrider.exe`, the ONNX Runtime and DirectML DLLs,
 the Visual C++ runtime, the `models` folder (model graphs only; the app downloads the weights on first use),
 `README.txt`, `UserGuide.html`, `LICENSE.txt`, `NOTICE.txt` and the `licenses` folder. The version comes from
 `project(... VERSION ...)` in `CMakeLists.txt`; `-DRIFFRIDER_RELEASE_TAG=beta1` adds a suffix to the file name.

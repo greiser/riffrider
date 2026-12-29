@@ -313,6 +313,12 @@ void RunBatch(CliContext& ctx, const std::string& setDir, const std::string& out
                     return;
                 }
                 const wxString tmp = r.GetResponse().GetDataFile();
+                if (const wxULongLong got = wxFileName::GetSize(tmp); got == wxInvalidSize || got.GetValue() != m->bytes) {
+                    wxLogNull quiet;
+                    wxRemoveFile(tmp);
+                    err = "download failed: the server did not send the model (wrong size)";
+                    return;
+                }
                 if (!wxRenameFile(tmp, wxString::FromUTF8(sep::ModelStore::DownloadPath(*m))) &&
                     !wxCopyFile(tmp, wxString::FromUTF8(sep::ModelStore::DownloadPath(*m))))
                     err = "cannot store the download";

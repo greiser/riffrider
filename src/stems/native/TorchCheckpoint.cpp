@@ -2,6 +2,7 @@
 
 #include <wx/string.h>
 
+#include <cstdint>
 #include <cstring>
 #include <memory>
 #include <stdexcept>
@@ -9,10 +10,15 @@
 
 namespace rm::sep {
 
+// Number of elements; -1 when a dimension is negative or the product does not fit (a damaged file).
 int64_t TorchTensor::numel() const
 {
     int64_t n = 1;
-    for (int64_t d : shape) n *= d;
+    for (int64_t d : shape) {
+        if (d < 0) return -1;
+        if (d != 0 && n > INT64_MAX / d) return -1;
+        n *= d;
+    }
     return n;
 }
 
@@ -237,6 +243,8 @@ private:
     }
     void memo(uint32_t k)
     {
+        // A pickle numbers its memo entries 0, 1, 2 ...: an index far past the data's own size is a damaged file.
+        if (k > kMaxMemo) throw std::runtime_error("pickle memo index too large");
         if (m_memo.size() <= k) m_memo.resize(size_t(k) + 1);
         m_memo[k] = top();
     }
@@ -246,18 +254,22 @@ private:
         return m_memo[k];
     }
 
+    static constexpr uint32_t kMaxMemo = 1u << 24;
     const uint8_t* m_p;
     const uint8_t* m_end;
     std::vector<ValuePtr> m_stack, m_memo;
 };
 
-void Flatten(const ValuePtr& d, const std::string& prefix, std::map<std::string, TorchTensor>& out)
+// depth: a state dict nests a few levels; a dict that holds itself (possible through the memo) must not recurse
+// without end.
+void Flatten(const ValuePtr& d, const std::string& prefix, std::map<std::string, TorchTensor>& out, int depth = 0)
 {
+    if (depth > 16) return;
     for (auto& [k, v] : d->dict) {
-        if (k->kind != Value::Kind::Str) continue;
+        if (!k || !v || k->kind != Value::Kind::Str) continue;
         const std::string name = prefix.empty() ? k->s : prefix + "." + k->s;
         if (v->kind == Value::Kind::Tensor) out[name] = v->tensor;
-        else if (v->kind == Value::Kind::Dict) Flatten(v, name, out);
+        else if (v->kind == Value::Kind::Dict) Flatten(v, name, out, depth + 1);
     }
 }
 
@@ -383,6 +395,7 @@ bool TorchCheckpoint::readZipDirectory()
         const size_t xe = x + xlen;
         while (x + 4 <= xe) {
             const uint32_t id = rd16(&cd[x]), sz = rd16(&cd[x + 2]);
+            if (x + 4 + sz > xe) break;   // a field that claims to reach past the extra data: stop reading it
             size_t q = x + 4;
             if (id == 1) {
                 if (usize == 0xFFFFFFFFu && q + 8 <= x + 4 + sz) { usize = rd64(&cd[q]); q += 8; }
@@ -411,7 +424,7 @@ bool TorchCheckpoint::entryData(const std::string& name, uint64_t& dataOffset, u
     const uint32_t nlen = uint32_t(h[26]) | uint32_t(h[27]) << 8, xlen = uint32_t(h[28]) | uint32_t(h[29]) << 8;
     dataOffset = it->second.offset + 30 + nlen + xlen;
     size = it->second.size;
-    return dataOffset + size <= m_fileSize;
+    return dataOffset <= m_fileSize && size <= m_fileSize - dataOffset;   // (no sum: it could wrap)
 }
 
 bool TorchCheckpoint::readFloat32(const TorchTensor& t, std::vector<float>& out)
@@ -428,12 +441,29 @@ bool TorchCheckpoint::readFloat32(const TorchTensor& t, std::vector<float>& out)
     }
     const int64_t n = t.numel();
     const size_t nd = t.shape.size();
+    // The checkpoint is checked against its published checksum before it is opened (ModelStore::Prepare), so
+    // these never fire on the real file. They keep a damaged or foreign file from reading outside a buffer.
+    const int64_t maxElems = int64_t(size / esz);   // what the storage holds
+    if (n < 0 || t.stride.size() != nd || t.storageOffset < 0 || t.storageOffset > maxElems) {
+        m_error = "malformed tensor (shape, stride or offset)";
+        return false;
+    }
     // Extent of the elements this tensor touches inside its storage.
     int64_t maxIndex = t.storageOffset;
-    for (size_t d = 0; d < nd; ++d) if (t.shape[d] > 0) maxIndex += (t.shape[d] - 1) * t.stride[d];
+    for (size_t d = 0; d < nd; ++d) {
+        if (t.stride[d] < 0) { m_error = "malformed tensor (negative stride)"; return false; }
+        if (t.shape[d] <= 1 || t.stride[d] == 0) continue;
+        if (t.stride[d] > maxElems || t.shape[d] - 1 > (maxElems - maxIndex) / t.stride[d]) {
+            m_error = "tensor exceeds its storage";
+            return false;
+        }
+        maxIndex += (t.shape[d] - 1) * t.stride[d];
+    }
     if (n == 0) { out.clear(); return true; }
+    if (maxIndex >= maxElems) { m_error = "tensor exceeds its storage"; return false; }
     const uint64_t first = uint64_t(t.storageOffset) * esz, last = uint64_t(maxIndex + 1) * esz;
     if (last > size) { m_error = "tensor exceeds its storage"; return false; }
+    if (uint64_t(n) > (uint64_t(1) << 31)) { m_error = "tensor too large"; return false; }   // 8 GB of float32
     std::vector<uint8_t> raw(size_t(last - first));
     if (!readAt(off + first, raw.data(), raw.size())) { m_error = "read error"; return false; }
     out.resize(size_t(n));

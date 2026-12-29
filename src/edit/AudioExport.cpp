@@ -503,7 +503,7 @@ bool FfmpegAvailable()
     if (state < 0) {
         wxArrayString o, e;
         const wxString ffmpeg = FfmpegExe();
-        const long rc = ffmpeg.empty() ? -1 : wxExecute("\"" + ffmpeg + "\" -hide_banner -version", o, e, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
+        const long rc = ffmpeg.empty() ? -1 : wxExecute(QuoteArg(ffmpeg) + " -hide_banner -version", o, e, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
         state = rc == 0 ? 1 : 0;
         Log("edit: ffmpeg %s", state ? "found (MP3 export available)" : "not found (MP3 export unavailable)");
     }
@@ -550,8 +550,8 @@ WriteResult WriteAudioFile(const std::string& pathUtf8, const AudioData& audio, 
         ok = std::fclose(f) == 0 && ok;
         if (ok) {
             const wxString cmd = wxString::Format(
-                "\"%s\" -hide_banner -loglevel error -nostdin -y -i \"%s\" -c:a libmp3lame %s -f mp3 \"%s\"", FfmpegExe(), W(wav),
-                fmt.mp3VbrQuality >= 0 ? wxString::Format("-q:a %d", fmt.mp3VbrQuality) : wxString::Format("-b:a %dk", fmt.mp3Kbps), W(tmp));
+                "%s -hide_banner -loglevel error -nostdin -y -i %s -c:a libmp3lame %s -f mp3 %s", QuoteArg(FfmpegExe()), QuoteArg(W(wav)),
+                fmt.mp3VbrQuality >= 0 ? wxString::Format("-q:a %d", fmt.mp3VbrQuality) : wxString::Format("-b:a %dk", fmt.mp3Kbps), QuoteArg(W(tmp)));
             wxArrayString o, e;
             const long rc = wxExecute(cmd, o, e, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE | wxEXEC_NODISABLE);
             ok = rc == 0 && wxFileExists(W(tmp));

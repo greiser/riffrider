@@ -1,3 +1,4 @@
+#include "app/FileOps.h"
 #include "library/LibraryPanel.h"
 #include "library/SongLibrary.h"
 #include "ui/Icons.h"
@@ -461,7 +462,7 @@ void LibraryPanel::showMenu(int row, const wxPoint& at)
     };
     m.Bind(wxEVT_MENU, [this, idxOf](wxCommandEvent&) { m_lib->switchTo(idxOf()); }, M_Open);
     m.Bind(wxEVT_MENU, [this, idxOf](wxCommandEvent&) { m_lib->remove(idxOf()); }, M_Remove);
-    m.Bind(wxEVT_MENU, [e](wxCommandEvent&) { wxLaunchDefaultApplication(wxFileName(wxString::FromUTF8(e.path)).GetPath()); }, M_Folder);
+    m.Bind(wxEVT_MENU, [e](wxCommandEvent&) { OpenFolder(wxFileName(wxString::FromUTF8(e.path)).GetPath()); }, M_Folder);
     m.Bind(wxEVT_MENU, [this, e](wxCommandEvent&) { m_lib->setMissingAnswer("locate"); m_lib->onMissing(e.path, false); }, M_Locate);
     PopupMenu(&m, at);
 }

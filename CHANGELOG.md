@@ -1,9 +1,26 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 - 2026-12-29
 
 - The executable no longer contains the source folder paths of the machine that built wxWidgets and the app
   (the library and the app are compiled with the file names in assert texts stored relative to their folders).
+- Security hardening after a source review:
+  - "Show in folder" and "Show folder" open the folder through the Windows shell directly. No program is started
+    by its bare name any more, and a folder is always opened as a folder (never a program of the same name
+    beside it).
+  - Libraries named without a path (ONNX Runtime, DirectML, system libraries) are loaded from the app's folder
+    or the system folder only, never from the current folder or `PATH`.
+  - Loading a song: the length a file's header claims is no longer trusted when memory is set aside, a file that
+    decodes to more than 6 hours is refused, and running out of memory while loading gives an error message
+    instead of ending the app.
+  - ffmpeg reads local files only (`-protocol_whitelist file`): a playlist or container that points to a network
+    address is not followed. Paths are passed to ffmpeg as quoted single arguments, and intermediate files go to
+    a temp folder of their own.
+  - The model download stops when the server sends more data than the model has.
+  - The model checkpoint reader, the saved loop/section files and the stem cache's manifest check sizes, counts
+    and names they read (they were only ever given the app's own files).
+  - The executable is built with Control Flow Guard and marked compatible with hardware shadow stacks (CET).
+  - `cpack` writes a SHA-256 file next to the release zip.
 
 ## 1.0.1 - 2026-12-29
 

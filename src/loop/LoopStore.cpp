@@ -6,9 +6,14 @@
 #include <wx/filename.h>
 #include <wx/wfstream.h>
 
+#include <algorithm>
 #include <cstdio>
 
 namespace rm {
+
+namespace {
+constexpr long kMaxStoredSections = 1000;   // far more than a song has
+}
 
 std::string SongKey(const std::string& pathUtf8)
 {
@@ -67,7 +72,8 @@ bool LoadSongLoopState(const std::string& pathUtf8, SongLoopState& st)
     st.speedStep = int(cfg.ReadLong("/trainer/speedStep", 5));
     st.speedEvery = int(cfg.ReadLong("/trainer/speedEvery", 2));
     st.speedTarget = int(cfg.ReadLong("/trainer/speedTarget", 100));
-    const long n = cfg.ReadLong("/sections/count", 0);
+    // The count is read from the file: bounded, so a damaged file cannot keep the load busy.
+    const long n = std::clamp(cfg.ReadLong("/sections/count", 0), 0L, kMaxStoredSections);
     for (long i = 0; i < n; ++i) {
         const wxString g = wxString::Format("/section%ld/", i);
         Section sec;
@@ -75,7 +81,7 @@ bool LoadSongLoopState(const std::string& pathUtf8, SongLoopState& st)
         cfg.Read(g + "a", &s); sec.a = std::strtoll(s.utf8_str(), nullptr, 10);
         cfg.Read(g + "b", &s); sec.b = std::strtoll(s.utf8_str(), nullptr, 10);
         sec.detected = cfg.ReadBool(g + "detected", false);
-        if (sec.b > sec.a) st.sections.push_back(sec);
+        if (sec.a >= 0 && sec.b > sec.a) st.sections.push_back(sec);
     }
     return true;
 }
@@ -100,8 +106,9 @@ bool SaveSongLoopState(const std::string& pathUtf8, const SongLoopState& st)
     cfg.Write("/trainer/speedStep", long(st.speedStep));
     cfg.Write("/trainer/speedEvery", long(st.speedEvery));
     cfg.Write("/trainer/speedTarget", long(st.speedTarget));
-    cfg.Write("/sections/count", long(st.sections.size()));
-    for (size_t i = 0; i < st.sections.size(); ++i) {
+    const size_t count = std::min(st.sections.size(), size_t(kMaxStoredSections));
+    cfg.Write("/sections/count", long(count));
+    for (size_t i = 0; i < count; ++i) {
         const wxString g = wxString::Format("/section%zu/", i);
         cfg.Write(g + "name", wxString::FromUTF8(st.sections[i].name));
         cfg.Write(g + "a", wxString::Format("%lld", static_cast<long long>(st.sections[i].a)));

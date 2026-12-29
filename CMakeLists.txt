@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(RiffRider VERSION 1.0.1 LANGUAGES C CXX)
+project(RiffRider VERSION 1.0.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -117,6 +117,14 @@ if(MSVC)
   endforeach()
   # wx.rc embeds the (per-monitor DPI aware) manifest; don't let the linker add another.
   target_link_options(riffrider PRIVATE /MANIFEST:NO)
+  # Exploit mitigations, on top of the defaults (/GS, ASLR, DEP): Control Flow Guard checks every indirect call
+  # against the functions the program really has, and /CETCOMPAT lets Windows keep a hardware shadow stack of
+  # return addresses on processors that have one. Both make a memory error in a file parser far harder to turn
+  # into running code. Not with AddressSanitizer (its runtime is not built for either).
+  if(NOT RIFFRIDER_ASAN)
+    target_compile_options(riffrider PRIVATE /guard:cf)
+    target_link_options(riffrider PRIVATE /guard:cf /CETCOMPAT)
+  endif()
   set_property(TARGET riffrider PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
   # Round 13 (startup): ONNX Runtime (17 MB, heavy static initialization) loads when stems are first separated, not
   # before the splash can show.
@@ -208,6 +216,7 @@ endif()
 set(CPACK_PACKAGE_NAME "RiffRider")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_CHECKSUM SHA256)   # writes <package>.zip.sha256 next to the zip: publish both
 set(RIFFRIDER_RELEASE_TAG "" CACHE STRING "Suffix for the package file name (empty for a release)")
 if(RIFFRIDER_RELEASE_TAG)
   set(CPACK_PACKAGE_FILE_NAME "RiffRider-${PROJECT_VERSION}-${RIFFRIDER_RELEASE_TAG}-${CMAKE_SYSTEM_NAME}-x64")

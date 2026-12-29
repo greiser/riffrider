@@ -1,5 +1,8 @@
 #include "stems/StemExport.h"
 #include "app/Env.h"
+#include "app/FileOps.h"
+
+#include <wx/filename.h>
 
 #include "audio/AudioSource.h"
 #include "audio/PlaybackEngine.h"
@@ -17,6 +20,11 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <cerrno>
+#include <spawn.h>
+#include <sys/wait.h>
+extern char** environ;
 #endif
 
 namespace rm {
@@ -129,6 +137,27 @@ bool RunProcess(const std::wstring& cmdLine, std::string* err)
     if (code != 0 && err) *err = "ffmpeg failed (exit code " + std::to_string(code) + ")";
     return code == 0;
 }
+#else
+// Starts the program with its arguments as a list: no shell reads them, so no character of a file name
+// ($, backtick, quote) can run a command or add an argument.
+bool RunProcess(const std::vector<std::string>& args, std::string* err)
+{
+    std::vector<char*> argv;
+    for (const auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
+    argv.push_back(nullptr);
+    pid_t pid = 0;
+    if (posix_spawn(&pid, argv[0], nullptr, nullptr, argv.data(), environ) != 0) {
+        if (err) *err = "cannot start ffmpeg";
+        return false;
+    }
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0) {
+        if (errno != EINTR) { if (err) *err = "ffmpeg failed"; return false; }
+    }
+    const bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    if (!ok && err) *err = "ffmpeg failed";
+    return ok;
+}
 #endif
 
 bool WriteMp3(const std::string& path, const float* x, int64_t frames, int sr, int kbps, int64_t* clipped,
@@ -138,10 +167,12 @@ bool WriteMp3(const std::string& path, const float* x, int64_t frames, int sr, i
     if (ff.empty()) { if (err) *err = "MP3 needs ffmpeg, which was not found"; return false; }
     for (int64_t i = 0; i < frames * kChannels; ++i)
         if (std::fabs(x[i]) > 1.f && clipped) ++*clipped;
-    std::error_code ec;
-    const fs::path tmp = fs::temp_directory_path(ec) /
-                         ("riffrider_export_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".wav");
-    const std::string tmpU8 = PathU8(tmp);
+    // A folder of its own for the intermediate WAV: nobody else can put a file or a link of that name there first.
+    const wxString tmpDir = CreatePrivateTempDir("riffrider_export");
+    if (tmpDir.empty()) { if (err) *err = "cannot create a temp folder"; return false; }
+    struct TempDirGuard { wxString dir; ~TempDirGuard() { RemovePrivateTempDir(dir); } } const cleanup{tmpDir};
+    const std::string tmpU8 = (tmpDir + wxFILE_SEP_PATH + "export.wav").utf8_string();
+    const fs::path tmp = U8Path(tmpU8);
     if (!WriteWav(tmpU8, x, frames, sr, 32, true, nullptr, err)) return false;
     bool ok = false;
 #ifdef _WIN32
@@ -150,12 +181,10 @@ bool WriteMp3(const std::string& path, const float* x, int64_t frames, int sr, i
                              U8Path(path).wstring() + L"\"";
     ok = RunProcess(cmd, err);
 #else
-    const std::string cmd = "\"" + ff + "\" -hide_banner -loglevel error -nostdin -y -i \"" + tmpU8 +
-                            "\" -c:a libmp3lame -b:a " + std::to_string(kbps) + "k -f mp3 \"" + path + "\"";
-    ok = std::system(cmd.c_str()) == 0;
-    if (!ok && err) *err = "ffmpeg failed";
+    (void)tmp;
+    ok = RunProcess({ff, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", tmpU8, "-c:a", "libmp3lame",
+                     "-b:a", std::to_string(kbps) + "k", "-f", "mp3", path}, err);
 #endif
-    fs::remove(tmp, ec);
     return ok;
 }
 

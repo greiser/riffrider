@@ -74,7 +74,7 @@ The [user guide](docs/USER_GUIDE.md) describes every feature, with screenshots.
 
 ## Install
 
-1. Download `RiffRider-1.0.1-Windows-x64.zip` from the
+1. Download `RiffRider-1.0.2-Windows-x64.zip` from the
    [latest release](https://github.com/greiser/riffrider/releases/latest).
 2. Unzip it anywhere and run `riffrider.exe`. Nothing is installed system-wide.
 3. RiffRider is not code-signed yet, so Windows may show "Windows protected your PC": click **More info**,
